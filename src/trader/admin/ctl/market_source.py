@@ -2861,11 +2861,14 @@ class _ContractSourceContext:
     candle_fields: dict[str, Any]
     repository: dict[str, Any]
     repository_owner: object
+    binding_stamp: tuple[object, ...]
     current: Callable[[], bool]
     fields: Callable[[object, type[object]], dict[str, Any]]
 
 
-def _make_contract_source_context() -> Callable[[BinanceMarketSource], _ContractSourceContext]:
+def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One finite defining closure validates its fixed graph before binding; original source bodies remain intact.
+    [BinanceMarketSource], _ContractSourceContext | None
+]:
     """One finite native graph; field fences precede every original lookup."""
     declarations = (
         (
@@ -2985,6 +2988,16 @@ def _make_contract_source_context() -> Callable[[BinanceMarketSource], _Contract
     native_values = next(
         operation for name, operation, _code in root_helpers if name == "_native_bundle_values"
     )
+    native_predicate = next(
+        row[1]
+        for row in _CONTRACT_CLOCK_ROLES
+        if row[0] == "_original_is_native_paper_market_bundle"
+    )
+    compact = next(
+        operation
+        for name, operation, _code, _owner in _CONTRACT_REDUCER_ROLES
+        if name == "_compact_fences"
+    )
 
     def fields(value: object, kind: type[object]) -> dict[str, Any]:
         if type(value) is not kind or kind not in storage:
@@ -2997,7 +3010,7 @@ def _make_contract_source_context() -> Callable[[BinanceMarketSource], _Contract
             return cast("dict[str, Any]", raw)
         return {name: descriptor.__get__(value, kind) for name, descriptor in slots[kind]}
 
-    def context(source: BinanceMarketSource) -> _ContractSourceContext:
+    def context(source: BinanceMarketSource) -> _ContractSourceContext | None:
         if (
             any(
                 owner.get(name) is not operation
@@ -3055,6 +3068,8 @@ def _make_contract_source_context() -> Callable[[BinanceMarketSource], _Contract
         raw = fields(source, BinanceMarketSource)
         if any(name in raw for name in source_names) or raw.get("_ready") is not True:
             raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+        if not native_predicate(raw.get("_bundle")):
+            return None  # Original public/durable feeds retain their original candle path.
         hub = raw.get("_hub")
         hub_fields = fields(hub, MarketHub)
         candles = hub_fields.get("_candle_store")
@@ -3093,6 +3108,13 @@ def _make_contract_source_context() -> Callable[[BinanceMarketSource], _Contract
         if root_context is None or not root_context[2]():
             raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
         controller = _NQ_CONTROLLER_DICT.__get__(raw["_controller"], OwnedMarketController)
+        market_root = root_context[0]["_root"].market
+        index = compact(None if market_root is None else market_root.fences)
+        stamp = tuple(
+            (scope, None if point is None else (point.sequence, point.closed, point.kind))
+            for scope in (("SOURCE",), ("HANDLER",), ("*",))
+            for point in (index.states.get((_SourceFamily.CANDLE_BINDING, scope)),)
+        )
         return _ContractSourceContext(
             raw,
             hub_fields,
@@ -3100,6 +3122,7 @@ def _make_contract_source_context() -> Callable[[BinanceMarketSource], _Contract
             candle_fields,
             root_context[0],
             controller["_repository"],
+            stamp,
             root_context[2],
             fields,
         )
@@ -3115,7 +3138,7 @@ _CONTRACT_SOURCE_CONTEXT_ROLE = (
 )
 
 
-def _contract_price_update(  # noqa: PLR0911 -- Keep independent exact raw/receipt/serving-generation refusals before the one native publication.
+def _contract_price_update(  # noqa: C901, PLR0911 -- Keep independent exact raw/receipt/serving-generation refusals before the one native publication.
     source: BinanceMarketSource, invocation: _ProducerInvocation
 ) -> tuple[_MarketUpdate, ...]:
     operation, code, namespace = _CONTRACT_SOURCE_CONTEXT_ROLE
@@ -3126,6 +3149,8 @@ def _contract_price_update(  # noqa: PLR0911 -- Keep independent exact raw/recei
     ):
         raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
     context = operation(source)
+    if context is None:
+        return ()
     terminal = context.candle_fields.get("_source_contract_terminal")
     pending = context.candle_fields.get("_source_raw_contract")
     if terminal is None or terminal[0] is not invocation or pending is None:

@@ -1267,6 +1267,7 @@ def _check_block(symbol: str, timeframe: Timeframe, candles: Sequence[Candle]) -
 class _ContractSourceView(Protocol):
     candles: CandleStore
     repository: dict[str, Any]
+    binding_stamp: tuple[object, ...]
 
 
 def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining closure keeps its private original roles through stage, receipt check, installed-row witness and retirement.
@@ -1345,7 +1346,7 @@ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining c
             value.frame_sequence,
         )
 
-    def source_context(sink: object) -> _ContractSourceView:
+    def source_context(sink: object) -> _ContractSourceView | None:
         module = sys.modules.get("trader.admin.ctl.market_source")
         if type(module) is not ModuleType:
             raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
@@ -1377,7 +1378,7 @@ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining c
             or original_namespace is not namespace
         ):
             raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
-        return cast("_ContractSourceView", operation(sink))
+        return cast("_ContractSourceView | None", operation(sink))
 
     def current(store: CandleStore) -> dict[str, Any]:
         if (
@@ -1490,6 +1491,8 @@ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining c
         producer = raw["_source_operations"]
         sink = vars(producer).get("_sink")
         context = None if sink is None else source_context(sink)
+        if sink is not None and context is None:
+            return
         if context is not None and context.candles is not store:
             raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
         invocation = operations["_begin"](
@@ -1506,6 +1509,8 @@ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining c
             result = operations["_complete"](producer, invocation)
             if result is MarketSourcePublishStatus.PUBLISHED and context is not None:
                 context = source_context(sink)
+                if context is None:
+                    raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve abort/end if the native graph disappears after actual publication.
                 root = context.repository["_root"]
                 series = root.market.observations.series.get((price.key, Timeframe.M1))
                 issued = None if series is None else series.contract_price
@@ -1517,7 +1522,7 @@ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining c
                     or issued.frame_sequence is None
                 ):
                     raise ValueError("PAPER_CONTRACT_PUBLISHED_PRICE_REQUIRED")  # noqa: TRY301 -- The actual original abort/end must observe a failed post-install witness.
-                frame.contract_published = issued, body(issued), root.market.governing
+                frame.contract_published = issued, body(issued), context.binding_stamp
         except BaseException:
             frame.contract_price = None
             frame.contract_published = None

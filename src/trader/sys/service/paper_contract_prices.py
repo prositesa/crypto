@@ -19,9 +19,6 @@ from trader.admin.ctl.market_source import (
 from trader.admin.ctl.paper_clock_binding import (
     _NATIVE_PAPER_MARKET_CLOSED_ROLES,
 )
-from trader.admin.ctl.paper_clock_binding import (
-    _original_native_paper_market_bundle_values as _bundle_values,
-)
 from trader.marketdata.candle_store import _CONTRACT_CANDLE_PUBLISHED_ROLE
 from trader.risk.market_source import _CONTRACT_FENCE_ORIGINALS
 from trader_domain.candles import Timeframe
@@ -32,6 +29,8 @@ from trader_domain.paper_ports import PaperContractPrint
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
+    from typing import Any
+
     from trader.admin.ctl.market_source import _ContractSourceContext
     from trader.risk.market_source import _OwnedMarket
     from trader.sys.service.paper_clock import NativePaperClockBundle
@@ -68,7 +67,10 @@ def _context(source: BinanceMarketSource) -> _ContractSourceContext:
         or namespace.get("_CONTRACT_SOURCE_CONTEXT") is not operation
     ):
         raise PaperContractPriceUnavailableError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
-    return cast("_ContractSourceContext", operation(source))
+    context = operation(source)
+    if context is None:
+        raise PaperContractPriceUnavailableError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+    return cast("_ContractSourceContext", context)
 
 
 def _clock_binding() -> None:
@@ -88,6 +90,16 @@ def _clock_binding() -> None:
             )
 
 
+def _bundle_values(bundle: object) -> dict[str, Any]:
+    _clock_binding()
+    operation = next(
+        row[1]
+        for row in _NATIVE_PAPER_MARKET_CLOSED_ROLES
+        if row[0] == "_original_native_paper_market_bundle_values"
+    )
+    return cast("dict[str, Any]", operation(bundle))
+
+
 def _blocked(market: object, family: _SourceFamily, key: tuple[str, ...]) -> bool:
     for name, operation, code, namespace in _CONTRACT_FENCE_ORIGINALS:
         if (
@@ -100,11 +112,10 @@ def _blocked(market: object, family: _SourceFamily, key: tuple[str, ...]) -> boo
 
 
 def _price_scope(
-    market: _OwnedMarket | None, key: InstrumentKey, price: OwnedContractPrice, governing: object
+    market: _OwnedMarket | None, key: InstrumentKey, price: OwnedContractPrice
 ) -> bool:
     if (
         market is None
-        or market.governing is not governing
         or market.observations.series_source is not MarketSeriesSource.NATIVE
         or price.key != key
         or price.connection is None
@@ -191,14 +202,15 @@ class NativePaperContractPrices:
         if read.__code__ is not code or read.__globals__ is not namespace:
             raise PaperContractPriceUnavailableError("PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED")
         witness = read(context.candles, key.symbol)
-        if witness is None:
+        if witness is None or context.binding_stamp != witness[2]:
             return None
         price = witness[0]
-        if not _price_scope(context.repository["_root"].market, key, price, witness[2]):
+        if not _price_scope(context.repository["_root"].market, key, price):
             return None
         final = _current(origin)
         if (
-            not _price_scope(final.repository["_root"].market, key, price, witness[2])
+            final.binding_stamp != witness[2]
+            or not _price_scope(final.repository["_root"].market, key, price)
             or read(final.candles, key.symbol) is not witness
         ):
             return None
@@ -300,6 +312,7 @@ _READER_FUNCTIONS = tuple(
     for name in (
         "_context",
         "_clock_binding",
+        "_bundle_values",
         "_blocked",
         "_price_scope",
         "_current",

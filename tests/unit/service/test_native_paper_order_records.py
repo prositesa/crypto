@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import faulthandler
 import json
 import sys
+import threading
 from contextlib import asynccontextmanager, contextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
+from time import perf_counter_ns
 from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
 
@@ -21,6 +24,8 @@ from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
 from tests.unit.risk.engine_support import entry_case, on_book
 from tests.unit.service import test_native_paper_fresh_bootstrap as original_bootstrap
 from tests.unit.service import test_native_paper_read_data as read_cases
+from trader.adapters.base.transport.faults import TransportFault
+from trader.adapters.base.transport.httpx2_transport import Httpx2Transport
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.adapters.paper.venue import PaperVenue
 from trader.admin.ctl import market_source as original_market_source
@@ -562,6 +567,109 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
         assert controlled_peer.synthetic_frame is original_frame
 
 
+@dataclass(slots=True)
+class _OriginalHttpObservation:
+    codes: dict[CodeType, str]
+    started_ns: int
+    in_flight_at_entry: int
+    max_concurrent: int
+    events: list[tuple[int, str, str, int]] = field(default_factory=list)
+    faults: list[tuple[int, str, str, str, int]] = field(default_factory=list)
+    tasks: dict[int, int] = field(default_factory=dict)
+    overflow: bool = False
+
+    def record(self, edge: str, code: CodeType, value: object = None) -> None:
+        task = asyncio.current_task()
+        identity = 0 if task is None else id(task)
+        ordinal = self.tasks.get(identity)
+        if ordinal is None:
+            if len(self.tasks) == 32:
+                self.overflow = True
+                return
+            ordinal = self.tasks[identity] = len(self.tasks) + 1
+        elapsed = perf_counter_ns() - self.started_ns
+        if len(self.events) < 128:
+            self.events.append((ordinal, self.codes[code], edge, elapsed))
+        else:
+            self.overflow = True
+        if self.codes[code] == "FAULT" and type(value) is TransportFault:
+            if len(self.faults) < 16:
+                self.faults.append(
+                    (
+                        ordinal,
+                        value.phase.value,
+                        value.fault_class.value,
+                        value.reason.value,
+                        elapsed,
+                    )
+                )
+            else:
+                self.overflow = True
+
+    def begin(self, code: CodeType, _offset: int) -> None:
+        self.record("START", code)
+
+    def returned(self, code: CodeType, _offset: int, value: object) -> None:
+        self.record("RETURN", code, value)
+
+    def unwound(self, code: CodeType, _offset: int, _error: object) -> None:
+        self.record("UNWIND", code)
+
+    def data(self) -> dict[str, object]:
+        return {
+            "events": self.events,
+            "faults": self.faults,
+            "overflow": self.overflow,
+            "in_flight_at_entry": self.in_flight_at_entry,
+            "max_concurrent": self.max_concurrent,
+        }
+
+
+@contextmanager
+def _observe_original_http(transport: Httpx2Transport) -> Iterator[_OriginalHttpObservation]:
+    """Fixed stage/fault data and one independent thread dump; original I/O stays intact."""
+    codes = {
+        Httpx2Transport._guarded.__code__: "GUARDED",
+        Httpx2Transport._exchange.__code__: "EXCHANGE",
+        Httpx2Transport._send_on.__code__: "SEND_ON",
+        Httpx2Transport._collect.__code__: "COLLECT",
+        Httpx2Transport._to_fault.__code__: "FAULT",
+    }
+    observation = _OriginalHttpObservation(
+        codes, perf_counter_ns(), transport._in_flight, transport._settings.max_concurrent_requests
+    )
+    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+    assert available
+    tool = available[0]
+    sys.monitoring.use_tool_id(tool, "original-http-native-diagnostic")
+    callbacks = (
+        (sys.monitoring.events.PY_START, observation.begin),
+        (sys.monitoring.events.PY_RETURN, observation.returned),
+        (sys.monitoring.events.PY_UNWIND, observation.unwound),
+    )
+    timer = threading.Timer(10, faulthandler.dump_traceback, kwargs={"all_threads": True})
+    timer.daemon = True
+    try:
+        for event, callback in callbacks:
+            sys.monitoring.register_callback(tool, event, callback)
+        flags = sum(event for event, _callback in callbacks)
+        for code in codes:
+            sys.monitoring.set_local_events(tool, code, flags)
+        timer.start()
+        yield observation
+    finally:
+        timer.cancel()
+        if timer.ident is not None:
+            timer.join(timeout=1)
+        for code in codes:
+            sys.monitoring.set_local_events(tool, code, 0)
+        for event, _callback in callbacks:
+            sys.monitoring.register_callback(tool, event, None)
+        sys.monitoring.free_tool_id(tool)
+        assert not timer.is_alive()
+        assert sys.monitoring.get_tool(tool) is None
+
+
 class _NativeHubReads(HubRiskInputs):
     """Test DATA port: inherit original projections without a legacy account alias."""
 
@@ -728,7 +836,13 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
     assert audit_ok
     case.peer_quiet[0] = False
     case.peer_emitting[0] = True
-    with _declared_history_peer(initial) as pages, _declared_native_streams(active, initial):
+    http_owner = case.public_source._bundle._transport
+    assert type(http_owner) is Httpx2Transport
+    with (
+        _declared_history_peer(initial) as pages,
+        _declared_native_streams(active, initial),
+        _observe_original_http(http_owner) as http_trace,
+    ):
         async with case.wiring.paper_runtime(case.clock) as market:
             source = market.hub._store._source_operations._sink
             assert type(source) is original_market_source.BinanceMarketSource
@@ -856,6 +970,7 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                             f"snapshot_faults={faults}; history_pages={page_counts}; "
                             f"http_peers={(initial[0].futures.origin, initial[0].coin_m.origin)}; "
                             f"http_owner_inflight_holders={http_state}; "
+                            f"original_http_trace={json.dumps(http_trace.data())}; "
                             f"peer_ports={tuple(p.connection.local_address for p in peers[:8])}; "
                             f"peer_overflow={len(peers) > 8}; "
                             f"control_overflow={any(len(p.received) > 100 for p in peers[:8])}"

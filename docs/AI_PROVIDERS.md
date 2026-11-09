@@ -26,7 +26,7 @@ flowchart LR
   SCH["Scheduler: cycle plan"] --> BUD["Budget: admit cycle"]
   BUD --> RTR["Router: provider_chain"]
   RTR --> GW["Gateway in harness"]
-  GW --> PLG["providers/claude, chatgpt, gemini, grok (planned, Phase 8), local, future"]
+  GW --> PLG["providers/claude, chatgpt, gemini, grok and kimi (planned, Phase 8), local, future"]
   PLG --> EXT["Provider CLI or Ollama"]
   GW -->|"AIResponse or classified failure"| SCH
   SCH -->|"cancel a lower class episode for a P0 or P1 slot, AP-38"| GW
@@ -42,7 +42,7 @@ flowchart LR
 
 ## 3. Provider abstraction and plugin system (M§3, M§68)
 
-Modules: `providers/chatgpt` (`codex_cli`, reserved `openai_api`), `providers/claude` (`claude_cli`, `anthropic_api`), `providers/gemini` (`agy_cli`, `gemini_api`), `providers/grok` (`grok_cli`; PLANNED for Phase 8, GROK-P8-20261109, 6.7), `providers/local` (`ollama`); a new directory is a `FutureAIProvider`.
+Modules: `providers/chatgpt` (`codex_cli`, reserved `openai_api`), `providers/claude` (`claude_cli`, `anthropic_api`), `providers/gemini` (`agy_cli`, `gemini_api`), `providers/grok` (`grok_cli`; PLANNED for Phase 8, GROK-P8-20261109, 6.7), `providers/kimi` (`kimi_cli`; PLANNED for Phase 8, KIMI-P8-20261109, 6.8), `providers/local` (`ollama`); a new directory is a `FutureAIProvider`.
 
 ```toml
 # providers/<name>/manifest.toml, beside provider.py, classifier.py, fixtures/, README.md
@@ -244,6 +244,19 @@ The user's decision of 2026-11-09 (`spec/readme-answers.md`, "Grok joins Phase 8
 | Rules | The same as for the other providers: parsers and fixtures, runner wiring and a canary; READY after the official sign-in, its status probe and one canary (brain plan B6); the terms chip of each Grok plan (`trader_domain.brain_catalog.TERMS_REGISTER`) is shown beside the Enable switch as information and gates nothing; enabling is the user's explicit act (brain plan B7); no brain decides alone, because the moderator decides (brain plan C24) |
 | Current state | Pieces of the earlier brain plan B13 work are on main and are reused, not rebuilt (`spec/readme-answers.md`, 2026-10-25, item 3): the provider spec `brain_specs.GROK_SPEC`, the envelope parser `brain_cli.parse_grok_envelope` and the pre-call module `providers/grok` (account-directory metadata checks, `GROK_MEMORY=0`). Grok is not connected until Phase 8 completes its runner wiring, sign-in relay and canary and passes the acceptance of ARCHITECTURE AR-P-08 |
 
+### 6.8 Kimi: `kimi_cli` (`providers/kimi`) - PLANNED for Phase 8 (KIMI-P8-20261109)
+
+The user's decision of 2026-11-09 (`spec/readme-answers.md`, "Kimi joins Phase 8") adds Kimi to Phase 8 beside Gemini (6.3), the local model (6.4) and Grok (6.7), under the same rules as Grok. It is PLANNED, not connected: Phase 8 work stays paused until Phases 5 and 6 close, and the formal exit of Phase 8 still follows Phase 7's (ARCHITECTURE AR-P-08).
+
+| Aspect | Content |
+|---|---|
+| Vendor and tool | Moonshot AI; the official Kimi Code CLI (command `kimi`), run unmodified; already installed in trader-vps (AGENTS.md). The older `kimi-cli` project is discontinued and is not used (`spec/readme-answers.md`, the Kimi row of 2026-10-15) |
+| Sign-in | The vendor's official subscription login relayed by the portal, like every provider (AP-02 as amended 2026-10-15). Recorded on 2026-10-15 (`spec/readme-answers.md`, the Kimi row of that day): `kimi login` uses a device-code sign-in for a Kimi Code membership, its quota included in the membership, and the code can be entered on any device; its headless one-shot mode, install method and terms for automated use are to be confirmed on the official docs at the provider phase. Recorded on 2026-10-25 (`spec/readme-answers.md`, "User runs Claude and Kimi sign-in commands"): the user's own managed Kimi Code sign-in on the router returned success. The program types no password and reads no credential |
+| Subscription | The user said on 2026-11-09 that the Kimi subscription has ended (`spec/readme-answers.md`, KIMI-ENDED-20261109, a decision about Kimi Code as a coding assistant of this project). If this provider uses the same subscription, connecting it in Phase 8 (its official sign-in and canary) needs that subscription renewed, which is the user's act; it is a dependency of the connection, not a change of scope |
+| API key | Not in the main path where that is possible (KIMI-P8-20261109). The managed Kimi Code sign-in is distinct from the API-key mode (`spec/readme-answers.md`, 2026-10-21); the catalogue has no Kimi API-key provider id, and `MOONSHOT_API_KEY` and `KIMI_API_KEY` are among the forbidden environment names `trader_domain.brain_specs.ENV_FORBIDDEN_NAMES` |
+| Rules | The same as for the other providers: parsers and fixtures, runner wiring and a canary; READY after the official sign-in and one canary (brain plan B6), with a status probe if the official CLI documents one (to be confirmed at the provider phase); the terms chip of its plan (`trader_domain.brain_catalog.TERMS_REGISTER`, whose Kimi row carries the user's approval of 2026-10-23 with the account risk accepted) is shown beside the Enable switch as information and gates nothing; enabling is the user's explicit act (brain plan B7); no brain decides alone, because the moderator decides (brain plan C24) |
+| Current state | On main and reused, not rebuilt: the catalogue entries of `trader_domain.brain_catalog` (provider id `kimi_cli`, family kimi, plan `KIMI_PLUS` with its terms register row, and the runner account ai-kimi 1106 in `trader_domain.brain_catalog.UID_OF`), the call-count keys `budget.kimi_cli.*` of `trader.config.brain_keys`, the account-operation projection of `trader.sys.service.brain_account_context`, the safe-box uids of `trader_safebox.attestd.spawn_profile` and `trader_safebox.attestd.account_protocol`, and the switch `provider.kimi_cli.enabled`, which `trader.config.keys` still refuses as true until the adapter exists (its message names the former brain plan task B14). No `providers/kimi` module, provider spec or envelope parser exists yet: Phase 8 builds them with the runner wiring, the sign-in relay and the canary, and Kimi is not connected until it passes the acceptance of ARCHITECTURE AR-P-08 |
+
 ## 7. First-run provider setup (M§80)
 
 Each provider is connected and shown independently; one failure never blocks another. Displayed (M§80): CONNECTED, AUTH_REQUIRED, UNAVAILABLE, RATE_LIMITED, ERROR.
@@ -256,6 +269,7 @@ Each provider is connected and shown independently; one failure never blocks ano
 | 3 | ollama | `GET /api/ps`, trivial `/api/chat`, residency tier, loopback check | CONNECTED with tier |
 | 4 | gemini | ALIGNED 2026-10-29: sign in through the official agy login relayed by the portal (the user opens the accounts.google.com link and pastes the code; the program types no password and refuses a host outside the allowed list, B6); the NOT_ALLOWED chip is shown beside Enable and enabling is the user's explicit act; health comes from the canary, since agy documents no status command. Was (2026-10-09): no action, the M§4 message, DISABLED in v1 by RD-Q-24, superseded on 2026-10-15 and 2026-10-23 | CONNECTED, AUTH_REQUIRED, UNAVAILABLE, RATE_LIMITED or ERROR, as for the other providers |
 | 5 | grok | PLANNED for Phase 8 (GROK-P8-20261109, 6.7): sign in through the official Grok Build login relayed by the portal; the terms chip is shown beside Enable and enabling is the user's explicit act; health from the status probe and the canary | CONNECTED, AUTH_REQUIRED, UNAVAILABLE, RATE_LIMITED or ERROR, as for the other providers |
+| 6 | kimi | PLANNED for Phase 8 (KIMI-P8-20261109, 6.8): sign in through the official Kimi Code login relayed by the portal (a device-code sign-in), which needs an active Kimi Code subscription; the terms chip is shown beside Enable and enabling is the user's explicit act; health from the canary, and from a status probe if the official CLI documents one | CONNECTED, AUTH_REQUIRED, UNAVAILABLE, RATE_LIMITED or ERROR, as for the other providers |
 
 Logs carry variable names, never values; token-shaped strings are redacted. A helper-launched sign-in console under isolation level L2 is [R].
 
@@ -532,3 +546,14 @@ Source: the user's decision of 2026-11-09 in `spec/readme-answers.md` ("Grok joi
 | 3 (modules) | `providers/grok` (`grok_cli`) is listed as planned |
 | 6.7 (new) | The Grok chapter: vendor and tool, official sign-in relayed by the portal, no API key in the main path, the shared provider rules, the B13 pieces reused, status PLANNED |
 | 7 (step 5, new) | Grok's first-run step, planned for Phase 8 |
+
+## Amendments 2026-11-09 (KIMI-P8-20261109: Kimi joins Phase 8)
+
+Source: the user's decision of 2026-11-09 in `spec/readme-answers.md` ("Kimi joins Phase 8"). Kimi becomes a planned Phase 8 provider beside Gemini, the local model and Grok, under the same provider rules; nothing here says that it is built or connected, and the scope of Phases 5 and 6 is unchanged. If it uses the Kimi subscription that the user said has ended (KIMI-ENDED-20261109), connecting it needs that subscription renewed, the user's act.
+
+| Passage | Change |
+|---|---|
+| 2 (component diagram) | The plugin node names `providers/kimi`, planned for Phase 8 |
+| 3 (modules) | `providers/kimi` (`kimi_cli`) is listed as planned |
+| 6.8 (new) | The Kimi chapter: vendor and tool, official sign-in relayed by the portal, the subscription dependency, no API key in the main path, the shared provider rules, the pieces already on main, status PLANNED |
+| 7 (step 6, new) | Kimi's first-run step, planned for Phase 8 |

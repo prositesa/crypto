@@ -1282,3 +1282,24 @@ def test_uid_fixture_leaves_tools_at_original_uid_and_command() -> None:
     assert spec.command[:4] == ("/opt/venv/bin/python", "-I", "/src/scripts/linux_gate.py", "inner")
     assert "linux_uid_peer_fixture.py" not in " ".join(spec.command)
     assert spec.network is False
+
+
+def test_the_arm64_command_runs_on_the_chosen_test_container(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The spot check takes the closed router target selector: test (the default), test2, test3."""
+    jobs: list[gate.RouterJob] = []
+
+    def router_main(label: str, job: gate.RouterJob, link: object = None) -> int:
+        del label, link
+        jobs.append(job)
+        return EXIT_GREEN
+
+    monkeypatch.setattr(gate, "router_main", router_main)
+    assert gate.main(["arm64", "--label", "L1"]) == EXIT_GREEN
+    assert gate.main(["arm64", "--label", "L1", "--target", "test3"]) == EXIT_GREEN
+    assert jobs == [gate.RouterJob("arm64"), gate.RouterJob("arm64", target="test3")]
+    assert [job.target for job in jobs] == ["test", "test3"]
+    with pytest.raises(SystemExit) as refused:
+        gate.main(["arm64", "--label", "L1", "--target", "trader-vps"])
+    assert refused.value.code == EXIT_USAGE

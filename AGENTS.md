@@ -639,3 +639,9 @@ Commit what is finished, update the board and the "Now" section of `docs/HANDOFF
 ## Mandatory external-component phase-exit checklist (user 2026-11-08)
 
 COMPONENT-PHASE-EXIT-20261108: before claiming a phase complete or merging/releasing its whole-phase acceptance, close every (phase,project,scope) obligation from the existing17-project allocation. Require owner/task, pinned upstream/license, measured gap/baseline, concrete useful adopted/reference deliverable and consumed path/control, exact source identity, appropriate acceptance/review/merge/release evidence and disposition in existing phase evidence/HANDOFF. Reading/downloading/planning is not completed benefit. Future-phase scope does not block earlier phases; reuse valid evidence without replay. Unmeasured, license-pending or unfinished obligations stay OPEN/BLOCKING; no silent omission or claim of integration for rejected items. See the binding readme-answers decision for reviewed NOT_SELECTED and scope-amendment rules. No new full frameworks, risk/tool privileges, phase1-4 reopening or gate waiver is implied.
+
+Recheck the retained source and its defining operations at each actual fact consumption: a constructor-only fence does not protect a later dynamic callback lookup. A refusal-only read guard carries no health, approval or new authority.
+
+When reusing a checked command packet, locate its literal -- argument separator; never infer selector positions from a fixed argv offset. Validate the resulting selectors before any mutation or run.
+
+Validate all required shared-document edit anchors before the first write; an older task branch can contain a rule absent from canonical main. Append only the missing rule while preserving current shared edits.

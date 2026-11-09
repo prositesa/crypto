@@ -429,7 +429,17 @@ def _complete_paper_service_bridge() -> tuple[Callable[[], object], Callable[[],
     def require() -> object:
         definition = declared.get("SERVICE")
         width = len(
-            ("module", "namespace", "kind", "operation", "code", "globals", "cells", "values", "cut")
+            (
+                "module",
+                "namespace",
+                "kind",
+                "operation",
+                "code",
+                "globals",
+                "cells",
+                "values",
+                "cut",
+            )
         )
         if type(definition) is not kind or tuple.__len__(definition) != width:
             raise RuntimeError("PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED")

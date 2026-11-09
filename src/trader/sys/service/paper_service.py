@@ -869,10 +869,14 @@ _register_service, _service_inputs, _service_holders_current = _complete_service
 
 
 if TYPE_CHECKING:
+    from collections.abc import Coroutine
+    from typing import Any
+
     from trader.adapters.base.transport import HttpTransport
     from trader.adapters.binance.budget import WeightBudget
     from trader.adapters.binance.endpoints import HostKind
     from trader.adapters.binance.settings import BinanceReadSettings
+    from trader.marketdata.session import MarketHub, NativePaperHubReads
     from trader_domain.clock import Clock
 
 
@@ -882,12 +886,13 @@ class NativePaperServiceOperations:
 
     kind: type[NativePaperService]
     constructor: Callable[..., None]
-    start: Callable[[NativePaperService], Awaitable[NativePaperRuntime | None]]
-    close: Callable[[NativePaperService], Awaitable[None]]
+    start: Callable[[NativePaperService], Coroutine[Any, Any, NativePaperRuntime | None]]
+    close: Callable[[NativePaperService], Coroutine[Any, Any, None]]
     runtime: Callable[[NativePaperService], NativePaperRuntime | None]
     clock_bundle: Callable[[NativePaperService], NativePaperClockBundle | None]
     market_runtime: Callable[[NativePaperService], MarketRuntime | None]
     construct_parts: Callable[..., BinanceNativeClockParts]
+    hub_reads: Callable[[MarketHub], NativePaperHubReads]
 
 
 class _NativePaperServiceCompletion(tuple[object, ...]):
@@ -915,15 +920,26 @@ def _construct_original_parts(
 
 
 def _service_bridge_operation(selected: str) -> Callable[..., object]:
-    declaration = paper_clock_binding._PAPER_SERVICE_BRIDGE_ORIGINALS  # noqa: SLF001
+    import sys  # noqa: PLC0415 -- Authenticate the specific defining modules before their fields.
+    from types import ModuleType  # noqa: PLC0415
+
     if (
-        type(declaration) is not store_runtime._PaperServiceProviderDeclaration  # noqa: SLF001
+        type(paper_clock_binding) is not ModuleType
+        or type(store_runtime) is not ModuleType
+        or sys.modules.get("trader.admin.ctl.paper_clock_binding") is not paper_clock_binding
+        or sys.modules.get("trader.store.runtime") is not store_runtime
+    ):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
+    binding_namespace, store_namespace = vars(paper_clock_binding), vars(store_runtime)
+    declaration = binding_namespace.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+    if (
+        type(declaration) is not store_namespace.get("_PaperServiceProviderDeclaration")
         or tuple.__len__(declaration)
         != len(("tag", "namespace", "exported", "image", "definitions", "operations", "checker"))
     ):
         raise NativePaperServiceUnavailableError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
     checker = _check_function_role(tuple.__getitem__(declaration, 6))
-    if store_runtime._PAPER_SERVICE_PROVIDER_CANONICAL is not checker:  # noqa: SLF001
+    if store_namespace.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
         raise NativePaperServiceUnavailableError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
     definitions, rows = (tuple.__getitem__(declaration, index) for index in (4, 5))
     if type(definitions) is not tuple or type(rows) is not tuple:
@@ -940,6 +956,49 @@ def _service_bridge_operation(selected: str) -> Callable[..., object]:
         raise NativePaperServiceUnavailableError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
     operation = operations[selected]
     return lambda: operation(declaration)
+
+
+def _complete_service_hub_reads() -> Callable[[MarketHub], NativePaperHubReads]:
+    import sys  # noqa: PLC0415 -- Actual defining module identity at this Service completion.
+    from types import ModuleType  # noqa: PLC0415
+
+    from trader.marketdata import session  # noqa: PLC0415 -- Run the actual Hub declaration; never a type-only or first application-consumer snapshot.
+
+    if type(session) is not ModuleType:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_HUB_READS_REQUIRED")
+    namespace = vars(session)
+    original = namespace.get("_require_native_paper_hub_reads")
+    completion = namespace.get("_NATIVE_PAPER_HUB_READ_COMPLETION")
+    holder = namespace.get("NativePaperHubReads")
+    if type(original) is not FunctionType or type(holder) is not type:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_HUB_READS_REQUIRED")
+    defining: FunctionType = original
+    role = (
+        defining,
+        defining.__code__,
+        defining.__globals__,
+        defining.__closure__,
+        tuple(cell.cell_contents for cell in defining.__closure__ or ()),
+    )
+
+    def reads(hub: MarketHub) -> NativePaperHubReads:
+        if (
+            sys.modules.get("trader.marketdata.session") is not session
+            or namespace.get("_require_native_paper_hub_reads") is not defining
+            or namespace.get("_NATIVE_PAPER_HUB_READ_COMPLETION") is not completion
+            or namespace.get("NativePaperHubReads") is not holder
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_HUB_READS_REQUIRED")
+        _check_function_role(role)
+        result = defining(completion, hub)
+        if type(result) is not holder:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_HUB_READS_REQUIRED")
+        return cast("NativePaperHubReads", result)
+
+    return reads
+
+
+_service_hub_reads = _complete_service_hub_reads()
 
 
 def _complete_native_paper_service() -> tuple[
@@ -993,6 +1052,7 @@ def _complete_native_paper_service() -> tuple[
         ("_observed", _observed),
         ("_construct_original_parts", _construct_original_parts),
         ("_service_bridge_operation", _service_bridge_operation),
+        ("_service_hub_reads", _service_hub_reads),
     )
     functions = (
         *(cast("FunctionType", fn) for fn in methods),
@@ -1038,6 +1098,7 @@ def _complete_native_paper_service() -> tuple[
             vars(kind)["market_runtime"].fget,
         ),
         _construct_original_parts,
+        _service_hub_reads,
     )
     values = tuple(
         (name, getattr(operations, name)) for name in operations_kind.__dataclass_fields__

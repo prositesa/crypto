@@ -775,7 +775,7 @@ import sys
 sys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / 'src')]
 from tests.unit.service.test_native_paper_financial_source import (
     actual_core, actual_unstarted_public_source)
-from trader.admin.ctl import clock_service, market_real_wiring
+from trader.admin.ctl import clock_service, market_real_wiring, paper_clock_binding
 from trader.sys.service import paper_service
 from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractVenue
@@ -815,6 +815,13 @@ with actual_core(Path(sys.argv[2]), clock) as (settings, store, owner):
                     before = vars(kind)['start']
                     setattr(kind, 'start', property(donor))
                     expected = 'PAPER_SERVICE_ORIGINAL_DEFINING_OPERATION_REQUIRED'
+                elif damage == 'binding_module_class':
+                    from types import ModuleType
+                    class DonatedModule(ModuleType):
+                        _PAPER_SERVICE_BRIDGE_ORIGINALS = property(donor)
+                    before = type(paper_clock_binding)
+                    paper_clock_binding.__class__ = DonatedModule
+                    expected = 'PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED'
                 else:
                     original = paper_service._NATIVE_PAPER_SERVICE_COMPLETION
                     copied = tuple.__new__(type(original), original)
@@ -823,6 +830,8 @@ with actual_core(Path(sys.argv[2]), clock) as (settings, store, owner):
                 try:
                     if damage == 'copied_completion':
                         paper_service._require_native_paper_service(copied)
+                    elif damage == 'binding_module_class':
+                        paper_service._service_bridge_operation('require')()
                     else:
                         ops = require()
                         ops.construct_parts(settings=source._bundle._settings,
@@ -838,6 +847,8 @@ with actual_core(Path(sys.argv[2]), clock) as (settings, store, owner):
                 if damage == 'parts_ctor_code':
                     target.__code__ = before
                     del target.__globals__['_SERVICE_TEST_CALLS']
+                elif damage == 'binding_module_class':
+                    paper_clock_binding.__class__ = before
                 elif before is not None:
                     field = '__init__' if damage == 'parts_ctor_property' else 'start'
                     setattr(kind, field, before)
@@ -861,7 +872,14 @@ with actual_core(Path(sys.argv[2]), clock) as (settings, store, owner):
 
 
 @pytest.mark.parametrize(
-    "damage", ["parts_ctor_property", "parts_ctor_code", "operations_slot", "copied_completion"]
+    "damage",
+    [
+        "parts_ctor_property",
+        "parts_ctor_code",
+        "operations_slot",
+        "copied_completion",
+        "binding_module_class",
+    ],
 )
 def test_closed_service_consumer_origin_refuses_before_constructor_and_restores_real_owner(
     tmp_path: Path, damage: str

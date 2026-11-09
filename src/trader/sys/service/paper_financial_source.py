@@ -1,9 +1,9 @@
-"""Closed native PAPER bootstrap and retained original PRIMARY economic source.
+"""Closed native PAPER bootstrap and retained original economic source.
 
 The actual Core/public producer owns policy, seed and funding provenance. Only
-an original actor Task with actual SENT/retained P4 custody may request a native
-operation. Physical FULL accounting/install survives observer withdrawal; this
-source grants no SYSTEM setting, ACK settlement, default runtime or LIVE access.
+an original PRIMARY or distinct SETTING actor Task with actual SENT/P4 custody
+may request its bounded native operation. Physical FULL accounting/install
+survives observer withdrawal; no ACK, default runtime or LIVE grant is issued.
 """
 
 # ruff: noqa: SLF001, TRY301 -- Fixed original composition; cleanup retains real loan failures.
@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from fractions import Fraction
 from hashlib import sha256
-from types import FunctionType, MethodType, ModuleType
+from types import FunctionType, MethodType, ModuleType, TracebackType
 from typing import TYPE_CHECKING, Any, Literal, cast
 
 from pydantic import TypeAdapter
@@ -82,6 +82,7 @@ from trader.store.repos.paper import (
     _NativeEconomicCommit,
     _NativeFlatHistory,
 )
+from trader.store.repos.paper_risk import PaperRiskPublication
 from trader.store.runtime import (
     _NATIVE_FLAT_GENERATION_CURRENT,
     _PAPER_PROFILE_CONFIGURATION_GENERATION,
@@ -148,7 +149,13 @@ from trader_domain.risk_state import (
     StateTransition,
     transition_records,
 )
-from trader_domain.venue_models import OrderRequest, VenueOrder, VenueResult
+from trader_domain.venue_models import (
+    OrderRequest,
+    SettingRequest,
+    VenueConfig,
+    VenueOrder,
+    VenueResult,
+)
 from trader_domain.venue_ports import DispatchToken
 from trader_domain.venue_write_binding import WriteOperation
 from trader_domain.venues import InstrumentKey, VenueId
@@ -157,11 +164,13 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from trader.execution.engine import ExecEngine
+    from trader.execution.intake import IntakeResult
+    from trader.execution.settings_writes import SettingAuditEntry
     from trader.risk.native_paper import NativePaperWork
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_financial import PaperFinancialRepository
     from trader.store.writer_thread import WriterThread
-    from trader.sys.service.paper_order_records import _ActorOwner
+    from trader.sys.service.paper_order_records import _ActorOwner, _SystemStage
     from trader.sys.service.paper_plans import _Owners
     from trader_domain.risk_records import RiskEventRecord, RiskStateRecord
 
@@ -275,6 +284,12 @@ class _EconomicBinding:
     operations: dict[asyncio.Task[object], _EconomicOperation] = field(default_factory=dict)
     issued: dict[int, tuple[_EconomicOperation, tuple[object, ...]]] = field(default_factory=dict)
     failures: list[BaseException] = field(default_factory=list)
+    setting_reads: weakref.WeakKeyDictionary[asyncio.Task[object], _SettingRead] = field(
+        default_factory=weakref.WeakKeyDictionary
+    )
+    setting_results: dict[int, tuple[_SettingResult, tuple[object, ...]]] = field(
+        default_factory=dict
+    )
 
     @property
     def records(self) -> object:
@@ -313,6 +328,7 @@ class _EconomicOperation:
     read_source: object
     deadline_ns: int
     phase: _EconomicPhase
+    setting: object | None = None
 
 
 @dataclass(slots=True)
@@ -334,6 +350,81 @@ class _EconomicPhase:
 class _EconomicOutcome:
     value: object | None = None
     error: BaseException | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _SettingRead:
+    source: weakref.ReferenceType[NativePaperFinancialSource]
+    binding: _EconomicBinding
+    task: weakref.ReferenceType[asyncio.Task[object]]
+    stage: object
+
+
+@dataclass(slots=True)
+class _SettingsReadScope:
+    source: NativePaperFinancialSource
+    venue: PaperVenue
+    context: _SettingRead | None = None
+
+    async def __aenter__(self) -> None:
+        _economic_originals()
+        _origin, binding = _economic_bound(self.source)
+        economic = binding.economic
+        if economic is None or economic.venue is not self.venue or self.context is not None:
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_READ_ORIGINAL_VENUE_REQUIRED")
+        owner, _engine, methods = _economic_actor(economic, source=self.source)
+        task = asyncio.current_task()
+        if task is None or task in economic.setting_reads:
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_READ_FRESH_TASK_REQUIRED")
+        stage = methods["_system_stage"](economic.records, owner, task)
+        _SETTING_READ_SURFACE.check()
+        context = _SettingRead(weakref.ref(self.source), economic, weakref.ref(task), stage)
+        economic.setting_reads[task] = context
+        self.context = context
+        try:
+            _setting_read_current(self.source, self.venue)
+        except BaseException:
+            del economic.setting_reads[task]
+            self.context = None
+            raise
+
+    async def __aexit__(
+        self,
+        error_kind: type[BaseException] | None,
+        error: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        del error_kind, traceback
+        _economic_originals()
+        context = self.context
+        if type(context) is not _SettingRead:
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_READ_CUSTODY_CHANGED")
+        task = context.task()
+        if task is not None and context.binding.setting_reads.get(task) is context:
+            try:
+                if error is None:
+                    _setting_read_current(self.source, self.venue)
+            finally:
+                del context.binding.setting_reads[task]
+        else:
+            failure = NativePaperFinancialUnavailableError("PAPER_SETTING_READ_CUSTODY_CHANGED")
+            if error is None:
+                raise failure
+            context.binding.failures.append(failure)
+        self.context = None
+
+
+@dataclass(slots=True, eq=False)
+class _SettingResult:
+    operation: _EconomicOperation
+    result: VenueResult[VenueConfig]
+    physical: _NativeEconomicCommit
+    saved: PaperSaved
+    publication: PaperRiskPublication
+    publication_bytes: bytes
+    readback: VenueResult[VenueConfig] | None = None
+    readback_saved: PaperSaved | None = None
+    audit: SettingAuditEntry | None = None
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -637,7 +728,11 @@ class NativePaperFinancialSource:
         binding.economic = economic
 
     def economic_in_task(
-        self, venue: PaperVenue, token: DispatchToken, request: OrderRequest, deadline_ns: int
+        self,
+        venue: PaperVenue,
+        token: DispatchToken,
+        request: OrderRequest | SettingRequest,
+        deadline_ns: int,
     ) -> bool:
         _economic_originals()
         origin = _CHECK_SOURCE(self)
@@ -661,14 +756,31 @@ class NativePaperFinancialSource:
         if not venue._lock.locked() or operation.phase.task is not asyncio.current_task():
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_RETAINED_LOCK_REQUIRED")
 
+    def setting_operation_clock(self, venue: PaperVenue) -> PaperOperationClock | None:
+        operation = _economic_operation_current(self, venue)
+        if operation.setting is None:
+            return None
+        cut = operation.phase.funding
+        origin = _CHECK_SOURCE(self)
+        if cut is None or operation.phase.clock is not None:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_SETTING_ORIGINAL_FUNDING_CUT_REQUIRED"
+            )
+        _FUNDING["validate"](origin.funding, cut, max_age_ns=origin.max_age_ns)
+        return PaperOperationClock(cut.utc_ns, cut.mono_ns)
+
     def capture_economic_clock(self, venue: PaperVenue, clock: PaperOperationClock) -> None:
         operation = _economic_operation_current(self, venue)
         if type(clock) is not PaperOperationClock or operation.phase.clock is not None:
             raise NativePaperFinancialUnavailableError(
                 "PAPER_ECONOMIC_ONCE_OPERATION_CLOCK_REQUIRED"
             )
-        known = cast("DecisionReceipt", operation.receipt)
-        approval = known.answer.approval
+        if operation.setting is not None:
+            held = _setting_parent(operation)
+            approval = None if held.answer is None else held.answer.approval
+        else:
+            known = cast("DecisionReceipt", operation.receipt)
+            approval = known.answer.approval
         if (
             approval is None
             or clock.now_utc_ns() >= approval.valid_until_utc_ns
@@ -685,6 +797,27 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ENTRY_NOT_BOUND")
         operation = _economic_operation_current(self, economic.venue)
         record = cast("DispatchRecord", operation.record)
+        if operation.setting is not None:
+            held = _setting_parent(operation)
+            approval = None if held.answer is None else held.answer.approval
+            if (
+                approval is None
+                or approval.provenance is None
+                or type(key) is not DispatchKey
+                or key != record.key
+            ):
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_SETTING_ORIGINAL_PROVENANCE_REQUIRED"
+                )
+            return PaperIntentContext(
+                dispatch_key=key,
+                origin=record.origin.value,
+                limit_set_hash=approval.limit_set_hash,
+                verdict_id=approval.verdict_hash,
+                reservation_id=approval.reservation_id,
+                strategy_version_id=held.intent.strategy_version_id,
+                decision_id=held.intent.decision_id,
+            )
         known = cast("DecisionReceipt", operation.receipt)
         if (
             type(key) is not DispatchKey
@@ -865,6 +998,7 @@ class NativePaperFinancialSource:
             or economic.operations
             or economic.issued
             or economic.failures
+            or economic.setting_results
             or type(token) is not DispatchToken
             or type(request) is not OrderRequest
             or type(deadline_ns) is not int
@@ -996,6 +1130,150 @@ class NativePaperFinancialSource:
             if not transferred:
                 await resources.aclose()
 
+    async def submit_setting(  # noqa: C901, PLR0912, PLR0915 -- Keep original caller/cut/lock transfer within one retained operation.
+        self, venue: PaperVenue, token: DispatchToken, request: SettingRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueConfig]:
+        _economic_originals()
+        origin, binding = _economic_bound(self)
+        economic = binding.economic
+        if (
+            economic is None
+            or economic.venue is not venue
+            or economic.operations
+            or economic.issued
+            or economic.failures
+            or type(token) is not DispatchToken
+            or type(request) is not SettingRequest
+            or type(deadline_ns) is not int
+            or token.key != request.dispatch_key
+            or token.key.purpose is not DispatchPurpose.SETTING_LEVERAGE
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_ACTUAL_SYSTEM_CALL_REQUIRED")
+        owner, engine, methods = _economic_actor(economic, source=self)
+        caller, actor_lease = methods["_task"](economic.records, owner, engine)
+        if actor_lease.recovery or not actor_lease.system:
+            raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_RECOVERY_CANNOT_SEND")
+        stage = methods["_system_stage"](economic.records, owner, caller)
+        repository = owner.repository
+        machine = methods["_snapshot"](economic.records)
+        body = dict(machine.dispatches).get(token.key)
+        if body is None or dict(machine.dispatch_states).get(token.key) != "SENT":
+            raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ACTUAL_TX2_REQUIRED")
+        record = DispatchRecord.from_body(loads_strict(body.encode("ascii")))
+        if (record.key, canonical_bytes(record.body())) not in actor_lease.entries:
+            raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_TX1_TASK_REQUIRED")
+        originals = _economic_dispatch_originals()
+        bind = originals["_bind"]
+        row = engine._row(WriteOperation.LEVERAGE, record.scope.segment)
+        command = bind(WriteOperation.LEVERAGE, row, request, record, venue, engine._boot_id)
+        if command != request:
+            raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_COMMAND_CHANGED")
+        _cutoff, latest_sign = originals["send_window"](record, engine.bounds)
+        # Capture the caller's actual original bound once, before any admission await.
+        deadline = min(deadline_ns, latest_sign)
+        read_deadline = min(deadline, origin.clock.monotonic_ns() + origin.read_wait_ns)
+        if origin.clock.monotonic_ns() >= read_deadline:
+            raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_HORIZON_EXPIRED")
+        resources = AsyncExitStack()
+        transferred = False
+        try:
+            await resources.enter_async_context(repository.admission(RiskBook.PAPER))
+            current_caller, current_lease = methods["_task"](economic.records, owner, engine)
+            if current_caller is not caller or current_lease is not actor_lease:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_ECONOMIC_CALLER_CHANGED_BEFORE_READ"
+                )
+            snapshot = repository.read(RiskBook.PAPER)
+            if snapshot is None:
+                raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_FINANCIAL_ROOT_REQUIRED")
+            read_source = await repository.capture_source_async(
+                snapshot.stamp, deadline_ns=read_deadline
+            )
+            _runtime, _metadata, _storage, _clock, _wait, _pins, _publisher, configured = (
+                _runtime_capture(repository)
+            )
+            # Original READ installed the actual same-caller configuration association.
+            view = configured.capture()
+            if view.activation is None or view.publication_id is None:
+                raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_CURRENT_ACTIVE_REQUIRED")
+            before = repository._capture_root()
+            machine = methods["_snapshot"](economic.records)
+            if (
+                dict(machine.dispatches).get(record.key) != body
+                or dict(machine.dispatch_states).get(record.key) != "SENT"
+            ):
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_ECONOMIC_SENT_CHANGED_DURING_READ"
+                )
+            known = stage.inputs.held
+            current_caller, current_lease = methods["_task"](economic.records, owner, engine)
+            if current_caller is not caller or current_lease is not actor_lease:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_ECONOMIC_CALLER_CHANGED_AFTER_READ"
+                )
+            for key in origin.keys:
+                await _FUNDING["refresh"](
+                    origin.funding,
+                    key,
+                    deadline_ns=read_deadline,
+                    max_age_ns=origin.max_age_ns,
+                )
+            await resources.enter_async_context(venue._lock)
+            _economic_originals()
+            funding = _FUNDING["capture"](origin.funding, max_age_ns=origin.max_age_ns)
+            phase = _EconomicPhase(resources=resources, funding=funding)
+            operation = _EconomicOperation(
+                weakref.ref(self),
+                economic,
+                caller,
+                actor_lease,
+                economic.records,
+                engine,
+                economic.prices,
+                before,
+                repository._digest,
+                machine,
+                repository._store,
+                configured,
+                repository._configuration,
+                record,
+                request,
+                canonical_bytes(request.model_dump(mode="json")),
+                token,
+                known,
+                _setting_parent_fingerprint(stage),
+                read_source,
+                deadline,
+                phase,
+                setting=stage,
+            )
+            ready = asyncio.Event()
+            task = binding.loop.create_task(self._run_economic(operation, ready))
+            phase.task = task
+            economic.operations[task] = operation
+            witness = tuple(getattr(operation, name) for name in _ECONOMIC_OPERATION_FIELDS)
+            economic.issued[id(operation)] = operation, witness
+            _ECONOMIC_ORIGINS[operation] = witness
+            transferred = True
+            ready.set()
+            try:
+                outcome = await asyncio.shield(task)
+                _economic_originals()
+            except BaseException:
+                # This revokes permission only. The actual worker/resources remain retained.
+                phase.revoked = True
+                raise
+            if outcome.error is not None:
+                raise outcome.error
+            if type(outcome.value) is not VenueResult:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_ECONOMIC_ORIGINAL_VENUE_RESULT_REQUIRED"
+                )
+            return cast("VenueResult[VenueConfig]", outcome.value)
+        finally:
+            if not transferred:
+                await resources.aclose()
+
     async def _run_economic(
         self, operation: _EconomicOperation, ready: asyncio.Event
     ) -> _EconomicOutcome:
@@ -1008,11 +1286,20 @@ class NativePaperFinancialSource:
             return outcome
         try:
             _economic_operation_current(self, operation.binding.venue)
-            outcome.value = await operation.binding.venue.submit_order(
-                cast("DispatchToken", operation.token),
-                cast("OrderRequest", operation.request),
-                deadline_ns=operation.deadline_ns,
-            )
+            if operation.setting is None:
+                outcome.value = await operation.binding.venue.submit_order(
+                    cast("DispatchToken", operation.token),
+                    cast("OrderRequest", operation.request),
+                    deadline_ns=operation.deadline_ns,
+                )
+            else:
+                outcome.value = await operation.binding.venue.set_leverage(
+                    cast("DispatchToken", operation.token),
+                    cast("SettingRequest", operation.request),
+                    deadline_ns=operation.deadline_ns,
+                )
+                if operation.phase.physical is not None:
+                    self._retain_setting_result(operation, outcome.value)
         except (Exception, asyncio.CancelledError, SystemExit, KeyboardInterrupt) as error:  # noqa: BLE001 -- Same original error is carried through actual cleanup, then raised by its observer.
             outcome.error = error
         finally:
@@ -1050,7 +1337,7 @@ class NativePaperFinancialSource:
         clock = operation.phase.clock
         if (
             type(transition) is not PaperTransition
-            or transition.operation != "SUBMIT_ORDER"
+            or transition.operation != ("SUBMIT_ORDER" if operation.setting is None else "LEVERAGE")
             or transition.scope != venue.scope
             or clock is None
             or transition.utc_ns != clock.now_utc_ns()
@@ -1102,32 +1389,59 @@ class NativePaperFinancialSource:
         projection = native_paper_projection(cast("Any", operation.read_source))
         if history.financial != projection.cut:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_SAME_FINANCIAL_CUT_REQUIRED")
-        known = cast("DecisionReceipt", operation.receipt)
-        if known.context is None:
-            raise NativePaperFinancialUnavailableError(
-                "PAPER_ECONOMIC_ORIGINAL_DECISION_CONTEXT_REQUIRED"
+        if operation.setting is None:
+            known = cast("DecisionReceipt", operation.receipt)
+            if known.context is None:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_ECONOMIC_ORIGINAL_DECISION_CONTEXT_REQUIRED"
+                )
+            decoded = decode_decision_context(
+                known.context.context_bytes, expected_context_hash=known.context.context_hash
             )
-        decoded = decode_decision_context(
-            known.context.context_bytes, expected_context_hash=known.context.context_hash
-        )
-        approval = known.answer.approval
-        if approval is None or approval.provenance is None:
-            raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_APPROVAL_REQUIRED")
-        financial = PaperIntentFinancial(
-            dispatch_key=cast("DispatchRecord", operation.record).key,
-            is_fast=decoded.payload.decision.policy.fast,
-            declared_stop=approval.provenance.declared_stop,
-        )
+            approval = known.answer.approval
+            if approval is None or approval.provenance is None:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_ECONOMIC_ORIGINAL_APPROVAL_REQUIRED"
+                )
+            financial = PaperIntentFinancial(
+                dispatch_key=cast("DispatchRecord", operation.record).key,
+                is_fast=decoded.payload.decision.policy.fast,
+                declared_stop=approval.provenance.declared_stop,
+            )
+        else:
+            held = _setting_parent(operation)
+            approval = None if held.answer is None else held.answer.approval
+            if approval is None or approval.provenance is None:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_SETTING_ORIGINAL_FINANCIAL_PARENT_REQUIRED"
+                )
+            stage = cast("Any", operation.setting)
+            financial = PaperIntentFinancial(
+                dispatch_key=cast("DispatchRecord", operation.record).key,
+                is_fast=stage.inputs.inputs.is_fast,
+                declared_stop=approval.provenance.declared_stop,
+            )
         previous = history.financial.inputs
         existing = tuple(
             row for row in previous.intents if row.dispatch_key == financial.dispatch_key
         )
         if existing and existing != (financial,):
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_INTENT_CHANGED")
-        cut = _FUNDING["capture"](origin.funding, max_age_ns=origin.max_age_ns)
+        cut = (
+            _FUNDING["capture"](origin.funding, max_age_ns=origin.max_age_ns)
+            if operation.setting is None
+            else operation.phase.funding
+        )
+        if cut is None or (operation.setting is not None and cut.utc_ns != proposed.utc_ns):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_SETTING_ORIGINAL_OPERATION_CUT_CHANGED"
+            )
+        _FUNDING["validate"](origin.funding, cut, max_age_ns=origin.max_age_ns)
         inputs = PaperFinancialInputs(
             utc_ns=proposed.utc_ns,
-            source="NATIVE_ORIGINAL_PRIMARY_SENT_OPERATION",
+            source="NATIVE_ORIGINAL_PRIMARY_SENT_OPERATION"
+            if operation.setting is None
+            else "NATIVE_ORIGINAL_SYSTEM_SETTING_SENT_OPERATION",
             prices=previous.prices,
             funding=cut.forecasts,
             intents=previous.intents if existing else (*previous.intents, financial),
@@ -1308,6 +1622,209 @@ class NativePaperFinancialSource:
             binding.cut = None
             binding.task = None
 
+    def settings_reads(self, venue: PaperVenue) -> _SettingsReadScope:
+        """An original owned read scope, not a contextlib-donated method wrapper."""
+        _economic_originals()
+        return _SettingsReadScope(self, venue)
+
+    def _retain_setting_result(self, operation: _EconomicOperation, result: object) -> None:
+        """Keep the actual original result and physical FULL, never a report label."""
+        _economic_originals()
+        if (
+            operation.setting is None
+            or type(result) is not VenueResult
+            or type(result.snapshot) is not VenueConfig
+            or not result.outcome.data_trustworthy
+            or type(operation.phase.physical) is not _NativeEconomicCommit
+            or not operation.phase.installed
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_ACTUAL_FULL_RESULT_REQUIRED")
+        paper = _paper(_CHECK_SOURCE(self).bound[0])
+        receipt = operation.phase.physical
+        _economic_store_method(paper, "verify_economic_commit")(paper, receipt)
+        saved = receipt.full.saved
+        request = cast("SettingRequest", operation.request)
+        if (
+            saved.transition.operation != "LEVERAGE"
+            or saved.transition.scope != request.scope
+            or saved.transition.operation_id
+            != operation.binding.venue._dispatch_id(request.dispatch_key)
+            or saved.transition.reply_kind != "CONFIG"
+            or VenueConfig.model_validate_json(saved.transition.reply_json, strict=True)
+            != result.snapshot
+        ):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_SETTING_ORIGINAL_SAVED_RESULT_CHANGED"
+            )
+        publication = receipt.publication
+        if type(publication) is not PaperRiskPublication:
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_ACTUAL_PUBLICATION_REQUIRED")
+        body = canonical_bytes(publication.value.model_dump())
+        proof = _SettingResult(
+            operation, cast("VenueResult[VenueConfig]", result), receipt, saved, publication, body
+        )
+        operation.binding.setting_results[id(operation.setting)] = (
+            proof,
+            (operation, result, receipt, saved, publication, body),
+        )
+
+    async def setting_symbol_config(
+        self, venue: PaperVenue, key: InstrumentKey, *, deadline_ns: int
+    ) -> VenueResult[VenueConfig]:
+        context = _setting_read_current(self, venue)
+        if context is None:
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_READ_CONTEXT_REQUIRED")
+        _economic_venue_binding(self, venue)
+        method = dict(_NATIVE_FLAT_VENUE_DECLARATION[1])["symbol_config"]
+        result = cast("VenueResult[VenueConfig]", await method(venue, key, deadline_ns=deadline_ns))
+        _setting_read_current(self, venue)
+        pending = context.binding.setting_results.get(id(context.stage))
+        if pending is not None:
+            proof = pending[0]
+            if (
+                proof.readback_saved is None
+                or proof.readback_saved.event_id != proof.saved.event_id
+                or encode_transition(proof.readback_saved.transition)
+                != encode_transition(proof.saved.transition)
+                or type(result) is not VenueResult
+                or type(result.snapshot) is not VenueConfig
+                or not result.outcome.data_trustworthy
+                or result.snapshot != proof.result.snapshot
+            ):
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_SETTING_ORIGINAL_READBACK_REQUIRED"
+                )
+            proof.readback = result
+        return result
+
+    def finish_setting(self, venue: PaperVenue, audit: SettingAuditEntry) -> object:
+        context = _setting_read_current(self, venue)
+        if context is None:
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_READ_CONTEXT_REQUIRED")
+        pending = context.binding.setting_results.get(id(context.stage))
+        if pending is None:
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_ORIGINAL_RESULT_UNAVAILABLE")
+        proof = pending[0]
+        from trader.execution.settings_writes import (  # noqa: PLC0415 -- Original defining completion, no donated Audit DTO.
+            _NATIVE_PAPER_SETTINGS_WRITER_COMPLETION,
+            _require_native_paper_settings_writer,
+        )
+        from trader.execution.system import SystemStatus  # noqa: PLC0415
+
+        kinds = _require_native_paper_settings_writer(_NATIVE_PAPER_SETTINGS_WRITER_COMPLETION)
+        if (
+            type(kinds) is not tuple
+            or len(kinds)
+            != len(("SettingsWriter", "SettingTarget", "SettingsOutcome", "SettingAuditEntry"))
+            or type(audit) is not kinds[-1]
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_ORIGINAL_AUDIT_REQUIRED")
+        request = cast("SettingRequest", proof.operation.request)
+        if (
+            audit.key != request.key
+            or audit.operation is not WriteOperation.LEVERAGE
+            or audit.leverage != request.leverage
+            or audit.margin_type is not None
+            or audit.status is not SystemStatus.RECORDED
+            or audit.exchange_code != proof.result.outcome.exchange_code
+            or proof.readback is None
+        ):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_SETTING_AUDIT_RESULT_READBACK_CHANGED"
+            )
+        proof.audit = audit
+        self.setting_outcome_details(proof)
+        return proof
+
+    def setting_outcome_details(self, candidate: object) -> tuple[DispatchRecord, str]:
+        _economic_originals()
+        _origin, binding = _economic_bound(self)
+        economic = binding.economic
+        _SETTING_RESULT_SURFACE.check()
+        if economic is None or type(candidate) is not _SettingResult:
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_UNISSUED_OUTCOME")
+        proof = candidate
+        operation = proof.operation
+        context = _setting_read_current(self, economic.venue)
+        pending = economic.setting_results.get(id(operation.setting))
+        if (
+            context is None
+            or operation.setting is not context.stage
+            or pending is None
+            or pending[0] is not proof
+            or any(
+                actual is not original
+                for actual, original in zip(
+                    (
+                        proof.operation,
+                        proof.result,
+                        proof.physical,
+                        proof.saved,
+                        proof.publication,
+                        proof.publication_bytes,
+                    ),
+                    pending[1],
+                    strict=True,
+                )
+            )
+            or proof.readback is None
+            or proof.audit is None
+            or not operation.phase.reaped
+            or not operation.phase.installed
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_OUTCOME_CUSTODY_CHANGED")
+        if (
+            proof.physical.publication is not proof.publication
+            or canonical_bytes(proof.publication.value.model_dump()) != proof.publication_bytes
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_PHYSICAL_PUBLICATION_CHANGED")
+        value = proof.publication.value
+        if value.operation != "ECONOMIC" or value.economic_event_id is None:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_SETTING_ORIGINAL_ECONOMIC_PUBLICATION_REQUIRED"
+            )
+        # This is the actual combined ECONOMIC publication, not Saved.event_id.
+        payload = canonical_bytes(
+            {
+                "format": "trader.native-setting-outcome.v1",
+                "setting_publication_id": proof.publication.event_id,
+                "economic_event_id": value.economic_event_id,
+                "economic_audit_sequence": value.economic_audit_sequence,
+                "economic_cut_sha256": value.economic_cut_sha256,
+                "result_json": canonical_bytes(
+                    loads_strict(
+                        TypeAdapter(VenueResult[VenueConfig]).dump_json(
+                            proof.result, warnings="error"
+                        )
+                    )
+                ).decode("ascii"),
+                "readback_json": canonical_bytes(
+                    loads_strict(
+                        TypeAdapter(VenueResult[VenueConfig]).dump_json(
+                            proof.readback, warnings="error"
+                        )
+                    )
+                ).decode("ascii"),
+                "audit_json": canonical_bytes(
+                    loads_strict(
+                        TypeAdapter(type(proof.audit)).dump_json(proof.audit, warnings="error")
+                    )
+                ).decode("ascii"),
+            }
+        ).decode("ascii")
+        return cast("DispatchRecord", operation.record), payload
+
+    def retire_setting(self, candidate: object) -> None:
+        record, _payload = self.setting_outcome_details(candidate)
+        proof = cast("_SettingResult", candidate)
+        owner, _engine, methods = _economic_actor(proof.operation.binding, source=self)
+        machine = methods["_snapshot"](proof.operation.binding.records)
+        if dict(machine.dispatch_states).get(record.key) != "OUTCOME":
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_OUTCOME_FULL_UNCONFIRMED")
+        if owner.repository.machine_snapshot() is not machine:
+            raise NativePaperFinancialUnavailableError("PAPER_SETTING_OUTCOME_MACHINE_CHANGED")
+        del proof.operation.binding.setting_results[id(proof.operation.setting)]
+
     async def latest(self, venue: PaperVenue) -> PaperSaved | None:
         if _economic_task_operation(self, venue) is not None:
             operation = _economic_operation_current(self, venue)
@@ -1323,12 +1840,40 @@ class NativePaperFinancialSource:
             result = await paper.owner.run(read)
             _economic_operation_current(self, venue)
             return result
+        setting = _setting_read_current(self, venue, optional=True)
+        if setting is not None:
+            _origin, binding = _bound(self)
+            paper = _paper(binding)
+            owner, _engine, _methods = _economic_actor(setting.binding, source=self)
+            before = owner.repository._capture_root()
+
+            def read_setting(writer: WriterConnection) -> PaperSaved | None:
+                _economic_store_method(paper, "_home")(paper, writer)
+                return cast(
+                    "PaperSaved | None", _economic_store_method(paper, "latest")(paper, venue.scope)
+                )
+
+            result = await paper.owner.run(read_setting)
+            _setting_read_current(self, venue)
+            current = owner.repository._capture_root()
+            if current.head != before.head or any(
+                getattr(current, name) is not getattr(before, name)
+                for name in ("books", "receipts", "contexts", "records")
+            ):
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_SETTING_READ_FINANCIAL_ROOT_CHANGED"
+                )
+            pending = setting.binding.setting_results.get(id(setting.stage))
+            if pending is not None:
+                pending[0].readback_saved = result
+            return result
         _origin, binding = _venue(self, venue)
         paper = _paper(binding)
         return await paper.owner.run(lambda _writer: paper.latest(venue.scope))
 
     async def install(self, venue: PaperVenue, saved: PaperSaved) -> None:
-        _origin, binding = _venue(self, venue)
+        setting = _setting_read_current(self, venue, optional=True)
+        _origin, binding = _bound(self) if setting is not None else _venue(self, venue)
         paper = _paper(binding)
 
         def install(writer: WriterConnection) -> None:
@@ -2235,6 +2780,33 @@ def _economic_actor(
     return owner, engine, operations
 
 
+def _setting_read_current(
+    source: NativePaperFinancialSource, venue: PaperVenue, *, optional: bool = False
+) -> _SettingRead | None:
+    _economic_originals()
+    _origin, binding = _economic_bound(source)
+    economic = binding.economic
+    task = asyncio.current_task()
+    context = None if economic is None or task is None else economic.setting_reads.get(task)
+    if context is None and optional:
+        return None
+    _SETTING_READ_SURFACE.check()
+    if (
+        economic is None
+        or task is None
+        or type(context) is not _SettingRead
+        or context.binding is not economic
+        or context.source() is not source
+        or context.task() is not task
+        or economic.venue is not venue
+    ):
+        raise NativePaperFinancialUnavailableError("PAPER_SETTING_READ_UNISSUED_CONTEXT")
+    owner, _engine, methods = _economic_actor(economic, source=source)
+    if methods["_system_stage"](economic.records, owner, task) is not context.stage:
+        raise NativePaperFinancialUnavailableError("PAPER_SETTING_READ_ORIGINAL_STAGE_CHANGED")
+    return context
+
+
 def _economic_task_operation(
     source: NativePaperFinancialSource, venue: PaperVenue
 ) -> _EconomicOperation | None:
@@ -2393,7 +2965,7 @@ def _economic_worker_current(
         or repository._configuration is not operation.configuration_epoch
         or repository.paper_configuration(RiskBook.PAPER) is not operation.configuration
         or not operation.binding.venue._lock.locked()
-        or _fingerprint(cast("DecisionReceipt", operation.receipt)) != operation.receipt_fingerprint
+        or _operation_parent_fingerprint(operation) != operation.receipt_fingerprint
     ):
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_PREEFFECT_CURRENTNESS_LOST")
 
@@ -2440,13 +3012,49 @@ def _economic_operation_current(
         or actor_owner.repository._capture_root() is not operation.before
         or actor_owner.repository._store is not operation.backend
         or actor_owner.repository._digest != operation.previous_digest
-        or _fingerprint(cast("DecisionReceipt", operation.receipt)) != operation.receipt_fingerprint
+        or _operation_parent_fingerprint(operation) != operation.receipt_fingerprint
     ):
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_CALLER_OR_ROOT_CHANGED")
     return operation
 
 
 _ECONOMIC_OPERATION_FIELDS = tuple(_EconomicOperation.__annotations__)
+_SETTING_READ_SURFACE = _surface(_SettingRead)
+_SETTING_RESULT_SURFACE = _surface(_SettingResult)
+
+
+def _setting_parent(operation: _EconomicOperation) -> IntakeResult:
+    source = operation.source()
+    if source is None or operation.setting is None:
+        raise NativePaperFinancialUnavailableError("PAPER_SETTING_ACTUAL_PARENT_REQUIRED")
+    owner, _engine, methods = _economic_actor(operation.binding, source=source)
+    stage = cast("_SystemStage", methods["_system_stage"](operation.actor, owner, operation.caller))
+    if stage is not operation.setting or operation.receipt is not stage.inputs.held:
+        raise NativePaperFinancialUnavailableError("PAPER_SETTING_ORIGINAL_PARENT_CHANGED")
+    return stage.inputs.held
+
+
+def _setting_parent_fingerprint(stage: _SystemStage) -> str:
+    held = stage.inputs.held
+    if held.answer is None:
+        raise NativePaperFinancialUnavailableError("PAPER_SETTING_PARENT_ANSWER_REQUIRED")
+    return sha256(
+        canonical_bytes(
+            {
+                "intent": loads_strict(held.intent.model_dump_json().encode("utf-8")),
+                "answer": loads_strict(held.answer.model_dump_json().encode("utf-8")),
+                "policy_hash": stage.inputs.inputs.policy_hash,
+                "is_fast": stage.inputs.inputs.is_fast,
+            }
+        )
+    ).hexdigest()
+
+
+def _operation_parent_fingerprint(operation: _EconomicOperation) -> str:
+    if operation.setting is None:
+        return _fingerprint(cast("DecisionReceipt", operation.receipt))
+    _setting_parent(operation)
+    return _setting_parent_fingerprint(cast("_SystemStage", operation.setting))
 
 
 def _economic_known(root: object, record: DispatchRecord) -> DecisionReceipt:
@@ -2517,6 +3125,9 @@ _ECONOMIC_HOLDERS = tuple(
         ("_EconomicOperation", _EconomicOperation),
         ("_EconomicPhase", _EconomicPhase),
         ("_EconomicOutcome", _EconomicOutcome),
+        ("_SettingRead", _SettingRead),
+        ("_SettingsReadScope", _SettingsReadScope),
+        ("_SettingResult", _SettingResult),
         ("_EconomicContractPrices", _EconomicContractPrices),
         ("NativePaperFinancialSource", NativePaperFinancialSource),
     )

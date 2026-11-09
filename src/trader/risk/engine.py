@@ -1870,6 +1870,8 @@ class PaperSettingInputs:
     expected: AdmissionStamp
     inputs: RiskInputs
     limits: RiskLimitSet
+    is_fast: bool
+    policy_hash: str
 
 
 async def _read_native_paper_setting_inputs(
@@ -1916,13 +1918,15 @@ async def _read_native_paper_setting_inputs(
         raise InvalidCommit("PAPER_SETTINGS_ORIGINAL_INPUT_READ_REQUIRED")
     definition(engine)
     _bind(packet, content_hash(original), expected, RiskBook.PAPER)
-    if packet.limits is None:
+    if packet.limits is None or packet.policy is None:
         raise InvalidCommit("PAPER_SETTINGS_CURRENT_LIMITS_UNAVAILABLE")
     result = reading_kind(
         content_hash(original),
         _copied_stamp(expected),
         _model(RiskInputs, packet.inputs),
         _model(RiskLimitSet, packet.limits),
+        packet.policy.fast,
+        decision_policy_hash(packet.policy, packet.aggregate),
     )
     current = _setting_runtime_capture(repository)
     end = clock.monotonic_ns()
@@ -1971,6 +1975,7 @@ def _complete_native_paper_setting_read() -> _SettingCallable[[RiskEngine], _Set
             "_copied_stamp",
             "_bind",
             "content_hash",
+            "decision_policy_hash",
             "_SETTING_ENGINE_CHECK",
             "_setting_runtime_capture",
         )

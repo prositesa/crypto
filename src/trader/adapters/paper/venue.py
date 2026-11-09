@@ -750,7 +750,9 @@ class PaperVenue:
 
     def _local_clock(self, deadline_ns: int) -> PaperOperationClock:
         try:
-            clock = self._clock()
+            source, methods = _economic_access(self.store)
+            captured = None if source is None else methods["setting_operation_clock"](source, self)
+            clock = self._clock() if captured is None else captured
         except ValueError as error:
             raise _LocalRefusalError("exchange_time_unavailable") from error
         if clock.monotonic_ns() >= deadline_ns:
@@ -1108,6 +1110,16 @@ class PaperVenue:
     async def set_leverage(
         self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int
     ) -> VenueResult[VenueConfig]:
+        source, methods = _economic_access(self.store)
+        if source is not None and not methods["economic_in_task"](
+            source, self, token, request, deadline_ns
+        ):
+            return cast(
+                "VenueResult[VenueConfig]",
+                await methods["submit_setting"](
+                    source, self, token, request, deadline_ns=deadline_ns
+                ),
+            )
         return await self._write(
             "LEVERAGE",
             token,

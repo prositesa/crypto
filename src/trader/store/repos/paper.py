@@ -48,8 +48,9 @@ from trader.risk.native_paper import (
     NativePaperCalculation,
     NativePaperJournalPhysicalCommit,
     NativePaperMachineSnapshot,
-    NativePaperOperationResult,
     NativePaperPhysicalCommit,
+    NativePaperPublicationCalculation,
+    NativePaperPublicationResult,
     NativePaperRestoreData,
     NativePaperRiskRepository,
     NativePaperWork,
@@ -57,9 +58,13 @@ from trader.risk.native_paper import (
     PaperDecisionCalculation,
     PaperEntryCalculation,
     PaperExpiryCalculation,
+    PaperJournalCalculation,
     PaperStateCalculation,
+    _account_native_paper_journal,
+    _check_native_paper_journal,
     _issue_native_paper_backend,
     _issue_native_paper_commit,
+    _issue_native_paper_journal_commit,
     _journal_receipt_originals,
     _make_native_paper_issuer,
     decode_paper_root,
@@ -68,6 +73,7 @@ from trader.risk.native_paper import (
     prepare_native_paper_decision,
     prepare_native_paper_entry,
     prepare_native_paper_expiry,
+    prepare_native_paper_journal,
     prepare_native_paper_states,
 )
 from trader.risk.paper_config import (
@@ -111,7 +117,8 @@ from trader.store.repos.paper_risk import (
 )
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exec_machine import EvidenceSource, OrderRecord
+from trader_domain.exec_journal import note_payload
+from trader_domain.exec_machine import EvidenceSource, LocalAction, OrderRecord
 from trader_domain.paper_config import native_paper_configuration_bytes
 from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec
@@ -538,7 +545,7 @@ class PaperRepository:
             ],
         ] = {}
         self._native_returns: dict[
-            NativePaperWork, NativePaperCalculation | NativePaperSourceV2
+            NativePaperWork, NativePaperPublicationCalculation | NativePaperSourceV2
         ] = {}
         self._native_flat_reads: weakref.WeakKeyDictionary[
             _NativeFlatHistory, tuple[weakref.ReferenceType[WriterConnection], bytes]
@@ -795,7 +802,7 @@ class PaperRepository:
     def _verify_native_return(
         self,
         work: NativePaperWork | NativePaperConfigurationWork,
-        result: NativePaperOperationResult | NativePaperSourceV2,
+        result: NativePaperPublicationResult | NativePaperSourceV2,
     ) -> None:
         if type(work) is NativePaperConfigurationWork:
             if (
@@ -815,6 +822,14 @@ class PaperRepository:
             or work._capture.backend._source is not self  # noqa: SLF001 -- Original issued work/Store receipt custody.
         ):
             raise RepositoryError("PAPER_NATIVE_ACTUAL_WRITER_RETURN_REQUIRED")
+        if type(result) is PaperJournalCalculation and result.applied:
+            journal_receipt = self._native_commits.get(work)
+            if (
+                type(journal_receipt) is not NativePaperJournalPhysicalCommit
+                or journal_receipt.calculation is not result
+            ):
+                raise RepositoryError("PAPER_NATIVE_JOURNAL_ACTUAL_FULL_RETURN_REQUIRED")
+            self._verify_native_commit(work, journal_receipt)
         if type(result) is NativePaperSourceV2:
             checkpoint = self._native_machine_returns.get(work)
             if checkpoint is None or work._machine_snapshot is not checkpoint:  # noqa: SLF001 -- Actual native return registry, not a supplied field alone.
@@ -1010,9 +1025,140 @@ class PaperRepository:
         self._configuration_current.add(work)
         return result
 
-    def _publish_native_decision(  # noqa: C901, PLR0915 -- Concrete original owner/closed work boundary; original algorithms retained.
+    def _publish_native_journal(self, work: NativePaperWork) -> PaperJournalCalculation:  # noqa: C901, PLR0915 -- Keep actual same-Writer/FULL/receipt boundary together.
+        """One original E2 and optional O2 H1 successor in paper.db FULL."""
+        if (
+            type(work) is not NativePaperWork
+            or work._owner is not self._native_owner  # noqa: SLF001 -- Exact same original owner before any effect.
+            or work._backend is not self._native_backend  # noqa: SLF001
+            or work._kind is not NativePaperWorkKind.JOURNAL  # noqa: SLF001
+        ):
+            raise RepositoryConflictError("PAPER_JOURNAL_ORIGINAL_WORK_REQUIRED")
+        work.check(caller=False)
+        self._verify_native_owner()
+        captured = _check_native_paper_journal(work._capture.journal, caller=False)  # noqa: SLF001 -- Actual actor/Task loan before Writer queue.
+        owner, financial, clock = self.owner, self.financial, self.owner.clock
+        configured = work._owner.paper_configuration(RiskBook.PAPER)  # noqa: SLF001 -- Actual currently bound native configuration, never a settings DTO.
+        deadline = work._deadline_ns  # noqa: SLF001 -- Once-armed original observation/send minimum.
+        sending = captured.evidence.action is LocalAction.TX2_COMMITTED
+        if sending:
+            if type(configured) is not NativePaperConfigurationOwner or deadline is None:
+                raise RepositoryConflictError("PAPER_JOURNAL_ORIGINAL_SEND_CONFIGURATION_REQUIRED")
+            configured.check_generation(deadline_ns=deadline)
+
+        def publish(writer: WriterConnection) -> PaperJournalCalculation:
+            if writer.transaction_active or not owner.audit_connection_is_owned(writer):
+                raise RepositoryError("PAPER_JOURNAL_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+            self._sync(writer, self._financial_scopes)
+            before = self._fingerprint(writer)
+            journal, current, cut = self._risk, self._risk_publication, self._financial_cut
+            if journal is None or current is None or cut is None:
+                raise RepositoryError("PAPER_JOURNAL_CURRENT_PUBLICATION_REQUIRED")
+            digest = work._capture.risk_digest  # noqa: SLF001 -- Original immutable predecessor, never observer state.
+            machine = self._capture_machine_pending(writer, digest)
+            if (
+                machine != captured.machine
+                or current.event_id != captured.machine.publication_id
+                or captured.repository is not work._owner  # noqa: SLF001 -- Original actual work owner join.
+                or captured.root is not work._before  # noqa: SLF001
+            ):
+                raise RepositoryConflictError("PAPER_JOURNAL_MACHINE_PREDECESSOR_CHANGED")
+            source = journal.capture_source(writer, cut)
+            if (
+                source.risk_revision != captured.root.books[RiskBook.PAPER].revision
+                or source.risk_audit_head != captured.root.head
+                or source.reservation_ledger != captured.root.books[RiskBook.PAPER].ledger
+            ):
+                raise RepositoryConflictError("PAPER_JOURNAL_FINANCIAL_PREDECESSOR_CHANGED")
+            calculated = prepare_native_paper_journal(
+                captured.root,
+                machine,
+                captured.record,
+                captured.evidence,
+                parent=digest,
+            )
+            if not calculated.applied:
+                if self._fingerprint(writer) != before:
+                    raise RepositoryConflictError("PAPER_JOURNAL_NO_EFFECT_CAPTURE_CHANGED")
+                work._publication, work._cut = current, cut  # noqa: SLF001 -- Actual original same-Writer no-effect observation.
+                return calculated
+            old_dispatch = dict(machine.dispatches).get(captured.record.key)
+            old_order = dict(machine.orders).get(captured.record.key)
+            if old_dispatch is None or old_order is None:
+                raise RepositoryConflictError("PAPER_JOURNAL_EXISTING_TX1_REQUIRED")
+            note = loads_strict(note_payload(captured.record.key, captured.evidence))
+            if not isinstance(note, dict):
+                raise RepositoryError("PAPER_JOURNAL_ORIGINAL_EVIDENCE_REQUIRED")
+            step = calculated.step
+            value = PaperRiskEvent(
+                format="trader.paper-risk-publication.v2",
+                operation="JOURNAL",
+                parent_publication_id=current.event_id,
+                policy_sha256=cut.policy_sha256,
+                economic_event_id=current.value.economic_event_id,
+                economic_audit_sequence=current.value.economic_audit_sequence,
+                economic_cut_sha256=sha256(encode_financial(cut)).hexdigest(),
+                risk_codec="UNCHANGED" if step is None else "STEP",
+                risk_json=None if step is None else step.decode("ascii"),
+                risk_payload_sha256=None if step is None else sha256(step).hexdigest(),
+                risk_audit_sequences=(),
+                dispatch_previous_sha256=sha256(old_dispatch.encode("ascii")).hexdigest(),
+                dispatch_json=canonical_bytes(captured.record.body()).decode("ascii"),
+                effects={},
+                order_previous_sha256=sha256(old_order.encode("ascii")).hexdigest(),
+                order_json=canonical_bytes(
+                    loads_strict(TypeAdapter(OrderRecord).dump_json(calculated.order))
+                ).decode("ascii"),
+                order_evidence_json=canonical_bytes(note["evidence"]).decode("ascii"),
+                plan_origin_json=None,
+            )
+            with writer.transaction():
+                work.check(caller=False)
+                if (
+                    self._fingerprint(writer) != before
+                    or self.owner is not owner
+                    or self.financial is not financial
+                    or owner.clock is not clock
+                    or self._risk_publication is not current
+                    or self._financial_cut is not cut
+                ):
+                    raise RepositoryConflictError("PAPER_JOURNAL_CAPTURE_CHANGED_BEFORE_EFFECT")
+                if journal.append_records_pending(writer, value):
+                    raise RepositoryConflictError("PAPER_JOURNAL_CANNOT_APPEND_RISK_RECORD")
+                publication_id = journal.publish_pending(writer, value, cut)
+                machine_after = journal.preview_machine(value)
+                checkpoint = native_paper_machine_snapshot_type()(
+                    publication_id,
+                    digest if step is None else sha256(step).hexdigest(),
+                    machine_after.dispatches,
+                    machine_after.orders,
+                    machine_after.dispatch_states,
+                )
+            receipt = _issue_native_paper_journal_commit(
+                work, calculated, owner, publication_id, checkpoint
+            )
+            self._native_commits[work] = receipt
+            self._native_machine_commits[work] = receipt, checkpoint
+            work._machine_snapshot = checkpoint  # noqa: SLF001 -- Registry authenticates actual post-FULL machine.
+            work._physical_commit = receipt  # noqa: SLF001
+            _account_native_paper_journal(work._owner, work, receipt)  # noqa: SLF001 -- Captured original accounting before replay/currentness.
+            self._trust = None
+            self._sync(writer, self._financial_scopes)
+            work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001
+            return calculated
+
+        result = owner.call(publish)
+        self._native_returns[work] = result
+        work._physical_result = result  # noqa: SLF001 -- Original Writer callback actually returned.
+        if sending:
+            if type(configured) is not NativePaperConfigurationOwner or deadline is None:
+                raise RepositoryConflictError("PAPER_JOURNAL_ORIGINAL_SEND_CONFIGURATION_REQUIRED")
+            configured.check_generation(deadline_ns=deadline)
+        return result
+
+    def _publish_native_decision(  # noqa: C901, PLR0912, PLR0915 -- Concrete original owner/closed work boundary; original algorithms retained.
         self, work: NativePaperWork | NativePaperConfigurationWork
-    ) -> NativePaperOperationResult:
+    ) -> NativePaperPublicationResult:
         """Calculate, append original risk records and STEP in ONE original FULL unit."""
         if type(work) is NativePaperConfigurationWork:
             return self._publish_native_configuration(work)
@@ -1024,6 +1170,22 @@ class PaperRepository:
             raise RepositoryError("PAPER_NATIVE_ORIGINAL_WORK_REQUIRED")
         work.check(caller=False)
         self._verify_native_owner()
+        if work._kind is NativePaperWorkKind.JOURNAL:  # noqa: SLF001 -- Distinct actual actor-owned work variant.
+            if (
+                PaperRepository is not _PAPER_JOURNAL_CLASS
+                or vars(_PAPER_JOURNAL_CLASS).get("_publish_native_journal")
+                is not _PAPER_JOURNAL_PUBLISH
+                or _PAPER_JOURNAL_PUBLISH.__code__ is not _PAPER_JOURNAL_CODE
+                or _PAPER_JOURNAL_PUBLISH.__globals__ is not _PAPER_JOURNAL_GLOBALS
+                or "_publish_native_journal" in object.__getattribute__(self, "__dict__")
+            ):
+                raise RepositoryConflictError(
+                    "PAPER_JOURNAL_ORIGINAL_PUBLICATION_OPERATION_REQUIRED"
+                )
+            result = _PAPER_JOURNAL_PUBLISH(self, work)
+            if type(result) is not PaperJournalCalculation:
+                raise RepositoryError("PAPER_JOURNAL_ORIGINAL_RESULT_REQUIRED")
+            return result
         owner, financial, clock = self.owner, self.financial, self.owner.clock
         configured = work._owner.paper_configuration(RiskBook.PAPER)  # noqa: SLF001 -- Actual original native configuration owner.
         initial_ports = None
@@ -2178,3 +2340,10 @@ _NATIVE_PAPER_ISSUER = _make_native_paper_issuer()
 # Defining-module originals for the finite new startup read/physical predicate.
 _NATIVE_FLAT_HISTORY = PaperRepository.native_flat_history
 _NATIVE_FLAT_CHECK_HISTORY = PaperRepository._check_native_flat_history  # noqa: SLF001
+
+
+# Defining original helper only; actual issued work/backend/FULL registries remain mandatory.
+_PAPER_JOURNAL_CLASS = PaperRepository
+_PAPER_JOURNAL_PUBLISH = PaperRepository._publish_native_journal  # noqa: SLF001 -- Defining original, no callable donation.
+_PAPER_JOURNAL_CODE = _PAPER_JOURNAL_PUBLISH.__code__
+_PAPER_JOURNAL_GLOBALS = _PAPER_JOURNAL_PUBLISH.__globals__

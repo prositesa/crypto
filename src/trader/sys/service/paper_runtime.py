@@ -17,14 +17,16 @@ from trader.config.settings import Settings
 from trader.risk.clock_source import OwnedClockConfig
 from trader.risk.native_paper import (
     NativePaperBackend,
-    NativePaperCalculation,
+    NativePaperPublicationCalculation,
     NativePaperRiskRepository,
     NativePaperWork,
     NativePaperWorkKind,
     PaperDecisionCalculation,
     PaperEntryCalculation,
     PaperExpiryCalculation,
+    PaperJournalCalculation,
     PaperStateCalculation,
+    _check_native_paper_journal,
     _issue_native_paper_publisher,
 )
 from trader.risk.paper_config import NativePaperConfigurationResult, NativePaperConfigurationWork
@@ -441,6 +443,11 @@ class NativePaperRuntime:
         deadline = self._clock.monotonic_ns() + wait_ms * 1_000_000
         if type(work) is NativePaperWork and work._kind is NativePaperWorkKind.ENTRY:  # noqa: SLF001 -- Original entry loan horizon, never renewed by this observation.
             deadline = min(deadline, work.entry(caller=True).deadline_ns)
+        elif type(work) is NativePaperWork and work._kind is NativePaperWorkKind.JOURNAL:  # noqa: SLF001 -- Actual registered native operation kind.
+            captured = _check_native_paper_journal(work._capture.journal, caller=True)  # noqa: SLF001 -- Original actor-issued work, not a donated numeric horizon.
+            deadline = min(
+                deadline, deadline if captured.deadline_ns is None else captured.deadline_ns
+            )
         elif type(work) is NativePaperWork and work._kind is NativePaperWorkKind.READ:  # noqa: SLF001 -- Restrictive bound captured in actual registered READ work before queue.
             work._issued()  # noqa: SLF001 -- Supplied fields never select a new observation window.
             bound = work._capture.read_deadline_ns  # noqa: SLF001
@@ -480,7 +487,7 @@ class NativePaperRuntime:
             # retirement Task. Preserve the actual object for its caller.
             return _Outcome(error=failure)
 
-    async def _publish(self, work: NativePaperWork) -> NativePaperCalculation:
+    async def _publish(self, work: NativePaperWork) -> NativePaperPublicationCalculation:
         if type(work) is not NativePaperWork:
             raise RuntimeError("PAPER_RUNTIME_ISSUED_NATIVE_WORK_REQUIRED")
         try:
@@ -504,7 +511,8 @@ class NativePaperRuntime:
                 PaperDecisionCalculation
                 | PaperExpiryCalculation
                 | PaperStateCalculation
-                | PaperEntryCalculation,
+                | PaperEntryCalculation
+                | PaperJournalCalculation,
             ):
                 raise RuntimeError("PAPER_RUNTIME_ACTUAL_FULL_RESULT_REQUIRED")  # noqa: TRY301, TRY004 -- One closed original native-method/FULL retirement boundary.
         except BaseException:

@@ -166,7 +166,11 @@ if TYPE_CHECKING:
     from trader.execution.engine import ExecEngine
     from trader.execution.intake import IntakeResult
     from trader.execution.settings_writes import SettingAuditEntry
-    from trader.risk.native_paper import NativePaperMachineSnapshot, NativePaperWork
+    from trader.risk.native_paper import (
+        NativePaperMachineSnapshot,
+        NativePaperRiskRepository,
+        NativePaperWork,
+    )
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_financial import PaperFinancialRepository
     from trader.store.writer_thread import WriterThread
@@ -269,6 +273,8 @@ class _RuntimeBinding:
     prepared: dict[int, _Prepared] = field(default_factory=dict)
     initial_cuts: dict[_InitialStateCut, tuple[object, ...]] = field(default_factory=dict)
     economic: _EconomicBinding | None = None
+    restored_history: _NativeFlatHistory | None = None
+    restored_cut: NativePaperFundingCut | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1550,6 +1556,9 @@ class NativePaperFinancialSource:
         try:
             await _core_generation(origin)
             history = await _NATIVE_FLAT_HISTORY(paper)
+            if _existing_economic_history(history):
+                await self._restore_existing_history(history)
+                return
             _pristine_history(history)
             for key in origin.keys:
                 await _FUNDING["refresh"](
@@ -1627,6 +1636,119 @@ class NativePaperFinancialSource:
             binding.prepared.clear()
             binding.cut = None
             binding.task = None
+
+    async def _restore_existing_history(self, history: _NativeFlatHistory) -> None:
+        """Restore only the complete original paired history; never issue GENESIS."""
+        origin, binding = _task(self)
+        paper = _paper(binding)
+        _complete_restore_history(history, origin.settings_by_scope)
+        for key in origin.keys:
+            await _FUNDING["refresh"](
+                origin.funding,
+                key,
+                deadline_ns=origin.clock.monotonic_ns() + origin.read_wait_ns,
+                max_age_ns=origin.max_age_ns,
+            )
+            _task(self)
+        cut = _FUNDING["capture"](origin.funding, max_age_ns=origin.max_age_ns)
+        await _core_generation(origin)
+        _task(self)
+
+        def restore(writer: WriterConnection) -> tuple[PaperVenue, ...]:
+            if writer.transaction_active or not paper.owner.audit_connection_is_owned(writer):
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_FINANCIAL_ORIGINAL_WRITER_REQUIRED"
+                )
+            _NATIVE_FLAT_CHECK_HISTORY(paper, history, writer)
+            _complete_restore_history(history, origin.settings_by_scope)
+            _FUNDING["validate"](origin.funding, cut, max_age_ns=origin.max_age_ns)
+            _FUNDING["require_source"](origin.funding, origin.market, origin.keys)
+            _economic_originals()
+            _class_declaration(_NATIVE_FLAT_VENUE_DECLARATION)
+            if PaperVenue is not _NATIVE_FLAT_VENUE_DECLARATION[0]:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_FINANCIAL_ORIGINAL_VENUE_CLASS_REQUIRED"
+                )
+            hub, bundle = _HUB(origin.market), origin.market._bundle
+            venues = []
+            for settings, saved in zip(origin.settings_by_scope, history.latest, strict=True):
+                if saved is None or saved.transition.utc_ns > cut.utc_ns:
+                    raise NativePaperFinancialUnavailableError(
+                        "PAPER_FINANCIAL_RESTORE_CHRONOLOGY_REQUIRED"
+                    )
+                _NATIVE_FLAT_CHECK_HISTORY(paper, history, writer)
+                venue = PaperVenue(
+                    settings,
+                    PaperMarket(
+                        hub._view,
+                        origin.clock,
+                        bundle._reader,
+                        _EconomicContractPrices(weakref.ref(self)),
+                    ),
+                    PaperWire(bundle._window, HashFaultSource()),
+                    paper,
+                    self,
+                    AsyncioWaiter(origin.clock),
+                    financial_store=paper,
+                )
+                _initial_local_state(venue, saved)
+                if _initial_venue_inputs(venue)[8] is not saved:
+                    raise NativePaperFinancialUnavailableError(
+                        "PAPER_FINANCIAL_RESTORE_ORIGINAL_SAVED_REQUIRED"
+                    )
+                venues.append(venue)
+            _NATIVE_FLAT_CHECK_HISTORY(paper, history, writer)
+            return tuple(venues)
+
+        venues = await paper.owner.run(restore)
+        _task(self)
+        await _core_generation(origin)
+        _task(self)
+        _FUNDING["validate"](origin.funding, cut, max_age_ns=origin.max_age_ns)
+        for venue, saved in zip(venues, history.latest, strict=True):
+            _initial_local_state(venue, saved)
+        binding.venues.extend(venues)
+        for venue in venues:
+            binding.venue_inputs[id(venue)] = _initial_venue_inputs(venue)[:8]
+        binding.restored_history = history
+        binding.restored_cut = cut
+
+    def check_restored_runtime(
+        self, runtime: NativePaperRuntime, repository: NativePaperRiskRepository
+    ) -> None:
+        """Failure-only final same-history join, before Runtime exposes its owner."""
+        origin, binding = _bound(self)
+        if binding.runtime() is not runtime:
+            raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_RUNTIME_REQUIRED")
+        history = binding.restored_history
+        if history is None:
+            return
+        cut = binding.restored_cut
+        if cut is None:
+            raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_RESTORE_CLOCK_CUT_REQUIRED")
+        _FUNDING["validate"](origin.funding, cut, max_age_ns=origin.max_age_ns)
+        _journal_repository_definition(repository)
+        paper = _paper(binding)
+        original = _economic_store_method(paper, "_check_native_restored_history")
+        _complete_restore_history(history, origin.settings_by_scope)
+        if len(binding.venues) != len(history.latest):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_FINANCIAL_COMPLETE_RESTORE_ACTORS_REQUIRED"
+            )
+
+        def check(writer: WriterConnection) -> None:
+            _FUNDING["validate"](origin.funding, cut, max_age_ns=origin.max_age_ns)
+            original(paper, writer, history, repository)
+            for venue, saved in zip(binding.venues, history.latest, strict=True):
+                _initial_local_state(venue, saved)
+                if _initial_venue_inputs(venue)[8] is not saved:
+                    raise NativePaperFinancialUnavailableError(
+                        "PAPER_FINANCIAL_RESTORE_ORIGINAL_SAVED_REQUIRED"
+                    )
+            original(paper, writer, history, repository)
+
+        paper.owner.call(check)
+        _bound(self)
 
     async def read_system_origin(
         self, actor: object, key: DispatchKey, expected_machine: object, *, deadline_ns: int
@@ -2595,6 +2717,29 @@ async def _core_generation(origin: _SourceOrigin) -> None:
     _core_metadata(origin)
     if current != origin.generation:
         raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_CORE_CONFIGURATION_CHANGED")
+
+
+def _existing_economic_history(history: _NativeFlatHistory) -> bool:
+    if type(history) is not _NativeFlatHistory:
+        raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_COMPLETE_HISTORY_REQUIRED")
+    return any(
+        saved is not None and (saved.revision != 1 or saved.transition.operation != "GENESIS")
+        for saved in history.latest
+    )
+
+
+def _complete_restore_history(
+    history: _NativeFlatHistory, settings: tuple[PaperSettings, ...]
+) -> None:
+    if (
+        type(history) is not _NativeFlatHistory
+        or history.scopes != tuple(row.scope for row in settings)
+        or len(history.latest) != len(settings)
+        or any(saved is None for saved in history.latest)
+        or history.financial is None
+        or history.risk is None
+    ):
+        raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_COMPLETE_RESTORE_PAIR_REQUIRED")
 
 
 def _pristine_history(history: _NativeFlatHistory) -> None:

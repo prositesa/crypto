@@ -366,6 +366,16 @@ class NativePaperRuntime:
                         repository = NativePaperRiskRepository(
                             backend, clock_config=self._clock_config
                         )
+                        if bootstrap_backend is not None:
+                            final_ports = paper._native_flat_ports  # noqa: SLF001 -- Same once-open defining native Source ports.
+                            if final_ports is None:
+                                raise RuntimeError("PAPER_RUNTIME_ORIGINAL_SOURCE_PORTS_REQUIRED")
+                            _NATIVE_FLAT_PORTS_CANONICAL(final_ports)
+                            tuple.__getitem__(final_ports, 1)(self._open_source)
+                            final_methods = dict(tuple.__getitem__(final_ports, 3))
+                            final_methods["check_restored_runtime"](
+                                self._open_source, self, repository
+                            )
                         self._backend, self.repository = backend, repository
                         repository.bind_publisher(
                             _issue_native_paper_publisher(

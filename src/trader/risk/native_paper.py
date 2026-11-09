@@ -3573,6 +3573,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         ("economic_full_pending", True),
         ("retire_economic_operation", True),
         ("_native_system_origin", True),
+        ("_check_native_restored_history", True),
         ("_native_system_context", False),
         ("commit", True),
         ("latest", True),

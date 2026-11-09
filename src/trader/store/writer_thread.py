@@ -15,6 +15,11 @@ from typing import TYPE_CHECKING
 
 from trader.store import Store
 from trader.store.audit_db import AuditIntegrityError, NativeAuditPrefix
+from trader.store.connection import (
+    _NATIVE_STORE_CONNECTION_HEALTH,
+    _NATIVE_STORE_HEALTH_ERROR,
+    _NATIVE_STORE_QUICK_CHECK,
+)
 from trader.store.database_file import resolve_database_file
 from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError, SchemaFact, migrate, observe_schema, require_full
@@ -48,6 +53,7 @@ class WriterThread:
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="store-writer")
         self._store: Store | None = None
         self._writer: WriterConnection | None = None
+        self._health_writer: WriterConnection | None = None
         self._owner: int | None = None
         self._closed = False
         self._audit_metadata_lock = threading.Lock()
@@ -99,10 +105,12 @@ class WriterThread:
         store = Store(self.clock) if self._factory is None else self._factory()
         try:
             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+            _NATIVE_STORE_QUICK_CHECK(writer)
             observed = migrate(writer, self.clock)
             self._database = resolve_database_file(self.settings.path, create=False)
             self._store, self._writer = store, writer
             self._audit_prefix = NativeAuditPrefix(writer, self)
+            self._health_writer = writer
         except BaseException:
             store.close()
             raise
@@ -112,10 +120,17 @@ class WriterThread:
     def _work[T](self, operation: Callable[[WriterConnection], T]) -> T:
         if self._writer is None or threading.get_ident() != self._owner:
             raise WriterClosedError("WRITER_NOT_OWNED")
-        require_full(self._writer)
+        try:
+            require_full(self._writer)
+        except sqlite3.Error as error:
+            _NATIVE_STORE_HEALTH_ERROR(self._writer, error)
+            raise
         self._work_depth += 1
         try:
             return operation(self._writer)
+        except sqlite3.Error as error:
+            _NATIVE_STORE_HEALTH_ERROR(self._writer, error)
+            raise
         finally:
             self._work_depth -= 1
             if self._work_depth == 0:
@@ -163,6 +178,19 @@ class WriterThread:
     def closed(self) -> bool:
         return self._closed
 
+    def health_snapshot(self) -> tuple[bool | None, bool | None]:
+        """Metadata only; never joins the Writer queue or refreshes an outcome."""
+        namespace = object.__getattribute__(self, "__dict__")
+        writer = namespace.get("_writer")
+        if (
+            type(self) is not WriterThread
+            or namespace.get("_closed") is not False
+            or writer is None
+            or writer is not namespace.get("_health_writer")
+        ):
+            return None, None
+        return _NATIVE_STORE_CONNECTION_HEALTH(writer)
+
     def audit_connection_is_owned(self, writer: WriterConnection) -> bool:
         return not self._closed and self._writer is writer and threading.get_ident() == self._owner
 
@@ -175,7 +203,9 @@ class WriterThread:
         try:
             require_full(writer)
             return self._audit_prefix.observe()
-        except (AuditIntegrityError, MigrationError, StoreError, sqlite3.Error):
+        except (AuditIntegrityError, MigrationError, StoreError, sqlite3.Error) as error:
+            if isinstance(error, sqlite3.Error):
+                _NATIVE_STORE_HEALTH_ERROR(writer, error)
             self._audit_prefix.invalidate()
             return None  # No proof; the original reader verifier/checks still decide.
 
@@ -230,7 +260,9 @@ class WriterThread:
             if writer.transaction_active:
                 return None  # An open transaction cannot attest a committed generation.
             return writer.configuration_mark()
-        except (MigrationError, StoreError, sqlite3.Error):
+        except (MigrationError, StoreError, sqlite3.Error) as error:
+            if isinstance(error, sqlite3.Error):
+                _NATIVE_STORE_HEALTH_ERROR(writer, error)
             return None  # No proof; the consumer keeps its configuration unavailable.
 
     def observe_configuration(self, deadline_ns: int) -> tuple[int, int, int, int] | None:
@@ -336,3 +368,6 @@ class WriterThread:
                 self._executor.submit(self._close).result()
         finally:
             self._executor.shutdown(wait=True, cancel_futures=False)
+
+
+_NATIVE_STORE_WRITER_HEALTH = WriterThread.health_snapshot

@@ -464,7 +464,9 @@ class ProductionExecutionBootstrap:
             hub,
             configuration=config,
             registry_metadata=self._registry_inputs,
-            operating=NativeOperatingReader(hub, self._clock, financial.repository),
+            operating=NativeOperatingReader(
+                hub, self._clock, financial.repository, store=self._store
+            ),
         )
         if self._closed:
             inputs.revoke()

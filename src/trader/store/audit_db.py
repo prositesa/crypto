@@ -13,7 +13,12 @@ from threading import Lock
 from typing import TYPE_CHECKING, Final
 from weakref import WeakKeyDictionary
 
-from trader.store.connection import ReaderConnection, WriterConnection
+from trader.store.connection import (
+    _NATIVE_STORE_APPEND_AUDIT,
+    _NATIVE_STORE_CHAIN_FAILURE,
+    ReaderConnection,
+    WriterConnection,
+)
 from trader_domain.canonical_json import loads_strict
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import GENESIS_HASH, JsonObject, canonical_json, plain_object
@@ -171,12 +176,8 @@ class AuditLog:
         row_hash = hashlib.sha256(
             bytes.fromhex(head.row_hash) + canonical_json(body).encode("ascii")
         ).hexdigest()
-        self.handle.execute(
-            "INSERT INTO audit_log("
-            + _FIELDS
-            + ") VALUES("
-            + ",".join("?" for _ in _FIELDS.split(","))
-            + ")",
+        _NATIVE_STORE_APPEND_AUDIT(  # Same original fixed INSERT; no mutable method lookup.
+            self.handle,
             (
                 head.sequence + 1,
                 self.database_name,
@@ -270,12 +271,33 @@ class AuditLog:
             if not rows:
                 return expected
             for values in rows:
-                expected = self._checked_row(expected, values)
+                try:
+                    expected = self._checked_row(expected, values)
+                except AuditIntegrityError as error:
+                    # _checked_row also calls an optional abort callback. Only
+                    # a direct original checker raise proves a bad owned row;
+                    # a donated callback with the same error/message does not.
+                    origin = error.__traceback__
+                    for _ in range(64):
+                        if origin is None or origin.tb_next is None:
+                            break
+                        origin = origin.tb_next
+                    else:
+                        origin = None
+                    if (
+                        type(self.handle) is WriterConnection
+                        and origin is not None
+                        and origin.tb_frame.f_code is _NATIVE_AUDIT_ROW_CODE
+                    ):
+                        _NATIVE_STORE_CHAIN_FAILURE(self.handle)
+                    raise
                 if (
                     anchor is not None
                     and expected.sequence == anchor.sequence
                     and (expected.row_hash != anchor.row_hash)
                 ):
+                    if type(self.handle) is WriterConnection:
+                        _NATIVE_STORE_CHAIN_FAILURE(self.handle)
                     raise AuditIntegrityError("AUDIT_VERIFIED_ANCHOR_CHANGED")
 
     def _checked_row(self, expected: AuditHead, values: tuple[object, ...]) -> AuditHead:
@@ -536,3 +558,6 @@ class NativeAuditPrefix:
                 self._read_store = None
                 self._offered = self._confirmed = None
         reader.audit_prefix_owner = None
+
+
+_NATIVE_AUDIT_ROW_CODE = AuditLog._checked_row.__code__  # noqa: SLF001 -- Fixed original row validator, never an abort callback.

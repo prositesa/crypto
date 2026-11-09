@@ -26,7 +26,11 @@ from trader.store.repos.portfolio import PortfolioRepository
 from trader.store.repos.reconciliation import ReconciliationRepository
 from trader.store.repos.risk import RiskAuditSink, SqlRiskStore
 from trader.store.settings import DatabaseSettings, SynchronousMode
-from trader.store.writer_thread import WriterClosedError, WriterThread
+from trader.store.writer_thread import (
+    _NATIVE_STORE_WRITER_HEALTH,
+    WriterClosedError,
+    WriterThread,
+)
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
@@ -80,6 +84,16 @@ class ConfigurationGeneration:
     config_epoch: int
 
 
+type NativeStoreHealth = tuple[
+    Clock,
+    WriterThread,
+    tuple[bool | None, bool | None],
+    WriterThread | None,
+    tuple[bool | None, bool | None] | None,
+]
+_LIFETIME_LOCK_TYPE = type(RLock())
+
+
 class ExecutionStoreRuntime:
     """One lifetime for the actual durable execution ports of this Core process.
 
@@ -123,6 +137,36 @@ class ExecutionStoreRuntime:
         if self._closed or self._core is None:
             raise WriterClosedError("EXECUTION_STORE_NOT_OPEN")
         return self._core
+
+    def health_snapshot(self) -> NativeStoreHealth | None:  # noqa: PLR0911 -- Keep each original-owner refusal ahead of the scalar observation.
+        """Short lifetime metadata only: no Writer call, SQL, queue or future wait."""
+        if type(self) is not ExecutionStoreRuntime:
+            return None
+        namespace = object.__getattribute__(self, "__dict__")
+        lock = namespace.get("_lifetime")
+        if type(lock) is not _LIFETIME_LOCK_TYPE:
+            return None
+        with lock:
+            core, paper = namespace.get("_core"), namespace.get("_paper")
+            clock = namespace.get("clock")
+            if namespace.get("_closed") is not False or type(core) is not WriterThread:
+                return None
+            original = object.__getattribute__(core, "__dict__")
+            if original.get("clock") is not clock or original.get("_closed") is not False:
+                return None
+            if paper is not None:
+                if type(paper) is not WriterThread:
+                    return None
+                other = object.__getattribute__(paper, "__dict__")
+                if other.get("clock") is not clock or other.get("_closed") is not False:
+                    return None
+            return (
+                clock,
+                core,
+                _NATIVE_STORE_WRITER_HEALTH(core),
+                paper,
+                None if paper is None else _NATIVE_STORE_WRITER_HEALTH(paper),
+            )
 
     @property
     def core_writer(self) -> WriterThread:
@@ -448,3 +492,4 @@ _PAPER_PROFILE_STARTUP_CALL = ExecutionStoreRuntime.startup_call
 _PAPER_PROFILE_CONFIGURATION_GENERATION = ExecutionStoreRuntime.configuration_generation
 _PAPER_PROFILE_OBSERVE_CONFIGURATION = ExecutionStoreRuntime.observe_configuration
 _NATIVE_FLAT_GENERATION_CURRENT = ExecutionStoreRuntime._generation_current  # noqa: SLF001
+_NATIVE_OPERATING_STORE_HEALTH = ExecutionStoreRuntime.health_snapshot

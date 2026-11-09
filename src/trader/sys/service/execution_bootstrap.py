@@ -76,6 +76,8 @@ from trader.sys.service.sbox_channel import (
 )
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.market_models import Listing
+from trader_domain.market_ports import MarketRestError
+from trader_domain.market_quality import Admission
 from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
@@ -90,6 +92,7 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_service import NativePaperService
     from trader_domain.clock import Clock
     from trader_domain.market_models import StreamHost
+    from trader_domain.risk_inputs import InstrumentRiskListing
     from trader_domain.stream_seam import StreamTransport
 
 
@@ -255,6 +258,7 @@ class ProductionExecutionBootstrap:
         self._paper_startup: asyncio.Task[NativePaperRuntime | None] | None = None
         self._paper_service: NativePaperService | None = None
         self._paper_close: asyncio.Task[None] | None = None
+        self._paper_public_read: asyncio.Task[InstrumentRiskListing] | None = None
 
     async def start_paper(self) -> NativePaperRuntime | None:
         """Observe ONE independent keyless PAPER startup; None never grants ENTRY."""
@@ -274,35 +278,73 @@ class ProductionExecutionBootstrap:
                 return task.result()
             return None
 
+    def _paper_listing(self, hub: MarketHub) -> tuple[Listing, tuple[InstrumentKey, ...]] | None:
+        reads = _paper_service_operations().hub_reads(hub)
+        listing = reads.listing(hub, ContractVenue.USD_M)
+        if listing is None:
+            return None
+        keys = _paper_keys(listing)
+        selected = {key.symbol for key in keys}
+        now = self._clock.monotonic_ns()
+        age = reads.listing_age_ns(reads.tracker, ContractVenue.USD_M, now)
+        if age is None or any(
+            reads.admission(reads.tracker, record, now) is not Admission.SCORED
+            for record in listing.records
+            if record.symbol in selected
+        ):
+            return None  # Whole startup remains pending; no stale member is dropped.
+        return listing, keys
+
+    async def _read_paper_public(
+        self, bundle: BinanceClockBundle | DurableBinanceClockBundle, hub: MarketHub
+    ) -> InstrumentRiskListing:
+        # Original public calibration owns the real budget/clock prerequisite.
+        reads = _paper_service_operations().hub_reads(hub)
+        before = reads.listing(hub, ContractVenue.USD_M)
+        calibrated = await bundle.service.calibrate_adapter()
+        if not calibrated.usable_for_signing:
+            raise RuntimeInputsPendingError("PAPER_PUBLIC_CLOCK_UNAVAILABLE")
+        if self.closed_now():
+            raise RuntimeInputsPendingError("PAPER_PUBLIC_STARTUP_REVOKED")
+        result = await bundle.market.fetch_instrument_risk(ContractVenue.USD_M)
+        after = _paper_service_operations().hub_reads(hub).listing(hub, ContractVenue.USD_M)
+        if after is not before:
+            raise RuntimeInputsPendingError("PAPER_PUBLIC_LISTING_CHANGED_DURING_READ")
+        return result
+
     async def _start_paper(self) -> NativePaperRuntime | None:
-        hub, bundle, source = self._hub, self._paper_public_bundle, self._paper_public_source
-        waiter = self._paper_waiter
-        if hub is None or bundle is None or source is None or waiter is None:
+        hub, source, parts, waiter = (
+            self._hub,
+            self._paper_public_source,
+            self._paper_public_parts,
+            self._paper_waiter,
+        )
+        if hub is None or source is None or parts is None or waiter is None:
             raise RuntimeInputsUnavailableError("PAPER_PUBLIC_STARTUP_OWNER_REQUIRED")
         wait = _startup_wait(self._settings)
+        selected = None
         while not self.closed_now():
-            readiness = await hub.wait_until_ready(wait / 1000)
+            reads = _paper_service_operations().hub_reads(hub)
+            readiness = await reads.wait_until_ready(hub, wait / 1000)
             if self.closed_now():
                 return None
             if readiness.ready:
-                break
-        if self.closed_now():
+                selected = self._paper_listing(hub)
+                if selected is not None:
+                    break
+            await waiter.wait_until(self._clock.monotonic_ns() + wait * 1_000_000)
+        if selected is None or self.closed_now():
             return None
-        listing = hub.listing(ContractVenue.USD_M)
-        if listing is None:
-            raise RuntimeInputsUnavailableError("PAPER_CURRENT_USDM_LISTING_REQUIRED")
-        keys = _paper_keys(listing)
-        # Hub listing defines the universe; this separate original native read
-        # publishes the strict risk filters consumed by the existing profile loader.
-        await bundle.market.fetch_instrument_risk(ContractVenue.USD_M)
-        if self.closed_now():
-            return None
-        if hub.listing(ContractVenue.USD_M) is not listing:
-            raise RuntimeInputsUnavailableError("PAPER_STARTUP_LISTING_CHANGED")
+        public_read = self._paper_public_read
+        if public_read is None or not public_read.done() or public_read.cancelled():
+            raise RuntimeInputsPendingError("PAPER_PUBLIC_RISK_READ_UNAVAILABLE")
+        failed = public_read.exception()
+        if failed is not None:
+            raise RuntimeInputsPendingError("PAPER_PUBLIC_RISK_READ_UNAVAILABLE") from failed
+        listing, keys = selected
         operations = _paper_service_operations()
-        parts = self._paper_public_parts
-        if parts is None:
-            raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_PUBLIC_PARTS_REQUIRED")
+        if operations.hub_reads(hub).listing(hub, ContractVenue.USD_M) is not listing:
+            raise RuntimeInputsPendingError("PAPER_STARTUP_LISTING_CHANGED")
         service = operations.kind(
             self._settings,
             self._store,
@@ -339,7 +381,20 @@ class ProductionExecutionBootstrap:
             await asyncio.shield(self._paper_close)
         startup = self._paper_startup
         if startup is not None:
-            await asyncio.shield(startup)
+            try:
+                await asyncio.shield(startup)
+            except RuntimeInputsPendingError as error:
+                if not startup.done() or startup.exception() is not error:
+                    raise  # An observer failure is not a physically completed typed absence.
+        if self._paper_public_read is not None:
+            try:
+                await asyncio.shield(self._paper_public_read)
+            except (MarketRestError, RuntimeInputsPendingError) as error:
+                if (
+                    not self._paper_public_read.done()
+                    or self._paper_public_read.exception() is not error
+                ):
+                    raise
 
     def _known_preflight(self) -> NativePreflight | None:
         return self._preflight_result
@@ -505,6 +560,18 @@ class ProductionExecutionBootstrap:
             )
             self._hub = hub
             source.bind(hub)
+            # Retain the real unsigned read before awaiting it. It runs before
+            # Hub publication starts, without quieting/rebasing a live Root.
+            task = asyncio.create_task(self._read_paper_public(bundle, hub))
+            self._paper_public_read = task
+            task.add_done_callback(lambda done: None if done.cancelled() else done.exception())
+            try:
+                await asyncio.shield(task)
+            except (MarketRestError, RuntimeInputsPendingError) as error:
+                # Only the physically completed original typed failure permits
+                # public startup; its actual task/error remains visible to PAPER.
+                if not task.done() or task.exception() is not error:
+                    raise
             if native is not None:
                 await self._load_registry_metadata()
                 if self._closed:
@@ -698,13 +765,17 @@ class ProductionExecutionBootstrap:
 
     @property
     def workers_retired(self) -> bool:
-        paper_retired = (self._paper_startup is None or self._paper_startup.done()) and (
-            self._paper_service is None
-            or (
-                self._paper_close is not None
-                and self._paper_close.done()
-                and not self._paper_close.cancelled()
-                and self._paper_close.exception() is None
+        paper_retired = (
+            (self._paper_public_read is None or self._paper_public_read.done())
+            and (self._paper_startup is None or self._paper_startup.done())
+            and (
+                self._paper_service is None
+                or (
+                    self._paper_close is not None
+                    and self._paper_close.done()
+                    and not self._paper_close.cancelled()
+                    and self._paper_close.exception() is None
+                )
             )
         )
         return (

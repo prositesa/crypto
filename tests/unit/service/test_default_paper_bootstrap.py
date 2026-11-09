@@ -181,7 +181,8 @@ def test_cancelled_public_observer_keeps_same_original_readiness_until_physical_
                         closing = asyncio.create_task(owner.reap())
                         await asyncio.sleep(0)  # One scheduler turn, not a poll/deadline extension.
                         assert not closing.done()
-                        assert not owner.workers_retired
+                        before_retired = owner.workers_retired
+                        assert before_retired is False
                         assert _original_paper_funding_transport_state(bundle._transport) == (
                             clock,
                             False,

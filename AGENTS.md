@@ -581,6 +581,19 @@ they stay where Claude Code keeps them and on claude.ai.
   while the run is active, because the receipt proves source identity only when head, tree and index match
   before and after. Make follow-up commits and probes in another worktree, then rerun only the changed scope on
   the new head. A run whose identity is unproven is UNQUALIFIED even when every test passed.
+  (70) A test observing a process blocked in sigwait/sigtimedwait recognises the wait by its syscall number
+  (/proc/<pid>/syscall: x86_64 128, aarch64 137) and the block by the mask the process reads back after the
+  wait: during rt_sigtimedwait the kernel removes the awaited signals from the SigBlk /proc reports, so a SigBlk
+  poll never sees them (SI9 workshop idle, measured SigBlk 0 with wchan do_sigtimedwait, 2026-11-09).
+  (71) A test that starts a subprocess with pipes closes both pipes in its finally on every path. A pipe left
+  open by one failed test surfaces as an unraisable ResourceWarning (unclosed BufferedReader fd N) in whichever
+  later test collects it, so one RED appears as unrelated leg-specific failures; read those fd numbers first
+  and fix the leaking test, never the test that happened to collect it.
+  (72) Assert on a test fake by what it actually records. When the product moves a declaration earlier
+  (ServiceSpec built before the first filesystem effect), a fake that records construction is no spawn count:
+  assert real effects through the fake's own effect record (forks) and pin the declarations separately. A
+  fixture helper that makes only leaf directories needs its parent created by the test, never parents=True
+  inside a shared helper that other tests rely on to refuse a missing parent.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

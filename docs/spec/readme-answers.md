@@ -1931,3 +1931,7 @@ The user asked «وليش ما أضفت كيمي كمان» and, asked whether K
 ## 2026-11-10 - Claude stops at 98% of its weekly quota; Codex continues everything
 
 The user to Claude (session 85437152): «بما تكون ٩٨٪ من الحد الأسبوعي وقف كل شغلك وسو وراب اب وعلم كوديكس انك وصلت حد الاستهلاك وهو يكمل كل شي من حاله وعطه الوارب اب اللي سويته». This replaces the 99% threshold of 2026-11-04: at 98% of the weekly quota used, Claude stops all work (no new agents, workflows or gates), commits and pushes what is finished, writes one wrap-up and records it in docs/HANDOFF.md addressed to Codex, saying that Claude reached its usage limit. Codex then continues ALL of Claude's open work on his own, without asking the user, reusing every check already passed on the exact recorded trees. The weekly quota resets on Thursday about 07:00 UTC.
+
+## 2026-11-10 - Reduce dependence on Claude while finishing Phases 5 and 6
+
+The user said: «خفف اعتمادك على كلاودي شوي». Decision REDUCE-CLAUDE-LOAD-20261110: Codex/Root and his own helpers perform their Phase5/6 implementation, diagnosis, checks, integration and closure work instead of assigning additional Root work to Claude. Claude continues his existing actively claimed work; live coordination and disjoint ownership remain required, and any transferred work is preserved with exact source/evidence before takeover. The one final train, full phase acceptance and STOP98 handoff requirements remain unchanged.

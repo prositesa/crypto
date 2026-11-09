@@ -1696,3 +1696,33 @@ def test_a_fetch_or_clean_failure_after_retirement_keeps_the_namespace(
     )
     assert report["phase2"]["marker"] == "REMOVED"
     assert fake.kinds[-1] == ("clean" if failure == "clean" else "fetch")
+
+
+@pytest.mark.parametrize("port", [2222, 23, 0, True])
+def test_the_retirement_refuses_any_port_but_22_before_contact(
+    evidence: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    port: int,
+) -> None:
+    """Root OPEN1: the literal .3 host on another port, or a bool port, never reaches SSH."""
+    before = _snapshot(evidence)
+    elsewhere = _Trader(census=_census_answer())
+    link = RouterLink(RouterTarget("root@172.31.0.3", port, ""), "ssh", "scp", elsewhere)
+    monkeypatch.setattr(RouterLink, "default", classmethod(lambda _cls: link))
+    assert gate.router_role_retire_main("census", RUN, evidence, None) == EXIT_INFRA
+    assert elsewhere.calls == []  # no probe, no copy, no remote command
+    assert "TARGET" in capsys.readouterr().out
+    assert not (evidence.parent / gate._RETIRE_DIRECTORY).exists()
+    assert _snapshot(evidence) == before
+
+
+def test_the_retirement_port_control_admits_only_the_literal_target(
+    evidence: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The positive control: the literal .3 on the int 22 passes the link check to the probe."""
+    fake = _Trader(census=_census_answer())
+    link = RouterLink(RouterTarget("root@172.31.0.3", 22, ""), "ssh", "scp", fake)
+    monkeypatch.setattr(RouterLink, "default", classmethod(lambda _cls: link))
+    gate.router_role_retire_main("census", RUN, evidence, None)
+    assert fake.kinds[:1] == ["probe"]  # contact starts with the target check, nothing before it

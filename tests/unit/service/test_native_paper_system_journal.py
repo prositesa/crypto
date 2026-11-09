@@ -1154,8 +1154,23 @@ try:
 
     attribute = {"alias": "copy_context", "type": "Context",
                  "descriptor": "_NATIVE_SYSTEM_CONTEXT_RUN"}.get(mode)
+    target = source
     cell = None
-    if mode == "closure":
+    if mode in ("home_property", "home_subclass"):
+        target, attribute = source.PaperRepository, "_home"
+        original = vars(target)[attribute]
+        assert type(original) is staticmethod
+        if mode == "home_property":
+            replacement = property(donor)
+        else:
+            class DonorStatic(staticmethod):
+                def __getattribute__(self, name):
+                    if name == "__func__":
+                        calls["donor"] += 1
+                    return super().__getattribute__(name)
+            replacement = DonorStatic(original.__func__)
+        setattr(target, attribute, replacement)
+    elif mode == "closure":
         cell = operation.__closure__[operation.__code__.co_freevars.index("kind")]
         original = cell.cell_contents
         cell.cell_contents = DonorContext
@@ -1173,19 +1188,27 @@ try:
             issuer.canonical()
             operation(healthy)
         except ValueError as error:
-            expected = ("PAPER_SYSTEM_ORIGINAL_CONTEXT_CLOSURE_REQUIRED" if mode == "closure"
-                        else "PAPER_SYSTEM_ORIGINAL_CONTEXT_REQUIRED")
+            expected = (
+                "native PAPER original economic operation changed"
+                if mode in ("home_property", "home_subclass")
+                else "PAPER_SYSTEM_ORIGINAL_CONTEXT_CLOSURE_REQUIRED" if mode == "closure"
+                else "PAPER_SYSTEM_ORIGINAL_CONTEXT_REQUIRED"
+            )
             assert str(error) == expected, (mode, type(error), str(error))
         else:
             raise AssertionError("changed Context primitive was accepted")
         assert calls == {"donor": 0, "callback": 0}
     finally:
         if cell is None:
-            setattr(source, attribute, original)
+            setattr(target, attribute, original)
         else:
             cell.cell_contents = original
     importlib.import_module(consumer)
     issuer.canonical()
+    if mode in ("home_property", "home_subclass"):
+        home = next(fn for name, fn, _code, _globals, bound in issuer.economic
+                    if name == "_home" and bound)
+        assert owner.call(home, wait_timeout_ms=30000) is None
     try:
         owner.call(operation(healthy), wait_timeout_ms=30000)
     except HealthyContextError:
@@ -1217,3 +1240,11 @@ def test_real_paper_owner_context_originals_refuse_before_first_consumer_donor(
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "PAPER_CONTEXT_REAL_OWNER_DONOR0_RESTORED " + mode in result.stdout
+
+
+@pytest.mark.parametrize("mode", ["home_property", "home_subclass"])
+def test_real_paper_owner_original_static_home_refuses_descriptor_before_getter(
+    tmp_path: Path, mode: str
+) -> None:
+    # Same actual owner/consumer lifecycle; only the raw original static slot changes.
+    test_real_paper_owner_context_originals_refuse_before_first_consumer_donor(tmp_path, mode)

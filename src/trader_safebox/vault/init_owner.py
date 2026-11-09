@@ -224,6 +224,21 @@ def _genesis_ledger(path: Path, intent: InitIntent, *, uid: int, clock: Clock) -
     return ledger
 
 
+def _same_ledger(path: Path, before: os.stat_result, *, uid: int) -> None:
+    """After the open: the name is still the lstat'ed single-link regular file of ``uid``."""
+    try:
+        after = path.lstat()
+    except OSError:
+        raise InitRefusedError("init ledger refused") from None
+    if (
+        (after.st_dev, after.st_ino) != (before.st_dev, before.st_ino)
+        or not stat.S_ISREG(after.st_mode)
+        or after.st_nlink != 1
+        or after.st_uid != uid
+    ):
+        raise InitRefusedError("init ledger refused")
+
+
 def _bound_ledger(
     path: Path, intent: InitIntent, binding: StateBinding, *, uid: int, clock: Clock
 ) -> Ledger:
@@ -231,7 +246,10 @@ def _bound_ledger(
 
     The binding must name this intent, and the EXISTING single-link sbox.db's verified row 1
     must be this intent's SBOX_INIT row with exactly the bound hash. A missing or empty sbox.db,
-    a row-less ledger or any other genesis is STUCK: nothing is created or recorded here.
+    a row-less ledger or any other genesis is STUCK: nothing is created or recorded here. The
+    ledger is opened existing-only (``create=False``: SQLite ``mode=rw``, no WAL switch, no
+    CREATE TABLE), so a foreign SQLite file or a file unlinked after the lstat is refused
+    unchanged, and the opened name must still be the lstat'ed single-link file of ``uid``.
     """
     if binding.state_id != intent.state_id or binding.pins_sha256 != intent.pins_sha256:
         raise InitRefusedError("init binding differs")
@@ -243,8 +261,9 @@ def _bound_ledger(
         raise InitRefusedError("init ledger refused")
     if info.st_size <= 0:
         raise InitRefusedError("init bound ledger missing")  # never an SQLite file created here
-    ledger = Ledger(path, clock=clock)
+    ledger = Ledger(path, clock=clock, create=False)
     try:
+        _same_ledger(path, info, uid=uid)
         genesis = None if ledger.first_row() is None else verified_genesis(ledger, intent)
     except BaseException:
         ledger.close()

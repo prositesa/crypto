@@ -149,3 +149,97 @@ def test_first_row_is_refused_inside_an_open_transaction(ledger: Ledger) -> None
             ledger.first_row()
     finally:
         ledger.close()
+
+
+# --- existing-only open (create=False): SI9 review R3 ---------------------------------------------
+
+
+LEDGER_TABLE = (
+    "CREATE TABLE ledger (seq INTEGER PRIMARY KEY, at_ns INTEGER NOT NULL, kind TEXT NOT NULL, "
+    "fields TEXT NOT NULL, prev TEXT NOT NULL, sha TEXT NOT NULL)"
+)
+
+
+def _foreign(path: Path, *, journal: str, schema: str) -> None:
+    """A non-ledger (or ledger-shaped) SQLite file written outside the Ledger owner."""
+    with closing(sqlite3.connect(path, isolation_level=None)) as db:
+        assert db.execute(f"PRAGMA journal_mode={journal}").fetchone() == (journal,)
+        db.execute(schema)
+
+
+def _tables(path: Path) -> list[str]:
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        return sorted(name for (name,) in db.execute("SELECT name FROM sqlite_master"))
+
+
+def _files(directory: Path) -> list[str]:
+    return sorted(item.name for item in directory.iterdir())
+
+
+def test_an_existing_wal_ledger_opens_without_create_and_stays_appendable(tmp_path: Path) -> None:
+    path = tmp_path / "sbox.db"
+    created = Ledger(path, clock=Clock())
+    created.record(LedgerKind.SBOX_INIT, FIELDS)
+    created.close()
+    existing = Ledger(path, clock=Clock(), create=False)
+    try:
+        first = existing.first_row()
+        assert first is not None
+        assert first.kind == "SBOX_INIT"
+        existing.record(LedgerKind.SBOX_START, {"boot_id": "x", "after_seq": 1})  # read-write
+        assert existing.head()[0] == 2
+    finally:
+        existing.close()
+
+
+def test_existing_only_open_of_a_missing_file_never_creates_it(tmp_path: Path) -> None:
+    """Without create a vanished sbox.db is refused (mode=rw); SQLite never makes a new one."""
+    with pytest.raises(LedgerError, match=r"^existing ledger unavailable$"):
+        Ledger(tmp_path / "sbox.db", clock=Clock(), create=False)
+    assert _files(tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    ("journal", "schema"),
+    [
+        ("delete", "CREATE TABLE other (seq INTEGER)"),  # a foreign file, rollback journal
+        ("wal", "CREATE TABLE other (seq INTEGER)"),  # a foreign file already in WAL mode
+        ("delete", LEDGER_TABLE),  # the exact ledger table, but never switched to WAL here
+        ("wal", "CREATE TABLE ledger (seq INTEGER PRIMARY KEY, kind TEXT)"),  # another schema
+    ],
+)
+def test_existing_only_open_refuses_a_foreign_sqlite_file_and_changes_nothing(
+    tmp_path: Path, journal: str, schema: str
+) -> None:
+    """No WAL switch and no CREATE TABLE in a foreign file: refused with its bytes unchanged."""
+    path = tmp_path / "sbox.db"
+    _foreign(path, journal=journal, schema=schema)
+    image, tables, files = path.read_bytes(), _tables(path), _files(tmp_path)
+    with pytest.raises(LedgerError, match=r"^existing ledger unavailable$"):
+        Ledger(path, clock=Clock(), create=False)
+    assert path.read_bytes() == image
+    assert _tables(path) == tables
+    assert [name for name in _files(tmp_path) if not name.endswith(("-wal", "-shm"))] == [
+        name for name in files if not name.endswith(("-wal", "-shm"))
+    ]
+
+
+@pytest.mark.parametrize(
+    "content", [b"not a database at all", b"SQLite format 3\x00" + b"\xff" * 84]
+)
+def test_existing_only_open_refuses_a_non_database_unchanged(
+    tmp_path: Path, content: bytes
+) -> None:
+    path = tmp_path / "sbox.db"
+    path.write_bytes(content)
+    with pytest.raises(LedgerError, match=r"^existing ledger unavailable$"):
+        Ledger(path, clock=Clock(), create=False)
+    assert path.read_bytes() == content
+    assert _files(tmp_path) == ["sbox.db"]
+
+
+def test_existing_only_open_needs_an_absolute_path(tmp_path: Path) -> None:
+    created = Ledger(tmp_path / "sbox.db", clock=Clock())
+    created.close()
+    with pytest.raises(LedgerError, match=r"^existing ledger unavailable$"):
+        Ledger(Path("sbox.db"), clock=Clock(), create=False)

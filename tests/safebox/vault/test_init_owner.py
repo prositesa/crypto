@@ -538,6 +538,135 @@ def test_a_broken_ledger_chain_is_refused(tmp_path: Path, records: Records) -> N
         initialize(held_of(records), material, state=state, uid=os.getuid(), clock=ManualClock(9))
 
 
+# --- review R3: the BOUND path opens only the existing single-link sbox.db of the owner ---------
+
+
+def _no_ledger_open(*_args: object, **_kwargs: object) -> Ledger:
+    raise AssertionError("no SQLite open of an sbox.db outside its lstat custody")
+
+
+@pytest.mark.parametrize("damage", ["symlink", "hard-link", "foreign-uid"])
+def test_a_bound_vault_refuses_a_ledger_outside_its_custody_before_any_open(
+    tmp_path: Path, records: Records, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    """Symlinked, hard-linked or foreign-uid sbox.db while bound: refused before SQLite runs."""
+    state, material, vault = _bound(tmp_path, records)
+    binding = read_binding(vault)
+    assert binding is not None
+    generation = vault.generation()
+    path = state / "sbox.db"
+    uid = os.getuid()
+    if damage == "symlink":
+        path.rename(tmp_path / "elsewhere.db")
+        path.symlink_to(tmp_path / "elsewhere.db")
+        observed = tmp_path / "elsewhere.db"
+    elif damage == "hard-link":
+        os.link(path, tmp_path / "alias.db")
+        observed = path
+    else:
+        uid += 1  # DATA: the lstat'ed owner differs from the bound owner uid
+        observed = path
+    image = observed.read_bytes()
+    held = held_of(records)
+
+    def bound_step() -> object:
+        if damage == "foreign-uid":  # FileVault.open would refuse that uid first: call the step
+            return owner_module._bound_ledger(
+                path, held.intent, binding, uid=uid, clock=ManualClock(9)
+            )
+        return initialize(held, material, state=state, uid=uid, clock=ManualClock(9))
+
+    monkeypatch.setattr(owner_module, "Ledger", _no_ledger_open)
+    with pytest.raises(InitRefusedError, match=r"^init ledger refused$"):
+        bound_step()
+    assert observed.read_bytes() == image
+    assert read_binding(vault) == binding
+    assert vault.generation() == generation
+
+
+def test_a_bound_ledger_name_replaced_after_the_open_is_refused(
+    tmp_path: Path, records: Records, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The opened sbox.db must still be the lstat'ed file (post-open identity fence)."""
+    state, material, vault = _bound(tmp_path, records)
+    binding = read_binding(vault)
+    path = state / "sbox.db"
+    image = path.read_bytes()
+
+    def replacing(target: Path, *, clock: ManualClock, create: bool = True) -> Ledger:
+        assert (target, create) == (path, False)
+        ledger = Ledger(target, clock=clock, create=create)
+        target.rename(tmp_path / "opened.db")  # an exact byte copy takes the name: a new inode
+        target.write_bytes(image)
+        return ledger
+
+    monkeypatch.setattr(owner_module, "Ledger", replacing)
+    with pytest.raises(InitRefusedError, match=r"^init ledger refused$"):
+        initialize(held_of(records), material, state=state, uid=os.getuid(), clock=ManualClock(9))
+    assert read_binding(vault) == binding
+
+
+def _foreign_sqlite(path: Path, journal: str) -> None:
+    import sqlite3  # noqa: PLC0415 -- Test-only outside SQLite file, never the Ledger owner.
+    from contextlib import closing  # noqa: PLC0415
+
+    with closing(sqlite3.connect(path, isolation_level=None)) as db:
+        assert db.execute(f"PRAGMA journal_mode={journal}").fetchone() == (journal,)
+        db.execute("CREATE TABLE notes (body TEXT)")
+        db.execute("INSERT INTO notes VALUES ('foreign')")
+
+
+def _sqlite_tables(path: Path) -> list[str]:
+    import sqlite3  # noqa: PLC0415
+    from contextlib import closing  # noqa: PLC0415
+
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        return sorted(name for (name,) in db.execute("SELECT name FROM sqlite_master"))
+
+
+@pytest.mark.parametrize("journal", ["delete", "wal"])
+def test_a_bound_vault_never_writes_the_ledger_schema_into_a_foreign_sqlite_file(
+    tmp_path: Path, records: Records, journal: str
+) -> None:
+    """Review R3: no WAL switch, no CREATE TABLE ledger and no genesis in a non-ledger sbox.db."""
+    state, material, vault = _bound(tmp_path, records)
+    binding = read_binding(vault)
+    generation = vault.generation()
+    _without_ledger(state)
+    path = state / "sbox.db"
+    _foreign_sqlite(path, journal)
+    image, names = path.read_bytes(), _names(state)
+    assert _sqlite_tables(path) == ["notes"]
+    with pytest.raises(LedgerError, match=r"^existing ledger unavailable$"):
+        initialize(held_of(records), material, state=state, uid=os.getuid(), clock=ManualClock(9))
+    assert path.read_bytes() == image
+    assert _sqlite_tables(path) == ["notes"]
+    assert _names(state) == names
+    assert read_binding(vault) == binding
+    assert vault.generation() == generation
+
+
+def test_a_bound_ledger_unlinked_after_the_lstat_is_never_recreated(
+    tmp_path: Path, records: Records, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """sbox.db vanishing between the lstat and the open: SQLite ``mode=rw`` creates nothing."""
+    state, material, vault = _bound(tmp_path, records)
+    binding = read_binding(vault)
+    path = state / "sbox.db"
+    real = Ledger
+
+    def vanishing(target: Path, *, clock: ManualClock, create: bool = True) -> Ledger:
+        _without_ledger(state)  # unlinked after _bound_ledger's lstat, before the connect
+        return real(target, clock=clock, create=create)
+
+    monkeypatch.setattr(owner_module, "Ledger", vanishing)
+    with pytest.raises(LedgerError, match=r"^existing ledger unavailable$"):
+        initialize(held_of(records), material, state=state, uid=os.getuid(), clock=ManualClock(9))
+    assert not path.exists()
+    assert not any(item.name.startswith("sbox.db") for item in state.iterdir())  # no sidecar
+    assert read_binding(vault) == binding
+
+
 def test_the_owner_takes_only_an_actual_intake_and_an_admitted_lease(records: Records) -> None:
     with pytest.raises(InitRefusedError, match=r"^init intake refused$"):
         InitOwner(object(), ManualClock(1))  # type: ignore[arg-type]  # Deliberate DATA.

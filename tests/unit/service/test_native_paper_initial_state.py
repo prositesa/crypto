@@ -42,7 +42,8 @@ from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.config.settings import Settings
 from trader.risk.clock_source import ClockSourceView
 from trader.risk.inputs import RepositoryClock
-from trader.risk.memory_store import InvalidCommit
+from trader.risk.market_source import OwnedMarketController, _OwnedMarket
+from trader.risk.memory_store import InvalidCommit, _Root
 from trader.risk.native_paper import NativePaperRiskRepository, decode_paper_root
 from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.store.audit_db import AuditLog
@@ -95,6 +96,32 @@ type InitialInputs = tuple[
 ]
 
 
+def _returned_root_flags(pair: list[object]) -> dict[str, bool]:
+    """Only identities from the two actual original capture returns; never recapture."""
+    before, after = pair
+    if type(before) is not _Root or type(after) is not _Root:
+        return {"root_delta_complete": False}
+    result = {
+        "root_delta_complete": True,
+        "same_root": before is after,
+        "same_head": before.head is after.head,
+        "same_books": before.books is after.books,
+        "same_receipts": before.receipts is after.receipts,
+        "same_contexts": before.contexts is after.contexts,
+        "same_records": before.records is after.records,
+        "same_clock": before.clock is after.clock,
+        "same_market": before.market is after.market,
+    }
+    if type(before.market) is _OwnedMarket and type(after.market) is _OwnedMarket:
+        result.update(
+            same_market_governing=before.market.governing is after.market.governing,
+            same_market_observations=before.market.observations is after.market.observations,
+            same_market_fences=before.market.fences is after.market.fences,
+            same_market_native_quality=before.market.native_quality is after.market.native_quality,
+        )
+    return result
+
+
 def _stored_point_flags(frame: FrameType) -> dict[str, object]:
     """Only immutable locals of the actual failed original frame; no recapture."""
     held = frame.f_locals.get("held")
@@ -142,6 +169,8 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
     }
     assert len(codes) == 9
     point_code = original_funding._point.__code__
+    root_code = OwnedMarketController._capture.__code__
+    assert vars(original_funding)["_NQ_CONTROLLER_CAPTURE"] is OwnedMarketController._capture
     # The reviewed import-only dependency shifts this exact original body by4lines.
     point_line = point_code.co_firstlineno
     clause_lines = tuple(range(point_line + 14, point_line + 24))
@@ -152,6 +181,8 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
     start_ns = perf_counter_ns()
     events: list[tuple[str, str, int, int]] = []
     point_calls: dict[int, tuple[int, int, list[int], bool]] = {}
+    root_pairs: dict[int, list[object]] = {}
+    root_pending: dict[int, tuple[int, int]] = {}
     calls, overflow = 0, False
 
     def record(code: CodeType, phase: str) -> None:
@@ -172,8 +203,14 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
             frame = sys._getframe(1)
             assert frame.f_code is code
             point_calls[id(frame)] = (threading.get_ident(), calls, [], False)
+            root_pairs[id(frame)] = [None, None]
 
     def returned(code: CodeType, _offset: int, _value: object) -> None:
+        if code is root_code:
+            pending = root_pending.pop(threading.get_ident(), None)
+            if pending is not None and pending[0] in root_pairs:
+                root_pairs[pending[0]][pending[1]] = _value
+            return
         record(code, "RETURN")
         if code is point_code:
             frame = sys._getframe(1)
@@ -181,11 +218,13 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
             row = point_calls.get(id(frame))
             if row is not None:
                 point_calls[id(frame)] = (*row[:3], True)
+                root_pairs.pop(id(frame), None)
+                root_pending.pop(row[0], None)
 
     def line_seen(code: CodeType, line: int) -> None:
         nonlocal overflow
         assert code is point_code
-        if line not in clause_lines:
+        if line not in clause_lines and line != point_line + 2:
             return
         frame = sys._getframe(1)
         assert frame.f_code is code
@@ -193,6 +232,11 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
         if row is None or row[0] != threading.get_ident() or len(row[2]) >= 10:
             overflow = True
             return
+        if line == point_line + 2:
+            root_pending[row[0]] = (id(frame), 0)
+            return
+        if line == clause_lines[-1]:
+            root_pending[row[0]] = (id(frame), 1)
         row[2].append(line)
 
     monitor.use_tool_id(tool, "initial-s9-bounded-setup-failure")
@@ -206,6 +250,7 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
             if code is point_code:
                 mask |= monitor.events.LINE
             monitor.set_local_events(tool, code, mask)
+        monitor.set_local_events(tool, root_code, monitor.events.PY_RETURN)
         try:
             yield
         except BaseException as error:
@@ -235,6 +280,9 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
                             "clause_line": row[2][-1],
                             "clause_index": len(row[2]) - 1,
                             "stored": _stored_point_flags(frame),
+                            "actual_returned_root_delta": _returned_root_flags(
+                                root_pairs.get(id(frame), [None, None])
+                            ),
                         }
                 tb = tb.tb_next
             BaseException.add_note(
@@ -260,9 +308,12 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
     finally:
         for code in codes:
             monitor.set_local_events(tool, code, 0)
+        monitor.set_local_events(tool, root_code, 0)
         for event in (monitor.events.PY_START, monitor.events.PY_RETURN, monitor.events.LINE):
             monitor.register_callback(tool, event, None)
         monitor.free_tool_id(tool)
+        root_pairs.clear()
+        root_pending.clear()
         assert tuple(monitor.get_tool(i) for i in range(6)) == before_tools
 
 

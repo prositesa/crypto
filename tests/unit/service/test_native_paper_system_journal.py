@@ -24,28 +24,46 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
 from tests.unit.risk.test_native_paper_entry_kernel import _entry_data
 from tests.unit.scaffold.test_hypothesis import run_bounded
+from tests.unit.service import test_native_paper_economic_operation as economic_cases
+from tests.unit.service import test_native_paper_initial_state as initial_cases
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
-from trader.execution.engine import ExecEngine, request_id
+from trader.admin.ctl.market_source import BinanceMarketSource
+from trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256
+from trader.config.keys import REGISTERED_KEYS
+from trader.execution.engine import ExecEngine, ExecTiming, request_id
+from trader.execution.intake import IntentIntake
 from trader.execution.settings_writes import SettingsVerdict
+from trader.execution.system import SystemStatus
+from trader.risk.engine import RiskEngine
+from trader.risk.inputs import RepositoryClock, RiskCollector
 from trader.risk.native_paper import NativePaperRiskRepository, encode_paper_root
+from trader.store import core_database_settings
 from trader.store.audit_db import AuditIntegrityError, AuditLog
+from trader.store.migrate import paper_database_settings
 from trader.store.repos.base import RepositoryConflictError, RepositoryError
+from trader.store.repos.events import read_events
 from trader.store.repos.paper import PaperRepository, _native_system_return_owner
 from trader.store.repos.paper_risk import (
+    PAPER_RISK_EVENT_KIND,
     PaperRiskEvent,
     PaperRiskPublication,
     _native_system_journal_value,
     _next_machine,
     _PaperMachineState,
 )
+from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service.paper_contract_prices import NativePaperContractPrices
+from trader.sys.service.paper_entry import NativePaperEntryAdmission
+from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
 from trader.sys.service.paper_order_records import NativePaperOrderRecords
+from trader.sys.service.paper_plans import NativePaperPlans
 from trader.sys.service.paper_settings import NativePaperSettings
 from trader_domain.binance_write import build_write_request
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import MarginType
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
@@ -54,16 +72,18 @@ from trader_domain.exec_plan import _native_paper_setting_envelope
 from trader_domain.guard_wire import GateEffect, encode
 from trader_domain.paper_financial import decode_financial, encode_financial
 from trader_domain.risk_intent import IntentOrigin, RiskBook
+from trader_domain.risk_limits import LimitSetStatus, RiskLimitSet
 from trader_domain.risk_records import plain_object
 from trader_domain.risk_replay import DecisionContextV3
-from trader_domain.venue_models import SettingRequest, VenueConfig, VenueResult
+from trader_domain.venue_models import SettingRequest, VenueConfig, VenueResult, VenueScope
 from trader_domain.venue_write_binding import WriteOperation
+from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
     from types import CodeType
 
-    from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
     from trader.risk.native_paper import NativePaperWork
     from trader.store.connection import WriterConnection
     from trader_domain.paper_financial import PaperFinancialCut
@@ -870,3 +890,210 @@ def test_genuine_created_system_origin_is_readonly_current_machine_data(
             assert not active.case.paper._native_commits
 
     asyncio.run(scenario())
+
+
+@asynccontextmanager
+async def _original_recovery_graph(
+    case: InitialCase,
+) -> AsyncIterator[tuple[NativePaperOrderRecords, ExecEngine]]:
+    """New real owners over restored history; UNKNOWN operating DATA cannot approve."""
+    async with case.wiring.paper_runtime(case.clock) as market:
+        source = market.hub._store._source_operations._sink
+        assert type(source) is BinanceMarketSource
+        settings = case.runtime._settings
+        collector = RiskCollector(
+            case.owner,
+            venues={},
+            operating=economic_cases._UnknownOperating(),
+            clock=RepositoryClock(case.owner),
+            terms=policy_terms_from_settings(settings),
+            offline_limits=RiskLimitSet.from_values(
+                settings.values, status=LimitSetStatus.REGISTRY_DEFAULT
+            ),
+            stage_a=source.collect_stage_a,
+        )
+        risk = RiskEngine(case.owner, collector, release_sha256=risk_release_sha256())
+        intake = IntentIntake(risk)
+        plans = NativePaperPlans(
+            runtime=case.runtime,
+            financial=case.financial,
+            clock_bundle=case.clock,
+            market=source,
+            intake=intake,
+            scope=VenueScope(
+                book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
+            ),
+        )
+        publication = NativePaperEntryPublication(runtime=case.runtime, risk=risk, plans=plans)
+        admission = NativePaperEntryAdmission(
+            runtime=case.runtime, risk=risk, publication=publication
+        )
+        try:
+            records = NativePaperOrderRecords(case.runtime, admission)
+            unavailable = actor_cases._NoVenueAcknowledgement()
+            engine = ExecEngine(
+                clock=case.paper.owner.clock,
+                journal=records,
+                writes=plans._owned().venue,
+                rows=WRITE_TABLE,
+                admission=admission,
+                plans=plans,
+                uncertainty=actor_cases._ActualUncertainty(case.clock),
+                orders=records,
+                oms=unavailable,
+                outcomes=unavailable,
+                occupancy=actor_cases._ActualPaperOccupancy(records),
+                intake=intake,
+                timing=_original_recovery_timing(case),
+                boot_id=read_boot_id(),
+                settlement=records,
+                system=records.system_ledger(),
+            )
+            engine.bind_order_machine(records)
+            records.bind_engine(engine)
+            prices = NativePaperContractPrices(source, clock_bundle=case.clock)
+            try:
+                case.financial.bind_entry(records, plans, prices)
+                yield records, engine
+            finally:
+                try:
+                    await case.financial.quiesce_economic()
+                finally:
+                    prices.close()
+        finally:
+            admission.close()
+
+
+def _original_recovery_timing(case: InitialCase) -> ExecTiming:
+    def number(name: str) -> int:
+        key = next(key for key in REGISTERED_KEYS if key.name == name)
+        value = case.runtime._settings.get(key)
+        assert type(value) is int
+        return value
+
+    return ExecTiming(
+        recv_window_write_ms=number("exec.recv_window_write_ms"),
+        acceptance_margin_ms=number("exec.acceptance_margin_ms"),
+        gate_write_timeout_ms=number("exec.gate.write_timeout_ms"),
+        max_clock_uncertainty_ms=number("time.max_uncertainty_ms"),
+    )
+
+
+async def _original_case_events(case: InitialCase) -> tuple[tuple[str, PaperRiskEvent], ...]:
+    def read(writer: WriterConnection) -> tuple[tuple[str, PaperRiskEvent], ...]:
+        assert writer is case.paper.owner._writer
+        assert not writer.transaction_active
+        AuditLog(writer, case.paper.owner.clock).verify()
+        return tuple(
+            (event.event_id, PaperRiskEvent.from_bytes(canonical_bytes(event.payload)))
+            for event in read_events(writer, after=0, limit=1000)
+            if event.kind == PAPER_RISK_EVENT_KIND
+        )
+
+    return await case.paper.owner.run(read)
+
+
+def test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_once(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def create() -> tuple[DispatchRecord, PaperSaved, tuple[tuple[str, PaperRiskEvent], ...]]:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            _actual_setting_chain(active, initial_inputs) as actual,
+        ):
+            original = actual.original
+            assert original.intent.origin is IntentOrigin.MANUAL
+            deadline = (
+                active.case.paper.owner.clock.monotonic_ns()
+                + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            )
+            intake = await original.intake.evaluate(
+                original.intent,
+                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+            )
+            assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
+            assert intake.answer.approval is not None
+            intake.answer.approval.verify()
+            with _stop_before_actual_system_handoff(), pytest.raises(_BeforeActualSystemSendError):
+                await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+            key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+            record = actual.records.record(key)
+            assert record is not None
+            assert actual.records.dispatch_state(key) == "CREATED"
+            assert actual.records.order(key) is None
+            history = await active.case.paper.native_flat_history()
+            assert len(history.latest) == 1
+            saved = history.latest[0]
+            assert saved is not None
+            assert saved.transition.operation == "GENESIS"
+            assert saved.revision == 1
+            assert not active.case.owner._works
+            return record, saved, await _original_case_events(active.case)
+
+    record, saved, events = asyncio.run(create())
+    rig, streams, settings, old_store = initial_inputs
+    old_store.close()  # Actual Writer/Core/paper SQLite close, outside asyncio.
+    reopened = ExecutionStoreRuntime(rig.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        directory = Path(settings.bootstrap.paths.data_dir)
+        reopened.open_writer(
+            core_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
+            wait_for_dead_holder=True,
+        )
+        reopened.open_paper(
+            paper_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        )
+        current_inputs = rig, streams, settings, reopened
+        asyncio.run(_recover_actual_created(current_inputs, monkeypatch, record, saved, events))
+    finally:
+        reopened.close()
+
+
+async def _recover_actual_created(
+    inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    original: DispatchRecord,
+    saved: PaperSaved,
+    events: tuple[tuple[str, PaperRiskEvent], ...],
+) -> None:
+    # Never call _active_case/restore_initial_risk on the nonpristine persisted Root.
+    async with (
+        initial_cases.actual_initial_case(
+            inputs, monkeypatch, expected_retained_saved=saved
+        ) as case,
+        _original_recovery_graph(case) as (records, engine),
+    ):
+        assert await _original_case_events(case) == events
+        assert records.record(original.key) == original
+        assert records.dispatch_state(original.key) == "CREATED"
+        before = case.owner._capture_root()
+        reports = await engine.resume_system()
+        assert len(reports) == 1
+        assert reports[0].key == original.key
+        assert reports[0].status is SystemStatus.NOT_SENT
+        assert records.record(original.key) == original
+        assert records.dispatch_state(original.key) == "NOT_SENT"
+        assert records.order(original.key) is None
+        after = case.owner._capture_root()
+        assert after.head == before.head
+        assert after.records == before.records
+        assert after.books[RiskBook.PAPER].ledger == before.books[RiskBook.PAPER].ledger
+        published = await _original_case_events(case)
+        assert published[:-1] == events
+        o2 = published[-1][1]
+        assert o2.operation == "JOURNAL"
+        assert o2.order_json is None
+        assert o2.risk_codec == "UNCHANGED"
+        assert not o2.risk_audit_sequences
+        assert not o2.effects
+        assert o2.order_evidence_json is not None
+        evidence = TypeAdapter(LocalEvidence).validate_json(o2.order_evidence_json, strict=True)
+        assert evidence.action is LocalAction.RESTART_NO_TX2
+        assert engine._submitted is False
+        assert await engine.resume_system() == ()
+        assert await _original_case_events(case) == published
+        restored = await case.paper.native_flat_history()
+        assert restored.latest == (saved,)
+        assert not case.owner._works
+        assert not case.paper._native_commits

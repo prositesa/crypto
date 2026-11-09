@@ -65,6 +65,13 @@ RUN = "L1-20261029T101500Z"
 OTHER = "other-20261029T090000Z"
 KEY = "c" * 64
 TARGET = RouterTarget("root@172.31.0.3", 22, "")
+# The closed target selector, literally: each value one fixed root login and its own host name.
+TARGETS = {
+    "test": TARGET,
+    "test2": RouterTarget("root@172.31.0.4", 22, "", "test2"),
+    "test3": RouterTarget("root@172.31.0.5", 22, "", "test3"),
+}
+HOSTNAMES = {"test": "trader-test", "test2": "trader-test2", "test3": "trader-test3"}
 TMP = "tmp"
 HOST_KEY_NOTICE = "Warning: Permanently added '172.31.0.3' (ED25519) to the list of known hosts."
 TEST_CONTAINER = f"{gate.TARGET_MARKER}trader-test 0\n"  # its host name, a root login
@@ -87,9 +94,19 @@ def _pairs(args: Sequence[str]) -> set[tuple[str, str]]:
     return set(itertools.pairwise(args))
 
 
-def _test_container() -> list[str]:
-    """The router side's target check on the test container: nothing to refuse."""
-    return []
+def _test_container(expected: str) -> list[str]:
+    """The router side's target check on the test container trader-test (the default target's):
+    nothing to refuse while the job names that target."""
+    return gate.target_problems("trader-test", [], expected=expected)
+
+
+def _container(hostname: str) -> Any:
+    """The router side's target check on a machine whose host name is ``hostname``."""
+
+    def check(expected: str) -> list[str]:
+        return gate.target_problems(hostname, [], expected=expected)
+
+    return check
 
 
 # --- argument lists and remote commands ---------------------------------------------------------
@@ -932,8 +949,8 @@ def test_the_router_side_refuses_the_product_container_before_anything_runs(
     runs, venvs = _unpacked(tmp_path, RouterJob("legs"))
     child = _Child(PART_RESULT)
 
-    def product() -> list[str]:
-        return gate.target_problems("trader-vps", ["/data/tape"])
+    def product(expected: str) -> list[str]:
+        return gate.target_problems("trader-vps", ["/data/tape"], expected=expected)
 
     code = gate.router_inner_main(RUN, _side(runs, venvs, child=child, target=product))
     assert code == EXIT_INFRA
@@ -1214,6 +1231,7 @@ class _FakeRouter:
         )  # fmt: skip
         self.named, self.interrupt = named, interrupt
         self.probe = (0, f"{HOST_KEY_NOTICE}\n{TEST_CONTAINER}")  # the target check's answer
+        self.asked: list[str] = []  # the targets whose link the run asked for
         self.calls: list[list[str]] = []
         self.kinds: list[str] = []
         self.job: dict[str, Any] = {}
@@ -1288,8 +1306,13 @@ def laptop(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
 
 
 def _main(argv: list[str], fake: _FakeRouter, monkeypatch: pytest.MonkeyPatch) -> int:
-    link = RouterLink(TARGET, "ssh", "scp", fake)
-    monkeypatch.setattr(RouterLink, "default", classmethod(lambda _cls: link))
+    """``main`` with the fake router behind the link of the target the job names."""
+
+    def default(_cls: object, name: str = gate.ROUTER_DEFAULT_TARGET) -> RouterLink:
+        fake.asked.append(name)
+        return RouterLink(TARGETS[name], "ssh", "scp", fake)
+
+    monkeypatch.setattr(RouterLink, "default", classmethod(default))
     return gate.main(argv)
 
 
@@ -1311,18 +1334,22 @@ def test_a_router_leg_runs_in_order_and_removes_its_directory(
     assert sorted(fake.members) == ["job.json", "work", "work/requirements-dev.lock",
                                     "work/requirements.lock"]  # fmt: skip
     assert not any("a and b" in " ".join(call) for call in fake.calls)  # never on a command line
-    assert (
-        capsys.readouterr()
-        .out.strip()
-        .splitlines()[-1]
-        .startswith(f"GREEN {LABEL}: router pytest-A: strict checks passed")
-    )
+    last = capsys.readouterr().out.strip().splitlines()[-1]
+    assert last.startswith(f"GREEN {LABEL}: router pytest-A: strict checks passed")
+    assert last.endswith("; target test (trader-test at root@172.31.0.3)")  # the receipt keeps it
     summary = json.loads((laptop / "summary.json").read_text("utf-8"))
     assert summary["router"] == {"host": TARGET.host, "run": f"/data/test-runs/{RUN}",
                                  "removed": True, "stale_lock": "", "swept": []}  # fmt: skip
     assert (summary["verdict"], summary["machine"]) == ("GREEN", "aarch64")
     assert summary["pack"]["refused"] == {"secret directory": 1, "secret name": 1}
     assert (laptop / "router-pytest-A.log").is_file()
+    # No --target: the default test container, and a job document as it was before the selector.
+    assert fake.asked == ["test"]
+    assert "target" not in fake.job
+    assert summary["target"] == {
+        "name": "test", "hostname": "trader-test", "host": "root@172.31.0.3",
+        "lock": "root@172.31.0.3:/data/test-runs/.runner.lock",
+    }  # fmt: skip
 
 
 @pytest.mark.parametrize(
@@ -2854,3 +2881,385 @@ def test_adv12_report_keeps_exact_boundaries_and_never_claims_route_b(
     else:
         target[path[-1]] = bad
     assert gate.root_role_findings(result, inputs, adv12=True)
+
+
+# --- the closed target selector: three test containers, never another host ---------------------
+# Root's release of 2026-11-09: trader-test2 and trader-test3 join trader-test, all from the same
+# TEST-ONLY image trader-test 0.1.3. DATA orchestration only: no container is reached here.
+NO_MANIFEST = "none.json"
+
+
+def test_the_target_selector_is_closed_and_each_value_is_one_literal_container(
+    tmp_path: Path,
+) -> None:
+    assert gate.ROUTER_DEFAULT_TARGET == "test"
+    assert dict(gate.ROUTER_TEST_TARGETS) == {
+        "test": ("root@172.31.0.3", "trader-test"),
+        "test2": ("root@172.31.0.4", "trader-test2"),
+        "test3": ("root@172.31.0.5", "trader-test3"),
+    }
+    for name, target in TARGETS.items():
+        assert gate.validate_target(name) == name
+        assert gate.router_target(tmp_path / NO_MANIFEST, name=name) == target
+        assert (target.name, target.port, target.identity) == (name, 22, "")
+        assert target.hostname == gate.target_hostname(name) == HOSTNAMES[name]
+    # The default is unchanged: no --target means trader-test at root@172.31.0.3, as before.
+    assert gate.router_target(tmp_path / NO_MANIFEST) == TARGETS["test"] == RouterTarget()
+    assert RouterJob("pytest", "A").target == RouterJob("legs").target == "test"
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["", "test4", "test1", "TEST", "Test2", " test", "test2 ", "test2\n", "trader-test",
+     "trader-test2", "vps", "trader-vps", "root@172.31.0.4", "172.31.0.2", "test,test2", 2, None],
+)  # fmt: skip
+def test_a_target_outside_the_closed_selector_is_refused(tmp_path: Path, name: object) -> None:
+    with pytest.raises(UsageError):
+        gate.validate_target(name)
+    with pytest.raises(UsageError):
+        gate.target_hostname(name)
+    with pytest.raises(UsageError):
+        RouterJob("pytest", "A", target=cast("str", name))
+    with pytest.raises(UsageError):
+        RouterTarget(name=cast("str", name))
+    with pytest.raises(UsageError):
+        gate.router_target(tmp_path / NO_MANIFEST, name=cast("str", name))
+    if isinstance(name, str):  # the command line offers the three values only
+        for argv in (["router-pytest", "--leg", "A"], ["router-gate", "--label", LABEL],
+                     ["arm64", "--label", LABEL]):  # fmt: skip
+            with pytest.raises(SystemExit) as refused:
+                gate.main([*argv, "--target", name])
+            assert refused.value.code == EXIT_USAGE
+
+
+@pytest.mark.parametrize("name", list(TARGETS))
+def test_the_product_container_is_never_a_target_of_any_selector_value(
+    tmp_path: Path, name: str
+) -> None:
+    for host in ("root@172.31.0.2", "trader@172.31.0.2", "172.31.0.2", "root@trader-vps",
+                 "root@TRADER-VPS"):  # fmt: skip
+        with pytest.raises(UsageError, match="product container"):
+            RouterTarget(host, 22, "", name)
+    manifest = tmp_path / "manifest.json"
+    product = {"format": 1, "host": "trader@172.31.0.2", "port": 22}  # its host: never read
+    manifest.write_text(json.dumps(product), encoding="utf-8")
+    assert gate.router_target(manifest, name=name) == TARGETS[name]
+    answer = f"{HOST_KEY_NOTICE}\n{gate.TARGET_MARKER}trader-vps 0 /data/tape\n"
+    assert gate.target_answer_problems(0, answer, expected=HOSTNAMES[name]) == [
+        f"its host name is 'trader-vps', not {HOSTNAMES[name]!r}",
+        "/data/tape exists there (product data)",
+    ]
+    with pytest.raises(UsageError):  # an expected host name is a test container's, never another
+        gate.target_problems("trader-vps", [], expected="trader-vps")
+
+
+def test_the_manifest_moves_only_the_default_target_and_never_onto_another_container(
+    tmp_path: Path,
+) -> None:
+    manifest = tmp_path / "manifest.json"
+    base = {"format": 1, "host": "trader@172.31.0.2", "port": 2200, "identity": "~/.ssh/k"}
+    key = str(tmp_path / ".ssh" / "k")
+
+    def write(**fields: object) -> None:
+        manifest.write_text(json.dumps({**base, **fields}), encoding="utf-8")
+
+    write()  # the shared identity reaches every target, each at its literal login
+    for name, target in TARGETS.items():
+        assert gate.router_target(manifest, home=tmp_path, name=name) == replace(
+            target, identity=key
+        )
+    write(test_host="trader@10.0.0.9", test_port=2222)  # the default keeps the override's meaning
+    assert gate.router_target(manifest, home=tmp_path) == RouterTarget("trader@10.0.0.9", 2222, key)
+    for fields in ({"test_host": "root@172.31.0.4"}, {"test_port": 22},
+                   {"test_host": "root@172.31.0.5", "test_port": 22}):  # fmt: skip
+        write(**fields)
+        for name in ("test2", "test3"):  # refused, never silently ignored or followed
+            with pytest.raises(gate.InfraError, match="move the default target test only"):
+                gate.router_target(manifest, home=tmp_path, name=name)
+    for host in ("root@172.31.0.2", "root@trader-vps", "root@172.31.0.4", "root@172.31.0.5"):
+        write(test_host=host)
+        with pytest.raises(gate.InfraError, match="test_host is refused"):
+            gate.router_target(manifest, home=tmp_path)
+    for name in ("test2", "test3"):  # no code path moves test2 or test3 either
+        literal = TARGETS[name].host
+        moved = ((literal, 2222), ("root@10.0.0.9", 22), ("root@172.31.0.3", 22),
+                 ("trader@" + literal.split("@")[1], 22))  # fmt: skip
+        for host, port in moved:
+            with pytest.raises(UsageError):
+                RouterTarget(host, port, "", name)
+    with pytest.raises(UsageError, match="may not use test2's"):
+        RouterTarget("root@172.31.0.4")
+
+
+@pytest.mark.parametrize("name", list(TARGETS))
+@pytest.mark.parametrize("answered", ["trader-test", "trader-test2", "trader-test3", "trader-vps"])
+def test_each_target_accepts_only_its_own_host_name(name: str, answered: str) -> None:
+    own = HOSTNAMES[name]
+    expected = [] if answered == own else [f"its host name is {answered!r}, not {own!r}"]
+    answer = f"{HOST_KEY_NOTICE}\n{gate.TARGET_MARKER}{answered} 0\n"
+    assert gate.target_answer_problems(0, answer, expected=own) == expected
+    assert gate.target_problems(answered, [], "0", expected=own) == expected
+
+
+@pytest.mark.parametrize("name", list(TARGETS))
+def test_the_router_side_checks_the_host_name_of_its_own_target(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    monkeypatch.setattr(gate, "ROUTER_PROTECTED", (str(tmp_path / "tape"),))
+    own = HOSTNAMES[name]
+    for answered in HOSTNAMES.values():
+        monkeypatch.setattr(socket, "gethostname", lambda answered=answered: answered)
+        expected = [] if answered == own else [f"its host name is {answered!r}, not {own!r}"]
+        assert gate.this_target_problems(own) == expected
+
+
+@pytest.mark.parametrize("name", list(TARGETS))
+def test_router_inner_refuses_a_container_that_answers_another_targets_host_name(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], name: str
+) -> None:
+    job = RouterJob("pytest", "A", target=name)
+    runs, venvs = _unpacked(tmp_path, job)
+    assert gate.load_job(runs / RUN / gate.ROUTER_JOB)[0] == job  # the job names its target
+    child = _Child(PART_RESULT)
+    for wrong in [hostname for other, hostname in HOSTNAMES.items() if other != name]:
+        side = _side(runs, venvs, child=child, target=_container(wrong))
+        assert gate.router_inner_main(RUN, side) == EXIT_INFRA
+        assert capsys.readouterr().out.startswith(
+            f"{gate.TARGET_REFUSED}its host name is {wrong!r}, not {HOSTNAMES[name]!r}"
+        )
+    assert child.calls == []
+    assert not (runs / gate.ROUTER_LOCK_NAME).exists()
+    assert not (runs / RUN / gate.ROUTER_OWNER).exists()
+    assert not venvs.exists()
+    side = _side(runs, venvs, child=child, target=_container(HOSTNAMES[name]))
+    assert gate.router_inner_main(RUN, side) == EXIT_GREEN
+    assert [call[2] for call in child.calls] == [runs / RUN / "A"]
+
+
+@pytest.mark.parametrize("name", list(TARGETS))
+def test_the_job_carries_its_target_only_when_it_is_not_the_default(
+    tmp_path: Path, name: str
+) -> None:
+    job = RouterJob("pytest", "B", ("tests/x.py",), target=name)
+    document = gate.job_document(LABEL, job, venv=KEY)
+    before = gate.job_document(LABEL, RouterJob("pytest", "B", ("tests/x.py",)), venv=KEY)
+    assert document == (before if name == "test" else {**before, "target": name})
+    path = tmp_path / "job.json"
+    path.write_text(json.dumps({**document, "files": 1}), encoding="utf-8")
+    assert gate.load_job(path) == (job, 1, KEY)
+    assert RouterJob("legs", target=name).parts() == [
+        (leg, RouterJob("pytest", leg, target=name)) for leg in gate.LEGS
+    ]
+    assert RouterJob("arm64", target=name).parts() == [("spot", RouterJob("arm64", target=name))]
+    for bad in ("test4", "trader-test2", "", ["test2"], None, 2):
+        path.write_text(json.dumps({**document, "files": 1, "target": bad}), encoding="utf-8")
+        with pytest.raises(UsageError):
+            gate.load_job(path)
+
+
+def test_distinct_targets_never_share_a_lock_while_one_target_always_does(tmp_path: Path) -> None:
+    locks = {name: gate.router_lock(target) for name, target in TARGETS.items()}
+    assert locks == {
+        "test": "root@172.31.0.3:/data/test-runs/.runner.lock",
+        "test2": "root@172.31.0.4:/data/test-runs/.runner.lock",
+        "test3": "root@172.31.0.5:/data/test-runs/.runner.lock",
+    }
+    for name, target in TARGETS.items():  # the same target, however it is reached: one lock
+        assert (
+            gate.router_lock(gate.router_target(tmp_path / NO_MANIFEST, name=name)) == locks[name]
+        )
+        assert gate.target_record(target) == {
+            "name": name, "hostname": HOSTNAMES[name], "host": target.host, "lock": locks[name],
+        }  # fmt: skip
+    # The laptop side holds no lock and no shared run directory: each run numbers its own.
+    first, second = gate.new_run_directory(LABEL, tmp_path), gate.new_run_directory(LABEL, tmp_path)
+    assert (first.name, second.name) == ("run-0001", "run-0002")
+
+
+def test_each_test_containers_own_lock_serialises_only_its_own_runs(tmp_path: Path) -> None:
+    """RouterLock lives in each container's own /data/test-runs: a second run on one target is
+    refused as busy, a run on another target (another /data) is not."""
+    own, other = tmp_path / "test" / "runs", tmp_path / "test2" / "runs"
+    own.mkdir(parents=True)
+    other.mkdir(parents=True)
+    holder = RouterLock.acquire(own, RUN)
+    try:
+        with pytest.raises(RouterBusyError):
+            RouterLock.acquire(own, OTHER)
+        RouterLock.acquire(other, OTHER).release()
+    finally:
+        holder.release()
+
+
+ROUTER_MODE = {"router-pytest": "pytest", "router-gate": "legs", "arm64": "arm64"}
+
+
+@pytest.mark.parametrize(
+    ("argv", "name", "result", "code"),
+    [
+        (["router-pytest", "--leg", "A", "--target", "test2", "--", "tests/x.py"], "test2",
+         _result(_leg("A", PASSING)), EXIT_GREEN),
+        (["router-gate", "--target", "test3"], "test3",
+         _result({**_leg("A", FULL), **_leg("B", FULL)}), EXIT_GREEN),
+        (["arm64", "--target", "test2"], "test2",
+         {"complete": False, "steps": {"snapshot": {"exit": 0},
+                                       "venv": {"exit": 1, "tail": "pip failed"}}}, EXIT_INFRA),
+    ],
+)  # fmt: skip
+def test_a_run_on_another_target_goes_only_to_its_literal_container_and_names_it(
+    laptop: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    argv: list[str],
+    name: str,
+    result: dict[str, Any],
+    code: int,
+) -> None:
+    target = TARGETS[name]
+    fake = _FakeRouter(result)
+    fake.probe = (0, f"{HOST_KEY_NOTICE}\n{gate.TARGET_MARKER}{HOSTNAMES[name]} 0\n")
+    assert _main([*argv[:1], "--label", LABEL, *argv[1:]], fake, monkeypatch) == code
+    assert fake.asked == [name]
+    assert (fake.job["target"], fake.job["mode"]) == (name, ROUTER_MODE[argv[0]])
+    assert fake.kinds[0] == "probe"
+    assert fake.kinds[-1] == "clean"
+    elsewhere = ["172.31.0.2", *(t.host for other, t in TARGETS.items() if other != name)]
+    for call in fake.calls:
+        if call[0] == "ssh":
+            assert call[-2] == target.host
+        else:  # scp: its remote side is the target's run directory
+            remote = call[-1] if call[-2].startswith("./") else call[-2]
+            assert remote.startswith(f"{target.host}:/data/test-runs/{RUN}/")
+        assert not any(host in " ".join(call) for host in elsewhere)
+    summary = json.loads((laptop / "summary.json").read_text("utf-8"))
+    assert summary["target"] == {
+        "name": name, "hostname": HOSTNAMES[name], "host": target.host,
+        "lock": f"{target.host}:/data/test-runs/.runner.lock",
+    }  # fmt: skip
+    assert summary["router"]["host"] == target.host
+    last = capsys.readouterr().out.strip().splitlines()[-1]
+    assert last.endswith(f"; target {name} ({HOSTNAMES[name]} at {target.host})")
+
+
+@pytest.mark.parametrize(
+    ("name", "answered"),
+    [("test2", "trader-test"), ("test3", "trader-test2"), ("test", "trader-test3"),
+     ("test", "trader-test2"), ("test2", "trader-vps"), ("test3", "trader-test")],
+)  # fmt: skip
+def test_a_target_whose_container_answers_another_host_name_is_refused_before_anything_is_made(
+    laptop: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    name: str,
+    answered: str,
+) -> None:
+    del laptop
+    fake = _FakeRouter(_result(_leg("A", PASSING)))
+    fake.probe = (0, f"{gate.TARGET_MARKER}{answered} 0\n")
+    argv = ["router-pytest", "--leg", "A", "--label", LABEL, "--target", name, "--", "tests/x.py"]
+    assert _main(argv, fake, monkeypatch) == EXIT_INFRA
+    assert fake.kinds == ["probe"]  # no run directory, no upload, nothing started or removed
+    output = capsys.readouterr().out
+    assert (
+        f"RED infrastructure: refused target {TARGETS[name].host}: it is not the test container "
+        f"{HOSTNAMES[name]}"
+    ) in output
+    assert f"its host name is {answered!r}, not {HOSTNAMES[name]!r}" in output
+
+
+def test_a_busy_target_names_its_own_lock(
+    laptop: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    del laptop
+    fake = _FakeRouter(None, busy=True)
+    fake.probe = (0, f"{gate.TARGET_MARKER}trader-test3 0\n")
+    argv = ["router-gate", "--label", LABEL, "--target", "test3"]
+    assert _main(argv, fake, monkeypatch) == EXIT_INFRA
+    assert fake.kinds == ["probe", "mkrun", "upload", "start", "clean"]
+    assert (
+        f"the router is busy: run {OTHER} holds root@172.31.0.5:/data/test-runs/.runner.lock"
+    ) in capsys.readouterr().out
+
+
+def test_the_router_commands_take_the_target_and_default_to_test() -> None:
+    parse = gate._parser().parse_args
+    assert gate._router_job_of(parse(["router-pytest", "--leg", "A"])) == RouterJob("pytest", "A")
+    assert gate._router_job_of(
+        parse(["router-pytest", "--leg", "B", "--target", "test2", "--", "tests/x.py"])
+    ) == RouterJob("pytest", "B", ("tests/x.py",), target="test2")
+    assert gate._router_job_of(parse(["router-gate", "--label", LABEL, "--target", "test3"])) == (
+        RouterJob("legs", target="test3")
+    )
+    assert gate._router_job_of(parse(["arm64", "--label", LABEL, "--target", "test2"])) == (
+        RouterJob("arm64", target="test2")
+    )
+    adv12 = ["router-pytest", "--leg", "A", "--root-control", "sbox-installed-adv12"]
+    assert gate._router_job_of(parse([*adv12, "--target", "test3"])) == RouterJob(
+        "pytest", "A", (), "sbox-installed-adv12", "test3"
+    )
+    for command in ("router-inner", "router-clean", "router-role-inner"):
+        with pytest.raises(SystemExit):  # the router side reads its target from the job only
+            parse([command, "--run", RUN, "--target", "test2"])
+
+
+def test_a_link_to_another_target_than_the_jobs_is_refused_before_anything_reaches_the_router(
+    tmp_path: Path,
+) -> None:
+    def no_router(*_args: object, **_kwargs: object) -> tuple[int, str]:
+        raise AssertionError("nothing may reach the router")
+
+    for name, target in TARGETS.items():
+        link = RouterLink(target, "ssh", "scp", no_router)
+        for other in [other for other in TARGETS if other != name]:
+            with pytest.raises(UsageError, match="the job names"):
+                gate._router_run(link, LABEL, RouterJob("pytest", "A", target=other), tmp_path)
+            run_dir = tmp_path / f"{name}-{other}"
+            run_dir.mkdir()
+            role = RouterJob("pytest", "A", (), "sbox-installed-adv12", other)
+            with pytest.raises(UsageError, match="the job names"):
+                gate._router_role_run(link, LABEL, role, run_dir)
+            assert list(run_dir.iterdir()) == []
+
+
+@pytest.mark.parametrize("name", list(TARGETS))
+def test_installed_role_inner_checks_the_host_name_of_its_jobs_target(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    """DATA guard ports only: the target check reads the job's target before any privileged
+    scope, process or case work."""
+    run = "L1--role-" + "e" * 32
+    source = tmp_path / run / "source"
+    source.mkdir(parents=True)
+    job = RouterJob("pytest", "A", (), "sbox-installed-adv12", name)
+    document = gate.job_document(LABEL, job, venv=KEY) | {"files": 2}
+    (source / gate.ROUTER_JOB).write_text(json.dumps(document), encoding="utf-8")
+    asked: list[str] = []
+    machine = {"hostname": ""}
+
+    def this_machine(expected: str) -> list[str]:
+        asked.append(expected)
+        return gate.target_problems(machine["hostname"], [], expected=expected)
+
+    def no_privileged_work(*_args: object) -> None:
+        pytest.fail("the target check refuses before privileged work")
+
+    monkeypatch.setattr(gate, "ROOT_ROLE_RUNS", str(tmp_path))
+    monkeypatch.setattr(gate, "ROOT", source / "work")
+    monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0), raising=False)
+    monkeypatch.setattr(os, "getpgrp", lambda: -1, raising=False)  # the next check refuses
+    monkeypatch.setattr(gate, "this_target_problems", this_machine)
+    monkeypatch.setattr(gate, "_RootRoleScope", no_privileged_work)
+    monkeypatch.setattr(gate, "process_start", no_privileged_work)
+    monkeypatch.setattr(gate, "_root_role_module", no_privileged_work)
+    for hostname in HOSTNAMES.values():
+        machine["hostname"] = hostname
+        refusal = (
+            "installed-role native process owner refused"
+            if hostname == HOSTNAMES[name]
+            else f"installed-role target refused: its host name is '{hostname}', not "
+            f"'{HOSTNAMES[name]}'"
+        )
+        with pytest.raises(gate.InfraError) as refused:
+            gate.router_role_inner_main(run)
+        assert str(refused.value) == refusal
+    assert asked == [HOSTNAMES[name]] * len(HOSTNAMES)

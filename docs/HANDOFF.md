@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- E11: بدأ تنفيذ مصدر سعر العقد من تحديث1m الأصلي كقيمة سعرية مستقلة، بمافيه التحديث الجاري؛ تبقى الشموع الجارية خارج القرارات والمؤشرات. الأصل773 والـlease22daa محفوظان، ولا مصدر جديد أو تغيير للمهلة/صلاحية التداول. الفحوص والقبول الفعلي باقية.
+
 - UID: مصدر JOURNAL محفوظ، وفحصه الساكن171 ناجح؛ أول MODEL توقف قبل الحساب لأن بيانات الحجز فقدت إيصالات القرار. صُحح المساعد الجديد بالقرار والانتقال الأصليين، دون تغيير الحارس أو الرياضيات. دُمج READ وOperating عاديًا، ونجح فحص النسخة الحالية171 مع ثبات بصمات الملفات؛ الإثبات التشغيلي للدخول ومنافذه الفعلية باقية.
 - Root: قراءاتPAPER السبع مؤهلة فعليًا، وضوابط ربط حالة التشغيل أربعون عبر إيصالين. هذا قبول مكونات محددة ولا يمنح ENTRY أو يغلق5/6؛ الدفعتان31و38 البطيئتان بقيتا غير مؤهلتين.
 - المرحلتان7و8 موقوفتان حتى إغلاق5و6؛ مصدرهما محفوظ، ولا يوجد قبول أو تشغيل جديد مستنتج من هذا الدمج.
@@ -37,6 +39,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+E11 NATIVE CONTRACT PRICE SOURCE CLAIM: /root/e11_takeover / Root01a187fc / win-naji owns temporary codex/p5-native-contract-price from773b8c329743dedbcea861eb483c9149f09c4fe3 under main9316f1d71 ROOT_SOURCE_LEASE22daa538462cd5ac. Exact5source/conditionalONEscalarSERIESbranch/NEWwholetest nodes only; HANDLER_TO_SOURCE_PREFLIGHT_E11.json records originaldecoder/Receipt/acceptedhandler/actualSourceOps/CAS beforecode. Separate SERIES(symbol,CONTRACT_PRICE) cannotrepair closed1m decision-history scope. Same nativeSource/Hub/PaperClock/repository, defining-original descriptor+Code/globals first, retained rawE/Receipt/lifetime. No forming StageA/ATR/closedhistory, tape/newfeed/API/age/default/math/permission changes; no fullhistoryclone per rawtick. Source/static/currentPG/Rootreview/native OPEN; Docker/routerRootonly. Currenthealtha117 remainsfrozen and actual38 boundedcontrols ownedRoot; no phaseclosure. NEXT: implement exact retained scalar producer/consumer and genuine controls withinlease; preserve all legacy algorithms.
 
 UID MACHINE CUSTODY DEVELOPMENT INTEGRATION CLAIM: ordinary exact79ea08fbd020260eade70e3864c4a2ef95970897 (Root PG171GREEN/CLEAN, SAME E11 remedy CLOSED0_SOURCE c66d52ac). Private PURE6 weak installed witness +original helper/issuer fences. Preserve all conflictstages/AGENTS lessons and own253174 whole test. No product edits; composed static/currentPG/freeze next, all9new nativeUNRUN; original14 W dbe heldunchanged.
 
@@ -721,6 +725,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
+| P5 native raw1m contract-price publication | E11 /root/e11_takeover / Root review+native / win-naji | CLAIMED source-only from773, lease22daa538462cd5ac, preflight HANDLER_TO_SOURCE_PREFLIGHT_E11.json. Actual raw forming/closed PRICE scalar via registered native handler/SourceOps, separate CONTRACT_PRICE scope, immutable closed-history reuse; no decision bars/age/API/economic grant. Source/checks/native/whole5/6 OPEN. |
 | P5 native machine installed checkpoint custody | Root01a187fc / win-naji | SOURCE/static3GREEN, whole2product inverses qualified; exact4actual installs/privateweak witness +canonical snapshot census precheck. New2producer controlsUNRUN/UIDrealSENTnegativesseparate/currentPG/SAMEreview/native/default/fullgoalOPEN. |
 | P5 native PAPER StageA actual account coverage | Root01a187fc / win-naji | Origin remedy source/static5GREEN, proof7c5b622a74000fea; exact3 seams+DomainEOF-only/native flat and donor controls3UNRUN, SAMEreview/currentPG/physical acceptance/nonempty inventory/default OPEN. |
 | P5 native PAPER retained-entry preparation | UID originalproducer / Root review+native / E11 current149 integration | Actualcb83417PASS/CLEAN +S9port1PASS=18distinct boundedcontrols, Rootresult15d53c50/sourceRootreviewclosed; allcurrentRuntime/Engine/Store/Source bytes retainedE11merge. Originalcollection/field/portReds preserved, no approvedENTRY/FULL/machine/defaultgrant. UIDisolated164/noconcurrent149write. GenuineS9four/default/integration/H1-H5/full5-6OPEN. |

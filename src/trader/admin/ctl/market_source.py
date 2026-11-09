@@ -2861,6 +2861,7 @@ class _ContractSourceContext:
     candle_fields: dict[str, Any]
     repository: dict[str, Any]
     repository_owner: object
+    binding_stamp: tuple[object, ...]
     current: Callable[[], bool]
     fields: Callable[[object, type[object]], dict[str, Any]]
 
@@ -2985,6 +2986,11 @@ def _make_contract_source_context() -> Callable[[BinanceMarketSource], _Contract
     native_values = next(
         operation for name, operation, _code in root_helpers if name == "_native_bundle_values"
     )
+    compact = next(
+        operation
+        for name, operation, _code, _owner in _CONTRACT_REDUCER_ROLES
+        if name == "_compact_fences"
+    )
 
     def fields(value: object, kind: type[object]) -> dict[str, Any]:
         if type(value) is not kind or kind not in storage:
@@ -3093,6 +3099,13 @@ def _make_contract_source_context() -> Callable[[BinanceMarketSource], _Contract
         if root_context is None or not root_context[2]():
             raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
         controller = _NQ_CONTROLLER_DICT.__get__(raw["_controller"], OwnedMarketController)
+        market_root = root_context[0]["_root"].market
+        index = compact(None if market_root is None else market_root.fences)
+        stamp = tuple(
+            (scope, None if point is None else (point.sequence, point.closed, point.kind))
+            for scope in (("SOURCE",), ("HANDLER",), ("*",))
+            for point in (index.states.get((_SourceFamily.CANDLE_BINDING, scope)),)
+        )
         return _ContractSourceContext(
             raw,
             hub_fields,
@@ -3100,6 +3113,7 @@ def _make_contract_source_context() -> Callable[[BinanceMarketSource], _Contract
             candle_fields,
             root_context[0],
             controller["_repository"],
+            stamp,
             root_context[2],
             fields,
         )

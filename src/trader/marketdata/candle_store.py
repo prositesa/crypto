@@ -1267,6 +1267,7 @@ def _check_block(symbol: str, timeframe: Timeframe, candles: Sequence[Candle]) -
 class _ContractSourceView(Protocol):
     candles: CandleStore
     repository: dict[str, Any]
+    binding_stamp: tuple[object, ...]
 
 
 def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining closure keeps its private original roles through stage, receipt check, installed-row witness and retirement.
@@ -1517,7 +1518,7 @@ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining c
                     or issued.frame_sequence is None
                 ):
                     raise ValueError("PAPER_CONTRACT_PUBLISHED_PRICE_REQUIRED")  # noqa: TRY301 -- The actual original abort/end must observe a failed post-install witness.
-                frame.contract_published = issued, body(issued), root.market.governing
+                frame.contract_published = issued, body(issued), context.binding_stamp
         except BaseException:
             frame.contract_price = None
             frame.contract_published = None

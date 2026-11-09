@@ -881,3 +881,5 @@ Several synthetic peer connections have independent transport counters. Use one
 external test-market sequence shared with its REST proofs for newly emitted
 rows; do not conflate a connection counter with the market version. Advance it
 only when the original emitter actually produced the relevant business frame.
+
+Native nonempty S9 must join actual current same-Writer economic/risk/Saved/machine/effect ancestry before original restore math and again before FULL. Original funding-only income is not complete fee/realized history; current reference capital is not current marked equity. Calculation DATA or a copied cut never issues reconciliation/STATE. Keep missing midnight facts unknown and preserve all existing money/state/NAV/trip records. A raw original-function tuple must not authenticate a mutually replaced getter/function before first consumer import; use the defining closed completion before fields.

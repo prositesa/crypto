@@ -10,14 +10,21 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import TYPE_CHECKING
+from types import FunctionType
+from typing import TYPE_CHECKING, cast
 
 from pydantic import TypeAdapter
 
-from trader.recon.recovery import BookFacts, restore_book
+from trader.recon.recovery import (
+    _NATIVE_PAPER_RECOVERY_MATH_COMPLETION,
+    _PAPER_RECOVERY_MATH_CHECK_ROLE,
+    _PAPER_RECOVERY_MATH_CHECK_SLOT,
+    _PAPER_RECOVERY_MATH_KIND,
+)
 from trader.risk.memory_store import PreparedStateEvents
 from trader.risk.native_paper import NativePaperMachineSnapshot
 from trader.store.repos.paper import _NativeFlatHistory
+from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import TERMINAL, OrderRecord, PendingOp
 from trader_domain.paper_financial import native_paper_projection
@@ -30,7 +37,9 @@ from trader_domain.venue_models import VenueIncome
 
 if TYPE_CHECKING:
     import asyncio
+    from collections.abc import Callable
 
+    from trader.recon.recovery import BookFacts
     from trader.risk.memory_store import AdmissionStamp
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.connection import WriterConnection
@@ -41,10 +50,45 @@ if TYPE_CHECKING:
 
 
 _NS_PER_MS = 1_000_000
+_RECOVERY_CHECK_ROLE_SIZE = 5
 
 
 class NativePaperRecoveryUnavailableError(RuntimeError):
     """A real recovery input/lineage is missing; existing state stays held."""
+
+
+def _original_recovery_math() -> tuple[type[BookFacts], Callable[..., StateTransition]]:
+    """Use the independent defining class check before any getter/declaration."""
+    raw = vars(_PAPER_RECOVERY_MATH_KIND).get("check")
+    role = _PAPER_RECOVERY_MATH_CHECK_ROLE
+    if (
+        raw is not _PAPER_RECOVERY_MATH_CHECK_SLOT
+        or type(raw) is not staticmethod
+        or type(role) is not tuple
+        or len(role) != _RECOVERY_CHECK_ROLE_SIZE
+    ):
+        raise NativePaperRecoveryUnavailableError(
+            "PAPER_RECOVERY_MATH_ORIGINAL_COMPLETION_REQUIRED"
+        )
+    check = raw.__func__
+    if (
+        type(check) is not FunctionType
+        or check is not role[0]
+        or check.__code__ is not role[1]
+        or check.__globals__ is not role[2]
+        or check.__closure__ is not role[3]
+        or any(
+            cell.cell_contents is not original
+            for cell, original in zip(check.__closure__ or (), role[4], strict=True)
+        )
+    ):
+        raise NativePaperRecoveryUnavailableError(
+            "PAPER_RECOVERY_MATH_ORIGINAL_COMPLETION_REQUIRED"
+        )
+    return cast(
+        "tuple[type[BookFacts], Callable[..., StateTransition]]",
+        check(_NATIVE_PAPER_RECOVERY_MATH_COMPLETION),
+    )
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -133,6 +177,10 @@ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
         or observed.cash_holds
     ):
         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+    if any(pool.segment is not ContractVenue.USD_M or pool.asset != "USDT" for pool in cut.pools):
+        raise NativePaperRecoveryUnavailableError(
+            "PAPER_RECOVERY_SUPPORTED_ACCOUNTING_SCOPE_REQUIRED"
+        )
     saved_states = tuple(saved.transition.state for saved in history.latest if saved is not None)
     if (
         tuple(row.scope for row in saved_states) != history.scopes
@@ -302,6 +350,7 @@ def recovery_book_facts(
     observed: NativePaperRecoveryObservation,
 ) -> tuple[tuple[RiskScope, BookFacts], ...]:
     """Pure original-input projection, not evidence of reconciliation/issuance."""
+    facts_kind, _restore = _original_recovery_math()
     _joined_flat_census(observed)
     financial = observed.history.financial
     if financial is None:
@@ -322,7 +371,7 @@ def recovery_book_facts(
         facts.append(
             (
                 state.scope,
-                BookFacts(
+                facts_kind(
                     corrected_now_ns=observed.corrected_now_ns,
                     reconciled=True,
                     equity_asset=next(iter(assets)),
@@ -340,11 +389,11 @@ def recovery_book_facts(
 
 def prepare_operating_recovery(cut: NativePaperRecoveryCut) -> PreparedStateEvents:
     """Call original restore_book; Source must authenticate this cut BEFORE call."""
+    _facts_kind, restore = _original_recovery_math()
     observed = cut.observation
     facts = dict(recovery_book_facts(observed))
     transitions = tuple(
-        restore_book(StateTransition(state=state), facts=facts[state.scope])
-        for state in observed.states
+        restore(StateTransition(state=state), facts=facts[state.scope]) for state in observed.states
     )
     records: list[RiskEventRecord | RiskStateRecord] = []
     head = observed.expected.audit_head

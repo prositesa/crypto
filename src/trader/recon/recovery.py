@@ -697,3 +697,190 @@ _NATIVE_PAPER_RESTORE_ORIGINALS = (
     restore_book.__code__,
     tuple((name, globals()[name]) for name in restore_book.__code__.co_names if name in globals()),
 )
+
+
+# This finite defining completion supplies original S9 mathematics only.  It is
+# not a reconciliation result, Source read witness or STATE publication grant.
+from collections.abc import Callable as _RecoveryCallable  # noqa: E402
+from types import FunctionType as _RecoveryFunctionType  # noqa: E402
+from typing import cast as _recovery_cast  # noqa: E402
+
+
+class _PaperRecoveryMathOriginals:
+    __slots__ = ()
+    check: object
+
+    def __init__(self) -> None:
+        raise ValueError("PAPER_RECOVERY_MATH_CLOSED_COMPLETION_REQUIRED")
+
+
+type _RecoveryMathDefinition = tuple[type[BookFacts], _RecoveryCallable[..., StateTransition]]
+type _RecoveryMathCheckRole = tuple[object, object, object, object, tuple[object, ...]]
+
+
+def _complete_native_paper_recovery_math() -> tuple[
+    _PaperRecoveryMathOriginals,
+    object,
+    type[_PaperRecoveryMathOriginals],
+    object,
+    _RecoveryMathCheckRole,
+]:
+    namespace = globals()
+    kind = _PaperRecoveryMathOriginals
+    holder = object.__new__(kind)
+    facts_kind, restore = BookFacts, restore_book
+    facts_mro, facts_layout = facts_kind.__mro__, tuple(vars(facts_kind).items())
+    functions = tuple(
+        _recovery_cast("_RecoveryFunctionType", function)
+        for function in (
+            restore,
+            day_start_equity,
+            classify_income,
+            _income_ns,
+            _unrestored,
+            _flows,
+            _marked_then_flows,
+            establish_restored,
+            *(
+                function
+                for math_kind in (facts_kind, NavLedger, DayLedger)
+                for value in vars(math_kind).values()
+                if type(value) in (_RecoveryFunctionType, classmethod, staticmethod, property)
+                for function in (
+                    value.fget
+                    if type(value) is property
+                    else value.__func__
+                    if type(value) in (classmethod, staticmethod)
+                    else value,
+                )
+                if type(function) is _RecoveryFunctionType
+            ),
+        )
+    )
+    operations = tuple(
+        (
+            function,
+            function.__code__,
+            function.__globals__,
+            function.__closure__,
+            tuple(cell.cell_contents for cell in function.__closure__ or ()),
+            function.__defaults__,
+            function.__kwdefaults__,
+        )
+        for function in functions
+    )
+    named_globals = tuple(
+        (
+            owner,
+            name,
+            owner[name],
+            owner[name].__code__ if type(owner[name]) is _RecoveryFunctionType else None,
+        )
+        for function, _code, owner, *_rest in operations
+        for name in function.__code__.co_names
+        if name in owner
+    )
+    income_mapping, income_items = _INCOME, tuple(_INCOME.items())
+    type_attribute = type.__getattribute__
+    related_classes = tuple(
+        (
+            related,
+            type_attribute(related, "__mro__"),
+            tuple(type_attribute(related, "__dict__").items()),
+        )
+        for related in (IncomeClass, TripKind, StateStatus, NavLedger, DayLedger)
+    )
+    meta_slots = tuple(
+        (base, name, type_attribute(base, "__dict__").get(name))
+        for related, _mro, _layout in related_classes
+        for base in type_attribute(type(related), "__mro__")
+        for name in ("__getattribute__", "__getattr__")
+    )
+    meta_operations = tuple(
+        (value, value.__code__, value.__globals__)
+        for _base, _name, value in meta_slots
+        if type(value) is _RecoveryFunctionType
+    )
+    definition: _RecoveryMathDefinition = facts_kind, restore
+
+    def check(candidate: object) -> _RecoveryMathDefinition:
+        if candidate is not holder or type(candidate) is not kind:
+            raise ValueError("PAPER_RECOVERY_MATH_UNISSUED_COMPLETION")
+        if (
+            namespace.get("_NATIVE_PAPER_RECOVERY_MATH_COMPLETION") is not holder
+            or namespace.get("_PAPER_RECOVERY_MATH_KIND") is not kind
+            or namespace.get("_PAPER_RECOVERY_MATH_CHECK") is not check
+            or kind.__mro__ != kind_mro
+            or tuple(vars(kind)) != tuple(name for name, _value in kind_layout)
+            or any(vars(kind).get(name) is not value for name, value in kind_layout)
+            or namespace.get("BookFacts") is not facts_kind
+            or namespace.get("restore_book") is not restore
+            or facts_kind.__mro__ != facts_mro
+            or tuple(vars(facts_kind)) != tuple(name for name, _value in facts_layout)
+            or any(vars(facts_kind).get(name) is not value for name, value in facts_layout)
+            or namespace.get("_INCOME") is not income_mapping
+            or len(income_mapping) != len(income_items)
+            or any(type(name) is not str for name in income_mapping)
+            or any(income_mapping.get(name) is not value for name, value in income_items)
+            or any(
+                type_attribute(base, "__dict__").get(name) is not value
+                for base, name, value in meta_slots
+            )
+            or any(
+                function.__code__ is not code or function.__globals__ is not owner
+                for function, code, owner in meta_operations
+            )
+            or any(
+                type_attribute(related, "__mro__") != related_mro
+                or tuple(type_attribute(related, "__dict__"))
+                != tuple(name for name, _value in related_layout)
+                or any(
+                    type_attribute(related, "__dict__").get(name) is not value
+                    for name, value in related_layout
+                )
+                for related, related_mro, related_layout in related_classes
+            )
+            or any(
+                function.__code__ is not code
+                or function.__globals__ is not owner
+                or function.__closure__ is not closure
+                or function.__defaults__ is not defaults
+                or function.__kwdefaults__ is not keywords
+                or any(
+                    cell.cell_contents is not value
+                    for cell, value in zip(closure or (), contents, strict=True)
+                )
+                for function, code, owner, closure, contents, defaults, keywords in operations
+            )
+            or any(
+                owner.get(name) is not value
+                or (
+                    code is not None
+                    and _recovery_cast("_RecoveryFunctionType", value).__code__ is not code
+                )
+                for owner, name, value, code in named_globals
+            )
+        ):
+            raise ValueError("PAPER_RECOVERY_MATH_DEFINING_ORIGINALS_CHANGED")
+        return definition
+
+    kind.check = staticmethod(check)
+    kind_mro, kind_layout = kind.__mro__, tuple(vars(kind).items())
+    role: _RecoveryMathCheckRole = (
+        check,
+        check.__code__,
+        check.__globals__,
+        check.__closure__,
+        tuple(cell.cell_contents for cell in check.__closure__ or ()),
+    )
+    return holder, check, kind, vars(kind)["check"], role
+
+
+(
+    _NATIVE_PAPER_RECOVERY_MATH_COMPLETION,
+    _PAPER_RECOVERY_MATH_CHECK,
+    _PAPER_RECOVERY_MATH_KIND,
+    _PAPER_RECOVERY_MATH_CHECK_SLOT,
+    _PAPER_RECOVERY_MATH_CHECK_ROLE,
+) = _complete_native_paper_recovery_math()
+del _complete_native_paper_recovery_math

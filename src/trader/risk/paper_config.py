@@ -2363,6 +2363,7 @@ class _NativeConfigurationObservation:
     epoch: object
     record: _NativeConfigurationRecord
     deadline_ns: int
+    source: NativePaperSourceV2 | None = None
 
 
 class NativePaperConfigurationOwner:
@@ -2615,6 +2616,7 @@ class NativePaperConfigurationOwner:
             or proof.record is not record
             or proof.epoch is not self._epoch
             or proof.deadline_ns != deadline
+            or proof.source is not result
         ):
             raise PaperConfigurationUnavailable("native configuration read task/root was replaced")
         if current is not work._before:  # noqa: SLF001 -- Committed DATA is not a current configuration/ENTRY observation.
@@ -2703,6 +2705,29 @@ class NativePaperConfigurationOwner:
             self._source
         )
         return view.activation.risk_selection.method, settings
+
+    def read_account_keys(self, root: _Root) -> tuple[InstrumentKey, ...]:
+        """Economic inventory from this Task's actual current physical READ."""
+        from trader_domain.paper_financial import native_paper_projection  # noqa: PLC0415 -- Original pure financial projection, never another Store read.
+
+        view = self.capture()
+        task = asyncio.current_task()
+        observed = None if task is None else self._observations.get(task)
+        if (
+            view.activation is None
+            or observed is None
+            or observed.root is not root
+            or self._repository._capture_root() is not root  # noqa: SLF001 -- Same original Root checked by the configured Stage A read.
+            or type(observed.source) is not NativePaperSourceV2
+        ):
+            raise PaperConfigurationUnavailable("native account has no same-task source read")
+        projection = native_paper_projection(observed.source)
+        return tuple(
+            sorted(
+                {row.key for account in projection.accounts for row in account.positions}
+                | {row.key for account in projection.accounts for row in account.working_entries}
+            )
+        )
 
     def close(self) -> None:
         self._closed = True

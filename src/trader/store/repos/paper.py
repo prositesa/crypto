@@ -1471,6 +1471,7 @@ class PaperRepository:
                         configured._epoch,  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
                         record,
                         deadline,
+                        result,
                     )
         return result
 

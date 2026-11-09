@@ -3,11 +3,12 @@
 import hashlib
 import json
 from collections.abc import Callable
+from pathlib import Path
 from types import MappingProxyType
 
 import pytest
 
-from trader_safebox.ledger import GENESIS
+from trader_safebox.ledger import GENESIS, Ledger, LedgerKind
 from trader_safebox.vault import state_binding as sb
 from trader_safebox.vault.state_binding import (
     InitIntent,
@@ -21,6 +22,7 @@ from trader_safebox.vault.state_binding import (
     encode_binding,
     encode_intent,
     genesis_fields,
+    verified_genesis,
 )
 
 GENESIS_SHA = hashlib.sha256(b"actual first ledger row").hexdigest()
@@ -327,3 +329,55 @@ def test_the_all_zero_state_id_is_refused_in_the_binding() -> None:
     digest = hashlib.sha256(b"x").hexdigest()
     with pytest.raises(StateBindingError):
         StateBinding(sbox_db_genesis_sha256=digest, pins_sha256=digest, state_id="0" * 32)
+
+
+# --- the verified genesis of an actual ledger (portable sqlite3) -------------------------------
+
+
+class _Clock:
+    def now_utc_ns(self) -> int:
+        return 1_700_000_000_000_000_000
+
+    def monotonic_ns(self) -> int:
+        return 0
+
+
+def test_verified_genesis_is_the_actual_first_sbox_init_row_hash(tmp_path: Path) -> None:
+    ledger = Ledger(tmp_path / "sbox.db", clock=_Clock())
+    try:
+        ledger.record(LedgerKind.SBOX_INIT, genesis_fields(INTENT))
+        ledger.record(LedgerKind.SBOX_START, {"boot_id": "x", "after_seq": 1})
+        row = ledger.first_row()
+        assert row is not None
+        assert verified_genesis(ledger, INTENT) == row.sha256 != GENESIS
+    finally:
+        ledger.close()
+
+
+@pytest.mark.parametrize("first", ["empty", "SBOX_START", "other_intent"])
+def test_verified_genesis_refuses_a_ledger_without_this_intents_genesis(
+    tmp_path: Path, first: str
+) -> None:
+    ledger = Ledger(tmp_path / "sbox.db", clock=_Clock())
+    try:
+        if first == "SBOX_START":
+            ledger.record(LedgerKind.SBOX_START, {"boot_id": "x", "after_seq": 0})
+        elif first == "other_intent":
+            other = InitIntent(state_id="f" * 32, basis_sha256=BASIS_SHA, pins_sha256=PINS_SHA)
+            ledger.record(LedgerKind.SBOX_INIT, genesis_fields(other))
+        with pytest.raises(StateBindingError, match=r"^state binding genesis refused$"):
+            verified_genesis(ledger, INTENT)
+    finally:
+        ledger.close()
+
+
+def test_verified_genesis_takes_only_an_actual_ledger_and_intent(tmp_path: Path) -> None:
+    ledger = Ledger(tmp_path / "sbox.db", clock=_Clock())
+    try:
+        ledger.record(LedgerKind.SBOX_INIT, genesis_fields(INTENT))
+        with pytest.raises(StateBindingError, match=r"^state binding custody refused$"):
+            verified_genesis(GENESIS_SHA, INTENT)  # type: ignore[arg-type]  # Deliberate DATA.
+        with pytest.raises(StateBindingError, match=r"^init intent refused$"):
+            verified_genesis(ledger, BINDING)  # type: ignore[arg-type]  # Deliberate DATA.
+    finally:
+        ledger.close()

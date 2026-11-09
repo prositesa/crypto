@@ -17,6 +17,12 @@ Owner documents: .cache/si-design/PLAN.md 4.1 rule SF-P (``trader-safebox init``
   values under format ``trader.sbox-init.v1``; the binding names that row's actual verified hash,
   never the empty-ledger zero sentinel.
 
+Effect custody (supplement 1c5aa56b "binding_custody"): the codecs stay DATA. The one effectful
+writer, ``write_binding``, takes the actual original verified ``Ledger`` and the held
+``InitIntent``; it derives the genesis hash itself from the ledger's first verified row (kind
+SBOX_INIT, closed payload equal to the intent) before the generation-CAS batch and re-derives it
+after the authenticated readback. A caller-supplied genesis hash is never effect authority.
+
 Nothing here grants authority: a valid binding is neither READY, a confirmed slot, signing
 permission nor an initialization, and the state id is an identity, never a credential.
 """
@@ -29,7 +35,7 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
-from trader_safebox.ledger import GENESIS
+from trader_safebox.ledger import GENESIS, Ledger
 from trader_safebox.vault.errors import SecretNotFoundError
 from trader_safebox.vault.secret import Secret
 
@@ -297,13 +303,59 @@ def _readback(vault: FileVault, binding: StateBinding, generation: int) -> None:
         raise StateBindingError("state binding readback differs")
 
 
-def write_binding(vault: FileVault, binding: StateBinding) -> CommitReceipt:
+def verified_genesis(ledger: Ledger, intent: InitIntent) -> str:
+    """The actual hash of the ledger's verified first row, which must be this intent's genesis.
+
+    The whole chain is walked (``Ledger.first_row``); an empty ledger, a first row of another
+    kind or an SBOX_INIT payload of another intent is refused. DATA only, never permission.
+    """
+    if type(ledger) is not Ledger:
+        raise StateBindingError("state binding custody refused")
+    if type(intent) is not InitIntent:
+        raise StateBindingError("init intent refused")
+    row = ledger.first_row()
+    if row is None or row.seq != 1 or row.kind != GENESIS_KIND:
+        raise StateBindingError("state binding genesis refused")
+    if decode_genesis_fields(row.fields) != intent:
+        raise StateBindingError("state binding genesis refused")
+    return row.sha256
+
+
+def bound_state(vault: FileVault, ledger: Ledger, intent: InitIntent, pins: bytes) -> StateBinding:
+    """The authenticated binding when it matches every actual held fact; else a refusal.
+
+    No effect: the binding entry (authenticated fetch), the verified genesis row of the actual
+    ledger, the held pins bytes and the held intent must all agree (``binding_matches``).
+    """
+    _require_vault(vault)
+    binding = read_binding(vault)
+    if binding is None:
+        raise StateBindingError("state binding missing")
+    genesis = verified_genesis(ledger, intent)
+    if not binding_matches(binding, intent=intent, genesis_sha256=genesis, pins=pins):
+        raise StateBindingError("state binding differs")
+    return binding
+
+
+def write_binding(vault: FileVault, ledger: Ledger, intent: InitIntent) -> CommitReceipt:
     """Write once through the generation-CAS batch, then the authenticated readback.
 
-    An identical existing binding returns ``committed=False`` at the current generation; a
-    different or malformed one is refused and left unchanged. A concurrent publication between
-    the read and the batch is the vault's own GENERATION_CHANGED refusal (no retry here).
+    The binding is derived here from the actual verified ledger and the held intent, rechecked
+    before the effect and again after the readback. An identical existing binding returns
+    ``committed=False`` at the current generation; a different or malformed one is refused and
+    left unchanged. A concurrent publication between the read and the batch is the vault's own
+    GENERATION_CHANGED refusal (no retry here).
     """
+    _require_vault(vault)
+    genesis = verified_genesis(ledger, intent)
+    receipt = _write_exact(vault, binding_for(intent, genesis))
+    if verified_genesis(ledger, intent) != genesis:
+        raise StateBindingError("state binding genesis differs")
+    return receipt
+
+
+def _write_exact(vault: FileVault, binding: StateBinding) -> CommitReceipt:
+    """The generation-CAS write of one already derived binding (never a public authority)."""
     _require_vault(vault)
     if type(binding) is not StateBinding:
         raise StateBindingError("state binding refused")

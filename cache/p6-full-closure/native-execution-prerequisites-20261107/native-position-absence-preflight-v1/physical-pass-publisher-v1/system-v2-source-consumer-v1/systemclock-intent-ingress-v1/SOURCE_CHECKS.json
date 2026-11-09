@@ -1,0 +1,44 @@
+{
+  "source_head": "8ebdbfb474da3c698112866abb86f7b0d8e04e8e",
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/support/recon_real_clock.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/support/recon_real_clock.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "tests/support/recon_real_clock.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file"
+    }
+  ],
+  "support_sha256": "5d33915716ebc1e7b3b92616fbd006e33e4d9951207f6e8d9e3da132eb6fa4f3",
+  "static_only": true,
+  "native": "UNRUN"
+}

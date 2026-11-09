@@ -1,0 +1,15 @@
+{
+  "base": "4f19a2788f41c5692c4875a6835c607d98a1ad40",
+  "claim": "d55929c48",
+  "only_changed_existing_node": [
+    "test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation"
+  ],
+  "new_helper": "_assert_installed_checkpoint_origin",
+  "negative_inputs": "After actual original Engine TX1/TX2 and installed SENT, exact copy; empty dispatch/order/state with same risk_digest; in-place original dispatches tuple emptied via object.__setattr__, always finally restored. Each machine getter+records.load_keys must refuse; healthy exact original machine/SENT/order/root retained immediately.",
+  "old8_and_other3_test_bodies_exact": true,
+  "production_unchanged_from_4f19": true,
+  "test_sha256": "f03578972e2a9500b8fb338315025ac316288975ebae484b3cddb914661b3361",
+  "static": "Ruff/format/mypy1 GREEN",
+  "native": "UNRUN; native original14 remain held Root/E11 same review; no test pass or causal native claim",
+  "dependency": "Root independent PURE6 weak-installed-witness source supplier pending; no source edit by author"
+}

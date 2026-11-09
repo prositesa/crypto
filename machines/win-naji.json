@@ -284,7 +284,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "cf24caaa1e39a9146d7fb3f162db2bf487050f1e",
+ "commit": "a1c7031113b622321f3969676a3b10844389f841",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -18490,6 +18490,11 @@
   {
    "bytes": 73608,
    "path": "cache/claude-85437152/train7-20261107/train7c/diag/DIAG7C-STOP-ARM-router-pytest-B.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1863,
+   "path": "cache/claude-85437152/train7-20261107/train7f/ROOT_TRAIN7F_ARM_DELTA_RESULT.json",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -135868,6 +135873,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 20590,
+   "path": "cache/integration/receipts/ROOT-CONTROLLED9-773-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 27354,
    "path": "cache/integration/receipts/ROOT-ENTRY-ADMISSION38-5A2-ARM.router.log",
    "reason": "possible secret (secret assignment)"
@@ -136068,6 +136078,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 1747,
+   "path": "cache/integration/receipts/ROOT-S1-ORIGINAL-2F7-R2-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 8434,
    "path": "cache/integration/receipts/ROOT-S9-FIRST-A7E-ARM.router.log",
    "reason": "possible secret (secret assignment)"
@@ -136153,6 +136168,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 9267,
+   "path": "cache/integration/receipts/ROOT-STORE-HEALTH38-4DA-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 1750,
    "path": "cache/integration/receipts/ROOT-SYSTEM-FAILED1-DADC-ARM.router.log",
    "reason": "possible secret (secret assignment)"
@@ -136170,6 +136190,16 @@
   {
    "bytes": 1739,
    "path": "cache/integration/receipts/ROOT-SYSTEM1-STP30D-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7398,
+   "path": "cache/integration/receipts/ROOT-SYSTEMCLOCK-N1-787-ARM.router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 23593,
+   "path": "cache/integration/receipts/ROOT-TRAIN7F-DELTA-ARM.router.log",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -199888,9 +199918,9 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 0,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/controlled-m78-v1/PREGATE_4f19a2788f41c5692c4875a6835c607d98a1ad40.log",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 3356,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/controlled-m78-v1/ROOT_CONTROLLED9_SETUP_RED.json",
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 2619,
@@ -199925,6 +199955,11 @@
   {
    "bytes": 2121,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/system-v2-source-consumer-v1/ROOT_HISTORICAL_NEW7_NATIVE_PASS.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 3206,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/system-v2-source-consumer-v1/ROOT_N1_SETUP_RED.json",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -200010,6 +200045,21 @@
   {
    "bytes": 1939,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/operating-consumer-v1/origin-remedy-v1/ROOT_NATIVE29_PASS.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2691,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/operating-consumer-v1/store-health-preflight-v1/ROOT_HEALTH38_NATIVE_RED_AND_FIXTURE_HANDOFF.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9267,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/operating-consumer-v1/store-health-preflight-v1/generator-donor-remedy-v1/router-pytest-A.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2082,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/operating-consumer-v1/store-health-preflight-v1/original-s1-native-control-v1/ROOT_ORIGINAL_S1_NATIVE_DEFECT_WITNESS_PASS.json",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -275848,18 +275898,12 @@
    "reason": "excluded directory"
   },
   {
-   "bytes": 6466,
+   "bytes": 6642,
    "path": "wf/claude-85437152/inbox/seen.txt",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 5418,
-   "path": "wf/codex-01a187fc/inbox/seen.txt",
    "reason": "ChangedWhileReadingError"
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/claude/p6-si9-init",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -275868,7 +275912,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "cf24caaa1e39a9146d7fb3f162db2bf487050f1e",
+   "commit": "a1c7031113b622321f3969676a3b10844389f841",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -276816,7 +276860,7 @@
   },
   {
    "branch": "codex/p5-native-reconciliation-runtime",
-   "commit": "1b32f336ac5ca0b94aa2c550ead204cc5ede0d8c",
+   "commit": "8ebdbfb474da3c698112866abb86f7b0d8e04e8e",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime"
   },
@@ -276834,9 +276878,15 @@
   },
   {
    "branch": "codex/p5-paper-journal-controlled",
-   "commit": "76cf904cdf8f7ff2014accb90473c5e4ea03a920",
+   "commit": "2dab74d3b2856c01d2b0009edb3a4c7f29ff947d",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-journal-controlled"
+  },
+  {
+   "branch": "codex/p5-paper-machine-custody",
+   "commit": "79ea08fbd020260eade70e3864c4a2ef95970897",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-machine-custody"
   },
   {
    "branch": "codex/p5-paper-market-quantity",
@@ -276876,7 +276926,7 @@
   },
   {
    "branch": "codex/p5-stagea-native-account",
-   "commit": "ab99e3aaefc4276356f097bfe58bb31dc239247c",
+   "commit": "cb858f7a91cfde263c14a4f244bd903b4c133a47",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-stagea-native-account"
   },
@@ -276888,7 +276938,7 @@
   },
   {
    "branch": "codex/p5-store-health",
-   "commit": "4da330f45aa9f31a61938276ac22e4f02f9303e7",
+   "commit": "a1178a6c3fcac0d6257eaba312c39afad5c2bc77",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-store-health"
   },
@@ -276996,8 +277046,8 @@
   },
   {
    "branch": "claude/p6-si9-init",
-   "commit": "6b187353f97a2070eff3cf1c882cdac5337158d4",
-   "dirty": true,
+   "commit": "50e6e9956a0fdbd7e9363146d35a860dafe348b1",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f"
   },
   {

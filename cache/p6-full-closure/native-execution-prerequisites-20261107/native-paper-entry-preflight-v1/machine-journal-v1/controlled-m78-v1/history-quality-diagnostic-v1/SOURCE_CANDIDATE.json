@@ -1,0 +1,9 @@
+{
+  "status": "source candidate only; no actual WatchResult recorded in first RED",
+  "helper": "test_native_paper_order_records.py:633-634",
+  "original_session_start": "src/trader/marketdata/session.py:364 returns when group up, not when data flows",
+  "original_hub_watch": "src/trader/marketdata/session.py:852 sets automatic watch False before tracker result",
+  "original_tracker_watch": "src/trader/marketdata/universe.py:458 unknown symbol not admitted",
+  "actual_next_diagnostic": "counts only; no repeating watch or waiting for a fabricated listing",
+  "change_scope": "own NEW helper only; all product exact773"
+}

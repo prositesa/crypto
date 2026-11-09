@@ -1,0 +1,66 @@
+{
+  "status": "READONLY_SCOPE_AND_USABILITY_CONCLUSION; source lease candidate only; no product/test/plan/native changes",
+  "reviewer": "/root/e11_takeover",
+  "source_pin": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+  "proposal_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\controlled-m78-v1\\CLOSED_1M_NATIVE_CONTRACT_PRICE_LEAF_PROPOSAL.json",
+  "proposal_sha256": "9027c4b3cea14bb30d8606a389a132194775f6c255b2c63ee65262aa2d14a024",
+  "evidence_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\controlled-m78-v1\\contract-price-scope-usability-v1\\PRIMARY_LOCAL_ANCHORS.json",
+  "evidence_sha256": "776b0032d0cf77163a8e991bf79257514af371b4297faacc773fe031a20751f4",
+  "effective_plan_hashes": {
+    "p5": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "p4": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+    "master": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87"
+  },
+  "conclusion": {
+    "disposition": "PROPOSE_BOUNDED_EXISTING_KLINE_CLOSE_SCALAR; no binding blanket prohibition found",
+    "explicit_rules": [
+      "Master M73 requires actual supplied market data. M75 prohibits look-ahead; M76 requires Paper as close as possible to live execution.",
+      "P4 StageA and its Series gates explicitly consume closed bars only. Forming bars must never enter decision/indicator/ATR/volatility/pattern series.",
+      "readme161 forbids entry on a forming pattern. It does not say that an existing raw kline event price scalar cannot be observed by the Paper execution model.",
+      "P5:961 literally lists closed1m klines in Paper composition; P5:988 uses1m contract-price klines for outage replay. Neither passage explicitly declares all live contract-price scalar publications must await a bar close.",
+      "P5:975 and HO13-03 reserve aggTrade/trade-tape/queue-model additions for Phase13. Those remain excluded."
+    ],
+    "interpretation_clearly_labelled": "Using the reported close-so-far price from the ALREADY decoded original1m KlineEvent as a separately owned current contract-price DATA scalar is a bounded completion of the existing PaperContractPrint/priceProtect input. It is not using a forming bar as a closed decision input, deriving a strategy/pattern, subscribing a trade tape, or claiming an individual trade/queue position. This is an implementation-scope inference from the exact clauses, not a new quoted user decision or an existing source/native acceptance.",
+    "root_provisional_scope": "The prior proposal forming exclusion and Root prior lease limitation were provisional implementation scope, expressly not a user policy. A new precise source lease must replace that proposal restriction before implementation. No plan was edited here.",
+    "not_allowed_shortcuts": [
+      "Do not call CandleStore.forming as a strategy/StageA/indicator input or insert/update it in closed/aggregate series; its existing accessor warns no decision may read it.",
+      "Do not call an x=False bar closed, reuse its high/low/volume/OHLC in any closed decision path, or use its future scheduled bar close_time_ms as the price event time.",
+      "Do not substitute mark, midpoint, historical/REST candle, locally stamped now, changed age budget, or a caller-donated DTO/handler as a live contract print.",
+      "Do not add aggTrade, new subscription/feed/API, queue matching, different fill/stop/fee/risk math, or any ENTRY/readiness/authority grant."
+    ]
+  },
+  "usability": {
+    "registered_default_max_age_ms": 4000,
+    "same_original_limit_checks_mark_top_and_contract": true,
+    "closed_minute_only_ideal_upper_fresh_window_seconds": 4,
+    "closed_minute_only_ideal_unavailable_seconds_per_minute": 56,
+    "calculation": "One newly accepted close per60s, retained ORIGINAL reception timestamp, max age4s: at most4/60 fresh, approximately56/60 stale. This is source/arithmetic, not measured exchange cadence or availability/performance acceptance. Actual delays, repairs, silence or other guard failures can make availability worse.",
+    "effect": "PaperMarket.observation unconditionally requires a current original contract publication before building MarketFrame, even when an individual priceProtect flag is false. Closed-only is therefore a real live Paper matching usability/acceptance debt, not merely optional chart freshness.",
+    "if_closed_only_is_selected": "It may remain an honestly labelled closed1m-only degraded producer/reference step, but cannot be called a generally usable current-price implementation. Preserve refusal between closes; do not widen max_age or renew timestamps.",
+    "forming_scalar_limits": "An existing raw event close can improve live granularity only when genuine updates arrive. Quiet/missing/regressed/foreign/source-invalid updates still fail the unchanged4s freshness and source lineage checks. No guaranteed250ms/native availability claim is made."
+  },
+  "minimum_next_source_lease_scope": [
+    "Keep the existing original raw1m decoder, listing/key validation, actual StreamFrame->Receipt capture, and closed/forming Candle validation. Only a genuinely accepted bound producer invocation may publish the scalar.",
+    "Retain separately the scalar price, original KlineEvent.event_ms and exact original received_mono_ns/received_utc_ns, scoped to the same native Source/Hub/stream lifetime/Clock/key. Preserve original event flag for provenance; do not use bar close time as event time.",
+    "Publish both accepted live x=False and x=True close scalars with correct event/reception ordering; do not require a new closed-series insertion to refresh this separate scalar. Existing closed/aggregate/history/StageA paths stay exact.",
+    "Do not treat StateStore.apply_kline APPLIED as handler acceptance: it also returns APPLIED when the handler is absent. Likewise _note_forming and _series currently carry no raw receipt/native scalar completion. Name the actual producer/custody/root join before code.",
+    "Expose the scalar through a separately labelled original native publication/consumer, not as another closed Candle/OwnedSeries.candles element or a new decision permission. Current source/canonical-original/lifetime/foreign owner checks must precede all trusted calls.",
+    "Keep original PaperMarket observation freshness/future/regression/key/book/top/verdict checks, original VenueCore priceProtect calculation, fill matching and gap replay unchanged."
+  ],
+  "minimum_required_actual_controls": [
+    "Genuine existing1m peer x=False frame -> original parser/Receipt/handler -> native owned scalar -> original PaperMarket; scalar equals original raw close/event/reception, while closed-series count/hash/StageA inputs remain unchanged.",
+    "Later genuine x=True updates scalar and original closed-series operation normally; no duplicate/late/regressed/wrong key/wrong interval/raw foreign DTO/historical repair may mint a fresh current print.",
+    "Age beyond original4s, future chronology, source invalidation/foreign bundle/stream lifetime and defining-original/property/Code tampering refuse without donor execution/restamp/fallback.",
+    "Original priceProtect spread negative/positive and book matching controls remain unchanged; no forming-OHLC/ATR/trigger-pattern read is introduced. Actual whole acceptance/deployment remain open."
+  ],
+  "limits": [
+    "READONLY local primary text and frozen source/AST audit only; no module imports, test execution, dynamic foreign source, installs, network acquisition, source edits or native calls.",
+    "No new user decision, default, freshness budget or phase-completion claim.",
+    "The actual controlled9 quality/setup RED and current native queue remain owned by Root/UID, not diagnosed or repaired by this audit.",
+    "No promised performance/availability from existing stream push rate or a favorable peer fixture."
+  ],
+  "preparatory_read_limits": [
+    "An exploratory .cache/p3-design/PLAN.md path was absent; it is not used as a policy source or inferred empty plan.",
+    "A broader ignored-cache filename lookup was stopped by the reviewer without changing files; it is not evidence. Only named actual local files/frozen git objects support this conclusion."
+  ]
+}

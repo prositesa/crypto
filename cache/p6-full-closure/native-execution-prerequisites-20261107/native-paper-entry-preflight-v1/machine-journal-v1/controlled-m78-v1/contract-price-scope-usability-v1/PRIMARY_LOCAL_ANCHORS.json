@@ -1,0 +1,2072 @@
+{
+  "primary": {
+    "precedence": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md",
+      "source_commit": null,
+      "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "start_line": 1,
+      "end_line": 6,
+      "lines": [
+        {
+          "line": 1,
+          "text": "# Rules precedence (declared by the user on 2026-10-10)"
+        },
+        {
+          "line": 2,
+          "text": ""
+        },
+        {
+          "line": 3,
+          "text": "**`docs/spec/master-prompt.md` (M§1 to M§87) is the SOLE product specification.** The user declared: everything that conflicts with it, and every product rule that is an addition beyond it, is cancelled."
+        },
+        {
+          "line": 4,
+          "text": ""
+        },
+        {
+          "line": 5,
+          "text": "Precedence from now on: master prompt, then the user's explicit later answers that do not conflict with it, then the code. The architecture documents in `docs/*.md`, `docs/spec/ai-native-spec.md`, `docs/spec/user-decisions.md` and `docs/spec/readme-answers.md` are reference notes: where they conflict with the master prompt, the master prompt wins and the passage is void."
+        },
+        {
+          "line": 6,
+          "text": ""
+        }
+      ]
+    },
+    "master_actual_data": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\master-prompt.md",
+      "source_commit": null,
+      "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+      "start_line": 222,
+      "end_line": 223,
+      "lines": [
+        {
+          "line": 222,
+          "text": "## 73. NO HALLUCINATED MARKET DATA"
+        },
+        {
+          "line": 223,
+          "text": "AI must never invent price, volume, funding, OI, liquidation, news, exchange state. All factual market information comes from actual data tools; reasoning operates on supplied data."
+        }
+      ]
+    },
+    "master_no_lookahead": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\master-prompt.md",
+      "source_commit": null,
+      "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+      "start_line": 228,
+      "end_line": 232,
+      "lines": [
+        {
+          "line": 228,
+          "text": "## 75. BACKTEST ENGINE"
+        },
+        {
+          "line": 229,
+          "text": "Historical OHLCV, fees, slippage, funding, execution assumptions, latency assumptions, partial fills, stop behavior. No future information. Prevent look-ahead bias, survivorship bias, data leakage, overfitting."
+        },
+        {
+          "line": 230,
+          "text": ""
+        },
+        {
+          "line": 231,
+          "text": "## 76. PAPER TRADING"
+        },
+        {
+          "line": 232,
+          "text": "As close as possible to live execution: order latency, slippage, fees, partial fills, rejected orders, market impact where practical."
+        }
+      ]
+    },
+    "p4_stage_a": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "source_commit": null,
+      "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+      "start_line": 245,
+      "end_line": 253,
+      "lines": [
+        {
+          "line": 245,
+          "text": "- Rules: no I/O, no clock read, Decimal money."
+        },
+        {
+          "line": 246,
+          "text": "- Reason: trader_lab (Phase 12) and PaperBroker (Phase 13) may import only trader_domain (AR-R-01), and they must use the same evaluate (M§75, M§76)."
+        },
+        {
+          "line": 247,
+          "text": ""
+        },
+        {
+          "line": 248,
+          "text": "evaluate works in two stages:"
+        },
+        {
+          "line": 249,
+          "text": "- Stage A, derive_inputs: closed bars become DerivedInputs (quantised statistics, and the scenario set referenced by its hash)."
+        },
+        {
+          "line": 250,
+          "text": "- Stage B, decide: everything else."
+        },
+        {
+          "line": 251,
+          "text": "- A verdict replays from its record (M§47). Scenario sets are stored once per hash."
+        },
+        {
+          "line": 252,
+          "text": ""
+        },
+        {
+          "line": 253,
+          "text": "Thin application layer trader.risk (imports trader_domain only; contract AR-P-04-RISK):"
+        }
+      ]
+    },
+    "p4_series_gates": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "source_commit": null,
+      "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+      "start_line": 759,
+      "end_line": 780,
+      "lines": [
+        {
+          "line": 759,
+          "text": "Series gates:"
+        },
+        {
+          "line": 760,
+          "text": "- the 1h series is complete with at least min_1h_bars;"
+        },
+        {
+          "line": 761,
+          "text": "- the newest bar is the last closed bar;"
+        },
+        {
+          "line": 762,
+          "text": "- at most 20% zero-range bars in the last 168;"
+        },
+        {
+          "line": 763,
+          "text": "- never the forming bar."
+        },
+        {
+          "line": 764,
+          "text": ""
+        },
+        {
+          "line": 765,
+          "text": "Tests:"
+        },
+        {
+          "line": 766,
+          "text": "- VT-01 goldens and kernel hash; VT-05 gates; VT-07 forming-bar spy."
+        },
+        {
+          "line": 767,
+          "text": "- VT-09 replay of the captured sigmas at 1E-9. The fixtures hold about 498 1h bars, so these tests build RiskMethod with min_1h_bars 480 and say why."
+        },
+        {
+          "line": 768,
+          "text": "- CV-01 FHS golden with k = ceil; CV-02 bisection maximal within one step; CV-04 crash constant always present; CV-06 add-on; CV-07 positive homogeneity."
+        },
+        {
+          "line": 769,
+          "text": "- Golden CVaR on [-5..4]: alpha 0.8 gives 4.5, alpha 0.95 gives 5."
+        },
+        {
+          "line": 770,
+          "text": "- CR-01 order independence; CR-02 same base asset; CR-05 missing rho = 1."
+        },
+        {
+          "line": 771,
+          "text": "- RP1-RP7 replays:"
+        },
+        {
+          "line": 772,
+          "text": "  - Wilder ATR14 = 11.3450008853 on BTCUSDT 1m and 6.2929886222 on XAUUSDT 1h;"
+        },
+        {
+          "line": 773,
+          "text": "  - flat series: the floor or INSUFFICIENT;"
+        },
+        {
+          "line": 774,
+          "text": "  - premium klines are refused as prices;"
+        },
+        {
+          "line": 775,
+          "text": "  - the forming bar changes ATR;"
+        },
+        {
+          "line": 776,
+          "text": "  - too few bars give INSUFFICIENT."
+        },
+        {
+          "line": 777,
+          "text": ""
+        },
+        {
+          "line": 778,
+          "text": "Mutations:"
+        },
+        {
+          "line": 779,
+          "text": "- M62 upper tail; M63 too few samples; M64 NaN propagates;"
+        },
+        {
+          "line": 780,
+          "text": "- M70 forming bar read; M71 no floor; M72 premium series accepted; M73 default sigma;"
+        }
+      ]
+    },
+    "user_forming_pattern": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md",
+      "source_commit": null,
+      "sha256": "abd8ed83a141682e55c2a585ef3020a41973885382d2d6de06f885e73374c7be",
+      "start_line": 161,
+      "end_line": 161,
+      "lines": [
+        {
+          "line": 161,
+          "text": "| The knowledge library merged into one canon (2026-10-15) | All eight books he gave were read; the merge workflow joined them | .cache/knowledge/CANON.md and canon.json: 190 canonical methods from 538 cards (every card mapped once, checked by script). 60 are used at once as measurements, filters and protections (they never open a trade by themselves); 111 are Strategy Lab candidates in a fixed testing order behind the baselines (Donchian, momentum, moving averages) that each must beat after costs; 10 rejected (Fibonacci, Elliott, Gann, cycles and moon, gaps and islands that do not exist in a 24/7 market, unsupported candle and VSA accuracy claims, \"smart money\" readings of Binance volume, averaging down and martingale grids). Honest: of the 111, 100 have weak evidence and 11 moderate, none strong, so most are expected to fail after costs. Bound into the brain, P10 and P12 plans and TRIAGE (ledgers T162-T167). Defaults taken: no entry on a forming pattern (E3), final holdout from 2025-10-01 (E8); new trigger-grammar words come only through a reviewed code release, never at run time (E13) |"
+        }
+      ]
+    },
+    "p5_live_structure": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "source_commit": null,
+      "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      "start_line": 956,
+      "end_line": 964,
+      "lines": [
+        {
+          "line": 956,
+          "text": "8. THE PAPER VENUE (PaperVenue v1; same ports as LIVE; LIVE differs only by the venue instance, the signer and LiveGate)"
+        },
+        {
+          "line": 957,
+          "text": "========================================================================"
+        },
+        {
+          "line": 958,
+          "text": ""
+        },
+        {
+          "line": 959,
+          "text": "Structure:"
+        },
+        {
+          "line": 960,
+          "text": "- One pure VenueCore (trader_domain/venue_core.py): matching, margin, liquidation approximation, funding; Decimal; injected clock."
+        },
+        {
+          "line": 961,
+          "text": "- PaperVenue = VenueCore + live Phase 3 hub data (local depth book, bookTicker, markPrice@1s, closed 1m klines, tradingSchedule) + the exchange-corrected clock + paper.db (synchronous=FULL, through a trader.store repository) + a \"wire\" layer (latency, optional faults)."
+        },
+        {
+          "line": 962,
+          "text": "- SimExchange = VenueCore + scripted or recorded data + a virtual clock + the RC 9.1 fault catalogue."
+        },
+        {
+          "line": 963,
+          "text": "- PaperVenue needs NO exchange key. It runs while the vault is KEY_MISSING."
+        },
+        {
+          "line": 964,
+          "text": "- It sends zero non-GET requests (proven by the transport spy)."
+        }
+      ]
+    },
+    "p5_matching": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "source_commit": null,
+      "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      "start_line": 966,
+      "end_line": 985,
+      "lines": [
+        {
+          "line": 966,
+          "text": "Fill model v1 (every record carries fill_model_version and the label UNCALIBRATED; Phase 13 calibrates):"
+        },
+        {
+          "line": 967,
+          "text": "- Latency: submit-to-match delay sampled from the hub's measured REST round trips per host (RestRttWindow, fapi and dapi separately); ack at one round trip, events at half."
+        },
+        {
+          "line": 968,
+          "text": "- MARKET (capped IOC per section 9 E14):"
+        },
+        {
+          "line": 969,
+          "text": "  - walk the book at t + latency;"
+        },
+        {
+          "line": 970,
+          "text": "  - reject when the best price breaks PERCENT_PRICE (-4131 equivalent);"
+        },
+        {
+          "line": 971,
+          "text": "  - fill levels within mark x (1 +/- marketTakeBound);"
+        },
+        {
+          "line": 972,
+          "text": "  - the remainder EXPIRES with er = 9."
+        },
+        {
+          "line": 973,
+          "text": "- LIMIT IOC/FOK: walk to the limit. FOK is all or nothing (-5021). A GTX that would cross is rejected (-5022)."
+        },
+        {
+          "line": 974,
+          "text": "- Resting LIMIT (GTD/GTC/GTX): conservative trade-through rule."
+        },
+        {
+          "line": 975,
+          "text": "  - A buy fills only after the best ask is strictly below the limit (no fill on touch: there is no queue data and no trade tape, because aggTrade is not subscribed, market_ports.py:311)."
+        },
+        {
+          "line": 976,
+          "text": "  - Fill at the limit price, at most the opposite quantity at that level per book update; maker fee."
+        },
+        {
+          "line": 977,
+          "text": "  - GTD auto-cancel at goodTillDate."
+        },
+        {
+          "line": 978,
+          "text": "- Stops: trigger on the MARK_PRICE stream (1 s), then a reduce-only MARKET walk after latency. closePosition closes the whole position. A gap fills at the walked price, never at the trigger."
+        },
+        {
+          "line": 979,
+          "text": "- Liquidation: isolated liquidation price from the P4 SYNTHETIC_PAPER brackets (labelled an approximation). On a mark cross, close at that price with exchangeInfo liquidationFee (LIVE 0.0125 crypto, 0.015 TSLA), and emit c = \"autoclose-PAPER...\", X = NEW."
+        },
+        {
+          "line": 980,
+          "text": "- Funding: at the funding time, -position notional x rate, as ACCOUNT_UPDATE m = FUNDING_FEE."
+        },
+        {
+          "line": 981,
+          "text": "- Fees: P4 paper.fee.taker_rate 0.0005 and maker 0.0002 (labelled). The commission asset is per venue (the coin on COIN-M)."
+        },
+        {
+          "line": 982,
+          "text": "- COIN-M: integer contracts (contractSize 100 BTCUSD, LIVE); contract-weighted harmonic VWAP (P4 combined_entry); PnL in the coin."
+        },
+        {
+          "line": 983,
+          "text": "- ADL: not modelled in PAPER (documented); injected in SIM."
+        },
+        {
+          "line": 984,
+          "text": "- Faults: paper.fault.rate = 0.002 of lost replies after accept and of duplicated or delayed events, so the INDETERMINATE paths run continuously."
+        },
+        {
+          "line": 985,
+          "text": "- Durability: paper.db is committed BEFORE the venue emits the reply. A core crash therefore produces exactly the LIVE ambiguity, and the restart resolves it by query against PaperVenue."
+        }
+      ]
+    },
+    "p5_gap_replay": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "source_commit": null,
+      "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      "start_line": 987,
+      "end_line": 994,
+      "lines": [
+        {
+          "line": 987,
+          "text": "Outage gap catch-up:"
+        },
+        {
+          "line": 988,
+          "text": "- At restart, PaperVenue replays [last processed, now] from 1m klines (contract price) and 1m markPriceKlines (the one additive MarketClient read), with adverse ordering:"
+        },
+        {
+          "line": 989,
+          "text": "  - stop before take-profit;"
+        },
+        {
+          "line": 990,
+          "text": "  - an entry fill, then its stop;"
+        },
+        {
+          "line": 991,
+          "text": "  - a gap beyond the trigger fills at the bar open;"
+        },
+        {
+          "line": 992,
+          "text": "  - liquidation before the stop if the mark crosses first;"
+        },
+        {
+          "line": 993,
+          "text": "  - funding at the funding times."
+        },
+        {
+          "line": 994,
+          "text": "- These fills are flagged gap_replay = true, so PAPER shows the same outage consequences LIVE would."
+        }
+      ]
+    },
+    "p5_phase13_boundary": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "source_commit": null,
+      "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      "start_line": 1863,
+      "end_line": 1868,
+      "lines": [
+        {
+          "line": 1863,
+          "text": "To Phase 12-13 (backtest, paper trading):"
+        },
+        {
+          "line": 1864,
+          "text": "- HO13-01: VenueCore (L0) for trader_lab and the calibrated paper."
+        },
+        {
+          "line": 1865,
+          "text": "- HO13-02: PaperVenue seams: fill_model_version; paper.* keys; the latency source; the impact coefficient; the queue factor; the fault rate."
+        },
+        {
+          "line": 1866,
+          "text": "- HO13-03: the aggTrade feed and a queue model are Phase 13 additions (public data)."
+        },
+        {
+          "line": 1867,
+          "text": "- HO13-04: the paper product (PaperBroker name reserved); paper results stay UNCALIBRATED until Phase 13 (M§83)."
+        },
+        {
+          "line": 1868,
+          "text": "- HO13-05: \"shadow trading\" = the PAPER book running beside LIVE on the same intents. The book is in the ti_ hash, so twins never collide."
+        }
+      ]
+    }
+  },
+  "source": {
+    "default_mark_age": {
+      "path": "src/trader/config/keys.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "9a9a03934bd83a889acf2f6837a93b3071a9d35c1ebde07312c8224a0216f7a8",
+      "start_line": 819,
+      "end_line": 827,
+      "lines": [
+        {
+          "line": 819,
+          "text": "DATA_MAX_AGE_MARK_MS: Final = int_key("
+        },
+        {
+          "line": 820,
+          "text": "    \"data.max_age_ms.mark\","
+        },
+        {
+          "line": 821,
+          "text": "    default=4000,"
+        },
+        {
+          "line": 822,
+          "text": "    source=("
+        },
+        {
+          "line": 823,
+          "text": "        \"MI-Q01 (7000 for the 3 s push), amended 2026-10-10 to 4000 for the 1 s push (Phase 3 \""
+        },
+        {
+          "line": 824,
+          "text": "        \"decision D9, LIVE max gap 1.10 s); 7000 is required when stream.markprice_speed_s is 3\""
+        },
+        {
+          "line": 825,
+          "text": "    ),"
+        },
+        {
+          "line": 826,
+          "text": ")"
+        },
+        {
+          "line": 827,
+          "text": "DATA_MAX_AGE_MARK_REST_MS: Final = int_key("
+        }
+      ]
+    },
+    "paper_age_mapping": {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "a10e39c287d1e66986d8670665970abaff3a343dc30ad444ce5403a545c19ad3",
+      "start_line": 294,
+      "end_line": 299,
+      "lines": [
+        {
+          "line": 294,
+          "text": "            selection = loan.risk_selection(deadline_ns=deadline_ns)"
+        },
+        {
+          "line": 295,
+          "text": "            guard = _GUARD_PROFILE(selection, RiskBook.PAPER, store.clock)"
+        },
+        {
+          "line": 296,
+          "text": "            rtt_age = settings.get(DATA_VERIFY_MAX_AGE_S) * NS_PER_S"
+        },
+        {
+          "line": 297,
+          "text": "            market_age = settings.get(DATA_MAX_AGE_MARK_MS) * NS_PER_MS"
+        },
+        {
+          "line": 298,
+          "text": "            latency_source = settings.get(PAPER_LATENCY_SOURCE)"
+        },
+        {
+          "line": 299,
+          "text": "            if latency_source != \"MEASURED_REST_RTT\":"
+        }
+      ]
+    },
+    "paper_settings_age_consumption": {
+      "path": "src/trader/adapters/paper/venue.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "ff2e06cd9781a55bcc5bede9f2bd4452ce1a2c9c520e8568550690107bace46c",
+      "start_line": 596,
+      "end_line": 612,
+      "lines": [
+        {
+          "line": 596,
+          "text": ""
+        },
+        {
+          "line": 597,
+          "text": "    def _prepare("
+        },
+        {
+          "line": 598,
+          "text": "        self, before: PaperState, clock: PaperOperationClock, plan: WirePlan"
+        },
+        {
+          "line": 599,
+          "text": "    ) -> tuple[dict[InstrumentKey, VenueCore], dict[InstrumentKey, PaperEngineRecord]]:"
+        },
+        {
+          "line": 600,
+          "text": "        cores = self._cores(before, clock)"
+        },
+        {
+          "line": 601,
+          "text": "        records = {row.profile.key: row for row in before.engines}"
+        },
+        {
+          "line": 602,
+          "text": "        for key, core in cores.items():"
+        },
+        {
+          "line": 603,
+          "text": "            values = core.profile.model_dump(mode=\"python\", warnings=\"error\")"
+        },
+        {
+          "line": 604,
+          "text": "            values[\"key\"] = core.profile.key"
+        },
+        {
+          "line": 605,
+          "text": "            values[\"latency_ns\"] = plan.rtt_ns"
+        },
+        {
+          "line": 606,
+          "text": "            core.profile = type(core.profile).model_validate(values, strict=True)"
+        },
+        {
+          "line": 607,
+          "text": "            observation = self.market.observation("
+        },
+        {
+          "line": 608,
+          "text": "                core.profile, records[key], clock, max_age_ns=self.settings.market_max_age_ns"
+        },
+        {
+          "line": 609,
+          "text": "            )"
+        },
+        {
+          "line": 610,
+          "text": "            apply_observation(core, observation.frame, new_book=observation.new_book)"
+        },
+        {
+          "line": 611,
+          "text": "            records[key] = capture_engine("
+        },
+        {
+          "line": 612,
+          "text": "                core,"
+        }
+      ]
+    },
+    "paper_market": {
+      "path": "src/trader/adapters/paper/market.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "a5d6e4e06042ff82fda8f7986dacff7c9213e3b202e6fd17a8295843b7e0ebeb",
+      "start_line": 43,
+      "end_line": 133,
+      "lines": [
+        {
+          "line": 43,
+          "text": "    def observation("
+        },
+        {
+          "line": 44,
+          "text": "        self,"
+        },
+        {
+          "line": 45,
+          "text": "        profile: VenueProfile,"
+        },
+        {
+          "line": 46,
+          "text": "        prior: PaperEngineRecord,"
+        },
+        {
+          "line": 47,
+          "text": "        clock: PaperOperationClock,"
+        },
+        {
+          "line": 48,
+          "text": "        *,"
+        },
+        {
+          "line": 49,
+          "text": "        max_age_ns: int,"
+        },
+        {
+          "line": 50,
+          "text": "    ) -> PaperObservation:"
+        },
+        {
+          "line": 51,
+          "text": "        key = profile.key"
+        },
+        {
+          "line": 52,
+          "text": "        snapshot = self.view.symbol(key.symbol)"
+        },
+        {
+          "line": 53,
+          "text": "        book = self.view.book(key.symbol, None)"
+        },
+        {
+          "line": 54,
+          "text": "        contract = self.contract_prices.latest(key)"
+        },
+        {
+          "line": 55,
+          "text": "        if ("
+        },
+        {
+          "line": 56,
+          "text": "            snapshot is None"
+        },
+        {
+          "line": 57,
+          "text": "            or book is None"
+        },
+        {
+          "line": 58,
+          "text": "            or snapshot.record.venue is not key.segment"
+        },
+        {
+          "line": 59,
+          "text": "            or snapshot.record.symbol != key.symbol"
+        },
+        {
+          "line": 60,
+          "text": "            or snapshot.record.family is not profile.family"
+        },
+        {
+          "line": 61,
+          "text": "        ):"
+        },
+        {
+          "line": 62,
+          "text": "            raise ValueError(\"exact listing snapshot and book are required\")"
+        },
+        {
+          "line": 63,
+          "text": "        if type(contract) is not PaperContractPrint:"
+        },
+        {
+          "line": 64,
+          "text": "            raise ValueError(\"exact original native contract-price publication required\")"
+        },
+        {
+          "line": 65,
+          "text": "        contract = PaperContractPrint.model_validate(dict(vars(contract)), strict=True)"
+        },
+        {
+          "line": 66,
+          "text": "        mark = snapshot.mark"
+        },
+        {
+          "line": 67,
+          "text": "        top = snapshot.top"
+        },
+        {
+          "line": 68,
+          "text": "        if ("
+        },
+        {
+          "line": 69,
+          "text": "            mark is None"
+        },
+        {
+          "line": 70,
+          "text": "            or top is None"
+        },
+        {
+          "line": 71,
+          "text": "            or snapshot.mark_received_mono_ns is None"
+        },
+        {
+          "line": 72,
+          "text": "            or snapshot.top_received_mono_ns is None"
+        },
+        {
+          "line": 73,
+          "text": "            or contract.key != key"
+        },
+        {
+          "line": 74,
+          "text": "        ):"
+        },
+        {
+          "line": 75,
+          "text": "            raise ValueError(\"actual mark, top and contract-price publications are required\")"
+        },
+        {
+          "line": 76,
+          "text": "        now = clock.monotonic_ns()"
+        },
+        {
+          "line": 77,
+          "text": "        if any("
+        },
+        {
+          "line": 78,
+          "text": "            not 0 <= now - stamp <= max_age_ns"
+        },
+        {
+          "line": 79,
+          "text": "            for stamp in ("
+        },
+        {
+          "line": 80,
+          "text": "                snapshot.mark_received_mono_ns,"
+        },
+        {
+          "line": 81,
+          "text": "                snapshot.top_received_mono_ns,"
+        },
+        {
+          "line": 82,
+          "text": "                contract.received_mono_ns,"
+        },
+        {
+          "line": 83,
+          "text": "            )"
+        },
+        {
+          "line": 84,
+          "text": "        ):"
+        },
+        {
+          "line": 85,
+          "text": "            raise ValueError(\"market publication is stale or from another monotonic chronology\")"
+        },
+        {
+          "line": 86,
+          "text": "        if ("
+        },
+        {
+          "line": 87,
+          "text": "            mark.event_ms * 1_000_000 > clock.now_utc_ns()"
+        },
+        {
+          "line": 88,
+          "text": "            or contract.event_ms * 1_000_000 > clock.now_utc_ns()"
+        },
+        {
+          "line": 89,
+          "text": "        ):"
+        },
+        {
+          "line": 90,
+          "text": "            raise ValueError(\"future native market event\")"
+        },
+        {
+          "line": 91,
+          "text": "        if ("
+        },
+        {
+          "line": 92,
+          "text": "            book.symbol != key.symbol"
+        },
+        {
+          "line": 93,
+          "text": "            or book.state not in {BookState.SEEDED, BookState.SYNCED}"
+        },
+        {
+          "line": 94,
+          "text": "            or book.last_update_id != snapshot.book_last_update_id"
+        },
+        {
+          "line": 95,
+          "text": "            or not book.bids"
+        },
+        {
+          "line": 96,
+          "text": "            or not book.asks"
+        },
+        {
+          "line": 97,
+          "text": "            or top.update_id < book.last_update_id"
+        },
+        {
+          "line": 98,
+          "text": "        ):"
+        },
+        {
+          "line": 99,
+          "text": "            raise ValueError(\"book/top lineage is unavailable or inconsistent\")"
+        },
+        {
+          "line": 100,
+          "text": "        verdict = self.view.verdict(key.symbol)"
+        },
+        {
+          "line": 101,
+          "text": "        if ("
+        },
+        {
+          "line": 102,
+          "text": "            verdict.status is not VerdictStatus.PASS"
+        },
+        {
+          "line": 103,
+          "text": "            or verdict.provisional"
+        },
+        {
+          "line": 104,
+          "text": "            or verdict.excluded"
+        },
+        {
+          "line": 105,
+          "text": "            or not verdict.gate_open"
+        },
+        {
+          "line": 106,
+          "text": "            or not verdict.book_judged"
+        },
+        {
+          "line": 107,
+          "text": "        ):"
+        },
+        {
+          "line": 108,
+          "text": "            raise ValueError(\"Phase3 market verdict does not permit current Paper matching\")"
+        },
+        {
+          "line": 109,
+          "text": "        if prior.mark_event_ms is not None and mark.event_ms < prior.mark_event_ms:"
+        },
+        {
+          "line": 110,
+          "text": "            raise ValueError(\"mark publication regressed across committed state\")"
+        },
+        {
+          "line": 111,
+          "text": "        if prior.contract_event_ms is not None and contract.event_ms < prior.contract_event_ms:"
+        },
+        {
+          "line": 112,
+          "text": "            raise ValueError(\"contract-price publication regressed across committed state\")"
+        },
+        {
+          "line": 113,
+          "text": "        new_book = prior.book_update_id != book.last_update_id"
+        },
+        {
+          "line": 114,
+          "text": "        if prior.book_update_id is not None and book.last_update_id < prior.book_update_id:"
+        },
+        {
+          "line": 115,
+          "text": "            raise ValueError(\"book identity regressed\")"
+        },
+        {
+          "line": 116,
+          "text": "        sequence = 0 if prior.frame is None else prior.frame.sequence + 1"
+        },
+        {
+          "line": 117,
+          "text": "        frame = MarketFrame("
+        },
+        {
+          "line": 118,
+          "text": "            sequence,"
+        },
+        {
+          "line": 119,
+          "text": "            clock.now_utc_ns(),"
+        },
+        {
+          "line": 120,
+          "text": "            mark.mark,"
+        },
+        {
+          "line": 121,
+          "text": "            contract.price,"
+        },
+        {
+          "line": 122,
+          "text": "            tuple(LiquidityLevel(p, q) for p, q in book.bids),"
+        },
+        {
+          "line": 123,
+          "text": "            tuple(LiquidityLevel(p, q) for p, q in book.asks),"
+        },
+        {
+          "line": 124,
+          "text": "        )"
+        },
+        {
+          "line": 125,
+          "text": "        if ("
+        },
+        {
+          "line": 126,
+          "text": "            not new_book"
+        },
+        {
+          "line": 127,
+          "text": "            and prior.frame is not None"
+        },
+        {
+          "line": 128,
+          "text": "            and (frame.bids != prior.frame.bids or frame.asks != prior.frame.asks)"
+        },
+        {
+          "line": 129,
+          "text": "        ):"
+        },
+        {
+          "line": 130,
+          "text": "            raise ValueError(\"same book identity changed bytes\")"
+        },
+        {
+          "line": 131,
+          "text": "        return PaperObservation("
+        },
+        {
+          "line": 132,
+          "text": "            frame, book.last_update_id, mark.event_ms, contract.event_ms, new_book"
+        },
+        {
+          "line": 133,
+          "text": "        )"
+        }
+      ]
+    },
+    "paper_contract_data": {
+      "path": "src/trader_domain/paper_ports.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "af217a010e4b804aa1dafb9e3b737c262af5ccdf6245b147a938802866118396",
+      "start_line": 398,
+      "end_line": 408,
+      "lines": [
+        {
+          "line": 398,
+          "text": "class PaperContractPrint(_Facts):"
+        },
+        {
+          "line": 399,
+          "text": "    \"\"\"An actual contract-price publication; not a mark or book midpoint proxy.\"\"\""
+        },
+        {
+          "line": 400,
+          "text": ""
+        },
+        {
+          "line": 401,
+          "text": "    key: InstrumentKey"
+        },
+        {
+          "line": 402,
+          "text": "    price: Decimal = Field(gt=0)"
+        },
+        {
+          "line": 403,
+          "text": "    event_ms: StrictInt = Field(ge=0)"
+        },
+        {
+          "line": 404,
+          "text": "    received_mono_ns: StrictInt = Field(ge=0)"
+        },
+        {
+          "line": 405,
+          "text": ""
+        },
+        {
+          "line": 406,
+          "text": ""
+        },
+        {
+          "line": 407,
+          "text": "class PaperContractPrices(Protocol):"
+        },
+        {
+          "line": 408,
+          "text": "    def latest(self, key: InstrumentKey) -> PaperContractPrint | None: ..."
+        }
+      ]
+    },
+    "raw_kline_model": {
+      "path": "src/trader_domain/market_ports.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+      "start_line": 261,
+      "end_line": 290,
+      "lines": [
+        {
+          "line": 261,
+          "text": "class KlineEvent:"
+        },
+        {
+          "line": 262,
+          "text": "    \"\"\"One ``kline`` frame: the bar, its interval text, and whether the exchange closed it."
+        },
+        {
+          "line": 263,
+          "text": ""
+        },
+        {
+          "line": 264,
+          "text": "    ``closed`` is the ``x`` flag. The bar is the stream's ``k`` object; the hub turns a closed bar"
+        },
+        {
+          "line": 265,
+          "text": "    into a ``Candle`` (candles.py) with the symbol, the timeframe and the source STREAM. A minute"
+        },
+        {
+          "line": 266,
+          "text": "    without trades arrives as a flat bar with zero volume (LIVE)."
+        },
+        {
+          "line": 267,
+          "text": "    \"\"\""
+        },
+        {
+          "line": 268,
+          "text": ""
+        },
+        {
+          "line": 269,
+          "text": "    stream: str"
+        },
+        {
+          "line": 270,
+          "text": "    symbol: str"
+        },
+        {
+          "line": 271,
+          "text": "    interval: str"
+        },
+        {
+          "line": 272,
+          "text": "    bar: KlineBar"
+        },
+        {
+          "line": 273,
+          "text": "    closed: bool"
+        },
+        {
+          "line": 274,
+          "text": "    event_ms: int"
+        },
+        {
+          "line": 275,
+          "text": ""
+        },
+        {
+          "line": 276,
+          "text": "    def __post_init__(self) -> None:"
+        },
+        {
+          "line": 277,
+          "text": "        \"\"\"Refuse a malformed event.\"\"\""
+        },
+        {
+          "line": 278,
+          "text": "        _raise_on("
+        },
+        {
+          "line": 279,
+          "text": "            _first_fault("
+        },
+        {
+          "line": 280,
+          "text": "                _stream_fault(self.stream),"
+        },
+        {
+          "line": 281,
+          "text": "                _text_fault(\"symbol\", self.symbol),"
+        },
+        {
+          "line": 282,
+          "text": "                _text_fault(\"interval\", self.interval),"
+        },
+        {
+          "line": 283,
+          "text": "                _instance_fault(\"bar\", self.bar, KlineBar),"
+        },
+        {
+          "line": 284,
+          "text": "                _count_fault(\"event_ms\", self.event_ms),"
+        },
+        {
+          "line": 285,
+          "text": "            )"
+        },
+        {
+          "line": 286,
+          "text": "        )"
+        },
+        {
+          "line": 287,
+          "text": "        if not self.symbol or not self.interval:"
+        },
+        {
+          "line": 288,
+          "text": "            raise ValueError(\"symbol and interval are not empty\")"
+        },
+        {
+          "line": 289,
+          "text": "        if type(self.closed) is not bool:"
+        },
+        {
+          "line": 290,
+          "text": "            raise ValueError(\"closed must be a bool\")"
+        }
+      ]
+    },
+    "raw_kline_parser": {
+      "path": "src/trader/adapters/binance/parse_stream.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "a157d5bc20632050b8ebb176a556507ba15f209002951b72e4c1dd68a8799c9a",
+      "start_line": 323,
+      "end_line": 358,
+      "lines": [
+        {
+          "line": 323,
+          "text": "def _kline_event(stream: str, data: Mapping[str, object]) -> DecodedFrame:"
+        },
+        {
+          "line": 324,
+          "text": "    body = data.get(\"k\")"
+        },
+        {
+          "line": 325,
+          "text": "    if not isinstance(body, dict):"
+        },
+        {
+          "line": 326,
+          "text": "        _reject(\"k is not an object\")"
+        },
+        {
+          "line": 327,
+          "text": "    frame = parse_timeframe(body.get(\"i\"))"
+        },
+        {
+          "line": 328,
+          "text": "    if frame is None:"
+        },
+        {
+          "line": 329,
+          "text": "        _reject(\"i is not one of the eight kline intervals\")"
+        },
+        {
+          "line": 330,
+          "text": "    symbol = _text(data, \"s\")"
+        },
+        {
+          "line": 331,
+          "text": "    if \"s\" in body and body[\"s\"] != symbol:"
+        },
+        {
+          "line": 332,
+          "text": "        _reject(\"k.s is not the symbol of the event\")"
+        },
+        {
+          "line": 333,
+          "text": "    if not stream.endswith(f\"@kline_{frame.value}\"):"
+        },
+        {
+          "line": 334,
+          "text": "        _reject(\"the interval does not match the stream\")"
+        },
+        {
+          "line": 335,
+          "text": "    closed = body.get(\"x\")"
+        },
+        {
+          "line": 336,
+          "text": "    if type(closed) is not bool:"
+        },
+        {
+          "line": 337,
+          "text": "        _reject(\"x is not a bool\")"
+        },
+        {
+          "line": 338,
+          "text": "    bar = KlineBar("
+        },
+        {
+          "line": 339,
+          "text": "        open_time_ms=_int(body, \"t\"),"
+        },
+        {
+          "line": 340,
+          "text": "        close_time_ms=_int(body, \"T\"),"
+        },
+        {
+          "line": 341,
+          "text": "        open=_price(body, \"o\"),"
+        },
+        {
+          "line": 342,
+          "text": "        high=_price(body, \"h\"),"
+        },
+        {
+          "line": 343,
+          "text": "        low=_price(body, \"l\"),"
+        },
+        {
+          "line": 344,
+          "text": "        close=_price(body, \"c\"),"
+        },
+        {
+          "line": 345,
+          "text": "        volume=_price(body, \"v\"),"
+        },
+        {
+          "line": 346,
+          "text": "        quote_volume=_price(body, \"q\"),"
+        },
+        {
+          "line": 347,
+          "text": "        trades=_int(body, \"n\"),"
+        },
+        {
+          "line": 348,
+          "text": "        taker_buy_volume=_price(body, \"V\"),"
+        },
+        {
+          "line": 349,
+          "text": "        taker_buy_quote_volume=_price(body, \"Q\"),"
+        },
+        {
+          "line": 350,
+          "text": "    )"
+        },
+        {
+          "line": 351,
+          "text": "    return KlineEvent("
+        },
+        {
+          "line": 352,
+          "text": "        stream=stream,"
+        },
+        {
+          "line": 353,
+          "text": "        symbol=symbol,"
+        },
+        {
+          "line": 354,
+          "text": "        interval=frame.value,"
+        },
+        {
+          "line": 355,
+          "text": "        bar=bar,"
+        },
+        {
+          "line": 356,
+          "text": "        closed=closed,"
+        },
+        {
+          "line": 357,
+          "text": "        event_ms=_int(data, \"E\"),"
+        },
+        {
+          "line": 358,
+          "text": "    )"
+        }
+      ]
+    },
+    "original_receipt": {
+      "path": "src/trader/marketdata/state.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+      "start_line": 159,
+      "end_line": 179,
+      "lines": [
+        {
+          "line": 159,
+          "text": "class Receipt:"
+        },
+        {
+          "line": 160,
+          "text": "    \"\"\"When a frame was received: the monotonic reading and the UTC reading, in nanoseconds."
+        },
+        {
+          "line": 161,
+          "text": ""
+        },
+        {
+          "line": 162,
+          "text": "    The seam stamps both IMMEDIATELY after the frame arrives (``StreamFrame``); the store uses these"
+        },
+        {
+          "line": 163,
+          "text": "    and never its own clock for an element, so a queue between the reader and the store does not"
+        },
+        {
+          "line": 164,
+          "text": "    make a late element look fresh."
+        },
+        {
+          "line": 165,
+          "text": "    \"\"\""
+        },
+        {
+          "line": 166,
+          "text": ""
+        },
+        {
+          "line": 167,
+          "text": "    mono_ns: int"
+        },
+        {
+          "line": 168,
+          "text": "    utc_ns: int"
+        },
+        {
+          "line": 169,
+          "text": ""
+        },
+        {
+          "line": 170,
+          "text": "    def __post_init__(self) -> None:"
+        },
+        {
+          "line": 171,
+          "text": "        \"\"\"Refuse a reading that no clock could give.\"\"\""
+        },
+        {
+          "line": 172,
+          "text": "        for label, value in ((\"mono_ns\", self.mono_ns), (\"utc_ns\", self.utc_ns)):"
+        },
+        {
+          "line": 173,
+          "text": "            if type(value) is not int or not 0 <= value <= MAX_INT64:"
+        },
+        {
+          "line": 174,
+          "text": "                raise ValueError(f\"{label} must be a non-negative int\")"
+        },
+        {
+          "line": 175,
+          "text": ""
+        },
+        {
+          "line": 176,
+          "text": "    @classmethod"
+        },
+        {
+          "line": 177,
+          "text": "    def from_frame(cls, frame: StreamFrame) -> \"Receipt\":"
+        },
+        {
+          "line": 178,
+          "text": "        \"\"\"The receipt of a frame of the stream seam.\"\"\""
+        },
+        {
+          "line": 179,
+          "text": "        return cls(mono_ns=frame.received_mono_ns, utc_ns=frame.received_utc_ns)"
+        }
+      ]
+    },
+    "original_kline_handler": {
+      "path": "src/trader/marketdata/state.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+      "start_line": 721,
+      "end_line": 732,
+      "lines": [
+        {
+          "line": 721,
+          "text": "    def apply_kline(self, event: KlineEvent, receipt: Receipt) -> ApplyResult:"
+        },
+        {
+          "line": 722,
+          "text": "        \"\"\"Pass a stream kline of a listed symbol to the handler; a ghost is counted, dropped.\"\"\""
+        },
+        {
+          "line": 723,
+          "text": "        self._counters.klines_seen += 1"
+        },
+        {
+          "line": 724,
+          "text": "        if event.symbol not in self._records:"
+        },
+        {
+          "line": 725,
+          "text": "            self._counters.ghost_rows += 1"
+        },
+        {
+          "line": 726,
+          "text": "            self._ghosts.record(event.symbol)"
+        },
+        {
+          "line": 727,
+          "text": "            return ApplyResult.GHOST"
+        },
+        {
+          "line": 728,
+          "text": "        if self._kline_handler is None:"
+        },
+        {
+          "line": 729,
+          "text": "            self._counters.klines_unhandled += 1"
+        },
+        {
+          "line": 730,
+          "text": "        else:"
+        },
+        {
+          "line": 731,
+          "text": "            self._kline_handler(event, receipt)"
+        },
+        {
+          "line": 732,
+          "text": "        return ApplyResult.APPLIED"
+        }
+      ]
+    },
+    "candle_contract": {
+      "path": "src/trader/marketdata/candle_store.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+      "start_line": 1,
+      "end_line": 24,
+      "lines": [
+        {
+          "line": 1,
+          "text": "\"\"\"The candle store: the closed bars of the watch set, fed by the stream and by REST (synchronous)."
+        },
+        {
+          "line": 2,
+          "text": ""
+        },
+        {
+          "line": 3,
+          "text": "\"Which bars of BTCUSDT are closed, are they all there, and are they the bars the exchange says?\""
+        },
+        {
+          "line": 4,
+          "text": "``CandleStore`` keeps, per tracked symbol and per timeframe of M§13 (1m, 3m, 5m, 15m, 30m, 1h, 4h,"
+        },
+        {
+          "line": 5,
+          "text": "1d), a bounded series of CLOSED bars and, separately, the FORMING bar. Nothing here fetches or"
+        },
+        {
+          "line": 6,
+          "text": "waits: the stream hands closed and forming klines to ``on_kline``, REST pages come in through"
+        },
+        {
+          "line": 7,
+          "text": "``add_history`` (the bootstrap) and through ``complete`` (the answers to the small reads the store"
+        },
+        {
+          "line": 8,
+          "text": "asks for), and ``poll`` hands out those small reads as ``FetchTask`` values for the asynchronous"
+        },
+        {
+          "line": 9,
+          "text": "shell (``candle_keeper``) to run. The store is also the ``CandleFactsSource`` of the verdict"
+        },
+        {
+          "line": 10,
+          "text": "publisher: ``series_facts`` turns what it holds into the facts of rules MD-13, MD-41 and MD-42."
+        },
+        {
+          "line": 11,
+          "text": ""
+        },
+        {
+          "line": 12,
+          "text": "Owner document: MARKET_INTELLIGENCE.md section 5.1 (the candle pipeline, MI-D03: the 1m stream is"
+        },
+        {
+          "line": 13,
+          "text": "    aggregated upward on UTC epoch buckets and verified against REST) and section 11 (MD-13, MD-41,"
+        },
+        {
+          "line": 14,
+          "text": "    MD-42, MI-Q05); master-prompt.md M§13 (the eight timeframes), M§66 (never assume what happened"
+        },
+        {
+          "line": 15,
+          "text": "    while disconnected), M§73 (no invented market data) and M§75 (only closed bars, no look-ahead);"
+        },
+        {
+          "line": 16,
+          "text": "    the Phase 3 design of 2026-10-10 (decision D1 and task T14)."
+        },
+        {
+          "line": 17,
+          "text": "Filled in: Phase 3 (AR-P-03), READ SIDE ONLY. Memory only: nothing is persisted (decision D24)."
+        },
+        {
+          "line": 18,
+          "text": ""
+        },
+        {
+          "line": 19,
+          "text": "The rules, in the order the data takes:"
+        },
+        {
+          "line": 20,
+          "text": ""
+        },
+        {
+          "line": 21,
+          "text": "* NO LOOK-AHEAD. A series holds closed bars only. A forming bar (a stream message with ``x``"
+        },
+        {
+          "line": 22,
+          "text": "  false) lives in its own slot and is never part of a series or of an aggregate. A coarser bar is"
+        },
+        {
+          "line": 23,
+          "text": "  built from 1m bars only when EVERY 1m bar of its bucket is held and closed (a partial bucket is"
+        },
+        {
+          "line": 24,
+          "text": "  left alone)."
+        }
+      ]
+    },
+    "forming_accessor_warning": {
+      "path": "src/trader/marketdata/candle_store.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+      "start_line": 516,
+      "end_line": 523,
+      "lines": [
+        {
+          "line": 516,
+          "text": "    def forming(self, symbol: str, timeframe: Timeframe) -> Candle | None:"
+        },
+        {
+          "line": 517,
+          "text": "        \"\"\"The forming bar of a frame (a stream message with ``x`` false), or None."
+        },
+        {
+          "line": 518,
+          "text": ""
+        },
+        {
+          "line": 519,
+          "text": "        It is NOT a closed bar: no decision may read it (M§75). Only frames that the stream"
+        },
+        {
+          "line": 520,
+          "text": "        carries (1m) have one."
+        },
+        {
+          "line": 521,
+          "text": "        \"\"\""
+        },
+        {
+          "line": 522,
+          "text": "        sym = self._symbols.get(symbol)"
+        },
+        {
+          "line": 523,
+          "text": "        return None if sym is None else sym.frames[timeframe].forming"
+        }
+      ]
+    },
+    "raw_kline_application": {
+      "path": "src/trader/marketdata/candle_store.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+      "start_line": 590,
+      "end_line": 628,
+      "lines": [
+        {
+          "line": 590,
+          "text": "    def on_kline(self, event: KlineEvent, receipt: Receipt) -> None:"
+        },
+        {
+          "line": 591,
+          "text": "        \"\"\"Take a stream kline (the ``KlineHandler`` of the state store)."
+        },
+        {
+          "line": 592,
+          "text": ""
+        },
+        {
+          "line": 593,
+          "text": "        A forming message goes to the forming slot. A closed message is appended after the"
+        },
+        {
+          "line": 594,
+          "text": "        continuity checks of ``_put``; a closed 1m bar also completes the coarser buckets it ends."
+        },
+        {
+          "line": 595,
+          "text": "        A symbol that is not tracked, an interval of none of the eight frames and a bar that does"
+        },
+        {
+          "line": 596,
+          "text": "        not fit its frame are counted and dropped."
+        },
+        {
+          "line": 597,
+          "text": "        \"\"\""
+        },
+        {
+          "line": 598,
+          "text": "        counters = self._counters"
+        },
+        {
+          "line": 599,
+          "text": "        counters.klines_seen += 1"
+        },
+        {
+          "line": 600,
+          "text": "        sym = self._symbols.get(event.symbol)"
+        },
+        {
+          "line": 601,
+          "text": "        if sym is None:"
+        },
+        {
+          "line": 602,
+          "text": "            counters.untracked += 1"
+        },
+        {
+          "line": 603,
+          "text": "            return"
+        },
+        {
+          "line": 604,
+          "text": "        timeframe = parse_timeframe(event.interval)"
+        },
+        {
+          "line": 605,
+          "text": "        if timeframe is None:"
+        },
+        {
+          "line": 606,
+          "text": "            self._reject(f\"{event.symbol} interval {event.interval}\")"
+        },
+        {
+          "line": 607,
+          "text": "            return"
+        },
+        {
+          "line": 608,
+          "text": "        try:"
+        },
+        {
+          "line": 609,
+          "text": "            candle = Candle.from_bar("
+        },
+        {
+          "line": 610,
+          "text": "                symbol=event.symbol,"
+        },
+        {
+          "line": 611,
+          "text": "                timeframe=timeframe,"
+        },
+        {
+          "line": 612,
+          "text": "                kind=CandleKind.TRADE,"
+        },
+        {
+          "line": 613,
+          "text": "                source=CandleSource.STREAM,"
+        },
+        {
+          "line": 614,
+          "text": "                bar=event.bar,"
+        },
+        {
+          "line": 615,
+          "text": "                closed=event.closed,"
+        },
+        {
+          "line": 616,
+          "text": "            )"
+        },
+        {
+          "line": 617,
+          "text": "        except ValueError:"
+        },
+        {
+          "line": 618,
+          "text": "            self._reject(f\"{event.symbol} {event.interval} bar {event.bar.open_time_ms}\")"
+        },
+        {
+          "line": 619,
+          "text": "            return"
+        },
+        {
+          "line": 620,
+          "text": "        frame = sym.frames[timeframe]"
+        },
+        {
+          "line": 621,
+          "text": "        if not event.closed:"
+        },
+        {
+          "line": 622,
+          "text": "            counters.forming_seen += 1"
+        },
+        {
+          "line": 623,
+          "text": "            self._note_forming(frame, candle)"
+        },
+        {
+          "line": 624,
+          "text": "            return"
+        },
+        {
+          "line": 625,
+          "text": "        counters.closed_seen += 1"
+        },
+        {
+          "line": 626,
+          "text": "        if frame.forming is not None and frame.forming.open_time_ms <= candle.open_time_ms:"
+        },
+        {
+          "line": 627,
+          "text": "            frame.forming = None"
+        },
+        {
+          "line": 628,
+          "text": "        self._take_closed(sym, frame, candle, receipt.mono_ns)"
+        }
+      ]
+    },
+    "forming_is_separate": {
+      "path": "src/trader/marketdata/candle_store.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+      "start_line": 635,
+      "end_line": 642,
+      "lines": [
+        {
+          "line": 635,
+          "text": "    def _note_forming(frame: _Frame, candle: Candle) -> None:"
+        },
+        {
+          "line": 636,
+          "text": "        \"\"\"Keep the newest forming bar, unless a closed bar of that minute is held already.\"\"\""
+        },
+        {
+          "line": 637,
+          "text": "        last = frame.series.last_open"
+        },
+        {
+          "line": 638,
+          "text": "        if last is not None and candle.open_time_ms <= last:"
+        },
+        {
+          "line": 639,
+          "text": "            return"
+        },
+        {
+          "line": 640,
+          "text": "        current = frame.forming"
+        },
+        {
+          "line": 641,
+          "text": "        if current is None or candle.open_time_ms >= current.open_time_ms:"
+        },
+        {
+          "line": 642,
+          "text": "            frame.forming = candle"
+        }
+      ]
+    },
+    "closed_only_series_operation": {
+      "path": "src/trader/marketdata/candle_store.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+      "start_line": 655,
+      "end_line": 681,
+      "lines": [
+        {
+          "line": 655,
+          "text": "    def _take_closed(self, sym: _Sym, frame: _Frame, candle: Candle, mono_ns: int) -> None:"
+        },
+        {
+          "line": 656,
+          "text": "        \"\"\"A closed bar of a live source: put it, find holes, aggregate, schedule the comparison.\"\"\""
+        },
+        {
+          "line": 657,
+          "text": "        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol"
+        },
+        {
+          "line": 658,
+          "text": "            _SourceFamily.SERIES,"
+        },
+        {
+          "line": 659,
+          "text": "            (candle.symbol, candle.timeframe.value),"
+        },
+        {
+          "line": 660,
+          "text": "            \"CandleStore._take_closed\","
+        },
+        {
+          "line": 661,
+          "text": "        )"
+        },
+        {
+          "line": 662,
+          "text": "        source_changes: set[Timeframe] = set()"
+        },
+        {
+          "line": 663,
+          "text": "        self._source_aggregate_changes.append(source_changes)"
+        },
+        {
+          "line": 664,
+          "text": "        try:"
+        },
+        {
+          "line": 665,
+          "text": "            kind = self._put(sym, frame, candle)"
+        },
+        {
+          "line": 666,
+          "text": "            if kind not in (PutKind.ADDED, PutKind.REPLACED):"
+        },
+        {
+          "line": 667,
+          "text": "                return"
+        },
+        {
+          "line": 668,
+          "text": "            self._sync_gaps(frame, mono_ns)"
+        },
+        {
+          "line": 669,
+          "text": "            if candle.timeframe is Timeframe.M1:"
+        },
+        {
+          "line": 670,
+          "text": "                self._aggregate_from("
+        },
+        {
+          "line": 671,
+          "text": "                    sym, candle.open_time_ms, mono_ns, refresh=kind is PutKind.REPLACED"
+        },
+        {
+          "line": 672,
+          "text": "                )"
+        },
+        {
+          "line": 673,
+          "text": "            if kind is PutKind.ADDED:"
+        },
+        {
+          "line": 674,
+          "text": "                self._after_live_add(frame, candle)"
+        },
+        {
+          "line": 675,
+          "text": "            self._complete_source_series(source_operation, source_changes)"
+        },
+        {
+          "line": 676,
+          "text": "        except BaseException:"
+        },
+        {
+          "line": 677,
+          "text": "            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol"
+        },
+        {
+          "line": 678,
+          "text": "            raise"
+        },
+        {
+          "line": 679,
+          "text": "        finally:"
+        },
+        {
+          "line": 680,
+          "text": "            self._source_aggregate_changes.pop()"
+        },
+        {
+          "line": 681,
+          "text": "            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol"
+        }
+      ]
+    },
+    "closed_series_projection": {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "5b45732b5648c00a1d1236922b39d58e086ea077d027a6b6bf1d8fd93caaa9d0",
+      "start_line": 713,
+      "end_line": 736,
+      "lines": [
+        {
+          "line": 713,
+          "text": "    def _series(self, symbol: str, timeframe: Timeframe) -> OwnedSeries | None:"
+        },
+        {
+          "line": 714,
+          "text": "        hub = self._hub_required()"
+        },
+        {
+          "line": 715,
+          "text": "        if self._series_source() is not MarketSeriesSource.NATIVE:"
+        },
+        {
+          "line": 716,
+          "text": "            return None"
+        },
+        {
+          "line": 717,
+          "text": "        store = hub._candle_store  # noqa: SLF001 - fixed native producer/controller private protocol"
+        },
+        {
+          "line": 718,
+          "text": "        if store is None:"
+        },
+        {
+          "line": 719,
+          "text": "            return None"
+        },
+        {
+          "line": 720,
+          "text": "        segment, coverage = store.venue_of(symbol), store.coverage(symbol, timeframe)"
+        },
+        {
+          "line": 721,
+          "text": "        facts = store.series_facts(symbol)"
+        },
+        {
+          "line": 722,
+          "text": "        if segment is None or coverage is None or facts is None:"
+        },
+        {
+          "line": 723,
+          "text": "            return None"
+        },
+        {
+          "line": 724,
+          "text": "        fact = next(row for row in facts if row.timeframe is timeframe)"
+        },
+        {
+          "line": 725,
+          "text": "        return OwnedSeries("
+        },
+        {
+          "line": 726,
+          "text": "            InstrumentKey(segment, symbol),"
+        },
+        {
+          "line": 727,
+          "text": "            timeframe,"
+        },
+        {
+          "line": 728,
+          "text": "            store.closed(symbol, timeframe),"
+        },
+        {
+          "line": 729,
+          "text": "            coverage.count,"
+        },
+        {
+          "line": 730,
+          "text": "            coverage.first_open_ms,"
+        },
+        {
+          "line": 731,
+          "text": "            coverage.last_open_ms,"
+        },
+        {
+          "line": 732,
+          "text": "            coverage.gaps,"
+        },
+        {
+          "line": 733,
+          "text": "            coverage.incomplete,"
+        },
+        {
+          "line": 734,
+          "text": "            fact,"
+        },
+        {
+          "line": 735,
+          "text": "            None,"
+        },
+        {
+          "line": 736,
+          "text": "        )"
+        }
+      ]
+    },
+    "original_price_protect": {
+      "path": "src/trader_domain/venue_core.py",
+      "source_commit": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "sha256": "401d30338a3e63b23dcb1620d6b90a243b952f8b1ba0135a2d6121d15d3bcd09",
+      "start_line": 1195,
+      "end_line": 1201,
+      "lines": [
+        {
+          "line": 1195,
+          "text": "            if request.price_protect:"
+        },
+        {
+          "line": 1196,
+          "text": "                with localcontext(_MATH):"
+        },
+        {
+          "line": 1197,
+          "text": "                    if ("
+        },
+        {
+          "line": 1198,
+          "text": "                        abs(mark - self.frame.contract_price) / self.frame.contract_price"
+        },
+        {
+          "line": 1199,
+          "text": "                        > self.profile.trigger_protect"
+        },
+        {
+          "line": 1200,
+          "text": "                    ):"
+        },
+        {
+          "line": 1201,
+          "text": "                        continue"
+        }
+      ]
+    }
+  }
+}

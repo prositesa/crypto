@@ -1,0 +1,44 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/service/test_native_system_history_real_clock.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/service/test_native_system_history_real_clock.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "tests/unit/service/test_native_system_history_real_clock.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file"
+    }
+  ],
+  "source_head": "787b169684397efb5a2213dddb443c285b133504",
+  "test_sha256": "b5c57d3fbd8f69f74ece23de975bc56dcbe07bb05a6adc1260702040d51401f7",
+  "static_only": true,
+  "native": "UNRUN"
+}

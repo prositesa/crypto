@@ -1,0 +1,47 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-train7f",
+ "label": "ROOT-TRAIN7F-DELTA-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "ROOT-TRAIN7F-DELTA-ARM",
+  "--",
+  "-x",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/unit/control/test_desk_authority.py",
+  "tests/unit/ctl/test_risk_engine_native_paper.py",
+  "tests/unit/service/test_admin_controls.py",
+  "tests/unit/store/test_configuration_generation.py",
+  "tests/unit/store/test_paper_startup_repository.py",
+  "tests/unit/store/test_runtime_startup_loan.py",
+  "tests/unit/sys/venues/test_mv21_staged_mutations.py",
+  "tests/unit/sys/venues/test_staged.py",
+  "tests/unit/sys/venues/test_staged_seed_kill.py",
+  "tests/unit/transport/test_signing.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T01:21:52Z",
+  "head": "d5187e9012b7a25860e3dc4b54da8b88e95365d0",
+  "tree": "19e42c2a2ef23c2249b0d8e212f372303460d0ef",
+  "status_porcelain": [],
+  "tracked_files": 2486,
+  "tracked_index_sha256": "f5241975174583233273ca5cbb0dfe7560d466d40eae11ddcd42bd24bd841e27"
+ },
+ "after": {
+  "utc": "2026-11-09T03:12:13Z",
+  "head": "d5187e9012b7a25860e3dc4b54da8b88e95365d0",
+  "tree": "19e42c2a2ef23c2249b0d8e212f372303460d0ef",
+  "status_porcelain": [],
+  "tracked_files": 2486,
+  "tracked_index_sha256": "f5241975174583233273ca5cbb0dfe7560d466d40eae11ddcd42bd24bd841e27"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROOT-TRAIN7F-DELTA-ARM: router pytest-B: strict checks passed; pytest-B {'passed': 2857}; .cache/linux-gate/ROOT-TRAIN7F-DELTA-ARM/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

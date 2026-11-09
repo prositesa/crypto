@@ -1,0 +1,37 @@
+{
+  "grade": "INDEPENDENT_SOURCE_INPUT_EQUIVALENCE_ONLY",
+  "head": "dbe46842bc0cdd140511a66fdea396d096869570",
+  "prior_MODEL_review_base": "419a7396a30ed6ad2540e0ad1bef44ea995e05c4",
+  "full_product_modules_byte_exact_419": [
+    "src/trader/sys/service/paper_runtime.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader/store/repos/paper_risk.py",
+    "src/trader/sys/service/paper_order_records.py"
+  ],
+  "native_module_whole_inverse": "EXACT419_when_ONLY_incoming_READ_guard_check_is_restored",
+  "all_other_native_named_nodes_AST_exact": 131,
+  "original_reviewed_model_nodes_AST_exact": [
+    "PaperRiskGraph.check_journal_step",
+    "_paper_terminal_event",
+    "prepare_native_paper_journal"
+  ],
+  "service_whole_test_byte_exact": "tests/unit/service/test_native_paper_order_records.py",
+  "MODEL_all5_test_bodies_AST_exact": [
+    "test_journal_tx2_reuses_original_e2_without_a_financial_step",
+    "test_journal_o2_replays_original_terminal_without_a_risk_record",
+    "test_journal_refuses_a_changed_audited_record_body",
+    "test_journal_refuses_a_foreign_financial_predecessor",
+    "test_journal_replay_cannot_pair_tx2_with_an_o2_financial_release"
+  ],
+  "MODEL_whole_inverse": "EXACT419_except_only_imports_and_replaced_journal_data_helper",
+  "qualified_current_source_inputs": 12,
+  "source_input_proof_recorded_head": "27227b6156ee5501f0f706080c26ae0b1004edc4",
+  "ordinary_dependency_ancestors": [
+    "419a7396a30ed6ad2540e0ad1bef44ea995e05c4",
+    "1b4c8513af2957236f4b11b1d31113ac2a0a6881",
+    "0d6b66a5c39aee231b3f3df851f42fee72a95a8c"
+  ],
+  "no_product_or_test_imports": true,
+  "native": "ALL14_UNRUN",
+  "limits": "Source equivalence does not qualify current physical actor operation, copied/stale installed machine inventory or missing genuine approved ENTRY/TX2/O2/cancel/reopen controls."
+}

@@ -1,0 +1,13 @@
+{
+  "base": "a5fc8e0de",
+  "only_changed_existing_nodes": [
+    "test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+    "test_actual_manual_created_only_o2_after_original_horizon_expires"
+  ],
+  "newhelper": "_submit_or_preserve_refusal",
+  "contract": "Calls exact original Engine.submit. Actual cancellation propagates unchanged. Normal pretarget return fails with bounded actual status/code/order-state/boundary-call count only, no payload/args/locals or fake cancellation. All existing assertions/payloads/deadlines unchanged.",
+  "production_exact": true,
+  "static": "Ruff/format/mypy1 GREEN",
+  "native": "ALL UNRUN; no cause/pass/performance claim",
+  "test_sha256": "2d697dc7e2c7c962bb0720050353981c18e929a93347a26f2ede6860e999117d"
+}

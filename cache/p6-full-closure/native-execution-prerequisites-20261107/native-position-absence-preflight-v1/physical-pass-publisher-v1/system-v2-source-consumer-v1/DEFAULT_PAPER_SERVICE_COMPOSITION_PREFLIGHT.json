@@ -1,0 +1,332 @@
+{
+  "grade": "READONLY_DEFAULT_SERVICE_COMPOSITION_PROPOSAL_NO_SOURCE_OR_NATIVE",
+  "owner": "Recon same156 frozen1b; Root default service composition decision; UID economic PaperVenue/financialsource excluded",
+  "effective_P5": "Current d89 plan; C07/C08/E18/HO9 controlled original P4/native pipeline and protected default required, AAL production ownerPhase9. P5_AAL_EFFECTIVE_SCOPE_READONLY fb227 reused; no acceptance changed.",
+  "heads": {
+    "canonical_actual_main": "01354400c40b195b39a66fe86e0f4c30a35bc7d0",
+    "Source_default_bootstrap_candidate": "1b32f336ac5ca0b94aa2c550ead204cc5ede0d8c",
+    "coherent_PAPER_JOURNAL_supplier": "dbe46842bc0cdd140511a66fdea396d096869570"
+  },
+  "provenance": "Main actual app lacks execution_bootstrap/runtime_inputs unmerged candidate files. Source1b caller and PAPERdbe modules inspected as immutable git objects; no implication their conjunction is onmain or source-ready.",
+  "source_vs_paper_module_inputs": {
+    "src/trader/sys/service/app.py": {
+      "source1b_sha256": "7302e9ddb35b7b21792298a614c712f69625795bdd0da8da2afabdf2ce1ebe2a",
+      "paperdbe_sha256": "7302e9ddb35b7b21792298a614c712f69625795bdd0da8da2afabdf2ce1ebe2a",
+      "bytes_equal": true
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "source1b_sha256": "f2972ff22c203490242164cf11453e6ab7c2e136cca9f076f4253866acb37690",
+      "paperdbe_sha256": "eecb0ea9d143d36833437a9dc4e0cfdd08df86d3de8dd26aa84e1066fa8b0d32",
+      "bytes_equal": false
+    },
+    "src/trader/sys/service/runtime_inputs.py": {
+      "source1b_sha256": "9fd5fad4c7f9704a91cc08b9db18c4c1dd677b632cd66ead4191a40d58ba0b78",
+      "paperdbe_sha256": "f6760b485caddac85690e45210815403106bd317ca70b175ebad8c8bf0e6c92d",
+      "bytes_equal": false
+    }
+  },
+  "exact_nodes": [
+    {
+      "head": "1b32f336ac5ca0b94aa2c550ead204cc5ede0d8c",
+      "file": "src/trader/sys/service/app.py",
+      "line": 203,
+      "end_line": 221,
+      "owner": null,
+      "method": "production_ports",
+      "file_sha256": "7302e9ddb35b7b21792298a614c712f69625795bdd0da8da2afabdf2ce1ebe2a",
+      "node_ast_sha256": "cf781c0dc749da69c157f4d6da2479e627adb666fd32b84202b5a08a6a267f86",
+      "signature": "settings: Settings, descriptor: KeyDescriptor, log: JsonLog"
+    },
+    {
+      "head": "1b32f336ac5ca0b94aa2c550ead204cc5ede0d8c",
+      "file": "src/trader/sys/service/app.py",
+      "line": 603,
+      "end_line": 759,
+      "owner": null,
+      "method": "run_service",
+      "file_sha256": "7302e9ddb35b7b21792298a614c712f69625795bdd0da8da2afabdf2ce1ebe2a",
+      "node_ast_sha256": "8e6e26d7a9bc802d3a51aca2037d2aad80f1d3eac4a2bf4ba9e39d2732953d5c",
+      "signature": "settings: Settings, ports: ServicePorts, *, stop: asyncio.Event | None=None, install_signals: bool=False"
+    },
+    {
+      "head": "1b32f336ac5ca0b94aa2c550ead204cc5ede0d8c",
+      "file": "src/trader/sys/service/app.py",
+      "line": 532,
+      "end_line": 577,
+      "owner": null,
+      "method": "_start_execution",
+      "file_sha256": "7302e9ddb35b7b21792298a614c712f69625795bdd0da8da2afabdf2ce1ebe2a",
+      "node_ast_sha256": "e012d2068c0eb877780fb17468408810b0aa2fbf3378620c835cd35a6723dc80",
+      "signature": "settings: Settings, ports: ServicePorts, resources: _ResourceClose"
+    },
+    {
+      "head": "1b32f336ac5ca0b94aa2c550ead204cc5ede0d8c",
+      "file": "src/trader/sys/service/execution_bootstrap.py",
+      "line": 272,
+      "end_line": 428,
+      "owner": "ProductionExecutionBootstrap",
+      "method": "runtime",
+      "file_sha256": "f2972ff22c203490242164cf11453e6ab7c2e136cca9f076f4253866acb37690",
+      "node_ast_sha256": "14268a391338474096311e1622f2568f9866fcc63061f84282eaff50a325bb05",
+      "signature": "self, clock: Clock, *, coinm_host: StreamHost | None=None"
+    },
+    {
+      "head": "1b32f336ac5ca0b94aa2c550ead204cc5ede0d8c",
+      "file": "src/trader/sys/service/execution_bootstrap.py",
+      "line": 445,
+      "end_line": 469,
+      "owner": "ProductionExecutionBootstrap",
+      "method": "_restore_inputs",
+      "file_sha256": "f2972ff22c203490242164cf11453e6ab7c2e136cca9f076f4253866acb37690",
+      "node_ast_sha256": "ed27061183e730db87730d0aac190f8367499a6991ea44e4389b229811895152",
+      "signature": "self, native: DurableBinanceClockBundle, source: BinanceMarketSource, hub: MarketHub"
+    },
+    {
+      "head": "1b32f336ac5ca0b94aa2c550ead204cc5ede0d8c",
+      "file": "src/trader/sys/service/execution_bootstrap.py",
+      "line": 493,
+      "end_line": 499,
+      "owner": "ProductionExecutionBootstrap",
+      "method": "open_inputs",
+      "file_sha256": "f2972ff22c203490242164cf11453e6ab7c2e136cca9f076f4253866acb37690",
+      "node_ast_sha256": "7596fb0d07f5161a01fb832839fa71e6fdb7093bd264cd428a3683d0e9f0d247",
+      "signature": "self, settings: Settings, store: ExecutionStoreRuntime"
+    },
+    {
+      "head": "1b32f336ac5ca0b94aa2c550ead204cc5ede0d8c",
+      "file": "src/trader/sys/service/runtime_inputs.py",
+      "line": 1473,
+      "end_line": 1630,
+      "owner": "RuntimeInputs",
+      "method": "execution_inputs",
+      "file_sha256": "9fd5fad4c7f9704a91cc08b9db18c4c1dd677b632cd66ead4191a40d58ba0b78",
+      "node_ast_sha256": "e1419298672130bfb96a8d8aac54b8b7dc416dda3d60c3a832e24fe51d182b22",
+      "signature": "self, *, scope: VenueScope | None=None, writes: VenueWrites | None=None, capabilities: NativeBinanceCapabilities | None=None, scopes: tuple[tuple[VenueScope, VenueWrites, NativeBinanceCapabilities | None], ...] | None=None"
+    },
+    {
+      "head": "1b32f336ac5ca0b94aa2c550ead204cc5ede0d8c",
+      "file": "src/trader/sys/service/oms_runtime.py",
+      "line": 1226,
+      "end_line": 1229,
+      "owner": "ExecutionFactory",
+      "method": "create",
+      "file_sha256": "ca3252c63385485497834d71ce1f819857fe1dd669dcf0781b5f6830336d3840",
+      "node_ast_sha256": "32e39b95159ea27e243a4b0bcf364b739c21cb88f0d1bc003658758d9028eb69",
+      "signature": "self, settings: Settings, store: ExecutionStoreRuntime"
+    },
+    {
+      "head": "1b32f336ac5ca0b94aa2c550ead204cc5ede0d8c",
+      "file": "src/trader/sys/service/oms_runtime.py",
+      "line": 1194,
+      "end_line": 1197,
+      "owner": "ExecutionInputs",
+      "method": "create",
+      "file_sha256": "ca3252c63385485497834d71ce1f819857fe1dd669dcf0781b5f6830336d3840",
+      "node_ast_sha256": "dcd94a9a7f75bcd4082c618e5e47db417dda92460433c067cb44567e87e0f34c",
+      "signature": "self, settings: Settings, store: ExecutionStoreRuntime"
+    },
+    {
+      "head": "1b32f336ac5ca0b94aa2c550ead204cc5ede0d8c",
+      "file": "src/trader/sys/service/recon_runtime.py",
+      "line": 588,
+      "end_line": 683,
+      "owner": "NativeLocalStateSource",
+      "method": "__init__",
+      "file_sha256": "64a822e2eb3a9321af4dba1e39a55c878b5357056613bed9ea93c35714b43a09",
+      "node_ast_sha256": "396c3233efeb552bcf3827516c03c11fda7da11549f36635b2fc5b1a67ae863f",
+      "signature": "self, store: ExecutionStoreRuntime, financial: DurableRiskPublication, machine: OrderMachineRepository, *, book: RiskBook, venue_id: VenueId"
+    },
+    {
+      "head": "dbe46842bc0cdd140511a66fdea396d096869570",
+      "file": "src/trader/sys/service/paper_runtime.py",
+      "line": 140,
+      "end_line": 214,
+      "owner": "NativePaperRuntime",
+      "method": "__init__",
+      "file_sha256": "47ac65d71e312909fd7d783a838319ffebf8607ae3e2e0e252d8ee717d3c097c",
+      "node_ast_sha256": "4cb3f27c1a6d26f06569ddf64dc44c9356220fb15ec3d1c2e1d2836616f268e7",
+      "signature": "self, settings: Settings, paper: PaperRepository | ExecutionStoreRuntime, clock_config: OwnedClockConfig, *, financial_policy: PaperFinancialPolicy | None=None, financial_source: PaperFinancialSource | None=None"
+    },
+    {
+      "head": "dbe46842bc0cdd140511a66fdea396d096869570",
+      "file": "src/trader/sys/service/paper_runtime.py",
+      "line": 298,
+      "end_line": 414,
+      "owner": "NativePaperRuntime",
+      "method": "start",
+      "file_sha256": "47ac65d71e312909fd7d783a838319ffebf8607ae3e2e0e252d8ee717d3c097c",
+      "node_ast_sha256": "7fb86028289b8aa54a8256e4d6181e5672b9210d1cb5edd0173128deb26f88f8",
+      "signature": "self"
+    },
+    {
+      "head": "dbe46842bc0cdd140511a66fdea396d096869570",
+      "file": "src/trader/sys/service/paper_runtime.py",
+      "line": 624,
+      "end_line": 630,
+      "owner": "NativePaperRuntime",
+      "method": "close",
+      "file_sha256": "47ac65d71e312909fd7d783a838319ffebf8607ae3e2e0e252d8ee717d3c097c",
+      "node_ast_sha256": "0772571b60c20b1001b10e9c4d82be78bf18a3da39583ff592b410120fb0ce82",
+      "signature": "self"
+    },
+    {
+      "head": "dbe46842bc0cdd140511a66fdea396d096869570",
+      "file": "src/trader/sys/service/paper_plans.py",
+      "line": 211,
+      "end_line": 309,
+      "owner": "NativePaperPlans",
+      "method": "__init__",
+      "file_sha256": "2d804d52694eb23c78c32bdd3942ae5f01bb20e9a9830da3b6f8346c3eb1982b",
+      "node_ast_sha256": "e97a36182c35306d978c98f1116326945612fedaf51b532ae1133adc2b615cba",
+      "signature": "self, *, runtime: NativePaperRuntime, financial: NativePaperFinancialSource, clock_bundle: NativePaperClockBundle, market: BinanceMarketSource, intake: IntentIntake, scope: VenueScope"
+    },
+    {
+      "head": "dbe46842bc0cdd140511a66fdea396d096869570",
+      "file": "src/trader/sys/service/paper_entry.py",
+      "line": 129,
+      "end_line": 170,
+      "owner": "NativePaperEntryAdmission",
+      "method": "__init__",
+      "file_sha256": "934d7aa361144029b723291381edfc21b6732fc6a5981ee32076b8559a0ea73d",
+      "node_ast_sha256": "31f91de337e2a3731645e33e5149d815303c7ad872889609dca97669a95aca7a",
+      "signature": "self, *, runtime: NativePaperRuntime, risk: RiskEngine, publication: NativePaperEntryPublication"
+    },
+    {
+      "head": "dbe46842bc0cdd140511a66fdea396d096869570",
+      "file": "src/trader/sys/service/paper_entry_publication.py",
+      "line": 70,
+      "end_line": 94,
+      "owner": "NativePaperEntryPublication",
+      "method": "__init__",
+      "file_sha256": "8b9340095adf175e3208e21e4c73a75576f7c6d4e2d9db6a2c2ebad599d37d92",
+      "node_ast_sha256": "46862c7b61412fbb8e140ece2c876a3b03b28c9377532f1e0b5347743675d49d",
+      "signature": "self, *, runtime: NativePaperRuntime, risk: RiskEngine, plans: NativePaperPlans"
+    },
+    {
+      "head": "dbe46842bc0cdd140511a66fdea396d096869570",
+      "file": "src/trader/sys/service/paper_order_records.py",
+      "line": 155,
+      "end_line": 192,
+      "owner": "NativePaperOrderRecords",
+      "method": "bind_engine",
+      "file_sha256": "16d840dc5746e13384b646c6858aa866746c08afd41008a1708aa0dab4040d57",
+      "node_ast_sha256": "bffb0e1f7c399d75af7bade12d1fcc22828677fb5a080c018d7862858162edc6",
+      "signature": "self, engine: ExecEngine"
+    },
+    {
+      "head": "dbe46842bc0cdd140511a66fdea396d096869570",
+      "file": "src/trader/sys/service/paper_order_records.py",
+      "line": 204,
+      "end_line": 207,
+      "owner": "NativePaperOrderRecords",
+      "method": "enter_system",
+      "file_sha256": "16d840dc5746e13384b646c6858aa866746c08afd41008a1708aa0dab4040d57",
+      "node_ast_sha256": "94f77ebeb9a1e9c49156451ca103f3dc87f4128dc05128627c249dc33defa3b2",
+      "signature": "self, engine: ExecEngine"
+    },
+    {
+      "head": "dbe46842bc0cdd140511a66fdea396d096869570",
+      "file": "src/trader/bus/outbox.py",
+      "line": 17,
+      "end_line": 28,
+      "owner": "Bus",
+      "method": "__init__",
+      "file_sha256": "4173e435fbfc4f7442e7d2bc256e17f74a1dd46fd72b2b8612d6e67b3c6bd674",
+      "node_ast_sha256": "3e8bdc54a31f60829aac49cbc7a9bbc335c9ebc1285e61eb3029d173b2ef7576",
+      "signature": "self, outbox: Outbox, consumer_id: str"
+    },
+    {
+      "head": "dbe46842bc0cdd140511a66fdea396d096869570",
+      "file": "src/trader/bus/timers.py",
+      "line": 39,
+      "end_line": 45,
+      "owner": "Timers",
+      "method": "__init__",
+      "file_sha256": "4a85ff3f33b2865943a09785659aa1ceae206586d1e8509055b86e91458a5d8d",
+      "node_ast_sha256": "1dc3498ba102fa1805e6ebbd06aa3ec5c523e7800510ad7818e45892b43f9f03",
+      "signature": "self, clock: Clock"
+    }
+  ],
+  "production_constructor_alias_scan": {
+    "scope": "Every src/trader Python file at immutablePAPERdbe; direct class names/importaliases/attribute calls, plus bounded whole references read for runtime metadata capsules",
+    "targets": [
+      "Bus",
+      "NativePaperEntryAdmission",
+      "NativePaperOrderRecords",
+      "NativePaperPlans",
+      "NativePaperRuntime",
+      "Timers"
+    ],
+    "calls": [],
+    "limit": "Not a general arbitrary-Python reachability theorem; exact default app/bootstrap chain independently read"
+  },
+  "actual_frontiers": [
+    {
+      "point": "service entry",
+      "fact": "Source production_ports constructs SystemClock+ExecutionStoreRuntime+ProductionExecutionBootstrap and exports only bootstrap.factory. run_service retains public market and Brain then _start_execution; pending is logged UNCOMPOSED or retainedPENDING, never successful execution."
+    },
+    {
+      "point": "native root selection",
+      "fact": "ProductionExecutionBootstrap.runtime restores existing Core DurableBinanceClockBundle/financialroot only. NativeFinancialUnavailable gives None and public-read-only bundle. _restore_inputs runs only for actual Core root; open_inputs raises EXISTING_NATIVE_FINANCIAL_INPUTS_REQUIRED otherwise. No PAPER root producer called."
+    },
+    {
+      "point": "LIVE-only factory",
+      "fact": "RuntimeInputs accepts exactDurableRiskPublication; execution_inputs requires connected registry/actualread/Guard/startup and rejects scope.book!=LIVE. ExecutionFactory/Inputs construct exactAsyncOmsRuntime backed CoreLIVE financial. Passing PAPER as a scope/ready flag is not a lawful adapter."
+    },
+    {
+      "point": "PAPER producer consumers",
+      "fact": "NativePaperRuntime/ClockBundle/Plans/Publication/Admission/OrderRecords exist but no production constructors/default caller. Runtime start original returned repository is observation not S9 approval; plans+admission require exactsame repository/runtime/Clock/config/Intake/RiskEngine/financialsource/market binding."
+    },
+    {
+      "point": "SYSTEM and protection",
+      "fact": "NativePaperOrderRecords is PRIMARY actor and enter_system explicitly refuses PRIMARY_ACTOR_NOT_SYSTEM_LEDGER. A full protected Guard cannot be claimed by donating that object asSYSTEM. Genuine reducing journal/actor/ownership remains required."
+    },
+    {
+      "point": "Recon",
+      "fact": "NativeReconRuntime delegates NativeLocalStateSource which exact-checks Core DurableRiskPublication/OrderMachineRepository. It cannot accept NativePaperRiskRepository or PaperActor through book flag. Need actual PaperVenue query/census\u2192samePAPER FULL/restore owner adapter, original reducers only; not a copiedSQL/constructedflat Root."
+    },
+    {
+      "point": "timers",
+      "fact": "Timers is a pure one-clock deadline heap (schedule/next_deadline_ns/pop_due); no constructor caller in production. NativePaperRuntime._timer only retains unretiredwork; it is not order/protection deadline scheduling."
+    },
+    {
+      "point": "bus",
+      "fact": "Bus exact-checks nativeStore Outbox and delivers/acks bounded cursor events. No production constructor caller. PAPER native publication/journal events cannot be substituted as fakeCore event rows or arbitrarytuple; exact PAPER\u2192durable event port remains to be supplied/qualified."
+    },
+    {
+      "point": "intake",
+      "fact": "Actual PAPER plan/admission require same original IntentIntake/RiskEngine and retained one-use publication/Task. Default Brain composition does not construct this PAPER engine/intake chain. E18 TOOL routing must select actual bound PAPER/SIM owner by declared book, never reroute deniedLIVE or need Phase9 AAL."
+    }
+  ],
+  "smallest_proposed_caller_ABI": [
+    {
+      "node": "NEW concrete service-owned ProductionPaperExecution in existing service package",
+      "contract": "Compose actualUID economic-source/runtime/ClockBundle/market/venue ports after their original issued owner returns, not accept a readyDTO/callback. Own original RiskEngine+IntentIntake+NativePaperPlans+Publication+Admission+PaperOrderRecords+ExecEngine; original actor binds journal/orders/machine/settlement identity before use. No clone of financial/venue policy."
+    },
+    {
+      "node": "ProductionExecutionBootstrap runtime/start_execution/quiesce/reap ownership",
+      "contract": "One actual PAPER owner member from genuine source, with named start/stop operations. Attempt configuredPAPER independently of CoreLIVE restore; preserve currentLIVE factory and pending reasons. Do not infer PAPER permission from missingLIVE root; actualscope/config/source/root/Clock must qualify."
+    },
+    {
+      "node": "app._start_execution / run_service.start_owned / _ResourceClose",
+      "contract": "Await genuinePAPER owner startup (and protectedcurrentstate) without earlyreturn on unrelatedLIVE pending; retain startupTask through observer cancellation and close paperwork before market/Clock/Store. Small concrete owner branch rather than pretending NativePaperRuntime is AsyncOmsRuntime."
+    },
+    {
+      "node": "existing factory boundary",
+      "contract": "Keep ExecutionInputs/ExecutionFactory CoreLIVE exactchecks. A PAPER factory returns/owns its actual concrete runtime instead of broadening financial type allowlist. Service can expose actual bound paperintake after original qualification, not approval boolean."
+    },
+    {
+      "node": "same service timers/outbox",
+      "contract": "Bootstrap owns ONE existing Timers heap on actualsharedClock and named event handlers; owned wakeup polls actualdue entries without renewing deadlines. Compose originalBus only with genuine nativeOutbox; first define/qualify required actual PAPER event producer/cursor binding."
+    }
+  ],
+  "upstream_closed_inputs_needed_not_implemented_here": [
+    "UID: actual economic PaperVenue/financialsource/ports plus genuine ACK/fill causal receipt; excluded from this preflight to avoid duplicate work.",
+    "Actual PAPER SYSTEM journal/actor and Guard/recovery lineage; PRIMARY-only actor cannot supply it.",
+    "Actual PAPER LocalStateSource/Recon/S9/account reader producer and actualprotected restoration; no fakeempty/RootReady.",
+    "Genuine PAPER eventOutbox and one-use originalEngine/order/outcome bindings; originalgeneric protocol signatures alone are not authority.",
+    "Root: exact default owner/caller node lease and current dependencies before any implementation; service guards/defaultPENDING preserved meanwhile."
+  ],
+  "validation_next": "Controlled original MANUAL/P4\u2192Intake\u2192native TX1/TX2\u2192actual ACK/fill/FULL once plus restart/heldWriter/cancel/currentness; defaultnoAI staysHOLD_PROTECTED. E18 controlledAI/authority remains P5 interface obligation; AAL9 not required. Currentnative/fullgates/review/verifiedmerge/deploy stillowed.",
+  "no_changes": "No imports/native/Docker/Source/HANDOFF edits. Source1b remains frozen; actual N1 result takes priority. No readyflags, financial/math/schema/policy changes or acceptance upgrade."
+}

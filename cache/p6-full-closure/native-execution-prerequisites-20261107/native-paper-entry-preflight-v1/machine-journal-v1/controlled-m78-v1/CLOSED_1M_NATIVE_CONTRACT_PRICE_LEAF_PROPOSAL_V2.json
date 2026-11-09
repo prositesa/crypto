@@ -1,0 +1,162 @@
+{
+  "status": "READONLY source lease candidate; no source/test/native edits",
+  "effective_plan": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p5-design/PLAN.md",
+    "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "anchors": [
+      960,
+      975,
+      988,
+      1866
+    ],
+    "semantics": "P5 closed1m contract-close publication only; aggTrade/queue Phase13, no forming-bar or tape expansion"
+  },
+  "current_actual_path": [
+    [
+      "trader_domain/market_ports.py:261",
+      "KlineEvent(stream,symbol,interval,bar,closed,event_ms); raw close price/bar close time are in original KlineBar"
+    ],
+    [
+      "trader/marketdata/state.py:159",
+      "Receipt.from_frame uses actual StreamFrame received_mono_ns/received_utc_ns, never handling time"
+    ],
+    [
+      "trader/marketdata/state.py:721",
+      "apply_kline checks listed symbol then actual bound handler; APPLIED alone does not prove handler acceptance"
+    ],
+    [
+      "trader/marketdata/candle_store.py:590",
+      "on_kline parses timeframe and validates original Candle.from_bar; forming returns without closed publication"
+    ],
+    [
+      "trader/marketdata/candle_store.py:655",
+      "_take_closed starts actual registered SERIES invocation; only ADDED/REPLACED complete original Source series; rejected/SAME/too-old do not create fresh receipt"
+    ],
+    [
+      "trader/admin/ctl/market_source.py:1003",
+      "_series_updates only consumes actual invocation terminal, emits exact owned series"
+    ],
+    [
+      "trader/admin/ctl/market_source.py:711",
+      "_series reads actual CandleStore closed/coverage/facts, but currently loses raw event+Receipt and sets original_observed_mono_ns=None"
+    ],
+    [
+      "trader/risk/market_source.py:220",
+      "_SeriesUpdate replaces owned row in immutable observations.series; actual completion/root CAS at _publish456"
+    ],
+    [
+      "trader/adapters/paper/market.py:47",
+      "observation requires exact contract price row, original age/future/key/regression checks; no mark/midpoint fallback"
+    ],
+    [
+      "trader_domain/venue_core.py:1195",
+      "original priceProtect comparison abs(mark-contract)/contract >trigger_protect remains unchanged"
+    ]
+  ],
+  "minimum_data": {
+    "new_frozen_domain_row": "OwnedClosedContractPublication (DATA only, no constructor authority)",
+    "fields": {
+      "key": "InstrumentKey",
+      "timeframe": "Timeframe.M1 exact",
+      "candle": "actual accepted closed TRADE/STREAM Candle or exact complete immutable candle fields",
+      "event_ms": "original KlineEvent.event_ms, never local now/bar time substitution",
+      "received_mono_ns": "original Receipt.mono_ns",
+      "received_utc_ns": "original Receipt.utc_ns"
+    },
+    "root_attachment": "Prefer ONE optional contract_publication field on existing OwnedSeries (defaultNone) over a second root map/family. The actual existing SERIES invocation/root CAS owns both that accepted bar and its original receipt in the same immutable row. Domain DATA schema change must be explicitly leased; no new financial schema/math.",
+    "no_backrefs": "No Source/Runtime/Task/lock/callback objects in Domain row; actual native Source/controller/registered invocation establishes origin outside DATA."
+  },
+  "exact_smallest_nodes": [
+    {
+      "path": "src/trader_domain/market_source.py",
+      "nodes": [
+        "NEW frozen OwnedClosedContractPublication",
+        "OwnedSeries optional defaultNone contract_publication field"
+      ],
+      "why": "Preserve original raw publication lineage in actual existing owned series; old constructor calls defaultNone unchanged."
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "nodes": [
+        "_Frame minimal optional live-close custody field",
+        "CandleStore.on_kline",
+        "CandleStore._take_closed",
+        "CandleStore.add_history",
+        "NEW exact contract_publication(symbol) reader"
+      ],
+      "why": "Only original accepted raw1m closed event+Receipt can stage/update custody inside same actual SERIES operation. Original Candle/matching/merge algorithms unchanged. History/repair cannot mint or restamp raw live receipt."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "nodes": [
+        "BinanceMarketSource._series",
+        "existing finite defining source/candle original census"
+      ],
+      "why": "Project actual current accepted bar+original receipt into same OwnedSeries. Defining originals/Code/globals before lookup/callback, no consumer late capture. No new generic callback registration."
+    },
+    {
+      "path": "NEW src/trader/sys/service/paper_contract_prices.py",
+      "nodes": [
+        "NativePaperContractPrices(source, *, clock_bundle)",
+        "latest(key) -> PaperContractPrint | None"
+      ],
+      "why": "Concrete native Source/Hub/Repository/Clock/bundle link, same-owned scope and every-use original/custody/current-series fence; DATA consumer only, no readiness or entry permission."
+    },
+    {
+      "path": "NEW whole native contract-price tests",
+      "nodes": [
+        "real peer1m closed event -> real handler/nativeRoot -> original PaperMarket observation/priceProtect",
+        "history-only/duplicate/forming/rejected/repair/foreign/stale/owner/code/getter negatives"
+      ],
+      "why": "Real current owners/receipt and original peer parser; no fake owned row or favorable callback."
+    }
+  ],
+  "producer_acceptance": [
+    "At on_kline hold exact original event+Receipt while original Candle.from_bar builds candidate; interval exactly1m and closedTrue. Do not add a caller-supplied evidence argument that can independently mint the row.",
+    "At _take_closed only actual same candidate+original operation+ADDED/REPLACED result and exact final latest bar may retain the immutable publication. Expose it to _series_updates only as the actual completed invocation state; abort/no publication yields no price.",
+    "Projection joins publication.candle to actual latest closed1m candle and exact current native owned series. No isolated raw event DTO is accepted as native.",
+    "Every history/add_history M1 publication conservatively clears the live receipt (at least every replacement/latest-lineage change); REST can repair bars but never refresh a live receipt. Original SERIES close/abort fence makes consumer unavailable immediately. SAME duplicate live event does not renew timestamp.",
+    "Untrack/rebind/handler change/series invalidation/original code swap or actual Root row replacement without matching receipt makes latest returnNone/refuse, not old price.",
+    "Other market siblings may change without inventing receipt; reader still obtains actual current owner Root and checks current exact M1 series/receipt/bar lineage. No donated Root."
+  ],
+  "consumer_contract": {
+    "constructor": "Actual original native-PAPER market Source+its existing clock bundle/Hub/repository, same SystemClock; original metadata and owned instance joins before getters; no structural object/Settings/hash/ready tuple proof.",
+    "latest": "Read actual controller Root/owned M1 row (no SQL). Require open original SOURCE/HANDLER/SERIES fences; exact M1 TRADE/STREAM closed latestbar and retained accepted publication; actual CandleStore reader still agrees. Return original DATA model from those exact scalar fields only.",
+    "projection": "PaperContractPrint(key=publication.key,price=publication.candle.close,event_ms=publication.event_ms,received_mono_ns=publication.received_mono_ns). It is labelled a closed1m contract-close publication, never an individual current trade.",
+    "age": "Do NOT use read time or now for either timestamp. Keep original PaperMarket max_age_ns/future/regression checks exact. Between fresh valid observations it honestly becomes unavailable; no forward fill with renewed timestamps, no age-budget increase.",
+    "priceprotect": "Keep original VenueCore comparison and all book/mark/contract independent lineage requirements. No changes to risk math/financial/economic operation."
+  },
+  "controls": [
+    "Genuine source/clock/Hub and original raw peer closed1m event enters real decoder/Receipt/on_kline/_take_closed; actual owned Root carries exact bar+event time+receipt; latest returns those unchanged; original PaperMarket uses it.",
+    "Only REST/history bars, forming events, SAME duplicate, rejected collision or no actual raw receipt -> no issued current publication.",
+    "Original repair replacing latestbar or any M1 history publication clears price receipt, even if new bar is numerically equal; source invalidation/rebind immediately unavailable; restoration needs a new genuine accepted event.",
+    "Actual original Clock aging past existing max_age, future/raw clock mismatch, regressed event/receipt/key all refuse with no restamp/fallback.",
+    "Foreign Source/bundle/Clock, class/instance method/property/code and preimport original donation refuse before getter; no Source/Task strong cycles."
+  ],
+  "not_in_scope": [
+    "aggTrade/tape/queue",
+    "forming candle decision or print widening",
+    "PaperVenue economic operation/context lease",
+    "ACK/fill/admission/order machine",
+    "profile/fee/risk defaults",
+    "financial replay/math/schema",
+    "production AAL",
+    "native acceptance before actual controlled run"
+  ],
+  "open_precision": "Existing _series has no raw receipt; original_observed_mono_ns=None confirms missing leaf. A stored candle close can never be called fresh by lookup. This proposal adds actual raw publication custody only and retains honest staleness between closed observations.",
+  "historical_proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\controlled-m78-v1\\CLOSED_1M_NATIVE_CONTRACT_PRICE_LEAF_PROPOSAL.json",
+    "sha256": "9027c4b3cea14bb30d8606a389a132194775f6c255b2c63ee65262aa2d14a024"
+  },
+  "finite_clone_precision": {
+    "path": "src/trader_domain/market_source.py::_clone203-258",
+    "fact": "Existing clone reconstructs only explicit finite allowed dataclass kinds; new nested frozen receipt DATA needs ONE explicit OwnedClosedContractPublication kind addition. Do not allow generic dataclasses/unsupported raw KlineEvent or Receipt classes; retain Candle (already allowed) plus integer original receipt/event fields.",
+    "old_inverses": "Original clone branches/math unchanged except one allowed DATA kind; old OwnedSeries calls defaultNone; existing risk.market_source._changed/_publish reducers remain exact because same _SeriesUpdate carries new optional field."
+  },
+  "row_replacement_precision": {
+    "path": "src/trader/risk/market_source.py::_row_change186/_changed220",
+    "fact": "Actual _SeriesUpdate replaces immutable owned row on every completed update, even equal value. Contract receipt is carried inside that SAME OwnedSeries row, so any REST/repair publication sets fieldNone rather than retaining a separate stale price map. No new root map/family/reducer required.",
+    "runtime_check": "Concrete latest reader compares current owned row/candle/publication with original current CandleStore native reader, after original method/layout/source/series-binding fences. Detached historical clone or old equal-row object has no independent permission."
+  },
+  "scope_note": "Closed1m kline publication only. Staleness/future/regression/priceProtect exact and may deliberately be unavailable between valid observations; no forming/aggTrade feed or re-timestamping. Source lease not yet released; no edits."
+}

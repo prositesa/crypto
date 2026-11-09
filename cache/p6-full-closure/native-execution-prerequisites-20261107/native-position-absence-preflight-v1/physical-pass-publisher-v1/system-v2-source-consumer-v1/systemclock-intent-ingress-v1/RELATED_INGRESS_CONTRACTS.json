@@ -1,0 +1,45 @@
+{
+  "grade": "READONLY_STATIC_INGRESS_CONTRACT_QUALIFICATION_NOT_RUNTIME",
+  "source_head": "8ebdbfb474da3c698112866abb86f7b0d8e04e8e",
+  "actual_failure": "TradeIntent._decimal_of_text requires plain string even when the old model contains validated Decimal fields.",
+  "closed_fix": "The original intent_copy/plain_object path converts all original nested intent money to valid canonical strings, and explicit new entry price uses the same Decimal value as str before original canonical parser.",
+  "related_known_pattern": "RiskInputs Number/Positive/etc alias original ExactDecimal; exact_decimal explicitly accepts finite Decimal instances as well as canonical text. Thus do not generalize the TradeIntent lexical repair into all risk input models or change _strict_input.",
+  "anchors": {
+    "src/trader_domain/risk_records.py": {
+      "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+      "nodes": {
+        "exact_decimal": {
+          "line": 183,
+          "end_line": 194,
+          "ast": "FunctionDef(name='exact_decimal', args=arguments(args=[arg(arg='value', annotation=Name(id='object', ctx=Load()))]), body=[Expr(value=Constant(value='A finite Decimal, or its decimal text as a record holds it; never a float, a bool or an\\n    int (a limit, an amount of a verdict: exact by construction).')), If(test=Call(func=Name(id='isinstance', ctx=Load()), args=[Name(id='value', ctx=Load()), Name(id='Decimal', ctx=Load())]), body=[Assign(targets=[Name(id='number', ctx=Store())], value=Name(id='value', ctx=Load()))], orelse=[If(test=BoolOp(op=And(), values=[Call(func=Name(id='isinstance', ctx=Load()), args=[Name(id='value', ctx=Load()), Name(id='str', ctx=Load())]), Compare(left=Call(func=Attribute(value=Name(id='_PLAIN_DECIMAL', ctx=Load()), attr='fullmatch', ctx=Load()), args=[Name(id='value', ctx=Load())]), ops=[IsNot()], comparators=[Constant(value=None)])]), body=[Assign(targets=[Name(id='number', ctx=Store())], value=Call(func=Name(id='Decimal', ctx=Load()), args=[Name(id='value', ctx=Load())]))], orelse=[Raise(exc=Call(func=Name(id='PydanticCustomError', ctx=Load()), args=[Constant(value='exact_decimal'), Constant(value='a Decimal or its text, never a float or an int')]))])]), If(test=UnaryOp(op=Not(), operand=Call(func=Attribute(value=Name(id='number', ctx=Load()), attr='is_finite', ctx=Load()))), body=[Raise(exc=Call(func=Name(id='ValueError', ctx=Load()), args=[Constant(value='the number must be finite')]))]), Return(value=Name(id='number', ctx=Load()))], returns=Name(id='Decimal', ctx=Load()))"
+        }
+      }
+    },
+    "src/trader_domain/risk_intent.py": {
+      "sha256": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf",
+      "nodes": {
+        "_decimal_of_text": {
+          "line": 271,
+          "end_line": 279,
+          "ast": "FunctionDef(name='_decimal_of_text', args=arguments(args=[arg(arg='value', annotation=Name(id='object', ctx=Load()))]), body=[Expr(value=Constant(value='A plain decimal string (\"82760.1\", \"-0.5\") as a Decimal; anything else is refused.\\n\\n    A JSON number (int, float, or the Decimal that ``parse_float=Decimal`` makes) is refused, and\\n    so are an exponent, a leading plus or zero, white space, NaN and infinity.\\n    ')), If(test=BoolOp(op=Or(), values=[UnaryOp(op=Not(), operand=Call(func=Name(id='isinstance', ctx=Load()), args=[Name(id='value', ctx=Load()), Name(id='str', ctx=Load())])), Compare(left=Call(func=Attribute(value=Name(id='_PLAIN_DECIMAL', ctx=Load()), attr='fullmatch', ctx=Load()), args=[Name(id='value', ctx=Load())]), ops=[Is()], comparators=[Constant(value=None)])]), body=[Raise(exc=Call(func=Name(id='ValueError', ctx=Load()), args=[Constant(value='a price, quantity or fraction is a decimal string such as \"0.25\"')]))]), Return(value=Call(func=Name(id='_bounded', ctx=Load()), args=[Call(func=Name(id='Decimal', ctx=Load()), args=[Name(id='value', ctx=Load())])]))], returns=Name(id='Decimal', ctx=Load()))"
+        },
+        "parse_intent_json": {
+          "line": 887,
+          "end_line": 910,
+          "ast": "FunctionDef(name='parse_intent_json', args=arguments(args=[arg(arg='text', annotation=BinOp(left=Name(id='str', ctx=Load()), op=BitOr(), right=Name(id='bytes', ctx=Load())))]), body=[Expr(value=Constant(value='Parse an intent document with ``parse_float=Decimal`` and validate it strictly.\\n\\n    NaN and the infinities are refused, a repeated key is refused, and a float never exists (a\\n    JSON number becomes an exact ``Decimal``, which a money field still refuses: plan D-26).\\n\\n    Raises:\\n        IntentSchemaError: the document is too long, not JSON, or not a valid ``TradeIntent``.\\n    ')), If(test=Compare(left=Call(func=Name(id='len', ctx=Load()), args=[Name(id='text', ctx=Load())]), ops=[Gt()], comparators=[Name(id='MAX_INTENT_JSON_CHARS', ctx=Load())]), body=[Raise(exc=Call(func=Name(id='IntentSchemaError', ctx=Load()), args=[Constant(value='the intent document is too long')]))]), Try(body=[Assign(targets=[Name(id='document', ctx=Store())], value=Call(func=Attribute(value=Name(id='json', ctx=Load()), attr='loads', ctx=Load()), args=[Name(id='text', ctx=Load())], keywords=[keyword(arg='parse_float', value=Name(id='Decimal', ctx=Load())), keyword(arg='parse_constant', value=Name(id='_refuse_constant', ctx=Load())), keyword(arg='object_pairs_hook', value=Name(id='_unique_keys', ctx=Load()))]))], handlers=[ExceptHandler(type=Tuple(elts=[Name(id='ValueError', ctx=Load()), Name(id='UnicodeDecodeError', ctx=Load())], ctx=Load()), name='error', body=[Raise(exc=Call(func=Name(id='IntentSchemaError', ctx=Load()), args=[Constant(value='the intent document is not valid JSON')]), cause=Name(id='error', ctx=Load()))])]), Try(body=[Return(value=Call(func=Attribute(value=Name(id='TradeIntent', ctx=Load()), attr='model_validate', ctx=Load()), args=[Name(id='document', ctx=Load())]))], handlers=[ExceptHandler(type=Name(id='ValidationError', ctx=Load()), name='error', body=[Raise(exc=Call(func=Name(id='IntentSchemaError', ctx=Load()), args=[Call(func=Name(id='_summary', ctx=Load()), args=[Name(id='error', ctx=Load())])]), cause=Constant(value=None))])])], returns=Name(id='TradeIntent', ctx=Load()))"
+        }
+      }
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "03f82fff6b2f6ad9fa65f32b5366a05cfd5b7cd8053053f7349a6f545191c4ce",
+      "nodes": {
+        "_Input": {
+          "line": 267,
+          "end_line": 270,
+          "ast": "ClassDef(name='_Input', bases=[Name(id='BaseModel', ctx=Load())], body=[Expr(value=Constant(value='Base of every input: frozen, no unknown field, no default, no float.')), Assign(targets=[Name(id='model_config', ctx=Store())], value=Call(func=Name(id='ConfigDict', ctx=Load()), keywords=[keyword(arg='frozen', value=Constant(value=True)), keyword(arg='extra', value=Constant(value='forbid')), keyword(arg='allow_inf_nan', value=Constant(value=False))]))])"
+        }
+      }
+    }
+  },
+  "limits": "Source read/AST only, no model imports or fixture/runtime execution. This does not prove N1 positive or any other new path; native failed N1 remains Root next."
+}

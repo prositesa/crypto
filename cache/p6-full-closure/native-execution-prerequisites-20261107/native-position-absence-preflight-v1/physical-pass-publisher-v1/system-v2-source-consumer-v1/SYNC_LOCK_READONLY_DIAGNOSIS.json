@@ -1,0 +1,155 @@
+{
+  "grade": "READONLY_PROCESS_AND_SOURCE_METADATA_ONLY",
+  "observed_utc": "2026-11-09T03:10:24.6163380Z",
+  "canonical_root": "C:\\Users\\NSDAA\\CRYPTO",
+  "source_sha256": "58d7b0e59f3f14091cb9e254d3c94dfb0aecd9c8d331778b0096569079bacd8e",
+  "source_anchors": {
+    "holder_alive": {
+      "line": 774,
+      "end_line": 793
+    },
+    "acquire_lock": {
+      "line": 838,
+      "end_line": 874
+    },
+    "held_lock": {
+      "line": 897,
+      "end_line": 905
+    },
+    "load_base": {
+      "line": 1479,
+      "end_line": 1503
+    },
+    "store_base": {
+      "line": 1529,
+      "end_line": 1540
+    },
+    "run_sync": {
+      "line": 3379,
+      "end_line": 3405
+    },
+    "watch": {
+      "line": 3510,
+      "end_line": 3531
+    },
+    "locked_command": {
+      "line": 3712,
+      "end_line": 3723
+    }
+  },
+  "sample_before": {
+    "ObservedUtc": "2026-11-09T03:10:07.2967064Z",
+    "Holder": {
+      "ProcessId": 175264,
+      "ParentProcessId": 3048,
+      "Name": "pythonw.exe",
+      "CreationDate": "/Date(1793802612427)/",
+      "KernelModeTime": 422285312500,
+      "UserModeTime": 411636406250,
+      "ReadOperationCount": 21084577,
+      "WriteOperationCount": 2534,
+      "ReadTransferCount": 203413073294,
+      "WriteTransferCount": 130723331180
+    },
+    "Children": [],
+    "lock": {
+      "pid": 175264,
+      "machine": "win-naji",
+      "start": "",
+      "image": "pythonw.exe"
+    },
+    "files": {
+      "lock": {
+        "size_bytes": 104,
+        "mtime_ns": 1794190561533578700,
+        "mtime_utc": "2026-11-09T02:16:01.533579+00:00"
+      },
+      "base.json": {
+        "size_bytes": 880274536,
+        "mtime_ns": 1794189982849048800,
+        "mtime_utc": "2026-11-09T02:06:22.849049+00:00"
+      },
+      "watch.log": {
+        "size_bytes": 595844,
+        "mtime_ns": 1794190441498563600,
+        "mtime_utc": "2026-11-09T02:14:01.498564+00:00"
+      }
+    }
+  },
+  "sample_after": {
+    "ObservedUtc": "2026-11-09T03:10:24.6163380Z",
+    "Holder": {
+      "ProcessId": 175264,
+      "ParentProcessId": 3048,
+      "Name": "pythonw.exe",
+      "CreationDate": "/Date(1793802612427)/",
+      "KernelModeTime": 422289531250,
+      "UserModeTime": 411641718750,
+      "ReadOperationCount": 21085051,
+      "WriteOperationCount": 2534,
+      "ReadTransferCount": 203418520609,
+      "WriteTransferCount": 130723331180
+    },
+    "Children": [],
+    "lock": {
+      "pid": 175264,
+      "machine": "win-naji",
+      "start": "",
+      "image": "pythonw.exe"
+    },
+    "files": {
+      "lock": {
+        "size_bytes": 104,
+        "mtime_ns": 1794190561533578700,
+        "mtime_utc": "2026-11-09T02:16:01.533579+00:00"
+      },
+      "base.json": {
+        "size_bytes": 880274536,
+        "mtime_ns": 1794189982849048800,
+        "mtime_utc": "2026-11-09T02:06:22.849049+00:00"
+      },
+      "watch.log": {
+        "size_bytes": 595844,
+        "mtime_ns": 1794190441498563600,
+        "mtime_utc": "2026-11-09T02:14:01.498564+00:00"
+      }
+    }
+  },
+  "delta": {
+    "KernelModeTime": 4218750,
+    "UserModeTime": 5312500,
+    "ReadOperationCount": 474,
+    "WriteOperationCount": 0,
+    "ReadTransferCount": 5447315,
+    "WriteTransferCount": 0,
+    "cpu_seconds": 0.953125,
+    "observed_wall_seconds": 17.319632,
+    "average_cpu_cores": 0.0550314810383962
+  },
+  "scheduled_executable_basenames": [
+    "pythonw.exe"
+  ],
+  "interpretation": {
+    "same_live_holder": true,
+    "cpu_advanced": true,
+    "io_advanced": true,
+    "lock_age_seconds": 3263.082759,
+    "completed_mirror": "UNCONFIRMED",
+    "current_internal_stage": "UNKNOWN; no stack or process argument inspection was performed",
+    "source_reason_lockbusy": "watch holds the one lock around complete run_sync and optional deploy; status and sync require this same lock. On Windows holder_alive treats the matching live PID/image as alive without an age-based lease.",
+    "source_reason_log_unchanged": "watch writes round result lines only after held_lock/run_sync exits, so unchanged watch.log during an active round does not establish inactivity.",
+    "large_base_note": "base.json is880274536bytes; load_base reads/decodes the complete JSON, and run_sync calls load_base. This is a possible cost contributor only, not a measured current-stage or sole-cause attribution."
+  },
+  "not_performed": [
+    "process arguments or token output",
+    "base.json content read",
+    "raw log content read",
+    "stack dump",
+    "signals or process termination",
+    "lock removal or takeover",
+    "sync invocation or loop",
+    "SSH/router access",
+    "source edits or tests"
+  ],
+  "limits": "Active CPU/IO is demonstrated, but useful per-file progress and completed mirror are not proven. No repair or timeout change is proposed."
+}

@@ -1,0 +1,12 @@
+{
+  "grade": "SAME_OPEN1_ADDITIONAL_ACTUAL_CALL_EDGE_SOURCE_ONLY",
+  "finding": "PAPER-JOURNAL-INSTALLED-CENSUS-01",
+  "head": "dbe46842bc0cdd140511a66fdea396d096869570",
+  "parent_integrated_review_sha256": "1d5873dd1e8da91b56f5646b9985f000f97932f1d694c3d51166c6cdbeb9fb0d",
+  "path": "src/trader/sys/service/paper_order_records.py:243-265,507-509",
+  "actual_source_cause": "All four new synchronous machine readers call the mutable module-global _snapshot directly. That helper is the path to _cleanup_owned and repository.machine_snapshot. The concrete issuer's defining operation census at native_paper.py2927-2938 omits _snapshot; the synchronous reader methods do not invoke issuer.check before the global helper lookup. Original class method identity/Code checks therefore do not authenticate this helper or its Code/globals at their call sites.",
+  "effect": "A replacement helper, or a changed Code on the same helper function, may return empty snapshot DATA without ever reaching the repository's proposed installed-checkpoint witness. No native accepted empty recovery, unauthorized FULL or write has been measured; this is the concrete missing positive-call fence in the same census chain.",
+  "bounded_remedy": "Retain exactly this defining helper's original function/Code/globals role and check it BEFORE invoking the helper from the trusted synchronous reader path. Calling the captured original after its finite role check is sufficient; merely adding it to the issuance table is insufficient unless the actual synchronous call path performs that pre-call check. Keep all actual original _cleanup_owned/repository and private installed-field checks. No generic helper scan, framework, SQL, public setter or unrelated algorithm changes.",
+  "genuine_control": "After the already planned actual controlled SENT chain, replace only the service module _snapshot global with a counter that would return an empty version of the actual current checkpoint. The actual actor.load_keys must refuse before executing that donor, counter0; restore original and require the genuine nonempty SENT keys/physical census. A same-function Code variant can share the same bounded source family. This extends the same required census control, not a substitute fake actor or approval.",
+  "coordination": "Root informed before remedy freeze; reviewer changed only ignored evidence. Original integrated packet retained unchanged; no new review base, source edits, imports or native run."
+}

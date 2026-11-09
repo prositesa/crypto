@@ -1,0 +1,70 @@
+{
+  "grade": "NEW_DECLARED_INTENT_INGRESS_TEST_FIX_ONLY_NATIVE_UNRUN",
+  "base": "787b169684397efb5a2213dddb443c285b133504",
+  "claim": "31b014c35bc9a8e506973ec6a95efe66c3b5bd64",
+  "whole_support_AST_and_BYTE_inverse_exact": true,
+  "changed_nodes": "Only declared_world_at intent reconstruction and four original closed codec imports",
+  "same_original_createdUTC_leverage_IOC_entryprice_expression": true,
+  "price_ingress": "plain_object(intent_copy(original)) supplies original closed decimal string lexemes including invalidation/protection/sizing; explicit dynamic entry price is str(same original Decimal best_ask), no float/rounding/native-dataclass JSON conversion",
+  "original_parser": "parse_intent_json(canonical_bytes(intent_document)); original strict schema/shape/decimal-string/duplicate-key/length validations remain",
+  "new_N1_test_byteexact_787b": true,
+  "all_original113_and_current116_assertions_byteexact": true,
+  "old_helpers_defaults_product4404_and_old_passed_tests_unchanged": true,
+  "original_clock_createdUTC_1s_3s_30s_and_all_other_declarations_unchanged": true,
+  "support_sha256": "5d33915716ebc1e7b3b92616fbd006e33e4d9951207f6e8d9e3da132eb6fa4f3",
+  "test_sha256": "b5c57d3fbd8f69f74ece23de975bc56dcbe07bb05a6adc1260702040d51401f7",
+  "actual_original_helpers": {
+    "src/trader/store/repos/native.py": {
+      "sha256": "ad742419c29f98683668dca1b9124cb60149dc977810fd2cdfa13bc25ae055f2",
+      "nodes": {
+        "intent_copy": {
+          "line": 113,
+          "end_line": 116,
+          "ast_sha256": "2f43a086d1fb786ce5b7681dfd0d2057a902cf26d252373b9a1bad77810ded1a"
+        }
+      }
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+      "nodes": {
+        "plain": {
+          "line": 87,
+          "end_line": 116,
+          "ast_sha256": "c5292b3e7c2c44bf2c955b8b9e4548a9ac5ef6275fce651b6363816073b7017f"
+        },
+        "plain_object": {
+          "line": 128,
+          "end_line": 137,
+          "ast_sha256": "152dfeb23701ef0eddb8391796ee04ca02efcd1babbdcb8a8da3b473e901264b"
+        },
+        "canonical_json": {
+          "line": 140,
+          "end_line": 151,
+          "ast_sha256": "a294fd37f6a6acdfd6d3caf150469477ce26eebeaad910573e08548ffacb7ba7"
+        }
+      }
+    },
+    "src/trader_domain/risk_intent.py": {
+      "sha256": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf",
+      "nodes": {
+        "parse_intent_json": {
+          "line": 887,
+          "end_line": 910,
+          "ast_sha256": "ff7bd900c396868c78d9f185317349590c085e509e7a54c34cbd7bddefaff8c9"
+        }
+      }
+    },
+    "src/trader_domain/canonical_json.py": {
+      "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "nodes": {
+        "canonical_bytes": {
+          "line": 139,
+          "end_line": 154,
+          "ast_sha256": "ca8c7905c224635cd3a6e33590a5608bc93336837c28b3d23feedd98ad1c1a23"
+        }
+      }
+    }
+  },
+  "actual_failure_packet": "ACTUAL_787_SETUP_RED.json f212454e",
+  "native": "Failed N1 retry ONLY by Root after currentPG/review; no scale/hostile4"
+}

@@ -1,0 +1,67 @@
+{
+  "grade": "OPEN1_INTEGRATED_SOURCE_ONLY_NATIVE_UNRUN",
+  "reviewer": "E11 / e11_takeover / win-naji",
+  "head": "dbe46842bc0cdd140511a66fdea396d096869570",
+  "review_claim_sha256": "8cfedd8feaf0f4288ce802333237de892e7113ffc0864c6266dbc7e2eba90d93",
+  "lease_sha256": "c0740394f27c8a1040536a84b9d04d0f76f0f25a3082bcbaead03597da3ef8a1",
+  "proposal_V2_sha256": "4c62395dbb10c2841d25424eeba9c5b35d0ce38d942ccf2a343a253d98fa0acd",
+  "effective_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "reused_model_review": {
+    "source": "419a7396a30ed6ad2540e0ad1bef44ea995e05c4",
+    "file": "../ROOT_JOURNAL_MODEL_SOURCE_REVIEW.json",
+    "sha256": "e3534bacca6334db7a83e0d0f372a33b2f96f59fb2db89f228e36eef62ff373c",
+    "boundary": "Original pure E2/O2/terminal/lifecycle/STEP math and model semantics reused after exact AST qualification; not rereviewed or promoted into native issuance."
+  },
+  "independent_input_qualification": {
+    "file": "E11_INDEPENDENT_JOURNAL_INPUT_INVERSE.json",
+    "sha256": "25d128abdaedada1c9cc05c679e2bb7cf7fd2603753c61e13618af18cc133fbb",
+    "source_input_proof_sha256": "aacfc2a4f8736be1d27c42057d3003c86c4bb1b86023cf7d78194a6a4e9c31a7",
+    "source_input_proof_historical_head": "27227b6156ee5501f0f706080c26ae0b1004edc4",
+    "all12_recorded_source_hashes_match_actual_dbe": true,
+    "four_product_modules_and_whole_service_tests": "BYTE_EXACT419",
+    "native_module_whole_inverse": "EXACT419 after restoring only the incoming READ-only financial-root guard; JOURNAL/current nonREAD strictness is retained.",
+    "model_fixture": "All5 test bodies (6 parametrized cases) whole-AST exact419; whole module inverse except only imports and _journal_data setup helper. The helper now uses original pure P4 _entry_data calculation output and original Dispatch/_transition/_lifecycle_unit instead of inventing a root without receipt history. Still MODEL DATA, not a native approved entry.",
+    "ordinary_dependency_ancestors": [
+      "419a7396a30ed6ad2540e0ad1bef44ea995e05c4",
+      "1b4c8513af2957236f4b11b1d31113ac2a0a6881",
+      "0d6b66a5c39aee231b3f3df851f42fee72a95a8c"
+    ],
+    "no_imports_or_execution": true
+  },
+  "findings": [
+    {
+      "id": "PAPER-JOURNAL-INSTALLED-CENSUS-01",
+      "status": "OPEN_SOURCE_NATIVE_CAUSAL_UNRUN",
+      "path": "src/trader/risk/native_paper.py:2029-2053",
+      "measured_source_cause": "machine_snapshot authenticates the actual backend/repository/method definitions, then reads mutable self._machine_snapshot and checks only exact NativePaperMachineSnapshot type and risk_digest equality. Neither _capture_root nor that getter authenticates an original installed checkpoint identity/content witness. The new type constructor validates DATA but explicitly does not issue an actual checkpoint.",
+      "actual_consumer_chain": [
+        "paper_order_records._snapshot507-509 -> repository.machine_snapshot",
+        "NativePaperOrderRecords.load_keys243-244, record246-252, order254-260 and dispatch_state262-265 use that returned DATA",
+        "Original ExecEngine.resume1127-1148 -> _resume1174 enumerates load_keys; empty inventory skips both CREATED O2 and SENT unknown reporting; finish_recovery_async only separately checks owned schedules before return"
+      ],
+      "precise_scenario": "After a genuine nonempty TX2, construct an unissued same concrete DATA snapshot with the actual current publication_id/risk_digest and empty dispatch/order/state tuples, or empty those three fields in the original snapshot through object.__setattr__. Current getter accepts it and load_keys returns empty without a Store read. A genuine stale CREATED snapshot also shares the post-TX2 risk digest because TX2 intentionally leaves risk unchanged; digest alone cannot attest machine progress.",
+      "safety_boundary": "No unauthorized FULL, release, resend or exchange write is proved. The later JOURNAL Store callback independently rereads and compares actual complete machine/source/CAS and would refuse a mismatched predecessor. The concrete defect is unissued/stale/altered DATA being presented as complete native recovery inventory before any JOURNAL operation.",
+      "narrow_remedy_under_discussion": "Retain a private original installed immutable witness containing the exact snapshot plus all5 original immutable field identities, written only at the four existing validated install points: actual restore constructor, original physical financial accounting, original JOURNAL accounting, and authenticated actual READ return. The getter checks original raw storage/current snapshot and all fields against that witness before returning. No public setter, caller DATA installer, new backend ABI, loop SQL or general registry is required.",
+      "finite_producer_cofactor": "The current READ originals already fence capture_source_async and the JOURNAL originals fence _account_journal_physical. The witness's other two producers __init__/_account_physical are not Code/globals-fenced by those per-use tables (the class layout checks addresses only). Verify an existing caller fence or add only those2 finite defining original Code/globals checks for this new positive witness chain; do not scan unrelated algorithms.",
+      "smallest_genuine_causal_control": "Reuse UID's actual controlled native SENT chain once genuine P4/TX1/TX2 is reached. Preserve the actual original snapshot and all physical rows; offer the unissued current-coordinate empty snapshot, then the in-place empty-tuples variant. Require refusal through actual machine_snapshot/load_keys before any Store/SQL call, then exact restoration must expose the original SENT inventory and unchanged physical census. The original pre-fix acceptance is a diagnostic defect witness, not native gate success. A flat-only empty-equals-empty case is insufficient to prove the hidden nonempty obligation.",
+      "parent_coordination": "Root accepted the same source concern, kept dbe/old14 frozen and held native, and sent the minimal witness design to UID. No source fix or native run performed by this reviewer."
+    }
+  ],
+  "remaining_integrated_source_review": {
+    "concrete_actor": "Read the whole new686-line paper_order_records module. The actual actor is constructed from original admission/runtime capture, retains original storage/pins/Clock/publisher, binds the actual original Engine/journal/orders/settlement/machine/admission/plans graph, and tracks weak Engine/Task leases. No SYSTEM alias is granted. Original TX1 commit records its complete canonical audited body in the same actual Task lease before TX2; canonical clones are compared by full original body, not Python record identity.",
+    "once_captured_operation": "Original actor request captures Root/machine/record/evidence, genuine RepositoryClock corrected sample for TX2, boot/scope/bounds and the minimum original send/report horizon before admission await. Cleanup O2 uses its separate registered report wait and actual monotonic cut, not caller observed_ns as a timeout. Native issued loan registry pins original owner/record/evidence/machine fields; work strongly retains actor/Engine/lease through physical reap while global loan values do not strongly retain the Task.",
+    "same_FULL_publication": "Read the full new Store JOURNAL branch and its original verifier/return/retirement joins. Actual same Writer/source/financial predecessor, original machine/source replay and canonical dispatch/order hashes are checked; original E2 plus optional exact O2 STEP is published inside ONE original writer.transaction. TX2 uses UNCHANGED risk, no fabricated STEP or risk record. A distinct receipt and original committed/machine registries are installed only after transaction exit, then actual physical accounting precedes fallible replay, current configuration/postchecks and observer return.",
+    "physical_truth": "Original work/Store receipt accounting validates the actual post-FULL registry and complete machine checkpoint independently of closed/canceled observer permission. Latest restrictive clock/market siblings are retained when installing finance/machine. Observer consumption still checks same Task/current root/config/Clock/horizon and original returned registry; no-effect returns cannot hide a receipt. Cleanup authenticates completed physical work, retires only after real retained worker reap/accounting, and does not drop it in actor.leave.",
+    "replay": "New paper_risk._check_journal_binding runs at original publish/replay validation, joins PRIMARY original order/evidence with current graph, enforces TX2 UNCHANGED versus O2 STEP, and invokes the already-reviewed original graph causal STEP validator. All original v2 fields/reducers and financial math are retained.",
+    "runtime": "Existing _observe uses the same original retained worker/loop/pool, adding only the captured JOURNAL deadline minimum. No new writer/loop or timeout policy. Process interrupts/cancel/physical reaping and old Runtime failure semantics remain the original ones.",
+    "recovery_and_limits": "SENT and NOT_SENT duplicate outcomes do not create another TX2. Recovery is scoped PRIMARY, never SYSTEM; CREATED alone may O2, SENT stays unknown, unended schedules remain explicitly held and observed ACK/fill returns unknown rather than inventing receipt authority. The installed-census finding must still close before trusting zero obligations."
+  },
+  "tests_and_native_debt": {
+    "MODEL": "6cases preserve Root's original model review; setup repair replaces only original calculation/receipt/lifecycle fixture origin. Historical actual MODEL setupRED retained. No native model outcome is inferred.",
+    "service": "Whole8cases inspected: genuine original restore/READ machine projection, actual Runtime with unissued admission refusal,3 unissued actor operations refusing donated record getter, actual repository rejecting unissued loan before capture getter, original repository descriptor-before-getter/restoration, and unissued exact capsule-copy refusal. Genuine same-SQLite Runtime fixture uses registered functional journal/report30s and original cleanup. Its _UnavailablePreview is used only in the preexisting refusal/read fixture; no approval is claimed from it.",
+    "unrun": "All14 original current cases remain UNRUN on this batch; no replay or native run performed by reviewer.",
+    "missing_operational_positive": "Actual controlled approved ENTRY -> TX1 -> JOURNAL TX2 SENT/O2 same-FULL, observer-loss/reopen/one-use recovery and new nonempty census controls are still owed. Current8 service controls do not exercise those operational paths and are not described as their acceptance."
+  },
+  "other_actionable_new_findings": [],
+  "limits": "ONE integrated SOURCE review remains OPEN1. Reuse exact prior MODEL, READ and Operating evidence only at their bounded inputs. No current whole gate, actual approved ENTRY, ACK/fill/TWAP/default/phase5/6, merge, release or deployment clearance. Health4da stays frozen and unrelated. Reviewer changed only ignored evidence; no tracked/HANDOFF edits, product/test imports, Docker/router/native or inbox ACK/seed."
+}

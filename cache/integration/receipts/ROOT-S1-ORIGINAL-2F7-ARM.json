@@ -1,0 +1,35 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-store-health-original-control",
+ "label": "ROOT-S1-ORIGINAL-2F7-ARM",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-S1-ORIGINAL-2F7-ARM",
+  "--",
+  "-x",
+  "-s",
+  "tests/unit/store/test_store_s1_original_witness.py::test_original_s1_reopens_existing_check_violation_without_detecting_it"
+ ],
+ "before": {
+  "utc": "2026-11-09T03:15:37Z",
+  "head": "2f7332aa94098655b9d6a2e1e2dfa016298124c9",
+  "tree": "87495e0862a32a336e5189b68f0d350735008329",
+  "status_porcelain": [],
+  "tracked_files": 2538,
+  "tracked_index_sha256": "1dac10fd125cdac66c3b61416a85b42c249663d13f8c259e3c6578a6058c11cf"
+ },
+ "after": {
+  "utc": "2026-11-09T03:15:38Z",
+  "head": "2f7332aa94098655b9d6a2e1e2dfa016298124c9",
+  "tree": "87495e0862a32a336e5189b68f0d350735008329",
+  "status_porcelain": [],
+  "tracked_files": 2538,
+  "tracked_index_sha256": "1dac10fd125cdac66c3b61416a85b42c249663d13f8c259e3c6578a6058c11cf"
+ },
+ "exit": 2,
+ "result_lines": [],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

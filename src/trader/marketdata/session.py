@@ -1334,6 +1334,7 @@ from trader_domain.market_quality import Admission as _PaperReadAdmission  # noq
 
 @dataclass(frozen=True, slots=True, eq=False)
 class NativePaperHubReads:
+    clock: Clock
     tracker: UniverseTracker
     listing: Callable[[MarketHub, ContractVenue], Listing | None]
     wait_until_ready: Callable[[MarketHub, float], Awaitable[Readiness]]
@@ -1349,6 +1350,7 @@ class _NativePaperHubReadCompletion:
 def _bind_native_paper_hub_reads(
     hub: MarketHub,
     tracker: UniverseTracker,
+    clock: Clock,
     current: Callable[[MarketHub], UniverseTracker],
     originals: tuple[
         Callable[[MarketHub, ContractVenue], Listing | None],
@@ -1406,18 +1408,22 @@ def _bind_native_paper_hub_reads(
         return original_max_age(receiver)
 
     return NativePaperHubReads(
-        tracker, read_listing, read_wait, read_admission, read_age, read_max_age
+        clock, tracker, read_listing, read_wait, read_admission, read_age, read_max_age
     )
 
 
-def _native_paper_hub_operation_owner(raw: dict[str, Any], hub: MarketHub, storage: object) -> bool:
+def _native_paper_hub_operation_owner(
+    raw: dict[str, Any], owner: object, storage: object
+) -> object | None:
     from types import GetSetDescriptorType  # noqa: PLC0415 -- Fixed original storage, never a supplied getter.
 
     operation = raw.get("_source_operations")
     if type(operation) is not _SourceOperations or type(storage) is not GetSetDescriptorType:
-        return False
+        return None
     values = storage.__get__(operation, _SourceOperations)
-    return type(values) is dict and values.get("_owner") is hub
+    if type(values) is not dict or values.get("_owner") is not owner:
+        return None
+    return values.get("_sink")
 
 
 def _complete_native_paper_hub_reads() -> tuple[
@@ -1437,7 +1443,10 @@ def _complete_native_paper_hub_reads() -> tuple[
     )
     storage = vars(kind)["__dict__"]
     operation_storage = vars(_SourceOperations)["__dict__"]
-    if type(storage) is not GetSetDescriptorType:
+    if (
+        type(storage) is not GetSetDescriptorType
+        or type(operation_storage) is not GetSetDescriptorType
+    ):
         raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
     listing, wait = vars(kind)["listing"], vars(kind)["wait_until_ready"]
     universe_completion, universe_require, universe_namespace = (
@@ -1512,13 +1521,16 @@ def _complete_native_paper_hub_reads() -> tuple[
         raw = storage.__get__(hub, kind)
         if type(raw) is not dict or any(name in raw for name in ("listing", "wait_until_ready")):
             raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
-        if not operation_owner(raw, hub, operation_storage):
+        tracker, sink = raw.get("_tracker"), operation_owner(raw, hub, operation_storage)
+        if sink is None:
             raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
-        tracker = raw.get("_tracker")
         universe_require(universe_completion, cast("UniverseTracker", tracker))
         tracker_storage = vars(UniverseTracker)["__dict__"]
         tracker_raw = tracker_storage.__get__(tracker, UniverseTracker)
-        if tracker_raw.get("_settings") is not raw.get("_settings"):
+        if (
+            tracker_raw.get("_settings") is not raw.get("_settings")
+            or operation_owner(tracker_raw, tracker, operation_storage) is not sink
+        ):
             raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
         return cast("UniverseTracker", tracker)
 
@@ -1549,6 +1561,7 @@ def _complete_native_paper_hub_reads() -> tuple[
         return binder(
             hub,
             tracker,
+            cast("Clock", storage.__get__(hub, kind)["_clock"]),
             current,
             (original_listing, original_wait, original_admission, original_age, original_max_age),
         )

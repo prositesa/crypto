@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from types import FunctionType
 from typing import TYPE_CHECKING, Protocol, cast
 
 from trader.adapters.base.sbox_verbs import SboxGateReader, StreamHub
@@ -53,6 +54,7 @@ from trader.config.settings import Settings
 from trader.marketdata.session import HubConfig, HubParts, MarketHub
 from trader.risk.durable_state import decode_state
 from trader.store import SqliteGradeRecord, core_database_settings
+from trader.store import runtime as store_runtime
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_service  # noqa: TC001 -- Complete the actual declaring module before the closed binding bridge; a TYPE-only import would leave a healthy factory unavailable.
@@ -74,10 +76,12 @@ from trader.sys.service.sbox_channel import (
     NativeImageRegistry,
     NativeReadOpener,
 )
+from trader_domain.clock import ClockOffsetUnavailableError, SystemClock, TimeSourceError
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.market_models import Listing
 from trader_domain.market_ports import MarketRestError
 from trader_domain.market_quality import Admission
+from trader_domain.outcomes import ExchangeReadError
 from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
@@ -168,12 +172,54 @@ class NativePreflight:
     vault_state: str
 
 
+def _paper_service_role(role: object) -> FunctionType:
+    """Validate executable metadata, not origin; the fixed issuer checks origin next."""
+    if type(role) is not tuple or len(role) != len(
+        ("function", "code", "namespace", "cells", "values")
+    ):
+        raise RuntimeInputsUnavailableError("PAPER_SERVICE_BRIDGE_ORIGINALS_REQUIRED")
+    function, code, namespace, cells, values = role
+    if (
+        type(function) is not FunctionType
+        or function.__code__ is not code
+        or function.__globals__ is not namespace
+        or function.__closure__ is not cells
+        or type(values) is not tuple
+        or len(function.__closure__ or ()) != len(values)
+        or any(
+            cell.cell_contents is not value
+            for cell, value in zip(function.__closure__ or (), values, strict=True)
+        )
+    ):
+        raise RuntimeInputsUnavailableError("PAPER_SERVICE_BRIDGE_ORIGINALS_REQUIRED")
+    return function
+
+
 def _paper_service_operations() -> paper_service.NativePaperServiceOperations:
-    """Consume the defining-issued service completion before any constructor/call."""
-    return cast(
-        "paper_service.NativePaperServiceOperations",
-        paper_clock_binding._require_paper_service_completion(),  # noqa: SLF001 -- Fixed defining bridge validates original service require before invocation.
-    )
+    """Authenticate the existing issued declaration BEFORE any bridge callback."""
+    declaration = paper_clock_binding._PAPER_SERVICE_BRIDGE_ORIGINALS  # noqa: SLF001 -- Defining-issued fourth fixed Store capsule, no current-consumer snapshot.
+    kind = store_runtime._PaperServiceProviderDeclaration  # noqa: SLF001
+    if type(declaration) is not kind or tuple.__len__(declaration) != len(
+        ("tag", "namespace", "export", "image", "definitions", "operations", "checker")
+    ):
+        raise RuntimeInputsUnavailableError("PAPER_SERVICE_BRIDGE_ORIGINALS_REQUIRED")
+    checker = _paper_service_role(tuple.__getitem__(declaration, 6))
+    if checker is not store_runtime._PAPER_SERVICE_PROVIDER_CANONICAL:  # noqa: SLF001
+        raise RuntimeInputsUnavailableError("PAPER_SERVICE_BRIDGE_ORIGINALS_REQUIRED")
+    definitions, rows = tuple.__getitem__(declaration, 4), tuple.__getitem__(declaration, 5)
+    if type(definitions) is not tuple or type(rows) is not tuple:
+        raise RuntimeInputsUnavailableError("PAPER_SERVICE_BRIDGE_ORIGINALS_REQUIRED")
+    for role in definitions:
+        _paper_service_role(role)
+    operations: dict[str, FunctionType] = {}
+    for row in rows:
+        if type(row) is not tuple or len(row) != len(("name", "role")) or type(row[0]) is not str:
+            raise RuntimeInputsUnavailableError("PAPER_SERVICE_BRIDGE_ORIGINALS_REQUIRED")
+        operations[row[0]] = _paper_service_role(row[1])
+    checker(declaration)  # Actual private issued identity, not mere tuple equality.
+    if operations.keys() != {"declare", "require"}:
+        raise RuntimeInputsUnavailableError("PAPER_SERVICE_BRIDGE_ORIGINALS_REQUIRED")
+    return cast("paper_service.NativePaperServiceOperations", operations["require"](declaration))
 
 
 def _observe_paper_start(task: asyncio.Task[NativePaperRuntime | None]) -> None:
@@ -285,7 +331,9 @@ class ProductionExecutionBootstrap:
             return None
         keys = _paper_keys(listing)
         selected = {key.symbol for key in keys}
-        now = self._clock.monotonic_ns()
+        if type(reads.clock) is not SystemClock or reads.clock is not self._clock:
+            raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_PHYSICAL_CLOCK_REQUIRED")
+        now = reads.clock.monotonic_ns()
         age = reads.listing_age_ns(reads.tracker, ContractVenue.USD_M, now)
         if age is None or any(
             reads.admission(reads.tracker, record, now) is not Admission.SCORED
@@ -389,7 +437,13 @@ class ProductionExecutionBootstrap:
         if self._paper_public_read is not None:
             try:
                 await asyncio.shield(self._paper_public_read)
-            except (MarketRestError, RuntimeInputsPendingError) as error:
+            except (
+                MarketRestError,
+                ExchangeReadError,
+                TimeSourceError,
+                ClockOffsetUnavailableError,
+                RuntimeInputsPendingError,
+            ) as error:
                 if (
                     not self._paper_public_read.done()
                     or self._paper_public_read.exception() is not error
@@ -567,7 +621,13 @@ class ProductionExecutionBootstrap:
             task.add_done_callback(lambda done: None if done.cancelled() else done.exception())
             try:
                 await asyncio.shield(task)
-            except (MarketRestError, RuntimeInputsPendingError) as error:
+            except (
+                MarketRestError,
+                ExchangeReadError,
+                TimeSourceError,
+                ClockOffsetUnavailableError,
+                RuntimeInputsPendingError,
+            ) as error:
                 # Only the physically completed original typed failure permits
                 # public startup; its actual task/error remains visible to PAPER.
                 if not task.done() or task.exception() is not error:

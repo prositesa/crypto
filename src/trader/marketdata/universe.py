@@ -562,7 +562,11 @@ def _complete_native_paper_universe_reads() -> tuple[
     names = ("listing", "admission", "listing_age_ns")
     functions = tuple((name, vars(kind)[name]) for name in names)
     age = vars(kind)["listing_max_age_ns"]
-    if type(age) is not property or type(storage) is not GetSetDescriptorType:
+    if (
+        type(age) is not property
+        or type(storage) is not GetSetDescriptorType
+        or type(operation_storage) is not GetSetDescriptorType
+    ):
         raise RuntimeError("PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED")
     methods = (*tuple(fn for _name, fn in functions), age.fget, evaluate_admission)
     roles = tuple(

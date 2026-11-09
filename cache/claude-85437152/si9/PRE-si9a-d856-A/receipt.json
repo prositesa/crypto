@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f",
+ "label": "PRE-si9a-d856-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-si9a-d856-A",
+  "--",
+  "tests/architecture",
+  "tests/unit/deploy/test_si9_native_controls.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_root_namespace_view.py",
+  "tests/safebox/gate/test_si5c_system.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T13:12:33Z",
+  "head": "d85690a4d2616d9f32f6f43169dc632eb55cfcda",
+  "tree": "73e9ab423eaea4cf8ff5f18cd448e7ef979bd341",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "c152c81dfec10568bb3def73bfbf619be27988cc41e153ccad1d0454b3050134"
+ },
+ "after": {
+  "utc": "2026-11-09T13:20:05Z",
+  "head": "d85690a4d2616d9f32f6f43169dc632eb55cfcda",
+  "tree": "73e9ab423eaea4cf8ff5f18cd448e7ef979bd341",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "c152c81dfec10568bb3def73bfbf619be27988cc41e153ccad1d0454b3050134"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-si9a-d856-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

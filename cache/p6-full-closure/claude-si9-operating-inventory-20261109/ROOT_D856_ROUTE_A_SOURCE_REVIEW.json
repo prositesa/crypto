@@ -1,0 +1,37 @@
+{
+  "grade": "BOUNDED_ROUTE_A_SOURCE_REVIEW_CLOSED0_NATIVE_UNRUN",
+  "head": "d85690a4d2616d9f32f6f43169dc632eb55cfcda",
+  "base": "b34786de5bd9f754de841901d290829eb8bfb784",
+  "changed_files_exact": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/deploy/test_si9_native_controls.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py"
+  ],
+  "linux_gate_only_released_eight_nodes": [
+    "RouterJob.__post_init__",
+    "RouterJob.step",
+    "_InstalledRoleControl.run_installed_role",
+    "_parser",
+    "root_role_findings",
+    "router_main",
+    "router_role_inner_main",
+    "router_role_main"
+  ],
+  "oracle_pin": "ca00ad8dc6742f7cd7b1bf6b5d47a58cd9599d5719f8a83195423edfcafe8a1f",
+  "oracle_functions": 25,
+  "assertions": 51,
+  "original_role_metadata_oracles_held": true,
+  "product_deploy_manifest_held": true,
+  "read_review_and_actual_lifecycles": [
+    "cap bounding before capset, only DAC bits1/2 dropped, all5sets checked",
+    "4096 receipt and measured pipe capacity before wait/fork; source-pinned executable code",
+    "safe original fd duplicates before dup2; private keys not read by observer",
+    "fresh protected owned layout; exact-name recorded inode cleanup; failure retains uncertainty",
+    "unchanged single180s operation and original2s cleanup; routeB/end-to-end init explicitly OPEN"
+  ],
+  "limits": "Native capability/UID/fs/cleanup measurements still required. Stderr refusal does not identify the exact inner refusal point. Not full SI9/phase/image/release acceptance.",
+  "current_pg": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\pg-d856-current\\ROOT-SI9-ADV12-D856_RECEIPT.json",
+  "x86_affected_legs": "1961 passed plus1 approved router-only skip each; retained, not rerun"
+}

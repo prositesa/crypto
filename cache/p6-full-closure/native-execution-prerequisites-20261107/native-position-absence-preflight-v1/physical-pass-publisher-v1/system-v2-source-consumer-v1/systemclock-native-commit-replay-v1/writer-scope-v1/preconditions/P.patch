@@ -1,0 +1,153 @@
+--- a/tests/unit/service/test_native_system_history_real_clock.py
++++ b/tests/unit/service/test_native_system_history_real_clock.py
+@@ -494,6 +494,134 @@
+                                 (label, clock.monotonic_ns() - phase_origin, kind, risk_code)
+                             )
+ 
++                        @contextmanager
++                        def profile_original_prior() -> Iterator[None]:  # noqa: C901, PLR0915 -- One fixed synchronous original Code and one diagnostic tool lifetime.
++                            from threading import get_ident  # noqa: PLC0415
++
++                            prior_code = RiskEngine._prior.__code__
++                            owner_thread, owner_task = get_ident(), asyncio.current_task()
++                            prior_profile = cProfile.Profile()
++                            starts = finishes = 0
++                            active = False
++                            invalid = owner_task is None or sys.getprofile() is not None
++                            available = tuple(
++                                i for i in range(6) if sys.monitoring.get_tool(i) is None
++                            )
++                            prior_tool = available[0] if available and not invalid else None
++
++                            def started(actual_code: CodeType, _offset: int) -> None:
++                                nonlocal starts, active, invalid
++                                if actual_code is not prior_code:
++                                    return
++                                if (
++                                    get_ident() != owner_thread
++                                    or asyncio.current_task() is not owner_task
++                                ):
++                                    invalid = True
++                                    return
++                                starts += 1
++                                if starts != 1 or active or sys.getprofile() is not None:
++                                    invalid = True
++                                    return
++                                active = True
++                                prior_profile.enable(subcalls=False, builtins=False)
++
++                            def stop(actual_code: CodeType) -> None:
++                                nonlocal finishes, active, invalid
++                                if actual_code is not prior_code:
++                                    return
++                                if (
++                                    get_ident() != owner_thread
++                                    or asyncio.current_task() is not owner_task
++                                ):
++                                    invalid = True
++                                    return
++                                if not active:
++                                    invalid = True
++                                    return
++                                prior_profile.disable()
++                                active = False
++                                finishes += 1
++
++                            def returned(
++                                actual_code: CodeType, _offset: int, _value: object
++                            ) -> None:
++                                stop(actual_code)
++
++                            def unwound(
++                                actual_code: CodeType, _offset: int, _error: BaseException
++                            ) -> None:
++                                # GLOBAL-only unwind: Code identity precedes state access.
++                                if actual_code is not prior_code:
++                                    return
++                                stop(actual_code)
++
++                            try:
++                                if prior_tool is not None:
++                                    sys.monitoring.use_tool_id(
++                                        prior_tool, "original-sync-prior-profile"
++                                    )
++                                    sys.monitoring.register_callback(
++                                        prior_tool, sys.monitoring.events.PY_START, started
++                                    )
++                                    sys.monitoring.register_callback(
++                                        prior_tool, sys.monitoring.events.PY_RETURN, returned
++                                    )
++                                    sys.monitoring.register_callback(
++                                        prior_tool, sys.monitoring.events.PY_UNWIND, unwound
++                                    )
++                                    sys.monitoring.set_events(
++                                        prior_tool, sys.monitoring.events.PY_UNWIND
++                                    )
++                                    sys.monitoring.set_local_events(
++                                        prior_tool,
++                                        prior_code,
++                                        sys.monitoring.events.PY_START
++                                        | sys.monitoring.events.PY_RETURN,
++                                    )
++                                yield
++                            finally:
++                                if active:
++                                    prior_profile.disable()
++                                    active, invalid = False, True
++                                if prior_tool is not None:
++                                    sys.monitoring.set_events(prior_tool, 0)
++                                    sys.monitoring.set_local_events(prior_tool, prior_code, 0)
++                                    sys.monitoring.register_callback(
++                                        prior_tool, sys.monitoring.events.PY_START, None
++                                    )
++                                    sys.monitoring.register_callback(
++                                        prior_tool, sys.monitoring.events.PY_RETURN, None
++                                    )
++                                    sys.monitoring.register_callback(
++                                        prior_tool, sys.monitoring.events.PY_UNWIND, None
++                                    )
++                                    sys.monitoring.free_tool_id(prior_tool)
++                                complete = (
++                                    prior_tool is not None
++                                    and starts == finishes == 1
++                                    and not invalid
++                                )
++                                print(  # noqa: T201 -- Fixed max20 original Code/count/time metadata, no args/locals/callers or raw profile dump.
++                                    "SYSTEMCLOCK_ORIGINAL_PRIOR_PROFILE "
++                                    + json.dumps(
++                                        {
++                                            "grade": "BOUNDED" if complete else "UNKNOWN",
++                                            "profile_overhead_unqualified": True,
++                                            "target": "RiskEngine._prior",
++                                            "synchronous_only": True,
++                                            "starts": starts,
++                                            "finishes": finishes,
++                                            "subcalls": False,
++                                            "builtins": False,
++                                            "rows": first_eval_profile_rows(prior_profile)
++                                            if complete
++                                            else [],
++                                        },
++                                        sort_keys=True,
++                                    )
++                                )
++
+                         def lose_observer(actual_code: CodeType, _offset: int) -> None:
+                             assert actual_code is code
+                             reached.append(actual_code)
+@@ -528,10 +656,11 @@
+                                 ).now_utc_ns()
+                                 try:
+                                     lifetime_values["before_submit_utc_ns"] = clock.now_utc_ns()
+-                                    returned = await current.engine.submit(
+-                                        intent,
+-                                        deadline_ns=submit_deadline,
+-                                    )
++                                    with profile_original_prior():
++                                        returned = await current.engine.submit(
++                                            intent,
++                                            deadline_ns=submit_deadline,
++                                        )
+                                 except RuntimeInputsUnavailableError as caught_error:
+                                     if caught_error.args == (
+                                         "NATIVE_DISPATCH_REGISTERED_READ_CONTEXT_REQUIRED",

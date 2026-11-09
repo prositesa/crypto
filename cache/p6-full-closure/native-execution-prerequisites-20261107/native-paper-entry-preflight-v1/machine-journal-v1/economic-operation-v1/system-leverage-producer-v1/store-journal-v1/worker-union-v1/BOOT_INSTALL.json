@@ -1,0 +1,34 @@
+{
+  "status": "SOURCE_ONLY_NOT_NATIVE_CAUSE_NO_EDITS",
+  "head": "be64553e1506f1fc101fef3c4c02531320b690a0",
+  "hashes": {
+    "src/trader/sys/service/paper_runtime.py": "de5e59730ecfad3abe66226fa214ca706ba10611d39d6a3eebf36ed51d205ceb",
+    "src/trader/sys/service/paper_financial_source.py": "b13f4590a8b949a191d412df70bcbe77fba897945c016a2e7f337a1690c0ffe0",
+    "src/trader/store/repos/paper.py": "4c207545db796c16a796562a440ad188b5a3cf1fba52e443d859c1605d7f722f",
+    "src/trader/risk/native_paper.py": "e14c77ddd7e5b58a53eb891cd03b4562a4a4f7640970bb2c6900976b2c116041",
+    "src/trader/adapters/paper/venue.py": "42e1ed4e4f21ee6161e7776a653acef7c30edf655dbb11e449d666d40e57faef"
+  },
+  "path": [
+    "Runtime.start original source bootstrap awaited before initialize_native_risk/native_binding",
+    "PaperRepository ctor _native_backend=None; sole backend creation native_binding",
+    "Source.bootstrap actualWriter constructs original PaperVenue",
+    "existing Saved causes PaperVenue.__init__->_install immediately",
+    "fresh GENESIS also calls original Source.install after actualFULL->_install",
+    "Venue._install always _economic_access -> defining Risk._native_paper_economic_access",
+    "Risk accessor demands actual NativePaperBackend before any native Source/clock return",
+    "new actual backend is only created after bootstrap returns"
+  ],
+  "guard": "native PAPER economic actual backend required",
+  "applies": [
+    "existing GENESIS constructor restore",
+    "fresh GENESIS postFULL installation in current economicWIP"
+  ],
+  "prior_qualification_limit": "GENESIS_REUSE qualified _genesis existing-state earlyreturn; earlier ctor/install boundary now OPEN",
+  "no_fake_remedy": [
+    "do not create fake/early-ready backend",
+    "do not bypass original Saved/audit/source/constructor custody",
+    "do not reset/newGENESIS",
+    "do not relabel same-memory asreopen"
+  ],
+  "owner": "Root/E11 financial/venue/Risk composition; UID frozen untouched"
+}

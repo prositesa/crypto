@@ -1,0 +1,57 @@
+{
+  "grade": "CACHE_ONLY_NEXT_MEASUREMENT_PROPOSAL_NO_SOURCE_APPLICATION",
+  "head": "c67334d99c46061e7d5d318224b94720b3a9d3c2",
+  "test": "tests/unit/service/test_native_paper_contract_prices.py",
+  "original_test_sha256": "d3a901d3648cc378800ebaecf51a93c8157848eefd739da9e5b525dc18939d5b",
+  "actual_raw": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-PRICE-SRCPROF-C67-ARM.raw.log",
+    "sha256": "443b5c1c0371efff63d5e3254546587c757eb1f74a22622f9d70cc96bc8abb3a"
+  },
+  "actual_evidence": {
+    "book": "106 buffered, 4 snapshot requests, 3 connect-deadline faults, zero fake HTTP depth arrivals",
+    "loop_lag_p99_ms": 1287.580844,
+    "profile": "First16 synchronous Source completion windows; _clone .55270794s and get_type_hints .18934091s inclusive overlap, not full callback or whole wait attribution",
+    "socket": "AnyIO StreamProtocol observed. Current weak-allocation diagnostic overflow/incomplete, so allocation-site totals are not per-unclosed-object custody/root cause."
+  },
+  "accepted_supplier_and_ownership": {
+    "PR108_actual_GitHub_state": "MERGED at 4c201973bb284def6eee61851c418a4ae2e44157",
+    "canonical_current_train_row": "Independent PR108 socketTimeout debt explicitly OPEN; no transport ownership taken",
+    "current_main_transport": "All original named transport method ASTs exact; only defining EOF original-method tuple differs. No accepted algorithm/cleanup fix identified for ordinary dependency import."
+  },
+  "original_causal_chain": [
+    "SnapshotScheduler.run creates real Tasks; finally cancels and waits all active Tasks (snapshots.py178-208). fetch249-273 calls genuine public depth reader with original pacing/slot/deadline.",
+    "BinanceMarketClient.fetch_depth384-394 -> _get807-818 -> original ReadClient.get -> Transport.send. TransportKind.HTTPX2 is actual default; no backend substitution proposed.",
+    "Httpx2Transport._guarded247-270 total timeout and idle-finally; _exchange296-304 owns original one-request AsyncClient; _send_on314-331 uses original connect/read/write deadlines and response-finally-close.",
+    "Locked httpcore2/_backends/anyio.py100-125 wraps actual anyio.connect_tcp in fail_after(connect timeout); no HTTP request can reach peer before that returns.",
+    "Locked anyio/_core/_sockets.py194-210 retains first connected_stream in actual try_connect;251-267 manages original task group; these static cancellation seams are not measured leak cause.",
+    "Locked anyio/_backends/_asyncio.py2843-2853 awaits actual loop.create_connection then pause_reading/SocketStream. CPython _create_connection_transport awaits waiter and closes transport on failure. Exact native branch/window still unmeasured.",
+    "CPython asyncio.events.Handle._run is a synchronous context.run(callback,args) boundary. A Task callback executes to its next suspension and then returns, so Code START/RETURN brackets actual CPU without spanning await."
+  ],
+  "proposed_test_delta": {
+    "boundary": "Replace existing Source-only profiler with original Handle._run callback windows during the SAME original book wait. Exactly one profiler, no callback replacement or production method wrapper.",
+    "scope": "Actual caller thread plus actual get_running_loop identity. First256 synchronous callback windows; local Code-first PY_START/PY_RETURN and code-first GLOBAL-only PY_UNWIND. Explicit Profile.enable(subcalls=False,builtins=False).",
+    "coverage": "Count all eligible callbacks even after cap; output started/completed/cap, initial partial exclusion, right-censored tail, nesting, foreign ignored and cleanup. Partial tail is explicitly labelled in aggregates. Any censor/overflow/incomplete => UNKNOWN; no full30s or TCP attribution.",
+    "output": "Max20 Code filename/function/line/count/self/inclusive rows plus fixed numeric counters and completed-window elapsed total/max via SAME original runtime SystemClock. No Handle fields, callback identity, args/locals/frames/URLs/IDs/payload/raw profile.",
+    "question": "What original synchronous caller-loop code beyond Source._source_complete occupies observed windows, and do completed callback durations overlap actual reported lag? This alone cannot prove failed connect or leak cause.",
+    "retirement": "Disable profiler and global/local events; clear callbacks/free tool unconditionally; preserve original exception. Existing weak transport observer remains distinct and does not install another profiler."
+  },
+  "proof": {
+    "whole_module_AST_inverse_only_one_profiler_and_one_call_replacement": true,
+    "all_current_assertions_exact": 94,
+    "source_hf_git_untouched_by_reviewer": true,
+    "immutable_patch": "Generated from exact git blob c673; inverse qualified. Physical apply-check UNQUALIFIED because Root currently has a dirty same-file hunk; never applied/overwritten."
+  },
+  "pre_native_required": [
+    "Root exact source/test release",
+    "Standalone CP3.14 actual stdlib caller-loop/foreign-thread/normal+exception/tool-cleanup API preflight before native; no project/test imports",
+    "Current static/default pregate and actual selector identity",
+    "Root-only original failed ONE; no performance acceptance from observer run"
+  ],
+  "files": {
+    "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\loop-callback-proposal-v1\\P.patch",
+    "patch_sha256": "194ce4a47f1e2adb1d75390cc60e586b69878e0990c942ceddfdc08139dc79c6",
+    "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\loop-callback-proposal-v1\\P.py",
+    "candidate_sha256": "29b18b592313ddf0d73d86221b96e2d2b640813ff389ec25cea97cc0c218efaa"
+  },
+  "status": "SOURCE1566cf frozen. No W/HF edits, no imports/native/transport performance fix; original actual RED retained."
+}

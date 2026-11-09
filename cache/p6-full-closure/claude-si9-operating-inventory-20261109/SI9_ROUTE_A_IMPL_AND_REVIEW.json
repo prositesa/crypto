@@ -1,0 +1,171 @@
+{
+  "summary": "Implement the SI9 route A native ADV-12 controls (installed-role adv12 variant) and review it independently",
+  "agentCount": 2,
+  "logs": [],
+  "result": {
+    "impl": {
+      "commit": "d85690a4d",
+      "files_changed": [
+        "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/deploy/test_si9_native_controls.py (NEW)",
+        "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/scripts/linux_si9_root_control.py",
+        "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/scripts/linux_gate.py",
+        "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scaffold/test_linux_si9_root_control.py",
+        "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scaffold/test_linux_gate_router.py"
+      ],
+      "linux_gate_nodes_changed": [
+        "RouterJob.__post_init__: 'sbox-installed-adv12' added to the closed root_control set",
+        "RouterJob.step: the case added to the set that yields 'root-control-' + case",
+        "_InstalledRoleControl.run_installed_role (Protocol): gains adv12: bool = False",
+        "router_role_inner_main: case added to the closed job set; dispatch calls module.run_installed_role(adv12=True); fence.retire(scope) stays on the default branch",
+        "root_role_findings: new adv12 keyword; metadata+adv12 refused; root_initial_dac_caps checked against {PRESENT, ABSENT} and removed before an exact canonical comparison with the literal adv12 report (format, case, pin, assertions, layout_removed, route A, route_b_claimed False, controls, ROUTE_B_ONLY, full observations literal); the def line gains noqa C901, PLR0912",
+        "router_role_main: passes adv12=job.root_control == 'sbox-installed-adv12'; qualification INSTALLED_ARM_ADV12_COMPONENT_ONLY",
+        "router_main: case added to the router_role_main set",
+        "_parser router-pytest --root-control choices: 'sbox-installed-adv12' added"
+      ],
+      "adv12_oracle_ast_sha256": "ca00ad8dc6742f7cd7b1bf6b5d47a58cd9599d5719f8a83195423edfcafe8a1f",
+      "adv12_native_assertions": 51,
+      "local_checks": "Everything below ran on the Windows host only. Nothing ran natively; no Docker, router or linux_gate leg was used. ruff check and ruff format --check are clean on all 5 changed files. mypy --strict is clean on all 5. lint-imports: 32 contracts kept, 0 broken. Host pytest on the three changed test files: 326 passed, 63 failed. Base b34786de5, extracted with git archive into a temporary ignored folder, fails the same 62 tests on Windows (all Linux-only APIs such as os.getresuid and os.O_DIRECTORY). The 63rd is the new Linux-only test test_adv12_layout_retirement_keeps_a_nonempty_layout_and_removes_an_empty_one, which needs os.O_DIRECTORY. All new tests that can run on the host passed: 25 adv12 tests in test_linux_gate_router.py, 16 adv12 tests in test_linux_si9_root_control.py and 2 DATA tests in test_si9_native_controls.py. These include the AST pin, the free-name check (symtable), the metadata+adv12 refusal, the closed receipt codec, and one consistency check: the oracle's own assert literals, the linux_gate literal and the control pins together give root_role_findings(adv12=True) == []. The other importers of scripts.linux_gate (test_linux_gate.py, test_linux_gate_serial.py, test_root_namespace_view.py) fail the same set as base: 32 failed, 113 passed, 3 skipped both times. test_si5c_system.py cannot be collected on Windows, on base and now alike. The architecture tripwire scans for clock, encoding and source text passed (6). ROLE_ORACLE_AST_SHA256 07a7a861 reproduces on local Python 3.14.6, and the ROLE and METADATA pins and functions are byte-identical. Nothing under deploy/router or src changed, so KERNEL_SHA and MANIFEST are untouched.",
+      "pregate": "PREGATE GREEN (static): base b34786de5, merge-base b34786de5, HEAD d85690a4d, 5 changed files (5 .py). The focused leg it prints covers 3 paths: tests/unit/deploy/test_si9_native_controls.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_si9_root_control.py",
+      "deviations_from_design": [
+        "ADV12_RECEIPT_LIMIT is 4096, not the design's 16384, as Root's Q4 fix requires. The child asserts the canonical receipt is at most 4096 bytes and writes it once to a nonblocking pipe. The parent checks F_GETPIPE_SZ >= 4096 before fork, waits for the child, then reads.",
+        "The oracle is 25 pinned top-level functions, not the design's 11 names. The added helpers are _adv12_drain, _adv12_entries, _adv12_descriptors, _adv12_open, _adv12_mkdir, _adv12_bytes, _adv12_custody, _adv12_absent, _adv12_public, _adv12_step, _adv12_dac_bits, _adv12_observe, _adv12_sbgk and _adv12_bench. All are listed in ADV12_ORACLE_NAMES, and a scaffold test proves that every _adv12_* function in the file is pinned.",
+        "The closed namespace leaves out 'fcntl' and 'hashlib' from the design list because the oracle uses neither. A new ADV12_NAMESPACE constant is checked with require(set(namespace) == ADV12_NAMESPACE). fcntl is imported lazily (importlib.import_module) only inside _adv12_oracle for F_GETPIPE_SZ, so linux_si9_root_control.py stays importable on the Windows host where its DATA tests run.",
+        "Q10 fd alias safety uses no fcntl. Each fork child first dup2s its originals to numbers above every source fd, then onto 3/4 (observers) or 0-3 (IMAGE CLI children). The exact fd set is read from /proc/self/fd, keeping only fds that pass fstat, which drops the listing's own fd.",
+        "ADV12_NATIVE_ASSERTIONS (51) counts the asserts in all 25 pinned functions, as the metadata pin test does. The role pin counts only _root_sbox_role. The sha256 is computed exactly the way _role_oracle computes its pin.",
+        "New helpers in linux_si9_root_control.py: _adv12_receipt(raw), a closed canonical DATA codec that makes the parent's receipt check unit-testable, and _adv12_layout_cleanup. Layout cleanup runs in _role_cleanup's finally, still after owner.retire and under the same 2 s cleanup timer. It removes only an empty layout. A retained layout always records SBOX_ADV12_LAYOUT_RETAINED, so the cleanup fails as SBOX_ROLE_CLEANUP_UNCONFIRMED. This keeps _role_cleanup within ruff's complexity limit.",
+        "Diagnostics added: before asserting each control, the oracle writes one stdout line 'ADV12-OBSERVED <control> <elapsed ms> <json>' containing only words and integers. This gives step location after a failure and the first measured duration (Q13). Key material and the placeholder never appear in it.",
+        "C-SB-ADV12-2a compares the full 9-field identity of LAYOUT/data before and after, which is stricter than the design's 5 fields. C-SB-ADV12-3 is assembled last and also records the DAC bits again after layout retirement ('at_end'). root_initial_dac_caps is PRESENT when bit 1 or 2 is set in CapBnd|CapEff.",
+        "The literal /data/sb, /data/si and /data/si-out checks report ABSENT, PRESENT or the errno word, so an EACCES from DAC-capped Root is recorded as measured instead of crashing. The expected literal is ABSENT.",
+        "The trust custody row includes Root's listing of trust (['sbgk.identity']). This is the oracle's own observation; the product owner still never lists trust."
+      ],
+      "open_items": [
+        "No native result exists. The coordinator still has to run the focused leg with a source receipt, then router-pytest --root-control sbox-installed-adv12 on trader-test. That run is component evidence only (INSTALLED_ARM_ADV12_COMPONENT_ONLY), never phase acceptance or route B.",
+        "Lesson 17: pregate's import graph does not map scripts/. The focused leg should also include the other importers of scripts.linux_gate: tests/unit/scaffold/test_linux_gate.py, tests/unit/scaffold/test_linux_gate_serial.py, tests/unit/scaffold/test_root_namespace_view.py and tests/safebox/gate/test_si5c_system.py.",
+        "Q13: the 180 s timer is unchanged. The first governed run measures the duration through the ADV12-OBSERVED elapsed-ms lines. A timeout is reported as RED/INFRA and never waived.",
+        "Native facts the oracle assumes but this session could not measure: root CapInh is 0 (the si9-fd3 precedent); CAP_SETPCAP, SETUID, SETGID, CHOWN and KILL are present; /data is searchable by DAC-capped Root; fds 0-2 are open; the IMAGE CLI's stderr is exactly the expected lines. Any mismatch is a measured RED and must be diagnosed before any change.",
+        "Q9: if the oracle fails natively, the layout (possibly holding 1011 or 1210 entries) is retained in the protected run with the uncertainty marker. Root must clean it up before further installed-role runs.",
+        "The Linux-only scaffold test test_adv12_layout_retirement_keeps_a_nonempty_layout_and_removes_an_empty_one has not run; it needs the Linux leg.",
+        "Import-graph blind spot: the native oracle loads adv12_keyowner.py, supervisor.py and supervisor_image.py by installed path, so a change to any of them does not select this case. It must be rerun deliberately.",
+        "I did not update HANDOFF, the work board or readme-answers; that is for the coordinator. Nothing was pushed.",
+        "Route B is still open: the mounted/unmounted contrast on the real RouterOS mount table, end-to-end trader-safebox init (ROUTE_B_ONLY with its four blockers), the real workshop/sbox containers and the PA-1 transport."
+      ]
+    },
+    "review": {
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "note",
+          "file": "scripts/linux_si9_root_control.py",
+          "claim": "Root's required fixes are all present: the receipt is 4096 bytes or less, F_GETPIPE_SZ is checked before the fork and the wait, the 180 s timer is unchanged, and no extra containment timer is added.",
+          "evidence": "ADV12_RECEIPT_LIMIT=4096 (line 186). _adv12_oracle at line 1467 does require(fcntl.fcntl(reader, F_GETPIPE_SZ) >= ADV12_RECEIPT_LIMIT) before os.fork(). The child makes one O_NONBLOCK write of 4096 bytes or less, which is atomic at PIPE_BUF. The parent waits, then reads, so the wait-first ordering cannot deadlock. The canonical receipt literal measures 3548 bytes (ABSENT) and 3549 bytes (PRESENT), recomputed from the committed literals. The linux_gate diff does not touch _ROOT_ROLE_START (initial=180000000000) or the timeout_s=180+ROUTER_MARGIN_S of _router_role_run. _role_cleanup keeps its single _timer(2)."
+        },
+        {
+          "severity": "note",
+          "file": "tests/unit/deploy/test_si9_native_controls.py",
+          "claim": "The capability drop is exactly as Root required: only bits 1 and 2 are dropped, the bounding set goes first while SETPCAP is still effective, then capset, then ambient clear-all, and all five sets are asserted. The EACCES bite catches either DAC capability.",
+          "evidence": "_adv12_drop_dac (line 190) calls prctl(24,1) and prctl(24,2), which is PR_CAPBSET_DROP. It then calls capget/capset with v3 0x20080522, masking 0xFFFFFFF9 over data[0..2], which are the eff/perm/inh words for caps 0-31. Then prctl(47,4) clears ambient, and it asserts bits == [0]*5 over CapInh/Prm/Eff/Bnd/Amb. FOWNER and FSETID are not touched. The bite opens 1011:1011 0600 sbgk.key through the held keys/sbgk fd (0:1011 0750, Root is owner and so may search). Either DAC_OVERRIDE or DAC_READ_SEARCH would turn the result into OK. I traced every keyowner operation under capped Root: fchown uses CAP_CHOWN, fchmod runs only while Root is the owner, and scandir runs on held fds. None needs a DAC capability."
+        },
+        {
+          "severity": "note",
+          "file": "tests/unit/deploy/test_si9_native_controls.py",
+          "claim": "The fd 3/4 aliasing is avoided, and no key byte is read anywhere.",
+          "evidence": "_adv12_paths (line 296) and _adv12_exec (line 484) copy every original fd above max(...)+1 before dup2 to 0-4, then close everything above the kept slots. --serve-sbox gets an explicit inheritable O_RDONLY /dev/null on fd 3, and the other execs close fd 3. _adv12_bytes is called only on sbgk.identity, bench.identity and the export. Key files are only lstat'ed or opened and closed (the 1011 observer, the bite, and the Root owner fd handed to FD7). The FD7 observer program contains no read( call, and a DATA test checks that. _OwnedPrefix._walk, which hashes contents, runs on the layout only after require(entries == [])."
+        },
+        {
+          "severity": "note",
+          "file": "scripts/linux_si9_root_control.py",
+          "claim": "Retain-on-failure matches Q9: there is no chown, adoption, read or recursive recovery. A non-empty layout makes the run INFRA, and the uncertainty marker stays in place.",
+          "evidence": "_adv12_layout_retire refuses before seal unless _role_directory_entries == []. _adv12_layout_cleanup (line 1576) attempts it only after owner.retire, with owner.enabled False and the same cleanup timer, and otherwise returns SBOX_ADV12_LAYOUT_RETAINED (line 1587), which is raised as SBOX_ROLE_CLEANUP_UNCONFIRMED. router_role_inner_main then never reaches fence.retire, so uncertainty.json survives, and the remote cleanup refuses while a marker is present. One small gap: unlike the global prefixes (prefix-N.json), the layout's (dev, ino) is not written to any record file. The retention appears only in the exception chain in root-role.log and through the preserved marker."
+        },
+        {
+          "severity": "note",
+          "file": "scripts/linux_gate.py",
+          "claim": "linux_gate.py changes only the 8 claimed nodes. Pins, variants, courier, fence, timer, product files, KERNEL_SHA and MANIFEST are unchanged.",
+          "evidence": "The diff hunks fall only in RouterJob.__post_init__, RouterJob.step, the _InstalledRoleControl Protocol, router_role_inner_main (closed set and dispatch; the default fence.retire is kept), root_role_findings, router_role_main, router_main and the _parser choices. git diff --stat over deploy/, src/ (MANIFEST included) and test_safebox_role.py is empty. I recomputed ROLE_ORACLE_AST_SHA256 at 07a7a861... and it still matches. The METADATA pin and the _metadata_* functions are untouched. The only change to existing shared helpers is defaulted parameters (_role_uid_preabsence uids, _role_cleanup layout), and they behave the same for the old callers. The courier for adv12 takes the unchanged default branch (7-artifact role payload). ROLE_REQUIRED_SOURCE gaining the new file was ACKed in Q15, and the file is tracked, so the role and metadata payloads still satisfy it."
+        },
+        {
+          "severity": "note",
+          "file": "scripts/linux_si9_root_control.py",
+          "claim": "The AST pin and assertion count recompute exactly to the pinned literals, and the free names stay inside the closed namespace.",
+          "evidence": "With C:/Python314/python.exe (3.14.6), the 25 ADV12_ORACLE_NAMES FunctionDefs from committed tests/unit/deploy/test_si9_native_controls.py are present with no duplicates and no decorators. sha256(ast.dump(Module(body=nodes), include_attributes=False)) = ca00ad8dc6742f7cd7b1bf6b5d47a58cd9599d5719f8a83195423edfcafe8a1f, which equals ADV12_ORACLE_AST_SHA256 and the literal in root_role_findings. The count of ast.Assert across all pinned functions is 51, equal to ADV12_NATIVE_ASSERTIONS. An independent free-name walk finds no load outside ADV12_NAMESPACE, builtins or the pinned names, and importlib.util is available because rc imports importlib.util. The gate's literal observations are identical to the native entry's seven observations[...] == literals. ruff check and ruff format --check pass on all 5 files (run with --no-cache; the worktree stayed clean)."
+        },
+        {
+          "severity": "note",
+          "file": "tests/unit/deploy/test_si9_native_controls.py",
+          "claim": "The oracles would catch each named failure: a broken owner, a granted DAC cap, an extra fd in the FD7 child, or a regenerated key. One label is a constant rather than a measurement: the serve-sbox stderr literal cannot tell the take_root_key FIFO refusal apart from an earlier refusal.",
+          "evidence": "Detection: the custody rows are exact uid/gid/mode/entries. The FD7 fds must equal [0,1,2,7], with dev/ino compared to bench.key. The restart compares the public key and the 9-field identity, mtime/ctime included. The 1011 positive observer proves the sbgk deny paths are real. The observer-process rows are deduplicated, so any differing observer would add a second row and fail. The constant: \"fd3\": \"DEV_NULL_RDONLY\" (lines 836/855) is written as a literal, and ['SBOX_UNRESTORED_MOUNT','IMAGE operation refused'] is produced by any exception after the mount observation in supervisor_image main (_sbox_program, the /run/sbox-local custody check, or take_root_key). The literal does discriminate the mount gate, because a mounted run would print SBOX_SBGK_*. It does not prove the FIFO refusal specifically. Not blocking under Q6."
+        },
+        {
+          "severity": "note",
+          "file": "tests/unit/deploy/test_si9_native_controls.py",
+          "claim": "Diagnostics are limited. The oracle child's try/finally os._exit discards the traceback, as _role_oracle does, so a failure inside a step gives exit 1 with no ADV12-OBSERVED line naming the cause. Two native preconditions are measured rather than assumed, and either one would show as RED, never as a vacuous pass.",
+          "evidence": "_root_adv12_controls is called from the _adv12_oracle child, which ends in os._exit(status). _adv12_step prints only before each control's equality assert. Precondition 1: the fork observers (lines 304-312) do not clear CapInh. The expected caps [0,0,0,0,0] therefore require trader-test Root's inheritable set to be 0, the same assumption as the existing _child. Precondition 2: the literal lstats of /data/sb, /data/si and /data/si-out, and the IMAGE mount observations, run under capped Root. If trader-test's /data cannot be searched by Root without DAC_READ_SEARCH, the result is EACCES rather than ABSENT."
+        },
+        {
+          "severity": "note",
+          "file": "tests/unit/scaffold/test_linux_si9_root_control.py",
+          "claim": "The new tests refuse the right cases. One test bites only on the Linux legs.",
+          "evidence": "test_adv12_variant_never_combines_with_metadata_and_refuses_before_any_effect (line 931) would also pass on Windows without the guard, because require(sys.platform == 'linux' and ...) short-circuits before os.getresuid. On the Linux Docker legs the patched getresuid would pytest.fail, so the authoritative gate still catches a missing guard. The receipt codec negatives (extra field, bad dac, duplicate key, non-canonical, oversize, empty, missing or extra control) and the empty versus non-empty layout retirement test are correct. The gate tests cover the closed job, the INFRA outer dispatch without _router_run, and exact report refusals, including route B, the init claim and observation words. No arbitrary command, path, payload or UID API was introduced: run_installed_role takes only a boolean, the layout is derived from the validated run directory, and all uids, argv and paths are literals inside the pinned oracle."
+        }
+      ]
+    }
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Implement"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Review"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "implement:si9-route-a",
+      "phaseIndex": 1,
+      "phaseTitle": "Implement",
+      "agentId": "ae9daa4589beb0ebd",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1794225804985,
+      "queuedAt": 1794225804969,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "d85690a4d",
+      "promptPreview": "You implement one bounded, already-designed and owner-ACKed task. Work ONLY in the git worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f, which is checked out on branch claude/p6-si9-init at b34786de5 (clean). Commit locally there (one or a few commits, message ending with \"Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\"); do NOT push, do NOT switch branches…",
+      "promptFramed": true,
+      "lastProgressAt": 1794228822234,
+      "tokens": 571217,
+      "toolCalls": 117,
+      "durationMs": 3017249,
+      "resultPreview": "{\"commit\":\"d85690a4d\",\"files_changed\":[\"C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/deploy/test_si9_native_controls.py (NEW)\",\"C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/scripts/linux_si9_root_control.py\",\"C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/scripts/linux_gate.py\",\"C:/Users/NSDAA/CRYPTO/.claude/…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "review:si9-route-a",
+      "phaseIndex": 2,
+      "phaseTitle": "Review",
+      "agentId": "a25729ffd59b1ffe4",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1794228822270,
+      "queuedAt": 1794228822253,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "PASS",
+      "promptPreview": "You are an independent skeptical reviewer. READ ONLY: never edit, commit, checkout or stash in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f; use only \"GIT_OPTIONAL_LOCKS=0 git -C C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f show/diff/log\" and cat. Do not run Docker, pytest legs or the router.\n\nReview the commits on branch claude/p6-si9-init aft…",
+      "promptFramed": true,
+      "lastProgressAt": 1794229875915,
+      "tokens": 298394,
+      "toolCalls": 66,
+      "durationMs": 1053645,
+      "resultPreview": "{\"verdict\":\"PASS\",\"findings\":[{\"severity\":\"note\",\"file\":\"scripts/linux_si9_root_control.py\",\"claim\":\"Root's required fixes are all present: the receipt is 4096 bytes or less, F_GETPIPE_SZ is checked before the fork and the wait, the 180 s timer is unchanged, and no extra containment timer is added.\",\"evidence\":\"ADV12_RECEIPT_LIMIT=4096 (line 186). _adv12_oracle at line 1467 does require(fcntl.fcnt…"
+    }
+  ],
+  "totalTokens": 869611,
+  "totalToolCalls": 183
+}

@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f",
+ "label": "PRE-targets-0e13-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-targets-0e13-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_root_namespace_view.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/safebox/gate/test_si5c_system.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T14:20:35Z",
+  "head": "0e136f2e1b0e1ba6f12574fff900ebc75c744f2e",
+  "tree": "da2979f9d2609f22e49420d60018dc9f7992621e",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "6aee587b564ff76fb5c0fc7292743c4d0ea0ee936b5ebeda4b859b8f7c0c517c"
+ },
+ "after": {
+  "utc": "2026-11-09T14:28:08Z",
+  "head": "0e136f2e1b0e1ba6f12574fff900ebc75c744f2e",
+  "tree": "da2979f9d2609f22e49420d60018dc9f7992621e",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "6aee587b564ff76fb5c0fc7292743c4d0ea0ee936b5ebeda4b859b8f7c0c517c"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-targets-0e13-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

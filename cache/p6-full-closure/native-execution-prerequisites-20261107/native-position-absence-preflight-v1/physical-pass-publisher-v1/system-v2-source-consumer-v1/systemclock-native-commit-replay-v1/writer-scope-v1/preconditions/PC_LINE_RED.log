@@ -1,0 +1,12 @@
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\service\test_native_system_history_real_clock.py:554:101
+    |
+552 | …                         actual_code: CodeType, _offset: int, _error: BaseException
+553 | …                     ) -> None:
+554 | …                         # PY_UNWIND is GLOBAL-only: identity FIRST, before all thread/state access.
+    |                                                                                               ^^^^^^^
+555 | …                         if actual_code is not prior_code:
+556 | …                             return
+    |
+
+Found 1 error.

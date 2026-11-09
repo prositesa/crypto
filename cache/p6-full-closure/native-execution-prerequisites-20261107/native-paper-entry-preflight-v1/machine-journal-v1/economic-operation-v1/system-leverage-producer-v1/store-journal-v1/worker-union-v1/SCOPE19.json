@@ -1,0 +1,69 @@
+{
+  "source_sha256": "d57e27f24718a31f0978cfb1b7581f331822e9d6f1aeb91e0fa4d0cbfee8d7c7",
+  "cases": 19,
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_native_paper_system_journal.py::test_model_system_tx1_replays_created_without_order_or_h1_step",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_system_journal.py::test_model_system_tx2_reuses_original_local_evidence_and_no_order",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_system_journal.py::test_model_system_o2_never_releases_a_primary_reservation",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_system_journal.py::test_model_system_o2_cannot_rearm_an_original_sent_dispatch",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_system_journal.py::test_model_system_refuses_missing_original_setting_origin",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_system_journal.py::test_model_system_cannot_borrow_a_primary_order_row",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_system_journal.py::test_real_native_store_refuses_unissued_system_before_donor_fields",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_system_journal.py::test_store_replay_requires_defining_completion_before_first_import_donor",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_system_journal.py::test_real_native_store_return_code_guard_refuses_before_donor",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_once",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_context_originals_refuse_before_first_consumer_donor",
+      "literal_cases": 4
+    }
+  ],
+  "first_positive": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+  "prior_all_functions_ast_exact447": 27,
+  "new4": "actual Writer/PaperRepository owner before consumer import; alias/type/descriptor/closure donor0 exactguard+restore originalContext.run testcallback/no SQL changes",
+  "syntax": "embedded child source compiled AST without importing tests",
+  "all_native": "UNRUN",
+  "static4": "STATICS_CTX4_FIXED.log allGREEN",
+  "prep_red": "STATICS_CTX4.log line101+param values tuple fixed to literal list without payload/ID change"
+}

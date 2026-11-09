@@ -1,0 +1,214 @@
+{
+  "grade": "ACTUAL_NATIVE_ARM_INFRA_CLEAN_SOURCE_LAYOUT_RETAINED_UNQUALIFIED",
+  "head": "d85690a4d2616d9f32f6f43169dc632eb55cfcda",
+  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-SI9-ADV12-D856-R2-ARM-A.json",
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\native-adv12-d856-failure\\root-role.log",
+  "raw_sha256": "881d206004eb450672801805cc498dfaea11c4e4e16952a257a561c20ae60bf5",
+  "observations": [
+    {
+      "control": "ROOT_DAC",
+      "elapsed": "0ms",
+      "data": {
+        "after_drop": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "initial": "PRESENT"
+      }
+    },
+    {
+      "control": "C-SB-ADV12-1",
+      "elapsed": "848ms",
+      "data": {
+        "custody": {
+          "keys": [
+            0,
+            0,
+            457,
+            [
+              "sbgk"
+            ]
+          ],
+          "keys/sbgk": [
+            0,
+            1011,
+            488,
+            [
+              "sbgk.key"
+            ]
+          ],
+          "sb": [
+            0,
+            0,
+            493,
+            [
+              "keys",
+              "trust"
+            ]
+          ],
+          "sbgk.identity": [
+            0,
+            0,
+            256,
+            1,
+            149,
+            "ENCODED"
+          ],
+          "sbgk.key": [
+            1011,
+            1011,
+            384,
+            1,
+            32
+          ],
+          "trust": [
+            0,
+            0,
+            448,
+            [
+              "sbgk.identity"
+            ]
+          ]
+        },
+        "first_start": {
+          "forks": [
+            [
+              "track_pidfd"
+            ],
+            [
+              "track_pidfd"
+            ]
+          ],
+          "key": "HEX64_NONZERO",
+          "spawns": [
+            [
+              "sbgk",
+              "keygen"
+            ],
+            [
+              "sbgk",
+              "derive"
+            ]
+          ]
+        },
+        "observer_process": [
+          {
+            "caps": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "fds": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "groups": [],
+            "identity": "OBSERVER_UID_GID",
+            "nnp": 1
+          }
+        ],
+        "observers": {
+          "1000": [
+            "EACCES",
+            "EACCES",
+            "EACCES",
+            "EACCES"
+          ],
+          "1010": [
+            "EACCES",
+            "EACCES",
+            "EACCES",
+            "EACCES"
+          ],
+          "1011": [
+            "OK",
+            "OK",
+            "EACCES",
+            "EACCES"
+          ],
+          "1012": [
+            "EACCES",
+            "EACCES",
+            "EACCES",
+            "EACCES"
+          ],
+          "1013": [
+            "EACCES",
+            "EACCES",
+            "EACCES",
+            "EACCES"
+          ]
+        },
+        "probes": [
+          "open_key",
+          "stat_key",
+          "list_keys",
+          "open_identity"
+        ],
+        "restart": {
+          "forks": [
+            [
+              "track_pidfd"
+            ]
+          ],
+          "identity_record": "UNCHANGED",
+          "key": "SAME",
+          "key_directory": "UNCHANGED",
+          "key_identity": "UNCHANGED",
+          "spawns": [
+            [
+              "sbgk",
+              "derive"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "control": "C-SB-ADV12-2",
+      "elapsed": "2165ms",
+      "data": {
+        "mount_table": "TRADER_TEST_ACTUAL",
+        "owner_level": {
+          "data_entries": [],
+          "data_identity": "UNCHANGED",
+          "forks": [],
+          "spawns": [],
+          "word": "MISSING_IDENTITY"
+        },
+        "route_b_mounted_contrast": "OPEN",
+        "serve_sbox": {
+          "exit": 78,
+          "fd3": "DEV_NULL_RDONLY",
+          "literal_data_sb": [
+            "EACCES",
+            "EACCES"
+          ],
+          "prepare_exit": 0,
+          "stderr": [
+            "SBOX_UNRESTORED_MOUNT",
+            "IMAGE operation refused"
+          ]
+        }
+      }
+    }
+  ],
+  "bounded": "ROOT_DAC and firstsbgk/restart/UIDmatrix observed exact; no fullADV12 acceptance from interrupted latercase",
+  "cause": "C-SB-ADV12-2 expects literal ABSENT but actual cappedRoot lstats EACCES; parent /data searchable assumption not qualified",
+  "cleanup": "foreign1011layout retained, uncertainty marker and native nonce retained; original2s reaper ended SBOX_ROLE_CLEANUP_UNCONFIRMED",
+  "native_namespace": {
+    "dev": 27,
+    "format": "linux-gate.role-staging.v1",
+    "ino": 27399923,
+    "run": "ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb"
+  },
+  "next": "Claude exactparent-DAC cofactor proposal and governed cleanup design; no acceptingEACCESasabsence/no chmod/chown/adoption/privatekeyread/manualrecursivecleanup. No further installedrole run before disposition."
+}

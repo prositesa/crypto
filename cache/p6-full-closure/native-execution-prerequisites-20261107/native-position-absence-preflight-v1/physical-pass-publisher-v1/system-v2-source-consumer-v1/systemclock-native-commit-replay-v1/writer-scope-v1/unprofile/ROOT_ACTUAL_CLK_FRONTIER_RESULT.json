@@ -1,0 +1,38 @@
+{
+  "grade": "ACTUAL_NATIVE_RED1_PASS2_CLEAN",
+  "head": "8d7dfea6c4cadb5e17a663b440db13e5177c8269",
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+        "kind": "failed",
+        "fingerprint": "f948364291dbccea75df2d80610bd4e81e4f0a256f1a760d286275d7a135e3f3",
+        "lines": [
+          "E       assert [\"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\", \"scripts/linux_si9_root_control.py:N [ENC-3] .read_text(): encoding 'ascii'\", \"scripts/linux_si9_root_control.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []",
+          "E",
+          "E         Left contains 3 more items, first extra item: \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\"",
+          "E",
+          "E         Full diff:",
+          "E         - []",
+          "E         + [",
+          "E         +     \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\",",
+          "E         +     'scripts/linux_si9_root_control.py:N [ENC-3] .read_text(): encoding '",
+          "E         +     \"'ascii'\",",
+          "E         +     'scripts/linux_si9_root_control.py:N [ENC-3] .read_text(): encoding '",
+          "E         +     \"'ascii'\",",
+          "E         + ]"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "raw_sha256": "4474a49763054103771039018e3a906e9ca4cf2c5a3c2ba4dd509038d25cfe6a",
+  "next": "three binary procfs readcalls adaptation; clock2passed/H1H5unrun; retain904+3+2"
+}

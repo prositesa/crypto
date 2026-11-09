@@ -1,0 +1,100 @@
+@contextmanager
+def _profile_source_completion(capsys: pytest.CaptureFixture[str]) -> Iterator[None]:  # noqa: C901, PLR0915 -- Fixed synchronous Code windows and unconditional profiler/tool retirement stay together.
+    """First16 synchronous original completions; metadata only, overhead unqualified."""
+    original = vars(BinanceMarketSource)["_source_complete"]
+    if type(original) is not FunctionType or sys.getprofile() is not None:
+        raise RuntimeError("SOURCE_PROFILE_ORIGINAL_CODE_OR_IDLE_PROFILER_REQUIRED")
+    code = original.__code__
+    owner_thread = threading.get_ident()
+    profiler = cProfile.Profile()
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(i) for i in range(6))
+    tool = next(i for i in range(6) if before[i] is None)
+    count, depth, foreign = 0, 0, 0
+
+    def entered(actual: CodeType, _offset: int) -> None:
+        nonlocal count, depth, foreign
+        if actual is not code:
+            return
+        if threading.get_ident() != owner_thread:
+            foreign += 1
+            return
+        if depth:
+            depth += 1
+        elif count < 16:
+            count += 1
+            depth = 1
+            profiler.enable(subcalls=False, builtins=False)
+
+    def finished(actual: CodeType) -> None:
+        nonlocal depth
+        if actual is not code or threading.get_ident() != owner_thread or not depth:
+            return
+        depth -= 1
+        if not depth:
+            profiler.disable()
+
+    def returned(actual: CodeType, _offset: int, _value: object) -> None:
+        finished(actual)
+
+    def unwound(actual: CodeType, _offset: int, _error: BaseException) -> None:
+        if actual is code:
+            finished(actual)
+
+    monitor.use_tool_id(tool, "native-sync-source-completion-profile")
+    try:
+        monitor.register_callback(tool, monitor.events.PY_START, entered)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+        monitor.register_callback(tool, monitor.events.PY_UNWIND, unwound)
+        monitor.set_events(tool, monitor.events.PY_UNWIND)
+        monitor.set_local_events(tool, code, monitor.events.PY_START | monitor.events.PY_RETURN)
+        yield
+    finally:
+        profiler.disable()
+        monitor.set_events(tool, 0)
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.register_callback(tool, monitor.events.PY_UNWIND, None)
+        monitor.free_tool_id(tool)
+        restored = tuple(monitor.get_tool(i) for i in range(6)) == before
+        rows = []
+        unknown = not count or bool(depth) or not restored or sys.getprofile() is not None
+        stats = profiler.getstats()
+        for entry in sorted(stats, key=lambda row: row.totaltime, reverse=True)[:20]:
+            actual = entry.code
+            if type(actual) is not type(code):
+                continue
+            filename = actual.co_filename.replace("\\", "/")
+            if len(filename) > 512 or "://" in filename or len(actual.co_name) > 128:
+                unknown = True
+                continue
+            rows.append(
+                {
+                    "filename": filename,
+                    "function": actual.co_name,
+                    "calls": entry.callcount,
+                    "recursive": entry.reccallcount,
+                    "self_s": entry.inlinetime,
+                    "inclusive_s": entry.totaltime,
+                }
+            )
+        with capsys.disabled():
+            print(  # noqa: T201 -- At most20 Code/timing rows, never arguments, bodies, locals or callers.
+                "NATIVE_SOURCE_COMPLETION_PROFILE "
+                + json.dumps(
+                    {
+                        "grade": "UNKNOWN" if unknown else "DIAGNOSTIC_OVERHEAD_UNQUALIFIED",
+                        "windows": count,
+                        "window_limit": 16,
+                        "foreign_ignored": foreign,
+                        "tools_restored": restored,
+                        "rows": rows,
+                        "limits": (
+                            "synchronous original Code only; inclusive times overlap; "
+                            "no performance acceptance"
+                        ),
+                    },
+                    sort_keys=True,
+                )
+            )

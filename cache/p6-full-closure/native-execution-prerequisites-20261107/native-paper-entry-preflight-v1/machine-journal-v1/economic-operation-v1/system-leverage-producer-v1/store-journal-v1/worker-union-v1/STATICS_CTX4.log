@@ -1,0 +1,23 @@
+line-too-long: Line too long (101 > 100)
+    --> tests\unit\service\test_native_paper_system_journal.py:1167:101
+     |
+1165 |                        "descriptor": DonorDescriptor()}[mode]
+1166 |         setattr(source, attribute, replacement)
+1167 |     before = owner.call(lambda writer: writer.query("SELECT total_changes()"), wait_timeout_ms=30000)
+     |                                                                                                     ^
+1168 |     try:
+1169 |         try:
+     |
+
+pytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`
+    --> tests\unit\service\test_native_paper_system_journal.py:1203:34
+     |
+1203 | @pytest.mark.parametrize("mode", ("alias", "type", "descriptor", "closure"))
+     |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1204 | def test_real_paper_owner_context_originals_refuse_before_first_consumer_donor(
+1205 |     tmp_path: Path, mode: str
+     |
+help: Use `list` for parameter values
+
+Found 2 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

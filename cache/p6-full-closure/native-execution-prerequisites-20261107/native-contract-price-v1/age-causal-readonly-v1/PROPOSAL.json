@@ -1,0 +1,60 @@
+{
+  "status": "READONLY_PROPOSAL_NO_PRODUCT_IMPORTS_NO_NATIVE",
+  "frozen_head": "c67334d99c46061e7d5d318224b94720b3a9d3c2",
+  "test_sha256": "d3a901d3648cc378800ebaecf51a93c8157848eefd739da9e5b525dc18939d5b",
+  "actual_assert_nodes": 64,
+  "raw_sha256": "fa6423609c746ef23ddfb170a729154636236b57c3dea66288943e5b83a34a5e",
+  "measured_x86": "expected future native market event but earlier actual age/chronology guard; clean/no teardownerror",
+  "original_order": {
+    "PaperMarket.observation": "snapshot/book/contract actual reads then one now=provided immutable operation_clock.monotonic_ns(); any mark/top/contract age rejects BEFORE mark/contract eventUTC future guard",
+    "locations": [
+      "market.py:76-85",
+      "market.py:86-90",
+      "test:1036-1049"
+    ],
+    "fixture": "4s agecase directly precedesfuturecase; future wait only establishes contract.event_ms progress, not mark/top freshness; no unique culprit inferred"
+  },
+  "diagnostic_proposal": {
+    "scope": "ONLY context around existing future pytest.raises call; original inline capture_clock/call/arguments/order/data/4s/budget/94 asserted intent held",
+    "events": "local BRANCH_LEFT|BRANCH_RIGHT +PY_YIELD ONLY exact original observation age genexpr Code; same actual original predicate/captured clock",
+    "selection": "actual runtime original function rawClassslot/code; unique genexpr freevars now,max_age_ns; dis actualruntime one first chained <= POP_JUMP_IF_FALSE to obtain negative path; reject unknown shape as UNKNOWN",
+    "classification": [
+      "label each actual yielded predicate in original tuple order MARK/TOP/CONTRACT",
+      "false first comparison branch => FUTURE_MONO",
+      "nonnegative firstcomparison +yieldedbadTrue => STALE",
+      "nonnegative+badFalse => IN_RANGE",
+      "not evaluated after any shortcircuit => UNREACHED",
+      "missing/mismatched branch/event/overflow => UNKNOWN"
+    ],
+    "forbidden": "no frame/locals/arguments/stack/price/stamp/body reads or logging; no additional clock/market/latest reads; no method replacement/global events",
+    "bounds": "one current observerthread, atmost3yield classifications/fixed1branch peryield; overflow/unmatched UNKNOWN; onlyunused toolid; unconditional ownlocal events/callbacks/tool cleanup and original function/code identity check",
+    "output": "failure-only exception note enum statuses+unknown/overflow; preserve original failure/type/oracles; do not print values",
+    "attribution_limit": "only instrumented actualcall, observer overhead UNQUALIFIED; future UTC checks UNREACHED when ageguardfails; no ARM cause inferred"
+  },
+  "stdlib_host_probe": {
+    "python": "3.14.6",
+    "actual_local_events_supported": true,
+    "synthetic_results": [
+      [
+        "IN_RANGE",
+        "IN_RANGE",
+        "IN_RANGE"
+      ],
+      [
+        "FUTURE_MONO"
+      ],
+      [
+        "IN_RANGE",
+        "STALE"
+      ],
+      [
+        "IN_RANGE",
+        "IN_RANGE",
+        "FUTURE_MONO"
+      ]
+    ],
+    "own_tool_cleanup": true,
+    "native_scope": "NONE"
+  },
+  "source_edits": "NONE; whole source bytes unchanged, no patchapplied"
+}

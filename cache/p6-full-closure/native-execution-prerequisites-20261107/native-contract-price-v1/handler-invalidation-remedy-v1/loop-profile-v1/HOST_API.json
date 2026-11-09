@@ -1,0 +1,169 @@
+{
+  "grade": "HOST_ACTUAL_STDLIB_CALLBACK_API_ONLY_NO_PRODUCT_IMPORT_NATIVE_OR_AUTHORITY_PROOF",
+  "python": "3.14.6",
+  "helper_sha256": "02c86b29f7bcd09e327192071cbab1999af3a03565a54fa8cb5693208ee12e87",
+  "cases": [
+    {
+      "actual_real_selector_loop": true,
+      "profiler_off_at_every_selector_wait": true,
+      "idle_checks": 276,
+      "report": {
+        "cap_reached": true,
+        "eligible_callbacks": 276,
+        "foreign_ignored": 1,
+        "grade": "DIAGNOSTIC_OVERHEAD_UNQUALIFIED",
+        "limits": "synchronous original callback Code only; inclusive times overlap; partial callback coverage and overhead cannot establish the whole wait or TCP cause; no performance acceptance",
+        "right_censored": false,
+        "rows": [
+          {
+            "calls": 256,
+            "filename": "C:/Users/NSDAA/CRYPTO/_wf/codex-01a187fc/host_loop_callback_profile.py",
+            "function": "scenario",
+            "inclusive_s": 0.0415931,
+            "recursive": 0,
+            "self_s": 0.0003008
+          },
+          {
+            "calls": 256,
+            "filename": "C:/Users/NSDAA/CRYPTO/_wf/codex-01a187fc/host_loop_callback_profile.py",
+            "function": "actual_child",
+            "inclusive_s": 0.041046700000000005,
+            "recursive": 0,
+            "self_s": 0.0206952
+          },
+          {
+            "calls": 256256,
+            "filename": "C:/Users/NSDAA/CRYPTO/_wf/codex-01a187fc/host_loop_callback_profile.py",
+            "function": "<genexpr>",
+            "inclusive_s": 0.0203515,
+            "recursive": 0,
+            "self_s": 0.0203515
+          },
+          {
+            "calls": 256,
+            "filename": "C:/Python314/Lib/asyncio/base_events.py",
+            "function": "call_soon",
+            "inclusive_s": 0.0005644000000000001,
+            "recursive": 0,
+            "self_s": 0.0001873
+          },
+          {
+            "calls": 256,
+            "filename": "C:/Python314/Lib/asyncio/base_events.py",
+            "function": "_call_soon",
+            "inclusive_s": 0.00034760000000000005,
+            "recursive": 0,
+            "self_s": 0.0002066
+          },
+          {
+            "calls": 511,
+            "filename": "C:/Python314/Lib/asyncio/tasks.py",
+            "function": "sleep",
+            "inclusive_s": 0.0002456,
+            "recursive": 0,
+            "self_s": 0.00020020000000000001
+          },
+          {
+            "calls": 256,
+            "filename": "C:/Python314/Lib/asyncio/events.py",
+            "function": "__init__",
+            "inclusive_s": 0.000141,
+            "recursive": 0,
+            "self_s": 0.00011640000000000001
+          },
+          {
+            "calls": 511,
+            "filename": "C:/Python314/Lib/asyncio/tasks.py",
+            "function": "__sleep0",
+            "inclusive_s": 4.5400000000000006e-05,
+            "recursive": 0,
+            "self_s": 4.5400000000000006e-05
+          },
+          {
+            "calls": 256,
+            "filename": "C:/Python314/Lib/asyncio/base_events.py",
+            "function": "_check_closed",
+            "inclusive_s": 2.9500000000000002e-05,
+            "recursive": 0,
+            "self_s": 2.9500000000000002e-05
+          },
+          {
+            "calls": 256,
+            "filename": "C:/Python314/Lib/asyncio/base_events.py",
+            "function": "get_debug",
+            "inclusive_s": 2.46e-05,
+            "recursive": 0,
+            "self_s": 2.46e-05
+          }
+        ],
+        "tools_restored": true,
+        "window_limit": 256,
+        "windows": 256
+      }
+    },
+    {
+      "actual_handle_unwind_original_error_identity": true,
+      "report": {
+        "cap_reached": false,
+        "eligible_callbacks": 1,
+        "foreign_ignored": 0,
+        "grade": "DIAGNOSTIC_OVERHEAD_UNQUALIFIED",
+        "limits": "synchronous original callback Code only; inclusive times overlap; partial callback coverage and overhead cannot establish the whole wait or TCP cause; no performance acceptance",
+        "right_censored": false,
+        "rows": [
+          {
+            "calls": 1,
+            "filename": "C:/Users/NSDAA/CRYPTO/_wf/codex-01a187fc/host_loop_callback_profile.py",
+            "function": "fail",
+            "inclusive_s": 8.000000000000001e-07,
+            "recursive": 0,
+            "self_s": 8.000000000000001e-07
+          }
+        ],
+        "tools_restored": true,
+        "window_limit": 256,
+        "windows": 1
+      }
+    },
+    {
+      "actual_context_end_inside_callback_unknown": true,
+      "report": {
+        "cap_reached": false,
+        "eligible_callbacks": 1,
+        "foreign_ignored": 0,
+        "grade": "UNKNOWN",
+        "limits": "synchronous original callback Code only; inclusive times overlap; partial callback coverage and overhead cannot establish the whole wait or TCP cause; no performance acceptance",
+        "right_censored": true,
+        "rows": [
+          {
+            "calls": 1,
+            "filename": "C:/Users/NSDAA/CRYPTO/_wf/codex-01a187fc/host_loop_callback_profile.py",
+            "function": "partial",
+            "inclusive_s": 6.83e-05,
+            "recursive": 0,
+            "self_s": 4.2000000000000004e-06
+          },
+          {
+            "calls": 1,
+            "filename": "C:/Python314/Lib/contextlib.py",
+            "function": "__exit__",
+            "inclusive_s": 6.41e-05,
+            "recursive": 0,
+            "self_s": 1.7100000000000002e-05
+          },
+          {
+            "calls": 1,
+            "filename": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/loop-profile-v1/HELPER.pyfrag",
+            "function": "_profile_loop_callbacks",
+            "inclusive_s": 4.7000000000000004e-05,
+            "recursive": 0,
+            "self_s": 4.7000000000000004e-05
+          }
+        ],
+        "tools_restored": true,
+        "window_limit": 256,
+        "windows": 1
+      }
+    }
+  ]
+}

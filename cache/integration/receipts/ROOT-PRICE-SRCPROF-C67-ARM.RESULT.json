@@ -1,0 +1,236 @@
+{
+  "label": "ROOT-PRICE-SRCPROF-C67-ARM",
+  "head": "c67334d99c46061e7d5d318224b94720b3a9d3c2",
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "raw_sha256": "443b5c1c0371efff63d5e3254546587c757eb1f74a22622f9d70cc96bc8abb3a",
+  "grade": "NATIVE_ARM_RED_CALL_AND_TEARDOWN_CLEAN",
+  "actual": "book remainsBUFFERING; correctorigin connect2s timeout, 0HTTPdepthrequests; originalAnyIOunclosed",
+  "diagnostics": [
+    {
+      "tag": "NATIVE_BOOK_WAIT_DIAG",
+      "metadata": {
+        "actual_rest_depth_requests": 0,
+        "books": [
+          {
+            "buffered": 106,
+            "building": true,
+            "last_anomaly": null,
+            "last_update_id": null,
+            "state": "BUFFERING"
+          }
+        ],
+        "closed_transport_rules": [
+          "transport:connect:deadline_expired",
+          "transport:connect:deadline_expired",
+          "transport:connect:deadline_expired"
+        ],
+        "counters": {
+          "attach_refused": 0,
+          "builds_completed": 0,
+          "builds_failed": 0,
+          "builds_started": 1,
+          "depth_events": 106,
+          "depth_frames_lost": 0,
+          "depth_unwatched": 0,
+          "depth_venue_mismatches": 0,
+          "events_applied": 0,
+          "links_lost": 0,
+          "snapshots_failed": 3,
+          "snapshots_loaded": 0,
+          "snapshots_requested": 4,
+          "snapshots_stale": 0
+        },
+        "grade": "COUNTER_METADATA_ONLY",
+        "loop_lag": {
+          "p99_ms": 1287.580844,
+          "samples": 36
+        },
+        "request_deadlines_ms": {
+          "connect_ms": 2000,
+          "read_ms": 1000,
+          "total_ms": 6000,
+          "write_ms": 2000
+        },
+        "same_expected_futures_origin": true,
+        "snapshot_faults": {
+          "TIMEOUT": 3
+        },
+        "snapshot_faults_truncated": false
+      }
+    },
+    {
+      "tag": "NATIVE_SOURCE_COMPLETION_PROFILE",
+      "metadata": {
+        "foreign_ignored": 0,
+        "grade": "DIAGNOSTIC_OVERHEAD_UNQUALIFIED",
+        "limits": "synchronous original Code only; inclusive times overlap; no performance acceptance",
+        "rows": [
+          {
+            "calls": 9110,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader_domain/market_source.py",
+            "function": "_clone",
+            "inclusive_s": 0.55270794,
+            "recursive": 8995,
+            "self_s": 0.046867872000000005
+          },
+          {
+            "calls": 12299,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader_domain/market_source.py",
+            "function": "_typed",
+            "inclusive_s": 0.5515948740000001,
+            "recursive": 12170,
+            "self_s": 0.057771839000000005
+          },
+          {
+            "calls": 16,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader/admin/ctl/market_source.py",
+            "function": "_consume",
+            "inclusive_s": 0.42654215900000003,
+            "recursive": 0,
+            "self_s": 0.00012579800000000002
+          },
+          {
+            "calls": 16,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader/risk/market_source.py",
+            "function": "_publish",
+            "inclusive_s": 0.42629198700000004,
+            "recursive": 0,
+            "self_s": 0.0006815990000000001
+          },
+          {
+            "calls": 16,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader_domain/market_source.py",
+            "function": "_copy_market_value",
+            "inclusive_s": 0.422983761,
+            "recursive": 0,
+            "self_s": 5.487e-05
+          },
+          {
+            "calls": 1412,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader_domain/market_source.py",
+            "function": "<genexpr>",
+            "inclusive_s": 0.39161220900000004,
+            "recursive": 0,
+            "self_s": 0.002515644
+          },
+          {
+            "calls": 51,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader_domain/market_source.py",
+            "function": "_checked_fields",
+            "inclusive_s": 0.342798716,
+            "recursive": 6,
+            "self_s": 0.000995234
+          },
+          {
+            "calls": 6,
+            "filename": "<string>",
+            "function": "__init__",
+            "inclusive_s": 0.313022582,
+            "recursive": 0,
+            "self_s": 2.8734000000000003e-05
+          },
+          {
+            "calls": 2,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader_domain/quality_publication.py",
+            "function": "copy_quality_pass",
+            "inclusive_s": 0.27085953,
+            "recursive": 0,
+            "self_s": 1.6559000000000002e-05
+          },
+          {
+            "calls": 2,
+            "filename": "<string>",
+            "function": "__init__",
+            "inclusive_s": 0.27080286400000003,
+            "recursive": 0,
+            "self_s": 2.4961e-05
+          },
+          {
+            "calls": 2,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader_domain/quality_publication.py",
+            "function": "__post_init__",
+            "inclusive_s": 0.27077790300000004,
+            "recursive": 0,
+            "self_s": 0.0013270080000000002
+          },
+          {
+            "calls": 6905,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader_domain/quality_publication.py",
+            "function": "<genexpr>",
+            "inclusive_s": 0.269524301,
+            "recursive": 6094,
+            "self_s": 0.005435747
+          },
+          {
+            "calls": 130,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader_domain/quality_publication.py",
+            "function": "_row",
+            "inclusive_s": 0.24841227700000001,
+            "recursive": 0,
+            "self_s": 0.0006674480000000001
+          },
+          {
+            "calls": 2844,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader_domain/quality_publication.py",
+            "function": "_tuple",
+            "inclusive_s": 0.246543544,
+            "recursive": 2642,
+            "self_s": 0.010914599
+          },
+          {
+            "calls": 130,
+            "filename": "<string>",
+            "function": "__init__",
+            "inclusive_s": 0.245111292,
+            "recursive": 0,
+            "self_s": 0.0007021800000000001
+          },
+          {
+            "calls": 130,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader_domain/quality_publication.py",
+            "function": "__post_init__",
+            "inclusive_s": 0.233406455,
+            "recursive": 0,
+            "self_s": 0.001957172
+          },
+          {
+            "calls": 1510,
+            "filename": "/usr/local/lib/python3.14/typing.py",
+            "function": "get_type_hints",
+            "inclusive_s": 0.18934091,
+            "recursive": 0,
+            "self_s": 0.08707278800000001
+          },
+          {
+            "calls": 15,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader/admin/ctl/market_source.py",
+            "function": "_updates",
+            "inclusive_s": 0.186737121,
+            "recursive": 6,
+            "self_s": 0.000180893
+          },
+          {
+            "calls": 1,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader/admin/ctl/market_source.py",
+            "function": "_quality_updates",
+            "inclusive_s": 0.136041408,
+            "recursive": 0,
+            "self_s": 4.3589000000000006e-05
+          },
+          {
+            "calls": 50,
+            "filename": "/data/test-runs/ROOT-PRICE-SRCPROF-C67-ARM-20261109T140207Z/A/work/src/trader_domain/market_source.py",
+            "function": "__post_init__",
+            "inclusive_s": 0.135485714,
+            "recursive": 27,
+            "self_s": 0.000121293
+          }
+        ],
+        "tools_restored": true,
+        "window_limit": 16,
+        "windows": 16
+      }
+    }
+  ],
+  "limits": "16syncwindows/overheadunqualified; totals overlap and do not attribute entire1.288slooplag or TCPcause. No performance/data/deadline waiver."
+}

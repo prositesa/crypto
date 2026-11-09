@@ -1,0 +1,59 @@
+Looking in links: /opt/wheels/safebox
+Processing /opt/wheels/safebox/cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (from -r /opt/wheels/safebox.lock (line 18))
+Processing /opt/wheels/safebox/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl (from -r /opt/wheels/safebox.lock (line 23))
+Processing /opt/wheels/safebox/pycparser-3.0-py3-none-any.whl (from -r /opt/wheels/safebox.lock (line 27))
+Processing /opt/wheels/safebox/websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (from -r /opt/wheels/safebox.lock (line 31))
+Installing collected packages: websockets, pycparser, cryptography, cffi
+
+Successfully installed cffi-2.1.1 cryptography-50.0.2 pycparser-3.0 websockets-17.2
+Processing /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
+Installing collected packages: trader-safebox-bootstrap
+Successfully installed trader-safebox-bootstrap-0
+ADV12-OBSERVED ROOT_DAC 0ms {"after_drop":[0,0,0,0,0],"initial":"PRESENT"}
+ADV12-OBSERVED C-SB-ADV12-1 848ms {"custody":{"keys":[0,0,457,["sbgk"]],"keys/sbgk":[0,1011,488,["sbgk.key"]],"sb":[0,0,493,["keys","trust"]],"sbgk.identity":[0,0,256,1,149,"ENCODED"],"sbgk.key":[1011,1011,384,1,32],"trust":[0,0,448,["sbgk.identity"]]},"first_start":{"forks":[["track_pidfd"],["track_pidfd"]],"key":"HEX64_NONZERO","spawns":[["sbgk","keygen"],["sbgk","derive"]]},"observer_process":[{"caps":[0,0,0,0,0],"fds":[0,1,2,3,4],"groups":[],"identity":"OBSERVER_UID_GID","nnp":1}],"observers":{"1000":["EACCES","EACCES","EACCES","EACCES"],"1010":["EACCES","EACCES","EACCES","EACCES"],"1011":["OK","OK","EACCES","EACCES"],"1012":["EACCES","EACCES","EACCES","EACCES"],"1013":["EACCES","EACCES","EACCES","EACCES"]},"probes":["open_key","stat_key","list_keys","open_identity"],"restart":{"forks":[["track_pidfd"]],"identity_record":"UNCHANGED","key":"SAME","key_directory":"UNCHANGED","key_identity":"UNCHANGED","spawns":[["sbgk","derive"]]}}
+ADV12-OBSERVED C-SB-ADV12-2 2165ms {"mount_table":"TRADER_TEST_ACTUAL","owner_level":{"data_entries":[],"data_identity":"UNCHANGED","forks":[],"spawns":[],"word":"MISSING_IDENTITY"},"route_b_mounted_contrast":"OPEN","serve_sbox":{"exit":78,"fd3":"DEV_NULL_RDONLY","literal_data_sb":["EACCES","EACCES"],"prepare_exit":0,"stderr":["SBOX_UNRESTORED_MOUNT","IMAGE operation refused"]}}
+Traceback (most recent call last):
+  File "/scratch/linux-gate-installed-role/ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb/source/work/scripts/linux_si9_root_control.py", line 1740, in run_installed_role
+    receipt = _adv12_oracle(work, timer, layout)
+  File "/scratch/linux-gate-installed-role/ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb/source/work/scripts/linux_si9_root_control.py", line 1484, in _adv12_oracle
+    require(_wait(pid, timer) == 0)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb/source/work/scripts/linux_si9_root_control.py", line 47, in require
+    raise ControlError("SI9_ROOT_CONTROL_REFUSED")
+_governed_installed_role_control.ControlError: SI9_ROOT_CONTROL_REFUSED
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/scratch/linux-gate-installed-role/ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb/source/work/scripts/linux_si9_root_control.py", line 1583, in _adv12_layout_cleanup
+    _adv12_layout_retire(layout, cleanup)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb/source/work/scripts/linux_si9_root_control.py", line 1500, in _adv12_layout_retire
+    require(_role_directory_entries(layout.fd) == [])
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb/source/work/scripts/linux_si9_root_control.py", line 47, in require
+    raise ControlError("SI9_ROOT_CONTROL_REFUSED")
+_governed_installed_role_control.ControlError: SI9_ROOT_CONTROL_REFUSED
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/scratch/linux-gate-installed-role/ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb/source/work/scripts/linux_gate.py", line 5875, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/scratch/linux-gate-installed-role/ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb/source/work/scripts/linux_gate.py", line 5865, in main
+    return _dispatch(args)
+  File "/scratch/linux-gate-installed-role/ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb/source/work/scripts/linux_gate.py", line 5808, in _dispatch
+    return ROUTER_SIDE[args.command](args)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/scratch/linux-gate-installed-role/ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb/source/work/scripts/linux_gate.py", line 5795, in <lambda>
+    "router-role-inner": lambda args: router_role_inner_main(args.run),
+                                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb/source/work/scripts/linux_gate.py", line 5175, in router_role_inner_main
+    else module.run_installed_role(adv12=True)
+         ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb/source/work/scripts/linux_si9_root_control.py", line 1763, in run_installed_role
+    removed = _role_cleanup(prefixes, owner, (payload, directory), layout)
+  File "/scratch/linux-gate-installed-role/ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb/source/work/scripts/linux_si9_root_control.py", line 1634, in _role_cleanup
+    raise ControlError("SBOX_ROLE_CLEANUP_UNCONFIRMED") from failure
+_governed_installed_role_control.ControlError: SBOX_ROLE_CLEANUP_UNCONFIRMED

@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-system-journal",
+ "label": "ROOT-SYSTEM-FIRST-BE645-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ROOT-SYSTEM-FIRST-BE645-X86-A",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once"
+ ],
+ "before": {
+  "utc": "2026-11-09T13:38:13Z",
+  "head": "be64553e1506f1fc101fef3c4c02531320b690a0",
+  "tree": "4591d3a99442563c6f4bda726756bbeecf724e73",
+  "status_porcelain": [],
+  "tracked_files": 2549,
+  "tracked_index_sha256": "8b70ce22ec1e6c3540dec80e2d949e55473d0574f0f03ab56e512ad1c17af30d"
+ },
+ "after": {
+  "utc": "2026-11-09T13:39:58Z",
+  "head": "be64553e1506f1fc101fef3c4c02531320b690a0",
+  "tree": "4591d3a99442563c6f4bda726756bbeecf724e73",
+  "status_porcelain": [],
+  "tracked_files": 2549,
+  "tracked_index_sha256": "8b70ce22ec1e6c3540dec80e2d949e55473d0574f0f03ab56e512ad1c17af30d"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 4",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - collect: tests/unit/service/test_native_paper_system_journal.py",
+  "RED ROOT-SYSTEM-FIRST-BE645-X86-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

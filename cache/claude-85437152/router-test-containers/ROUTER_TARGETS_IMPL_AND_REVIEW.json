@@ -1,0 +1,168 @@
+{
+  "summary": "Implement the closed router test-target selector (test/test2/test3) in linux_gate and review it independently",
+  "agentCount": 2,
+  "logs": [],
+  "result": {
+    "impl": {
+      "commit": "0e136f2e1 (branch claude/p6-router-targets, parent d85690a4d, local only, not pushed)",
+      "files_changed": [
+        "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/scripts/linux_gate.py",
+        "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scaffold/test_linux_gate_router.py",
+        "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scaffold/test_linux_gate.py"
+      ],
+      "nodes_changed": [
+        "scripts/linux_gate.py: module docstring (router target paragraph, CLI lines, per-container lock note); comments above ROUTER_MANIFEST and ROUTER_TARGET_VARIABLE",
+        "scripts/linux_gate.py NEW constants: ROUTER_DEFAULT_TARGET='test', ROUTER_TEST_TARGETS (MappingProxyType: test->(root@172.31.0.3, trader-test), test2->(root@172.31.0.4, trader-test2), test3->(root@172.31.0.5, trader-test3)), ROUTER_PRODUCT_HOSTS={172.31.0.2, trader-vps}. ROUTER_TEST_HOST, ROUTER_TEST_HOSTNAME, ROUTER_TARGET_VALUE unchanged",
+        "scripts/linux_gate.py NEW validate_target(name), target_hostname(name)",
+        "scripts/linux_gate.py RouterJob: new field target (default 'test'), validated in __post_init__; parts() keeps it",
+        "scripts/linux_gate.py job_document: adds 'target' only when not the default (a default job document is byte-identical to before); load_job: reads and validates 'target' (default 'test')",
+        "scripts/linux_gate.py target_problems(..., *, expected=ROUTER_TEST_HOSTNAME): checks the chosen target's own host name; refuses an expected name that is not a test container's",
+        "scripts/linux_gate.py this_target_problems(expected=ROUTER_TEST_HOSTNAME)",
+        "scripts/linux_gate.py RouterSide.target: Callable[[str], list[str]] (it is given the expected host name)",
+        "scripts/linux_gate.py router_inner_main: reads job.json first (a read only), then side.target(target_hostname(job.target)) plus scratch_problem, before the owner record and the lock",
+        "scripts/linux_gate.py NEW _address(host)",
+        "scripts/linux_gate.py RouterTarget: new 4th field name (default 'test'); __post_init__ refuses unknown names, the product host (172.31.0.2/trader-vps, case-insensitive), another target's address, and any host/port for test2/test3 except their literal login on port 22; new property hostname",
+        "scripts/linux_gate.py router_target(manifest, home, *, name='test'): default keeps the test_host/test_port meaning; test2/test3 use their literal login and are REFUSED (InfraError) when the manifest names test_host or test_port; a test_host on the product or on another target's address is refused",
+        "scripts/linux_gate.py NEW router_lock(target), target_record(target), target_note(target)",
+        "scripts/linux_gate.py target_answer_problems(code, output, *, expected=ROUTER_TEST_HOSTNAME)",
+        "scripts/linux_gate.py RouterLink.default(name='test')",
+        "scripts/linux_gate.py check_target: expected = link.target.hostname, and the message names that host name",
+        "scripts/linux_gate.py NEW check_link(link, job): UsageError when the link's target is not the job's",
+        "scripts/linux_gate.py _router_run: check_link first; the progress line names the target; the busy message names router_lock(link.target)",
+        "scripts/linux_gate.py _router_role_run: check_link first (before courier mkdir); nothing else changed",
+        "scripts/linux_gate.py router_role_inner_main: load_job and the closed-job check now come before this_target_problems(target_hostname(job.target)); no other change",
+        "scripts/linux_gate.py router_role_main: RouterLink.default(job.target); the success/RED summary gets 'target' and the verdict line ends with the target. INFRA summary unchanged",
+        "scripts/linux_gate.py router_main: RouterLink.default(job.target); summary gets a top-level 'target' {name, hostname, host, lock}; the INFRA/RED/GREEN verdict lines end with '; target <name> (<hostname> at <host>)'",
+        "scripts/linux_gate.py _parser: --target {test,test2,test3} default test on arm64, router-pytest, router-gate (router-inner/clean/role-inner get none: the job carries it); _router_job_of passes target",
+        "tests/unit/scaffold/test_linux_gate_router.py helpers: TARGETS, HOSTNAMES, _test_container(expected), NEW _container(hostname), _FakeRouter.asked, _main (default(name) per target), product(expected) in test_the_router_side_refuses_the_product_container_before_anything_runs; test_a_router_leg_runs_in_order_and_removes_its_directory gets extra asserts (default target, no 'target' in the job, summary target, verdict line)",
+        "tests/unit/scaffold/test_linux_gate_router.py NEW (appended at the module end; the original prefix is byte-identical, checked with cmp): test_the_target_selector_is_closed_and_each_value_is_one_literal_container, test_a_target_outside_the_closed_selector_is_refused[17 params], test_the_product_container_is_never_a_target_of_any_selector_value[3], test_the_manifest_moves_only_the_default_target_and_never_onto_another_container, test_each_target_accepts_only_its_own_host_name[3x4], test_the_router_side_checks_the_host_name_of_its_own_target[3], test_router_inner_refuses_a_container_that_answers_another_targets_host_name[3] (Linux-only), test_the_job_carries_its_target_only_when_it_is_not_the_default[3], test_distinct_targets_never_share_a_lock_while_one_target_always_does, test_each_test_containers_own_lock_serialises_only_its_own_runs (Linux-only), test_a_run_on_another_target_goes_only_to_its_literal_container_and_names_it[3], test_a_target_whose_container_answers_another_host_name_is_refused_before_anything_is_made[6], test_a_busy_target_names_its_own_lock, test_the_router_commands_take_the_target_and_default_to_test, test_a_link_to_another_target_than_the_jobs_is_refused_before_anything_reaches_the_router, test_installed_role_inner_checks_the_host_name_of_its_jobs_target[3]",
+        "tests/unit/scaffold/test_linux_gate.py NEW test_the_arm64_command_runs_on_the_chosen_test_container (appended)"
+      ],
+      "cli": "C:/Python314/python.exe -I scripts/linux_gate.py router-pytest --leg A|B [--label L] [--target test|test2|test3] [-- node ids]   (example: router-pytest --leg A --target test2 --label X -- tests/unit/scaffold). Also router-gate --label L --target test3, arm64 --label L --target test2, and router-pytest --leg A --root-control sbox-installed-adv12 --target test2. --target goes before '--'. Leaving it out means test (trader-test at root@172.31.0.3, or the manifest's test_host/test_port), exactly as before. Any other value exits 2 at argparse.",
+      "local_checks": "ruff check, ruff format --check and mypy on the 3 changed files: clean ('All checks passed', 'Success: no issues found in 3 source files'). lint-imports: 'Contracts: 32 kept, 0 broken'. Host pytest (Windows; base = git archive of d85690a4d run the same way) on test_linux_gate_router.py + test_linux_gate.py + test_linux_gate_serial.py: after 39 failed, 412 passed, 2 skipped; base 35 failed, 355 passed, 2 skipped. The after-failure set is exactly the base's 35 plus 4 new Linux-only nodes, all failing on host for the same reasons as the base's (no os.getuid, no fcntl): test_router_inner_refuses_a_container_that_answers_another_targets_host_name[test|test2|test3] and test_each_test_containers_own_lock_serialises_only_its_own_runs. Every base failure is Windows-only (getuid, fcntl, symlink privilege WinError 1314, O_DIRECTORY, resource). The adv12 selection (-k adv12) in test_linux_gate_router.py: 25 passed. The other importers of scripts.linux_gate (test_root_namespace_view.py, test_linux_si9_root_control.py, test_linux_gate_serial.py): 60 failed, 86 passed, 1 skipped, the same failure set as base (Windows-only). tests/safebox/gate/test_si5c_system.py cannot be collected on Windows (no module 'resource'), at base and after. No native, router, Docker or ssh run was made.",
+      "pregate": "GIT_OPTIONAL_LOCKS=0 C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base d85690a4d -> 'base d85690a4d merge-base d85690a4d, HEAD 0e136f2e1, 3 changed files (3 .py)' / 'PREGATE GREEN (static). Now run the focused leg on the 2 affected paths ...: run_with_receipt.py <worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_router.py'",
+      "deviations": [
+        "There was no laptop-side lock to separate, and I added none. Runs are serialised by the existing router-side flock (/data/test-runs/.runner.lock), which lives in each container's own /data, as does /data/test-venv. Laptop run directories are numbered with an atomic mkdir, and staging uses unique tempdirs. The new router_lock(target) only NAMES the lock as <host>:/data/test-runs/.runner.lock (used in the busy message and the summary). Tests show distinct targets get distinct lock names and the same target the same one. A Linux-only flock test shows two runs dirs do not block each other while one runs dir refuses a second run.",
+        "The router-run marker LINUX_GATE_TARGET is still 'trader-test' on all three containers. All three run the same image, so router-only tests (si5c latency) run on test2/test3 too. router_paths and on_router_target are unchanged; the container is named by the summary and the verdict line.",
+        "Manifest decision: test_host/test_port keep their current meaning for the default target only. For test2/test3, a manifest that names either key is REFUSED (InfraError) rather than ignored: the keys describe the default container, and silently ignoring them would hide that the manifest moved it. The real manifest names neither key, so nothing changes today. The shared 'identity' key path is still used by every target.",
+        "Extra hardening beyond the minimum: RouterTarget refuses the product host (172.31.0.2 or trader-vps, case-insensitive) and another target's address for every target. This includes a default manifest override, which before was refused only later by the hostname/protected-path probe.",
+        "Check order changed. router_inner_main now reads job.json (read only) before the target and scratch check, so it knows which host name to expect. router_role_inner_main now loads the job and runs the closed-job check before the target check. All of these are pure refusals before any owner record, lock, scope or privileged work. RouterSide.target now takes the expected host name, and the test helpers _test_container/product were updated for that.",
+        "Kept unchanged on purpose so the root-control/adv12 exact-shape nodes stay as they are: the router-side result.json, so the si9-fd3 envelope test stays exact; and the role-path INFRA summary, so the sbox-installed-role/adv12 INFRA summary equality tests stay exact. The role success/RED summary and its verdict line do carry the target.",
+        "check_link raises UsageError (exit 2) on a link/job target mismatch, which only programmatic misuse can cause. On the role path this leaves an empty laptop run directory with no summary.",
+        "scratch_problem's message still says 'trader-test does not run the image trader-test 0.1.3' on every target, because an existing test pins that exact text."
+      ],
+      "open_items": [
+        "No native evidence: trader-test2/trader-test3 do not exist, and no router, Docker or ssh run was made. The Linux-only unit tests must run in the coordinator's x86 Docker focused legs: the 4 new ones named in local_checks, plus the existing router-side tests that use the changed _side/_test_container helpers (for example test_a_router_job_runs_its_part_in_a_fresh_tree_and_writes_its_result, test_the_router_side_refuses_the_product_container_before_anything_runs, test_closed_root_job_preserves_outer_router_envelope_and_result_lifetime[A|B]).",
+        "Pregate gap: its affected list printed only the 2 changed test files. It missed the other importers of scripts.linux_gate: tests/unit/scaffold/test_linux_gate_serial.py, tests/unit/scaffold/test_linux_si9_root_control.py, tests/unit/scaffold/test_root_namespace_view.py and tests/safebox/gate/test_si5c_system.py (lesson 17/53 class, scripts.* modules). The focused leg should include them. The pregate tool's owner should fix the graph.",
+        "User/RouterOS acts before test2/test3 can be used: create the containers with host names exactly trader-test2 and trader-test3, root key login (image 0.1.3), a root-owned 0755 /scratch, their own /data on the NVMe (test-runs, test-venv) and none of the ROUTER_PROTECTED paths. Extend the br-vps forward rule, which today accepts the laptop to 172.31.0.2-172.31.0.3 tcp/22 only, to .4/.5. The first ssh to each records its host key (accept-new).",
+        "_wf run_with_receipt.py writes <worktree>/.cache/linux-gate/<label>/receipt.json and canonical receipts/<label>.json keyed by label. Concurrent runs on different targets need distinct labels, or their receipts overwrite each other. linux_gate's own run directories do not collide.",
+        "Coordinator steps not done here: HANDOFF notice for this shared-infrastructure change (PARALLEL WORK LAW 4), readme-answers record of the release, and AGENTS.md 'What is on the router' once the containers exist. Nothing was pushed."
+      ]
+    },
+    "review": {
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "non-blocking",
+          "file": "scripts/linux_gate.py",
+          "claim": "The new address check that keeps the product container out only compares the host as text. A manifest test_host that spells 172.31.0.2 another way still makes the laptop open SSH to trader-vps and run target_command there.",
+          "evidence": "HOST_RE (line 483) accepts host parts like 'trader@172.31.2', 'root@172.31.0.02' and 'root@2887712770'. _address (3048) only takes the text after '@' and lowercases it, and line 3071 tests membership in ROUTER_PRODUCT_HOSTS {'172.31.0.2','trader-vps'} on that raw text. Both getaddrinfo on Windows and inet_aton on glibc read these short, octal and decimal forms as 172.31.0.2. So router_target() (default branch, 3113-3115) accepts the override, and check_target (4836) runs target_command (3192-3199, read-only) on trader-vps as trader using the agent key. The remote check still refuses before anything is created: the host name is trader-vps, uid 1000 is not root, and /data/tape exists. So no run reaches trader-vps, and this is no regression, because there was no text-level check before. The claim 'refuses the product container' and the test test_the_product_container_is_never_a_target_of_any_selector_value (tests line 2936) only cover the canonical spellings. Suggested fix: when the address contains only digits, dots and x/hex characters, require str(ipaddress.IPv4Address(address)) == address, and refuse it otherwise. DNS names and ssh-config aliases (for example a trailing-dot 'trader-vps.') cannot be closed by text checks, so the remote probe stays the real authority."
+        },
+        {
+          "severity": "note",
+          "file": "scripts/linux_gate.py",
+          "claim": "The deploy manifest can still move the default target to any user@host:port. 'No arbitrary host' holds only for the CLI and environment variables.",
+          "evidence": "router_target lines 3113-3115 keep the old test_host/test_port override for 'test'. The new test at tests line 2971-2972 explicitly accepts trader@10.0.0.9:2222. The manifest is .cache/sync-router/manifest.json, which sync-state mirrors from every machine. This matches 'default unchanged', and the hostname, root and product-data probe still decides. The real manifest currently names no test_host/test_port, so test2 and test3 are not blocked by the refusal at 3116-3122."
+        },
+        {
+          "severity": "non-blocking",
+          "file": "scripts/linux_gate.py",
+          "claim": "Results that end in INFRA do not always name the target.",
+          "evidence": "router_role_main's INFRA summary (lines 5780-5790) has no 'target' key, and the function returns EXIT_INFRA without printing a line. In router_main, an InfraError raised before the progress line at 4921 (for example the mkrun failure at 4864-4866, 'cannot create a run directory under /data/test-runs ...') only reaches main's 'RED infrastructure: ...' line (6042), which names no target, and no summary.json is written. GREEN, RED and judged-INFRA summaries and verdict lines do carry target_record and target_note (5818, 5826, 5860, 5874, 5888). The gap affects only outcomes that are unqualified and cannot support a merge."
+        },
+        {
+          "severity": "note",
+          "file": "tests/unit/scaffold/test_linux_gate_router.py",
+          "claim": "The tests that separate the locks show that the label strings differ and that RouterLock is independent per directory. They cannot show that each container really has its own /data.",
+          "evidence": "test_distinct_targets_never_share_a_lock_while_one_target_always_does (3060) compares router_lock() strings, which are only a description: every target uses the same /data/test-runs/.runner.lock path. test_each_test_containers_own_lock_serialises_only_its_own_runs (3079) uses two tmp directories. Real separation depends on the user's RouterOS mounts (nvme1/test2/data and so on). If two containers shared one data directory, the flock still works on the one router kernel, so runs would wait for each other (safe) instead of running in parallel. The actual guarantee that a job never runs in another target's container comes from the per-target hostname checks at 4837, 2966 and 5307, and those are tested."
+        },
+        {
+          "severity": "note",
+          "file": "tests/unit/scaffold/test_linux_gate_router.py",
+          "claim": "A test still replaces this_target_problems with a stub that would now give the wrong answer. Nothing reaches the stub any more, so this is not a failure today.",
+          "evidence": "Line 2647 sets monkeypatch.setattr(gate, 'this_target_problems', list). router_role_inner_main now runs load_job and the closed-job check (5299-5306) before the target check (5307). For root_control si9-fd3 the refusal comes first, so the stub is never called. If it were called, list('trader-test') would return a non-empty list of characters and the target check would refuse instead of passing. Better: a one-argument stub that returns []."
+        },
+        {
+          "severity": "note",
+          "file": "scripts/linux_gate.py",
+          "claim": "A few texts and one probe test still assume the default container trader-test, which is wrong or misleading on test2 and test3.",
+          "evidence": "scratch_problem at 2676 prints 'trader-test does not run the image trader-test 0.1.3' whatever the target is. The ROUTER_ONLY_REASON skip text (503-505) also names trader-test. tests/probes/test_router_p0.py:22 asserts socket.gethostname() == 'trader-test'; it runs only with -m probes, which validate_router_pytest_args allows, so it would fail on test2 or test3. The router-run marker LINUX_GATE_TARGET=trader-test staying the same on every container is a documented choice (lines 385-389) and works correctly."
+        },
+        {
+          "severity": "note",
+          "file": "scripts/linux_gate.py",
+          "claim": "Checked and correct: no code path aims a non-default target at the default container's host or host name; every refusal path is in place; the default behaviour and the receipt inputs are unchanged.",
+          "evidence": "ROUTER_TEST_HOST and ROUTER_TEST_HOSTNAME appear only in the selector table, the default branch of router_target, the RouterTarget field defaults (any non-default name with the default host is refused at 3073-3075) and default parameters that every caller passes explicitly (4837, 2966, 5307). check_link (4846-4852) runs before the tempdir, probe and staging in _router_run (4911) and _router_role_run (5045). The --target choices exist only on arm64, router-pytest and router-gate; the router-side subcommands do not accept it, and no environment variable is read (only openssh_tool reads SystemRoot). job_document (2034) leaves out the target for the default, so the default pack, job.json and role binding are byte-identical to before. load_job (2052) and RouterJob.__post_init__ (1932) validate the target; parts() keeps it through dataclasses.replace. Laptop run directories are created atomically as run-NNNN (1686-1699) and staging uses a per-run TemporaryDirectory or run_dir/courier, so two targets share no lock, state or run name on the laptop; a second run on the same target meets the same /data/test-runs flock, and the role path takes that lock too (5320). _clean, _root_role_host_cleanup (5028 re-probes the link's own target), the source guard and the source pins are unchanged. No literal sha256 pin of scripts/linux_gate.py exists in MANIFEST.toml, tests/hardening or tests/architecture. No external caller of RouterLink.default, router_target or RouterTarget exists under scripts, src, deploy or _wf."
+        }
+      ]
+    }
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Implement"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Review"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "implement:router-targets",
+      "phaseIndex": 1,
+      "phaseTitle": "Implement",
+      "agentId": "a534ad2e0a683b9ef",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1794231126429,
+      "queuedAt": 1794231126410,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "0e136f2e1 (branch claude/p6-router-targets, parent d85690a4…",
+      "promptPreview": "You implement one bounded task released by its owner. Work ONLY in the git worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f, on branch claude/p6-router-targets (created from d85690a4d, clean). Commit locally (message ending with \"Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\"); do NOT push, switch branches, run Docker, the router, ssh, or any linux_gate ga…",
+      "promptFramed": true,
+      "lastProgressAt": 1794232906419,
+      "tokens": 348195,
+      "toolCalls": 124,
+      "durationMs": 1779989,
+      "resultPreview": "{\"commit\":\"0e136f2e1 (branch claude/p6-router-targets, parent d85690a4d, local only, not pushed)\",\"files_changed\":[\"C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/scripts/linux_gate.py\",\"C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/scaffold/test_linux_gate_router.py\",\"C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd2…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "review:router-targets",
+      "phaseIndex": 2,
+      "phaseTitle": "Review",
+      "agentId": "a56d447d634b677ab",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1794232906530,
+      "queuedAt": 1794232906505,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "PASS",
+      "promptPreview": "You are an independent skeptical reviewer. READ ONLY: never edit, commit, checkout or stash in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f; use only \"GIT_OPTIONAL_LOCKS=0 git -C C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f show/diff/log\" and cat. No Docker, pytest legs, ssh or router.\n\nReview git diff d85690a4d..0e136f2e1 (branch claude/p6-rou…",
+      "promptFramed": true,
+      "lastProgressAt": 1794233461155,
+      "tokens": 225331,
+      "toolCalls": 52,
+      "durationMs": 554625,
+      "resultPreview": "{\"verdict\":\"PASS\",\"findings\":[{\"severity\":\"non-blocking\",\"file\":\"scripts/linux_gate.py\",\"claim\":\"The new address check that keeps the product container out only compares the host as text. A manifest test_host that spells 172.31.0.2 another way still makes the laptop open SSH to trader-vps and run target_command there.\",\"evidence\":\"HOST_RE (line 483) accepts host parts like 'trader@172.31.2', 'root…"
+    }
+  ],
+  "totalTokens": 573526,
+  "totalToolCalls": 176
+}

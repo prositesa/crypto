@@ -1,0 +1,684 @@
+diff --git a/src/trader/execution/settings_writes.py b/src/trader/execution/settings_writes.py
+index b386c33ff..52c14bfd3 100644
+--- a/src/trader/execution/settings_writes.py
++++ b/src/trader/execution/settings_writes.py
+@@ -145,24 +145,30 @@ class SettingsWriter:
+         """Make the symbol ISOLATED at the planned leverage, or say why the entry is NOT_SENT."""
+         if type(target) is not SettingTarget:
+             raise SettingsError("SETTINGS_TARGET_REFUSED")
++        _members = _require_native_paper_settings_writer(
++            _NATIVE_PAPER_SETTINGS_WRITER_COMPLETION, verdict=True
++        )
++        if type(_members) is not tuple or len(_members) != len(("READY", "NOT_SENT")):
++            raise SettingsError("PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED")
++        _ready, _not_sent = _members
+         leverage = target.planned_leverage
+         codes = self._check.check(target.key, leverage=leverage, margin_type=MarginType.ISOLATED)
+         if codes:
+-            return SettingsOutcome(SettingsVerdict.NOT_SENT, codes[0], None)
++            return SettingsOutcome(_not_sent, codes[0], None)
+         modes = await self._modes_refused()
+         if modes is not None:
+-            return SettingsOutcome(SettingsVerdict.NOT_SENT, modes, None)
++            return SettingsOutcome(_not_sent, modes, None)
+         config = await self._config(target.key)
+         if config is None:
+-            return SettingsOutcome(SettingsVerdict.NOT_SENT, RiskCode.STATE_NOT_RESTORED, None)
++            return SettingsOutcome(_not_sent, RiskCode.STATE_NOT_RESTORED, None)
+         margin_ok = config.margin_type is MarginType.ISOLATED
+         if margin_ok and config.leverage == leverage:
+-            return SettingsOutcome(SettingsVerdict.READY, None, leverage)
++            return SettingsOutcome(_ready, None, leverage)
+         quiet = await self._quiet(target.key)
+         if quiet is not True:
+             # A position or a working order of ours (or facts we cannot read): never written.
+             code = RiskCode.STATE_NOT_RESTORED if quiet is None else RiskCode.POSITION_CONFLICT
+-            return SettingsOutcome(SettingsVerdict.NOT_SENT, code, None)
++            return SettingsOutcome(_not_sent, code, None)
+         writes: list[WriteOperation] = []
+         if not margin_ok:
+             writes.append(WriteOperation.MARGIN_TYPE)
+@@ -266,23 +272,25 @@ class SettingsWriter:
+     async def _read_back(
+         self, target: SettingTarget, leverage: int, writes: tuple[WriteOperation, ...]
+     ) -> SettingsOutcome:
++        _members = _require_native_paper_settings_writer(
++            _NATIVE_PAPER_SETTINGS_WRITER_COMPLETION, verdict=True
++        )
++        if type(_members) is not tuple or len(_members) != len(("READY", "NOT_SENT")):
++            raise SettingsError("PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED")
++        _ready, _not_sent = _members
+         config = await self._config(target.key)
+         if config is None:
+-            return SettingsOutcome(
+-                SettingsVerdict.NOT_SENT, RiskCode.STATE_NOT_RESTORED, None, writes
+-            )
++            return SettingsOutcome(_not_sent, RiskCode.STATE_NOT_RESTORED, None, writes)
+         if config.margin_type is not MarginType.ISOLATED:
+             return SettingsOutcome(
+-                SettingsVerdict.NOT_SENT,
++                _not_sent,
+                 RiskCode.ACCOUNT_MODE_UNSUPPORTED,
+                 config.leverage,
+                 writes,
+             )
+         if config.leverage != leverage:
+-            return SettingsOutcome(
+-                SettingsVerdict.NOT_SENT, RiskCode.LIMIT_LEVERAGE, config.leverage, writes
+-            )
+-        return SettingsOutcome(SettingsVerdict.READY, None, leverage, writes)
++            return SettingsOutcome(_not_sent, RiskCode.LIMIT_LEVERAGE, config.leverage, writes)
++        return SettingsOutcome(_ready, None, leverage, writes)
+ 
+ 
+ def _exchange_code(report: SystemReport) -> int | None:
+@@ -312,9 +320,33 @@ from types import FunctionType as _SettingFunctionType  # noqa: E402 - defining
+ 
+ 
+ # No settings algorithm changes: consumers obtain the originals from this completion.
+-def _complete_native_paper_settings_writer() -> _SettingCallable[[], tuple[type[object], ...]]:
++def _complete_native_paper_settings_writer() -> _SettingCallable[..., object]:
+     namespace = globals()
+     kinds = (SettingsWriter, SettingTarget, SettingsOutcome, SettingAuditEntry)
++    verdict_kind = SettingsVerdict
++    verdict_meta = type(verdict_kind)
++    verdict_meta_mro: tuple[type[object], ...] = type.__getattribute__(verdict_meta, "__mro__")
++    verdict_meta_lookups = tuple(
++        (base, name, vars(base).get(name))
++        for base in verdict_meta_mro
++        for name in ("__getattribute__", "__getattr__", "__eq__", "__hash__")
++    )
++    verdict_mro = verdict_kind.__mro__
++    verdict_layout = tuple(vars(verdict_kind).items())
++    verdict_lookups = tuple(
++        (base, name, vars(base).get(name))
++        for base in verdict_mro
++        for name in ("__getattribute__", "__getattr__", "__dict__", "__eq__", "__hash__")
++    )
++    verdict_operations = tuple(
++        (value, value.__code__, value.__globals__)
++        for _base, _name, value in (*verdict_meta_lookups, *verdict_lookups)
++        if type(value) is _SettingFunctionType
++    )
++    verdict_members = tuple(
++        (name, member, tuple(object.__getattribute__(member, "__dict__").items()))
++        for name, member in verdict_kind.__members__.items()
++    )
+     for kind in kinds:
+         vars(_setting_copyreg)["_slotnames"](kind)
+     classes = tuple(
+@@ -337,7 +369,41 @@ def _complete_native_paper_settings_writer() -> _SettingCallable[[], tuple[type[
+     exchange_code = _exchange_code
+     exchange_role = (exchange_code.__code__, exchange_code.__globals__)
+ 
+-    def definition() -> tuple[type[object], ...]:
++    def definition(*, verdict: object = False) -> object:
++        keywords = definition.__kwdefaults__
++        if (
++            type(verdict) is not bool
++            or definition.__defaults__ is not definition_defaults
++            or keywords is not definition_keywords
++            or type(keywords) is not dict
++            or len(keywords) != 1
++            or any(type(key) is not str or key != "verdict" for key in keywords)
++            or keywords.get("verdict") is not False
++        ):
++            raise SettingsError("PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED")
++        if (
++            namespace.get("SettingsVerdict") is not verdict_kind
++            or type(verdict_kind) is not verdict_meta
++            or type.__getattribute__(verdict_meta, "__mro__") != verdict_meta_mro
++            or any(vars(base).get(name) is not value for base, name, value in verdict_meta_lookups)
++            or any(
++                operation.__code__ is not code or operation.__globals__ is not original_globals
++                for operation, code, original_globals in verdict_operations
++            )
++            or verdict_kind.__mro__ != verdict_mro
++            or any(vars(verdict_kind).get(name) is not value for name, value in verdict_layout)
++            or any(vars(base).get(name) is not value for base, name, value in verdict_lookups)
++        ):
++            raise SettingsError("PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED")
++        for name, member, fields in verdict_members:
++            actual = object.__getattribute__(member, "__dict__")
++            if vars(verdict_kind).get(name) is not member or any(
++                actual.get(key) is not value for key, value in fields
++            ):
++                raise SettingsError("PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED")
++        if verdict:
++            members = {name: member for name, member, _fields in verdict_members}
++            return members["READY"], members["NOT_SENT"]
+         if (
+             any(
+                 namespace.get(name) is not kind
+@@ -359,6 +425,8 @@ def _complete_native_paper_settings_writer() -> _SettingCallable[[], tuple[type[
+             raise SettingsError("PAPER_SETTINGS_ORIGINAL_WRITER_REQUIRED")
+         return kinds
+ 
++    definition_defaults = definition.__defaults__
++    definition_keywords = definition.__kwdefaults__
+     return definition
+ 
+ 
+@@ -377,9 +445,7 @@ from typing import cast as _setting_cast  # noqa: E402 - defining completion onl
+ 
+ 
+ # One defining issuance. No supplied getter, tuple, type or callback creates it.
+-def _issue_native_paper_setting_writer_completion() -> tuple[
+-    object, _SettingCallable[[object], object]
+-]:
++def _issue_native_paper_setting_writer_completion() -> tuple[object, _SettingCallable[..., object]]:
+     namespace = globals()
+     original = _setting_cast("_SettingFunctionType", _native_paper_settings_writer)
+     declaration = _NATIVE_PAPER_SETTINGS_WRITER_ROLE
+@@ -388,7 +454,18 @@ def _issue_native_paper_setting_writer_completion() -> tuple[
+     contents = tuple(cell.cell_contents for cell in closure or ())
+     issued = object()
+ 
+-    def require(candidate: object) -> object:
++    def require(candidate: object, *, verdict: object = False) -> object:
++        keywords = require.__kwdefaults__
++        if (
++            type(verdict) is not bool
++            or require.__defaults__ is not require_defaults
++            or keywords is not require_keywords
++            or type(keywords) is not dict
++            or len(keywords) != 1
++            or any(type(key) is not str or key != "verdict" for key in keywords)
++            or keywords.get("verdict") is not False
++        ):
++            raise ValueError("PAPER_SETTINGS_DEFINING_COMPLETION_CHANGED")
+         # Identity is checked BEFORE even a getter or a declaration field is read.
+         if candidate is not issued:
+             raise ValueError("PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION")
+@@ -405,8 +482,10 @@ def _issue_native_paper_setting_writer_completion() -> tuple[
+             )
+         ):
+             raise ValueError("PAPER_SETTINGS_DEFINING_COMPLETION_CHANGED")
+-        return original()
++        return original(verdict=verdict)
+ 
++    require_defaults = require.__defaults__
++    require_keywords = require.__kwdefaults__
+     return issued, require
+ 
+ 
+diff --git a/src/trader/risk/native_paper.py b/src/trader/risk/native_paper.py
+index fc559c136..19a6cdc4f 100644
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -1947,6 +1947,7 @@ _SYSTEM_WORK: ContextVar[NativePaperWork | None] = ContextVar(
+ _SYSTEM_CONTEXT_GET = ContextVar.get
+ _SYSTEM_CONTEXT_SET = ContextVar.set
+ _SYSTEM_CONTEXT_RESET = ContextVar.reset
++_SYSTEM_NATIVE_IDENT = get_ident
+ _SYSTEM_CURRENT_THREAD = current_thread
+ _SYSTEM_CURRENT_THREAD_CODE = current_thread.__code__
+ 
+@@ -1959,7 +1960,9 @@ def _system_execution_current(work: NativePaperWork) -> tuple[object, ...]:
+     execution = captured.system_execution
+     if captured.kind is not NativePaperWorkKind.SYSTEM or execution is None:
+         raise InvalidCommit("PAPER_SYSTEM_ISSUED_EXECUTION_REQUIRED")
+-    runtime, job, future, pool, retained, writer_pool, writer_thread = execution
++    runtime, job, future, pool, retained, writer_pool, writer_thread, retained_id, writer_id = (
++        execution
++    )
+     storage = _system_actor_operation("_system_runtime_storage")(captured.system, runtime)
+     job_state = object.__getattribute__(job, "__dict__")
+     writer = captured.backend._writer  # noqa: SLF001 -- Original issued work/physical execution custody.
+@@ -1973,7 +1976,13 @@ def _system_execution_current(work: NativePaperWork) -> tuple[object, ...]:
+         or object.__getattribute__(writer, "__dict__").get("_executor") is not writer_pool
+         or retained not in object.__getattribute__(pool, "__dict__").get("_threads", ())
+         or writer_thread not in object.__getattribute__(writer_pool, "__dict__").get("_threads", ())
+-        or _SYSTEM_CURRENT_THREAD() not in (retained, writer_thread)
++        or type(retained_id) is not int
++        or type(writer_id) is not int
++        or _SYSTEM_NATIVE_IDENT() not in (retained_id, writer_id)
++        or not (
++            (_SYSTEM_NATIVE_IDENT() == retained_id and _SYSTEM_CURRENT_THREAD() is retained)
++            or (_SYSTEM_NATIVE_IDENT() == writer_id and _SYSTEM_CURRENT_THREAD() is writer_thread)
++        )
+     ):
+         raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_PHYSICAL_EXECUTION_CHANGED")
+     return execution
+@@ -1995,7 +2004,19 @@ def _bind_system_execution(work: NativePaperWork, runtime: object) -> None:
+     if (
+         type(execution) is not tuple
+         or len(execution)
+-        != len(("runtime", "job", "future", "pool", "retained", "writer_pool", "writer_thread"))
++        != len(
++            (
++                "runtime",
++                "job",
++                "future",
++                "pool",
++                "retained",
++                "writer_pool",
++                "writer_thread",
++                "retained_id",
++                "writer_id",
++            )
++        )
+         or storage.get("_job") is not execution[1]
+     ):
+         raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_REQUIRED")
+@@ -2060,7 +2081,9 @@ def _make_system_execution_originals() -> tuple[
+         )
+         for kind in (NativePaperWork, _WorkCapture)
+     )
++    native_ident = _SYSTEM_NATIVE_IDENT
+     thread = _SYSTEM_CURRENT_THREAD
++    thread_active = thread.__globals__.get("_active")
+     code, original_globals = thread.__code__, thread.__globals__
+ 
+     def check() -> None:
+@@ -2081,6 +2104,9 @@ def _make_system_execution_originals() -> tuple[
+             or namespace.get("_SYSTEM_CONTEXT_GET") is not ContextVar.get
+             or namespace.get("_SYSTEM_CONTEXT_SET") is not ContextVar.set
+             or namespace.get("_SYSTEM_CONTEXT_RESET") is not ContextVar.reset
++            or namespace.get("_SYSTEM_NATIVE_IDENT") is not native_ident
++            or thread.__globals__.get("get_ident") is not native_ident
++            or thread.__globals__.get("_active") is not thread_active
+             or namespace.get("_SYSTEM_CURRENT_THREAD") is not thread
+             or thread.__code__ is not code
+             or thread.__globals__ is not original_globals
+@@ -3449,7 +3475,18 @@ class _NativePaperIssuer:
+         # withdrawal, so their defining code is checked in BOTH lifetime modes.
+         for name, operation, code, globals_, method in self.economic:
+             actual = vars(self.kind).get(name) if method else namespace.get(name)
+-            if name == "_native_system_context":
++            if name == "_home":
++                if (
++                    type(actual) is not staticmethod
++                    or type(code) is not tuple
++                    or len(code) != len(("code", "descriptor"))
++                    or actual is not code[1]
++                    or actual.__func__ is not operation
++                ):
++                    raise InvalidCommit("native PAPER original economic operation changed")
++                original_code = code[0]
++                actual = actual.__func__
++            elif name == "_native_system_context":
+                 if type(operation) is not FunctionType:
+                     raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_CONTEXT_FUNCTION_REQUIRED")
+                 if type(code) is not tuple or len(code) != len(("code", "closure", "contents")):
+@@ -3546,10 +3583,17 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
+         ("_NATIVE_FLAT_PORTS_CANONICAL", False),
+     ):
+         operation = vars(kind).get(name) if method else namespace.get(name)
++        descriptor = operation
++        if name == "_home":
++            if type(descriptor) is not staticmethod:
++                raise InvalidCommit("native PAPER concrete economic declaration required")
++            operation = descriptor.__func__
+         if type(operation) is not FunctionType or operation.__globals__ is not namespace:
+             raise InvalidCommit("native PAPER concrete economic declaration required")
+         code: object = operation.__code__
+-        if name == "_native_system_context":
++        if name == "_home":
++            code = (code, descriptor)
++        elif name == "_native_system_context":
+             closure = operation.__closure__
+             if closure is None:
+                 raise InvalidCommit("PAPER_SYSTEM_DEFINING_CLOSED_CONTEXT_REQUIRED")
+diff --git a/src/trader/risk/paper_prepared.py b/src/trader/risk/paper_prepared.py
+index 96f2e016b..143f3f4da 100644
+--- a/src/trader/risk/paper_prepared.py
++++ b/src/trader/risk/paper_prepared.py
+@@ -258,7 +258,9 @@ def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completi
+     ) -> tuple[tuple[_Surface, ...] | None, tuple[tuple[object, ...], ...]]:
+         if value is None:
+             return None, ()
+-        if type(value) is not tuple or len(value) != len(("job", "future", "pool", "event")):
++        if type(value) is not tuple or len(value) != len(
++            ("job", "future", "pool", "event", "thread")
++        ):
+             raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_FOREIGN_WORKER_DECLARATION_REQUIRED")
+         if any(type(surface) is not surface_kind for surface in value):
+             raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_FOREIGN_WORKER_SURFACE_REQUIRED")
+@@ -305,7 +307,9 @@ def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completi
+         if any(
+             vars(module).get(name) is not baseline[0]
+             for name, baseline in zip(
+-                ("RetainedJob", "Future", "ThreadPoolExecutor", "Event"), expected[1], strict=True
++                ("RetainedJob", "Future", "ThreadPoolExecutor", "Event", "Thread"),
++                expected[1],
++                strict=True,
+             )
+         ):
+             return False
+diff --git a/src/trader/sys/service/paper_financial_source.py b/src/trader/sys/service/paper_financial_source.py
+index 1d8d5bb2d..c9166d018 100644
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -1914,7 +1914,7 @@ class NativePaperFinancialSource:
+             before = owner.repository._capture_root()
+ 
+             def read_setting(writer: WriterConnection) -> PaperSaved | None:
+-                _economic_store_method(paper, "_home")(paper, writer)
++                _economic_store_method(paper, "_home")(writer)
+                 return cast(
+                     "PaperSaved | None", _economic_store_method(paper, "latest")(paper, venue.scope)
+                 )
+@@ -2959,7 +2959,7 @@ def _economic_store_method(paper: PaperRepository, name: str) -> FunctionType:
+ 
+ 
+ def _economic_barrier(paper: PaperRepository, writer: WriterConnection) -> None:
+-    _economic_store_method(paper, "_home")(paper, writer)
++    _economic_store_method(paper, "_home")(writer)
+     if writer.transaction_active:
+         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_PHYSICAL_BARRIER_REQUIRED")
+ 
+diff --git a/src/trader/sys/service/paper_runtime.py b/src/trader/sys/service/paper_runtime.py
+index 809d8610c..1b6cc4b93 100644
+--- a/src/trader/sys/service/paper_runtime.py
++++ b/src/trader/sys/service/paper_runtime.py
+@@ -11,7 +11,7 @@ import asyncio
+ import weakref
+ from concurrent.futures import Future, ThreadPoolExecutor
+ from dataclasses import dataclass
+-from threading import Event
++from threading import Event, Thread
+ from typing import TYPE_CHECKING, cast
+ 
+ from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
+@@ -532,7 +532,24 @@ class NativePaperRuntime:
+         writer_threads = tuple(object.__getattribute__(writer_pool, "__dict__")["_threads"])
+         if len(retained) != 1 or len(writer_threads) != 1 or future.done():
+             raise RuntimeError("PAPER_SYSTEM_PENDING_SINGLE_WORKER_REQUIRED")
+-        return self, job, future, pool, retained[0], writer_pool, writer_threads[0]
++        retained_thread, writer_thread = retained[0], writer_threads[0]
++        if type(retained_thread) is not Thread or type(writer_thread) is not Thread:
++            raise RuntimeError("PAPER_SYSTEM_ORIGINAL_THREAD_REQUIRED")
++        retained_id = object.__getattribute__(retained_thread, "__dict__").get("_ident")
++        writer_id = object.__getattribute__(writer_thread, "__dict__").get("_ident")
++        if type(retained_id) is not int or type(writer_id) is not int:
++            raise RuntimeError("PAPER_SYSTEM_ORIGINAL_NATIVE_THREAD_ID_REQUIRED")
++        return (
++            self,
++            job,
++            future,
++            pool,
++            retained_thread,
++            writer_pool,
++            writer_thread,
++            retained_id,
++            writer_id,
++        )
+ 
+     @staticmethod
+     def _run_system(
+@@ -706,7 +723,7 @@ class NativePaperRuntime:
+ 
+ 
+ _SYSTEM_WORKER_SURFACES = tuple(
+-    _surface(kind) for kind in (RetainedJob, Future, ThreadPoolExecutor, Event)
++    _surface(kind) for kind in (RetainedJob, Future, ThreadPoolExecutor, Event, Thread)
+ )
+ 
+ 
+diff --git a/src/trader/sys/service/paper_settings.py b/src/trader/sys/service/paper_settings.py
+index 898f6931e..406ac73c5 100644
+--- a/src/trader/sys/service/paper_settings.py
++++ b/src/trader/sys/service/paper_settings.py
+@@ -211,7 +211,7 @@ class NativePaperSettings:
+         _CONSTRUCTED.add(self)
+         _ISSUED[self] = weakref.ref(owners)
+ 
+-    async def prepare(self, intent: TradeIntent, *, deadline_ns: int) -> SettingsOutcome:
++    async def prepare(self, intent: TradeIntent, *, deadline_ns: int) -> SettingsOutcome:  # noqa: PLR0915 -- One original settings/physical outcome lifetime; defining verdict adds only a closed metadata read.
+         """Original settings machine, with actual no-order SYSTEM and audited outcome."""
+         owners = _owned(self)
+         records, planning = owners.records, owners.planning
+@@ -243,7 +243,6 @@ class NativePaperSettings:
+                     EXEC_REPORT_WAIT_MS,
+                 )
+             )
+-            from trader.execution.settings_writes import SettingsVerdict  # noqa: PLC0415
+             from trader_domain.risk_inputs import best_bracket_table  # noqa: PLC0415 -- Original pure table selector; H5 validates the same actual inputs.
+             from trader_domain.venue_write_binding import WriteOperation  # noqa: PLC0415
+ 
+@@ -285,7 +284,14 @@ class NativePaperSettings:
+                 outcome = await writer_kind.prepare(writer, target)
+                 _owned(self)
+                 _definitions()
+-                if outcome.verdict is SettingsVerdict.READY and outcome.writes:
++                verdicts = _require_native_paper_settings_writer(
++                    _NATIVE_PAPER_SETTINGS_WRITER_COMPLETION, verdict=True
++                )
++                if type(verdicts) is not tuple:
++                    raise NativePaperSettingsUnavailableError(
++                        "PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED"
++                    )
++                if outcome.verdict is verdicts[0] and outcome.writes:
+                     if outcome.writes != (WriteOperation.LEVERAGE,) or len(audit.entries) != 1:
+                         raise NativePaperSettingsUnavailableError(
+                             "PAPER_SETTINGS_EXACT_NATIVE_LEVERAGE_WRITE_REQUIRED"
+diff --git a/tests/unit/service/test_native_paper_system_settings.py b/tests/unit/service/test_native_paper_system_settings.py
+index c6033319b..53a293739 100644
+--- a/tests/unit/service/test_native_paper_system_settings.py
++++ b/tests/unit/service/test_native_paper_system_settings.py
+@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, cast
+ import pytest
+ 
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.execution import test_settings_writes as legacy_setting_cases
+ from tests.unit.marketdata.support import run_async
+ from tests.unit.risk.support import make_intent
+ from tests.unit.scaffold.test_hypothesis import run_bounded
+@@ -30,6 +31,7 @@ from tests.unit.service import test_native_paper_order_records as actor_cases
+ from tests.unit.service import test_native_paper_read_data as read_cases
+ from tests.unit.service import test_native_paper_system_journal as system_cases
+ from tests.unit.service.test_native_paper_initial_state import physical_census
++from trader.execution import settings_writes as writer_module
+ from trader.execution.settings_writes import SettingsVerdict
+ from trader.risk import engine as risk_module
+ from trader.risk import native_paper as native_module
+@@ -39,6 +41,7 @@ from trader.sys.service import paper_financial_source as source_module
+ from trader.sys.service import paper_order_records as record_module
+ from trader.sys.service import paper_plans as plan_module
+ from trader.sys.service import paper_runtime as runtime_module
++from trader.sys.service import paper_settings as setting_module
+ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+ 
+ if TYPE_CHECKING:
+@@ -57,6 +60,140 @@ __all__ = ["initial_inputs"]
+ FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+ 
+ 
++_VERDICT_CONTROL = r"""
++import importlib
++import sys
++from pathlib import Path
++sys.path.insert(0, str(Path(sys.argv[1]) / "src"))
++mode = sys.argv[2]
++module = importlib.import_module("trader.execution.settings_writes")
++original = module.SettingsVerdict
++ready = original.READY
++calls = []
++def donor(*args):
++    calls.append("getter")
++    raise AssertionError("donated verdict member getter ran")
++if mode == "alias":
++    class Meta(type):
++        def __getattr__(cls, name):
++            return donor(name)
++    class Foreign(metaclass=Meta):
++        pass
++    module.SettingsVerdict = Foreign
++elif mode == "member":
++    value = object.__getattribute__(ready, "__dict__")["_value_"]
++    object.__setattr__(ready, "_value_", "FOREIGN")
++elif mode == "descriptor":
++    type.__setattr__(original, "READY", property(donor))
++else:
++    raise AssertionError(mode)
++try:
++    assert "trader.sys.service.paper_settings" not in sys.modules
++    consumer = importlib.import_module("trader.sys.service.paper_settings")
++    try:
++        consumer._definitions()
++    except module.SettingsError as failure:
++        assert str(failure) == "PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED"
++    else:
++        raise AssertionError("cold verdict donation accepted")
++    assert not calls
++finally:
++    module.SettingsVerdict = original
++    if mode == "member":
++        object.__setattr__(ready, "_value_", value)
++    elif mode == "descriptor":
++        type.__setattr__(original, "READY", ready)
++consumer._definitions()
++kinds = module._require_native_paper_settings_writer(
++    module._NATIVE_PAPER_SETTINGS_WRITER_COMPLETION
++)
++assert len(kinds) == 4 and kinds[-1] is module.SettingAuditEntry
++assert not calls
++print("PAPER_SETTINGS_ORIGINAL_VERDICT_RESTORED_OK")
++"""
++
++
++@pytest.mark.parametrize("mode", ["alias", "member", "descriptor"])
++def test_verdict_defining_completion_refuses_cold_donors(mode: str) -> None:
++    root = Path(__file__).resolve().parents[3]
++    result = run_bounded(
++        [sys.executable, "-I", "-W", "error", "-c", _VERDICT_CONTROL, str(root), mode],
++        cwd=root,
++        env=dict(os.environ),
++        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
++    )
++    assert result.returncode == 0, (result.stdout, result.stderr)
++    assert result.stdout.splitlines() == ["PAPER_SETTINGS_ORIGINAL_VERDICT_RESTORED_OK"]
++
++
++def test_actual_settings_entry_and_original_legacy_writer_refuse_verdict_donors(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Real native binding and original legacy algorithm, no fabricated approval."""
++    legacy = legacy_setting_cases.flat_rig()
++    original = writer_module.SettingsVerdict
++    ready = original.READY
++
++    async def scenario() -> None:
++        async with economic_cases._actual_owners(initial_inputs, monkeypatch) as actual:
++            coordinator = setting_module.NativePaperSettings(
++                runtime=actual.case.runtime, records=actual.records, plans=actual.plans
++            )
++            try:
++                before = await physical_census(actual.case)
++                for mode in ("alias", "member", "descriptor"):
++                    calls: list[str] = []
++
++                    def donor(*_args: object, bucket: list[str] = calls) -> object:
++                        bucket.append("verdict")
++                        raise AssertionError("donated verdict getter ran")
++
++                    class Meta(type):
++                        def __getattr__(cls, name: str) -> object:
++                            return donor(name)
++
++                    class Foreign(metaclass=Meta):
++                        pass
++
++                    value = object.__getattribute__(ready, "__dict__")["_value_"]
++                    if mode == "alias":
++                        monkeypatch.setattr(writer_module, "SettingsVerdict", Foreign)
++                    elif mode == "member":
++                        object.__setattr__(ready, "_value_", "FOREIGN")
++                    else:
++                        type.__setattr__(original, "READY", property(donor))
++                    try:
++                        with pytest.raises(
++                            writer_module.SettingsError,
++                            match=r"^PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED$",
++                        ):
++                            await coordinator.prepare(
++                                make_intent(),
++                                deadline_ns=actual.case.paper.owner.clock.monotonic_ns()
++                                + FUNCTIONAL_NS,
++                            )
++                        with pytest.raises(
++                            writer_module.SettingsError,
++                            match=r"^PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED$",
++                        ):
++                            await legacy.writer.prepare(legacy_setting_cases.target())
++                        assert calls == []
++                    finally:
++                        monkeypatch.setattr(writer_module, "SettingsVerdict", original)
++                        object.__setattr__(ready, "_value_", value)
++                        type.__setattr__(original, "READY", ready)
++                    coordinator.check_current()
++                    assert await physical_census(actual.case) == before
++                # Preserve the existing legacy full write/read-back algorithm;
++                # this Sim/Memory path supplies no native PAPER permission.
++                restored = await legacy.writer.prepare(legacy_setting_cases.target())
++                assert restored.verdict is ready
++            finally:
++                coordinator.close()
++
++    run_async(scenario())
++
++
+ _WORKER_COMPLETION_CONTROL = r"""
+ import importlib
+ import sys
+@@ -251,7 +388,7 @@ def _actual_system_worker_controls(  # noqa: C901, PLR0915 -- One retained origi
+     tool = available[0]
+     seen = {"controls": False, "retained": False, "writer": False, "economic": False}
+ 
+-    def returned(code: CodeType, offset: int, result: object) -> None:  # noqa: PLR0915 -- Keep all before-effect controls on this same genuine physical Work.
++    def returned(code: CodeType, offset: int, result: object) -> None:  # noqa: C901, PLR0915 -- Keep all before-effect controls on this same genuine physical Work.
+         del offset
+         if code is economic_code and not seen["economic"]:
+             seen["economic"] = True
+@@ -331,6 +468,50 @@ def _actual_system_worker_controls(  # noqa: C901, PLR0915 -- One retained origi
+         assert len(foreign_errors) == 1
+         assert type(foreign_errors[0]) is InvalidCommit
+ 
++        # A copied Context on another real Thread must also fail when Python's
++        # current_thread helper would be fooled by a changed stdlib global.
++        prepared, begin, observed, restored = (threading.Event() for _ in range(4))
++        spoof_errors: list[BaseException] = []
++        leaf_calls: list[str] = []
++        copied_context = copy_context()
++        execution = work._capture.system_execution
++        assert execution is not None
++        retained_ident = execution[7]
++
++        def spoofed_ident() -> int:
++            leaf_calls.append("get_ident")
++            return cast("int", retained_ident)
++
++        def spoofed_foreign() -> None:
++            prepared.set()
++            assert begin.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++            try:
++                copied_context.run(require, captured)
++            except BaseException as failure:  # noqa: BLE001 -- Assert the original refusal and preserve unexpected failures below.
++                spoof_errors.append(failure)
++            finally:
++                observed.set()
++                assert restored.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++
++        spoofed = threading.Thread(target=spoofed_foreign)
++        spoofed.start()
++        try:
++            assert prepared.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++            with monkeypatch.context() as patch:
++                patch.setattr(threading, "get_ident", spoofed_ident)
++                begin.set()
++                assert observed.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                assert leaf_calls == []
++        finally:
++            # Restore the real C alias BEFORE either Thread's original cleanup.
++            restored.set()
++            begin.set()
++            spoofed.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++        assert not spoofed.is_alive()
++        assert len(spoof_errors) == 1
++        assert type(spoof_errors[0]) is InvalidCommit
++        assert require(captured) is work
++
+         async def foreign_task() -> bool:
+             with pytest.raises(InvalidCommit):
+                 require(captured)

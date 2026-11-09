@@ -1,0 +1,169 @@
+--- a/tests/unit/service/test_native_paper_contract_prices.py
++++ b/tests/unit/service/test_native_paper_contract_prices.py
+@@ -665,40 +665,58 @@
+ 
+ 
+ @contextmanager
+-def _profile_source_completion(capsys: pytest.CaptureFixture[str]) -> Iterator[None]:  # noqa: C901, PLR0915 -- Fixed synchronous Code windows and unconditional profiler/tool retirement stay together.
+-    """First16 synchronous original completions; metadata only, overhead unqualified."""
+-    original = vars(BinanceMarketSource)["_source_complete"]
++def _profile_book_loop_callbacks(
++    capsys: pytest.CaptureFixture[str], clock: SystemClock
++) -> Iterator[None]:
++    """First256 original caller-loop callbacks; censored data never proves a whole wait."""
++    from asyncio.events import Handle  # noqa: PLC0415 -- Fixed original stdlib Code metadata only.
++
++    original = vars(Handle)["_run"]
+     if type(original) is not FunctionType or sys.getprofile() is not None:
+-        raise RuntimeError("SOURCE_PROFILE_ORIGINAL_CODE_OR_IDLE_PROFILER_REQUIRED")
++        raise RuntimeError("LOOP_PROFILE_ORIGINAL_CODE_OR_IDLE_PROFILER_REQUIRED")
+     code = original.__code__
++    owner_loop = asyncio.get_running_loop()
+     owner_thread = threading.get_ident()
+     profiler = cProfile.Profile()
+     monitor = sys.monitoring
+     before = tuple(monitor.get_tool(i) for i in range(6))
+     tool = next(i for i in range(6) if before[i] is None)
+-    count, depth, foreign = 0, 0, 0
++    seen, started, completed, depth, foreign = 0, 0, 0, 0, 0
++    began, total_ns, longest_ns = 0, 0, 0
++    nested = False
+ 
+     def entered(actual: CodeType, _offset: int) -> None:
+-        nonlocal count, depth, foreign
++        nonlocal seen, started, depth, foreign, began, nested
+         if actual is not code:
+             return
+         if threading.get_ident() != owner_thread:
+             foreign += 1
+             return
++        if asyncio.get_running_loop() is not owner_loop:
++            foreign += 1
++            return
+         if depth:
+             depth += 1
+-        elif count < 16:
+-            count += 1
++            nested = True
++            return
++        seen += 1
++        if started < 256:
++            started += 1
+             depth = 1
++            began = clock.monotonic_ns()
+             profiler.enable(subcalls=False, builtins=False)
+ 
+     def finished(actual: CodeType) -> None:
+-        nonlocal depth
++        nonlocal depth, completed, total_ns, longest_ns
+         if actual is not code or threading.get_ident() != owner_thread or not depth:
+             return
+         depth -= 1
+         if not depth:
+             profiler.disable()
++            elapsed = clock.monotonic_ns() - began
++            completed += 1
++            total_ns += elapsed
++            longest_ns = max(longest_ns, elapsed)
+ 
+     def returned(actual: CodeType, _offset: int, _value: object) -> None:
+         finished(actual)
+@@ -707,7 +725,7 @@
+         if actual is code:
+             finished(actual)
+ 
+-    monitor.use_tool_id(tool, "native-sync-source-completion-profile")
++    monitor.use_tool_id(tool, "native-book-loop-callback-profile")
+     try:
+         monitor.register_callback(tool, monitor.events.PY_START, entered)
+         monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+@@ -717,6 +735,7 @@
+         yield
+     finally:
+         profiler.disable()
++        tail_censored = bool(depth)
+         monitor.set_events(tool, 0)
+         monitor.set_local_events(tool, code, 0)
+         monitor.register_callback(tool, monitor.events.PY_START, None)
+@@ -724,46 +743,40 @@
+         monitor.register_callback(tool, monitor.events.PY_UNWIND, None)
+         monitor.free_tool_id(tool)
+         restored = tuple(monitor.get_tool(i) for i in range(6)) == before
++        unknown = (
++            not completed or seen > started or tail_censored or nested
++            or not restored or sys.getprofile() is not None
++        )
+         rows = []
+-        unknown = not count or bool(depth) or not restored or sys.getprofile() is not None
+-        stats = profiler.getstats()
+-        for entry in sorted(stats, key=lambda row: row.totaltime, reverse=True)[:20]:
++        for entry in sorted(profiler.getstats(), key=lambda row: row.totaltime, reverse=True)[:20]:
+             actual = entry.code
+-            if type(actual) is not type(code):
++            if type(actual) is not CodeType:
+                 continue
+             filename = actual.co_filename.replace("\\", "/")
+             if len(filename) > 512 or "://" in filename or len(actual.co_name) > 128:
+                 unknown = True
+                 continue
+-            rows.append(
+-                {
+-                    "filename": filename,
+-                    "function": actual.co_name,
+-                    "calls": entry.callcount,
+-                    "recursive": entry.reccallcount,
+-                    "self_s": entry.inlinetime,
+-                    "inclusive_s": entry.totaltime,
+-                }
++            rows.append({
++                "filename": filename, "function": actual.co_name, "line": actual.co_firstlineno,
++                "calls": entry.callcount, "recursive": entry.reccallcount,
++                "self_s": entry.inlinetime, "inclusive_s": entry.totaltime,
++            })
++        with capsys.disabled():
++            print(  # noqa: T201 -- At most20 Code/timing rows, no callback args/locals or payload.
++                "NATIVE_BOOK_LOOP_CALLBACK_PROFILE " + json.dumps({
++                    "grade": "UNKNOWN" if unknown else "DIAGNOSTIC_OVERHEAD_UNQUALIFIED",
++                    "callbacks_seen": seen, "windows_started": started,
++                    "windows_completed": completed, "window_limit": 256,
++                    "cap_reached": seen > started, "tail_right_censored": tail_censored,
++                    "initial_callback_partial_excluded": True, "nested": nested,
++                    "foreign_ignored": foreign, "tools_restored": restored,
++                    "completed_callback_elapsed_total_ns": total_ns,
++                    "completed_callback_elapsed_max_ns": longest_ns,
++                    "rows_include_partial_tail": tail_censored, "rows": rows,
++                    "limits": "Original synchronous Handle._run only; no profile across await; inclusive times overlap; partial coverage cannot attribute entire wait or TCP cause; observer overhead unqualified",
++                }, sort_keys=True)
+             )
+-        with capsys.disabled():
+-            print(  # noqa: T201 -- At most20 Code/timing rows, never arguments, bodies, locals or callers.
+-                "NATIVE_SOURCE_COMPLETION_PROFILE "
+-                + json.dumps(
+-                    {
+-                        "grade": "UNKNOWN" if unknown else "DIAGNOSTIC_OVERHEAD_UNQUALIFIED",
+-                        "windows": count,
+-                        "window_limit": 16,
+-                        "foreign_ignored": foreign,
+-                        "tools_restored": restored,
+-                        "rows": rows,
+-                        "limits": (
+-                            "synchronous original Code only; inclusive times overlap; "
+-                            "no performance acceptance"
+-                        ),
+-                    },
+-                    sort_keys=True,
+-                )
+-            )
++
+ 
+ 
+ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage(  # noqa: PLR0915 -- One genuine native lifecycle preserves same-owner before/after custody witnesses.
+@@ -816,7 +829,7 @@
+                     assert not watched.not_trading
+                     assert not watched.over_limit
+                     book_deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_NS
+-                    with _profile_source_completion(capsys):
++                    with _profile_book_loop_callbacks(capsys, runtime.clock):
+                         while runtime.hub.view.book(BTC.symbol, None) is None:
+                             if runtime.clock.monotonic_ns() >= book_deadline:
+                                 report = _book_wait_report(

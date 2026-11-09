@@ -1,0 +1,39 @@
+{
+  "grade": "SOURCE_ONLY_SCOPE_CLASSIFIER_CAUSE_PROPOSAL_NO_PRODUCT_EDIT",
+  "base": "807fcfe497a333f80eb182af00780f3ad43e64b5",
+  "files": {
+    "src/trader/store/repos/system_orders.py": "abe5d7175495ce26f6c464a0e83743d002208ca5769147dd481bfef6af3643c7",
+    "src/trader/sys/service/oms_runtime.py": "ca3252c63385485497834d71ce1f819857fe1dd669dcf0781b5f6830336d3840"
+  },
+  "native_cause": "exact3SCOPE-TRADE define/import/call new_system_order_snapshots; new+order wordpair within4 scanner rule. No actualorderdispatch shown by thisfactory.",
+  "main_supplier": "system_orders.py absent acceptedmain/TRAIN7; mainomsruntime nofactoryref. git-all-S onlyoriginal3ca addsname, no acceptedrename supplier. Whole relevant rules/grants modules differmain; exact8classifierfuncASTs unchangedmain independently. No applicable namedfactorygrants.",
+  "classifier_functions_equal_main": {
+    "_is_trade_name": true,
+    "_words": true,
+    "_verb_then_noun": true,
+    "_noun_then_verb": true,
+    "_bulk_write": true,
+    "_setting_write": true,
+    "_name_findings": true,
+    "_call_findings": true
+  },
+  "scope_rule_sha256": "2ca447c3e40296166c32a28083c46b408ca428fe0d14f195957eee8fc995ab6e",
+  "actual_factory_body_ast": "FunctionDef(name='new_system_order_snapshots', args=arguments(args=[arg(arg='machine', annotation=Name(id='OrderMachineRepository', ctx=Load()))]), body=[Expr(value=Constant(value='Fixed native construction, not a supplied factory/type registration.')), If(test=Compare(left=Attribute(value=Name(id='SystemOrderSnapshots', ctx=Load()), attr='__init__', ctx=Load()), ops=[IsNot()], comparators=[Name(id='_SYSTEM_ORIGIN_SNAPSHOT_CONSTRUCTOR', ctx=Load())]), body=[Raise(exc=Call(func=Name(id='JournalConflictError', ctx=Load()), args=[Constant(value='SYSTEM_ORIGIN_ORIGINAL_SNAPSHOT_CONSTRUCTOR_REQUIRED')]))]), Return(value=Call(func=Name(id='SystemOrderSnapshots', ctx=Load()), args=[Name(id='machine', ctx=Load())]))], returns=Name(id='SystemOrderSnapshots', ctx=Load()))",
+  "callgraph": "AsyncOmsRuntime.bind_engine actualEngine/OMS/Writer/Clock/DbJournal/scope/nativeReader authenticated ->factory validates ORIGINALconstructor ->SystemOrderSnapshots validatesregisteredactualmachine/reader, retainsactualWriter/Clock/boot, initializeslock/maps ->DbJournal.bind_system_orders metadata. No SQL/auditappend/orderdispatch/network in constructor/factory. Original laterEngineTX1/TX2/O2 methods remainonly producers.",
+  "effective_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "owner": "P5 E2/E13 native audit/reconciliation bootstrap data, no Coreexchange write capability",
+    "amendment_lines": "AM5 2125-2129 bindsE0-E19/owner coreclassexecution;2131-2142 signer/privateconnectionONLYsbox, coreNO secrets; metadatafactorydoesnotexerciseanysigner/secret/network route"
+  },
+  "preferred_proposal": {
+    "new_name": "system_order_snapshots_for",
+    "reason": "truthful internal native snapshot-owner factory naming, analogous original journal.system_orders_for, no ordercreationverb; body continues constructingonlystate/ownership binding, never masks orderexecution",
+    "delta": "exactFunctionDef name +ONEimport +ONECall identifier, no alias, no functionbody/signature/guard/decoder/IO/math/Root/purpose change; wholemodule AST inverse3identifiers",
+    "function_body_AST_exact_required": true,
+    "precondition": "BEFORE renameRootmustactuallyrun H1-H5 baseline onunchanged807 (canseparatefromblockedarch), preserveallnativefailures/currentinputs; existinglaw applies, no waiver",
+    "native_after": "meaningful actual bootstrap/system snapshot producer/consumer+failedscope+remainingarchitecture/H1 undercurrentRootqualification; scopes only after actualbaseline/sourcelease"
+  },
+  "not_selected": "No newblanketgrant/scannerwaiver/wholemainmerge. A finite 3DATAcontextgrant would requireexplicitarchitectowner+plan/actualASTcontext lease; not assumed orimplemented.",
+  "no_source_edit": true
+}

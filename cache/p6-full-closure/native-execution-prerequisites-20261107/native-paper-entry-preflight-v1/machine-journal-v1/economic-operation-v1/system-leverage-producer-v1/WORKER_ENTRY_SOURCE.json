@@ -1,0 +1,48 @@
+{
+  "head": "c330f8a85008a7374af9b96e9f249873f9ff4139",
+  "base": "3fb5a2f7d97ce8ca5520c63069d41cc23fb8797e",
+  "changed": {
+    "src/trader/sys/service/paper_runtime.py": [
+      "NativePaperRuntime._check_system_workers"
+    ],
+    "tests/unit/service/test_native_paper_system_settings.py": [
+      "test_actual_worker_completion_refuses_after_binding_and_restores",
+      "test_actual_worker_completion_refuses_after_binding_and_restores.scenario"
+    ]
+  },
+  "checks": [
+    {
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/service/test_native_paper_system_settings.py"
+      ],
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/service/test_native_paper_system_settings.py"
+      ],
+      "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    },
+    {
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/service/test_native_paper_system_settings.py",
+        "--follow-imports=silent"
+      ],
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  ],
+  "native": 0,
+  "grade": "SOURCE_ENTRY_FIX_PENDING_ACTUAL_CONTEXT_SUPPLIER_NOT_READY"
+}

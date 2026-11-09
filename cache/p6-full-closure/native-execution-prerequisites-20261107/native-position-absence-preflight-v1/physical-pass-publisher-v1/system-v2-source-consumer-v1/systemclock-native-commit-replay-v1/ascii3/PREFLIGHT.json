@@ -1,0 +1,38 @@
+{
+  "base": "8d7dfea6c4cadb5e17a663b440db13e5177c8269",
+  "exact3owned_calls": [
+    {
+      "path": "scripts/linux_gate.py",
+      "sha256": "71e9d2ec3a3b93c3857d58560d9713c5828f46f22e27588648c114061105e9f8",
+      "nodes": [
+        {
+          "line": 4914,
+          "function": "_root_role_initial_owner",
+          "old_ast": "Call(func=Attribute(value=Call(func=Name(id='Path', ctx=Load()), args=[Constant(value='/proc/sys/kernel/random/boot_id')]), attr='read_text', ctx=Load()), keywords=[keyword(arg='encoding', value=Constant(value='ascii'))])"
+        }
+      ]
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "sha256": "79dea92e8e31fd90c92ea4344d7858909805867b14257bca01be56ce5a708cba",
+      "nodes": [
+        {
+          "line": 607,
+          "function": "children",
+          "old_ast": "Call(func=Attribute(value=Call(func=Name(id='Path', ctx=Load()), args=[JoinedStr(values=[Constant(value='/proc/self/task/'), FormattedValue(value=Attribute(value=Name(id='self', ctx=Load()), attr='pid', ctx=Load()), conversion=-1), Constant(value='/children')])]), attr='read_text', ctx=Load()), keywords=[keyword(arg='encoding', value=Constant(value='ascii'))])"
+        },
+        {
+          "line": 1032,
+          "function": "_role_uid_preabsence",
+          "old_ast": "Call(func=Attribute(value=BinOp(left=Name(id='path', ctx=Load()), op=Div(), right=Constant(value='status')), attr='read_text', ctx=Load()), keywords=[keyword(arg='encoding', value=Constant(value='ascii'))])"
+        }
+      ]
+    }
+  ],
+  "accepted_main_tools_whole_bytes_exact2c": {
+    "scripts/linux_gate.py": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0",
+    "scripts/linux_si9_root_control.py": "03330c913e54508b6897fada38fae327e2c2221946d46db650e7565ca6db9464"
+  },
+  "scope": "Root notifiedClaude sharedtool supplier; ONLY3ASCIItextreadCalls->binaryread+strictASCIIdecode, no main/toolwholefile import/newbehavior/rulewaiver",
+  "currentN1": "actualunprofiledRED sameP4APPROVED/plansNone; originalrules andallcurrent13 held; no hotpath Source edit untilcause measured"
+}

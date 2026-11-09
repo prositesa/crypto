@@ -1,0 +1,2670 @@
+implicit-namespace-package: File `C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:11:1
+   |
+ 9 |   """
+10 |
+11 | / from __future__ import annotations
+12 | |
+13 | | import asyncio
+14 | | import cProfile
+15 | | import json
+16 | | import sys
+17 | | from contextlib import contextmanager
+18 | | from dataclasses import dataclass, replace
+19 | | from hashlib import sha256
+20 | | from types import CodeType
+21 | | from typing import TYPE_CHECKING
+22 | |
+23 | | import pytest
+24 | |
+25 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+26 | | from tests.support.recon_real_clock import declared_world_at, system_clock_receipt
+27 | | from trader.store.audit_db import AuditLog
+28 | | from trader.store.journal_db import DbJournal, system_orders_for
+29 | | from trader_domain.clock import SystemClock
+30 | | from trader_domain.exec_machine import OrderState
+   | |_________________________________________________^
+31 |
+32 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+23 | import pytest
+   -
+24 | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+25 | from tests.support.recon_real_clock import declared_world_at, system_clock_receipt
+26 +
+27 | from trader.store.audit_db import AuditLog
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:33:5
+   |
+32 |   if TYPE_CHECKING:
+33 | /     from collections.abc import Iterator
+34 | |     from pathlib import Path
+35 | |
+36 | |     from tests.unit.risk.test_engine_evaluate import World
+37 | |     from tests.unit.service.test_native_recon_absence_receiver import _Receiver
+38 | |     from trader.adapters.base.sbox_verbs import GateReadRequest
+39 | |     from trader.risk.engine import PreviewPacket
+40 | |     from trader.risk.memory_store import AdmissionStamp
+41 | |     from trader.store.audit_db import AuditHead
+42 | |     from trader.store.connection import WriterConnection
+43 | |     from trader.store.runtime import ExecutionStoreRuntime
+44 | |     from trader_domain.exec_journal import DispatchRecord
+45 | |     from trader_domain.guard_wire import GateOutcome
+46 | |     from trader_domain.risk_intent import TradeIntent
+   | |_____________________________________________________^
+help: Organize imports
+   |
+37 |     from tests.unit.service.test_native_recon_absence_receiver import _Receiver
+38 +
+39 |     from trader.adapters.base.sbox_verbs import GateReadRequest
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:71:5
+    |
+ 69 |       historical producer fixture establish current Source/LIVE readiness.
+ 70 |       """
+ 71 | /     from pydantic import TypeAdapter  # noqa: PLC0415
+ 72 | |
+ 73 | |     from tests.support.recon_real_clock import system_clock_projection_data  # noqa: PLC0415
+ 74 | |     from tests.unit.execution.test_reservations_handoff import (  # noqa: PLC0415
+ 75 | |         HandoffRig,
+ 76 | |         HandoffSource,
+ 77 | |     )
+ 78 | |     from tests.unit.marketdata.support import mark_event, tick, top_event  # noqa: PLC0415
+ 79 | |     from tests.unit.risk.fakes import StaticGuard, StaticLeverage  # noqa: PLC0415
+ 80 | |     from tests.unit.risk.test_collector import _terms  # noqa: PLC0415
+ 81 | |     from tests.unit.risk.test_engine_evaluate import RELEASE  # noqa: PLC0415
+ 82 | |     from tests.unit.service.test_binance_capabilities import _native_parts, _publish_data  # noqa: PLC0415
+ 83 | |     from tests.unit.service.test_order_records import compose_records  # noqa: PLC0415
+ 84 | |     from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
+ 85 | |     from trader.adapters.base.sbox_client import SignedVenueClient  # noqa: PLC0415
+ 86 | |     from trader.execution.engine import ExecEngine  # noqa: PLC0415
+ 87 | |     from trader.marketdata.state import ApplyResult, SourceClass  # noqa: PLC0415
+ 88 | |     from trader.risk.engine import RiskEngine  # noqa: PLC0415
+ 89 | |     from trader.risk.inputs import GuardSources, OwnedInstruments, RepositoryClock  # noqa: PLC0415
+ 90 | |     from trader.store.repos.native import intent_copy  # noqa: PLC0415
+ 91 | |     from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
+ 92 | |     from trader.sys.service.risk_wiring import DurableRiskPublication  # noqa: PLC0415
+ 93 | |     from trader.sys.service.runtime_inputs import (  # noqa: PLC0415
+ 94 | |         NativeMarketPlans,
+ 95 | |         RuntimeInputsUnavailableError,
+ 96 | |         _NativeDispatchReads,
+ 97 | |     )
+ 98 | |     from trader.sys.service.sbox_channel import NativeImageRegistry  # noqa: PLC0415
+ 99 | |     from trader_domain.canonical_json import canonical_bytes  # noqa: PLC0415
+100 | |     from trader_domain.guard_wire import GuardFacts  # noqa: PLC0415
+101 | |     from trader_domain.risk_codes import RiskCode  # noqa: PLC0415
+102 | |     from trader_domain.risk_inputs import GuardLeverageBound  # noqa: PLC0415
+103 | |     from trader_domain.risk_intent import parse_intent_json  # noqa: PLC0415
+104 | |     from trader_domain.risk_ports import AuditWriteError  # noqa: PLC0415
+105 | |     from trader_domain.risk_records import plain_object  # noqa: PLC0415
+106 | |     from trader_domain.risk_verdict import ApprovedOrderIntent  # noqa: PLC0415
+107 | |     from trader_domain.venue_models import VenueFill, VenuePosition, VenueResult  # noqa: PLC0415
+108 | |     from trader_domain.venues import InstrumentKey  # noqa: PLC0415
+    | |__________________________________________________^
+109 |
+110 |       directory = tmp_path / "history"
+    |
+help: Organize imports
+   |
+71 |     from pydantic import TypeAdapter  # noqa: PLC0415
+   -
+72 |     from tests.support.recon_real_clock import system_clock_projection_data  # noqa: PLC0415
+--------------------------------------------------------------------------------
+83 |     from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
+84 +
+85 |     from trader.adapters.base.sbox_client import SignedVenueClient  # noqa: PLC0415
+   |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:132:9
+    |
+130 |             if row.key == InstrumentKey(initial.venue, initial.symbol)
+131 |         )
+132 |         assert market.liquidity.top is not None
+    |         ^^^^^^
+133 |         intent_data["entry_price"] = str(market.liquidity.top.best_ask)
+134 |         original = replace(
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:142:9
+    |
+140 |         )
+141 |         clock = original.runtime.clock
+142 |         assert type(clock) is SystemClock
+    |         ^^^^^^
+143 |         assert clock is real_clock
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:143:9
+    |
+141 | …     clock = original.runtime.clock
+142 | …     assert type(clock) is SystemClock
+143 | …     assert clock is real_clock
+    |       ^^^^^^
+144 | …
+145 | …     async def seed() -> _SystemClockSourceHistory:  # noqa: C901, PLR0915 -- One genuine native producer lifetime, with no donated …
+    |
+
+private-member-access: Private member accessed: `_bundle`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:153:21
+    |
+151 |             ):
+152 |                 bundle, source, hub = (
+153 |                     capabilities._bundle,
+    |                     ^^^^^^^^^^^^^^^^^^^^
+154 |                     capabilities._source,
+155 |                     capabilities._hub,
+    |
+
+private-member-access: Private member accessed: `_source`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:154:21
+    |
+152 |                 bundle, source, hub = (
+153 |                     capabilities._bundle,
+154 |                     capabilities._source,
+    |                     ^^^^^^^^^^^^^^^^^^^^
+155 |                     capabilities._hub,
+156 |                 )
+    |
+
+private-member-access: Private member accessed: `_hub`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:155:21
+    |
+153 |                     capabilities._bundle,
+154 |                     capabilities._source,
+155 |                     capabilities._hub,
+    |                     ^^^^^^^^^^^^^^^^^
+156 |                 )
+157 |                 financial = bundle.financial
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:158:17
+    |
+156 |                 )
+157 |                 financial = bundle.financial
+158 |                 assert type(financial) is DurableRiskPublication
+    |                 ^^^^^^
+159 |                 key = InstrumentKey(initial.venue, initial.symbol)
+160 |                 captured = source.reader.capture_risk_listing(key.segment)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:161:17
+    |
+159 |                 key = InstrumentKey(initial.venue, initial.symbol)
+160 |                 captured = source.reader.capture_risk_listing(key.segment)
+161 |                 assert captured is not None
+    |                 ^^^^^^
+162 |                 native_spec = OwnedInstruments(bundle.repository.market_source()).instrument(key)
+163 |                 assert native_spec is not None
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:163:17
+    |
+161 |                 assert captured is not None
+162 |                 native_spec = OwnedInstruments(bundle.repository.market_source()).instrument(key)
+163 |                 assert native_spec is not None
+    |                 ^^^^^^
+164 |                 assert native_spec == captured.listing.spec(key.symbol)
+165 |                 fresh = declared_world_at(clock, state=original.world.state)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:164:17
+    |
+162 |                 native_spec = OwnedInstruments(bundle.repository.market_source()).instrument(key)
+163 |                 assert native_spec is not None
+164 |                 assert native_spec == captured.listing.spec(key.symbol)
+    |                 ^^^^^^
+165 |                 fresh = declared_world_at(clock, state=original.world.state)
+166 |                 consumed_world = replace(
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:187:29
+    |
+185 |                     ) -> PreviewPacket:
+186 |                         if self.observed_world is None:
+187 |                             assert not self.calls
+    |                             ^^^^^^
+188 |                             assert intake.latest(selected_intent) is None
+189 |                             assert self.world is consumed_world
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:188:29
+    |
+186 |                         if self.observed_world is None:
+187 |                             assert not self.calls
+188 |                             assert intake.latest(selected_intent) is None
+    |                             ^^^^^^
+189 |                             assert self.world is consumed_world
+190 |                             first = declared_world_at(real_clock, state=consumed_world.state)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:189:29
+    |
+187 | …                     assert not self.calls
+188 | …                     assert intake.latest(selected_intent) is None
+189 | …                     assert self.world is consumed_world
+    |                       ^^^^^^
+190 | …                     first = declared_world_at(real_clock, state=consumed_world.state)
+191 | …                     native_fields = {
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:205:29
+    |
+203 | …                         first, intents=consumed_world.intents, inputs=first_inputs
+204 | …                     )
+205 | …                     assert observed_world.intents is consumed_world.intents
+    |                       ^^^^^^
+206 | …                     assert observed_world.state is consumed_world.state
+207 | …                     assert observed_world.limits == consumed_world.limits
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:206:29
+    |
+204 | …                     )
+205 | …                     assert observed_world.intents is consumed_world.intents
+206 | …                     assert observed_world.state is consumed_world.state
+    |                       ^^^^^^
+207 | …                     assert observed_world.limits == consumed_world.limits
+208 | …                     assert observed_world.derived == consumed_world.derived
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:207:29
+    |
+205 | …                     assert observed_world.intents is consumed_world.intents
+206 | …                     assert observed_world.state is consumed_world.state
+207 | …                     assert observed_world.limits == consumed_world.limits
+    |                       ^^^^^^
+208 | …                     assert observed_world.derived == consumed_world.derived
+209 | …                     self.world, self.observed_world = observed_world, observed_world
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:208:29
+    |
+206 |                             assert observed_world.state is consumed_world.state
+207 |                             assert observed_world.limits == consumed_world.limits
+208 |                             assert observed_world.derived == consumed_world.derived
+    |                             ^^^^^^
+209 |                             self.world, self.observed_world = observed_world, observed_world
+210 |                         return await super().collect(selected_intent, expected)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:225:17
+    |
+223 |                 intent = actual.world.intents[0]
+224 |                 observed = next(row for row in actual.world.inputs.markets if row.key == key)
+225 |                 assert observed.mark is not None
+    |                 ^^^^^^
+226 |                 assert observed.liquidity.top is not None
+227 |                 event_ms = clock.now_utc_ns() // 1_000_000
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:226:17
+    |
+224 |                 observed = next(row for row in actual.world.inputs.markets if row.key == key)
+225 |                 assert observed.mark is not None
+226 |                 assert observed.liquidity.top is not None
+    |                 ^^^^^^
+227 |                 event_ms = clock.now_utc_ns() // 1_000_000
+228 |                 hub._store.apply_book_top(
+    |
+
+private-member-access: Private member accessed: `_store`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:228:17
+    |
+226 |                 assert observed.liquidity.top is not None
+227 |                 event_ms = clock.now_utc_ns() // 1_000_000
+228 |                 hub._store.apply_book_top(
+    |                 ^^^^^^^^^^
+229 |                     top_event(
+230 |                         symbol=intent.symbol,
+    |
+
+private-member-access: Private member accessed: `_store`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:239:17
+    |
+237 |                     connection="fstream/public",
+238 |                 )
+239 |                 hub._store.apply_mark(
+    |                 ^^^^^^^^^^
+240 |                     mark_event(
+241 |                         tick(
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:251:17
+    |
+249 |                 )
+250 |                 policy = actual.world.policy_of(intent)
+251 |                 assert policy.ceiling is not None
+    |                 ^^^^^^
+252 |                 assert type(policy.guard) is GuardFacts
+253 |                 assert policy.guard_leverage is not None
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:252:17
+    |
+250 |                 policy = actual.world.policy_of(intent)
+251 |                 assert policy.ceiling is not None
+252 |                 assert type(policy.guard) is GuardFacts
+    |                 ^^^^^^
+253 |                 assert policy.guard_leverage is not None
+254 |                 guard_data = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:253:17
+    |
+251 |                 assert policy.ceiling is not None
+252 |                 assert type(policy.guard) is GuardFacts
+253 |                 assert policy.guard_leverage is not None
+    |                 ^^^^^^
+254 |                 guard_data = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
+255 |                 leverage_data = StaticLeverage({policy.guard_leverage.key: policy.guard_leverage})
+    |
+
+private-member-access: Private member accessed: `_registry`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:256:35
+    |
+254 |                 guard_data = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
+255 |                 leverage_data = StaticLeverage({policy.guard_leverage.key: policy.guard_leverage})
+256 |                 registry_source = capabilities._registry.source
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^
+257 |                 assert type(registry_source) is NativeImageRegistry
+258 |                 settings = registry_source._settings
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:257:17
+    |
+255 |                 leverage_data = StaticLeverage({policy.guard_leverage.key: policy.guard_leverage})
+256 |                 registry_source = capabilities._registry.source
+257 |                 assert type(registry_source) is NativeImageRegistry
+    |                 ^^^^^^
+258 |                 settings = registry_source._settings
+259 |                 from trader.execution.intake import (  # noqa: PLC0415
+    |
+
+private-member-access: Private member accessed: `_settings`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:258:28
+    |
+256 |                 registry_source = capabilities._registry.source
+257 |                 assert type(registry_source) is NativeImageRegistry
+258 |                 settings = registry_source._settings
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+259 |                 from trader.execution.intake import (  # noqa: PLC0415
+260 |                     IntentIntake,
+    |
+
+private-member-access: Private member accessed: `_scope`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:273:31
+    |
+271 |                         source,
+272 |                         hub,
+273 |                         scope=capabilities._scope,
+    |                               ^^^^^^^^^^^^^^^^^^^
+274 |                         intake=intake,
+275 |                         capabilities=capabilities,
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:318:25
+    |
+316 |                         guard_data.view, guard_data.snapshot = new_ceiling, new_guard
+317 |                         leverage_data.bounds = {new_bound.key: new_bound}
+318 |                         assert old_ceiling.as_of_ns == actual.world.inputs.now_utc_ns
+    |                         ^^^^^^
+319 |                         assert old_guard.as_of_ns == actual.world.inputs.now_utc_ns
+320 |                         assert old_bound.as_of_utc_ns == actual.world.inputs.now_utc_ns
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:319:25
+    |
+317 |                         leverage_data.bounds = {new_bound.key: new_bound}
+318 |                         assert old_ceiling.as_of_ns == actual.world.inputs.now_utc_ns
+319 |                         assert old_guard.as_of_ns == actual.world.inputs.now_utc_ns
+    |                         ^^^^^^
+320 |                         assert old_bound.as_of_utc_ns == actual.world.inputs.now_utc_ns
+321 |                         assert guard_data.snapshot is not old_guard
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:320:25
+    |
+318 |                         assert old_ceiling.as_of_ns == actual.world.inputs.now_utc_ns
+319 |                         assert old_guard.as_of_ns == actual.world.inputs.now_utc_ns
+320 |                         assert old_bound.as_of_utc_ns == actual.world.inputs.now_utc_ns
+    |                         ^^^^^^
+321 |                         assert guard_data.snapshot is not old_guard
+322 |                         assert leverage_data.bounds[old_bound.key] is not old_bound
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:321:25
+    |
+319 |                         assert old_guard.as_of_ns == actual.world.inputs.now_utc_ns
+320 |                         assert old_bound.as_of_utc_ns == actual.world.inputs.now_utc_ns
+321 |                         assert guard_data.snapshot is not old_guard
+    |                         ^^^^^^
+322 |                         assert leverage_data.bounds[old_bound.key] is not old_bound
+323 |                         assert (
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:322:25
+    |
+320 |                         assert old_bound.as_of_utc_ns == actual.world.inputs.now_utc_ns
+321 |                         assert guard_data.snapshot is not old_guard
+322 |                         assert leverage_data.bounds[old_bound.key] is not old_bound
+    |                         ^^^^^^
+323 |                         assert (
+324 |                             hub._store.apply_book_top(
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:323:25
+    |
+321 |                         assert guard_data.snapshot is not old_guard
+322 |                         assert leverage_data.bounds[old_bound.key] is not old_bound
+323 |                         assert (
+    |                         ^^^^^^
+324 |                             hub._store.apply_book_top(
+325 |                                 top_event(
+    |
+
+private-member-access: Private member accessed: `_store`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:324:29
+    |
+322 |                         assert leverage_data.bounds[old_bound.key] is not old_bound
+323 |                         assert (
+324 |                             hub._store.apply_book_top(
+    |                             ^^^^^^^^^^
+325 |                                 top_event(
+326 |                                     symbol=intent.symbol,
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:338:25
+    |
+336 |                             is ApplyResult.APPLIED
+337 |                         )
+338 |                         assert (
+    |                         ^^^^^^
+339 |                             hub._store.apply_mark(
+340 |                                 mark_event(
+    |
+
+private-member-access: Private member accessed: `_store`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:339:29
+    |
+337 |                         )
+338 |                         assert (
+339 |                             hub._store.apply_mark(
+    |                             ^^^^^^^^^^
+340 |                                 mark_event(
+341 |                                     tick(
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:353:25
+    |
+351 |                         )
+352 |                         live_snapshot = hub.view.symbol(intent.symbol)
+353 |                         assert live_snapshot is not None
+    |                         ^^^^^^
+354 |
+355 |                         def first_eval_profile_rows(
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:435:25
+    |
+434 |                         first_evaluation = await intake.evaluate(intent, OccupiedInstruments({}))
+435 |                         assert first_evaluation.answer is not None
+    |                         ^^^^^^
+436 |                         assert first_evaluation.answer.approval is not None
+437 |                         retained_selection = intake.latest(intent)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:436:25
+    |
+434 |                         first_evaluation = await intake.evaluate(intent, OccupiedInstruments({}))
+435 |                         assert first_evaluation.answer is not None
+436 |                         assert first_evaluation.answer.approval is not None
+    |                         ^^^^^^
+437 |                         retained_selection = intake.latest(intent)
+438 |                         retained_answer = (
+    |
+
+private-member-access: Private member accessed: `_source`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:458:38
+    |
+456 | …                     "latest_approval_is_original": False,
+457 | …                     "source_world_same": (
+458 | …                         type(actual.engine._source) is FirstSystemClockHandoffSource
+    |                                ^^^^^^^^^^^^^^^^^^^^^
+459 | …                         and actual.engine._source is handoff_source
+460 | …                         and handoff_source.world is handoff_source.observed_world
+    |
+
+private-member-access: Private member accessed: `_source`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:459:37
+    |
+457 | …                     "source_world_same": (
+458 | …                         type(actual.engine._source) is FirstSystemClockHandoffSource
+459 | …                         and actual.engine._source is handoff_source
+    |                               ^^^^^^^^^^^^^^^^^^^^^
+460 | …                         and handoff_source.world is handoff_source.observed_world
+461 | …                     ),
+    |
+
+private-member-access: Private member accessed: `_preconditions`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:470:47
+    |
+468 |                         reached: list[CodeType] = []
+469 |                         phase_codes = (
+470 |                             ("PRECONDITIONS", ExecEngine._preconditions.__code__),
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+471 |                             ("STORED", ExecEngine._stored.__code__),
+472 |                             ("COMMIT", ExecEngine._commit.__code__),
+    |
+
+private-member-access: Private member accessed: `_stored`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:471:40
+    |
+469 |                         phase_codes = (
+470 |                             ("PRECONDITIONS", ExecEngine._preconditions.__code__),
+471 |                             ("STORED", ExecEngine._stored.__code__),
+    |                                        ^^^^^^^^^^^^^^^^^^
+472 |                             ("COMMIT", ExecEngine._commit.__code__),
+473 |                             ("PLAN_INPUTS", NativeMarketPlans.inputs.__code__),
+    |
+
+private-member-access: Private member accessed: `_commit`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:472:40
+    |
+470 |                             ("PRECONDITIONS", ExecEngine._preconditions.__code__),
+471 |                             ("STORED", ExecEngine._stored.__code__),
+472 |                             ("COMMIT", ExecEngine._commit.__code__),
+    |                                        ^^^^^^^^^^^^^^^^^^
+473 |                             ("PLAN_INPUTS", NativeMarketPlans.inputs.__code__),
+474 |                         )
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `16` with a constant variable
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:483:54
+    |
+481 |                         ) -> None:
+482 |                             nonlocal phase_overflow
+483 |                             if len(phase_returns) == 16:
+    |                                                      ^^
+484 |                                 phase_overflow = True
+485 |                                 return
+    |
+
+private-member-access: Private member accessed: `_prior`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:501:42
+    |
+499 | …                     from threading import get_ident  # noqa: PLC0415
+500 | …
+501 | …                     prior_code = RiskEngine._prior.__code__
+    |                                    ^^^^^^^^^^^^^^^^^
+502 | …                     owner_thread, owner_task = get_ident(), asyncio.current_task()
+503 | …                     prior_profile = cProfile.Profile()
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:554:101
+    |
+552 | …                         actual_code: CodeType, _offset: int, _error: BaseException
+553 | …                     ) -> None:
+554 | …                         # PY_UNWIND is GLOBAL-only: identity FIRST, before all thread/state access.
+    |                                                                                               ^^^^^^^
+555 | …                         if actual_code is not prior_code:
+556 | …                             return
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:626:29
+    |
+625 |                         def lose_observer(actual_code: CodeType, _offset: int) -> None:
+626 |                             assert actual_code is code
+    |                             ^^^^^^
+627 |                             reached.append(actual_code)
+628 |                             raise asyncio.CancelledError("controlled observation loss after TX2")
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:631:25
+    |
+630 |                         available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+631 |                         assert available
+    |                         ^^^^^^
+632 |                         tool = available[0]
+633 |                         sys.monitoring.use_tool_id(tool, "historical-primary-post-tx2")
+    |
+
+private-member-access: Private member accessed: `_origins`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:700:76
+    |
+698 | …                     )
+699 | …                     task = asyncio.current_task()
+700 | …                     origin = None if task is None else plans._origins.get(task)
+    |                                                          ^^^^^^^^^^^^^^
+701 | …                     context_flags["origin_present"] = origin is not None
+702 | …                     if origin is not None:
+    |
+
+private-member-access: Private member accessed: `_dispatch_reads`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:708:49
+    |
+706 | …                     )
+707 | …                     registered = (
+708 | …                         plans._dispatch_reads.get(value.task)
+    |                           ^^^^^^^^^^^^^^^^^^^^^
+709 | …                         if type(value) is _NativeDispatchReads
+710 | …                         else None
+    |
+
+private-member-access: Private member accessed: `_scope`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:752:77
+    |
+750 | …                     )
+751 | …                     context_flags["scope_equal"] = (
+752 | …                         value.position.scope == plans._scope
+    |                                                   ^^^^^^^^^^^^
+753 | …                     )
+754 | …                     context_flags["key_equal"] = (
+    |
+
+private-member-access: Private member accessed: `_dispatch_store`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:761:66
+    |
+759 | …                         origin.record.tx2_boot_id == value.boot_id
+760 | …                     )
+761 | …                     dispatch_store = plans._dispatch_store
+    |                                        ^^^^^^^^^^^^^^^^^^^^^
+762 | …                     context_flags["store_owner_identity"] = (
+763 | …                         dispatch_store is not None
+    |
+
+private-member-access: Private member accessed: `_core`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:764:57
+    |
+762 | …                     context_flags["store_owner_identity"] = (
+763 | …                         dispatch_store is not None
+764 | …                         and dispatch_store._core
+    |                               ^^^^^^^^^^^^^^^^^^^^
+765 | …                         is plans._dispatch_owner
+766 | …                     )
+    |
+
+private-member-access: Private member accessed: `_dispatch_owner`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:765:56
+    |
+763 | …                         dispatch_store is not None
+764 | …                         and dispatch_store._core
+765 | …                         is plans._dispatch_owner
+    |                              ^^^^^^^^^^^^^^^^^^^^^
+766 | …                     )
+767 | …                     context_flags["generation_identity"] = (
+    |
+
+private-member-access: Private member accessed: `_generation`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:769:57
+    |
+767 | …                     context_flags["generation_identity"] = (
+768 | …                         dispatch_store is not None
+769 | …                         and dispatch_store._generation
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+770 | …                         is plans._dispatch_generation
+771 | …                     )
+    |
+
+private-member-access: Private member accessed: `_dispatch_generation`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:770:56
+    |
+768 | …                         dispatch_store is not None
+769 | …                         and dispatch_store._generation
+770 | …                         is plans._dispatch_generation
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+771 | …                     )
+772 | …                     try:
+    |
+
+private-member-access: Private member accessed: `_private_dispatch_reader`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:774:57
+    |
+772 | …                     try:
+773 | …                         context_flags["reader_identity"] = (
+774 | …                             plans._private_dispatch_reader()
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+775 | …                             is value.reader
+776 | …                         )
+    |
+
+private-member-access: Private member accessed: `_dispatch_read_seal`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:782:60
+    |
+780 | …                     context_flags["seal_equal"] = (
+781 | …                         registered.seal
+782 | …                         == plans._dispatch_read_seal(value)
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^
+783 | …                     )
+784 | …                     context_flags["positions_hash_equal"] = (
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `32` with a constant variable
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:877:83
+    |
+875 | …                         item.value for item in reasons[:32]
+876 | …                     ],
+877 | …                     "reason_overflow": len(reasons) > 32,
+    |                                                         ^^
+878 | …                     "submit_elapsed_ns": submit_elapsed,
+879 | …                     "submit_before_mono_ns": submit_mono,
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:918:25
+    |
+916 |                             )
+917 |                             sys.monitoring.free_tool_id(tool)
+918 |                         assert reached == [code]
+    |                         ^^^^^^
+919 |                         assert sys.monitoring.get_tool(tool) is None
+920 |                         journal = current.engine._journal
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:919:25
+    |
+917 |                             sys.monitoring.free_tool_id(tool)
+918 |                         assert reached == [code]
+919 |                         assert sys.monitoring.get_tool(tool) is None
+    |                         ^^^^^^
+920 |                         journal = current.engine._journal
+921 |                         assert type(journal) is DbJournal
+    |
+
+private-member-access: Private member accessed: `_journal`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:920:35
+    |
+918 |                         assert reached == [code]
+919 |                         assert sys.monitoring.get_tool(tool) is None
+920 |                         journal = current.engine._journal
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^
+921 |                         assert type(journal) is DbJournal
+922 |                         record = await asyncio.to_thread(journal.record, current.key)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:921:25
+    |
+919 |                         assert sys.monitoring.get_tool(tool) is None
+920 |                         journal = current.engine._journal
+921 |                         assert type(journal) is DbJournal
+    |                         ^^^^^^
+922 |                         record = await asyncio.to_thread(journal.record, current.key)
+923 |                         assert record is not None
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:923:25
+    |
+921 |                         assert type(journal) is DbJournal
+922 |                         record = await asyncio.to_thread(journal.record, current.key)
+923 |                         assert record is not None
+    |                         ^^^^^^
+924 |                         assert record.tx2_boot_id == read_boot_id()
+925 |                         assert await asyncio.to_thread(journal.dispatch_state, current.key) in {
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:924:25
+    |
+922 |                         record = await asyncio.to_thread(journal.record, current.key)
+923 |                         assert record is not None
+924 |                         assert record.tx2_boot_id == read_boot_id()
+    |                         ^^^^^^
+925 |                         assert await asyncio.to_thread(journal.dispatch_state, current.key) in {
+926 |                             "SENT",
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:925:25
+    |
+923 |                         assert record is not None
+924 |                         assert record.tx2_boot_id == read_boot_id()
+925 |                         assert await asyncio.to_thread(journal.dispatch_state, current.key) in {
+    |                         ^^^^^^
+926 |                             "SENT",
+927 |                             "UNKNOWN",
+    |
+
+private-member-access: Private member accessed: `_machine`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:930:29
+    |
+928 |                         }
+929 |                         raw = await asyncio.to_thread(
+930 |                             current.records._machine._plan_origin_owned, current.key
+    |                             ^^^^^^^^^^^^^^^^^^^^^^^^
+931 |                         )
+932 |                         assert raw is not None
+    |
+
+private-member-access: Private member accessed: `_plan_origin_owned`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:930:29
+    |
+928 |                         }
+929 |                         raw = await asyncio.to_thread(
+930 |                             current.records._machine._plan_origin_owned, current.key
+    |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+931 |                         )
+932 |                         assert raw is not None
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:932:25
+    |
+930 |                             current.records._machine._plan_origin_owned, current.key
+931 |                         )
+932 |                         assert raw is not None
+    |                         ^^^^^^
+933 |
+934 |                         def audit_sequence(writer: WriterConnection) -> AuditHead:
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:935:29
+    |
+934 |                         def audit_sequence(writer: WriterConnection) -> AuditHead:
+935 |                             assert writer is writer_owner._writer
+    |                             ^^^^^^
+936 |                             assert writer_owner.audit_connection_is_owned(writer)
+937 |                             return AuditLog(writer, clock).verify()
+    |
+
+private-member-access: Private member accessed: `_writer`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:935:46
+    |
+934 |                         def audit_sequence(writer: WriterConnection) -> AuditHead:
+935 |                             assert writer is writer_owner._writer
+    |                                              ^^^^^^^^^^^^^^^^^^^^
+936 |                             assert writer_owner.audit_connection_is_owned(writer)
+937 |                             return AuditLog(writer, clock).verify()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:936:29
+    |
+934 |                         def audit_sequence(writer: WriterConnection) -> AuditHead:
+935 |                             assert writer is writer_owner._writer
+936 |                             assert writer_owner.audit_connection_is_owned(writer)
+    |                             ^^^^^^
+937 |                             return AuditLog(writer, clock).verify()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:960:13
+    |
+958 |         # cleanup; that cleanup is allowed to append its own genuine records.
+959 |         def final_sequence(writer: WriterConnection) -> AuditHead:
+960 |             assert writer is writer_owner._writer
+    |             ^^^^^^
+961 |             assert writer_owner.audit_connection_is_owned(writer)
+962 |             return AuditLog(writer, clock).verify()
+    |
+
+private-member-access: Private member accessed: `_writer`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:960:30
+    |
+958 |         # cleanup; that cleanup is allowed to append its own genuine records.
+959 |         def final_sequence(writer: WriterConnection) -> AuditHead:
+960 |             assert writer is writer_owner._writer
+    |                              ^^^^^^^^^^^^^^^^^^^^
+961 |             assert writer_owner.audit_connection_is_owned(writer)
+962 |             return AuditLog(writer, clock).verify()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:961:13
+    |
+959 |         def final_sequence(writer: WriterConnection) -> AuditHead:
+960 |             assert writer is writer_owner._writer
+961 |             assert writer_owner.audit_connection_is_owned(writer)
+    |             ^^^^^^
+962 |             return AuditLog(writer, clock).verify()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:970:5
+    |
+968 |             audit_row_hash=final.row_hash,
+969 |         )
+970 |     assert writer_owner.closed
+    |     ^^^^^^
+971 |     assert history is not None
+972 |     return history
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:971:5
+    |
+969 |         )
+970 |     assert writer_owner.closed
+971 |     assert history is not None
+    |     ^^^^^^
+972 |     return history
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:984:5
+    |
+982 |     from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
+983 |
+984 |     assert read_boot_id() == history.boot_id
+    |     ^^^^^^
+985 |     assert (history.directory / "core.db").is_file()
+986 |     store = ExecutionStoreRuntime(history.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:985:5
+    |
+984 |     assert read_boot_id() == history.boot_id
+985 |     assert (history.directory / "core.db").is_file()
+    |     ^^^^^^
+986 |     store = ExecutionStoreRuntime(history.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+987 |     try:
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:992:9
+    |
+990 |             wait_for_dead_holder=True,
+991 |         )
+992 |         assert store.clock is history.clock
+    |         ^^^^^^
+993 |         writer_owner = store.core_writer
+994 |         grade = store.grade()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:997:13
+    |
+996 |         def verify(writer: WriterConnection) -> None:
+997 |             assert writer is writer_owner._writer
+    |             ^^^^^^
+998 |             assert writer_owner.audit_connection_is_owned(writer)
+999 |             audit = AuditLog(writer, history.clock)
+    |
+
+private-member-access: Private member accessed: `_writer`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:997:30
+    |
+996 |         def verify(writer: WriterConnection) -> None:
+997 |             assert writer is writer_owner._writer
+    |                              ^^^^^^^^^^^^^^^^^^^^
+998 |             assert writer_owner.audit_connection_is_owned(writer)
+999 |             audit = AuditLog(writer, history.clock)
+    |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:998:13
+     |
+ 996 |         def verify(writer: WriterConnection) -> None:
+ 997 |             assert writer is writer_owner._writer
+ 998 |             assert writer_owner.audit_connection_is_owned(writer)
+     |             ^^^^^^
+ 999 |             audit = AuditLog(writer, history.clock)
+1000 |             head = audit.verify()
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1001:13
+     |
+ 999 |             audit = AuditLog(writer, history.clock)
+1000 |             head = audit.verify()
+1001 |             assert head.sequence == history.audit_sequence + 1
+     |             ^^^^^^
+1002 |             assert writer.query(
+1003 |                 "SELECT row_hash FROM audit_log WHERE seq=?", (history.audit_sequence,)
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1002:13
+     |
+1000 |             head = audit.verify()
+1001 |             assert head.sequence == history.audit_sequence + 1
+1002 |             assert writer.query(
+     |             ^^^^^^
+1003 |                 "SELECT row_hash FROM audit_log WHERE seq=?", (history.audit_sequence,)
+1004 |             ) == [(history.audit_row_hash,)]
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1005:13
+     |
+1003 |                 "SELECT row_hash FROM audit_log WHERE seq=?", (history.audit_sequence,)
+1004 |             ) == [(history.audit_row_hash,)]
+1005 |             assert writer.query(
+     |             ^^^^^^
+1006 |                 "SELECT action,book,actor,component,prev_hash FROM audit_log WHERE seq=?",
+1007 |                 (head.sequence,),
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1017:13
+     |
+1015 |                 )
+1016 |             ]
+1017 |             assert audit.payload(head.sequence) == grade.to_audit_payload()
+     |             ^^^^^^
+1018 |
+1019 |         writer_owner.call(verify, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+     |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1048:5
+     |
+1046 |       result, plan origin, Cover, TradeRow, signing answer or readiness is donated.
+1047 |       """
+1048 | /     from decimal import Decimal  # noqa: PLC0415
+1049 | |
+1050 | |     from tests.unit.adapters.binance.test_recon_reads import _position_facts_body, sent  # noqa: PLC0415
+1051 | |     from trader.adapters.base.sbox_client import SignedVenueClient  # noqa: PLC0415
+1052 | |     from trader.adapters.base.sbox_verbs import SboxGateReader, read_request_body  # noqa: PLC0415
+1053 | |     from trader.adapters.binance.recon_reads import BinanceReconReads  # noqa: PLC0415
+1054 | |     from trader.execution.protection import CloseRole  # noqa: PLC0415
+1055 | |     from trader.store.repos.base import load_row  # noqa: PLC0415
+1056 | |     from trader.store.repos.models import FillRow  # noqa: PLC0415
+1057 | |     from trader.sys.venues.start import VenueStart  # noqa: PLC0415
+1058 | |     from trader_domain.exchange_models import OrderKind, Side  # noqa: PLC0415
+1059 | |     from trader_domain.exec_machine import TradeState  # noqa: PLC0415
+1060 | |     from trader_domain.guard_wire import MarginMode, WriteRequest, decode  # noqa: PLC0415
+     | |_________________________________________________________________________^
+1061 |
+1062 |       with _system_clock_receiver(tmp_path, monkeypatch) as (world, history):
+     |
+help: Organize imports
+     |
+1050 |     from tests.unit.adapters.binance.test_recon_reads import _position_facts_body, sent  # noqa: PLC0415
+1051 +
+1052 |     from trader.adapters.base.sbox_client import SignedVenueClient  # noqa: PLC0415
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1065:9
+     |
+1063 |         store, inputs = world.risk.runtime, world.inputs
+1064 |         writer_owner = store.core_writer
+1065 |         assert store.clock is history.clock
+     |         ^^^^^^
+1066 |         clock = history.clock
+1067 |         assert type(clock) is SystemClock
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1067:9
+     |
+1065 |         assert store.clock is history.clock
+1066 |         clock = history.clock
+1067 |         assert type(clock) is SystemClock
+     |         ^^^^^^
+1068 |         record = history.record
+1069 |         assert record.client_id is not None
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1069:9
+     |
+1067 |         assert type(clock) is SystemClock
+1068 |         record = history.record
+1069 |         assert record.client_id is not None
+     |         ^^^^^^
+1070 |         assert record.quantity is not None
+1071 |         assert record.side is not None
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1070:9
+     |
+1068 |         record = history.record
+1069 |         assert record.client_id is not None
+1070 |         assert record.quantity is not None
+     |         ^^^^^^
+1071 |         assert record.side is not None
+1072 |         price = history.world.intents[0].entry_price
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1071:9
+     |
+1069 |         assert record.client_id is not None
+1070 |         assert record.quantity is not None
+1071 |         assert record.side is not None
+     |         ^^^^^^
+1072 |         price = history.world.intents[0].entry_price
+1073 |         assert price is not None
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1073:9
+     |
+1071 |         assert record.side is not None
+1072 |         price = history.world.intents[0].entry_price
+1073 |         assert price is not None
+     |         ^^^^^^
+1074 |         entry_wire = decode(WriteRequest, record.canonical_request)
+1075 |         entry_envelope = entry_wire.envelope
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1076:9
+     |
+1074 |         entry_wire = decode(WriteRequest, record.canonical_request)
+1075 |         entry_envelope = entry_wire.envelope
+1076 |         assert entry_envelope is not None
+     |         ^^^^^^
+1077 |         assert entry_envelope.margin_type is MarginMode.ISOLATED
+1078 |         margin_label = entry_envelope.margin_type.value
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1077:9
+     |
+1075 |         entry_envelope = entry_wire.envelope
+1076 |         assert entry_envelope is not None
+1077 |         assert entry_envelope.margin_type is MarginMode.ISOLATED
+     |         ^^^^^^
+1078 |         margin_label = entry_envelope.margin_type.value
+1079 |         target_leverage = entry_envelope.target_leverage
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1080:9
+     |
+1078 |         margin_label = entry_envelope.margin_type.value
+1079 |         target_leverage = entry_envelope.target_leverage
+1080 |         assert type(target_leverage) is int
+     |         ^^^^^^
+1081 |         orders: list[dict[str, object]] = []
+1082 |         fills: list[dict[str, object]] = []
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1094:17
+     |
+1092 |                 await inputs.financial.repository.clock_source().probe_once()
+1093 |                 await inputs.start_execution(owner)
+1094 |                 assert len(world.lanes) == len(world.engines) == 1
+     |                 ^^^^^^
+1095 |                 actual = world.lanes[0]
+1096 |                 source, recon = actual.local, actual.recon
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1097:17
+     |
+1095 |                 actual = world.lanes[0]
+1096 |                 source, recon = actual.local, actual.recon
+1097 |                 assert source._system_query is not None
+     |                 ^^^^^^
+1098 |                 assert source._guard_binding is not None
+1099 |                 assert source._guard_binding_error is None
+     |
+
+private-member-access: Private member accessed: `_system_query`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1097:24
+     |
+1095 |                 actual = world.lanes[0]
+1096 |                 source, recon = actual.local, actual.recon
+1097 |                 assert source._system_query is not None
+     |                        ^^^^^^^^^^^^^^^^^^^^
+1098 |                 assert source._guard_binding is not None
+1099 |                 assert source._guard_binding_error is None
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1098:17
+     |
+1096 |                 source, recon = actual.local, actual.recon
+1097 |                 assert source._system_query is not None
+1098 |                 assert source._guard_binding is not None
+     |                 ^^^^^^
+1099 |                 assert source._guard_binding_error is None
+1100 |                 assert type(inputs._startup) is VenueStart
+     |
+
+private-member-access: Private member accessed: `_guard_binding`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1098:24
+     |
+1096 |                 source, recon = actual.local, actual.recon
+1097 |                 assert source._system_query is not None
+1098 |                 assert source._guard_binding is not None
+     |                        ^^^^^^^^^^^^^^^^^^^^^
+1099 |                 assert source._guard_binding_error is None
+1100 |                 assert type(inputs._startup) is VenueStart
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1099:17
+     |
+1097 |                 assert source._system_query is not None
+1098 |                 assert source._guard_binding is not None
+1099 |                 assert source._guard_binding_error is None
+     |                 ^^^^^^
+1100 |                 assert type(inputs._startup) is VenueStart
+1101 |                 assert not inputs._startup.report.aggregate_open
+     |
+
+private-member-access: Private member accessed: `_guard_binding_error`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1099:24
+     |
+1097 |                 assert source._system_query is not None
+1098 |                 assert source._guard_binding is not None
+1099 |                 assert source._guard_binding_error is None
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1100 |                 assert type(inputs._startup) is VenueStart
+1101 |                 assert not inputs._startup.report.aggregate_open
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1100:17
+     |
+1098 |                 assert source._guard_binding is not None
+1099 |                 assert source._guard_binding_error is None
+1100 |                 assert type(inputs._startup) is VenueStart
+     |                 ^^^^^^
+1101 |                 assert not inputs._startup.report.aggregate_open
+1102 |                 reader = recon._reads[record.scope.segment]
+     |
+
+private-member-access: Private member accessed: `_startup`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1100:29
+     |
+1098 |                 assert source._guard_binding is not None
+1099 |                 assert source._guard_binding_error is None
+1100 |                 assert type(inputs._startup) is VenueStart
+     |                             ^^^^^^^^^^^^^^^
+1101 |                 assert not inputs._startup.report.aggregate_open
+1102 |                 reader = recon._reads[record.scope.segment]
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1101:17
+     |
+1099 |                 assert source._guard_binding_error is None
+1100 |                 assert type(inputs._startup) is VenueStart
+1101 |                 assert not inputs._startup.report.aggregate_open
+     |                 ^^^^^^
+1102 |                 reader = recon._reads[record.scope.segment]
+1103 |                 assert type(reader) is BinanceReconReads
+     |
+
+private-member-access: Private member accessed: `_startup`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1101:28
+     |
+1099 |                 assert source._guard_binding_error is None
+1100 |                 assert type(inputs._startup) is VenueStart
+1101 |                 assert not inputs._startup.report.aggregate_open
+     |                            ^^^^^^^^^^^^^^^
+1102 |                 reader = recon._reads[record.scope.segment]
+1103 |                 assert type(reader) is BinanceReconReads
+     |
+
+private-member-access: Private member accessed: `_reads`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1102:26
+     |
+1100 |                 assert type(inputs._startup) is VenueStart
+1101 |                 assert not inputs._startup.report.aggregate_open
+1102 |                 reader = recon._reads[record.scope.segment]
+     |                          ^^^^^^^^^^^^
+1103 |                 assert type(reader) is BinanceReconReads
+1104 |                 gate = reader._reader
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1103:17
+     |
+1101 |                 assert not inputs._startup.report.aggregate_open
+1102 |                 reader = recon._reads[record.scope.segment]
+1103 |                 assert type(reader) is BinanceReconReads
+     |                 ^^^^^^
+1104 |                 gate = reader._reader
+1105 |                 assert type(gate) is SboxGateReader
+     |
+
+private-member-access: Private member accessed: `_reader`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1104:24
+     |
+1102 |                 reader = recon._reads[record.scope.segment]
+1103 |                 assert type(reader) is BinanceReconReads
+1104 |                 gate = reader._reader
+     |                        ^^^^^^^^^^^^^^
+1105 |                 assert type(gate) is SboxGateReader
+1106 |                 original_exchange = gate._exchange
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1105:17
+     |
+1103 |                 assert type(reader) is BinanceReconReads
+1104 |                 gate = reader._reader
+1105 |                 assert type(gate) is SboxGateReader
+     |                 ^^^^^^
+1106 |                 original_exchange = gate._exchange
+     |
+
+private-member-access: Private member accessed: `_exchange`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1106:37
+     |
+1104 |                 gate = reader._reader
+1105 |                 assert type(gate) is SboxGateReader
+1106 |                 original_exchange = gate._exchange
+     |                                     ^^^^^^^^^^^^^^
+1107 |
+1108 |                 def order_body(
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1115:21
+     |
+1113 |                     status: str = "FILLED",
+1114 |                 ) -> dict[str, object]:
+1115 |                     assert original.side is not None
+     |                     ^^^^^^
+1116 |                     assert original.quantity is not None
+1117 |                     return {
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1116:21
+     |
+1114 |                 ) -> dict[str, object]:
+1115 |                     assert original.side is not None
+1116 |                     assert original.quantity is not None
+     |                     ^^^^^^
+1117 |                     return {
+1118 |                         "symbol": original.instrument.symbol,
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1145:21
+     |
+1143 |                     quantity: Decimal | None = None,
+1144 |                 ) -> dict[str, object]:
+1145 |                     assert original.side is not None
+     |                     ^^^^^^
+1146 |                     assert original.quantity is not None
+1147 |                     return {
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1146:21
+     |
+1144 |                 ) -> dict[str, object]:
+1145 |                     assert original.side is not None
+1146 |                     assert original.quantity is not None
+     |                     ^^^^^^
+1147 |                     return {
+1148 |                         "id": trade_id,
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1171:21
+     |
+1169 |                     request: GateReadRequest, body: bytes, deadline_ns: int
+1170 |                 ) -> GateOutcome:
+1171 |                     assert body == read_request_body(request)
+     |                     ^^^^^^
+1172 |                     assert clock.monotonic_ns() < deadline_ns
+1173 |                     result: object
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1172:21
+     |
+1170 |                 ) -> GateOutcome:
+1171 |                     assert body == read_request_body(request)
+1172 |                     assert clock.monotonic_ns() < deadline_ns
+     |                     ^^^^^^
+1173 |                     result: object
+1174 |                     if request.read_id == "BN-UM-R-ALL-ORDERS":
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1196:25
+     |
+1194 |                                 400,
+1195 |                             )
+1196 |                         assert len(matched) == 1
+     |                         ^^^^^^
+1197 |                         result = matched[0]
+1198 |                     elif request.read_id == "BN-UM-R-SYMBOL-CONFIG":
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1230:17
+     |
+1228 |                     "SYSTEM_SOURCE_PRIMARY_QUERY_FILL", boot=True, execute=False
+1229 |                 )
+1230 |                 assert first is not None
+     |                 ^^^^^^
+1231 |                 signed_code = SignedVenueClient.write.__code__
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1234:21
+     |
+1233 |                 def lose_write_observation(actual_code: CodeType, _offset: int) -> None:
+1234 |                     assert actual_code is signed_code
+     |                     ^^^^^^
+1235 |                     unknown_sends.append(actual_code)
+1236 |                     # A real exception after original TX2; only the original
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1241:17
+     |
+1240 |                 available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+1241 |                 assert available
+     |                 ^^^^^^
+1242 |                 signed_tool = available[0]
+1243 |                 sys.monitoring.use_tool_id(signed_tool, "source-b2-original-write-loss")
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1253:17
+     |
+1251 |                     "SYSTEM_SOURCE_ORIGINAL_FIRST_COVER", boot=True, execute=False
+1252 |                 )
+1253 |                 assert second is not None
+     |                 ^^^^^^
+1254 |                 desk = source._desks[record.scope]
+1255 |                 covers = desk.covers()
+     |
+
+private-member-access: Private member accessed: `_desks`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1254:24
+     |
+1252 |                 )
+1253 |                 assert second is not None
+1254 |                 desk = source._desks[record.scope]
+     |                        ^^^^^^^^^^^^^
+1255 |                 covers = desk.covers()
+1256 |                 assert len(covers) == 1
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1256:17
+     |
+1254 |                 desk = source._desks[record.scope]
+1255 |                 covers = desk.covers()
+1256 |                 assert len(covers) == 1
+     |                 ^^^^^^
+1257 |                 cover = covers[0]
+1258 |                 assert cover.binding.intent_id == record.key.intent_id
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1258:17
+     |
+1256 |                 assert len(covers) == 1
+1257 |                 cover = covers[0]
+1258 |                 assert cover.binding.intent_id == record.key.intent_id
+     |                 ^^^^^^
+1259 |                 assert cover.trade.entry_client_id == record.client_id
+1260 |                 assert cover.trade.filled_quantity == record.quantity
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1259:17
+     |
+1257 |                 cover = covers[0]
+1258 |                 assert cover.binding.intent_id == record.key.intent_id
+1259 |                 assert cover.trade.entry_client_id == record.client_id
+     |                 ^^^^^^
+1260 |                 assert cover.trade.filled_quantity == record.quantity
+1261 |                 assert cover.trade.first_fill_mono_ns is not None
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1260:17
+     |
+1258 |                 assert cover.binding.intent_id == record.key.intent_id
+1259 |                 assert cover.trade.entry_client_id == record.client_id
+1260 |                 assert cover.trade.filled_quantity == record.quantity
+     |                 ^^^^^^
+1261 |                 assert cover.trade.first_fill_mono_ns is not None
+1262 |                 assert cover.trade.reduced_quantity == 0
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1261:17
+     |
+1259 |                 assert cover.trade.entry_client_id == record.client_id
+1260 |                 assert cover.trade.filled_quantity == record.quantity
+1261 |                 assert cover.trade.first_fill_mono_ns is not None
+     |                 ^^^^^^
+1262 |                 assert cover.trade.reduced_quantity == 0
+1263 |                 assert desk._checkpoint_owner is source
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1262:17
+     |
+1260 |                 assert cover.trade.filled_quantity == record.quantity
+1261 |                 assert cover.trade.first_fill_mono_ns is not None
+1262 |                 assert cover.trade.reduced_quantity == 0
+     |                 ^^^^^^
+1263 |                 assert desk._checkpoint_owner is source
+1264 |                 quantity = cover.trade.filled_quantity - cover.trade.reduced_quantity
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1263:17
+     |
+1261 |                 assert cover.trade.first_fill_mono_ns is not None
+1262 |                 assert cover.trade.reduced_quantity == 0
+1263 |                 assert desk._checkpoint_owner is source
+     |                 ^^^^^^
+1264 |                 quantity = cover.trade.filled_quantity - cover.trade.reduced_quantity
+1265 |                 original_first = cover.trade.first_fill_mono_ns
+     |
+
+private-member-access: Private member accessed: `_checkpoint_owner`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1263:24
+     |
+1261 |                 assert cover.trade.first_fill_mono_ns is not None
+1262 |                 assert cover.trade.reduced_quantity == 0
+1263 |                 assert desk._checkpoint_owner is source
+     |                        ^^^^^^^^^^^^^^^^^^^^^^
+1264 |                 quantity = cover.trade.filled_quantity - cover.trade.reduced_quantity
+1265 |                 original_first = cover.trade.first_fill_mono_ns
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1269:17
+     |
+1267 |                 await desk.emergency(cover.trade.trade_id, CloseRole.KILL)
+1268 |                 before_trade = cover.trade
+1269 |                 assert before_trade.state in {TradeState.CLOSING, TradeState.UNKNOWN}
+     |                 ^^^^^^
+1270 |                 flight = cover.closing
+1271 |                 assert flight is not None
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1271:17
+     |
+1269 |                 assert before_trade.state in {TradeState.CLOSING, TradeState.UNKNOWN}
+1270 |                 flight = cover.closing
+1271 |                 assert flight is not None
+     |                 ^^^^^^
+1272 |                 journal = world.engines[0]._journal
+1273 |                 assert type(journal) is DbJournal
+     |
+
+private-member-access: Private member accessed: `_journal`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1272:27
+     |
+1270 |                 flight = cover.closing
+1271 |                 assert flight is not None
+1272 |                 journal = world.engines[0]._journal
+     |                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+1273 |                 assert type(journal) is DbJournal
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1273:17
+     |
+1271 |                 assert flight is not None
+1272 |                 journal = world.engines[0]._journal
+1273 |                 assert type(journal) is DbJournal
+     |                 ^^^^^^
+1274 |
+1275 |                 def original_closing_record() -> DispatchRecord:
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1286:21
+     |
+1284 |                         and row.trade_id == cover.trade.trade_id
+1285 |                     )
+1286 |                     assert len(selected) == 1
+     |                     ^^^^^^
+1287 |                     return selected[0]
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1290:17
+     |
+1289 |                 system = await asyncio.to_thread(original_closing_record)
+1290 |                 assert await asyncio.to_thread(journal.dispatch_state, system.key) in {
+     |                 ^^^^^^
+1291 |                     "SENT",
+1292 |                     "UNKNOWN",
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1294:17
+     |
+1292 |                     "UNKNOWN",
+1293 |                 }
+1294 |                 assert system.side is not cover.trade.entry_side
+     |                 ^^^^^^
+1295 |                 assert unknown_sends
+1296 |                 sys.monitoring.set_local_events(signed_tool, signed_code, 0)
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1295:17
+     |
+1293 |                 }
+1294 |                 assert system.side is not cover.trade.entry_side
+1295 |                 assert unknown_sends
+     |                 ^^^^^^
+1296 |                 sys.monitoring.set_local_events(signed_tool, signed_code, 0)
+1297 |                 sys.monitoring.register_callback(signed_tool, sys.monitoring.events.PY_START, None)
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1303:17
+     |
+1301 |                 partial_quantity = quantity / 2
+1302 |                 remaining_quantity = quantity - partial_quantity
+1303 |                 assert 0 < partial_quantity < quantity
+     |                 ^^^^^^
+1304 |                 assert remaining_quantity > 0
+1305 |                 system_row = order_body(
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1304:17
+     |
+1302 |                 remaining_quantity = quantity - partial_quantity
+1303 |                 assert 0 < partial_quantity < quantity
+1304 |                 assert remaining_quantity > 0
+     |                 ^^^^^^
+1305 |                 system_row = order_body(
+1306 |                     system, 1002, cumulative=partial_quantity, status="PARTIALLY_FILLED"
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1326:17
+     |
+1324 |                     "SYSTEM_SOURCE_GENUINE_PARTIAL_PRIOR_FULL", boot=True, execute=False
+1325 |                 )
+1326 |                 assert prior_pass is not None
+     |                 ^^^^^^
+1327 |                 prior_elapsed = clock.monotonic_ns() - prior_started
+1328 |                 assert clock.monotonic_ns() > prior_mono
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1328:17
+     |
+1326 |                 assert prior_pass is not None
+1327 |                 prior_elapsed = clock.monotonic_ns() - prior_started
+1328 |                 assert clock.monotonic_ns() > prior_mono
+     |                 ^^^^^^
+1329 |                 prior_trade = cover.trade
+1330 |                 assert prior_trade.state is not TradeState.CLOSED
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1330:17
+     |
+1328 |                 assert clock.monotonic_ns() > prior_mono
+1329 |                 prior_trade = cover.trade
+1330 |                 assert prior_trade.state is not TradeState.CLOSED
+     |                 ^^^^^^
+1331 |
+1332 |                 def partial_cause(writer: WriterConnection) -> tuple[FillRow, int, int, str]:
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1333:21
+     |
+1332 |                 def partial_cause(writer: WriterConnection) -> tuple[FillRow, int, int, str]:
+1333 |                     assert writer is writer_owner._writer
+     |                     ^^^^^^
+1334 |                     assert writer_owner.audit_connection_is_owned(writer)
+1335 |                     assert not writer.transaction_active
+     |
+
+private-member-access: Private member accessed: `_writer`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1333:38
+     |
+1332 |                 def partial_cause(writer: WriterConnection) -> tuple[FillRow, int, int, str]:
+1333 |                     assert writer is writer_owner._writer
+     |                                      ^^^^^^^^^^^^^^^^^^^^
+1334 |                     assert writer_owner.audit_connection_is_owned(writer)
+1335 |                     assert not writer.transaction_active
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1334:21
+     |
+1332 |                 def partial_cause(writer: WriterConnection) -> tuple[FillRow, int, int, str]:
+1333 |                     assert writer is writer_owner._writer
+1334 |                     assert writer_owner.audit_connection_is_owned(writer)
+     |                     ^^^^^^
+1335 |                     assert not writer.transaction_active
+1336 |                     audit = AuditLog(writer, clock)
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1335:21
+     |
+1333 |                     assert writer is writer_owner._writer
+1334 |                     assert writer_owner.audit_connection_is_owned(writer)
+1335 |                     assert not writer.transaction_active
+     |                     ^^^^^^
+1336 |                     audit = AuditLog(writer, clock)
+1337 |                     audit.verify()
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1345:21
+     |
+1343 |                     )
+1344 |                     row = load_row(writer, FillRow, key, clock)
+1345 |                     assert row is not None
+     |                     ^^^^^^
+1346 |                     assert row.trade_ref == cover.trade.trade_id
+1347 |                     assert row.qty == partial_quantity
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1346:21
+     |
+1344 |                     row = load_row(writer, FillRow, key, clock)
+1345 |                     assert row is not None
+1346 |                     assert row.trade_ref == cover.trade.trade_id
+     |                     ^^^^^^
+1347 |                     assert row.qty == partial_quantity
+1348 |                     assert row.realized_pnl == Decimal("3.5")
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1347:21
+     |
+1345 |                     assert row is not None
+1346 |                     assert row.trade_ref == cover.trade.trade_id
+1347 |                     assert row.qty == partial_quantity
+     |                     ^^^^^^
+1348 |                     assert row.realized_pnl == Decimal("3.5")
+1349 |                     assert row.commission == Decimal("-0.01")
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1348:21
+     |
+1346 |                     assert row.trade_ref == cover.trade.trade_id
+1347 |                     assert row.qty == partial_quantity
+1348 |                     assert row.realized_pnl == Decimal("3.5")
+     |                     ^^^^^^
+1349 |                     assert row.commission == Decimal("-0.01")
+1350 |                     physical = writer.query(
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1349:21
+     |
+1347 |                     assert row.qty == partial_quantity
+1348 |                     assert row.realized_pnl == Decimal("3.5")
+1349 |                     assert row.commission == Decimal("-0.01")
+     |                     ^^^^^^
+1350 |                     physical = writer.query(
+1351 |                         "SELECT audit_seq FROM fill WHERE venue_id=? AND venue=? "
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1355:21
+     |
+1353 |                         key,
+1354 |                     )
+1355 |                     assert len(physical) == 1
+     |                     ^^^^^^
+1356 |                     sequence = physical[0][0]
+1357 |                     assert type(sequence) is int
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1357:21
+     |
+1355 |                     assert len(physical) == 1
+1356 |                     sequence = physical[0][0]
+1357 |                     assert type(sequence) is int
+     |                     ^^^^^^
+1358 |                     markers = writer.query(
+1359 |                         "SELECT seq FROM audit_log WHERE action=? AND seq>? ORDER BY seq LIMIT 1",
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1362:21
+     |
+1360 |                         ("reconciliation.native.full_pass", sequence),
+1361 |                     )
+1362 |                     assert len(markers) == 1
+     |                     ^^^^^^
+1363 |                     marker_sequence = markers[0][0]
+1364 |                     assert type(marker_sequence) is int
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1364:21
+     |
+1362 |                     assert len(markers) == 1
+1363 |                     marker_sequence = markers[0][0]
+1364 |                     assert type(marker_sequence) is int
+     |                     ^^^^^^
+1365 |                     publication = source._financial_store._read(writer)
+1366 |                     assert publication is not None
+     |
+
+private-member-access: Private member accessed: `_financial_store`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1365:35
+     |
+1363 |                     marker_sequence = markers[0][0]
+1364 |                     assert type(marker_sequence) is int
+1365 |                     publication = source._financial_store._read(writer)
+     |                                   ^^^^^^^^^^^^^^^^^^^^^^^
+1366 |                     assert publication is not None
+1367 |                     marker = audit.payload(marker_sequence)
+     |
+
+private-member-access: Private member accessed: `_read`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1365:35
+     |
+1363 |                     marker_sequence = markers[0][0]
+1364 |                     assert type(marker_sequence) is int
+1365 |                     publication = source._financial_store._read(writer)
+     |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1366 |                     assert publication is not None
+1367 |                     marker = audit.payload(marker_sequence)
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1366:21
+     |
+1364 |                     assert type(marker_sequence) is int
+1365 |                     publication = source._financial_store._read(writer)
+1366 |                     assert publication is not None
+     |                     ^^^^^^
+1367 |                     marker = audit.payload(marker_sequence)
+1368 |                     assert marker["financial_after_sha256"] == publication.sha256
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1368:21
+     |
+1366 |                     assert publication is not None
+1367 |                     marker = audit.payload(marker_sequence)
+1368 |                     assert marker["financial_after_sha256"] == publication.sha256
+     |                     ^^^^^^
+1369 |                     assert publication.sha256 == inputs.financial.repository._digest
+1370 |                     snapshots = system_orders_for(journal)
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1369:21
+     |
+1367 |                     marker = audit.payload(marker_sequence)
+1368 |                     assert marker["financial_after_sha256"] == publication.sha256
+1369 |                     assert publication.sha256 == inputs.financial.repository._digest
+     |                     ^^^^^^
+1370 |                     snapshots = system_orders_for(journal)
+1371 |                     assert snapshots is not None
+     |
+
+private-member-access: Private member accessed: `_digest`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1369:50
+     |
+1367 |                     marker = audit.payload(marker_sequence)
+1368 |                     assert marker["financial_after_sha256"] == publication.sha256
+1369 |                     assert publication.sha256 == inputs.financial.repository._digest
+     |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1370 |                     snapshots = system_orders_for(journal)
+1371 |                     assert snapshots is not None
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1371:21
+     |
+1369 |                     assert publication.sha256 == inputs.financial.repository._digest
+1370 |                     snapshots = system_orders_for(journal)
+1371 |                     assert snapshots is not None
+     |                     ^^^^^^
+1372 |                     current = snapshots.current_pending(writer, system)
+1373 |                     assert current.state is OrderState.PARTIALLY_FILLED
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1373:21
+     |
+1371 |                     assert snapshots is not None
+1372 |                     current = snapshots.current_pending(writer, system)
+1373 |                     assert current.state is OrderState.PARTIALLY_FILLED
+     |                     ^^^^^^
+1374 |                     assert current.cumulative_quantity == partial_quantity
+1375 |                     return row, sequence, marker_sequence, publication.sha256
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1374:21
+     |
+1372 |                     current = snapshots.current_pending(writer, system)
+1373 |                     assert current.state is OrderState.PARTIALLY_FILLED
+1374 |                     assert current.cumulative_quantity == partial_quantity
+     |                     ^^^^^^
+1375 |                     return row, sequence, marker_sequence, publication.sha256
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1396:17
+     |
+1394 |                 )
+1395 |                 signed_quantity[0] = Decimal(0)
+1396 |                 assert original_fill["time"] == original_fill_time
+     |                 ^^^^^^
+1397 |                 final_started, final_mono = clock.monotonic_ns(), clock.monotonic_ns()
+1398 |                 final_pass = await recon.full(
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1401:17
+     |
+1399 |                     "SYSTEM_SOURCE_CLOSE_WITH_GENUINE_PRIOR_FULL_FILL", boot=True, execute=False
+1400 |                 )
+1401 |                 assert final_pass is not None
+     |                 ^^^^^^
+1402 |                 final_elapsed = clock.monotonic_ns() - final_started
+1403 |                 final_real_elapsed = clock.monotonic_ns() - final_mono
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1404:17
+     |
+1402 |                 final_elapsed = clock.monotonic_ns() - final_started
+1403 |                 final_real_elapsed = clock.monotonic_ns() - final_mono
+1404 |                 assert final_real_elapsed > 0
+     |                 ^^^^^^
+1405 |                 with capsys.disabled():
+1406 |                     print(  # noqa: T201 -- Fixed timing DATA only; no payload or authority.
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1420:17
+     |
+1418 |                 # Either original partial adoption or later historical adoption
+1419 |                 # must preserve exactly-once identities and all original policy.
+1420 |                 assert cover.trade.state is TradeState.CLOSED
+     |                 ^^^^^^
+1421 |                 assert cover.trade.reduced_quantity == quantity
+1422 |                 assert cover.trade.open_quantity == 0
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1421:17
+     |
+1419 |                 # must preserve exactly-once identities and all original policy.
+1420 |                 assert cover.trade.state is TradeState.CLOSED
+1421 |                 assert cover.trade.reduced_quantity == quantity
+     |                 ^^^^^^
+1422 |                 assert cover.trade.open_quantity == 0
+1423 |                 assert cover.trade.first_fill_mono_ns == original_first
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1422:17
+     |
+1420 |                 assert cover.trade.state is TradeState.CLOSED
+1421 |                 assert cover.trade.reduced_quantity == quantity
+1422 |                 assert cover.trade.open_quantity == 0
+     |                 ^^^^^^
+1423 |                 assert cover.trade.first_fill_mono_ns == original_first
+1424 |                 assert cover.trade.protection_deadline_mono_ns == original_deadline
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1423:17
+     |
+1421 |                 assert cover.trade.reduced_quantity == quantity
+1422 |                 assert cover.trade.open_quantity == 0
+1423 |                 assert cover.trade.first_fill_mono_ns == original_first
+     |                 ^^^^^^
+1424 |                 assert cover.trade.protection_deadline_mono_ns == original_deadline
+1425 |                 assert cover.trade.fill_ids.count(("1002", "2002")) == 1
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1424:17
+     |
+1422 |                 assert cover.trade.open_quantity == 0
+1423 |                 assert cover.trade.first_fill_mono_ns == original_first
+1424 |                 assert cover.trade.protection_deadline_mono_ns == original_deadline
+     |                 ^^^^^^
+1425 |                 assert cover.trade.fill_ids.count(("1002", "2002")) == 1
+1426 |                 assert cover.trade.fill_ids.count(("1002", "2003")) == 1
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1425:17
+     |
+1423 |                 assert cover.trade.first_fill_mono_ns == original_first
+1424 |                 assert cover.trade.protection_deadline_mono_ns == original_deadline
+1425 |                 assert cover.trade.fill_ids.count(("1002", "2002")) == 1
+     |                 ^^^^^^
+1426 |                 assert cover.trade.fill_ids.count(("1002", "2003")) == 1
+1427 |                 assert cover.trade.fill_ids[: len(prior_trade.fill_ids)] == prior_trade.fill_ids
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1426:17
+     |
+1424 |                 assert cover.trade.protection_deadline_mono_ns == original_deadline
+1425 |                 assert cover.trade.fill_ids.count(("1002", "2002")) == 1
+1426 |                 assert cover.trade.fill_ids.count(("1002", "2003")) == 1
+     |                 ^^^^^^
+1427 |                 assert cover.trade.fill_ids[: len(prior_trade.fill_ids)] == prior_trade.fill_ids
+1428 |                 assert source._physical_pass is None
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1427:17
+     |
+1425 |                 assert cover.trade.fill_ids.count(("1002", "2002")) == 1
+1426 |                 assert cover.trade.fill_ids.count(("1002", "2003")) == 1
+1427 |                 assert cover.trade.fill_ids[: len(prior_trade.fill_ids)] == prior_trade.fill_ids
+     |                 ^^^^^^
+1428 |                 assert source._physical_pass is None
+1429 |                 assert source._captured_pass is None
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1428:17
+     |
+1426 |                 assert cover.trade.fill_ids.count(("1002", "2003")) == 1
+1427 |                 assert cover.trade.fill_ids[: len(prior_trade.fill_ids)] == prior_trade.fill_ids
+1428 |                 assert source._physical_pass is None
+     |                 ^^^^^^
+1429 |                 assert source._captured_pass is None
+1430 |                 assert source._owned_jobs is not None
+     |
+
+private-member-access: Private member accessed: `_physical_pass`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1428:24
+     |
+1426 |                 assert cover.trade.fill_ids.count(("1002", "2003")) == 1
+1427 |                 assert cover.trade.fill_ids[: len(prior_trade.fill_ids)] == prior_trade.fill_ids
+1428 |                 assert source._physical_pass is None
+     |                        ^^^^^^^^^^^^^^^^^^^^^
+1429 |                 assert source._captured_pass is None
+1430 |                 assert source._owned_jobs is not None
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1429:17
+     |
+1427 |                 assert cover.trade.fill_ids[: len(prior_trade.fill_ids)] == prior_trade.fill_ids
+1428 |                 assert source._physical_pass is None
+1429 |                 assert source._captured_pass is None
+     |                 ^^^^^^
+1430 |                 assert source._owned_jobs is not None
+1431 |                 assert not source._owned_jobs.uncollected
+     |
+
+private-member-access: Private member accessed: `_captured_pass`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1429:24
+     |
+1427 |                 assert cover.trade.fill_ids[: len(prior_trade.fill_ids)] == prior_trade.fill_ids
+1428 |                 assert source._physical_pass is None
+1429 |                 assert source._captured_pass is None
+     |                        ^^^^^^^^^^^^^^^^^^^^^
+1430 |                 assert source._owned_jobs is not None
+1431 |                 assert not source._owned_jobs.uncollected
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1430:17
+     |
+1428 |                 assert source._physical_pass is None
+1429 |                 assert source._captured_pass is None
+1430 |                 assert source._owned_jobs is not None
+     |                 ^^^^^^
+1431 |                 assert not source._owned_jobs.uncollected
+1432 |                 assert desk._native_recon_prepared == {}
+     |
+
+private-member-access: Private member accessed: `_owned_jobs`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1430:24
+     |
+1428 |                 assert source._physical_pass is None
+1429 |                 assert source._captured_pass is None
+1430 |                 assert source._owned_jobs is not None
+     |                        ^^^^^^^^^^^^^^^^^^
+1431 |                 assert not source._owned_jobs.uncollected
+1432 |                 assert desk._native_recon_prepared == {}
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1431:17
+     |
+1429 |                 assert source._captured_pass is None
+1430 |                 assert source._owned_jobs is not None
+1431 |                 assert not source._owned_jobs.uncollected
+     |                 ^^^^^^
+1432 |                 assert desk._native_recon_prepared == {}
+1433 |                 assert not desk._locks[cover.trade.trade_id].locked()
+     |
+
+private-member-access: Private member accessed: `_owned_jobs`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1431:28
+     |
+1429 |                 assert source._captured_pass is None
+1430 |                 assert source._owned_jobs is not None
+1431 |                 assert not source._owned_jobs.uncollected
+     |                            ^^^^^^^^^^^^^^^^^^
+1432 |                 assert desk._native_recon_prepared == {}
+1433 |                 assert not desk._locks[cover.trade.trade_id].locked()
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1432:17
+     |
+1430 |                 assert source._owned_jobs is not None
+1431 |                 assert not source._owned_jobs.uncollected
+1432 |                 assert desk._native_recon_prepared == {}
+     |                 ^^^^^^
+1433 |                 assert not desk._locks[cover.trade.trade_id].locked()
+     |
+
+private-member-access: Private member accessed: `_native_recon_prepared`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1432:24
+     |
+1430 |                 assert source._owned_jobs is not None
+1431 |                 assert not source._owned_jobs.uncollected
+1432 |                 assert desk._native_recon_prepared == {}
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1433 |                 assert not desk._locks[cover.trade.trade_id].locked()
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1433:17
+     |
+1431 |                 assert not source._owned_jobs.uncollected
+1432 |                 assert desk._native_recon_prepared == {}
+1433 |                 assert not desk._locks[cover.trade.trade_id].locked()
+     |                 ^^^^^^
+1434 |
+1435 |                 def final_causes(writer: WriterConnection) -> None:
+     |
+
+private-member-access: Private member accessed: `_locks`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1433:28
+     |
+1431 |                 assert not source._owned_jobs.uncollected
+1432 |                 assert desk._native_recon_prepared == {}
+1433 |                 assert not desk._locks[cover.trade.trade_id].locked()
+     |                            ^^^^^^^^^^^
+1434 |
+1435 |                 def final_causes(writer: WriterConnection) -> None:
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1436:21
+     |
+1435 |                 def final_causes(writer: WriterConnection) -> None:
+1436 |                     assert writer is writer_owner._writer
+     |                     ^^^^^^
+1437 |                     assert writer_owner.audit_connection_is_owned(writer)
+1438 |                     assert not writer.transaction_active
+     |
+
+private-member-access: Private member accessed: `_writer`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1436:38
+     |
+1435 |                 def final_causes(writer: WriterConnection) -> None:
+1436 |                     assert writer is writer_owner._writer
+     |                                      ^^^^^^^^^^^^^^^^^^^^
+1437 |                     assert writer_owner.audit_connection_is_owned(writer)
+1438 |                     assert not writer.transaction_active
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1437:21
+     |
+1435 |                 def final_causes(writer: WriterConnection) -> None:
+1436 |                     assert writer is writer_owner._writer
+1437 |                     assert writer_owner.audit_connection_is_owned(writer)
+     |                     ^^^^^^
+1438 |                     assert not writer.transaction_active
+1439 |                     audit = AuditLog(writer, clock)
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1438:21
+     |
+1436 |                     assert writer is writer_owner._writer
+1437 |                     assert writer_owner.audit_connection_is_owned(writer)
+1438 |                     assert not writer.transaction_active
+     |                     ^^^^^^
+1439 |                     audit = AuditLog(writer, clock)
+1440 |                     audit.verify()
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1451:25
+     |
+1449 |                         )
+1450 |                         row = load_row(writer, FillRow, key, clock)
+1451 |                         assert row is not None
+     |                         ^^^^^^
+1452 |                         assert row.trade_ref == cover.trade.trade_id
+1453 |                         rows.append(row)
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1452:25
+     |
+1450 |                         row = load_row(writer, FillRow, key, clock)
+1451 |                         assert row is not None
+1452 |                         assert row.trade_ref == cover.trade.trade_id
+     |                         ^^^^^^
+1453 |                         rows.append(row)
+1454 |                         found = writer.query(
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1459:25
+     |
+1457 |                             key,
+1458 |                         )
+1459 |                         assert len(found) == 1
+     |                         ^^^^^^
+1460 |                         sequence = found[0][0]
+1461 |                         assert type(sequence) is int
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1461:25
+     |
+1459 |                         assert len(found) == 1
+1460 |                         sequence = found[0][0]
+1461 |                         assert type(sequence) is int
+     |                         ^^^^^^
+1462 |                         sequences.append(sequence)
+1463 |                     assert rows[0] == old_fill
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1463:21
+     |
+1461 |                         assert type(sequence) is int
+1462 |                         sequences.append(sequence)
+1463 |                     assert rows[0] == old_fill
+     |                     ^^^^^^
+1464 |                     assert sequences[0] == old_sequence
+1465 |                     assert rows[1].qty == remaining_quantity
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1464:21
+     |
+1462 |                         sequences.append(sequence)
+1463 |                     assert rows[0] == old_fill
+1464 |                     assert sequences[0] == old_sequence
+     |                     ^^^^^^
+1465 |                     assert rows[1].qty == remaining_quantity
+1466 |                     assert rows[1].realized_pnl == Decimal(4)
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1465:21
+     |
+1463 |                     assert rows[0] == old_fill
+1464 |                     assert sequences[0] == old_sequence
+1465 |                     assert rows[1].qty == remaining_quantity
+     |                     ^^^^^^
+1466 |                     assert rows[1].realized_pnl == Decimal(4)
+1467 |                     assert rows[1].commission == Decimal("-0.01")
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1466:21
+     |
+1464 |                     assert sequences[0] == old_sequence
+1465 |                     assert rows[1].qty == remaining_quantity
+1466 |                     assert rows[1].realized_pnl == Decimal(4)
+     |                     ^^^^^^
+1467 |                     assert rows[1].commission == Decimal("-0.01")
+1468 |                     assert sum(row.qty for row in rows) == quantity
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1467:21
+     |
+1465 |                     assert rows[1].qty == remaining_quantity
+1466 |                     assert rows[1].realized_pnl == Decimal(4)
+1467 |                     assert rows[1].commission == Decimal("-0.01")
+     |                     ^^^^^^
+1468 |                     assert sum(row.qty for row in rows) == quantity
+1469 |                     first_pnl, last_pnl = rows[0].realized_pnl, rows[1].realized_pnl
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1468:21
+     |
+1466 |                     assert rows[1].realized_pnl == Decimal(4)
+1467 |                     assert rows[1].commission == Decimal("-0.01")
+1468 |                     assert sum(row.qty for row in rows) == quantity
+     |                     ^^^^^^
+1469 |                     first_pnl, last_pnl = rows[0].realized_pnl, rows[1].realized_pnl
+1470 |                     first_fee, last_fee = rows[0].commission, rows[1].commission
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1471:21
+     |
+1469 |                     first_pnl, last_pnl = rows[0].realized_pnl, rows[1].realized_pnl
+1470 |                     first_fee, last_fee = rows[0].commission, rows[1].commission
+1471 |                     assert first_pnl is not None
+     |                     ^^^^^^
+1472 |                     assert last_pnl is not None
+1473 |                     assert first_fee is not None
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1472:21
+     |
+1470 |                     first_fee, last_fee = rows[0].commission, rows[1].commission
+1471 |                     assert first_pnl is not None
+1472 |                     assert last_pnl is not None
+     |                     ^^^^^^
+1473 |                     assert first_fee is not None
+1474 |                     assert last_fee is not None
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1473:21
+     |
+1471 |                     assert first_pnl is not None
+1472 |                     assert last_pnl is not None
+1473 |                     assert first_fee is not None
+     |                     ^^^^^^
+1474 |                     assert last_fee is not None
+1475 |                     assert first_pnl + last_pnl == Decimal("7.5")
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1474:21
+     |
+1472 |                     assert last_pnl is not None
+1473 |                     assert first_fee is not None
+1474 |                     assert last_fee is not None
+     |                     ^^^^^^
+1475 |                     assert first_pnl + last_pnl == Decimal("7.5")
+1476 |                     assert first_fee + last_fee == Decimal("-0.02")
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1475:21
+     |
+1473 |                     assert first_fee is not None
+1474 |                     assert last_fee is not None
+1475 |                     assert first_pnl + last_pnl == Decimal("7.5")
+     |                     ^^^^^^
+1476 |                     assert first_fee + last_fee == Decimal("-0.02")
+1477 |                     assert writer.query(
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1476:21
+     |
+1474 |                     assert last_fee is not None
+1475 |                     assert first_pnl + last_pnl == Decimal("7.5")
+1476 |                     assert first_fee + last_fee == Decimal("-0.02")
+     |                     ^^^^^^
+1477 |                     assert writer.query(
+1478 |                         "SELECT COUNT(*) FROM fill WHERE venue_id=? AND venue=? "
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1477:21
+     |
+1475 |                     assert first_pnl + last_pnl == Decimal("7.5")
+1476 |                     assert first_fee + last_fee == Decimal("-0.02")
+1477 |                     assert writer.query(
+     |                     ^^^^^^
+1478 |                         "SELECT COUNT(*) FROM fill WHERE venue_id=? AND venue=? "
+1479 |                         "AND symbol=? AND client_id=?",
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1491:21
+     |
+1489 |                         ("reconciliation.native.full_pass", old_marker),
+1490 |                     )
+1491 |                     assert len(markers) == 1
+     |                     ^^^^^^
+1492 |                     final_marker = markers[0][0]
+1493 |                     assert type(final_marker) is int
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1493:21
+     |
+1491 |                     assert len(markers) == 1
+1492 |                     final_marker = markers[0][0]
+1493 |                     assert type(final_marker) is int
+     |                     ^^^^^^
+1494 |                     assert old_sequence < old_marker < sequences[1] < final_marker
+1495 |                     marker = audit.payload(final_marker)
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1494:21
+     |
+1492 |                     final_marker = markers[0][0]
+1493 |                     assert type(final_marker) is int
+1494 |                     assert old_sequence < old_marker < sequences[1] < final_marker
+     |                     ^^^^^^
+1495 |                     marker = audit.payload(final_marker)
+1496 |                     assert set(marker) == {
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1496:21
+     |
+1494 |                     assert old_sequence < old_marker < sequences[1] < final_marker
+1495 |                     marker = audit.payload(final_marker)
+1496 |                     assert set(marker) == {
+     |                     ^^^^^^
+1497 |                         "format",
+1498 |                         "native_pass_sha256",
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1503:21
+     |
+1501 |                         "position_absence_effects",
+1502 |                     }
+1503 |                     assert marker["financial_before_sha256"] == old_financial
+     |                     ^^^^^^
+1504 |                     publication = source._financial_store._read(writer)
+1505 |                     assert publication is not None
+     |
+
+private-member-access: Private member accessed: `_financial_store`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1504:35
+     |
+1502 |                     }
+1503 |                     assert marker["financial_before_sha256"] == old_financial
+1504 |                     publication = source._financial_store._read(writer)
+     |                                   ^^^^^^^^^^^^^^^^^^^^^^^
+1505 |                     assert publication is not None
+1506 |                     assert marker["financial_after_sha256"] == publication.sha256
+     |
+
+private-member-access: Private member accessed: `_read`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1504:35
+     |
+1502 |                     }
+1503 |                     assert marker["financial_before_sha256"] == old_financial
+1504 |                     publication = source._financial_store._read(writer)
+     |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1505 |                     assert publication is not None
+1506 |                     assert marker["financial_after_sha256"] == publication.sha256
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1505:21
+     |
+1503 |                     assert marker["financial_before_sha256"] == old_financial
+1504 |                     publication = source._financial_store._read(writer)
+1505 |                     assert publication is not None
+     |                     ^^^^^^
+1506 |                     assert marker["financial_after_sha256"] == publication.sha256
+1507 |                     assert publication.sha256 == inputs.financial.repository._digest
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1506:21
+     |
+1504 |                     publication = source._financial_store._read(writer)
+1505 |                     assert publication is not None
+1506 |                     assert marker["financial_after_sha256"] == publication.sha256
+     |                     ^^^^^^
+1507 |                     assert publication.sha256 == inputs.financial.repository._digest
+1508 |                     snapshots = system_orders_for(journal)
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1507:21
+     |
+1505 |                     assert publication is not None
+1506 |                     assert marker["financial_after_sha256"] == publication.sha256
+1507 |                     assert publication.sha256 == inputs.financial.repository._digest
+     |                     ^^^^^^
+1508 |                     snapshots = system_orders_for(journal)
+1509 |                     assert snapshots is not None
+     |
+
+private-member-access: Private member accessed: `_digest`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1507:50
+     |
+1505 |                     assert publication is not None
+1506 |                     assert marker["financial_after_sha256"] == publication.sha256
+1507 |                     assert publication.sha256 == inputs.financial.repository._digest
+     |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1508 |                     snapshots = system_orders_for(journal)
+1509 |                     assert snapshots is not None
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1509:21
+     |
+1507 |                     assert publication.sha256 == inputs.financial.repository._digest
+1508 |                     snapshots = system_orders_for(journal)
+1509 |                     assert snapshots is not None
+     |                     ^^^^^^
+1510 |                     current = snapshots.current_pending(writer, system)
+1511 |                     assert current.state is OrderState.FILLED
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1511:21
+     |
+1509 |                     assert snapshots is not None
+1510 |                     current = snapshots.current_pending(writer, system)
+1511 |                     assert current.state is OrderState.FILLED
+     |                     ^^^^^^
+1512 |                     assert current.cumulative_quantity == quantity
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1512:21
+     |
+1510 |                     current = snapshots.current_pending(writer, system)
+1511 |                     assert current.state is OrderState.FILLED
+1512 |                     assert current.cumulative_quantity == quantity
+     |                     ^^^^^^
+1513 |
+1514 |                 await asyncio.to_thread(
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1519:17
+     |
+1517 |                     wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+1518 |                 )
+1519 |                 assert not inputs._startup.report.aggregate_open
+     |                 ^^^^^^
+1520 |             finally:
+1521 |                 if signed_tool is not None:
+     |
+
+private-member-access: Private member accessed: `_startup`
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1519:28
+     |
+1517 |                     wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+1518 |                 )
+1519 |                 assert not inputs._startup.report.aggregate_open
+     |                            ^^^^^^^^^^^^^^^
+1520 |             finally:
+1521 |                 if signed_tool is not None:
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1536:21
+     |
+1534 |                     await world.opener.close()
+1535 |                     await world.profile.close()
+1536 |                     assert owner.physical_reaped
+     |                     ^^^^^^
+1537 |                     assert owner.disposal_ready
+     |
+
+assert: Use of `assert` detected
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-position-absence-preflight-v1\physical-pass-publisher-v1\system-v2-source-consumer-v1\systemclock-native-commit-replay-v1\writer-scope-v1\preconditions\P.py:1537:21
+     |
+1535 |                     await world.profile.close()
+1536 |                     assert owner.physical_reaped
+1537 |                     assert owner.disposal_ready
+     |                     ^^^^^^
+1538 |
+1539 |         asyncio.run(scenario())
+     |
+
+Found 236 errors.
+[*] 4 fixable with the `--fix` option.

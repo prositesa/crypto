@@ -1,0 +1,42 @@
+{
+  "head": "3fb5a2f7d97ce8ca5520c63069d41cc23fb8797e",
+  "base": "3c09628d9e0be33af652d1b63c1c33db3f396b73",
+  "grade": "SOURCE_ROLE_COFACTOR_WAITING_ACTUAL_UID_CONTEXT_SUPPLIER_NOT_READY",
+  "only_changed_old": [
+    "_NativePaperIssuer.canonical",
+    "_make_native_paper_issuer"
+  ],
+  "other_old_functions_AST_exact": 132,
+  "sha256": "e14c77ddd7e5b58a53eb891cd03b4562a4a4f7640970bb2c6900976b2c116041",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/risk/native_paper.py"
+      ],
+      "exit": 0,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/risk/native_paper.py"
+      ],
+      "exit": 0,
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "src/trader/risk/native_paper.py",
+        "--follow-imports=silent"
+      ],
+      "exit": 0,
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    }
+  ],
+  "native": 0
+}

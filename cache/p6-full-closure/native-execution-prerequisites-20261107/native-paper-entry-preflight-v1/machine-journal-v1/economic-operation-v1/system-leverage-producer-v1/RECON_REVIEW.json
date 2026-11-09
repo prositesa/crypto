@@ -1,0 +1,180 @@
+{
+  "grade": "INDEPENDENT_BOUNDED_SOURCE_REVIEW_OPEN2_NATIVE_UNRUN",
+  "reviewer": "recon_takeover nonauthor under Root assignment; git objects only/no authorfiles/native/imports",
+  "head": "3fb5a2f7d97ce8ca5520c63069d41cc23fb8797e",
+  "base": "acecd1893f08a1e6cf382f52c74cf8ae3bd6361b",
+  "additional_exact_immutable_delta": "c330f8a85008a7374af9b96e9f249873f9ff4139",
+  "independent_old_function_bytes_AST": [
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "sha256": "8e20c51e46f4ce5aea9b57ab54132f58ceba118514b40d5a7fa0f59d3bf9115d",
+      "old_functions_byte_and_AST_exact": 32,
+      "changed_old_functions": [
+        "_capture_runtime_declaration",
+        "_make_runtime_declaration",
+        "_make_runtime_declaration.declare",
+        "_make_runtime_declaration.contains"
+      ],
+      "new_named_functions": [
+        "_make_runtime_declaration.system_snapshot"
+      ]
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "sha256": "e14c77ddd7e5b58a53eb891cd03b4562a4a4f7640970bb2c6900976b2c116041",
+      "old_functions_byte_and_AST_exact": 123,
+      "changed_old_functions": [
+        "_NativePaperIssuer.canonical",
+        "_make_native_paper_issuer",
+        "_complete_native_paper_journal_issuer"
+      ],
+      "new_named_functions": [
+        "_system_execution_current",
+        "_bind_system_execution",
+        "_enter_system_execution",
+        "_leave_system_execution",
+        "_require_system_execution",
+        "_make_system_execution_originals",
+        "_make_system_execution_originals.check",
+        "_make_system_execution_originals.require"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "sha256": "c323d70a1dd0c3267503f3b714a3bbc61c594d0a7073387cbc6be8429d7b6804",
+      "old_functions_byte_and_AST_exact": 21,
+      "changed_old_functions": [
+        "NativePaperRuntime._observe"
+      ],
+      "new_named_functions": [
+        "NativePaperRuntime._check_system_workers",
+        "NativePaperRuntime._capture_system_execution",
+        "NativePaperRuntime._run_system"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "sha256": "68997a7f616f71b4990b865279e08b1a2e692ab8375705cdca0ee5b0c858a020",
+      "old_functions_byte_and_AST_exact": 51,
+      "changed_old_functions": [
+        "NativePaperOrderRecords.begin_settings",
+        "_system_stage",
+        "_system_request",
+        "_system_capture_current",
+        "_system_outcome_json"
+      ],
+      "new_named_functions": [
+        "_system_runtime_metadata",
+        "_system_runtime_storage"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "sha256": "6d0fa6a48cfb632cb89fdd409f6324058dc631ac50990bf6b2ec6bcd259514f2",
+      "old_functions_byte_and_AST_exact": 25,
+      "changed_old_functions": [
+        "_issue_native_paper_setting_parent_completion",
+        "_issue_native_paper_setting_parent_completion.require"
+      ],
+      "new_named_functions": [
+        "_setting_parent_capture",
+        "_setting_parent_metadata"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "b13f4590a8b949a191d412df70bcbe77fba897945c016a2e7f337a1690c0ffe0",
+      "old_functions_byte_and_AST_exact": 89,
+      "changed_old_functions": [
+        "NativePaperFinancialSource.check_economic_operation",
+        "NativePaperFinancialSource.setting_outcome_details",
+        "NativePaperFinancialSource.before_full",
+        "_economic_worker_current"
+      ],
+      "new_named_functions": [
+        "NativePaperFinancialSource.setting_outcome_metadata",
+        "_setting_parent_worker",
+        "_setting_parent_worker_fingerprint"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_settings.py",
+      "sha256": "78477b1d52d734d4fcd8554b8d3897debcdad21405dd143bc819e38bf5e2f60f",
+      "old_functions_byte_and_AST_exact": 9,
+      "changed_old_functions": [],
+      "new_named_functions": [
+        "test_worker_defining_completion_refuses_before_consumer_import",
+        "test_actual_worker_completion_refuses_after_binding_and_restores",
+        "test_actual_worker_completion_refuses_after_binding_and_restores.scenario",
+        "_actual_system_worker_controls",
+        "_actual_system_worker_controls.returned",
+        "_actual_system_worker_controls.returned.foreign_thread",
+        "_actual_system_worker_controls.returned.foreign_task",
+        "_actual_system_worker_controls.returned.donor",
+        "_actual_system_worker_controls.returned.donated_capture",
+        "test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution",
+        "test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution.scenario"
+      ]
+    }
+  ],
+  "runtime_c330_only_defining_check_first_and_one_import_inverse": true,
+  "findings": [
+    {
+      "id": "SETTING-VERDICT-ORIGIN-01",
+      "severity": "P1_SOURCE_BOUNDARY",
+      "paths": [
+        "src/trader/execution/settings_writes.py:74",
+        "src/trader/execution/settings_writes.py:317",
+        "src/trader/sys/service/paper_settings.py:246",
+        "src/trader/sys/service/paper_settings.py:288"
+      ],
+      "cause": "Defining writer completion captures four classes/Code+globals dict identities but excludes SettingsVerdict. Original machine dynamically uses definingmodule verdict; new coordinator imports CURRENT verdict after _definitions thenreads READY. Rebinding after producer completion beforeconsumer doesnotchange captured fourclasses/functions/globalsdict; foreignenum/memberdescriptor canexecute. Outcome isonlydataclass, no enumvalidator.",
+      "limits": "SOURCE-only primitive dependencyfence/coldalias gap, no executednative/no financialorprivilegebypass claim.",
+      "remedy": "Add defining original enum/type/member witness before affected access/import adoption, preserve original writer machine/math and returnedfour tuple ABI (coordinator uses kinds[-1] AuditEntry), coldalias/getter0 control. Root releasedowner fix separately; not reviewedimplemented yet."
+    },
+    {
+      "id": "SYSTEM-WORKER-THREAD-ORIGIN-02",
+      "severity": "P1_SOURCE_EXECUTION_AUTH",
+      "paths": [
+        "src/trader/risk/native_paper.py:1976",
+        "src/trader/risk/native_paper.py:2063",
+        "src/trader/risk/native_paper.py:2084",
+        "src/trader/sys/service/paper_runtime.py:700"
+      ],
+      "cause": "Actual pendingexecution authenticates current nativeThread by captured Pythoncurrent_thread; original check onlyCode+globalsDICT identity. Publicthreading.get_ident/_active lookup values remain mutable, notclosed. Optional foreignworker tuple only Job/Future/Pool/Event. Issuedwork/future/pool/currentparent remainreal, yet copiedContext onforeignThread can spoof this exact currentThread predicate during genuinely pendingwork.",
+      "measured_host_source_mechanism": "THREAD_ALIAS_STDLIB_MEASUREMENT.json SHA1fb2bd7cfe592fd1880b24413169aa24ae5e43254a14be0ef6a4e3ec5bc02ba6 reuses E11 actualstdlib originalcurrent_thread Code/globals/_active unchanged, retainedFuture.RUNNING; correctedcleanprobe nativeCgetIdent differs whilepublicalias yieldsretainedThread; originalcleanupwarning preserved separately.",
+      "limits": "No productimports/NativeWork/nativeexecution/financialbypass proof fromHOST. Sourcepredicate qualifies missingnative-thread check only.",
+      "remedy": "Closed original CnativeID +genuine immutable worker/Writer IDs fromactual producer underexistingexecutionguard, not arbitrary tuple/value/readyflag. Root routedowner preciselease; current3fb/c330 notfixed."
+    }
+  ],
+  "reviewed_protocol": [
+    "Actual original setting target/check/mode/config/quiet/write/readback sequence unchanged; real SYSTEM setting, no PRIMARY reservationalias",
+    "NativeRuntime originalsame retainedJob/Future/pools gate beforeissuedbinding, event releasedfinally; originalWork capturedregistry andsameactualWriter required; physicalFULL retainedindependentobserver",
+    "new perworker parent retains original actualPlan/input/configurationrecord+epoch+raw, noACTIVE reissue; original caller Plan._check_owners full loop remains",
+    "source operation issuedmap/actualWriter/settingRead/task/actor/stage/deadline/revocation/currentroot/fingerprint checks preserved beforeeffect; original setting_outcome_details retains loopguard, metadatareader usedonlyunderactualwork checks",
+    "NativePaperIssuer new _native_system_context functionwitness anchorsCode+actualclosuretuple+cellcontents beforeinvoke; final actualStore closedcontext supplier stillPENDING outsidequalification",
+    "c330 actualworker entry now definingmetadata.check BEFORE Event/rolefields; sourcefixed-delta only, notnative proof",
+    "new worker controls sourcequalified foractual MANUAL pipeline +original copiedContext/foreignThread/foreignTask/copy/shell/unissuedwork/Code/getter/refingerprint, no constructedowner substituted; all59 nativeUNRUN"
+  ],
+  "explicit_debts": [
+    "OPEN2 fixes+samebatch correctedsource/currentPG review",
+    "Final concrete closedContext supplier pending; no import/native readiness inferred",
+    "all59 controls nativeUNRUN; genuine originalsettingpositive FIRST thenhostile/recovery",
+    "postLEVERAGE reopen/default/wholephase/currentfulltrain acceptance OPEN"
+  ],
+  "no_source_changes": true,
+  "incoming_UID_dependency": {
+    "four_files_byteexact_actuale76": true,
+    "files": [
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_risk.py",
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "tests/unit/service/test_native_paper_initial_state.py"
+    ],
+    "read_real_Created_reopen_control": "actualmanual P4 -> genuine CREATED beforeoriginalsend ->actual Writer/Core/PAPERSQLite close ->sameDB realreopen/neworiginalgraph ->original Engine.resume_system NOT_SENT RESTART_NO_TX2 ->UNCHANGEDfinancialroot/ledger/oneJOURNAL/noOrder/noH1/noSend ->secondresumereturnsempty; originalpersistedGENESIS encode/rowids/audit/outbox exact, no newUTCrestamp",
+    "old_initial_helper_default": "expected_retained_saved defaultNone retains originalcurrent-cut UTC assertion; optional iscomparisonDATA only, actualstartup/producers untouched",
+    "all15_native_UNRUN": true
+  },
+  "additional_callgraph_qualification": "Original NativePaperConfigurationOwner._current2405-2419 and _match_record2480-2492 are synchronous original registry/capsule/root/canonicalrecord checks, no loop/current_task API; newworker parent doesnotissueACTIVE orborrowcallerTask check. No extra source finding there.",
+  "batch_disposition": "ONE bounded integrated source review COMPLETE with SOURCE OPEN2. Preserve findings through samebatch fixed-delta review; current59UNRUN/closedContext supplier/default/postLEVERAGE/fullphase remainOPEN. No additional exactcode finding in inspected currentboundaries."
+}

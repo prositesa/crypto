@@ -1,0 +1,74 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -x tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once
+ERROR: found no collectors for /work/tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once
+
+
+==================================== ERRORS ====================================
+___ ERROR collecting tests/unit/service/test_native_paper_system_journal.py ____
+tests/unit/service/test_native_paper_system_journal.py:24: in <module>
+    from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/unit/risk/test_native_paper_prepared_entry.py:22: in <module>
+    from tests.unit.service.test_app import settings_at
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/unit/service/test_app.py:24: in <module>
+    from tests.unit.execution.test_engine import (
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/unit/execution/test_engine.py:30: in <module>
+    from tests.unit.execution.test_native_tx1 import publication
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/unit/execution/test_native_tx1.py:16: in <module>
+    from tests.unit.execution.test_reservations_handoff import (
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/unit/execution/test_reservations_handoff.py:48: in <module>
+    from trader.store.runtime import ExecutionStoreRuntime
+src/trader/store/runtime.py:24: in <module>
+    from trader.store.repos.paper import PaperRepository
+src/trader/store/repos/paper.py:2976: in <module>
+    _NATIVE_PAPER_ISSUER = _make_native_paper_issuer()
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:3550: in _make_native_paper_issuer
+    raise InvalidCommit("native PAPER concrete economic declaration required")
+E   trader.risk.memory_store.InvalidCommit: native PAPER concrete economic declaration required
+=========================== short test summary info ============================
+ERROR tests/unit/service/test_native_paper_system_journal.py - trader.risk.me...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 error in 4.04s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-09T13:38:17.202922+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 178644, "steps": {"snapshot": {"exit": 0, "seconds": 92.2, "tail": "{\"files\": 2550, \"directories\": 203, \"skipped\": 0}", "files": 2550, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 4, "seconds": 5.8, "tail": "", "report": {"exit_status": 4, "outcomes": {"collect": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_system_journal.py", "kind": "collect", "fingerprint": "c62f60317c35b6f58281684540a2280faccbd7d17df75d35bb12a2ec32531a9b", "lines": ["E   trader.risk.memory_store.InvalidCommit: native PAPER concrete economic declaration required"]}], "skips": {}, "skip_ids": {}}}}}

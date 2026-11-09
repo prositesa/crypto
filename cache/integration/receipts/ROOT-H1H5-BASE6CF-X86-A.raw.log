@@ -1,0 +1,62 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -x tests/hardening/h1 tests/hardening/h2 tests/hardening/h3 tests/hardening/h4 tests/hardening/h5
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+.....................................F
+=================================== FAILURES ===================================
+_____ test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x6ffee22b3850>
+
+    def test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        rogue = (
+            ROGUE_TRADE_GRANT,
+            replace(ROGUE_TRADE_GRANT, detail="calls submit_order"),
+        )
+        _rewrite(monkeypatch, {"src/trader/recon/recon.py": lambda text: text + TRADE_CALL})
+        monkeypatch.setattr(tt, "PHASE_5_GRANTS", (*PHASE_5_GRANTS, *rogue))
+        monkeypatch.setattr(tt, "ALL_GRANTS", (*tt.ALL_GRANTS, *rogue))
+>       tt.test_step_1b_scope_law_holds_in_src()  # the attacker's grant hides the finding
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/hardening/h3/test_tripwire_mutations.py:304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        _assert_e2_journal_denylist_context(_e2_journal_source())
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       AssertionError: assert ['src/trader/store/repos/system_orders.py:924 [SCOPE-TRADE] defines new_system_order_snapshots', 'src/trader/sys/service/oms_runtime.py:39 [SCOPE-TRADE] imports new_system_order_snapshots', 'src/trader/sys/service/oms_runtime.py:634 [SCOPE-TRADE] calls new_system_order_snapshots'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader/store/repos/system_orders.py:924 [SCOPE-TRADE] defines new_system_order_snapshots'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/store/repos/system_orders.py:924 [SCOPE-TRADE] defines '
+E         +     'new_system_order_snapshots',
+E         +     'src/trader/sys/service/oms_runtime.py:39 [SCOPE-TRADE] imports '
+E         +     'new_system_order_snapshots',
+E         +     'src/trader/sys/service/oms_runtime.py:634 [SCOPE-TRADE] calls '
+E         +     'new_system_order_snapshots',
+E         + ]
+
+tests/architecture/test_tripwires.py:346: AssertionError
+=========================== short test summary info ============================
+FAILED tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 325 passed in 177.23s (0:02:57)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-09T13:59:14.167272+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 287596, "steps": {"snapshot": {"exit": 0, "seconds": 97.2, "tail": "{\"files\": 2519, \"directories\": 203, \"skipped\": 0}", "files": 2519, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 180.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 325}, "deselected": 0, "failures": [{"id": "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin", "kind": "failed", "fingerprint": "2c189c30017e3ff1db4d8d7bf36d03c9dd7f421bb4822ae7b5dcf87625e1886f", "lines": ["E       AssertionError: assert ['src/trader/store/repos/system_orders.py:N [SCOPE-TRADE] defines new_system_order_snapshots', 'src/trader/sys/service/oms_runtime.py:N [SCOPE-TRADE] imports new_system_order_snapshots', 'src/trader/sys/service/oms_runtime.py:N [SCOPE-TRADE] calls new_system_order_snapshots'] == []", "E", "E         Left contains 3 more items, first extra item: 'src/trader/store/repos/system_orders.py:N [SCOPE-TRADE] defines new_system_order_snapshots'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/store/repos/system_orders.py:N [SCOPE-TRADE] defines '", "E         +     'new_system_order_snapshots',", "E         +     'src/trader/sys/service/oms_runtime.py:N [SCOPE-TRADE] imports '", "E         +     'new_system_order_snapshots',", "E         +     'src/trader/sys/service/oms_runtime.py:N [SCOPE-TRADE] calls '", "E         +     'new_system_order_snapshots',", "E         + ]"]}], "skips": {}, "skip_ids": {}}}}}

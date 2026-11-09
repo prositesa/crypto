@@ -149,6 +149,11 @@ they stay where Claude Code keeps them and on claude.ai.
 
 ## 4. Rules while working
 
+- Real-clock functional fixtures must publish new synthetic observations through
+  their original producer ports after slow setup. Check each independently consumed
+  freshness limit; preserve old observations, admitted contexts, Root and Clock rather
+  than changing their timestamps or relaxing age/deadline guards.
+
 - When generating nested Python fixture code, anchor complete lines and derive their
   existing indentation. Compile without executing or importing and verify each await
   remains inside its original async owner before declaring the diagnostic ready.

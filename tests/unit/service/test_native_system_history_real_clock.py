@@ -80,7 +80,7 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
     from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
     from trader.adapters.base.sbox_client import SignedVenueClient  # noqa: PLC0415
     from trader.execution.engine import ExecEngine  # noqa: PLC0415
-    from trader.marketdata.state import SourceClass  # noqa: PLC0415
+    from trader.marketdata.state import ApplyResult, SourceClass  # noqa: PLC0415
     from trader.risk.engine import RiskEngine  # noqa: PLC0415
     from trader.risk.inputs import GuardSources, OwnedInstruments, RepositoryClock  # noqa: PLC0415
     from trader.store.repos.native import intent_copy  # noqa: PLC0415
@@ -91,6 +91,7 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
     from trader_domain.canonical_json import canonical_bytes  # noqa: PLC0415
     from trader_domain.guard_wire import GuardFacts  # noqa: PLC0415
     from trader_domain.risk_codes import RiskCode  # noqa: PLC0415
+    from trader_domain.risk_inputs import GuardLeverageBound  # noqa: PLC0415
     from trader_domain.risk_intent import parse_intent_json  # noqa: PLC0415
     from trader_domain.risk_records import plain_object  # noqa: PLC0415
     from trader_domain.venues import InstrumentKey  # noqa: PLC0415
@@ -204,6 +205,7 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
                 assert type(policy.guard) is GuardFacts
                 assert policy.guard_leverage is not None
                 guard_data = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
+                leverage_data = StaticLeverage({policy.guard_leverage.key: policy.guard_leverage})
                 registry_source = capabilities._registry.source
                 assert type(registry_source) is NativeImageRegistry
                 settings = registry_source._settings
@@ -224,9 +226,7 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
                         guards=GuardSources(
                             live_ceilings=guard_data,
                             live_facts=guard_data,
-                            live_leverage=StaticLeverage(
-                                {policy.guard_leverage.key: policy.guard_leverage}
-                            ),
+                            live_leverage=leverage_data,
                         ),
                         terms=_terms(policy),
                         projection=projection,
@@ -234,6 +234,71 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
                     async with compose_records(
                         settings, actual, plans=plans, intake=intake
                     ) as current:
+                        # The original setup/P4 evaluation has completed. These are NEW
+                        # synthetic observations through the original ports; the earlier
+                        # immutable records and admitted decision/context remain unchanged.
+                        live_observed_utc = clock.now_utc_ns()
+                        live_event_ms = live_observed_utc // 1_000_000
+                        old_ceiling, old_guard, old_bound = (
+                            policy.ceiling,
+                            policy.guard,
+                            policy.guard_leverage,
+                        )
+                        new_ceiling = replace(old_ceiling, as_of_ns=live_observed_utc)
+                        new_guard = replace(
+                            old_guard,
+                            as_of_ns=live_observed_utc,
+                            venues={
+                                venue: replace(facts, permission_read_at_ns=live_observed_utc)
+                                for venue, facts in old_guard.venues.items()
+                            },
+                        )
+                        new_bound = GuardLeverageBound(
+                            symbol=old_bound.symbol,
+                            venue=old_bound.venue,
+                            m_eff=old_bound.m_eff,
+                            bracket_sha256=old_bound.bracket_sha256,
+                            max_leverage=old_bound.max_leverage,
+                            as_of_utc_ns=live_observed_utc,
+                        )
+                        guard_data.view, guard_data.snapshot = new_ceiling, new_guard
+                        leverage_data.bounds = {new_bound.key: new_bound}
+                        assert old_ceiling.as_of_ns == actual.world.inputs.now_utc_ns
+                        assert old_guard.as_of_ns == actual.world.inputs.now_utc_ns
+                        assert old_bound.as_of_utc_ns == actual.world.inputs.now_utc_ns
+                        assert guard_data.snapshot is not old_guard
+                        assert leverage_data.bounds[old_bound.key] is not old_bound
+                        assert (
+                            hub._store.apply_book_top(
+                                top_event(
+                                    symbol=intent.symbol,
+                                    update_id=101,
+                                    event_ms=live_event_ms,
+                                    bid=str(observed.liquidity.top.best_bid),
+                                    ask=str(observed.liquidity.top.best_ask),
+                                ),
+                                system_clock_receipt(clock),
+                                source_class=SourceClass.REALTIME,
+                                connection="fstream/public",
+                            )
+                            is ApplyResult.APPLIED
+                        )
+                        assert (
+                            hub._store.apply_mark(
+                                mark_event(
+                                    tick(
+                                        symbol=intent.symbol,
+                                        event_ms=live_event_ms,
+                                        mark=observed.mark.mark_price,
+                                    )
+                                ),
+                                system_clock_receipt(clock),
+                                connection="fstream/market",
+                            ).applied
+                            == 1
+                        )
+                        live_snapshot = hub.view.symbol(intent.symbol)
+                        assert live_snapshot is not None
                         # Observe the original send coroutine AFTER real TX2.
                         # No return, signed reply, NOT_SENT or readiness is supplied.
                         code = SignedVenueClient.write.__code__
@@ -339,6 +404,13 @@ def _seed_system_clock_primary_history(  # noqa: PLR0915 -- Preserve the origina
                                                 "remaining_ns": submit_deadline - submit_after,
                                                 "actual_utc_ns": clock.now_utc_ns(),
                                                 "intent_created_utc_ns": intent.created_utc_ns,
+                                                "new_observed_utc_ns": live_observed_utc,
+                                                "new_top_received_mono_ns": (
+                                                    live_snapshot.top_received_mono_ns
+                                                ),
+                                                "new_mark_received_mono_ns": (
+                                                    live_snapshot.mark_received_mono_ns
+                                                ),
                                                 "declared_inputs_utc_ns": (
                                                     actual.world.inputs.now_utc_ns
                                                 ),

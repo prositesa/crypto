@@ -434,3 +434,40 @@ def test_actual_begin_failure_is_observed_before_an_inner_caller_consumes_it(
         assert owner.health_snapshot() == (True, None)
         _append(owner)
         assert owner.health_snapshot() == (True, True)
+
+
+@pytest.mark.parametrize("operation", ["_NATIVE_STORE_QUERY", "_NATIVE_STORE_EXECUTE"])
+def test_native_sql_alias_must_match_its_defining_role_before_lookup_or_effect(
+    data_dir: Path, monkeypatch: pytest.MonkeyPatch, operation: str
+) -> None:
+    with _owner(data_dir) as owner:
+        _append(owner)
+        before = owner.call(lambda writer: AuditLog(writer, owner.clock).verify())
+        calls: list[str] = []
+        with monkeypatch.context() as patch:
+            patch.setitem(_producer_donor.__globals__, "_store_health_donor_calls", calls)
+            patch.setattr(connection_module, operation, _producer_donor)
+            assert owner.health_snapshot() == (None, None)
+            with pytest.raises(StoreError, match="native health connection changed"):
+                _append(owner, "NO_DONATED_SQL")
+            unopened = data_dir / "alias-lifetime"
+            unopened.mkdir(mode=0o700)
+            candidate = None
+            try:
+                with pytest.raises(StoreError, match="native health connection changed"):
+                    candidate = WriterThread(
+                        core_database_settings(
+                            unopened, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                        ),
+                        owner.clock,
+                    )
+            finally:
+                if candidate is not None:
+                    candidate.close()
+            assert calls == []
+        assert owner.health_snapshot() == (True, True)
+        assert owner.call(lambda writer: AuditLog(writer, owner.clock).verify()) == before
+        _append(owner, "REAL_SQL_AFTER_RESTORATION")
+        assert calls == []
+        with _owner(data_dir / "alias-lifetime") as restored:
+            assert restored.health_snapshot() == (True, None)

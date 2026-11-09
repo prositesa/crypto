@@ -75,6 +75,60 @@ assert calls == 0
 print("PAPER_SETTINGS_DEFINING_ORIGINAL_AND_RESTORED_OK")
 """
 
+_ISSUED_COMPLETION_CONTROL = r"""
+import importlib
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+sys.path.insert(0, str(root / "src"))
+producer, moment, mutation = sys.argv[2:]
+module_name, getter_name, role_name, completion_name = {
+    "envelope": ("trader_domain.exec_plan", "_native_paper_setting_envelope",
+                 "_NATIVE_PAPER_SETTING_ENVELOPE_ROLE",
+                 "_NATIVE_PAPER_SETTING_ENVELOPE_COMPLETION"),
+    "h5": ("trader_domain.risk_evaluate", "_native_paper_setting_check",
+           "_NATIVE_PAPER_SETTING_CHECK_ROLE", "_NATIVE_PAPER_SETTING_CHECK_COMPLETION"),
+    "writer": ("trader.execution.settings_writes", "_native_paper_settings_writer",
+               "_NATIVE_PAPER_SETTINGS_WRITER_ROLE", "_NATIVE_PAPER_SETTINGS_WRITER_COMPLETION"),
+}[producer]
+module = importlib.import_module(module_name)
+originals = {name: vars(module)[name] for name in (getter_name, role_name, completion_name)}
+calls = 0
+def donor():
+    global calls
+    calls += 1
+    raise AssertionError("counterfeit matching getter executed")
+def replace():
+    if mutation == "matching-pair":
+        setattr(module, getter_name, donor)
+        setattr(module, role_name, (donor, donor.__code__, donor.__globals__, None, ()))
+    else:
+        setattr(module, completion_name, object())
+if moment == "before-import":
+    replace()
+settings = importlib.import_module("trader.sys.service.paper_settings")
+if moment == "after-import":
+    replace()
+try:
+    try:
+        settings._definitions()
+    except ValueError as error:
+        assert str(error) in {
+            "PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION",
+            "PAPER_SETTINGS_DEFINING_COMPLETION_CHANGED",
+        }, str(error)
+    else:
+        raise AssertionError("counterfeit defining origin accepted")
+    assert calls == 0
+finally:
+    for name, value in originals.items():
+        setattr(module, name, value)
+settings._definitions()
+assert calls == 0
+print("PAPER_SETTINGS_ISSUED_COMPLETION_AND_RESTORED_OK")
+"""
+
 
 @pytest.mark.parametrize("producer", ["envelope", "h5", "writer"])
 @pytest.mark.parametrize("mutation", ["before-import", "after-import"])
@@ -98,6 +152,34 @@ def test_defining_originals_refuse_replacement_before_binding(producer: str, mut
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert result.stdout.splitlines() == ["PAPER_SETTINGS_DEFINING_ORIGINAL_AND_RESTORED_OK"]
+
+
+@pytest.mark.parametrize("producer", ["envelope", "h5", "writer"])
+@pytest.mark.parametrize("moment", ["before-import", "after-import"])
+@pytest.mark.parametrize("mutation", ["matching-pair", "unissued-completion"])
+def test_issued_defining_completions_refuse_matching_counterfeits(
+    producer: str, moment: str, mutation: str
+) -> None:
+    root = Path(__file__).resolve().parents[3]
+    result = run_bounded(
+        [
+            sys.executable,
+            "-I",
+            "-W",
+            "error",
+            "-c",
+            _ISSUED_COMPLETION_CONTROL,
+            str(root),
+            producer,
+            moment,
+            mutation,
+        ],
+        cwd=root,
+        env=dict(os.environ),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    assert result.stdout.splitlines() == ["PAPER_SETTINGS_ISSUED_COMPLETION_AND_RESTORED_OK"]
 
 
 def test_actual_setting_input_read_has_no_decision_or_physical_effect(

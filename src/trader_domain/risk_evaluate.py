@@ -4209,3 +4209,43 @@ _NATIVE_PAPER_SETTING_CHECK_ROLE = (
     tuple(cell.cell_contents for cell in _native_paper_setting_check.__closure__ or ()),
 )
 del _complete_native_paper_setting_check
+
+
+# One defining issuance. No supplied getter, tuple, type or callback creates it.
+def _issue_native_paper_setting_check_completion() -> tuple[
+    object, _SettingCallable[[object], object]
+]:
+    namespace = globals()
+    original = _setting_cast("_SettingFunctionType", _native_paper_setting_check)
+    declaration = _NATIVE_PAPER_SETTING_CHECK_ROLE
+    code, original_globals = original.__code__, original.__globals__
+    closure = original.__closure__
+    contents = tuple(cell.cell_contents for cell in closure or ())
+    issued = object()
+
+    def require(candidate: object) -> object:
+        # Identity is checked BEFORE even a getter or a declaration field is read.
+        if candidate is not issued:
+            raise ValueError("PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION")
+        if (
+            namespace.get("_NATIVE_PAPER_SETTING_CHECK_COMPLETION") is not issued
+            or namespace.get("_native_paper_setting_check") is not original
+            or namespace.get("_NATIVE_PAPER_SETTING_CHECK_ROLE") is not declaration
+            or original.__code__ is not code
+            or original.__globals__ is not original_globals
+            or original.__closure__ is not closure
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), contents, strict=True)
+            )
+        ):
+            raise ValueError("PAPER_SETTINGS_DEFINING_COMPLETION_CHANGED")
+        return original()
+
+    return issued, require
+
+
+_NATIVE_PAPER_SETTING_CHECK_COMPLETION, _require_native_paper_setting_check = (
+    _issue_native_paper_setting_check_completion()
+)
+del _issue_native_paper_setting_check_completion

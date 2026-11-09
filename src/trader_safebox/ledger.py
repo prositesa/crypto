@@ -15,6 +15,12 @@ rows AND the ledger row that attests them, so a Save and its consent rebinding, 
 its receipt, commit together or not at all (CA-05). ``head`` is the chain head the daily digest
 carries (the C29 anchor).
 
+SI9 (the SafeBox state, ROOT_SI9_ENGINEERING_ACK c49baf55 "genesis" and its C1 supplement):
+SBOX_INIT is the explicit init's genesis, ONLY ever the first row of a chain (the appender and
+``verify`` both refuse it anywhere else). ``first_row`` returns the first row of a fully verified
+chain, or None for an empty one; the empty ledger's zero sentinel or an SBOX_START row is never a
+genesis substitute.
+
 SBOX_UNSTABLE (4.4 rule 6): two unclean sbox exits within 10 minutes refuse risk-increasing
 requests on all venues for 1 h and fire rollback trigger S1. An exit is unclean when an
 SBOX_START has no SBOX_STOP before the next SBOX_START. The latch row carries until_ns.
@@ -92,6 +98,7 @@ class LedgerKind(StrEnum):
     APPROVAL_OPENED = "APPROVAL_OPENED"
     APPROVAL_DECIDED = "APPROVAL_DECIDED"
     PHRASE_SET = "PHRASE_SET"
+    SBOX_INIT = "SBOX_INIT"
 
 
 URGENT_KINDS: Final = frozenset(
@@ -234,6 +241,17 @@ class ExistingLedger:
     last_sequence: int
 
 
+@dataclass(frozen=True, slots=True)
+class LedgerRow:
+    """One row of a verified chain as DATA (``first_row``); never vault/state authentication."""
+
+    seq: int
+    at_ns: int
+    kind: str
+    fields: dict[str, object]
+    sha256: str
+
+
 def _verify_connection(db: sqlite3.Connection) -> ExistingLedger | None:
     prev = GENESIS
     first = None
@@ -244,6 +262,7 @@ def _verify_connection(db: sqlite3.Connection) -> ExistingLedger | None:
             seq != expected
             or row_prev != prev
             or kind not in LedgerKind.__members__
+            or (kind == LedgerKind.SBOX_INIT and seq != 1)
             or _sha(seq, at_ns, kind, fields, row_prev) != sha
         ):
             raise LedgerError("ledger chain broken")
@@ -413,6 +432,8 @@ class Ledger:
         text = _fields(fields)
         seq, prev = self._last()
         seq += 1
+        if checked is LedgerKind.SBOX_INIT and seq != 1:
+            raise LedgerError("genesis is only the first ledger row")
         at_ns = self._clock.now_utc_ns()
         sha = _sha(seq, at_ns, checked.value, text, prev)
         self._db.execute(
@@ -466,6 +487,37 @@ class Ledger:
     def verify(self) -> None:
         """Walk the whole chain; LedgerError on any break."""
         _verify_connection(self._db)
+
+    def first_row(self) -> LedgerRow | None:
+        """The first row of the whole verified chain (None: empty), read under the lock.
+
+        One read transaction walks every row (the original chain, kind and hash guards) and
+        returns row 1 from that same snapshot; a broken chain is LedgerError, never a row.
+        """
+        with self._lock:
+            if self._transaction is not None or self._db.in_transaction:
+                raise LedgerError("ledger transaction active")
+            self._db.execute("BEGIN")
+            try:
+                verified = _verify_connection(self._db)
+                row = self._db.execute(
+                    "SELECT seq, at_ns, kind, fields, prev, sha FROM ledger WHERE seq = 1"
+                ).fetchone()
+            finally:
+                self._db.execute("ROLLBACK")
+        if verified is None:
+            if row is not None:
+                raise LedgerError("ledger chain broken")
+            return None
+        if row is None or row[5] != verified.genesis_sha256 or row[4] != GENESIS:
+            raise LedgerError("ledger chain broken")
+        try:
+            fields: object = json.loads(row[3])
+        except ValueError:
+            raise LedgerError("ledger chain broken") from None
+        if type(fields) is not dict:
+            raise LedgerError("ledger chain broken")
+        return LedgerRow(seq=row[0], at_ns=row[1], kind=row[2], fields=fields, sha256=row[5])
 
     def rows(self, kind: LedgerKind) -> list[tuple[int, dict[str, object]]]:
         """(at_ns, fields) of every row of ``kind``, oldest first."""

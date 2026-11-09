@@ -1316,8 +1316,8 @@ class PaperRepository:
             if (
                 type(calculated) is not native_paper_system_calculation_type()
                 or calculated.before is not captured.root
-                or calculated.after is not None
-                or calculated.step is not None
+                or object.__getattribute__(calculated, "after") is not None
+                or object.__getattribute__(calculated, "step") is not None
                 or calculated.record is not captured.record
                 or calculated.phase is not captured.phase
                 or calculated.evidence is not captured.evidence
@@ -1332,7 +1332,7 @@ class PaperRepository:
                 current, cut, captured.record, captured.evidence, origin_json=calculated.origin_json
             )
             origin = (
-                loads_strict(calculated.origin_json) if calculated.origin_json is not None else None
+                loads_strict(calculated.origin_json.encode("ascii")) if calculated.origin_json is not None else None
             )
             if (
                 not isinstance(origin, dict)
@@ -1410,7 +1410,10 @@ class PaperRepository:
                 or "_publish_native_system" in object.__getattribute__(self, "__dict__")
             ):
                 raise RepositoryConflictError("PAPER_SYSTEM_ORIGINAL_PUBLISHER_REQUIRED")
-            return _PAPER_SYSTEM_PUBLISH(self, work)
+            result = _PAPER_SYSTEM_PUBLISH(self, work)
+            if type(result) is not PaperSystemCalculation:
+                raise RepositoryError("PAPER_SYSTEM_ORIGINAL_RESULT_REQUIRED")
+            return result
         if work._kind is NativePaperWorkKind.JOURNAL:  # noqa: SLF001 -- Distinct actual actor-owned work variant.
             if (
                 PaperRepository is not _PAPER_JOURNAL_CLASS

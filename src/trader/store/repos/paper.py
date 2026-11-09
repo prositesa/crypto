@@ -2751,7 +2751,7 @@ class PaperRepository:
                 if journal is None or cut is None or publication is None:
                     raise RepositoryError("PAPER_ECONOMIC_ACTUAL_SUCCESSOR_PAIR_REQUIRED")
                 captured = journal.capture_source(writer, cut)
-                machine = self._capture_machine_pending(writer, publication.event_id)
+                machine = self._capture_machine_pending(writer, journal.current_digest(writer))
                 receipt = _NativeEconomicCommit(full, publication, captured, machine)
                 _ECONOMIC_COMMITS.setdefault(self, {})[id(economic)] = (
                     economic,

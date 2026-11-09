@@ -820,3 +820,5 @@ The same defining-origin rule also covers newly added DATA-read and parent
 helpers: authenticate the actual issued completion before executing a mutable
 getter/role pair, and reauthenticate after its await. Source-only HOST metadata
 counterfeit controls do not qualify a genuine native SYSTEM/financial result.
+
+A physical PAPER machine checkpoint carries two distinct coordinates: the audited publication_id and the original risk graph digest. Pass the original current_digest to the checkpoint producer, never the publication event ID; preserve successful FULL accounting even when later observation fails. A source-level contradiction is not a measured native failure.

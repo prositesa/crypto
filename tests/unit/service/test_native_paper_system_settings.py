@@ -591,48 +591,152 @@ def _actual_system_worker_controls(  # noqa: C901, PLR0915 -- One retained origi
         assert sys.monitoring.get_tool(tool) is None
 
 
+def _assert_unstarted_backend(value: native_module.NativePaperBackend) -> None:
+    paper = cast("PaperRepository", value._source)
+    financial = paper.financial
+    assert financial is not None
+    actual_source = cast("NativePaperFinancialSource", financial.source)
+    _origin, binding = source_module._bound(actual_source)
+    runtime = binding.runtime()
+    assert runtime is not None
+    assert runtime._backend is None
+    assert runtime.repository is None
+    assert runtime._startup_result is None
+    assert paper._native_owner is None
+    assert binding.economic is None
+    with pytest.raises(RuntimeError, match=r"^PAPER_RUNTIME_ORIGINAL_STARTUP_NOT_OBSERVED$"):
+        runtime.require_started_repository()
+    value.check_metadata()
+
+
+def _observe_bootstrap_binding(
+    value: object,
+    captured: list[native_module.NativePaperBackend],
+    seen: dict[str, bool],
+) -> None:
+    assert type(value) is native_module.NativePaperBackend
+    if not captured:
+        assert not seen["bootstrap_started"]
+        _assert_unstarted_backend(value)
+        captured.append(value)
+        seen["metadata_only"] = True
+    else:
+        assert seen["bootstrap_completed"]
+        assert value is captured[0]
+        seen["same_backend"] = True
+
+
+@contextmanager
+def _actual_bootstrap_backend_order() -> Iterator[dict[str, bool]]:
+    """Observe original constructors/returns, with no substituted bootstrap port."""
+    issuer = native_module._native_paper_issuer()
+    bind = issuer.wrapped_binding
+    bootstrap = source_module.NativePaperFinancialSource.bootstrap
+    constructor = native_module.NativePaperRiskRepository.__init__
+    bind_code, bootstrap_code, constructor_code = (
+        bind.__code__,
+        bootstrap.__code__,
+        constructor.__code__,
+    )
+    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+    assert available
+    tool = available[0]
+    captured: list[native_module.NativePaperBackend] = []
+    seen = {
+        "metadata_only": False,
+        "bootstrap_started": False,
+        "bootstrap_completed": False,
+        "risk_after_genesis": False,
+        "same_backend": False,
+    }
+
+    def started(code: CodeType, offset: int) -> None:
+        del offset
+        if code is bootstrap_code:
+            assert len(captured) == 1
+            seen["bootstrap_started"] = True
+        elif code is constructor_code:
+            assert seen["bootstrap_completed"]
+            assert seen["same_backend"]
+            seen["risk_after_genesis"] = True
+
+    def returned(code: CodeType, offset: int, value: object) -> None:
+        del offset
+        if code is bootstrap_code:
+            assert seen["bootstrap_started"]
+            seen["bootstrap_completed"] = True
+        elif code is bind_code:
+            _observe_bootstrap_binding(value, captured, seen)
+
+    sys.monitoring.use_tool_id(tool, "actual-bootstrap-backend-order")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, returned)
+        for code in (bootstrap_code, constructor_code):
+            sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+        sys.monitoring.set_local_events(
+            tool, bootstrap_code, sys.monitoring.events.PY_START | sys.monitoring.events.PY_RETURN
+        )
+        sys.monitoring.set_local_events(tool, bind_code, sys.monitoring.events.PY_RETURN)
+        yield seen
+    finally:
+        for code in (bind_code, bootstrap_code, constructor_code):
+            sys.monitoring.set_local_events(tool, code, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
+        sys.monitoring.free_tool_id(tool)
+        assert bind.__code__ is bind_code
+        assert bootstrap.__code__ is bootstrap_code
+        assert constructor.__code__ is constructor_code
+        assert sys.monitoring.get_tool(tool) is None
+
+
 def test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Actual MANUAL P4 -> SYSTEM/FULL -> original LEVERAGE -> durable OUTCOME."""
 
     async def scenario() -> None:
-        async with (
-            read_cases._active_case(initial_inputs, monkeypatch) as active,
-            system_cases._actual_setting_chain(active, initial_inputs) as actual,
-        ):
-            original = actual.original
-            deadline = active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS
-            held = await original.intake.evaluate(
-                original.intent,
-                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
-            )
-            assert held.answer is not None, ("BEFORE_WORKER_P4", held.refusal)
-            assert held.answer.approval is not None, (
-                "BEFORE_WORKER_APPROVAL",
-                held.answer.verdict.reason_codes,
-            )
-            key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
-            foreign_writer = await asyncio.to_thread(
-                initial_inputs[3].startup_call, lambda _owner, writer: writer
-            )
-            with _actual_system_worker_controls(
-                asyncio.get_running_loop(),
-                monkeypatch,
-                active.case.financial,
-                active.case.paper,
-                foreign_writer,
-            ) as seen:
-                outcome = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
-            assert outcome.verdict is SettingsVerdict.READY
-            assert outcome.leverage is not None
-            assert all(seen.values()), seen
-            assert actual.records.dispatch_state(key) == "OUTCOME"
-            assert actual.records.order(key) is None
-            events = await actor_cases._actual_paper_risk_events(active)
-            system_cases._assert_actual_setting_history(events, key, outcome.leverage)
-            assert not active.case.owner._works
-            assert not active.case.paper._native_commits
+        with _actual_bootstrap_backend_order() as bootstrap_seen:
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                system_cases._actual_setting_chain(active, initial_inputs) as actual,
+            ):
+                original = actual.original
+                deadline = active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS
+                held = await original.intake.evaluate(
+                    original.intent,
+                    actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+                )
+                assert held.answer is not None, ("BEFORE_WORKER_P4", held.refusal)
+                assert held.answer.approval is not None, (
+                    "BEFORE_WORKER_APPROVAL",
+                    held.answer.verdict.reason_codes,
+                )
+                key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+                foreign_writer = await asyncio.to_thread(
+                    initial_inputs[3].startup_call, lambda _owner, writer: writer
+                )
+                with _actual_system_worker_controls(
+                    asyncio.get_running_loop(),
+                    monkeypatch,
+                    active.case.financial,
+                    active.case.paper,
+                    foreign_writer,
+                ) as seen:
+                    outcome = await actual.coordinator.prepare(
+                        original.intent, deadline_ns=deadline
+                    )
+                assert outcome.verdict is SettingsVerdict.READY
+                assert outcome.leverage is not None
+                assert all(seen.values()), seen
+                assert actual.records.dispatch_state(key) == "OUTCOME"
+                assert actual.records.order(key) is None
+                events = await actor_cases._actual_paper_risk_events(active)
+                system_cases._assert_actual_setting_history(events, key, outcome.leverage)
+                assert not active.case.owner._works
+                assert not active.case.paper._native_commits
+            assert all(bootstrap_seen.values()), bootstrap_seen
 
     run_async(scenario())
 

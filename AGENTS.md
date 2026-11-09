@@ -858,3 +858,9 @@ its get_ident global may change. Recheck original C identity and captured actual
 Thread IDs with the original Work, Future and thread/descriptor provenance.
 A raw staticmethod is not a FunctionType: authenticate that exact descriptor
 BEFORE __func__, pin both, and call its original static signature only.
+
+A genuine constructor binding can supply physical-owner metadata before a dependent
+GENESIS without publishing Runtime/Risk started state. Preserve the original later
+Risk initialization and publisher point, recheck the SAME original binding after
+bootstrap, and observe the real constructor/return ordering in the functional case.
+Never replace a required backend with a missing-owner fallback.

@@ -697,3 +697,88 @@ def test_adjustment_checkpoint_wait_does_not_renew_the_original_replacement_wind
     assert retained == [started + rig.keys.replace_max_gap_ms * 1_000_000]
     assert rig.desk.cover(TRADE_ID).deadline_mono_ns == retained[0]
     assert rig.clock.monotonic_ns() > retained[0]
+
+
+@pytest.mark.parametrize("kind", ["protection", "adjustment"])
+def test_actual_checkpoint_task_cancellation_keeps_sticky_debt(kind: str) -> None:
+    """Cancel the actual waiting owner Task; no MODEL port grants Store custody."""
+    rig = filled_rig()
+
+    async def scenario() -> None:
+        entered, never = asyncio.Event(), asyncio.Event()
+        armed = False
+        calls = 0
+
+        async def wait_if_armed(selected: str) -> None:
+            nonlocal calls
+            if armed and kind == selected:
+                calls += 1
+                entered.set()
+                await never.wait()
+
+        class Recorder:
+            async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
+                assert desk is rig.desk
+                assert trade_id == TRADE_ID
+                await wait_if_armed("protection")
+
+            async def checkpoint_adjustment(
+                self,
+                desk: ProtectionDesk,
+                before: TradeRecord,
+                evidence: TradeCommandEvidence,
+                moved: TradeRecord,
+                *,
+                deadline_ns: int,
+            ) -> None:
+                assert desk is rig.desk
+                assert before is desk.cover(TRADE_ID).trade
+                assert evidence.action is TradeAction.ADJUST
+                assert moved.stop != before.stop
+                assert deadline_ns > rig.clock.monotonic_ns()
+                await wait_if_armed("adjustment")
+
+        rig.desk._bind_native_checkpoint(Recorder())
+        assert await rig.desk.protect(rig.binding, rig.fills) is ProtectionStatus.VERIFIED
+        cover = rig.desk.cover(TRADE_ID)
+        if kind == "adjustment":
+            healthy = await rig.desk.move_stop(
+                TRADE_ID, STOP + D(5), mark=D("82760.00"), coexistence=True
+            )
+            assert healthy.applied
+        else:
+            await rig.desk._checkpoint(cover)
+        healthy_checkpoint_debt = rig.desk._checkpoint_failed
+        assert not healthy_checkpoint_debt
+        image = protection_module._native_recon_cover_image(cover)
+        submissions = tuple(rig.executed("submit_algo"))
+        cancellations = tuple(rig.executed("cancel_algo"))
+        armed = True
+
+        async def invoke_checkpoint() -> None:
+            if kind == "adjustment":
+                await rig.desk.move_stop(
+                    TRADE_ID, STOP + D(10), mark=D("82760.00"), coexistence=True
+                )
+            else:
+                await rig.desk._checkpoint(cover)
+
+        work = asyncio.create_task(invoke_checkpoint())
+        await asyncio.wait_for(entered.wait(), timeout=30)
+        assert work.cancel("DECLARED_ACTUAL_CHECKPOINT_CANCEL")
+        with pytest.raises(asyncio.CancelledError) as caught:
+            await work
+        assert caught.value.args == ("DECLARED_ACTUAL_CHECKPOINT_CANCEL",)
+        assert work.cancelled()
+        assert calls == 1
+        assert rig.desk._checkpoint_failed
+        assert protection_module._native_recon_cover_image(cover) == image
+        assert tuple(rig.executed("submit_algo")) == submissions
+        assert tuple(rig.executed("cancel_algo")) == cancellations
+        with pytest.raises(ProtectionError, match=r"^PROTECTION_CHECKPOINT_UNCONFIRMED$"):
+            await rig.desk._checkpoint(cover)
+        assert calls == 1
+        assert rig.desk._checkpoint_failed
+        assert protection_module._native_recon_cover_image(cover) == image
+
+    asyncio.run(scenario())

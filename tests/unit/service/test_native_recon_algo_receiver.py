@@ -26,6 +26,7 @@ from tests.unit.execution.test_oms_fills import FillRig, fill_evidence
 from tests.unit.execution.test_order_table import native
 from tests.unit.service.test_app import settings_at
 from tests.unit.store.test_order_machine import machine_rig
+from trader.execution import protection as protection_module
 from trader.execution.protection import (
     Cover,
     ProtectionError,
@@ -67,7 +68,12 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from tests.unit.execution.e12_support import E12Rig
-    from trader.execution.protection import ProtectionDesk, _NativeReconAlgoPreparation
+    from trader.execution.protection import (
+        ProtectionDesk,
+        _NativeReconAbsencePreparation,
+        _NativeReconAlgoPreparation,
+        _NativeReconHeldCover,
+    )
     from trader.store.connection import WriterConnection
     from trader_domain.exec_machine import AlgoEffect, AlgoRecord
 
@@ -1560,5 +1566,107 @@ def test_actual_preparation_refuses_foreign_binding_or_changed_complete_data(dam
             stage.staged.incidents.pop()
             rig.desk._abort_native_recon_algo(stage)
         assert _native_recon_cover_image(cover) == before
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("path", ["absence", "single", "group", "chain"])
+@pytest.mark.parametrize("fault", ["error", "cancel"])
+def test_preparation_constructor_failure_releases_only_its_actual_lock(  # noqa: PLR0915 -- Keep all four original locks, injected exception identity and healthy retry in one MODEL causal control.
+    path: str, fault: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """MODEL cleanup only: no receipt, installation or native Source permission."""
+    original = filled_rig()
+    failure = (
+        RuntimeError("DECLARED_PREPARATION_CONSTRUCTOR_FAILURE")
+        if fault == "error"
+        else asyncio.CancelledError("DECLARED_PREPARATION_CONSTRUCTOR_CANCEL")
+    )
+
+    class AbsenceData(_MemoryCheckpointData):
+        def _validate_native_absence_commit(
+            self, _desk: ProtectionDesk, _prepared: _NativeReconAbsencePreparation, _receipt: object
+        ) -> None:
+            pytest.fail("A MODEL preparation must never claim a physical absence COMMIT")
+
+    async def scenario() -> None:  # noqa: PLR0915 -- Each branch uses its original constructor and abort with the same acquired lock.
+        owner: _MemoryCheckpointData
+        selected: _ParentStep | None = None
+        selections: tuple[_ParentStep, ...] = ()
+        targets: tuple[tuple[_ParentStep, tuple[_EngineStep, ...]], ...] = ()
+        if path == "absence":
+            rig, owner = original, AbsenceData()
+            rig.desk._bind_native_checkpoint(owner)
+            await rig.desk.protect(rig.binding, rig.fills)
+            cover = rig.desk.cover(rig.binding.trade.trade_id)
+        elif path == "group":
+            rig, owner, cover, selections, _expected = await _group_case(original, "mixed")
+        elif path == "chain":
+            rig, owner, cover, parent, engine = await _real_child_case(original)
+            targets = ((parent, (engine,)),)
+        else:
+            rig, owner, cover, selected = await _case(original)
+        lock = rig.desk._locks[cover.trade.trade_id]
+        image = _native_recon_cover_image(cover)
+        calls = 0
+
+        def fail_constructor(*args: object, **_kwargs: object) -> None:
+            nonlocal calls
+            calls += 1
+            assert args[0] is rig.desk
+            assert args[1] is owner
+            assert args[2] is asyncio.current_task()
+            assert args[3] is lock
+            assert args[4] is cover
+            assert lock.locked()
+            assert rig.desk._native_recon_prepared == {}
+            assert _native_recon_cover_image(cover) == image
+            raise failure
+
+        def held(prepared: _NativeReconHeldCover) -> None:
+            assert prepared.lock is lock
+            assert lock.locked()
+            assert prepared.task is asyncio.current_task()
+            assert rig.desk._native_recon_prepared == {cover.trade.trade_id: prepared}
+            assert _native_recon_cover_image(cover) == image
+
+        async def prepare_and_abort() -> None:
+            if path == "absence":
+                absence = await rig.desk._prepare_native_recon_absence(owner, cover)
+                held(absence)
+                rig.desk._abort_native_recon_absence(absence)
+            elif path == "single":
+                assert selected is not None
+                single = await rig.desk._prepare_native_recon_algo(owner, cover, selected)
+                held(single)
+                rig.desk._abort_native_recon_algo(single)
+            elif path == "group":
+                group = await rig.desk._prepare_native_recon_algo_group(owner, cover, selections)
+                held(group)
+                rig.desk._abort_native_recon_algo_group(group)
+            else:
+                chain = await rig.desk._prepare_native_recon_algo_chain(owner, cover, targets)
+                held(chain)
+                rig.desk._abort_native_recon_algo_chain(chain)
+
+        constructor = {
+            "absence": "_NativeReconAbsencePreparation",
+            "single": "_NativeReconAlgoPreparation",
+            "group": "_NativeReconAlgoGroupPreparation",
+            "chain": "_NativeReconAlgoChainPreparation",
+        }[path]
+        with monkeypatch.context() as changed:
+            changed.setattr(protection_module, constructor, fail_constructor)
+            with pytest.raises(type(failure)) as caught:
+                await prepare_and_abort()
+        assert caught.value is failure
+        assert calls == 1
+        assert not lock.locked()
+        assert rig.desk._native_recon_prepared == {}
+        assert _native_recon_cover_image(cover) == image
+        await prepare_and_abort()
+        assert not lock.locked()
+        assert rig.desk._native_recon_prepared == {}
+        assert _native_recon_cover_image(cover) == image
 
     asyncio.run(scenario())

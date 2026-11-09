@@ -30,7 +30,7 @@ from trader.store.repos.paper import (
     _NATIVE_FLAT_PORTS_CANONICAL,
 )
 from trader.store.runtime import ExecutionStoreRuntime
-from trader.sys.service import paper_financial_source, paper_runtime
+from trader.sys.service import paper_clock, paper_financial_source, paper_runtime
 from trader.sys.service.paper_financial_source import (
     NativePaperFinancialSource,
     NativePaperFinancialUnavailableError,
@@ -44,7 +44,7 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Awaitable, Callable, Mapping
     from contextlib import AbstractAsyncContextManager
 
     from trader.admin.ctl.market_wiring import MarketRuntime
@@ -52,6 +52,7 @@ if TYPE_CHECKING:
     from trader.risk.clock_source import OwnedClockConfig
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_runtime import NativePaperRuntime
+    from trader_domain.clock_service import OwnedClockService
 
 
 class NativePaperServiceUnavailableError(ValueError):
@@ -194,7 +195,10 @@ def _borrowed_current(inputs: _Inputs) -> OwnedClockConfig:
         "dict[str, object]", wiring.operations["fields"](wiring.declaration, inputs.wiring)
     )
     source_descriptor = market_source._NQ_SOURCE_DICT  # noqa: SLF001 -- Original C storage descriptor; a donated property is never read.
-    if type(inputs.public_source) is not source_descriptor.__objclass__:
+    if (
+        type(source_descriptor) is not GetSetDescriptorType
+        or type(inputs.public_source) is not source_descriptor.__objclass__
+    ):
         raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_PUBLIC_SOURCE_REQUIRED")
     source_raw = source_descriptor.__get__(inputs.public_source, source_descriptor.__objclass__)
     bundle, hub = source_raw.get("_bundle"), source_raw.get("_hub")
@@ -330,19 +334,78 @@ def _runtime_construct(
     return runtime
 
 
+def _clock_provider() -> tuple[_Provider, tuple[object, ...]]:
+    """Authenticate the defining pair before even the original ports getter."""
+    _service_holders_current()
+    raw = (
+        paper_clock_binding._PAPER_SERVICE_CLOCK_BINDING,  # noqa: SLF001
+        paper_clock._PAPER_SERVICE_CLOCK_ORIGINALS,  # noqa: SLF001
+    )
+    kind = paper_clock_binding._PaperServiceClockCompletion  # noqa: SLF001
+    width = len(("tag", "namespace", "export", "bindings", "roles", "operations", "checker"))
+    if any(type(value) is not kind or tuple.__len__(value) != width for value in raw):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+    declarations = cast("tuple[tuple[object, ...], ...]", raw)
+    checkers = tuple(_check_function_role(tuple.__getitem__(value, 6)) for value in declarations)
+    checker = checkers[0]
+    if (
+        checkers[1] is not checker
+        or paper_clock_binding._PAPER_SERVICE_CLOCK_CANONICAL is not checker  # noqa: SLF001
+    ):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+    completed = []
+    for declaration in declarations:
+        definitions = tuple.__getitem__(declaration, 4)
+        operations = tuple.__getitem__(declaration, 5)
+        if type(definitions) is not tuple or type(operations) is not tuple:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+        if any(type(row) is not tuple or len(row) != len(("name", "role")) for row in operations):
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+        rows = cast("tuple[tuple[str, object], ...]", operations)
+        for role in definitions:
+            _check_function_role(role)
+        for _name, role in rows:
+            _check_function_role(role)
+        checker(declaration)
+        completed.append(
+            _Provider(
+                declaration,
+                {
+                    name: cast("Callable[..., object]", _check_function_role(role))
+                    for name, role in rows
+                },
+            )
+        )
+    ports = completed[0].operations["ports"]()
+    if type(ports) is not paper_clock_binding._NativeClockPorts:  # noqa: SLF001
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+    completed[1].operations["class_check"]()
+    return completed[1], cast("tuple[object, ...]", ports)
+
+
+def _clock_operation(clock: NativePaperClockBundle, name: str) -> Callable[..., object]:
+    provider, ports = _clock_provider()
+    kind = tuple.__getitem__(ports, 0)
+    if type(clock) is not kind:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CLOCK_REQUIRED")
+    originals = cast("tuple[tuple[str, object], ...]", tuple.__getitem__(ports, 3))
+    storage = dict(originals)["_CLOCK_STORAGE"]
+    if type(storage) is not GetSetDescriptorType:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CLOCK_REQUIRED")
+    raw = storage.__get__(clock, kind)
+    if type(raw) is not dict or name in raw:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CLOCK_REQUIRED")
+    return provider.operations[name]
+
+
 def _clock_construct(inputs: _Inputs, runtime: NativePaperRuntime) -> NativePaperClockBundle:
-    ports = paper_clock_binding._ports()  # noqa: SLF001 -- Original closed registry authenticates the completed constructor before use.
+    _provider, ports = _clock_provider()
     constructor = tuple.__getitem__(ports, 1)
     kind = tuple.__getitem__(ports, 0)
     if type(constructor) is not FunctionType:
         raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CLOCK_REQUIRED")
-    class_check = next(
-        operation
-        for name, operation in tuple.__getitem__(ports, 2)
-        if name == "_require_original_clock_class"
-    )
-    class_check()
-    return cast("NativePaperClockBundle", kind(parts=inputs.public_parts, runtime=runtime))
+    owner_kind = cast("type[NativePaperClockBundle]", kind)
+    return owner_kind(parts=inputs.public_parts, runtime=runtime)
 
 
 def _observed[T](task: asyncio.Task[T]) -> None:
@@ -379,6 +442,7 @@ class NativePaperService:
         ):
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED")
         provider = _providers()[0]
+        _clock_provider()  # Metadata only: the actual defining module must be completed first.
         raw = provider.operations["fields"](provider.declaration, store)
         if type(raw) is not dict or type(clock := raw.get("clock")) is not SystemClock:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED")
@@ -490,7 +554,10 @@ class NativePaperService:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_REPOSITORY_REQUIRED")
         if self._clock is None:
             self._clock = _clock_construct(inputs, runtime)
-            await self._clock.service.calibrate_adapter()
+            clock_service = cast(
+                "OwnedClockService", _clock_operation(self._clock, "service")(self._clock)
+            )
+            await clock_service.calibrate_adapter()
         self._current()
         try:
             await _runtime_operation(runtime, "restore_initial_risk")(runtime)
@@ -550,6 +617,8 @@ class NativePaperService:
     def runtime(self) -> NativePaperRuntime | None:
         _service_inputs(self)
         self._current()
+        if self._market is None:
+            return None  # Keep the actual pending constructor retained, without exposing it.
         runtime = self._runtime
         if runtime is not None:
             _runtime_operation(runtime, "require_current_metadata")(runtime)
@@ -559,9 +628,11 @@ class NativePaperService:
     def clock_bundle(self) -> NativePaperClockBundle | None:
         _service_inputs(self)
         self._current()
+        if self._market is None:
+            return None
         clock = self._clock
         if clock is not None:
-            clock.require_current_metadata()
+            _clock_operation(clock, "require_current_metadata")(clock)
         return clock
 
     @property
@@ -569,7 +640,7 @@ class NativePaperService:
         _service_inputs(self)
         self._current()
         if self._clock is not None:
-            self._clock.require_current_metadata()
+            _clock_operation(self._clock, "require_current_metadata")(self._clock)
         return self._market
 
     async def _close_runtime(self, errors: list[BaseException]) -> None:
@@ -620,7 +691,11 @@ class NativePaperService:
             ) from failure
         if self._clock is not None:
             try:
-                await self._clock.quiesce()
+                quiesce = cast(
+                    "Callable[[NativePaperClockBundle], Awaitable[None]]",
+                    _clock_operation(self._clock, "quiesce"),
+                )
+                await quiesce(self._clock)
             except BaseException as failure:
                 errors.append(failure)
                 # An unretired clock loan still borrows Runtime/HTTP. Keeping
@@ -703,7 +778,13 @@ def _complete_service_lifetime() -> tuple[
                 )
             ),
             tuple(
-                (fn, fn.__code__, fn.__globals__)
+                (
+                    fn,
+                    fn.__code__,
+                    fn.__globals__,
+                    fn.__closure__,
+                    tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+                )
                 for fn in vars(holder).values()
                 if type(fn) is FunctionType
             ),
@@ -727,7 +808,17 @@ def _complete_service_lifetime() -> tuple[
             namespace.get(name) is holder
             and holder.__mro__ == holder_mro
             and all(vars(holder).get(slot, absent) is value for slot, value in layout)
-            and all(fn.__code__ is code and fn.__globals__ is ns for fn, code, ns in functions)
+            and all(
+                fn.__code__ is code
+                and fn.__globals__ is ns
+                and fn.__closure__ is cells
+                and len(fn.__closure__ or ()) == len(values)
+                and all(
+                    cell.cell_contents is value
+                    for cell, value in zip(fn.__closure__ or (), values, strict=True)
+                )
+                for fn, code, ns, cells, values in functions
+            )
             for name, holder, holder_mro, layout, functions in holders
         )
         if not current:

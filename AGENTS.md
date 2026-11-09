@@ -778,6 +778,10 @@ A lifecycle owner must fence its new nested holders and instance callbacks befor
 construction or binding. Drain Source-owned physical jobs, then stop owned Hub/stream
 consumers before closing their borrowed clock/runtime; a failed stop retains those
 providers. An empty Runtime job alone does not prove the Source or Hub retired.
+Metadata-only ports getters and retirement callbacks need their own defining
+originals before invocation. A genuine returned capsule does not authenticate a
+donated getter. Import the actual declaring module on the product path; a type-only
+import does not run its defining completion. Check C descriptor kind before its fields.
 
 
 Name local ownership-only revocation helpers without reserved monetary movement

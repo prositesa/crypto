@@ -266,7 +266,7 @@ Entry counts (an entry shared by two or three assistants counts once for each):
 
 - Claude: 53 entries (8 shared, 1 usage-limit event).
 - Codex/Root: 108 entries (10 shared). Most are review or preparation findings that Root caught before merge and wrote up as lessons itself.
-- Root helpers (E11, P6, Recon): 9 entries.
+- Root helpers (E11, P6, Recon): 10 entries.
 - Kimi: 6 entries (3 shared, 1 subscription event).
 - Gemini: 1 entry (access limitation).
 - unknown: 9 entries.
@@ -284,3 +284,5 @@ Entry counts (an entry shared by two or three assistants counts once for each):
 |---|---|---|---|---|---|---|
 | 2026-11-09 | Codex E11; UID review | NEW service parent guard omitted instance callback shadows and nested _Inputs/_Provider constructor/descriptor/Code fences | Source-only self/review findings before native;22 cases stillUNRUN | Parent identity was mistaken for nested declaration and bound-callback provenance | Original class/MRO/layout+absent slots+Code/globals before holders/weak lookups; direct issued service check before self binding; actual owner donor0/restoration controls | SERVICE_PRODUCT_REVIEW_INPUTS.json SHA2b3adcbe; SERVICE_PREP22_STATICS.json; NEW test_native_paper_service.py |
 | 2026-11-09 | Codex E11; UID review | NEW service retired native clock/runtime before owned PAPER Hub/stream context | Source-only lifetime finding; no native failure or resource-loss claim | Provider close order ignored original paper_runtime borrowed lifetime | Drain original Source jobs first, then actual Hub/streams; failed stop holds providers; only then clock/runtime physical retirement. Genuine test monitors original4 CodeObject entry order | source ec808f70; NEW paper_service.py/test_native_paper_service.py; source review pending remaining Clock origin cofactor |
+
+| 2026-11-09 | Codex E11; UID review | NEW service invoked binding._ports before its origin fence, dynamically bound Clock retirement callbacks, and read a descriptor field before checking its C kind; the native declaring import had become type-only | SOURCE OPEN3 before native; no native failure or financial bypass inferred | A genuine result was mistaken for getter/callback provenance; typing-only import omitted actual declaration completion | Exact2EOF original binding getter/canonical +native metadata/service/retirement captures; private issued defining pair, Code/globals/closure/binding checks before calls; actual declaring import; exact Cdescriptor kind first. Cold/bound donor0/restoration controls remain UNRUN | UID_OPEN3.json SHA55c0db85; SERVICE_CLOCK_EOF_CLAIM.json; SERVICE_FIVE_EOF_INVERSE.json; SERVICE_SCOPE35.json |

@@ -277,3 +277,114 @@ _NATIVE_PAPER_MARKET_CLOSED_ROLES = tuple(
     )
     for operation in (cast("FunctionType", value),)
 )
+
+
+class _PaperServiceClockCompletion(tuple[object, ...]):
+    """Two fixed defining completions; never an owner or caller registration."""
+
+    __slots__ = ()
+
+
+def _complete_paper_service_clock_origins() -> tuple[
+    _PaperServiceClockCompletion,
+    Callable[[], _PaperServiceClockCompletion],
+    Callable[[_PaperServiceClockCompletion], None],
+]:
+    kind = _PaperServiceClockCompletion
+    issued: dict[str, _PaperServiceClockCompletion] = {}
+    binding_namespace = globals()
+    ports, canonical = _ports, _canonical
+
+    def role(fn: object) -> tuple[object, ...]:
+        if type(fn) is not FunctionType:
+            raise RuntimeError("PAPER_SERVICE_CLOCK_DEFINITION_REQUIRED")
+        cells = fn.__closure__
+        return fn, fn.__code__, fn.__globals__, cells, tuple(c.cell_contents for c in cells or ())
+
+    def check(value: _PaperServiceClockCompletion) -> None:
+        width = len(("tag", "namespace", "export", "bindings", "roles", "operations", "checker"))
+        if type(value) is not kind or tuple.__len__(value) != width:
+            raise RuntimeError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+        tag, namespace, exported, bindings, _roles, _operations, _checker = value
+        if (
+            type(tag) is not str
+            or issued.get(tag) is not value
+            or type(namespace) is not dict
+            or namespace.get(exported) is not value
+        ):
+            raise RuntimeError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+        pairs = cast("tuple[tuple[str, object], ...]", bindings)
+        if any(namespace.get(name) is not original for name, original in pairs):
+            raise RuntimeError("PAPER_SERVICE_CLOCK_DEFINITION_CHANGED")
+
+    binding = tuple.__new__(
+        kind,
+        (
+            "BINDING",
+            binding_namespace,
+            "_PAPER_SERVICE_CLOCK_BINDING",
+            (("_ports", ports), ("_canonical", canonical), ("_CANONICAL", _CANONICAL)),
+            (role(ports), role(canonical)),
+            (("ports", role(ports)),),
+            role(check),
+        ),
+    )
+    issued["BINDING"] = binding
+
+    def declare_native() -> _PaperServiceClockCompletion:
+        module = sys.modules.get("trader.sys.service.paper_clock")
+        if type(module) is not ModuleType or "NATIVE" in issued:
+            raise RuntimeError("PAPER_SERVICE_CLOCK_COMPLETION_REQUIRED")
+        namespace = vars(module)
+        owner = namespace.get("NativePaperClockBundle")
+        if type(owner) is not type or "_PAPER_SERVICE_CLOCK_ORIGINALS" in namespace:
+            raise RuntimeError("PAPER_SERVICE_CLOCK_DEFINITION_REQUIRED")
+        names = (
+            "__init__",
+            "require_current_metadata",
+            "quiesce",
+            "close",
+            "_ensure_quiesce",
+            "_drain",
+            "_retire_completed",
+            "_observe",
+        )
+        methods = tuple((name, vars(owner).get(name)) for name in names)
+        service = vars(owner).get("service")
+        runtime_check = vars(owner).get("_check_runtime_methods")
+        class_check = namespace.get("_require_original_clock_class")
+        if (
+            type(service) is not property
+            or type(service.fget) is not FunctionType
+            or type(runtime_check) is not staticmethod
+            or type(runtime_check.__func__) is not FunctionType
+        ):
+            raise RuntimeError("PAPER_SERVICE_CLOCK_DEFINITION_REQUIRED")
+        operations = (
+            *methods,
+            ("service", service.fget),
+            ("class_check", class_check),
+        )
+        result = tuple.__new__(
+            kind,
+            (
+                "NATIVE",
+                namespace,
+                "_PAPER_SERVICE_CLOCK_ORIGINALS",
+                (("NativePaperClockBundle", owner), ("_require_original_clock_class", class_check)),
+                (*tuple(role(fn) for _name, fn in operations), role(runtime_check.__func__)),
+                tuple((name, role(fn)) for name, fn in operations),
+                role(check),
+            ),
+        )
+        issued["NATIVE"] = result
+        return result
+
+    return binding, declare_native, check
+
+
+(
+    _PAPER_SERVICE_CLOCK_BINDING,
+    _DECLARE_PAPER_SERVICE_CLOCK,
+    _PAPER_SERVICE_CLOCK_CANONICAL,
+) = _complete_paper_service_clock_origins()

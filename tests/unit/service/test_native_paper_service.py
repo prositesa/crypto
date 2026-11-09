@@ -507,7 +507,9 @@ def test_same_owner_callback_or_field_descriptor_never_executes_and_restores(
         run_async(scenario())
 
 
-@pytest.mark.parametrize("damage", ["inputs_ctor", "inputs_field", "provider_field", "inputs_code"])
+@pytest.mark.parametrize(
+    "damage", ["inputs_ctor", "inputs_field", "provider_field", "inputs_code", "inputs_closure"]
+)
 def test_nested_holder_constructor_descriptor_and_code_refuse_before_getter(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
 ) -> None:
@@ -542,12 +544,25 @@ def test_nested_holder_constructor_descriptor_and_code_refuse_before_getter(
                         patch.setattr(paper_service._Inputs, "settings", property(donor))
                     elif damage == "provider_field":
                         patch.setattr(paper_service._Provider, "operations", property(donor))
-                    else:
+                    elif damage == "inputs_code":
                         original = vars(paper_service._Inputs)["__init__"]
                         offered = code_donor()
                         assert len(original.__closure__ or ()) == len(offered.__closure__ or ())
                         patch.setitem(original.__globals__, "_SERVICE_HOLDER_DONOR", called)
                         patch.setattr(original, "__code__", offered.__code__)
+                    else:
+                        original = vars(paper_service._Inputs)["__init__"]
+                        assert type(original) is FunctionType
+                        cells = original.__closure__ or ()
+                        assert len(cells) == 1
+
+                        class DonorObject:
+                            @staticmethod
+                            def __setattr__(*_args: object) -> None:
+                                called.append(damage)
+                                raise AssertionError("donated dataclass object cell executed")
+
+                        patch.setattr(cells[0], "cell_contents", DonorObject)
                     with pytest.raises(
                         NativePaperServiceUnavailableError,
                         match=r"^PAPER_SERVICE_ORIGINAL_HOLDER_REQUIRED$",
@@ -584,8 +599,9 @@ import sys
 sys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / 'src')]
 from tests.unit.service.test_native_paper_financial_source import (
     actual_core, actual_unstarted_public_source)
-from trader.admin.ctl import clock_service, market_real_wiring
+from trader.admin.ctl import clock_service, market_real_wiring, paper_clock_binding, market_source
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service import paper_clock as native_clock
 from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.venues import InstrumentKey
@@ -616,12 +632,26 @@ with actual_core(Path(sys.argv[2]), clock) as (settings, store, owner):
                 kind,name = ExecutionStoreRuntime,'open_paper'
             elif damage == 'parts_property':
                 kind,name = clock_service.BinanceNativeClockParts,'clock_config'
+            elif damage == 'binding_ports':
+                kind,name = paper_clock_binding,'_ports'
+            elif damage == 'binding_canonical':
+                kind,name = paper_clock_binding,'_CANONICAL'
+            elif damage == 'clock_metadata':
+                kind,name = native_clock.NativePaperClockBundle,'require_current_metadata'
+            elif damage == 'clock_quiesce_code':
+                kind,name = native_clock.NativePaperClockBundle,'quiesce'
+            elif damage == 'clock_service_code':
+                kind,name = native_clock.NativePaperClockBundle,'service'
+            elif damage == 'source_descriptor':
+                kind,name = market_source,'_NQ_SOURCE_DICT'
             else:
                 kind,name = market_real_wiring.BinanceMarketWiring,'paper_runtime'
             original = vars(kind)[name]
-            changed_code = damage == 'generator_code'
+            changed_code = damage in ('generator_code','clock_quiesce_code','clock_service_code')
+            expected = 'PAPER_SERVICE_PROVIDER_DEFINITION_CHANGED'
             if changed_code:
-                target = original.__wrapped__
+                target = (original.__wrapped__ if damage == 'generator_code' else
+                          original.fget if damage == 'clock_service_code' else original)
                 assert target.__closure__ is None
                 before_code = target.__code__
                 namespace = target.__globals__
@@ -630,20 +660,47 @@ with actual_core(Path(sys.argv[2]), clock) as (settings, store, owner):
                     _SERVICE_TEST_CALLS.append(True)
                     raise AssertionError('donated generator ran')
                     yield None
-                target.__code__ = async_generator_donor.__code__
+                async def coroutine_donor(self):
+                    _SERVICE_TEST_CALLS.append(True)
+                    raise AssertionError('donated coroutine ran')
+                def getter_donor(self):
+                    _SERVICE_TEST_CALLS.append(True)
+                    raise AssertionError('donated getter ran')
+                offered = (async_generator_donor if damage == 'generator_code' else
+                           getter_donor if damage == 'clock_service_code' else coroutine_donor)
+                target.__code__ = offered.__code__
+                expected = 'PAPER_SERVICE_PROVIDER_OPERATION_CHANGED'
+            elif damage == 'binding_ports':
+                actual_ports = original()
+                def ports_donor():
+                    called.append(True)
+                    return actual_ports
+                setattr(kind,name,ports_donor)
+                expected = 'PAPER_SERVICE_CLOCK_DEFINITION_CHANGED'
+            elif damage == 'binding_canonical':
+                setattr(kind,name,donor)
+                expected = 'PAPER_SERVICE_CLOCK_DEFINITION_CHANGED'
+            elif damage == 'source_descriptor':
+                class DescriptorDonor:
+                    @property
+                    def __objclass__(self):
+                        called.append(True)
+                        raise AssertionError('donated descriptor attribute ran')
+                setattr(kind,name,DescriptorDonor())
+                expected = 'PAPER_SERVICE_ORIGINAL_PUBLIC_SOURCE_REQUIRED'
             else:
                 setattr(kind,name,property(donor) if damage != 'wiring_wrapper' else donor)
+                if damage == 'clock_metadata':
+                    expected = 'PAPER_CLOCK_MARKET_CANONICAL_EXPORTS_REQUIRED'
             try:
                 if service is None:
                     service = importlib.import_module('trader.sys.service.paper_service')
-                expected = ('PAPER_SERVICE_PROVIDER_OPERATION_CHANGED' if changed_code
-                            else 'PAPER_SERVICE_PROVIDER_DEFINITION_CHANGED')
                 try:
                     if original_owner is None:
                         construct(service)
                     else:
                         await original_owner.start()
-                except ValueError as failure:
+                except (ValueError,RuntimeError) as failure:
                     assert str(failure) == expected, (type(failure),str(failure))
                 else:
                     raise AssertionError('changed defining provider was adopted')
@@ -668,7 +725,19 @@ with actual_core(Path(sys.argv[2]), clock) as (settings, store, owner):
 
 @pytest.mark.parametrize("phase", ["cold", "bound"])
 @pytest.mark.parametrize(
-    "damage", ["store_open", "parts_property", "wiring_wrapper", "generator_code"]
+    "damage",
+    [
+        "store_open",
+        "parts_property",
+        "wiring_wrapper",
+        "generator_code",
+        "binding_ports",
+        "binding_canonical",
+        "clock_metadata",
+        "clock_quiesce_code",
+        "clock_service_code",
+        "source_descriptor",
+    ],
 )
 def test_defining_provider_changes_refuse_before_binding_and_restore_original_owner(
     tmp_path: Path, damage: str, phase: str

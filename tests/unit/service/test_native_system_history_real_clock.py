@@ -3,7 +3,7 @@
 The primitive controls reach the native census through the original V2 issuer.
 The whole receiver uses historical native TX1/TX2 and the actual current Source;
 its private peer facts are DATA, never Source, financial or LIVE authority.
-Actual SystemClock from first write; source30s and entry1s remain original.
+Actual SystemClock from first write; original source30s and shared functional seed allowance.
 This is controlled genuine P4/Source proof, never default readiness or AAL.
 N1 is unprofiled FIRST; scale and hostile controls await its real outcome.
 """
@@ -68,7 +68,6 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
     from pydantic import TypeAdapter  # noqa: PLC0415
 
     from tests.support.recon_real_clock import system_clock_projection_data  # noqa: PLC0415
-    from tests.unit.execution.test_engine import DEADLINE, START_MONO  # noqa: PLC0415
     from tests.unit.execution.test_reservations_handoff import (  # noqa: PLC0415
         HandoffRig,
         HandoffSource,
@@ -364,7 +363,9 @@ def _seed_system_clock_primary_history(  # noqa: C901, PLR0915 -- Preserve the o
                             with pytest.raises(asyncio.CancelledError):  # noqa: PT012 -- Preserve the original raises predicate and diagnose only an unexpected return.
                                 submit_started = perf_counter_ns()
                                 submit_mono = clock.monotonic_ns()
-                                submit_deadline = submit_mono + (DEADLINE - START_MONO)
+                                submit_deadline = (
+                                    submit_mono + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                                )
                                 corrected_before = RepositoryClock(
                                     financial.repository
                                 ).now_utc_ns()

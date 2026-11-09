@@ -647,3 +647,5 @@ When reusing a checked command packet, locate its literal -- argument separator;
 Validate all required shared-document edit anchors before the first write; an older task branch can contain a rule absent from canonical main. Append only the missing rule while preserving current shared edits.
 
 When a hostile test replaces an inherited method on a real instance, patch its raw namespace and restore its exact prior keys/value identities. pytest setattr can restore an inherited bound method as a new instance shadow; a correct lifetime guard must still reject that shadow. Preserve the refused callback and healthy-restoration oracles.
+
+For a shared-document table edit, anchor inside the named section first. A repeated Markdown column delimiter is not a unique work-board anchor; verify the final row is in that section before commit.

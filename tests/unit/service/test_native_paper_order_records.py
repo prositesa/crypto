@@ -67,7 +67,7 @@ from trader.sys.service.paper_order_records import NativePaperOrderRecords
 from trader.sys.service.paper_plans import NativePaperPlans
 from trader_domain.candles import Timeframe, parse_timeframe
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.clock import NS_PER_MS, NS_PER_S
+from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
@@ -546,11 +546,31 @@ def _expanded_universe_frames(
     now_ms: int,
     counter: int,
     universe: dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]],
+    *,
+    now_mono_ns: int,
+    due: dict[str, int],
 ) -> list[str]:
+    """Fresh peer DATA at each topic's real cadence; ``due`` belongs to one connection.
+
+    The peer's original 0.2 s control/depth/kline loop stays intact. Only these
+    named market topics are due-gated; no old payload is retained or restamped.
+    """
     output: list[str] = []
     for wire in wires:
         document = cast("dict[str, object]", json.loads(wire))
-        name = document["stream"]
+        name = cast("str", document["stream"])
+        interval = None
+        if name == "!bookTicker":
+            interval = 5 * NS_PER_S
+        elif name == "!markPrice@arr@1s" or name.endswith("@markPrice@1s"):
+            interval = NS_PER_S
+        elif name == "!markPrice@arr":
+            interval = 3 * NS_PER_S
+        if interval is not None:
+            previous = due.get(name)
+            if previous is not None and now_mono_ns < previous:
+                continue
+            due[name] = now_mono_ns + interval
         output.append(wire)
         if name == "!bookTicker":
             output.extend(
@@ -567,7 +587,7 @@ def _expanded_universe_frames(
                 )
                 for top, _mark in universe.values()
             )
-        elif name == "!markPrice@arr@1s":
+        elif name in ("!markPrice@arr@1s", "!markPrice@arr"):
             original = cast("list[dict[str, object]]", document["data"])
             assert {(row["s"], row["st"]) for row in original} == {("BTCUSDT", 1)}
             document["data"] = [
@@ -667,6 +687,10 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
     original_frames = controlled_peer.synthetic_frames
     universe = _declared_universe_payloads(rig.futures.server_time_ms())
     wire_counter = [0]
+    peer_state: tuple[SystemClock, dict[int, tuple[dict[str, int], dict[str, int]]]] = (
+        SystemClock(),
+        {},
+    )
     bulk_routes = {
         (label, kind): fake.routes[f"/{label}/v1/{endpoint}"]
         for fake, label in ((rig.futures, "fapi"), (rig.coin_m, "dapi"))
@@ -758,9 +782,18 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
     def frames(names: list[str], now_ms: int, counters: dict[str, int]) -> list[str]:
         before = counters.get("!bookTicker", 0)
         wires = original_frames(names, now_ms, counters)
-        emitted = counters.get("!bookTicker", 0) - before
-        wire_counter[0] += emitted
-        return _expanded_universe_frames(wires, now_ms, wire_counter[0], universe)
+        wire_counter[0] += counters.get("!bookTicker", 0) - before
+        # serve_peer owns a separate sequence dictionary for each actual socket.
+        # Retain that dictionary identity until this fixture context ends, so a
+        # reconnect cannot borrow another connection's due times (or reuse its id).
+        return _expanded_universe_frames(
+            wires,
+            now_ms,
+            wire_counter[0],
+            universe,
+            now_mono_ns=peer_state[0].monotonic_ns(),
+            due=peer_state[1].setdefault(id(counters), (counters, {}))[1],
+        )
 
     # Schema/data preflight only: these bytes are never installed in a Store or
     # offered as a native reception. Actual delivery below remains real I/O.
@@ -768,7 +801,10 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
     probe = [frame("!bookTicker", now_ms, 1), frame("!markPrice@arr@1s", now_ms, 1)]
     assert all(wire is not None for wire in probe)
     _check_declared_universe_wire(
-        _expanded_universe_frames(cast("list[str]", probe), now_ms, 1, universe), universe
+        _expanded_universe_frames(
+            cast("list[str]", probe), now_ms, 1, universe, now_mono_ns=0, due={}
+        ),
+        universe,
     )
     rig.futures.route(path, depth)
     try:

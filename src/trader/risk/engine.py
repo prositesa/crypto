@@ -880,7 +880,10 @@ class RiskEngine:
         self, intent: TradeIntent, *, deadline_ns: int
     ) -> "PaperSettingInputs":
         """Read current H5 DATA; never evaluate, reserve or approve a setting/entry."""
-        operation = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)
+        try:
+            operation = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)
+        except ValueError as error:
+            raise InvalidCommit("PAPER_SETTINGS_ORIGINAL_INPUT_READ_REQUIRED") from error
         if type(operation) is not _SettingFunctionType:
             raise InvalidCommit("PAPER_SETTINGS_ORIGINAL_INPUT_READ_REQUIRED")
         operation(self)
@@ -1867,7 +1870,10 @@ class PaperSettingInputs:
 async def _read_native_paper_setting_inputs(
     engine: RiskEngine, intent: TradeIntent, *, deadline_ns: int
 ) -> PaperSettingInputs:
-    definition = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)
+    try:
+        definition = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)
+    except ValueError as error:
+        raise InvalidCommit("PAPER_SETTINGS_ORIGINAL_INPUT_READ_REQUIRED") from error
     if type(definition) is not _SettingFunctionType:
         raise InvalidCommit("PAPER_SETTINGS_ORIGINAL_INPUT_READ_REQUIRED")
     definition_code, definition_globals = definition.__code__, definition.__globals__
@@ -1898,7 +1904,11 @@ async def _read_native_paper_setting_inputs(
     root, expected = _stamp(repository, RiskBook.PAPER)
     async with _setting_asyncio.timeout((deadline - now) / 1_000_000_000):
         packet = await source.collect(_model(TradeIntent, original), _copied_stamp(expected))
-    if _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION) is not definition:
+    try:
+        unchanged = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)
+    except ValueError as error:
+        raise InvalidCommit("PAPER_SETTINGS_ORIGINAL_INPUT_READ_REQUIRED") from error
+    if unchanged is not definition:
         raise InvalidCommit("PAPER_SETTINGS_ORIGINAL_INPUT_READ_REQUIRED")
     if (
         definition is not _native_paper_setting_read_definition

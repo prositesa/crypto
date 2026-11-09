@@ -166,7 +166,7 @@ if TYPE_CHECKING:
     from trader.execution.engine import ExecEngine
     from trader.execution.intake import IntakeResult
     from trader.execution.settings_writes import SettingAuditEntry
-    from trader.risk.native_paper import NativePaperWork
+    from trader.risk.native_paper import NativePaperMachineSnapshot, NativePaperWork
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_financial import PaperFinancialRepository
     from trader.store.writer_thread import WriterThread
@@ -1014,6 +1014,8 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_RECOVERY_CANNOT_SEND")
         repository = owner.repository
         machine = methods["_snapshot"](economic.records)
+        if _setting_unconfirmed(machine, request.key):
+            raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_SETTING_OUTCOME_UNCONFIRMED")
         body = dict(machine.dispatches).get(token.key)
         if body is None or dict(machine.dispatch_states).get(token.key) != "SENT":
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ACTUAL_TX2_REQUIRED")
@@ -1056,6 +1058,10 @@ class NativePaperFinancialSource:
                 raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_CURRENT_ACTIVE_REQUIRED")
             before = repository._capture_root()
             machine = methods["_snapshot"](economic.records)
+            if _setting_unconfirmed(machine, request.key):
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_ECONOMIC_SETTING_OUTCOME_UNCONFIRMED"
+                )
             if (
                 dict(machine.dispatches).get(record.key) != body
                 or dict(machine.dispatch_states).get(record.key) != "SENT"
@@ -1621,6 +1627,49 @@ class NativePaperFinancialSource:
             binding.prepared.clear()
             binding.cut = None
             binding.task = None
+
+    async def read_system_origin(
+        self, actor: object, key: DispatchKey, expected_machine: object, *, deadline_ns: int
+    ) -> tuple[DispatchRecord, str]:
+        """Actual verified origin DATA for an already issued non-SEND recovery role."""
+        origin, binding = _economic_bound(self)
+        economic = binding.economic
+        task = asyncio.current_task()
+        if economic is None or actor is not economic.records or task is None:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_SYSTEM_ORIGINAL_RECOVERY_ACTOR_REQUIRED"
+            )
+        owner, _engine, methods = _economic_actor(economic, source=self)
+        lease = methods["_system_recovery_task"](actor, owner, task)
+        now = origin.clock.monotonic_ns()
+        if type(deadline_ns) is not int or now >= deadline_ns:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_SYSTEM_RECOVERY_ORIGINAL_HORIZON_REQUIRED"
+            )
+        paper = _paper(binding)
+        method = _economic_store_method(paper, "_native_system_origin")
+        before = owner.repository._capture_root()
+        if methods["_snapshot"](actor) is not expected_machine:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_SYSTEM_RECOVERY_ACTUAL_MACHINE_REQUIRED"
+            )
+        async with asyncio.timeout((deadline_ns - now) / 1_000_000_000):
+            result = await paper.owner.run(
+                lambda writer: method(paper, writer, key, expected_machine)
+            )
+        if (
+            asyncio.current_task() is not task
+            or methods["_system_recovery_task"](actor, owner, task) is not lease
+            or owner.repository._capture_root() is not before
+            or methods["_snapshot"](actor) is not expected_machine
+            or origin.clock.monotonic_ns() >= deadline_ns
+            or type(result) is not tuple
+            or len(result) != len(("record", "origin_json"))
+            or type(result[0]) is not DispatchRecord
+            or type(result[1]) is not str
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_SYSTEM_RECOVERY_RETURN_CHANGED")
+        return result
 
     def settings_reads(self, venue: PaperVenue) -> _SettingsReadScope:
         """An original owned read scope, not a contextlib-donated method wrapper."""
@@ -3021,6 +3070,21 @@ def _economic_operation_current(
 _ECONOMIC_OPERATION_FIELDS = tuple(_EconomicOperation.__annotations__)
 _SETTING_READ_SURFACE = _surface(_SettingRead)
 _SETTING_RESULT_SURFACE = _surface(_SettingResult)
+
+
+def _setting_unconfirmed(machine: object, key: InstrumentKey) -> bool:
+    # Called only on the actual original actor-installed machine, never DTO authority.
+    snapshot = cast("NativePaperMachineSnapshot", machine)
+    states = dict(snapshot.dispatch_states)
+    for dispatch, body in snapshot.dispatches:
+        if dispatch.purpose is DispatchPurpose.SETTING_LEVERAGE and states.get(dispatch) in {
+            "CREATED",
+            "SENT",
+        }:
+            record = DispatchRecord.from_body(loads_strict(body.encode("ascii")))
+            if record.instrument == key:
+                return True
+    return False
 
 
 def _setting_parent(operation: _EconomicOperation) -> IntakeResult:

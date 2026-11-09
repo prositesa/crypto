@@ -3752,6 +3752,8 @@ def _complete_native_paper_journal_issuer() -> _NativePaperJournalIssuer:
         "_system_ledger_owner",
         "_setting_plan_methods",
         "_setting_source_method",
+        "_system_recovery_task",
+        "_recover_system_created",
         "_system_stage",
         "_system_request",
         "_system_origin",

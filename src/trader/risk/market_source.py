@@ -7,13 +7,15 @@ association. This component does not implement the complete source ENTRY fence.
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
-from types import MappingProxyType
-from typing import TYPE_CHECKING
+from types import FunctionType, MappingProxyType
+from typing import TYPE_CHECKING, cast
 
 from trader_domain.candles import Timeframe
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_quality import BookPolicy, GlobalVerdict, QualityPolicy, SymbolVerdict
 from trader_domain.market_source import (
+    _CONTRACT_SERIES_WITH_PRICE,
+    _CONTRACT_SERIES_WITH_PRICE_ROLE,
     _NATIVE_QUALITY_LEASE_DISCARD,
     _READ_NATIVE_QUALITY_OPERATIONS,
     MarketControlKind,
@@ -45,6 +47,7 @@ from trader_domain.market_source import (
     _RiskListingUpdate,
     _ScheduleUpdate,
     _SeriesBindingUpdate,
+    _SeriesContractPriceUpdate,
     _SeriesUpdate,
     _SourceFamily,
     _SourceOperations,
@@ -194,6 +197,20 @@ def _row_change[K, V](original: Mapping[K, V], key: K, value: V | None) -> Mappi
 
 def _changed(rows: _MarketRows, update: _MarketUpdate) -> _MarketRows:  # noqa: C901, PLR0911, PLR0912 - closed typed patch dispatch
     """Copy only changed rows/maps off-lock, sharing all already-owned leaves."""
+    if type(update) is _SeriesContractPriceUpdate:
+        original = rows.series.get((update.key, Timeframe.M1))
+        if original is None:
+            raise ValueError("a scalar cannot fabricate a native series owner")
+        operation, code, namespace = _CONTRACT_SERIES_WITH_PRICE_ROLE
+        if (
+            operation is not _CONTRACT_SERIES_WITH_PRICE
+            or operation.__code__ is not code
+            or operation.__globals__ is not namespace
+            or namespace.get("_series_with_contract_price") is not operation
+        ):
+            raise TypeError("the defining original scalar projection is required")
+        point = _CONTRACT_SERIES_WITH_PRICE(original, update.value)
+        return replace(rows, series=_row_change(rows.series, (update.key, Timeframe.M1), point))
     if type(update) is _ListingUpdate:
         return replace(
             rows, listings=_row_change(rows.listings, update.value.listing.venue, update.value)
@@ -360,9 +377,9 @@ class OwnedMarketController:
         )
         repository = self._repository
         with repository._publication:  # noqa: SLF001
-            if (
-                repository._root is not expected_root  # noqa: SLF001
-                or any(ops._revision != revision or ops._active for ops, revision in revisions)  # noqa: SLF001
+            if repository._root is not expected_root or any(  # noqa: SLF001
+                ops._revision != revision or ops._active  # noqa: SLF001
+                for ops, revision in revisions
             ):
                 raise RuntimeError("native market binding predecessor changed")
             self._owner = owner
@@ -667,3 +684,29 @@ def _discard_native_attempt(lease: "_NativeOperationLease") -> None:
 _NQ_NATIVE_PUBLISH: Callable[
     [OwnedMarketController, object, object, _MarketDelta], MarketSourcePublishStatus
 ] = vars(OwnedMarketController)["_publish_native"]
+
+
+_CONTRACT_FENCE_ORIGINALS = tuple(
+    (name, operation, operation.__code__, operation.__globals__)
+    for name in ("_market_blocked", "_compact_fences", "_index_blocked", "_covers")
+    for operation in (cast("FunctionType", globals()[name]),)
+)
+
+_CONTRACT_CONTROLLER_ROLES = tuple(
+    (name, operation, operation.__code__, operation.__globals__)
+    for name in ("_capture", "_publish", "_close")
+    for operation in (cast("FunctionType", vars(OwnedMarketController)[name]),)
+)
+_CONTRACT_REDUCER_ROLES = tuple(
+    (name, operation, operation.__code__, operation.__globals__)
+    for name in (
+        "_changed",
+        "_row_change",
+        "_fence_sequence",
+        "_fence_step",
+        "_compact_fences",
+        "_index_blocked",
+        "_covers",
+    )
+    for operation in (cast("FunctionType", globals()[name]),)
+)

@@ -230,6 +230,7 @@ def _clone(value: object) -> object:  # noqa: C901, PLR0911, PLR0912 - closed na
             OwnedConnection,
             OwnedBook,
             OwnedSeries,
+            OwnedContractPrice,
             OwnedInvalidation,
             MarketSourceFrame,
             _ListingUpdate,
@@ -239,6 +240,7 @@ def _clone(value: object) -> object:  # noqa: C901, PLR0911, PLR0912 - closed na
             _ConnectionUpdate,
             _BookUpdate,
             _SeriesUpdate,
+            _SeriesContractPriceUpdate,
             _WatchUpdate,
             _SeriesBindingUpdate,
             _QualityUpdate,
@@ -347,6 +349,45 @@ class OwnedBook(_CheckedValue):
 
 
 @dataclass(frozen=True, slots=True)
+class OwnedContractPrice(_CheckedValue):
+    """One accepted raw1m close PRICE scalar, never a closed decision bar."""
+
+    key: InstrumentKey
+    price: Decimal
+    event_ms: int
+    received_mono_ns: int
+    received_utc_ns: int
+    open_time_ms: int
+    closed: bool
+    connection: str | None = None
+    generation: int | None = None
+    frame_sequence: int | None = None
+
+    def __post_init__(self) -> None:
+        _checked_fields(self)
+        require_binance_segment(self.key.segment)
+        if (
+            not self.price.is_finite()
+            or self.price <= 0
+            or min(self.event_ms, self.received_mono_ns, self.received_utc_ns, self.open_time_ms)
+            < 0
+            or self.open_time_ms % Timeframe.M1.milliseconds
+            or self.event_ms < self.open_time_ms
+        ):
+            raise ValueError("an original positive raw1m price and its reception are required")
+        attached = (self.connection, self.generation, self.frame_sequence)
+        if any(value is not None for value in attached) and (
+            self.connection is None
+            or not self.connection
+            or self.generation is None
+            or self.generation <= 0
+            or self.frame_sequence is None
+            or self.frame_sequence <= 0
+        ):
+            raise ValueError("a complete actual serving stream identity is required")
+
+
+@dataclass(frozen=True, slots=True)
 class OwnedSeries(_CheckedValue):
     key: InstrumentKey
     timeframe: Timeframe
@@ -358,6 +399,7 @@ class OwnedSeries(_CheckedValue):
     incomplete: bool
     facts: SeriesFacts
     original_observed_mono_ns: int | None
+    contract_price: OwnedContractPrice | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -493,6 +535,12 @@ class _SeriesUpdate:
 
 
 @dataclass(frozen=True, slots=True)
+class _SeriesContractPriceUpdate:
+    key: InstrumentKey
+    value: OwnedContractPrice | None
+
+
+@dataclass(frozen=True, slots=True)
 class _WatchUpdate:
     value: tuple[str, ...]
 
@@ -530,6 +578,7 @@ type _MarketUpdate = (
     | _ConnectionUpdate
     | _BookUpdate
     | _SeriesUpdate
+    | _SeriesContractPriceUpdate
     | _WatchUpdate
     | _SeriesBindingUpdate
     | _QualityUpdate
@@ -801,4 +850,102 @@ def _make_native_quality_operation_binding() -> tuple[
 
 _BIND_NATIVE_QUALITY_OPERATIONS, _READ_NATIVE_QUALITY_OPERATIONS = (
     _make_native_quality_operation_binding()
+)
+
+
+_CONTRACT_SERIES_SLOTS = tuple(
+    (name, vars(OwnedSeries)[name])
+    for name in (
+        "key",
+        "timeframe",
+        "closed",
+        "count",
+        "first_open_ms",
+        "last_open_ms",
+        "gaps",
+        "incomplete",
+        "facts",
+        "original_observed_mono_ns",
+        "contract_price",
+    )
+)
+
+
+def _series_with_contract_price(
+    original: OwnedSeries, value: OwnedContractPrice | None
+) -> OwnedSeries:
+    """Reuse ONLY this actual owned row's immutable history; copy the new scalar.
+
+    The native controller calls this after authenticating the producer completion.
+    Reconstructing OwnedSeries normally would clone every historical Candle on
+    each price tick. No history field is supplied by the scalar update.
+    """
+    if type(original) is not OwnedSeries or any(
+        vars(OwnedSeries).get(name) is not descriptor for name, descriptor in _CONTRACT_SERIES_SLOTS
+    ):
+        raise TypeError("the original owned series storage is required")
+    copied = None if value is None else _copy_market_value(value, OwnedContractPrice)
+    key = _CONTRACT_SERIES_SLOTS[0][1].__get__(original, OwnedSeries)
+    timeframe = _CONTRACT_SERIES_SLOTS[1][1].__get__(original, OwnedSeries)
+    if timeframe is not Timeframe.M1 or (copied is not None and copied.key != key):
+        raise ValueError("a raw1m scalar belongs to this exact original series key")
+    result = object.__new__(OwnedSeries)
+    for name, descriptor in _CONTRACT_SERIES_SLOTS:
+        object.__setattr__(
+            result,
+            name,
+            copied if name == "contract_price" else descriptor.__get__(original, OwnedSeries),
+        )
+    return result
+
+
+_CONTRACT_SERIES_WITH_PRICE = _series_with_contract_price
+_CONTRACT_SERIES_WITH_PRICE_ROLE = (
+    _series_with_contract_price,
+    _series_with_contract_price.__code__,
+    _series_with_contract_price.__globals__,
+)
+
+_CONTRACT_SOURCE_OPERATIONS = tuple(
+    (name, operation, operation.__code__, operation.__globals__)
+    for name in (
+        "_begin",
+        "_complete",
+        "_abort",
+        "_end",
+        "_current",
+        "_stage",
+        "_claim",
+        "_valid",
+        "_discard",
+    )
+    for operation in (cast("FunctionType", vars(_SourceOperations)[name]),)
+)
+
+_CONTRACT_VALUE_ROLES = tuple(
+    (name, operation, operation.__code__, operation.__globals__)
+    for name in (
+        "_copy_market_value",
+        "_clone",
+        "_typed",
+        "_checked_fields",
+        "_series_with_contract_price",
+    )
+    for operation in (cast("FunctionType", globals()[name]),)
+)
+
+_CONTRACT_DATA_ROLES = tuple(
+    (kind, name, operation, operation.__code__, operation.__globals__)
+    for kind, names in (
+        (OwnedContractPrice, ("__init__", "__post_init__")),
+        (_SeriesContractPriceUpdate, ("__init__",)),
+    )
+    for name in names
+    for operation in (cast("FunctionType", vars(kind)[name]),)
+)
+
+_CONTRACT_NATIVE_SOURCE_READ_ROLE = (
+    _READ_NATIVE_QUALITY_OPERATIONS,
+    _READ_NATIVE_QUALITY_OPERATIONS.__code__,
+    _READ_NATIVE_QUALITY_OPERATIONS.__globals__,
 )

@@ -17,7 +17,7 @@ from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, replace
 from hashlib import sha256
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 import pytest
 from pydantic import TypeAdapter
@@ -1280,6 +1280,7 @@ async def _reopen_actual_economic_case(  # noqa: PLR0912, PLR0915 -- Original ge
     *,
     expected_saved: PaperSaved,
     restore_mode: str = "none",
+    expected_operation: Literal["LEVERAGE", "SUBMIT_ORDER"] = "LEVERAGE",
 ) -> AsyncIterator[initial_cases.InitialCase]:
     rig, streams, settings, store = initial_inputs
     exchange_peer.serve_rest(rig)
@@ -1410,7 +1411,7 @@ async def _reopen_actual_economic_case(  # noqa: PLR0912, PLR0915 -- Original ge
                 assert saved.transition.utc_ns == expected_saved.transition.utc_ns
                 assert genesis.financial is not None
                 assert genesis.risk is not None
-                assert saved.transition.operation == "LEVERAGE"
+                assert saved.transition.operation == expected_operation
                 assert saved.revision > 1
                 native_clock = NativePaperClockBundle(parts=parts, runtime=runtime)
                 calibrated = await native_clock.service.calibrate_adapter()

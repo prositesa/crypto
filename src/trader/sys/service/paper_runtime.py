@@ -28,6 +28,7 @@ from trader.risk.native_paper import (
     PaperEntryCalculation,
     PaperExpiryCalculation,
     PaperJournalCalculation,
+    PaperObservedCalculation,
     PaperStateCalculation,
     PaperSystemCalculation,
     _check_native_paper_journal,
@@ -623,6 +624,7 @@ class NativePaperRuntime:
                 | PaperStateCalculation
                 | PaperEntryCalculation
                 | PaperJournalCalculation
+                | PaperObservedCalculation
                 | PaperSystemCalculation,
             ):
                 raise RuntimeError("PAPER_RUNTIME_ACTUAL_FULL_RESULT_REQUIRED")  # noqa: TRY301, TRY004 -- One closed original native-method/FULL retirement boundary.

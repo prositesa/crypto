@@ -25,6 +25,7 @@ from trader.risk.native_paper import (
     _NATIVE_PAPER_JOURNAL_ORIGINALS,
     _NATIVE_PAPER_READ_ORIGINALS,
     NativePaperSystemPhase,
+    PaperPrimaryEffectDebt,
     _complete_native_paper_journal_issuer,
     _issue_native_paper_journal,
     _journal_issuer_definition,
@@ -568,6 +569,16 @@ class NativePaperOrderRecords:
                 raise InvalidCommit("PAPER_RECORDS_ACTUAL_O2_FULL_REQUIRED")
             return final.state
 
+    async def pending_primary_effects(
+        self, *, deadline_ns: int
+    ) -> tuple[PaperPrimaryEffectDebt, ...]:
+        """Durable original effects remain debt; this read never marks them consumed."""
+        owner = _owned(self)
+        source, original = _setting_source_method(owner, "primary_effect_debts")
+        result = await original(source, self, deadline_ns=deadline_ns)
+        _owned(self)
+        return cast("tuple[PaperPrimaryEffectDebt, ...]", result)
+
     async def observed(self, record: DispatchRecord, evidence: OrderEvidence) -> OrderState | None:
         owner = _owned(self)
         _task(self, owner, _engine(self, owner))
@@ -578,9 +589,10 @@ class NativePaperOrderRecords:
             or self.dispatch_state(record.key) != "SENT"
         ):
             raise InvalidCommit("PAPER_RECORDS_ORIGINAL_SENT_OBSERVATION_REQUIRED")
-        # No native receipt authenticates this result DATA as an owned account
-        # observation. Preserve SENT for its real observer; report only UNKNOWN.
-        return None
+        # The retained Source publishes original receptions before physical
+        # retirement. This is only its authenticated completed-state read.
+        source, original = _setting_source_method(owner, "primary_observed_state")
+        return cast("OrderState | None", original(source, self, record, evidence))
 
     async def finish_recovery_async(self, engine: ExecEngine) -> None:
         owner = _cleanup_owned(self)

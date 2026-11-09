@@ -3,31 +3,91 @@
 from __future__ import annotations
 
 import asyncio
+import sys
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from pydantic import TypeAdapter
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
 from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
 from tests.unit.risk.engine_support import entry_case, on_book
 from tests.unit.service import test_native_paper_read_data as read_cases
+from trader.adapters.binance.trade_endpoints import WRITE_TABLE
+from trader.adapters.paper.venue import PaperVenue
 from trader.admin.ctl import market_source as original_market_source
+from trader.admin.ctl.market_real_wiring import AsyncioWaiter
+from trader.admin.ctl.risk_wiring import HubRiskInputs
+from trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256
+from trader.config.keys import REGISTERED_KEYS
+from trader.execution import dispatch as original_dispatch
+from trader.execution.dispatch import send_window
+from trader.execution.engine import ExecEngine, ExecStatus, ExecTiming
+from trader.execution.intake import IntentIntake, OccupiedInstruments
 from trader.risk import native_paper as native_module
-from trader.risk.inputs import NativeStageAUnavailable, RepositoryClock
+from trader.risk.engine import RiskEngine
+from trader.risk.inputs import (
+    GuardSources,
+    NativeStageAUnavailable,
+    OwnedInstruments,
+    RepositoryClock,
+    RiskCollector,
+    SyntheticBrackets,
+    VenueSources,
+)
 from trader.risk.memory_store import EvaluationRequest, InvalidCommit
+from trader.risk.paper_leverage import PaperLeverageBound
 from trader.store.audit_db import AuditLog
+from trader.store.repos.events import read_events
+from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent
+from trader.sys.power.boot import read_boot_id
 from trader.sys.service import paper_order_records as records_module
 from trader.sys.service.paper_entry import NativePaperEntryAdmission
+from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
+from trader.sys.service.paper_funding import NativePaperFunding
 from trader.sys.service.paper_order_records import NativePaperOrderRecords
+from trader.sys.service.paper_plans import NativePaperPlans
+from trader_domain.candles import Timeframe, parse_timeframe
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.risk_inputs import OperatingFacts
-from trader_domain.risk_intent import RiskBook, TradeIntent
+from trader_domain.clock import NS_PER_MS, NS_PER_S
+from trader_domain.contract_family import ContractVenue
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
+from trader_domain.paper_financial import native_paper_projection
+from trader_domain.risk_inputs import (
+    DEPTH_BAND_FRACTION,
+    FundingSample,
+    GlobalQuality,
+    GuardOrigin,
+    NativePaperSourceV2,
+    OperatingFacts,
+    ReconciliationStatus,
+    VenueOperatingFacts,
+    depth_sample,
+)
+from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
+from trader_domain.risk_limits import LimitSetStatus, RiskLimitSet
 from trader_domain.risk_records import plain_object
+from trader_domain.venue_models import VenueScope
+from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator, Iterator, Mapping
+    from types import CodeType
+    from typing import NoReturn
+
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.execution.engine import AdmittedEntry
+    from trader.marketdata.session import MarketHub
+    from trader.store.connection import WriterConnection
+    from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader_domain.exec_journal import DispatchRecord
+    from trader_domain.guard_wire import CanaryFacts, CeilingView, GuardFacts
+    from trader_domain.risk_inputs import CanaryOtherVenues
+    from trader_domain.venues import InstrumentKey
 
 native_financial_case = prepared_cases.financial_case
 initial_inputs = read_cases.initial_inputs
@@ -297,5 +357,640 @@ def test_actual_native_financial_root_cannot_supply_legacy_virtual_stage_a_keys(
             assert repository._capture_root() is before
             assert repository.lookup(EvaluationRequest(intent)) is None
             assert not repository._works
+
+    asyncio.run(scenario())
+
+
+@contextmanager
+def _cancel_original_write_after_tx2() -> Iterator[list[int]]:
+    """Observe one original dispatch boundary; no VenueWrites method is replaced."""
+    original = original_dispatch._write
+    code = original.__code__
+    task = asyncio.current_task()
+    assert task is not None
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    unused = tuple(index for index, owner in enumerate(before) if owner is None)
+    assert unused, "the diagnostic never takes another user's monitoring tool"
+    tool = unused[0]
+    calls: list[int] = []
+
+    def entered(actual: CodeType, offset: int) -> None:
+        assert actual is code
+        assert asyncio.current_task() is task
+        calls.append(offset)
+        assert len(calls) == 1, "the original handoff must never retry"
+        raise asyncio.CancelledError
+
+    monitor.use_tool_id(tool, "controlled-paper-post-tx2-cancel")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+        yield calls
+    finally:
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+        assert original_dispatch._write is original
+        assert original.__code__ is code
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+
+
+@contextmanager
+def _declared_history_peer(initial: InitialInputs) -> Iterator[list[tuple[str, int, int]]]:
+    """Controlled historical business DATA delivered by the real loopback HTTP peer.
+
+    Original HTTP, parser, budgets, CandleKeeper and native Source issuance stay
+    in place. No add_history/mark_bootstrapped or StageA replacement is used.
+    """
+    rig, _streams, _settings, _store = initial
+    path = "/fapi/v1/klines"
+    original = rig.futures.routes[path]
+    pages: list[tuple[str, int, int]] = []
+
+    def history(message: Recorded) -> Reply:
+        assert message.method == "GET"
+        assert message.query["symbol"] == "BTCUSDT"
+        frame = parse_timeframe(message.query["interval"])
+        assert frame is not None
+        width = frame.milliseconds
+        limit = int(message.query["limit"])
+        assert 0 < limit <= 1500
+        end = int(message.query.get("endTime", str(rig.futures.server_time_ms())))
+        last = (end // width - (0 if "endTime" in message.query else 1)) * width
+        first = last - (limit - 1) * width
+        assert first >= 0
+        rows: list[list[int | str]] = []
+        for opened in range(first, last + width, width):
+            minutes = width // 60_000
+            minute = opened // 60_000
+            # Explicit reproducible peer price path, not a native market fact
+            # until the actual original ingestion publishes it.
+            opening = 82750 + minute % 71
+            closing = 82750 + (minute + minutes - 1) % 71
+            rows.append(
+                [
+                    opened,
+                    str(opening),
+                    "82830",
+                    "82740",
+                    str(closing),
+                    str(10 * minutes),
+                    opened + width - 1,
+                    str(827800 * minutes),
+                    10 * minutes,
+                    str(5 * minutes),
+                    str(413900 * minutes),
+                    "0",
+                ]
+            )
+        pages.append((frame.value, first, last))
+        return json_reply(rows)
+
+    rig.futures.route(path, history)
+    try:
+        yield pages
+    finally:
+        rig.futures.route(path, original)
+        assert rig.futures.routes[path] is original
+
+
+class _NativeHubReads(HubRiskInputs):
+    """Test DATA port: inherit original projections without a legacy account alias."""
+
+    def __init__(
+        self, active: read_cases._Active, hub: MarketHub, funding: NativePaperFunding
+    ) -> None:
+        self.hub = hub
+        self.clock = active.case.paper.owner.clock
+        self.owned_clock = RepositoryClock(active.case.owner)
+        self.schedule = None
+        self.depths = {}
+        self.public_read_gaps = []
+        self.native_funding = funding
+
+    def funding(self, key: InstrumentKey) -> FundingSample | None:
+        cut = self.native_funding.capture(max_age_ns=3 * NS_PER_S)
+        self.native_funding.validate(cut, max_age_ns=3 * NS_PER_S)
+        row = next((value for value in cut.forecasts if value.key == key), None)
+        if row is None:
+            return None
+        return FundingSample(
+            symbol=key.symbol,
+            venue=key.segment,
+            predicted_rate=row.predicted_rate,
+            last_rate=row.last_rate,
+            as_of_utc_ns=row.utc_ns,
+        )
+
+
+@dataclass
+class _ScriptedOperatingPort:
+    cycle: _ScriptedM78Cycle
+    market: _NativeHubReads
+    db_ok: bool
+    audit_ok: bool
+
+    def operating(self) -> OperatingFacts:
+        return self.cycle.operating(self.market.now(), db_ok=self.db_ok, audit_ok=self.audit_ok)
+
+    def global_quality(self) -> GlobalQuality:
+        return self.market.global_quality()
+
+
+@dataclass
+class _ActualPolicyCeilings:
+    source: NativePaperSourceV2
+
+    def ceilings(self) -> CeilingView:
+        return native_paper_projection(self.source).policy.ceilings
+
+    def guard_snapshot(
+        self,
+        _canary: Mapping[VenueId, CanaryFacts] | None,
+        _other: CanaryOtherVenues | None,
+    ) -> tuple[GuardFacts, GuardOrigin]:
+        raise AssertionError("the original collector must derive its own native GR1 guard")
+
+
+class _NoLegacyAccount:
+    def account(self, _book: RiskBook, _venue: VenueId) -> None:
+        raise AssertionError("native PAPER must consume its original Source2 accounts")
+
+
+@dataclass
+class _ControlledVenueStatus:
+    market: _NativeHubReads
+    source: NativePaperSourceV2
+
+    def operating(self, venue: VenueId) -> VenueOperatingFacts:
+        assert venue is VenueId.BINANCE
+        projection = native_paper_projection(self.source)
+        assert all(not row.positions and not row.working_entries for row in projection.accounts)
+        # The controlled peer completed real public reads and the real native
+        # flat census contains no unknown private exposure. This is test DATA,
+        # not a Source reconciliation receipt or LIVE activation.
+        return VenueOperatingFacts(
+            as_of_utc_ns=self.market.now(),
+            venue_id=venue,
+            network_down=False,
+            exchange_degraded=False,
+            exchange_inconsistent=False,
+            reconciliation=ReconciliationStatus.CLEAN,
+            unknown_position_symbols=(),
+            clock_usable=self.market.owned_clock.now_utc_ns() is not None,
+            withdrawal_permission_detected=False,
+            live_lock_passed=False,
+        )
+
+    def activation(self, _venue: VenueId) -> None:
+        return None
+
+
+@dataclass
+class _ActualPaperOccupancy:
+    records: NativePaperOrderRecords
+
+    def occupied(self, _intent: TradeIntent) -> OccupiedInstruments:
+        owners = {}
+        for key in self.records.load_keys():
+            row = self.records.record(key)
+            assert row is not None
+            owners[row.instrument] = IntentOrigin(row.origin.value)
+        return OccupiedInstruments(owners)
+
+
+class _NoVenueAcknowledgement:
+    def acknowledge(self, *_args: object) -> NoReturn:
+        raise AssertionError("no venue ACK may be invented by the pre-write control")
+
+    def outcome(self, *_args: object) -> NoReturn:
+        raise AssertionError("no venue outcome may be invented by the pre-write control")
+
+
+def _registered_timing(active: read_cases._Active) -> ExecTiming:
+    settings = active.case.runtime._settings
+
+    def number(name: str) -> int:
+        key = next(key for key in REGISTERED_KEYS if key.name == name)
+        value = settings.get(key)
+        assert type(value) is int
+        return value
+
+    return ExecTiming(
+        recv_window_write_ms=number("exec.recv_window_write_ms"),
+        acceptance_margin_ms=number("exec.acceptance_margin_ms"),
+        gate_write_timeout_ms=number("exec.gate.write_timeout_ms"),
+        max_clock_uncertainty_ms=number("time.max_uncertainty_ms"),
+    )
+
+
+@dataclass
+class _ControlledManualChain:
+    active: read_cases._Active
+    risk: RiskEngine
+    intake: IntentIntake
+    plans: NativePaperPlans
+    admission: NativePaperEntryAdmission
+    records: NativePaperOrderRecords
+    engine: ExecEngine
+    cycle: _ScriptedM78Cycle
+    intent: TradeIntent
+
+
+@asynccontextmanager
+async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composition and its ownership remain in one test helper.
+    active: read_cases._Active, initial: InitialInputs
+) -> AsyncIterator[_ControlledManualChain]:
+    case = active.case
+    settings = case.runtime._settings
+    initial_snapshot = case.owner.read(RiskBook.PAPER)
+    assert initial_snapshot is not None
+    source2 = await case.owner.capture_source_async(initial_snapshot.stamp)
+    projection = native_paper_projection(source2)
+    assert all(
+        not account.positions and not account.working_entries for account in projection.accounts
+    )
+    assert case.owner.machine_snapshot().dispatches == ()
+    cycle = _ScriptedM78Cycle()
+    intent = cycle.parse(canonical_bytes(plain_object(on_book(entry_case(), RiskBook.PAPER)[0])))
+    assert intent.origin is IntentOrigin.MANUAL
+    cycle.begin()
+    db_ok, audit_ok = await _actual_scripted_health(active)
+    assert db_ok
+    assert audit_ok
+    case.peer_quiet[0] = False
+    case.peer_emitting[0] = True
+    with _declared_history_peer(initial) as pages:
+        async with case.wiring.paper_runtime(case.clock) as market:
+            source = market.hub._store._source_operations._sink
+            assert type(source) is original_market_source.BinanceMarketSource
+            assert source._controller is case.owner.market_source()
+            await case.clock.market.fetch_instrument_risk(ContractVenue.USD_M)
+            await market.hub.start()
+            market.hub.watch((intent.symbol,))
+            await case.clock.metered_rest.fetch_server_time()
+            cutoff = market.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+            while True:
+                candles = market.hub.candles
+                coverage = (
+                    None if candles is None else candles.coverage(intent.symbol, Timeframe.D1)
+                )
+                if (
+                    coverage is not None
+                    and coverage.count >= case.wiring.market_settings().history.min_days
+                    and not coverage.incomplete
+                    and market.hub.view.verdict(intent.symbol).gate_open
+                ):
+                    break
+                assert market.clock.monotonic_ns() < cutoff, (
+                    "actual native history/quality unavailable"
+                )
+                await asyncio.sleep(0.002)
+            assert pages, "history must have crossed the real HTTP peer"
+            funding = NativePaperFunding(source, (intent.instrument_key,))
+            try:
+                await funding.refresh(
+                    intent.instrument_key, deadline_ns=cutoff, max_age_ns=3 * NS_PER_S
+                )
+                reads = _NativeHubReads(active, market.hub, funding)
+                instruments = OwnedInstruments(case.owner.market_source())
+                brackets = SyntheticBrackets(instruments)
+                snapshot = market.hub.view.symbol(intent.symbol)
+                assert snapshot is not None
+                depth = await market.hub.depth_snapshot(intent.symbol, 1000)
+                reads.depths[intent.instrument_key] = depth_sample(
+                    intent.symbol,
+                    reads.moment(depth.taken_mono_ns),
+                    depth.snapshot.bids,
+                    depth.snapshot.asks,
+                    bids_whole=len(depth.snapshot.bids) < depth.limit,
+                    asks_whole=len(depth.snapshot.asks) < depth.limit,
+                    band_fraction=DEPTH_BAND_FRACTION,
+                    contract_size=snapshot.record.contract_size,
+                    contract_value=None,
+                )
+                current = case.owner.read(RiskBook.PAPER)
+                assert current is not None
+                source2 = await case.owner.capture_source_async(current.stamp)
+                ceilings = _ActualPolicyCeilings(source2)
+                bounds = PaperLeverageBound(
+                    RiskBook.PAPER,
+                    guard=ceilings,
+                    brackets=brackets,
+                    clock=RepositoryClock(case.owner),
+                )
+                collector = RiskCollector(
+                    case.owner,
+                    venues={
+                        VenueId.BINANCE: VenueSources(
+                            account=_NoLegacyAccount(),
+                            instruments=instruments,
+                            brackets=brackets,
+                            fees=active.configured,
+                            candles=reads,
+                            depth=reads,
+                            sessions=reads,
+                            quotes=reads,
+                            funding=reads,
+                            status=_ControlledVenueStatus(reads, source2),
+                        )
+                    },
+                    operating=_ScriptedOperatingPort(cycle, reads, db_ok, audit_ok),
+                    clock=RepositoryClock(case.owner),
+                    terms=policy_terms_from_settings(settings),
+                    offline_limits=RiskLimitSet.from_values(
+                        settings.values, status=LimitSetStatus.REGISTRY_DEFAULT
+                    ),
+                    guards=GuardSources(virtual_leverage={RiskBook.PAPER: bounds}),
+                    stage_a=source.collect_stage_a,
+                )
+                risk = RiskEngine(case.owner, collector, release_sha256=risk_release_sha256())
+                intake = IntentIntake(risk)
+                scope = VenueScope(
+                    book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=intent.venue
+                )
+                plans = NativePaperPlans(
+                    runtime=case.runtime,
+                    financial=case.financial,
+                    clock_bundle=case.clock,
+                    market=source,
+                    intake=intake,
+                    scope=scope,
+                )
+                publication = NativePaperEntryPublication(
+                    runtime=case.runtime, risk=risk, plans=plans
+                )
+                admission = NativePaperEntryAdmission(
+                    runtime=case.runtime, risk=risk, publication=publication
+                )
+                records = NativePaperOrderRecords(case.runtime, admission)
+                unavailable = _NoVenueAcknowledgement()
+                venue = plans._owned().venue
+                assert type(venue) is PaperVenue
+                engine = ExecEngine(
+                    clock=case.paper.owner.clock,
+                    journal=records,
+                    writes=venue,
+                    rows=WRITE_TABLE,
+                    admission=admission,
+                    plans=plans,
+                    uncertainty=_ActualUncertainty(case.clock),
+                    orders=records,
+                    oms=unavailable,
+                    outcomes=unavailable,
+                    occupancy=_ActualPaperOccupancy(records),
+                    intake=intake,
+                    timing=_registered_timing(active),
+                    boot_id=read_boot_id(),
+                    settlement=records,
+                )
+                engine.bind_order_machine(records)
+                records.bind_engine(engine)
+                try:
+                    yield _ControlledManualChain(
+                        active, risk, intake, plans, admission, records, engine, cycle, intent
+                    )
+                finally:
+                    admission.close()
+            finally:
+                funding.close()
+    cycle.finish()
+
+
+@dataclass
+class _ActualUncertainty:
+    clock: NativePaperClockBundle
+
+    def uncertainty_ns(self) -> int | None:
+        estimate = self.clock.exchange_time.estimate()
+        return estimate.uncertainty_ns if estimate.usable_for_signing else None
+
+
+def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            _controlled_manual_chain(active, initial_inputs) as chain,
+        ):
+            key = DispatchKey(chain.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+            before = active.case.owner.machine_snapshot()
+            assert chain.records.record(key) is None
+            deadline = active.case.paper.owner.clock.monotonic_ns() + 30 * NS_PER_S
+            with _cancel_original_write_after_tx2() as calls, pytest.raises(asyncio.CancelledError):
+                await chain.engine.submit(chain.intent, deadline_ns=deadline)
+            assert len(calls) == 1
+            held = chain.intake.latest(chain.intent)
+            assert held is not None
+            assert held.answer is not None
+            assert held.answer.approval is not None
+            held.answer.approval.verify()
+            record = chain.records.record(key)
+            assert record is not None
+            assert record.origin.value == "MANUAL"
+            assert chain.records.dispatch_state(key) == "SENT"
+            order = chain.records.order(key)
+            assert order is not None
+            assert order.state is OrderState.SENT
+            after = active.case.owner.machine_snapshot()
+            assert after.publication_id != before.publication_id
+            assert after.risk_digest == active.case.owner._digest
+            assert not active.case.owner._works
+            repeated = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+            assert repeated.status is ExecStatus.DUPLICATE
+            assert active.case.owner.machine_snapshot() is after
+            assert chain.records.order(key) == order
+            events = await _actual_paper_risk_events(active)
+            entries = tuple(
+                (event_id, event) for event_id, event in events if event.operation == "ENTRY"
+            )
+            journals = tuple(
+                (event_id, event) for event_id, event in events if event.operation == "JOURNAL"
+            )
+            assert len(entries) == 1
+            assert len(journals) == 1
+            entry_id, _entry = entries[0]
+            journal_id, journal = journals[0]
+            assert journal_id == after.publication_id
+            assert journal.parent_publication_id == entry_id
+            assert journal.risk_codec == "UNCHANGED"
+            assert journal.risk_json is None
+            assert journal.risk_audit_sequences == ()
+            recovered, recovered_records = _new_recovery_engine(chain)
+            reports = await recovered.resume()
+            assert len(reports) == 1
+            assert reports[0].status is ExecStatus.UNKNOWN_OUTCOME
+            assert recovered_records.dispatch_state(key) == "SENT"
+            assert recovered_records.order(key) == order
+            assert active.case.owner.machine_snapshot() is after
+            assert await _actual_paper_risk_events(active) == events
+
+    asyncio.run(scenario())
+
+
+async def _actual_paper_risk_events(
+    active: read_cases._Active,
+) -> tuple[tuple[str, PaperRiskEvent], ...]:
+    case = active.case
+
+    def read(writer: WriterConnection) -> tuple[tuple[str, PaperRiskEvent], ...]:
+        assert writer is case.paper.owner._writer
+        assert not writer.transaction_active
+        AuditLog(writer, case.paper.owner.clock).verify()
+        result = tuple(
+            (event.event_id, PaperRiskEvent.model_validate_json(canonical_bytes(event.payload)))
+            for event in read_events(writer, after=0, limit=1000)
+            if event.kind == PAPER_RISK_EVENT_KIND
+        )
+        assert result
+        return result
+
+    return await case.paper.owner.run(read)
+
+
+def _new_recovery_engine(
+    chain: _ControlledManualChain,
+) -> tuple[ExecEngine, NativePaperOrderRecords]:
+    case = chain.active.case
+    records = NativePaperOrderRecords(case.runtime, chain.admission)
+    unavailable = _NoVenueAcknowledgement()
+    engine = ExecEngine(
+        clock=case.paper.owner.clock,
+        journal=records,
+        writes=chain.plans._owned().venue,
+        rows=WRITE_TABLE,
+        admission=chain.admission,
+        plans=chain.plans,
+        uncertainty=_ActualUncertainty(case.clock),
+        orders=records,
+        oms=unavailable,
+        outcomes=unavailable,
+        occupancy=_ActualPaperOccupancy(records),
+        intake=chain.intake,
+        timing=_registered_timing(chain.active),
+        boot_id=read_boot_id(),
+        settlement=records,
+    )
+    engine.bind_order_machine(records)
+    records.bind_engine(engine)
+    return engine, records
+
+
+@contextmanager
+def _cancel_original_handoff_after_tx1() -> Iterator[list[int]]:
+    """Stop after actual TX1; no commit, clock or handoff method is replaced."""
+    original = ExecEngine._handoff_committed
+    code = original.__code__
+    task = asyncio.current_task()
+    assert task is not None
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    unused = tuple(index for index, owner in enumerate(before) if owner is None)
+    assert unused, "the diagnostic never takes another user's monitoring tool"
+    tool = unused[0]
+    calls: list[int] = []
+
+    def entered(actual: CodeType, offset: int) -> None:
+        assert actual is code
+        assert asyncio.current_task() is task
+        calls.append(offset)
+        assert len(calls) == 1, "the original handoff must never retry"
+        raise asyncio.CancelledError
+
+    monitor.use_tool_id(tool, "controlled-paper-post-tx1-cancel")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+        yield calls
+    finally:
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+        assert ExecEngine._handoff_committed is original
+        assert original.__code__ is code
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+
+
+def test_actual_manual_created_only_o2_after_original_horizon_expires(  # noqa: PLR0915 -- Keep actual TX1, expiry, original O2 and audited once-only oracles together.
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:  # noqa: PLR0915 -- Same complete real transaction lifetime.
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            _controlled_manual_chain(active, initial_inputs) as chain,
+        ):
+            key = DispatchKey(chain.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+            deadline = active.case.paper.owner.clock.monotonic_ns() + 30 * NS_PER_S
+            with (
+                _cancel_original_handoff_after_tx1() as calls,
+                pytest.raises(asyncio.CancelledError),
+            ):
+                await chain.engine.submit(chain.intent, deadline_ns=deadline)
+            assert len(calls) == 1
+            record = chain.records.record(key)
+            assert record is not None
+            assert chain.records.dispatch_state(key) == "CREATED"
+            created = chain.records.order(key)
+            assert created is not None
+            assert created.state is OrderState.CREATED
+            before = active.case.owner._capture_root()
+            before_machine = active.case.owner.machine_snapshot()
+            cutoff, _last_sign = send_window(record, chain.engine.bounds)
+            clock = active.case.paper.owner.clock
+            # This is the actual original deadline subject, never a shortened
+            # functional DB wait or a donated/re-stamped clock.
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await AsyncioWaiter(clock).wait_until(cutoff + 1)
+            assert clock.monotonic_ns() > cutoff
+            recovered, recovered_records = _new_recovery_engine(chain)
+            reports = await recovered.resume()
+            assert len(reports) == 1
+            assert reports[0].status is ExecStatus.NOT_SENT
+            assert recovered_records.dispatch_state(key) == "NOT_SENT"
+            rejected = recovered_records.order(key)
+            assert rejected is not None
+            assert rejected.state is OrderState.REJECTED
+            after = active.case.owner._capture_root()
+            assert after.head == before.head
+            assert after.records == before.records
+            assert after.books[RiskBook.PAPER].revision == before.books[RiskBook.PAPER].revision + 1
+            original = tuple(
+                item
+                for item in before.books[RiskBook.PAPER].ledger.items
+                if item.spec.original.intent_id == chain.intent.intent_id
+            )
+            terminal = tuple(
+                item
+                for item in after.books[RiskBook.PAPER].ledger.items
+                if item.spec.original.intent_id == chain.intent.intent_id
+            )
+            assert len(original) == 1
+            assert len(terminal) == 1
+            assert original[0].retained_units > 0
+            assert terminal[0].retained_units == 0
+            assert (
+                active.case.owner.machine_snapshot().publication_id != before_machine.publication_id
+            )
+            events = await _actual_paper_risk_events(active)
+            journals = tuple(event for _event_id, event in events if event.operation == "JOURNAL")
+            assert len(journals) == 1
+            journal = journals[0]
+            assert journal.parent_publication_id == before_machine.publication_id
+            assert journal.risk_codec == "STEP"
+            assert journal.risk_audit_sequences == ()
+            assert journal.order_evidence_json is not None
+            evidence = TypeAdapter(LocalEvidence).validate_json(
+                journal.order_evidence_json, strict=True
+            )
+            assert evidence.action is LocalAction.RESTART_NO_TX2
+            assert not active.case.owner._works
+            final_machine = active.case.owner.machine_snapshot()
+            assert await recovered.resume() == ()
+            assert active.case.owner.machine_snapshot() is final_machine
+            assert await _actual_paper_risk_events(active) == events
 
     asyncio.run(scenario())

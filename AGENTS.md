@@ -832,3 +832,5 @@ method census. Qualify the actual incoming Store/helper bytes first, then bind
 the original before invocation; a tuple captured by its consumer is not origin.
 
 Copying a retained operation context to the original Writer transports identity metadata only. It never grants an actor role: require the actual issued work, same pending job/Future, retained physical ownership and original Writer/thread before effects; foreign threads or copied context alone must refuse.
+
+A retained GENESIS reopen compares the original verified Saved event/revision/sequence/audit and transition bytes/UTC; a new bootstrap market cut must not restamp it. Optional expected Saved is test comparison DATA only. Preserve default fresh-start assertions and require no new GENESIS; never reuse initial-S9 issuance on a nonpristine restored risk Root.

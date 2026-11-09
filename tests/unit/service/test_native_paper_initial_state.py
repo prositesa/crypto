@@ -70,6 +70,7 @@ from trader_domain.clock import (
 from trader_domain.contract_family import ContractVenue
 from trader_domain.paper_config import PaperConfigAvailability
 from trader_domain.paper_financial import PaperFinancialPolicy, encode_financial
+from trader_domain.paper_ports import PaperSaved, encode_transition
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_state import StateStatus
 from trader_domain.venues import VenueId
@@ -284,7 +285,10 @@ def initial_inputs(tmp_path: Path) -> Iterator[InitialInputs]:
 
 @asynccontextmanager
 async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-error identity and unconditional physical cleanup in one genuine lifecycle.
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    expected_retained_saved: PaperSaved | None = None,
 ) -> AsyncIterator[InitialCase]:
     rig, streams, settings, store = initial_inputs
     exchange_peer.serve_rest(rig)
@@ -407,7 +411,48 @@ async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-
                 saved = genesis.latest[0]
                 assert saved is not None
                 assert saved.transition.operation == "GENESIS"
-                assert saved.transition.utc_ns == cuts[0].utc_ns
+                # Expected bytes are comparison DATA, never startup authority.
+                assert (
+                    expected_retained_saved is not None or saved.transition.utc_ns == cuts[0].utc_ns
+                )
+                assert (
+                    expected_retained_saved is None or type(expected_retained_saved) is PaperSaved
+                )
+                assert expected_retained_saved is None or saved.revision == 1
+                assert expected_retained_saved is None or saved.transition.operation_id == "GENESIS"
+                assert expected_retained_saved is None or saved.transition.expected_revision == 0
+                assert expected_retained_saved is None or (
+                    saved.event_id,
+                    saved.revision,
+                    saved.sequence,
+                    saved.audit_sequence,
+                ) == (
+                    expected_retained_saved.event_id,
+                    expected_retained_saved.revision,
+                    expected_retained_saved.sequence,
+                    expected_retained_saved.audit_sequence,
+                )
+                assert expected_retained_saved is None or encode_transition(
+                    saved.transition
+                ) == encode_transition(expected_retained_saved.transition)
+                assert expected_retained_saved is None or (
+                    saved.transition.utc_ns == expected_retained_saved.transition.utc_ns
+                )
+                transitions = (
+                    None
+                    if expected_retained_saved is None
+                    else await paper.owner.run(
+                        lambda writer: tuple(
+                            writer.query(
+                                "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq",
+                                ("PAPER_TRANSITION_V1",),
+                            )
+                        )
+                    )
+                )
+                assert expected_retained_saved is None or transitions == (
+                    (expected_retained_saved.event_id,),
+                )
                 native_clock = NativePaperClockBundle(parts=parts, runtime=runtime)
                 calibrated = await native_clock.service.calibrate_adapter()
                 assert calibrated.usable_for_signing

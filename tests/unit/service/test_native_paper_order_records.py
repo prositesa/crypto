@@ -911,6 +911,97 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                         break
                     if market.clock.monotonic_ns() >= cutoff:
                         verdict = market.hub.view.verdict(intent.symbol)
+                        quality_data: dict[str, object] = {"grade": "UNKNOWN"}
+                        try:
+                            paired_quality = market.hub._store._published_quality_values()
+                        except ValueError:
+                            paired_quality = None
+                        if paired_quality is not None:
+                            paired_symbols, paired_global = paired_quality
+                            evidence_keys = {
+                                "age_ms",
+                                "bad",
+                                "counted",
+                                "cover_age_ms",
+                                "deadline_ms",
+                                "deviation_cbps",
+                                "excess_ms",
+                                "frames",
+                                "lag_p95_ms",
+                                "lag_plus_uncertainty_ms",
+                                "limit_ms",
+                                "local_update_id",
+                                "loop_p99_ms",
+                                "minimum",
+                                "mismatch_streak",
+                                "proof_age_ms",
+                                "proof_pending",
+                                "rate_milli",
+                                "reconnects",
+                                "rest_update_id",
+                                "resyncs",
+                                "rtt_fapi_ms",
+                                "rtt_dapi_ms",
+                                "samples",
+                                "scored",
+                                "silence_ms",
+                                "storm_n",
+                                "verify_age_ms",
+                                "waited_ms",
+                            }
+                            quality_supported = (
+                                paired_symbols.get(intent.symbol) is verdict
+                                and paired_global.as_of_mono_ns == verdict.as_of_mono_ns
+                                and len(paired_global.inputs) == 6
+                                and len(verdict.inputs) <= 6
+                                and len(paired_global.reasons) <= 16
+                                and len(paired_global.ntc_codes) <= 6
+                                and all(
+                                    len(row.reasons) <= 16
+                                    and len(row.evidence) <= 16
+                                    and all(
+                                        type(name) is str
+                                        and name in evidence_keys
+                                        and type(number) is int
+                                        and -(1 << 63) <= number < (1 << 63)
+                                        for name, number in row.evidence
+                                    )
+                                    for row in (*paired_global.inputs, *verdict.inputs)
+                                )
+                            )
+                            if quality_supported:
+                                quality_data = {
+                                    "grade": "BOUNDED_SAME_PUBLISHED_PASS",
+                                    "same_stored_symbol": True,
+                                    "same_pass": True,
+                                    "global_state": paired_global.state.value,
+                                    "global_reasons": tuple(
+                                        reason.value for reason in paired_global.reasons
+                                    ),
+                                    "global_codes": tuple(
+                                        code.value for code in paired_global.ntc_codes
+                                    ),
+                                    "global_inputs": tuple(
+                                        (
+                                            row.kind.value,
+                                            row.state.value,
+                                            row.status.value,
+                                            tuple(reason.value for reason in row.reasons),
+                                            row.evidence,
+                                        )
+                                        for row in paired_global.inputs
+                                    ),
+                                    "symbol_inputs": tuple(
+                                        (
+                                            row.kind.value,
+                                            row.state.value,
+                                            row.status.value,
+                                            tuple(reason.value for reason in row.reasons),
+                                            row.evidence,
+                                        )
+                                        for row in verdict.inputs
+                                    ),
+                                }
                         diagnostics = market.hub.diagnostics()
                         keeper = diagnostics.keeper
                         frame_coverage = tuple(
@@ -980,6 +1071,7 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                             f"watched_count={len(market.hub.watched)}; "
                             f"reasons={tuple(reason.value for reason in verdict.reasons)}; "
                             f"codes={tuple(code.value for code in verdict.ntc_codes)}; "
+                            f"paired_quality={json.dumps(quality_data)}; "
                             "boot_started="
                             f"{None if keeper is None else keeper.bootstraps_started}; "
                             "boot_complete="

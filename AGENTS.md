@@ -864,3 +864,9 @@ GENESIS without publishing Runtime/Risk started state. Preserve the original lat
 Risk initialization and publisher point, recheck the SAME original binding after
 bootstrap, and observe the real constructor/return ordering in the functional case.
 Never replace a required backend with a missing-owner fallback.
+
+A FRESH symbol can still have a closed gate from the global quality verdict.
+Diagnose the original paired published symbol/global inputs before calling that
+a top-age failure; keep exact pass/identity association and bound scalar output.
+A missing, unsupported or oversized diagnostic remains UNKNOWN and keeps the
+original failure, schedule, freshness rules and functional budget.

@@ -427,7 +427,8 @@ class ProductionExecutionBootstrap:
             await waiter.wait_until(self._clock.monotonic_ns() + wait * 1_000_000)
         return None
 
-    async def _retire_paper(self) -> None:
+    async def _retire_paper(self) -> asyncio.CancelledError | None:
+        cancelled_start: asyncio.CancelledError | None = None
         service = self._paper_service
         if service is not None:
             operations = _paper_service_operations()
@@ -439,6 +440,19 @@ class ProductionExecutionBootstrap:
         if startup is not None:
             try:
                 await asyncio.shield(startup)
+            except asyncio.CancelledError as error:
+                current = asyncio.current_task()
+                if (
+                    current is None
+                    or current is not self._reaping
+                    or current.cancelling() != 0
+                    or not startup.done()
+                    or not startup.cancelled()
+                ):
+                    raise
+                # Service.close has completed above. Retain the original
+                # startup cancellation while joining the remaining readers.
+                cancelled_start = error
             except RuntimeInputsPendingError as error:
                 if not startup.done() or startup.exception() is not error:
                     raise  # An observer failure is not a physically completed typed absence.
@@ -457,6 +471,7 @@ class ProductionExecutionBootstrap:
                     or self._paper_public_read.exception() is not error
                 ):
                     raise
+        return cancelled_start
 
     def _known_preflight(self) -> NativePreflight | None:
         return self._preflight_result
@@ -796,7 +811,8 @@ class ProductionExecutionBootstrap:
         self.revoke()
         failures: list[BaseException] = []
         # A failed PAPER drain must stop before borrowed graph/HTTP/Store disposal.
-        await self._retire_paper()
+        cancelled_start = await self._retire_paper()
+        failures.extend(() if cancelled_start is None else (cancelled_start,))
         try:
             await self.quiesce_reconciliation()
         except BaseException as error:  # noqa: BLE001 -- Retain native lane debt while retiring independent channels.

@@ -10,7 +10,7 @@ import asyncio
 import json
 import os
 import sys
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -55,12 +55,14 @@ from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+    from contextlib import AbstractAsyncContextManager, AbstractContextManager
     from pathlib import Path
     from types import CodeType
 
     from tests.unit.binance_read.rig import LoopbackRig
     from trader.adapters.binance.settings import BinanceReadSettings
     from trader.admin.ctl.market_source import BinanceMarketSource
+    from trader.admin.ctl.market_wiring import MarketRuntime
     from trader.marketdata.universe import UniverseTracker
     from trader_domain.clock import Clock
     from trader_domain.stream_seam import StreamTransport
@@ -373,9 +375,112 @@ def _retirement_observation(owner: ProductionExecutionBootstrap) -> dict[str, ob
     return result
 
 
+@contextmanager
+def _cancel_reaper_after_original_close(
+    owner: ProductionExecutionBootstrap,
+) -> Iterator[list[bool]]:
+    """Cancel only the retained reaper after its actual Service.close returns."""
+    fired: list[bool] = []
+    code = NativePaperService.close.__code__
+    monitor = sys.monitoring
+    previous = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, value in enumerate(previous) if value is None)
+
+    def returned(actual: CodeType, _offset: int, _result: object) -> None:
+        assert actual is code
+        if asyncio.current_task() is owner._paper_close and not fired:
+            reaping = owner._reaping
+            assert reaping is not None
+            assert not reaping.done()
+            fired.append(True)
+            asyncio.get_running_loop().call_soon(reaping.cancel)
+
+    monitor.use_tool_id(tool, "default-paper-physical-reaper-cancellation")
+    monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+    monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+    try:
+        yield fired
+    finally:
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == previous
+
+
+async def _retire_failed_test_graph(owner: ProductionExecutionBootstrap) -> None:
+    """Teardown after the negative witness, without resetting its canceled Task."""
+    assert owner._paper_close is not None
+    assert owner._paper_close.done()
+    assert not owner._paper_close.cancelled()
+    assert owner._paper_close.exception() is None
+    assert owner._paper_startup is not None
+    assert owner._paper_startup.cancelled()
+    assert owner._paper_public_read is not None
+    assert owner._paper_public_read.done()
+    assert not owner._paper_public_read.cancelled()
+    assert owner._paper_public_read.exception() is None
+    await owner.quiesce_reconciliation()
+    owner.streams.close()
+    for registry in owner._registries.values():
+        await registry.close()
+    for channel in (owner._stream_opener, owner._read_opener):
+        await channel.close()
+    await owner._profile.close()
+    for job in (owner._inputs_job, owner._restore, owner._preflight_job):
+        if job is not None:
+            await job.reap()
+    assert owner.workers_retired
+    hub, streams, http = owner._hub, owner._streams, owner._http
+    assert hub is not None
+    assert streams is not None
+    assert http is not None
+    await hub.stop()
+    await streams.aclose()
+    await http.aclose()
+    assert owner._reaping is not None
+    assert owner._reaping.cancelled()
+    assert not owner.disposal_ready
+
+
+async def _observe_original_runtime_exit(
+    owner: ProductionExecutionBootstrap,
+    context: AbstractAsyncContextManager[MarketRuntime],
+    clock: Clock,
+    cancel_reaper: bool,
+) -> None:
+    try:
+        signal: AbstractContextManager[list[bool]] = (
+            _cancel_reaper_after_original_close(owner) if cancel_reaper else nullcontext([])
+        )
+        with signal as fired:
+            if cancel_reaper:
+                with pytest.raises(asyncio.CancelledError):
+                    await context.__aexit__(None, None, None)
+                assert fired == [True]
+                assert not owner.workers_retired
+                assert not owner._read_opener.release_ready
+                assert not owner._stream_opener.release_ready
+                assert not owner._profile.release_ready
+                assert _original_paper_funding_transport_state(owner._http) == (clock, False)
+            else:
+                with pytest.raises(BaseExceptionGroup) as failure:
+                    await context.__aexit__(None, None, None)
+                assert failure.value.subgroup(asyncio.CancelledError)
+    except BaseException as error:
+        raise AssertionError(
+            "DEFAULT_PAPER_RETIREMENT_OBSERVATION "
+            + json.dumps(_retirement_observation(owner), sort_keys=True)
+        ) from error
+    finally:
+        if cancel_reaper:
+            await _retire_failed_test_graph(owner)
+
+
+@pytest.mark.parametrize("cancel_reaper", [False, True], ids=["startup_cancel", "reaper_cancel"])
 def test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    cancel_reaper: bool,
 ) -> None:
     """Actual default runtime/HTTP/Hub initialization, explicitly BEFORE GR1/ENTRY."""
     with loopback_rig() as rig, peer.LoopbackStreams() as streams:
@@ -418,18 +523,13 @@ def test_actual_default_runtime_reaches_one_original_paper_constructor_without_l
                         # The deliberate original-start cancellation remains an
                         # actual retirement failure, never a false READY result.
                         if cut_seen:
-                            try:
-                                with pytest.raises(BaseExceptionGroup):
-                                    await context.__aexit__(None, None, None)
-                            except BaseException as error:
-                                raise AssertionError(
-                                    "DEFAULT_PAPER_RETIREMENT_OBSERVATION "
-                                    + json.dumps(_retirement_observation(owner), sort_keys=True)
-                                ) from error
+                            await _observe_original_runtime_exit(
+                                owner, context, rig.clock, cancel_reaper
+                            )
                         else:
                             await context.__aexit__(None, None, None)
                     assert owner.workers_retired
-                    assert owner.disposal_ready
+                    assert owner.disposal_ready is (not cancel_reaper)
 
             run_async(scenario())
             assert core_census(writer) == before

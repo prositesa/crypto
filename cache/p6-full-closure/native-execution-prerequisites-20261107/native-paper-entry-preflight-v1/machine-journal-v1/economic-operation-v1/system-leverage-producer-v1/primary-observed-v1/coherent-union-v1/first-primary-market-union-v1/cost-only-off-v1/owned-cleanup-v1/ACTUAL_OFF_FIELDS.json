@@ -1,0 +1,95 @@
+{
+  "parsed_unique_trace_count": 1,
+  "trace_snapshots": [
+    {
+      "overflow": true,
+      "cost_count_total_max_ns": null,
+      "cost_open": null,
+      "cost_overlap": null,
+      "monitoring_masks": {
+        "global_before": 0,
+        "local_before": [
+          [
+            "GUARDED",
+            0
+          ],
+          [
+            "EXCHANGE",
+            0
+          ],
+          [
+            "SEND_ON",
+            0
+          ],
+          [
+            "COLLECT",
+            0
+          ],
+          [
+            "FAULT",
+            0
+          ],
+          [
+            "COST_QUALITY_PASS",
+            0
+          ],
+          [
+            "COST_RISK_PUBLISH",
+            0
+          ],
+          [
+            "COST_TYPED_COPY",
+            0
+          ]
+        ],
+        "global_active": 0,
+        "local_active": [
+          [
+            "GUARDED",
+            5
+          ],
+          [
+            "EXCHANGE",
+            5
+          ],
+          [
+            "SEND_ON",
+            5
+          ],
+          [
+            "COLLECT",
+            5
+          ],
+          [
+            "FAULT",
+            5
+          ],
+          [
+            "COST_QUALITY_PASS",
+            0
+          ],
+          [
+            "COST_RISK_PUBLISH",
+            0
+          ],
+          [
+            "COST_TYPED_COPY",
+            0
+          ]
+        ],
+        "expected": {
+          "GUARDED": 5,
+          "EXCHANGE": 5,
+          "SEND_ON": 5,
+          "COLLECT": 5,
+          "FAULT": 5,
+          "COST_QUALITY_PASS": 0,
+          "COST_RISK_PUBLISH": 0,
+          "COST_TYPED_COPY": 0
+        },
+        "qualified": true
+      }
+    }
+  ],
+  "limit": "Printed failure-prefix snapshots may precede final context retirement. Missing data remains UNKNOWN; do not infer zero cost or native cleanup solely from absent fields."
+}

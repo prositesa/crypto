@@ -1,0 +1,97 @@
+{
+  "format": "recon.costoff.actual_native.v1",
+  "time_utc": "2026-11-10T06:42:48.566360+00:00",
+  "label": "DIAG-COSTONLY-OFF-748C1B2E-ARM-A",
+  "head": "748c1b2e65d766e2bfc430f0338cf8c9346f3976",
+  "tree": "0102ef7bc61fa266c83b4c995f36176ba8c7c1db",
+  "outcomes": {
+    "error": 1,
+    "failed": 1
+  },
+  "selected_cases": 1,
+  "native_phase_seconds": 100.3,
+  "pytest_exit": 1,
+  "outer_exit": 1,
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "source_identity_qualified": true,
+  "source_before": {
+    "utc": "2026-11-10T06:40:37Z",
+    "head": "748c1b2e65d766e2bfc430f0338cf8c9346f3976",
+    "tree": "0102ef7bc61fa266c83b4c995f36176ba8c7c1db",
+    "status_porcelain": [],
+    "tracked_files": 2564,
+    "tracked_index_sha256": "5f310337e6fc29144c306a9ee1b52a01832c0c2df4db42a4420df1361bb33a3f"
+  },
+  "source_after": {
+    "utc": "2026-11-10T06:42:34Z",
+    "head": "748c1b2e65d766e2bfc430f0338cf8c9346f3976",
+    "tree": "0102ef7bc61fa266c83b4c995f36176ba8c7c1db",
+    "status_porcelain": [],
+    "tracked_files": 2564,
+    "tracked_index_sha256": "5f310337e6fc29144c306a9ee1b52a01832c0c2df4db42a4420df1361bb33a3f"
+  },
+  "wrapper_scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "complete": true,
+  "namespace_removed": true,
+  "actual_target": "root@172.31.0.3",
+  "embedded_native_head": "unknown",
+  "receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-COSTONLY-OFF-748C1B2E-ARM-A.json",
+    "sha256": "f852cea7d755ec34e6e30b8d0d03acf9bf3e8b48438e19732867dfad3a378814"
+  },
+  "archive": {
+    "router-pytest-A.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-COSTONLY-OFF-748C1B2E-ARM-A.raw.log",
+      "bytes": 106392,
+      "sha256": "d5b3cd6f4656f8ef0cd2c536bce206f89d8c6b72d25d9d5fa9dc4fc6b69050b4"
+    },
+    "router-result.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-COSTONLY-OFF-748C1B2E-ARM-A.native-result.json",
+      "bytes": 9306,
+      "sha256": "f101da98f3a7008f4c4d3b4bde0f22149cbf6df08787135e1ebb2e31c13f0c5a"
+    },
+    "summary.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-COSTONLY-OFF-748C1B2E-ARM-A.summary.json",
+      "bytes": 10460,
+      "sha256": "af04fd7d6681f3376aeb0cee74e168be495a21bb5588b33e52b9ab3851c9fffd"
+    },
+    "failures.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-COSTONLY-OFF-748C1B2E-ARM-A.failures.json",
+      "bytes": 8147,
+      "sha256": "7a0a0a19c8934fdbf88f13cfb906cf7ccd13e5bf528c9854f36e4c78491634c7"
+    },
+    "observed-results.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-COSTONLY-OFF-748C1B2E-ARM-A.observed-results.json",
+      "bytes": 8372,
+      "sha256": "c50c2acf4d2e2c88526b180d4c8e36b8f8aa4a96320bc87a231a920821e680ad"
+    },
+    "COSTONLY_OFF_NATIVE_OUTER.stdout.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-COSTONLY-OFF-748C1B2E-ARM-A.outer.stdout.log",
+      "bytes": 3113,
+      "sha256": "ead1193da770486cefeaf3f677820a6270a5b38e93f7b8ade4b4c5534c8e2c72"
+    },
+    "COSTONLY_OFF_NATIVE_OUTER.stderr.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-COSTONLY-OFF-748C1B2E-ARM-A.outer.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "pack_proof_sha256": "5b2a566814ba1f0ec5b03b8d939376bc6e1efaef057838a050d8197479d9b4eb",
+  "pack_qualified": true,
+  "actual_OFF_fields_sha256": "fd1c42432620e9b21d2b2889a8ca41dc6c48c145992fc1b68b780eb494a575bf",
+  "failures": [
+    {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+      "kind": "failed",
+      "fingerprint": "5c9739cb3b14e7194737bacfdcd24d9a6177ca51409f54516ba2f12294ab7d53"
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+      "kind": "error",
+      "fingerprint": "630dc2304d76c995770d93e801d9849586e05ff23326e0c2eec917dec8c4c99d"
+    }
+  ],
+  "interpretation": "Actual original failed positive only. Read complete raw/masks/frontier next; no performance/Clock/TCP/Source/fullphase acceptance inferred from diagnostic.",
+  "preserved": "befdc18 strictRED4coldP14setupF+12teardownEvents; e6sourceOPEN1/PG0; no14/4cold/3/19/firstPRIMARY replay",
+  "first_PRIMARY1": "NOT_DISPATCHED"
+}

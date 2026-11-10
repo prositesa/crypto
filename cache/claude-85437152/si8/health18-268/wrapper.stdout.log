@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_sbox_health.py::test_installed_command_refuses_an_argument_with_no_output tests/unit/deploy/test_sbox_health.py::test_health_sh_has_valid_shell_syntax tests/unit/deploy/test_sbox_health.py::test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role tests/unit/deploy/test_sbox_health.py::test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role
+..................                                                       [100%]
+18 passed in 0.25s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-10T07:03:00.574509+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 68860, "steps": {"snapshot": {"exit": 0, "seconds": 29.5, "tail": "{\"files\": 2508, \"directories\": 203, \"skipped\": 0}", "files": 2508, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 1.6, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 18}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-SI8HEALTH18-2685664B-X86-A: pytest-A
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 2685664bf DIAG-SI8HEALTH18-2685664B-X86-A (DIAGNOSTIC, not qualifying)

@@ -1,0 +1,21 @@
+{
+  "format": "recon.prefirst18.exact_frontier_correction.v1",
+  "original_result_sha256": "168103ace10812590284c3df06ca5404d015b283721f49cde389da4953aab034",
+  "raw_sha256": "8dcd6124797c4fd3e6b1504cb77c273ffa231ac31c0abeb74ab6248b638abfa4",
+  "correction": "Original result/message called the exact failing node _active_case. Actual14 failing guards are test_native_paper_order_records.py:1320 inside _controlled_manual_chain.",
+  "actual_callchain": [
+    "test_native_paper_market_refresh.py::_actual_primary asyncwith read_cases._active_case (already yielded)",
+    "test_native_paper_market_refresh.py:50 system_cases._actual_setting_chain(active,inputs)",
+    "test_native_paper_system_journal.py:512 actor_cases._controlled_manual_chain(active,initial)",
+    "test_native_paper_order_records.py:1134 _observe_original_http",
+    "test_native_paper_order_records.py:1320 original controlled market/history/quality readiness fail"
+  ],
+  "proved_initial_stage": "Initial _active_case entered/yielded after original initial restoration and configuration activation; this is bounded fixture stage, not approved P4/default/fullphase.",
+  "unchanged_conclusions": [
+    "Every14 substantive MARKET/SYSTEM subject still UNREACHED before P4/PRIMARY/MARKET/changedcallback",
+    "Fourcold passes,14fail+12teardown events/sourceCLEAN/removed unchanged",
+    "Current cost observation is active at the failed controlled-chain seam; E11 proposed forwarding path is correct",
+    "No source/clock/timing/native rerun from correction"
+  ],
+  "originals_preserved": true
+}

@@ -1,0 +1,37 @@
+diff --git a/tests/unit/service/test_native_paper_order_records.py b/tests/unit/service/test_native_paper_order_records.py
+index d391775e5..08ac63efa 100644
+--- a/tests/unit/service/test_native_paper_order_records.py
++++ b/tests/unit/service/test_native_paper_order_records.py
+@@ -959,6 +959,8 @@ def _observe_original_http(
+     )
+     timer = threading.Timer(10, faulthandler.dump_traceback, kwargs={"all_threads": True})
+     timer.daemon = True
++    installed_codes: list[CodeType] = []
++    installed_callbacks: list[int] = []
+     try:
+         global_before = sys.monitoring.get_events(tool)
+         local_before = tuple(
+@@ -968,9 +970,11 @@ def _observe_original_http(
+         assert all(mask == 0 for _name, mask in local_before)
+         for event, callback in callbacks:
+             sys.monitoring.register_callback(tool, event, callback)
++            installed_callbacks.append(event)
+         flags = sys.monitoring.events.PY_START | sys.monitoring.events.PY_RETURN
+         for code in codes:
+             sys.monitoring.set_local_events(tool, code, flags)
++            installed_codes.append(code)
+         global_active = sys.monitoring.get_events(tool)
+         local_active = tuple(
+             (name, sys.monitoring.get_local_events(tool, code)) for code, name in all_codes.items()
+@@ -995,9 +999,9 @@ def _observe_original_http(
+         timer.cancel()
+         if timer.ident is not None:
+             timer.join(timeout=1)
+-        for code in codes:
++        for code in installed_codes:
+             sys.monitoring.set_local_events(tool, code, 0)
+-        for event, _callback in callbacks:
++        for event in installed_callbacks:
+             sys.monitoring.register_callback(tool, event, None)
+         retired = sys.monitoring.get_events(tool) == 0 and all(
+             sys.monitoring.get_local_events(tool, code) == 0 for code in all_codes

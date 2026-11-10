@@ -1,0 +1,25 @@
+{
+  "head": "befdc034c2df5e541b57918e0b67669fcde9e7b7",
+  "tree": "d005c3c9702276f55815e7bd5e0878884c91ae2a",
+  "label": "DIAG-PRE-PRIMARY18-BEFDC034-ARM-A",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-market-primary-befdc034-arm",
+  "command": [
+    "router-pytest",
+    "--leg",
+    "A",
+    "--label",
+    "DIAG-PRE-PRIMARY18-BEFDC034-ARM-A",
+    "--",
+    "tests/unit/service/test_native_paper_market_refresh.py",
+    "tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution"
+  ],
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+  "tool_sha256": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+  "packet_sha256": "e164b5b909e13ef43b4173b92a7269b8beebd5e9fdc2d0d58b4a34046c219202",
+  "pg_result_sha256": "e6931dff3602bdf4b3c51ce3e96150fd6fff17efb9b5e3b8d9fe4b5cac1460c2",
+  "scope_cases": 18,
+  "scope_argv": 2,
+  "target": "original root@172.31.0.3:int22",
+  "status": "STARTING_AFTER_ROOT_QUEUE_RELEASE",
+  "grade": "DIAGNOSTIC_NOT_QUALIFYING; strict warnings/oracles held; no19/84 replay/no phase,clock,performance claim"
+}

@@ -1,0 +1,44 @@
+{
+  "deploy/router/safebox_state.py": {
+    "old_sha256": "0f75b3b87a778b52bd09232e7931d779d178e65aede2c04e1d1c44076af6fc7b",
+    "current_sha256": "f558e661c3585fb6635c33949d5f3bdfa7cbade4cb8860b237e726b949f3d9ea",
+    "old_nodes": 55,
+    "old_changed": [],
+    "removed": [],
+    "new_nodes": [
+      "PairControlError",
+      "_pair_arguments",
+      "_pair_call",
+      "_pair_current",
+      "_pair_decision",
+      "_pair_exchange",
+      "_pair_public_row",
+      "_pair_rows",
+      "run_pair"
+    ],
+    "inverse_old_bodies_exact": true
+  },
+  "deploy/router/supervisor_image.py": {
+    "old_sha256": "865e3eaf31e8f6b3932e2e34f312710f624069d16d507c8bca86c8aa29aba02b",
+    "current_sha256": "07216898455b7677f052bce5ac4d3e8cb9e623caeff43a60fb90b87ef8ca4905",
+    "old_nodes": 130,
+    "old_changed": [
+      "_wrapper"
+    ],
+    "removed": [],
+    "new_nodes": [
+      "SboxPairModule",
+      "_sbox_pair"
+    ],
+    "inverse_old_bodies_exact": true
+  },
+  "kernel": {
+    "unchanged": true,
+    "sha256": "8aa667ea63997e556461d40c191d53646afc5cff0b50d46108b363f0d3a4db53"
+  },
+  "status": "SOURCE_WIP_ORIGINAL_BODIES_HELD_NO_RUNTIME_ACCEPTANCE",
+  "retained_preparation_failures": [
+    "Initial owned2 Ruff ten style/shape findings, fixed without changing old bodies; mypy2 GREEN.",
+    "One inline shell AST proof had SyntaxError from quote encoding and did not inspect source; this file-based checked proof replaces it. No source/result readiness inferred from that failed proof."
+  ]
+}

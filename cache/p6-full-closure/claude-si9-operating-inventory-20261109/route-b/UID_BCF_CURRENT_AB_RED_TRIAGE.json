@@ -1,0 +1,40 @@
+{
+  "format": "uid.routeb.current-ab-red-triage.v1",
+  "source": "bcfdeb5b693ce5e25fe0ed7d8bd30f6b1b6510b3",
+  "claim": "5e79bc186",
+  "actual": {
+    "each_leg": "14 failed pytest cases plus one pytest-step-exit finding =15 findings; CLEAN",
+    "a_passed": 7136,
+    "a_skipped": 1,
+    "b_same_14": true
+  },
+  "classes": [
+    {
+      "cases": 1,
+      "cause": "Three newly authored scaffold write_text encoding='ascii' calls at3045/3222/3233 fail exact UTF8 architecture rule.",
+      "repair": "Change ONLY encoding literal to utf-8; payload ASCII bytes identical."
+    },
+    {
+      "cases": 4,
+      "cause": "Synthetic O0 stage1-only ->O1 final13 extra files without Root accepted transition DATA. Original transition correctly refuses appeared files.",
+      "repair": "Tests must construct existing actual closed DATA acceptance/transfer capture before O0->O1, pass its exact immutable census; retain hostile shifts and no-acceptance refusal separately. No product guard relaxation."
+    },
+    {
+      "cases": 7,
+      "cause": "Old test mutation code partitions first U2 tag then immediately splits next SI9B-MARK, now the actual framed window begins with that marker so body is empty. Property alteration isn't made; six stacked rows never reach semantic subject.",
+      "repair": "Target exact BEGIN/END window and original payload lines; require original count1 and changed payload; for inserted stacked row adjust actual END count only, leaving semantic duplicate/cause/source/mode assertion exact. Restore exact original bytes."
+    },
+    {
+      "cases": 2,
+      "cause": "Both real Step4 bootstrap tests emit SELFTEST_FAILED FD_HEADROOM before first status. Unreached serve state remains post-init; pin mismatch is consequence, never evidence to repin.",
+      "source": "selftest._descriptors requires NOFILE1024/free900; sbx._serve_main sets1024; _step4_serve raw forks pytest and inherits descriptors.",
+      "repair": "First bounded scalar diagnostic actual child soft/hard/openFD immediately before bootstrap; preserve actual stdout/stderr (pytest capture currently receives message outside owned pipe). No product limit/selftest change, no arbitrary descriptor closure, no new pin. Root dispatch only2 to measure."
+    }
+  ],
+  "holds": [
+    "Product FD_HEADROOM cause not yet measured; inherited pytest descriptor load is hypothesis not sole cause.",
+    "No source product/body edits yet; only claimed HF commit.",
+    "Root owns native/PG and actual requalification; old60bounded and tiny1PASS retained, no repeat.",
+    "KIT2adc frozen/reviewsourceonly refersbcf; after source fix precise rebind owed."
+  ]
+}

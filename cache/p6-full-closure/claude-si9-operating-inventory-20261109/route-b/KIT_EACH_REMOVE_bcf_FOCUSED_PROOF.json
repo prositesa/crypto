@@ -1,0 +1,601 @@
+{
+  "format": "E11_KIT_EACH_REMOVE_FROZEN_CHANGED_SCOPE_PROOF_V1",
+  "scope": "HOST closed finite DATA interpreter/static only; no RouterOS/native/operator act",
+  "source_head": "bcfdeb5b693ce5e25fe0ed7d8bd30f6b1b6510b3",
+  "current_KIT_sha256": "cf98dbfd6e2a8fa324314d6037c953ecd4d7f5c443acb86f6a4aada37873aaf2",
+  "current_09_sha256": "c51427299e9eda3eaa8c47564eb2a2f1b82a1a544fe1bf8f4960d88c3ba27d48",
+  "rows": [
+    [
+      "EACH-REMOVE",
+      "original healthy still removes exactly54 owned objects",
+      true,
+      "error=None removed={'/container': 4, '/container/envs': 5, '/container/mounts': 41, '/interface/veth': 4} foreign_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "after first legitimate remove changes only .id",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-wsx removed=1 changed_target_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "exact remaining-original restoration after .id",
+      true,
+      "error=None remaining_removals=53"
+    ],
+    [
+      "EACH-REMOVE",
+      "after first legitimate remove changes only root-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx root-dir removed=1 changed_target_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "exact remaining-original restoration after root-dir",
+      true,
+      "error=None remaining_removals=53"
+    ],
+    [
+      "EACH-REMOVE",
+      "after first legitimate remove changes only layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx layer-dir removed=1 changed_target_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "exact remaining-original restoration after layer-dir",
+      true,
+      "error=None remaining_removals=53"
+    ],
+    [
+      "EACH-REMOVE",
+      "after first legitimate remove changes only interface",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx interface removed=1 changed_target_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "exact remaining-original restoration after interface",
+      true,
+      "error=None remaining_removals=53"
+    ],
+    [
+      "EACH-REMOVE",
+      "after first legitimate remove changes only tag",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx image removed=1 changed_target_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "exact remaining-original restoration after tag",
+      true,
+      "error=None remaining_removals=53"
+    ],
+    [
+      "EACH-REMOVE",
+      "after first legitimate remove changes only config:layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config removed=1 changed_target_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "exact remaining-original restoration after config:layer-dir",
+      true,
+      "error=None remaining_removals=53"
+    ],
+    [
+      "EACH-REMOVE",
+      "after first legitimate remove changes only config:tmpdir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config removed=1 changed_target_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "exact remaining-original restoration after config:tmpdir",
+      true,
+      "error=None remaining_removals=53"
+    ]
+  ],
+  "focused_causal_controls": 15,
+  "failed": 0,
+  "static_hash_rows": [
+    [
+      "STATIC",
+      "the public KAT tvk1 text occurs only in 01-setup.rsc and 09-rollback.rsc",
+      true,
+      "files=['01-setup.rsc', '09-rollback.rsc']"
+    ],
+    [
+      "STATIC",
+      "the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc",
+      true,
+      "files=['01-setup.rsc', '09-rollback.rsc']"
+    ],
+    [
+      "STATIC",
+      "KIT.json binds the sha256 of every kit file",
+      true,
+      "differing=[]"
+    ],
+    [
+      "STATIC",
+      "every VERIFY placeholder in the kit is listed in KIT.json and every listed one occurs",
+      true,
+      "found=['CARRIER_CONTAINER_ID', 'CARRIER_IMAGE', 'CARRIER_IMAGE_GET', 'CARRIER_LIST', 'CARRIER_LISTS', 'CARRIER_MODE', 'CARRIER_MOUNT_ID', 'CARRIER_ROOT', 'CARRIER_SRC', 'DIR_TYPE', 'OWN_CONFIG_LAYER', 'OWN_CONFIG_TMP', 'OWN_CONTAINER_ID', 'OWN_ENV_ID', 'OWN_IMAGE', 'OWN_IMAGE_GET', 'OWN_INITIAL_ENVLIST', 'OWN_INTERFACE', 'OWN_LAYER', 'OWN_MOUNT_ID', 'OWN_ROOT', 'OWN_VETH_ID', 'RUN_DIR_ID', 'V_HC_PROPS', 'V_HC_SHOW', 'V_RUNNING', 'V_SHELL', 'V_STOPPED'] listed=['CARRIER_CONTAINER_ID', 'CARRIER_IMAGE', 'CARRIER_IMAGE_GET', 'CARRIER_LIST', 'CARRIER_LISTS', 'CARRIER_MODE', 'CARRIER_MOUNT_ID', 'CARRIER_ROOT', 'CARRIER_SRC', 'DIR_TYPE', 'OWN_CONFIG_LAYER', 'OWN_CONFIG_TMP', 'OWN_CONTAINER_ID', 'OWN_ENV_ID', 'OWN_IMAGE', 'OWN_IMAGE_GET', 'OWN_INITIAL_ENVLIST', 'OWN_INTERFACE', 'OWN_LAYER', 'OWN_MOUNT_ID', 'OWN_ROOT', 'OWN_VETH_ID', 'RUN_DIR_ID', 'V_HC_PROPS', 'V_HC_SHOW', 'V_RUNNING', 'V_SHELL', 'V_STOPPED']"
+    ],
+    [
+      "STATIC",
+      "09 removes exactly the 41 mount and 5 env rows 01 creates, with mode and value",
+      true,
+      "mount_blocks=41/41 env_blocks=5/5"
+    ],
+    [
+      "STATIC",
+      "the .rsc set equals the hash-pinned native table",
+      true,
+      "kit=14 native=14"
+    ],
+    [
+      "STATIC",
+      "01 never creates directories through RouterOS",
+      true,
+      "original native prepare owns exact directory creation"
+    ],
+    [
+      "STATIC",
+      "old outside-data root remains refused",
+      true,
+      "old and new roots cannot coexist"
+    ],
+    [
+      "STATIC",
+      "01 pre-effect SI9B_NAME_COLLISION",
+      true,
+      "guard=418 first_effect=5895"
+    ],
+    [
+      "STATIC",
+      "01 pre-effect SI9B_IFACE_COLLISION",
+      true,
+      "guard=601 first_effect=5895"
+    ],
+    [
+      "STATIC",
+      "01 pre-effect SI9B_SUBNET_COLLISION",
+      true,
+      "guard=721 first_effect=5895"
+    ],
+    [
+      "STATIC",
+      "01 pre-effect SI9B_MOUNT_COLLISION",
+      true,
+      "guard=822 first_effect=5895"
+    ],
+    [
+      "STATIC",
+      "01 pre-effect SI9B_ENV_COLLISION",
+      true,
+      "guard=920 first_effect=5895"
+    ],
+    [
+      "STATIC",
+      "01 pre-effect SI9B_RUN_DIR_EXISTS_PRESERVE_IT",
+      true,
+      "guard=1062 first_effect=5895"
+    ],
+    [
+      "STATIC",
+      "01 pre-effect SI9B_PREPARED_RUN_DIR_REQUIRED",
+      true,
+      "guard=1253 first_effect=5895"
+    ],
+    [
+      "STATIC",
+      "01 pre-effect SI9B_COPY_EXACT_IMAGE_FIRST",
+      true,
+      "guard=1558 first_effect=5895"
+    ],
+    [
+      "STATIC",
+      "01 pre-effect SI9B_IMAGE_SIZE_REFUSED",
+      true,
+      "guard=1643 first_effect=5895"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b-52a28134",
+      true,
+      "position=1800"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b-52a28134/layers",
+      true,
+      "position=1996"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b-52a28134/probe",
+      true,
+      "position=2197"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b-52a28134/sbox",
+      true,
+      "position=2395"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b-52a28134/ws",
+      true,
+      "position=2588"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b-52a28134/wsx",
+      true,
+      "position=2781"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/fresh",
+      true,
+      "position=2961"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/fresh/out",
+      true,
+      "position=3142"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/fresh/si",
+      true,
+      "position=3325"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/link-attest",
+      true,
+      "position=3513"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/link-sbox",
+      true,
+      "position=3700"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/oldvault",
+      true,
+      "position=3883"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/sb",
+      true,
+      "position=4053"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/tool",
+      true,
+      "position=4221"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/ws-out",
+      true,
+      "position=4395"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/ws-si",
+      true,
+      "position=4569"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/ws-si2",
+      true,
+      "position=4744"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/wsx-out",
+      true,
+      "position=4922"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/wsx-pos-out",
+      true,
+      "position=5109"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/wsx-pos-si",
+      true,
+      "position=5298"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/wsx-sb",
+      true,
+      "position=5478"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/wsx-si",
+      true,
+      "position=5654"
+    ],
+    [
+      "STATIC",
+      "01 existing source before effects nvme1/test/data/si9b/wsx-si/nest",
+      true,
+      "position=5840"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/fresh/out",
+      true,
+      "position=6873"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/fresh/si",
+      true,
+      "position=7056"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/link-attest",
+      true,
+      "position=7244"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/link-sbox",
+      true,
+      "position=7431"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/oldvault",
+      true,
+      "position=7614"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/sb",
+      true,
+      "position=7784"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/tool",
+      true,
+      "position=7952"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/ws-out",
+      true,
+      "position=8126"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/ws-si",
+      true,
+      "position=8300"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/ws-si2",
+      true,
+      "position=8475"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/wsx-out",
+      true,
+      "position=8653"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/wsx-pos-out",
+      true,
+      "position=8840"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/wsx-pos-si",
+      true,
+      "position=9029"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/wsx-sb",
+      true,
+      "position=9209"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/wsx-si",
+      true,
+      "position=9385"
+    ],
+    [
+      "STATIC",
+      "01 every source before mount add nvme1/test/data/si9b/wsx-si/nest",
+      true,
+      "position=9571"
+    ],
+    [
+      "STATIC",
+      "02-probe.rsc four-name Q13 guard precedes first start",
+      true,
+      "actual rendered guard"
+    ],
+    [
+      "STATIC",
+      "03-ws-first.rsc four-name Q13 guard precedes first start",
+      true,
+      "actual rendered guard"
+    ],
+    [
+      "STATIC",
+      "04-ws-restart-ws3.rsc four-name Q13 guard precedes first start",
+      true,
+      "actual rendered guard"
+    ],
+    [
+      "STATIC",
+      "05-wsx-fresh-sbun.rsc four-name Q13 guard precedes first start",
+      true,
+      "actual rendered guard"
+    ],
+    [
+      "STATIC",
+      "06-sbox-neg.rsc four-name Q13 guard precedes first start",
+      true,
+      "actual rendered guard"
+    ],
+    [
+      "STATIC",
+      "07-sbox-pos.rsc four-name Q13 guard precedes first start",
+      true,
+      "actual rendered guard"
+    ],
+    [
+      "STATIC",
+      "08-sbox-restart.rsc four-name Q13 guard precedes first start",
+      true,
+      "actual rendered guard"
+    ],
+    [
+      "NATIVE-PIN",
+      "actual exact native source bytes parse",
+      true,
+      "names=14"
+    ],
+    [
+      "NATIVE-PIN",
+      "wrong native source hash refuses before AST use",
+      true,
+      "refusal=NATIVE_TABLE_SOURCE_HASH_MISMATCH"
+    ]
+  ],
+  "static_hash_controls": 65,
+  "old_1ffd_subject": {
+    "archive_sha256": "1ffd290b54ef1bc79add910d386feabdb84dce7f045bbc503ad77db39a5c5f16",
+    "09_sha256": "c8c2006c9ae9f6818004447cb72a42cec14b626a42636f2ed1478d7517a43d9c",
+    "healthy_original_still_passes": true,
+    "actual_RED": [
+      [
+        "EACH-REMOVE",
+        "after first legitimate remove changes only layer-dir",
+        false,
+        "error=None removed=54 changed_target_kept=False"
+      ],
+      [
+        "EACH-REMOVE",
+        "exact remaining-original restoration after layer-dir",
+        false,
+        "changed original was already deleted; no fabricated replacement/restoration"
+      ],
+      [
+        "EACH-REMOVE",
+        "after first legitimate remove changes only interface",
+        false,
+        "error=None removed=54 changed_target_kept=False"
+      ],
+      [
+        "EACH-REMOVE",
+        "exact remaining-original restoration after interface",
+        false,
+        "changed original was already deleted; no fabricated replacement/restoration"
+      ],
+      [
+        "EACH-REMOVE",
+        "after first legitimate remove changes only tag",
+        false,
+        "error=None removed=54 changed_target_kept=False"
+      ],
+      [
+        "EACH-REMOVE",
+        "exact remaining-original restoration after tag",
+        false,
+        "changed original was already deleted; no fabricated replacement/restoration"
+      ],
+      [
+        "EACH-REMOVE",
+        "after first legitimate remove changes only config:layer-dir",
+        false,
+        "error=None removed=54 changed_target_kept=False"
+      ],
+      [
+        "EACH-REMOVE",
+        "exact remaining-original restoration after config:layer-dir",
+        false,
+        "changed original was already deleted; no fabricated replacement/restoration"
+      ],
+      [
+        "EACH-REMOVE",
+        "after first legitimate remove changes only config:tmpdir",
+        false,
+        "error=None removed=54 changed_target_kept=False"
+      ],
+      [
+        "EACH-REMOVE",
+        "exact remaining-original restoration after config:tmpdir",
+        false,
+        "changed original was already deleted; no fabricated replacement/restoration"
+      ]
+    ]
+  },
+  "actual_effect_truth": "one legitimate original ws removal retained; changed wsx and later debt retained; exact restoration removes remaining53",
+  "prior_247_253_controls_replayed": false,
+  "prior_247_validity": "retained historical evidence; current tiny per-remove body has15 dedicated causal controls and current65 static/hash rows",
+  "source5_exact_git_blobs": [
+    {
+      "path": "scripts/linux_gate.py",
+      "blob": "b36975d5b0e5a0dccbf632e4bb45c9a7ae0de2ed",
+      "sha256": "39e82c79c93a20a6ee0ee3d89ad00c3b5bec4b53e652cc9dcd8e3c9508e34313",
+      "git_exact": true
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "blob": "3ecaafb9e2c0e029533d686c9d2e634fdd13091e",
+      "sha256": "ca92d66c0102361c1eeb3256a55b2bd88ce2889c911eb4ee04418d436ea12df5",
+      "git_exact": true
+    },
+    {
+      "path": "tests/fixtures/vault/linux_vault_v1.json",
+      "blob": "f926ddc22ec9896b315064f4ec8847f8474aa452",
+      "sha256": "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447",
+      "git_exact": true
+    },
+    {
+      "path": "tests/unit/deploy/test_si9_route_b_controls.py",
+      "blob": "323950651b6a678dc6306c594a7dd0e6151d88b1",
+      "sha256": "f91129cef23b67b022b2a92778cee466e939eb669fae06d9df71912551db828f",
+      "git_exact": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "blob": "97989bf2aa0e3d4f8ed0e52d8de2b4bd2c36e16b",
+      "sha256": "a47318f94c9947fb758f669fb44c16d0e8c8948e4bd6262cee9f26140f48465a",
+      "git_exact": true
+    }
+  ],
+  "oracle": {
+    "assertions": 135,
+    "ast_sha256": "da70b272791527374912b3661323a2d2b118e1e801da5c1c1b6d73d0451660f5"
+  },
+  "partial01": "HOLD/debt before genuine original U1 capture; preserve actual original evidence, no adoption; later Root bounded disposition required"
+}

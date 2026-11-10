@@ -1,0 +1,49 @@
+{
+  "format": "e11.cost_only_off.integrated_source_review.v1",
+  "disposition": "OPEN1_SOURCE_ONLY",
+  "reviewer": "E11 nonauthor; authored proposal only, Recon authored exact implementation",
+  "head": "e6f1ad91f5589ab1da61c74785d35dcec94254b3",
+  "tree": "196859e47ea6a05af7467a1c3b5d6441878db400",
+  "base": "a92b0306361602e81c96e4bd8c78bde3dea1fdfe",
+  "inputs": {
+    "FROZEN.json": "b38a8a737d2908075bfaf9d3d9a82a8a744e455775a4beb64c77e71830cfc333",
+    "SOURCE_PROOF.json": "59541357f341532c8dea324882a65829dbe4e0fd536f20a0bb69676ac9e7b25d",
+    "PATCH.diff": "c59f75bdd2bbdf513aea550dbda198961193e43d1f363376fbdc70190a45f9d9"
+  },
+  "independent_source_checks": {
+    "all_actual_tracked_table_matches_git": 2564,
+    "actual_changed_TEST_files": 3,
+    "actual_changed_docs": 2,
+    "all_product_tools_config_peer_data_equal_matched_befdc": true,
+    "top_level_unchanged_definitions": {
+      "order_records": 38,
+      "system_journal": 34,
+      "market_refresh": 12
+    },
+    "whole_helper_call_inverse_after_only_arg_parameter": true,
+    "record_cost_record_begin_returned_exact": true,
+    "defaultTrue_HTTP5_COST3_mapping": true,
+    "False_ONLY_originalfirstfailedpositive": true,
+    "OFF_costfields_None_UNMEASURED": true,
+    "no_global_set_events_or_other_product_mutation": true,
+    "HTTP5_callback_timer10_caps128_16_32_Clock_61peer_quality_original_oracles": true,
+    "original_exception_not_replaced_for_retiredFalse": true
+  },
+  "findings": [
+    {
+      "id": "COST-MASK-01",
+      "priority": "P2",
+      "scope": "diagnostic ownership/qualification only; no native or productcause claim",
+      "file": "tests/unit/service/test_native_paper_order_records.py",
+      "node": "_observe_original_http",
+      "before": "try reads global_before/local_before then asserts0 BEFORE register_callback/set_local_events installation",
+      "effect": "finally always set_local_events(tool,HTTP5,0) and register_callback(tool,2events,None), even when preflight failed and this invocation installed nothing",
+      "concrete_path": "formerly-free tool ID has a nonzero HTTP local mask; assertion fails; finally clears that preexisting mask. It also unregisters callback entries this invocation did not install. This contradicts passive/no-unowned-reset lease. Actual native mask state was not measured in earlier raw; not claimed as actualfailure.",
+      "minimal_remedy": "Record successfully installed localCode and callback entries and retire only those. On preflight mismatch release only own reservation/timer, never reset preexisting masks/callbacks. Preserve current original exception on cleanup mismatch, without global writes or foreigntool mutation.",
+      "other_scoped_findings": 0
+    }
+  ],
+  "reads": "Full new observer/Observation/caller diff, author sourceproof/static3 receipt, actual Git manifest and independent call/parameter inverse; no test imports/execution/monitor experiment",
+  "qualification": "READONLY source-only review. Current PG owner Root/Recon; actualONE/native/performance/TCP/fullphase still owed. Existing source/test failure evidence retained.",
+  "next": "Recon samebatch finite mask cleanup successor afterRoot release/currentPG terminal; E11 reviews immutable delta only. No new framework or tests/native run by reviewer."
+}

@@ -1,0 +1,41 @@
+{
+  "all_other_old_function_ast_exact": true,
+  "base": "2ab432a65a23dc9fb0f77b55489b8b9e5380c4c8",
+  "cases": 11,
+  "changed_old_functions": [
+    "list_root",
+    "approve_root",
+    "reject_root"
+  ],
+  "checks": {
+    "format3": 0,
+    "mypy3": 0,
+    "ruff3": 0
+  },
+  "existing_test_changed_only": [
+    "test_start_status_approve_and_finish_store_only_the_hash_of_each_token"
+  ],
+  "files": {
+    "src/trader_safebox/approve/pairing.py": "8e74191dd0210e86bb35bb8af0004d5901eeeecee783df1768b9c63b94e3cda5",
+    "tests/safebox/approve/test_pairing.py": "1909ca57737e3a8e73af47e6f663d1845eccd1a9f4bfacf94b7b2c18fd30f2a0",
+    "tests/safebox/approve/test_pairing_root_reference.py": "26d72a6bb31edf2e8398587a0f90b2e3e99b7310b492adbd3f079f2d46a1b401"
+  },
+  "format": "uid.si8.root-reference-source-wip.v1",
+  "known_scope": "Root-only expected_ref; pending/view/web/_decide old bodies held. Client daemon-generation/protocol custody remains Root-owned.",
+  "legacy_approve_reject_tail_inverse": true,
+  "native_pytest_pg_run": false,
+  "new_semantics": "_conditional_root holds original lock, BEGIN IMMEDIATE then actual clock, exact row/code/state/unexpired SELECT and UPDATE rowcount1; no fallback",
+  "new_test_db_wait": "tests.support.journal_wait.FUNCTIONAL_JOURNAL_WAIT_MS=30000; PRAGMA only test connection",
+  "old_decide_literal_ast_exact": true,
+  "reserved_request": false,
+  "selectors": [
+    "tests/safebox/approve/test_pairing_root_reference.py::test_conditional_preview_is_root_only_and_original_finish_still_issues_once",
+    "tests/safebox/approve/test_pairing_root_reference.py::test_expired_code_reuse_cannot_redirect_old_preview",
+    "tests/safebox/approve/test_pairing_root_reference.py::test_malformed_reference_never_falls_back_to_code",
+    "tests/safebox/approve/test_pairing_root_reference.py::test_wrong_reference_and_concurrent_decisions_change_exactly_one_row",
+    "tests/safebox/approve/test_pairing_root_reference.py::test_original_sqlite_reopen_retains_reference_and_lost_reply_is_not_a_retry",
+    "tests/safebox/approve/test_pairing_root_reference.py::test_conditional_clock_is_sampled_only_inside_owned_lock_and_sqlite_write_turn"
+  ],
+  "source_or_HF_committed": false,
+  "status": "SOURCE_STATIC_GREEN_TESTS_UNRUN_ROOT_OWNS_COMMIT"
+}

@@ -1,0 +1,318 @@
+{
+ "label": "PRE-SI9B-BCFDEB5B-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_route_transitions_accept_the_synthetic_route_and_the_judge_marks_missing_evidence",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_transition_refuses_each_one_field_change_outside_its_named_rule[o0-source-rewritten]",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_transition_refuses_each_one_field_change_outside_its_named_rule[o0-ws-root-replaced]",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_transition_refuses_each_one_field_change_outside_its_named_rule[o1-fresh-renamed-inode]",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_accepts_every_probed_list_and_refuses_each_one_property_change",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[mode-si9b-sbun]",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[mode-si9b-sbrw]",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[mode-si9b-sb]",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[source-si9b-sbun]",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[source-si9b-sbrw]",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[source-si9b-sb]"
+ ],
+ "started_utc": "2026-11-10T04:48:49.224666+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 512372,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 31.6,
+   "tail": "{\"files\": 2509, \"directories\": 203, \"skipped\": 0}",
+   "files": 2509,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 2808.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 14,
+     "passed": 7136,
+     "skipped": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "kind": "failed",
+      "fingerprint": "1fa010aa0a95d0d14e7afd4798eab11d1158d2341e52897ddf3b0d92f257c935",
+      "lines": [
+       "E       assert [\"tests/unit/scaffold/test_linux_gate_router.py:N [ENC-3] .write_text(): encoding 'ascii'\", \"tests/unit/scaffold/test_linux_gate_router.py:N [ENC-3] .write_text(): encoding 'ascii'\", \"tests/unit/scaffold/test_linux_gate_router.py:N [ENC-3] .write_text(): encoding 'ascii'\"] == []",
+       "E",
+       "E         Left contains 3 more items, first extra item: \"tests/unit/scaffold/test_linux_gate_router.py:N [ENC-3] .write_text(): encoding 'ascii'\"",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'tests/unit/scaffold/test_linux_gate_router.py:N [ENC-3] .write_text(): '",
+       "E         +     \"encoding 'ascii'\",",
+       "E         +     'tests/unit/scaffold/test_linux_gate_router.py:N [ENC-3] .write_text(): '",
+       "E         +     \"encoding 'ascii'\",",
+       "E         +     'tests/unit/scaffold/test_linux_gate_router.py:N [ENC-3] .write_text(): '",
+       "E         +     \"encoding 'ascii'\",",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_route_transitions_accept_the_synthetic_route_and_the_judge_marks_missing_evidence",
+      "kind": "failed",
+      "fingerprint": "5a4ce4aed750f58e86ff94d91695bde7f681ee6dcfe8cff8e21f2051924b4e83",
+      "lines": [
+       "E           AssertionError: assert ['si9b-xfer/kit/02-probe.rsc appeared', 'si9b-xfer/kit/03-ws-first.rsc appeared', 'si9b-xfer/kit/04-ws-restart-ws3.rsc appeared', 'si9b-xfer/kit/05-wsx-fresh-sbun.rsc appeared', 'si9b-xfer/kit/06-sbox-neg.rsc appeared', 'si9b-xfer/kit/07-sbox-pos.rsc appeared', 'si9b-xfer/kit/08-sbox-restart.rsc appeared', 'si9b-xfer/kit/09-rollback.rsc appeared', 'si9b-xfer/kit/",
+       "E",
+       "E             Left contains 13 more items, first extra item: 'si9b-xfer/kit/02-probe.rsc appeared'",
+       "E",
+       "E             Full diff:",
+       "E             - []",
+       "E             + [",
+       "E             +     'si9b-xfer/kit/02-probe.rsc appeared',",
+       "E             +     'si9b-xfer/kit/03-ws-first.rsc appeared',",
+       "E             +     'si9b-xfer/kit/04-ws-restart-ws3.rsc appeared',",
+       "E             +     'si9b-xfer/kit/05-wsx-fresh-sbun.rsc appeared',",
+       "E             +     'si9b-xfer/kit/06-sbox-neg.rsc appeared',",
+       "E             +     'si9b-xfer/kit/07-sbox-pos.rsc appeared',",
+       "E             +     'si9b-xfer/kit/08-sbox-restart.rsc appeared',",
+       "E             +     'si9b-xfer/kit/09-rollback.rsc appeared',",
+       "E             +     'si9b-xfer/kit/10-files.rsc appeared',",
+       "E             +     'si9b-xfer/kit/S-probe.rsc appeared',",
+       "E             +     'si9b-xfer/kit/S-sbox.rsc appeared',",
+       "E             +     'si9b-xfer/kit/S-ws.rsc appeared',",
+       "E             +     'si9b-xfer/kit/S-wsx.rsc appeared',",
+       "E             + ]"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_transition_refuses_each_one_field_change_outside_its_named_rule[o0-source-rewritten]",
+      "kind": "failed",
+      "fingerprint": "b486d8af9b4a7d20f27119a2be027b7f726033fb8690a3c8a1ec0379bf06cc9d",
+      "lines": [
+       "E       AssertionError: assert ['si9b-xfer/kit/02-probe.rsc appeared', 'si9b-xfer/kit/03-ws-first.rsc appeared', 'si9b-xfer/kit/04-ws-restart-ws3.rsc appeared', 'si9b-xfer/kit/05-wsx-fresh-sbun.rsc appeared', 'si9b-xfer/kit/06-sbox-neg.rsc appeared', 'si9b-xfer/kit/07-sbox-pos.rsc appeared', 'si9b-xfer/kit/08-sbox-restart.rsc appeared', 'si9b-xfer/kit/09-rollback.rsc appeared', 'si9b-xfer/kit/10-f",
+       "E",
+       "E         Left contains 13 more items, first extra item: 'si9b-xfer/kit/02-probe.rsc appeared'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'si9b-xfer/kit/02-probe.rsc appeared',",
+       "E         +     'si9b-xfer/kit/03-ws-first.rsc appeared',",
+       "E         +     'si9b-xfer/kit/04-ws-restart-ws3.rsc appeared',",
+       "E         +     'si9b-xfer/kit/05-wsx-fresh-sbun.rsc appeared',",
+       "E         +     'si9b-xfer/kit/06-sbox-neg.rsc appeared',",
+       "E         +     'si9b-xfer/kit/07-sbox-pos.rsc appeared',",
+       "E         +     'si9b-xfer/kit/08-sbox-restart.rsc appeared',",
+       "E         +     'si9b-xfer/kit/09-rollback.rsc appeared',",
+       "E         +     'si9b-xfer/kit/10-files.rsc appeared',",
+       "E         +     'si9b-xfer/kit/S-probe.rsc appeared',",
+       "E         +     'si9b-xfer/kit/S-sbox.rsc appeared',",
+       "E         +     'si9b-xfer/kit/S-ws.rsc appeared',",
+       "E         +     'si9b-xfer/kit/S-wsx.rsc appeared',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_transition_refuses_each_one_field_change_outside_its_named_rule[o0-ws-root-replaced]",
+      "kind": "failed",
+      "fingerprint": "b486d8af9b4a7d20f27119a2be027b7f726033fb8690a3c8a1ec0379bf06cc9d",
+      "lines": [
+       "E       AssertionError: assert ['si9b-xfer/kit/02-probe.rsc appeared', 'si9b-xfer/kit/03-ws-first.rsc appeared', 'si9b-xfer/kit/04-ws-restart-ws3.rsc appeared', 'si9b-xfer/kit/05-wsx-fresh-sbun.rsc appeared', 'si9b-xfer/kit/06-sbox-neg.rsc appeared', 'si9b-xfer/kit/07-sbox-pos.rsc appeared', 'si9b-xfer/kit/08-sbox-restart.rsc appeared', 'si9b-xfer/kit/09-rollback.rsc appeared', 'si9b-xfer/kit/10-f",
+       "E",
+       "E         Left contains 13 more items, first extra item: 'si9b-xfer/kit/02-probe.rsc appeared'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'si9b-xfer/kit/02-probe.rsc appeared',",
+       "E         +     'si9b-xfer/kit/03-ws-first.rsc appeared',",
+       "E         +     'si9b-xfer/kit/04-ws-restart-ws3.rsc appeared',",
+       "E         +     'si9b-xfer/kit/05-wsx-fresh-sbun.rsc appeared',",
+       "E         +     'si9b-xfer/kit/06-sbox-neg.rsc appeared',",
+       "E         +     'si9b-xfer/kit/07-sbox-pos.rsc appeared',",
+       "E         +     'si9b-xfer/kit/08-sbox-restart.rsc appeared',",
+       "E         +     'si9b-xfer/kit/09-rollback.rsc appeared',",
+       "E         +     'si9b-xfer/kit/10-files.rsc appeared',",
+       "E         +     'si9b-xfer/kit/S-probe.rsc appeared',",
+       "E         +     'si9b-xfer/kit/S-sbox.rsc appeared',",
+       "E         +     'si9b-xfer/kit/S-ws.rsc appeared',",
+       "E         +     'si9b-xfer/kit/S-wsx.rsc appeared',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_transition_refuses_each_one_field_change_outside_its_named_rule[o1-fresh-renamed-inode]",
+      "kind": "failed",
+      "fingerprint": "b486d8af9b4a7d20f27119a2be027b7f726033fb8690a3c8a1ec0379bf06cc9d",
+      "lines": [
+       "E       AssertionError: assert ['si9b-xfer/kit/02-probe.rsc appeared', 'si9b-xfer/kit/03-ws-first.rsc appeared', 'si9b-xfer/kit/04-ws-restart-ws3.rsc appeared', 'si9b-xfer/kit/05-wsx-fresh-sbun.rsc appeared', 'si9b-xfer/kit/06-sbox-neg.rsc appeared', 'si9b-xfer/kit/07-sbox-pos.rsc appeared', 'si9b-xfer/kit/08-sbox-restart.rsc appeared', 'si9b-xfer/kit/09-rollback.rsc appeared', 'si9b-xfer/kit/10-f",
+       "E",
+       "E         Left contains 13 more items, first extra item: 'si9b-xfer/kit/02-probe.rsc appeared'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'si9b-xfer/kit/02-probe.rsc appeared',",
+       "E         +     'si9b-xfer/kit/03-ws-first.rsc appeared',",
+       "E         +     'si9b-xfer/kit/04-ws-restart-ws3.rsc appeared',",
+       "E         +     'si9b-xfer/kit/05-wsx-fresh-sbun.rsc appeared',",
+       "E         +     'si9b-xfer/kit/06-sbox-neg.rsc appeared',",
+       "E         +     'si9b-xfer/kit/07-sbox-pos.rsc appeared',",
+       "E         +     'si9b-xfer/kit/08-sbox-restart.rsc appeared',",
+       "E         +     'si9b-xfer/kit/09-rollback.rsc appeared',",
+       "E         +     'si9b-xfer/kit/10-files.rsc appeared',",
+       "E         +     'si9b-xfer/kit/S-probe.rsc appeared',",
+       "E         +     'si9b-xfer/kit/S-sbox.rsc appeared',",
+       "E         +     'si9b-xfer/kit/S-ws.rsc appeared',",
+       "E         +     'si9b-xfer/kit/S-wsx.rsc appeared',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_accepts_every_probed_list_and_refuses_each_one_property_change",
+      "kind": "failed",
+      "fingerprint": "fc7735137bae7bb19d929161c57f9a97f6b46aa154d0ee8f16daebb3f585984f",
+      "lines": [
+       "E           AssertionError: si-out-ro",
+       "E           assert 'SI9B-LOG-WINDOW-BEGIN 52a28134 U2 si9b-ws\\nSI9B-MARK 52a28134 U2 si9b-ws\\n 12:00:01 container,info SI9B-PROBE-BEGIN\\n 12:00:01 container,info SI9B-ID uid=0(root) gid=0(root)\\n 12:00:01 container,info SI9B-UIDMAP          0      32768 1878523903\\n 12:00:01 container,info SI9B-SHA d200d3e66405b2a2b8bab5a0b042e82a3a9371fc6aea426b164d17e633e3143a  /opt/sbox-bootstrap/source.json\\n "
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word",
+      "kind": "failed",
+      "fingerprint": "0c6c032a5d257d75cff05065b6129b7b70ce9555943711df6634479f1d701dd2",
+      "lines": [
+       "E       AssertionError: PRODUCT_DEFECT premature bound serve exit: {\"first_status\": false, \"word\": null, \"exit\": 1, \"stderr\": [], \"after\": {\"link-sbox\": [], \"link-attest\": []}, \"post_serve\": [\"backup\", \"sbox.db\", \"vault.lock\", \"vault.tv1\", \"vault.tv1.prev\"], \"local\": []}",
+       "E       assert False"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+      "kind": "failed",
+      "fingerprint": "141d18d004a7f100abf29d04b81baa5d96c0a70761ff33a1d5117b82dcf09cdc",
+      "lines": [
+       "E       AssertionError: STEP4_PINS {\"post_init_state\": [\"backup\", \"sbox.db\", \"vault.lock\", \"vault.tv1\", \"vault.tv1.prev\"], \"post_serve_state\": [\"backup\", \"sbox.db\", \"vault.lock\", \"vault.tv1\", \"vault.tv1.prev\"]}",
+       "E       assert {'post_init_state': ['backup', 'sbox.db', 'vault.lock', 'vault.tv1', 'vault.tv1.prev'], 'post_serve_state': ['backup', 'journal', 'sbox.db', 'sbox.db-shm', 'sbox.db-wal', 'stars.db', 'stars.db-shm', 'stars.db-wal', 'vault.lock', 'vault.tv1', 'vault.tv1.prev']} == {'post_init_state': ['backup', 'sbox.db', 'vault.lock', 'vault.tv1', 'vault.tv1.prev'], 'post_serve_state': ['backup', 's",
+       "E",
+       "E         Common items:",
+       "E         {'post_init_state': ['backup',",
+       "E                              'sbox.db',",
+       "E                              'vault.lock',",
+       "E                              'vault.tv1',",
+       "E                              'vault.tv1.prev']}",
+       "E         Differing items:",
+       "E         {'post_serve_state': ['backup', 'journal', 'sbox.db', 'sbox.db-shm', 'sbox.db-wal', 'stars.db', ...]} != {'post_serve_state': ['backup', 'sbox.db', 'vault.lock', 'vault.tv1', 'vault.tv1.prev']}",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               'post_init_state': [",
+       "E                   'backup',",
+       "E                   'sbox.db',",
+       "E                   'vault.lock',",
+       "E                   'vault.tv1',",
+       "E                   'vault.tv1.prev',",
+       "E               ],",
+       "E               'post_serve_state': [",
+       "E                   'backup',",
+       "E         +         'journal',",
+       "E                   'sbox.db',",
+       "E         +         'sbox.db-shm',",
+       "E         +         'sbox.db-wal',",
+       "E         +         'stars.db',",
+       "E         +         'stars.db-shm',",
+       "E         +         'stars.db-wal',",
+       "E                   'vault.lock',",
+       "E                   'vault.tv1',",
+       "E                   'vault.tv1.prev',",
+       "E               ],",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[mode-si9b-sbun]",
+      "kind": "failed",
+      "fingerprint": "1ad105422bb981bc11a11d1c04089f3889f95bbc0040ec68026879d5a3303d60",
+      "lines": [
+       "E       AssertionError: assert 0 == 1",
+       "E        +  where 0 = <built-in method count of str object at 0x?>('SI9B-MI 40 24 259:3 /test/data/si9b/ws-out /data/si-out ro,relatime shared:40 - ext4 /dev/nvme1n1 rw\\n')",
+       "E        +    where <built-in method count of str object at 0x?> = ''.count"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[mode-si9b-sbrw]",
+      "kind": "failed",
+      "fingerprint": "434acea0dd745f91d10ba39c09e24510a1c7e9e7348da2499fd8bf02f083e489",
+      "lines": [
+       "E       AssertionError: assert 0 == 1",
+       "E        +  where 0 = <built-in method count of str object at 0x?>('SI9B-MI 41 24 259:3 /test/data/si9b/ws-out /data/si-out rw,relatime shared:41 - ext4 /dev/nvme1n1 rw\\n')",
+       "E        +    where <built-in method count of str object at 0x?> = ''.count"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[mode-si9b-sb]",
+      "kind": "failed",
+      "fingerprint": "aa800f4e38f6ee5bfc0b21ce4ed6637c16353aed2a63947aa561647f370e2b80",
+      "lines": [
+       "E       AssertionError: assert 0 == 1",
+       "E        +  where 0 = <built-in method count of str object at 0x?>('SI9B-MI 41 24 259:3 /test/data/si9b/ws-out /data/si-out ro,relatime shared:41 - ext4 /dev/nvme1n1 rw\\n')",
+       "E        +    where <built-in method count of str object at 0x?> = ''.count"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[source-si9b-sbun]",
+      "kind": "failed",
+      "fingerprint": "1ad105422bb981bc11a11d1c04089f3889f95bbc0040ec68026879d5a3303d60",
+      "lines": [
+       "E       AssertionError: assert 0 == 1",
+       "E        +  where 0 = <built-in method count of str object at 0x?>('SI9B-MI 40 24 259:3 /test/data/si9b/ws-out /data/si-out ro,relatime shared:40 - ext4 /dev/nvme1n1 rw\\n')",
+       "E        +    where <built-in method count of str object at 0x?> = ''.count"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[source-si9b-sbrw]",
+      "kind": "failed",
+      "fingerprint": "434acea0dd745f91d10ba39c09e24510a1c7e9e7348da2499fd8bf02f083e489",
+      "lines": [
+       "E       AssertionError: assert 0 == 1",
+       "E        +  where 0 = <built-in method count of str object at 0x?>('SI9B-MI 41 24 259:3 /test/data/si9b/ws-out /data/si-out rw,relatime shared:41 - ext4 /dev/nvme1n1 rw\\n')",
+       "E        +    where <built-in method count of str object at 0x?> = ''.count"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[source-si9b-sb]",
+      "kind": "failed",
+      "fingerprint": "aa800f4e38f6ee5bfc0b21ce4ed6637c16353aed2a63947aa561647f370e2b80",
+      "lines": [
+       "E       AssertionError: assert 0 == 1",
+       "E        +  where 0 = <built-in method count of str object at 0x?>('SI9B-MI 41 24 259:3 /test/data/si9b/ws-out /data/si-out ro,relatime shared:41 - ext4 /dev/nvme1n1 rw\\n')",
+       "E        +    where <built-in method count of str object at 0x?> = ''.count"
+      ]
+     }
+    ],
+    "skips": {
+     "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+    },
+    "skip_ids": {
+     "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+      "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+     ]
+    }
+   }
+  }
+ }
+}

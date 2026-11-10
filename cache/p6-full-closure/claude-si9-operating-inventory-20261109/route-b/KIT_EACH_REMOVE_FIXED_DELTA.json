@@ -1,0 +1,118 @@
+{
+  "format": "E11_KIT_EACH_REMOVE_SAME_BATCH_FIXED_DELTA_V1",
+  "scope": "HOST finite DATA interpreter only; no RouterOS/native",
+  "controls": 15,
+  "failed": 0,
+  "rows": [
+    [
+      "EACH-REMOVE",
+      "original healthy still removes exactly54 owned objects",
+      true,
+      "error=None removed={'/container': 4, '/container/envs': 5, '/container/mounts': 41, '/interface/veth': 4} foreign_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "after first legitimate remove changes only .id",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-wsx removed=1 changed_target_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "exact remaining-original restoration after .id",
+      true,
+      "error=None remaining_removals=53"
+    ],
+    [
+      "EACH-REMOVE",
+      "after first legitimate remove changes only root-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx root-dir removed=1 changed_target_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "exact remaining-original restoration after root-dir",
+      true,
+      "error=None remaining_removals=53"
+    ],
+    [
+      "EACH-REMOVE",
+      "after first legitimate remove changes only layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx layer-dir removed=1 changed_target_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "exact remaining-original restoration after layer-dir",
+      true,
+      "error=None remaining_removals=53"
+    ],
+    [
+      "EACH-REMOVE",
+      "after first legitimate remove changes only interface",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx interface removed=1 changed_target_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "exact remaining-original restoration after interface",
+      true,
+      "error=None remaining_removals=53"
+    ],
+    [
+      "EACH-REMOVE",
+      "after first legitimate remove changes only tag",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx image removed=1 changed_target_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "exact remaining-original restoration after tag",
+      true,
+      "error=None remaining_removals=53"
+    ],
+    [
+      "EACH-REMOVE",
+      "after first legitimate remove changes only config:layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config removed=1 changed_target_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "exact remaining-original restoration after config:layer-dir",
+      true,
+      "error=None remaining_removals=53"
+    ],
+    [
+      "EACH-REMOVE",
+      "after first legitimate remove changes only config:tmpdir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config removed=1 changed_target_kept=True"
+    ],
+    [
+      "EACH-REMOVE",
+      "exact remaining-original restoration after config:tmpdir",
+      true,
+      "error=None remaining_removals=53"
+    ]
+  ],
+  "actual_prefixed_effect": "first original ws removal retained; changed wsx not removed;53 remaining removals only after exact restoration",
+  "counterfactual_original_1ffd09": {
+    "healthy_still_passes": true,
+    "actual_RED": [
+      "after first legitimate remove changes only layer-dir",
+      "exact remaining-original restoration after layer-dir",
+      "after first legitimate remove changes only interface",
+      "exact remaining-original restoration after interface",
+      "after first legitimate remove changes only tag",
+      "exact remaining-original restoration after tag",
+      "after first legitimate remove changes only config:layer-dir",
+      "exact remaining-original restoration after config:layer-dir",
+      "after first legitimate remove changes only config:tmpdir",
+      "exact remaining-original restoration after config:tmpdir"
+    ],
+    "sha256": "c8c2006c9ae9f6818004447cb72a42cec14b626a42636f2ed1478d7517a43d9c"
+  },
+  "247_253_replayed": false,
+  "KIT_sha256": "4d05f2d7565414650f707d45756312ab0200c0cf9693f14795d0574428353d6f",
+  "actual_getters_U1_ids_modes": "UNMEASURED/HOLD"
+}

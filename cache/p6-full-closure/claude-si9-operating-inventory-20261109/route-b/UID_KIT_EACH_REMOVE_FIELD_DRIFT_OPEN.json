@@ -1,0 +1,23 @@
+{
+  "actual": {
+    "changed_target_removed": true,
+    "error": null,
+    "removed": 54
+  },
+  "archive": "KIT_U1_ID_FIELDS_bcf.zip",
+  "archive_sha256": "1ffd290b54ef1bc79add910d386feabdb84dce7f045bbc503ad77db39a5c5f16",
+  "damage": "Only original wsx image/tag changes after the first legitimate owned remove; original CID/root/layer/interface/status and all prior field guards unchanged.",
+  "expected": "Keep first legitimate owned effect; refuse BEFORE removing now-changed wsx, preserving its debt. Initial all-object preflight is not per-effect field revalidation.",
+  "format": "uid.si9b.kit-each-effect-field-drift.v1",
+  "healthy": {
+    "error": null,
+    "removed": 54
+  },
+  "interpreter_sha256": "58babdb30339df33851579475f078429e901de8bde4b96aff0ef733c070e99a7",
+  "native": false,
+  "qualification": "HOST_ROUTEROS_SUBSET_DATA_ONLY_NOT_NATIVE",
+  "ready": false,
+  "source_or_KIT_edits": false,
+  "subject_result": "RED_EACH_REMOVE_FIELD_GUARD_MISSING",
+  "subject_sha256": "c8c2006c9ae9f6818004447cb72a42cec14b626a42636f2ed1478d7517a43d9c"
+}

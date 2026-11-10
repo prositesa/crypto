@@ -1,0 +1,132 @@
+{
+  "format": "recon.prefirst18.actual_native.v1",
+  "time_utc": "2026-11-10T05:45:47.005401+00:00",
+  "label": "DIAG-PRE-PRIMARY18-BEFDC034-ARM-A",
+  "head": "befdc034c2df5e541b57918e0b67669fcde9e7b7",
+  "tree": "d005c3c9702276f55815e7bd5e0878884c91ae2a",
+  "status": "STRICT_RED_4PASS14FAIL12TEARDOWN_EVENTS_CLEAN_COMPLETE_REMOVED",
+  "outcomes": {
+    "error": 12,
+    "failed": 14,
+    "passed": 4
+  },
+  "selected_cases": 18,
+  "note": "12 teardown ERROR observations belong to the18 selected cases; not30 independent test cases.",
+  "passed_scope": "Four cold defining-clock donor/refusal/restoration cases, identified by complete literal18 inventory minus14 noncold failures; not operational MARKET proof.",
+  "failed_scope": {
+    "MARKET_non_cold": 13,
+    "changed_SYSTEM_control": 1,
+    "all_common_frontier": "Original _active_case history/quality setup BEFORE P4/PRIMARY/MARKET/changed economic callback; all substantive subjects UNREACHED."
+  },
+  "native_phase_seconds": 1068.6,
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "source_before": {
+    "utc": "2026-11-10T05:15:37Z",
+    "head": "befdc034c2df5e541b57918e0b67669fcde9e7b7",
+    "tree": "d005c3c9702276f55815e7bd5e0878884c91ae2a",
+    "status_porcelain": [],
+    "tracked_files": 2564,
+    "tracked_index_sha256": "7b6d2d16a2e18c880a309bf3813e7c4b13b3b4111b078c4b8838b440ee989a8d"
+  },
+  "source_after": {
+    "utc": "2026-11-10T05:33:41Z",
+    "head": "befdc034c2df5e541b57918e0b67669fcde9e7b7",
+    "tree": "d005c3c9702276f55815e7bd5e0878884c91ae2a",
+    "status_porcelain": [],
+    "tracked_files": 2564,
+    "tracked_index_sha256": "7b6d2d16a2e18c880a309bf3813e7c4b13b3b4111b078c4b8838b440ee989a8d"
+  },
+  "wrapper_scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "complete": true,
+  "namespace_removed": true,
+  "actual_target": "root@172.31.0.3",
+  "embedded_native_head": "unknown",
+  "receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PRE-PRIMARY18-BEFDC034-ARM-A.json",
+    "sha256": "24e7ef46956f565991bc4c1e26705b344b0485a971b2ce9460384ab97d0677c0"
+  },
+  "archive": {
+    "router-pytest-A.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PRE-PRIMARY18-BEFDC034-ARM-A.raw.log",
+      "bytes": 1036769,
+      "sha256": "8dcd6124797c4fd3e6b1504cb77c273ffa231ac31c0abeb74ab6248b638abfa4"
+    },
+    "router-result.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PRE-PRIMARY18-BEFDC034-ARM-A.native-result.json",
+      "bytes": 100097,
+      "sha256": "6dca19425bff820ef52f716e0ee4b455f1c04fb18f331e68d1012f3550e023ac"
+    },
+    "failures.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PRE-PRIMARY18-BEFDC034-ARM-A.failures.json",
+      "bytes": 97179,
+      "sha256": "5279b26a117124db2bdc2484329961516ed9e0ead08fe93df7f5a3420dc2ef66"
+    },
+    "observed-results.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PRE-PRIMARY18-BEFDC034-ARM-A.observed-results.json",
+      "bytes": 97404,
+      "sha256": "aa03286f8efa340ef995a04495cf33fd601c23082ed0f76ea4e6648af535f7d2"
+    },
+    "summary.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PRE-PRIMARY18-BEFDC034-ARM-A.summary.json",
+      "bytes": 106471,
+      "sha256": "d0bc7c628c7036ea4ddce9f48c5be066953e7fcd4c846653cd2edf463a4724f2"
+    },
+    "PRE_PRIMARY18_NATIVE_OUTER.stdout.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PRE-PRIMARY18-BEFDC034-ARM-A.outer.stdout.log",
+      "bytes": 3127,
+      "sha256": "a2c31447111c9f843a951cc8040937544df3f0808b2e58945d8b4fb733706b6e"
+    },
+    "PRE_PRIMARY18_NATIVE_OUTER.stderr.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PRE-PRIMARY18-BEFDC034-ARM-A.outer.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "pack_proof_sha256": "f3ceff38ce3a58f260bdfc28b937f4d5bddf0170cba3d3024328145646fa154a",
+  "failure_fields_sha256": "82c5750078528533067e7545882206d8cd76a45ebaac5d4b80a94c4da7a5c655",
+  "failed_ids": [
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[unissued]",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[foreign]",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[holder_binding]",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[holder_property]",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[pending_binding]",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[pending_property]",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[expired]",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[runtime]",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+    "tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution"
+  ],
+  "teardown_error_ids": [
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[unissued]",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[holder_binding]",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[holder_property]",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[pending_binding]",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[pending_property]",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[expired]",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[runtime]",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+    "tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution"
+  ],
+  "first_PRIMARY1": "NOT_DISPATCHED; actual18GREEN prerequisite not satisfied.",
+  "facts_limits": [
+    "coverage0/handlerpages2–3/bookBUFFERING/loaded0 were observed; no accepted-page claim from handler/wholeboot counters.",
+    "Current cost windows inclusive/nested, overflowtrue; not CPUselftime or sole TCP cause.",
+    "Helper source activates local5HTTP+3COST events only; native global mask not recorded.",
+    "Old ON/OFF9eef receipts different source; current cost-only OFF UNKNOWN.",
+    "No Source/Clock/budget/quality/universe/peer fixes inferred."
+  ],
+  "preserved": [
+    "Actual four cold passes retained/no replay",
+    "Previous3/19/84 not replayed; original failures remain",
+    "a2aaPGRED7 preserved; befdcPG2GREEN0/full516scope",
+    "Exactd9 source3/test17 integration/stages/review3b803a retained"
+  ],
+  "next": "Root-released finite current cost-observer OFF single shared failed setup proposal after exact helper/enable/callchain read. E11 readonly design active; no product changes/native14replay."
+}

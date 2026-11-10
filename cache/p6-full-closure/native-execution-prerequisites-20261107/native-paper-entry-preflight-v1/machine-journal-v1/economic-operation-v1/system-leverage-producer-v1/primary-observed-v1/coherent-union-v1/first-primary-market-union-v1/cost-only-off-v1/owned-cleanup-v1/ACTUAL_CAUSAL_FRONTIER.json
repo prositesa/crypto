@@ -1,0 +1,559 @@
+{
+  "format": "recon.costoff.actual_frontier.v1",
+  "source_head": "748c1b2e65d766e2bfc430f0338cf8c9346f3976",
+  "raw_sha256": "d5b3cd6f4656f8ef0cd2c536bce206f89d8c6b72d25d9d5fa9dc4fc6b69050b4",
+  "frontier": {
+    "file": "tests/unit/service/test_native_paper_order_records.py",
+    "line": 1374,
+    "function": "_controlled_manual_chain",
+    "stage": "controlled manual public history/quality readiness AFTER initial read_data._active_case yielded and BEFORE actual P4/PRIMARY/MARKET subject",
+    "stack": [
+      "market_refresh.scenario:136",
+      "market_refresh._actual_primary:50",
+      "system_journal._actual_setting_chain:514",
+      "order_records._controlled_manual_chain:1374"
+    ]
+  },
+  "scalar_fields": {
+    "coverage_count": 0,
+    "coverage_incomplete": false,
+    "coverage_gaps": 0,
+    "required_days": 30,
+    "http_pages": 3,
+    "state": "UNKNOWN",
+    "watch_added": 1,
+    "watch_already": 0,
+    "watch_unknown": 0,
+    "watch_not_trading": 0,
+    "watch_over_limit": 0,
+    "watched_count": 1,
+    "reasons": [
+      "MD-30.BOOK_SYNCING",
+      "MD-13.CANDLES_MISSING",
+      "MD-01.CONNECTION_SILENT",
+      "MD-10.DEPENDENCY_DISCONNECTED"
+    ],
+    "codes": [
+      "NTC.STALE_MARKET_DATA",
+      "NTC.MISSING_ORDER_BOOK",
+      "NTC.ABNORMAL_LATENCY"
+    ],
+    "paired_quality": {
+      "grade": "BOUNDED_SAME_PUBLISHED_PASS",
+      "same_stored_symbol": true,
+      "same_pass": true,
+      "global_state": "NO_TRADE",
+      "global_reasons": [
+        "MD-08.LOOP_LAG_FAIL",
+        "MD-52.BREADTH_FEED_FAULT",
+        "MD-05.LAG_ABOVE_WARN"
+      ],
+      "global_codes": [
+        "NTC.STALE_MARKET_DATA",
+        "NTC.ABNORMAL_LATENCY"
+      ],
+      "global_inputs": [
+        [
+          "LATENCY",
+          "LAGGING",
+          "WARN",
+          [
+            "MD-05.LAG_ABOVE_WARN"
+          ],
+          [
+            [
+              "samples",
+              264
+            ],
+            [
+              "lag_p95_ms",
+              1848
+            ],
+            [
+              "excess_ms",
+              126
+            ],
+            [
+              "lag_plus_uncertainty_ms",
+              1852
+            ]
+          ]
+        ],
+        [
+          "REST_RTT",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "rtt_fapi_ms",
+              967
+            ]
+          ]
+        ],
+        [
+          "LOOP_LAG",
+          "STALE",
+          "FAIL",
+          [
+            "MD-08.LOOP_LAG_FAIL"
+          ],
+          [
+            [
+              "samples",
+              16
+            ],
+            [
+              "loop_p99_ms",
+              3778
+            ]
+          ]
+        ],
+        [
+          "RECONNECTS",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "reconnects",
+              0
+            ],
+            [
+              "storm_n",
+              5
+            ]
+          ]
+        ],
+        [
+          "RESUME",
+          "FRESH",
+          "PASS",
+          [],
+          []
+        ],
+        [
+          "BREADTH",
+          "STALE",
+          "FAIL",
+          [
+            "MD-52.BREADTH_FEED_FAULT"
+          ],
+          [
+            [
+              "scored",
+              61
+            ],
+            [
+              "counted",
+              61
+            ],
+            [
+              "bad",
+              61
+            ]
+          ]
+        ]
+      ],
+      "symbol_inputs": [
+        [
+          "CONNECTION",
+          "DISCONNECTED",
+          "FAIL",
+          [
+            "MD-01.CONNECTION_SILENT"
+          ],
+          [
+            [
+              "silence_ms",
+              4938
+            ],
+            [
+              "limit_ms",
+              3000
+            ]
+          ]
+        ],
+        [
+          "MARK",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "age_ms",
+              1041
+            ],
+            [
+              "limit_ms",
+              4000
+            ]
+          ]
+        ],
+        [
+          "BOOK_TOP",
+          "DISCONNECTED",
+          "FAIL",
+          [
+            "MD-10.DEPENDENCY_DISCONNECTED"
+          ],
+          []
+        ],
+        [
+          "PRICE",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "deviation_cbps",
+              75
+            ]
+          ]
+        ],
+        [
+          "BOOK",
+          "UNKNOWN",
+          "UNKNOWN",
+          [
+            "MD-30.BOOK_SYNCING"
+          ],
+          [
+            [
+              "resyncs",
+              0
+            ],
+            [
+              "mismatch_streak",
+              0
+            ]
+          ]
+        ],
+        [
+          "CANDLES",
+          "UNKNOWN",
+          "UNKNOWN",
+          [
+            "MD-13.CANDLES_MISSING"
+          ],
+          [
+            [
+              "frames",
+              3
+            ]
+          ]
+        ]
+      ]
+    },
+    "boot_started": 1,
+    "boot_complete": 0,
+    "boot_partial": 0,
+    "boot_pages": 0,
+    "clock_unusable": 0,
+    "plan_refused": 0,
+    "keeper_crashes": 0,
+    "critical": [
+      [
+        "15m",
+        [
+          0,
+          false,
+          0
+        ]
+      ],
+      [
+        "1h",
+        [
+          0,
+          false,
+          0
+        ]
+      ],
+      [
+        "4h",
+        [
+          0,
+          false,
+          0
+        ]
+      ]
+    ],
+    "books": [
+      [
+        "BUFFERING",
+        null,
+        88,
+        true
+      ]
+    ],
+    "books_overflow": false,
+    "subscribed": {
+      "btcusdt@depth@100ms": 1,
+      "btcusdt@kline_1m": 1
+    },
+    "snapshots_requested": 2,
+    "snapshots_loaded": 0,
+    "snapshots_failed": 1,
+    "snapshot_faults": [
+      [
+        "TIMEOUT",
+        1
+      ]
+    ],
+    "history_pages": [
+      [
+        "15m",
+        0
+      ],
+      [
+        "1h",
+        0
+      ],
+      [
+        "4h",
+        0
+      ],
+      [
+        "1d",
+        0
+      ]
+    ],
+    "http_owner_inflight_holders": [
+      "Httpx2Transport",
+      4,
+      0
+    ],
+    "peer_ports": [
+      [
+        "127.0.0.1",
+        37599
+      ],
+      [
+        "127.0.0.1",
+        37599
+      ]
+    ],
+    "peer_overflow": false,
+    "control_overflow": false
+  },
+  "original_http_trace": {
+    "faults": [
+      [
+        9,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        5560439895
+      ],
+      [
+        5,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        7311394555
+      ],
+      [
+        6,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        7312091404
+      ],
+      [
+        7,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        11881833915
+      ],
+      [
+        10,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        13595346878
+      ],
+      [
+        8,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        13600329083
+      ],
+      [
+        11,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        15730974845
+      ],
+      [
+        9,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        17482708127
+      ],
+      [
+        12,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        17483312989
+      ],
+      [
+        6,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        21340244385
+      ],
+      [
+        10,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        21340848141
+      ],
+      [
+        11,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        24969701787
+      ],
+      [
+        7,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        24971811265
+      ],
+      [
+        12,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        26236254252
+      ],
+      [
+        8,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        26906330294
+      ],
+      [
+        13,
+        "CONNECT",
+        "TIMEOUT",
+        "deadline_expired",
+        26907000382
+      ]
+    ],
+    "overflow": true,
+    "in_flight_at_entry": 0,
+    "max_concurrent": 4,
+    "cost_observer_enabled": false,
+    "cost_measurement": "UNMEASURED",
+    "cost_count_total_max_ns": null,
+    "cost_open": null,
+    "cost_overlap": null,
+    "monitoring_masks": {
+      "global_before": 0,
+      "local_before": [
+        [
+          "GUARDED",
+          0
+        ],
+        [
+          "EXCHANGE",
+          0
+        ],
+        [
+          "SEND_ON",
+          0
+        ],
+        [
+          "COLLECT",
+          0
+        ],
+        [
+          "FAULT",
+          0
+        ],
+        [
+          "COST_QUALITY_PASS",
+          0
+        ],
+        [
+          "COST_RISK_PUBLISH",
+          0
+        ],
+        [
+          "COST_TYPED_COPY",
+          0
+        ]
+      ],
+      "global_active": 0,
+      "local_active": [
+        [
+          "GUARDED",
+          5
+        ],
+        [
+          "EXCHANGE",
+          5
+        ],
+        [
+          "SEND_ON",
+          5
+        ],
+        [
+          "COLLECT",
+          5
+        ],
+        [
+          "FAULT",
+          5
+        ],
+        [
+          "COST_QUALITY_PASS",
+          0
+        ],
+        [
+          "COST_RISK_PUBLISH",
+          0
+        ],
+        [
+          "COST_TYPED_COPY",
+          0
+        ]
+      ],
+      "expected": {
+        "GUARDED": 5,
+        "EXCHANGE": 5,
+        "SEND_ON": 5,
+        "COLLECT": 5,
+        "FAULT": 5,
+        "COST_QUALITY_PASS": 0,
+        "COST_RISK_PUBLISH": 0,
+        "COST_TYPED_COPY": 0
+      },
+      "qualified": true
+    },
+    "event_count": 128,
+    "fault_count": 16
+  },
+  "unparsed_string_fields": [
+    "state"
+  ],
+  "actual_COST_OFF_qualified": true,
+  "limits": [
+    "Actual cost-only observer OFF is established by original live masks. HTTP5 remains ON; not all observer overhead removed.",
+    "No cost CPU numbers measured; counts/open/overlap are null. One failure plus its teardown error are one selected case, not two independent cases.",
+    "Server handler pages3 are not proof of client/Store acceptance; boot_pages0 is whole-task completion, not zero accepted-page proof.",
+    "Current trace overflowtrue; faults contain fixed CONNECT/TIMEOUT/deadline_expired classification but no endpoint/frame join. No source/TCP/Clock solecause claim.",
+    "Source quality/Clock/freshness/budgets and universe unchanged."
+  ]
+}

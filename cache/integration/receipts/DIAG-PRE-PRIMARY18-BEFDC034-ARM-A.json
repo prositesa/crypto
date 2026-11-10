@@ -1,0 +1,48 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-market-primary-befdc034-arm",
+ "label": "DIAG-PRE-PRIMARY18-BEFDC034-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PRE-PRIMARY18-BEFDC034-ARM-A",
+  "--",
+  "tests/unit/service/test_native_paper_market_refresh.py",
+  "tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution"
+ ],
+ "before": {
+  "utc": "2026-11-10T05:15:37Z",
+  "head": "befdc034c2df5e541b57918e0b67669fcde9e7b7",
+  "tree": "d005c3c9702276f55815e7bd5e0878884c91ae2a",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "7b6d2d16a2e18c880a309bf3813e7c4b13b3b4111b078c4b8838b440ee989a8d"
+ },
+ "after": {
+  "utc": "2026-11-10T05:33:41Z",
+  "head": "befdc034c2df5e541b57918e0b67669fcde9e7b7",
+  "tree": "d005c3c9702276f55815e7bd5e0878884c91ae2a",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "7b6d2d16a2e18c880a309bf3813e7c4b13b3b4111b078c4b8838b440ee989a8d"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution",
+  "RED DIAG-PRE-PRIMARY18-BEFDC034-ARM-A: router pytest-A: 26 strict finding(s); pytest-A {'error': 12, 'failed': 14, 'passed': 4}; .cache/linux-gate/DIAG-PRE-PRIMARY18-BEFDC034-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

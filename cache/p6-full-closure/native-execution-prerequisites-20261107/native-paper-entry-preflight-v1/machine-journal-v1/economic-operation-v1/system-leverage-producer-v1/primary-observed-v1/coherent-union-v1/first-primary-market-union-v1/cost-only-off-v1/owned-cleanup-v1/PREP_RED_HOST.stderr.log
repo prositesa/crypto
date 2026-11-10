@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "\\?\C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\machine-journal-v1\economic-operation-v1\system-leverage-producer-v1\primary-observed-v1\coherent-union-v1\first-primary-market-union-v1\cost-only-off-v1\owned-cleanup-v1\HOST_OWNERSHIP_CONTROLS.py", line 23, in <module>
+    exec(compile(ast.Module(body=nodes,type_ignores=[]),"<exact_AST_extracted_observer>","exec"),ns)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<exact_AST_extracted_observer>", line 835, in <module>
+  File "C:\Python314\Lib\dataclasses.py", line 1440, in wrap
+    return _process_class(cls, init, repr, eq, order, unsafe_hash,
+                          frozen, match_args, kw_only, slots,
+                          weakref_slot)
+  File "C:\Python314\Lib\dataclasses.py", line 1055, in _process_class
+    and _is_type(type, cls, dataclasses, dataclasses.KW_ONLY,
+        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 _is_kw_only))):
+                 ^^^^^^^^^^^^
+  File "C:\Python314\Lib\dataclasses.py", line 814, in _is_type
+    ns = sys.modules.get(cls.__module__).__dict__
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?

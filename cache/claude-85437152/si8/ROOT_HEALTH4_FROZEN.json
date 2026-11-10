@@ -1,0 +1,38 @@
+{
+  "format": "root.si8.health4.successor.v1",
+  "head": "2685664bf95d0b73d8c47cb3853c2a33b94f4fa7",
+  "tree": "bc689a3cf35d0136a638c558b4783445c53de513",
+  "parent": "23c0a3ac92648e9d03ecd67356ee385f11d98685",
+  "source_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\si8-root-pair-client",
+  "health_sha256": "785196a55078fed3bcfeb8c8fb8702661d24e9ef1236364945814f2c7cb3e321",
+  "changed_selectors": [
+    {
+      "selector": "tests/unit/deploy/test_sbox_health.py::test_installed_command_refuses_an_argument_with_no_output",
+      "AST_literal_cases": 1,
+      "line": 263
+    },
+    {
+      "selector": "tests/unit/deploy/test_sbox_health.py::test_health_sh_has_valid_shell_syntax",
+      "AST_literal_cases": 1,
+      "line": 347
+    },
+    {
+      "selector": "tests/unit/deploy/test_sbox_health.py::test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role",
+      "AST_literal_cases": 8,
+      "line": 450
+    },
+    {
+      "selector": "tests/unit/deploy/test_sbox_health.py::test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role",
+      "AST_literal_cases": 8,
+      "line": 523
+    }
+  ],
+  "expected_runtime_cases": 18,
+  "all_six_pairing_inputs_and_manifest_exact23c": true,
+  "existing_e11_static3_inverse": {
+    "handover_sha256": "8e0eeef070ef7d4a20f96a61ca4e82933bd0c0d4d2af9cab91722a10fe2bb219",
+    "inverse_sha256": "b2c052415dd5767c23f41266f5f1bbdb5003a6fe5a304ff3ff657efea0fdb2af"
+  },
+  "prior_pair98_actual_result_sha256": "ef12ba70d095333aae50c836915eda23c96ccc99768c2f0a9ea8ad7bdcfc0de5",
+  "qualification": "SOURCE_FROZEN_PG_AND_CHANGED18_UNRUN; preserve23cPGRED4; no98replay orwholeacceptance"
+}

@@ -1,0 +1,7 @@
+base origin/main merge-base d5187e901, HEAD 23c0a3ac9, 56 changed files (47 .py)
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - guard (lesson 6): tests/unit/deploy/test_sbox_health.py:263 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner
+ - guard (lesson 6): tests/unit/deploy/test_sbox_health.py:341 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner
+ - guard (lesson 6): tests/unit/deploy/test_sbox_health.py:483 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner
+ - guard (lesson 6): tests/unit/deploy/test_sbox_health.py:545 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner

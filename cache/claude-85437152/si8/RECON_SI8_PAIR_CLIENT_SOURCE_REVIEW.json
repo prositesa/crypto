@@ -1,0 +1,143 @@
+{
+  "format": "recon.si8.pair_client.same_integrated_source_review.v1",
+  "reviewer": "Recon /root/recon_takeover /win-naji; independent nonauthor",
+  "review_time_utc": "2026-11-10T07:00:33.276758+00:00",
+  "disposition": "CLOSED0_SOURCE_ONLY",
+  "findings": [],
+  "source_head": "23c0a3ac92648e9d03ecd67356ee385f11d98685",
+  "tree": "39d53b02411f2c476c19ffeff0ed06230f12ae5a",
+  "base": "2ab432a65a23dc9fb0f77b55489b8b9e5380c4c8",
+  "frozen_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si8-pair-23c-pg",
+  "actual_clean_source_before_after": true,
+  "effective_plan_sha256": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+  "effective_scope": "Existing P6 SI8/4.4/4.8 trusted Root pair list/approve/reject, Linux only; no Core write/new secret/permission or later-phase scope. Q-SI3-1/A3 unchanged.",
+  "inputs_sha256": {
+    "ROOT_PAIR_CLIENT_SOURCE_WIP.json": "fd80266b3922e33375ffa5595fb24bf560d7693320ae7ad07879255029825cd8",
+    "ROOT_PAIR_CLIENT_CURRENT_INVERSE.json": "90ba72d078b5902fea0bccf2e89bb63b3e5632a0730e551b747403fa1a272224",
+    "UID_PAIR_REFERENCE_SOURCE_PACKET.json": "9fef812e0811a1542037460a466ec2353ef45c137c0a17d528e116de383eea78",
+    "ROOT_PAIR_CLIENT_ENGINEERING_CLAIM.json": "077fe4542c72a3a0825482f2bec6d69c83fd5fd3690c1c53028a940681f63720",
+    "ROOT_PAIR_MANIFEST_WIP_PROOF.json": "168833262da784ff12b02d3a566bc6b179ba1c6d4888b5f3ac3b8736af979568",
+    "ROOT_PAIR98_ACTUAL_RESULT.json": "ef12ba70d095333aae50c836915eda23c96ccc99768c2f0a9ea8ad7bdcfc0de5",
+    "ROOT_PAIR23C_PG_RED4_DEPENDENCY.json": "49c1a1d0cc9c91afd3150cada8aa5131cfde065a2fed149346fc7f4654fb2c29",
+    "RECON_PAIR23C_INDEPENDENT_INVERSES.json": "ce252432b03cbb60805574cda2c88649084aeee8c3799a0316ed3dcfc6981c39"
+  },
+  "source_hashes": {
+    "deploy/router/safebox_state.py": "f558e661c3585fb6635c33949d5f3bdfa7cbade4cb8860b237e726b949f3d9ea",
+    "deploy/router/supervisor_image.py": "07216898455b7677f052bce5ac4d3e8cb9e623caeff43a60fb90b87ef8ca4905",
+    "src/trader_safebox/approve/pairing.py": "8e74191dd0210e86bb35bb8af0004d5901eeeecee783df1768b9c63b94e3cda5",
+    "tests/safebox/approve/test_pairing.py": "1909ca57737e3a8e73af47e6f663d1845eccd1a9f4bfacf94b7b2c18fd30f2a0",
+    "tests/safebox/approve/test_pairing_root_reference.py": "26d72a6bb31edf2e8398587a0f90b2e3e99b7310b492adbd3f079f2d46a1b401",
+    "tests/unit/deploy/test_safebox_pair_client.py": "d166742074a5b3f7054af2ad88307cccdabe0b0cfb0ae688becbbe870d7bb694"
+  },
+  "reviewed_named_nodes_and_lines": {
+    "deploy/router/safebox_state.py": {
+      "PairControlError": {
+        "line": 1517,
+        "end_line": 1518
+      },
+      "_pair_arguments": {
+        "line": 1521,
+        "end_line": 1534
+      },
+      "_pair_public_row": {
+        "line": 1537,
+        "end_line": 1550
+      },
+      "_pair_rows": {
+        "line": 1553,
+        "end_line": 1586
+      },
+      "_pair_decision": {
+        "line": 1589,
+        "end_line": 1612
+      },
+      "_pair_exchange": {
+        "line": 1615,
+        "end_line": 1673
+      },
+      "_pair_current": {
+        "line": 1676,
+        "end_line": 1687
+      },
+      "_pair_call": {
+        "line": 1690,
+        "end_line": 1714
+      },
+      "run_pair": {
+        "line": 1717,
+        "end_line": 1775
+      }
+    },
+    "deploy/router/supervisor_image.py": {
+      "SboxPairModule": {
+        "line": 3294,
+        "end_line": 3302
+      },
+      "_sbox_pair": {
+        "line": 3305,
+        "end_line": 3325
+      },
+      "_wrapper": {
+        "line": 3328,
+        "end_line": 3360
+      }
+    },
+    "src/trader_safebox/approve/pairing.py": {
+      "list_root": {
+        "line": 342,
+        "end_line": 360
+      },
+      "approve_root": {
+        "line": 362,
+        "end_line": 368
+      },
+      "reject_root": {
+        "line": 370,
+        "end_line": 376
+      },
+      "_conditional_root": {
+        "line": 378,
+        "end_line": 426
+      }
+    }
+  },
+  "independent_qualification": {
+    "source_manifest_and_inverse_proof_sha256": "ce252432b03cbb60805574cda2c88649084aeee8c3799a0316ed3dcfc6981c39",
+    "state_old55_nodes_ASTexact": true,
+    "image_old130_nodes_except_wrapper_exact_wrapper_inverse_exact": true,
+    "pairing_old19methods_only3changed_plus1new": true,
+    "legacy_approve_reject_tail_and_decide_exact": true,
+    "all_other_old_pairing_module_nodes_exact_except_ROOT_REFERENCE_LEN": true,
+    "existing_pairing_test_old15functions_only_one_schema_adaptation_changed": true,
+    "manifest": "328\u2192329; exactly two SHA rows replaced plus new root_reference test. Other rows/fields/rules exact and all three changed pins match actual bytes.",
+    "kernel": "Original supervisor.py unchanged, SHA8aa667ea63997e556461d40c191d53646afc5cff0b50d46108b363f0d3a4db53. No kernel/proc/role/mount primitive edits.",
+    "whole_test_files_read": [
+      "tests/unit/deploy/test_safebox_pair_client.py (675 lines,20 functions/86 literal cases)",
+      "tests/safebox/approve/test_pairing_root_reference.py (182 lines,6 functions/11 literal cases)",
+      "tests/safebox/approve/test_pairing.py (whole old file; sole changed legacy schema/oracles read)"
+    ],
+    "reserved_pytest_request_names": false
+  },
+  "source_disposition": {
+    "closed_cli": "Only pair list or approve/reject plus exact XXX-XXX accepted before Kernel/role path. Actual run_pair independently requires Linux/resuid0/resgid0. No arbitrary verb/path/FD input.",
+    "original_context": "Image uses original load_kernel, current LIVE sbox role transaction, authenticated installed _sbox_program census and held-root _image_module. run_pair reuses original process-generation/namespace, state-mount, SO_PEERCRED daemon-child checks before/after exchanges; second exchange must join same captured daemon. These checks are not replaced by modeled tests.",
+    "wire": "New _pair_exchange sends exactly one bounded v1 plain frame with canonical JSON; no rights, retries or mandatory EOF wait on persistent root server. Existing original no-ancillary _reply_piece/_ReplyReader retain received-FD cleanup/size/clock bounds. Original serve_root61..84 is persistent and accepts registered Root matrix verbs only.",
+    "confirmation": "List connection exits before prompt; exact typed public preview shown, literal y/Y line only. Cancel/EOF does not send decision. Conditional second request contains display_id+previewed expected_ref, and decision output must match public preview/verb. Lost reply/owner drift returns fixed unconfirmed, never automatic retry.",
+    "precise_row": "Pairing._conditional_root validates reference grammar, holds original Python lock, BEGIN IMMEDIATE then samples clock. SELECT/UPDATE both bind actual original request_id+code+PENDING+unexpired and demand changed1 before success. Expired/reused code cannot redirect prior preview; concurrent/repeated decision refuses after first commit. Legacy code-only API and web/device/finish bodies remain exact.",
+    "privacy": "expected_ref is existing non-secret request_id, carried only through original Root handler table and held client memory; public CLI list/preview/result excludes it. Original pending/view/web path unchanged and token/cookie hashing/single-use finish unchanged. Fixed errors suppress raw frame/private exception text; printable ASCII device/source/display schema prevents terminal control characters.",
+    "tests": "New wire tests use real local socket framing and FD disposal; CLI identity fixtures explicitly MODEL and do not establish Root/daemon/role/source custody. New reference tests use actual SQLite row, clock/lock/write turn, expiry-code reuse, concurrency, reopen and lost observer. No manufactured actual device or financial permission."
+  },
+  "existing_execution_evidence_reused": {
+    "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-SI8PAIR98-23C0A3AC-X86-A.json",
+    "receipt_sha256": "570bb93fcba17d8e5424671d986b46ae23990ed0c7f0cd19a42a259d84e11b5d",
+    "actual": "New client86 + new reference11 + changed legacy1 =98 PASS, source clean/unchanged, local x86_64/Python3.14.8 diagnostic. Original raw/summary read; no execution by reviewer.",
+    "grade": "DIAGNOSTIC_NOT_QUALIFYING; not authoritative/RootActor/device/image/release acceptance",
+    "current_pregate": "Original23c RED4 inherited health captured-subprocess boundaries retained. Later health-only successor not reviewed here; no false currentPG GREEN."
+  },
+  "limits_and_remaining": [
+    "No project/test imports, tests/PG/native/gates, source/HANDOFF/main/MANIFEST edits by reviewer. Cache report only.",
+    "Actual composed governed Root+daemon socket/namespace/role/mount transaction, real device pairing, current authoritative gates, image/release/deployment and full P5/P6 acceptance remain OPEN.",
+    "Existing kernel/role/source-auth primitives are unchanged and reused, not comprehensively re-proven by the new MODEL client tests.",
+    "Review closes only this exact23c source batch, not later health patch or whole SI8/full phase."
+  ]
+}

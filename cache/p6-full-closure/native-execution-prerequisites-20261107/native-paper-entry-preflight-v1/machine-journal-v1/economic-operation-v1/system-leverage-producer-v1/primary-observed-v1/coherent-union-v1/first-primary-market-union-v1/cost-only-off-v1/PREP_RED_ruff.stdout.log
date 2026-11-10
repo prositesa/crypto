@@ -1,0 +1,21 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_native_paper_order_records.py:967:9
+    |
+965 |             (name, sys.monitoring.get_local_events(tool, code)) for code, name in all_codes.items()
+966 |         )
+967 |         assert global_before == 0 and all(mask == 0 for _name, mask in local_before)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+968 |         for event, callback in callbacks:
+969 |             sys.monitoring.register_callback(tool, event, callback)
+    |
+help: Break down assertion into multiple parts
+    |
+966 |         )
+    -         assert global_before == 0 and all(mask == 0 for _name, mask in local_before)
+967 +         assert global_before == 0
+968 +         assert all(mask == 0 for _name, mask in local_before)
+969 |         for event, callback in callbacks:
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

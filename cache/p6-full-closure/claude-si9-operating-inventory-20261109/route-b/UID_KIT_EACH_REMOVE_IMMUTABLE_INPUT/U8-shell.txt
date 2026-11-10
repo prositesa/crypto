@@ -1,0 +1,6 @@
+<<VERIFY:V_SHELL:trader-si9b-sbox>>
+sh /mnt/si9b-tool/census.sh
+sh /mnt/si9b-tool/ready.sh KEY_MISSING; echo "SI9B-EXIT ready $?"
+exit
+/log/print where message~"SI9B-|WORKSHOP_|SBOX_|SELFTEST_|CONSENT_|IMAGE |trader-si9b-"
+/import file-name=nvme1/test/data/si9b-xfer/kit/S-sbox.rsc verbose=yes

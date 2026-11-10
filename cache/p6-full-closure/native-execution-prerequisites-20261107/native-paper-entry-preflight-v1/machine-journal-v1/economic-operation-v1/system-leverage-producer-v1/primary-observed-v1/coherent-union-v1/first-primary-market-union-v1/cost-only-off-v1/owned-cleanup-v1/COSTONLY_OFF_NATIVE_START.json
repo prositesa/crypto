@@ -1,0 +1,24 @@
+{
+  "head": "748c1b2e65d766e2bfc430f0338cf8c9346f3976",
+  "tree": "0102ef7bc61fa266c83b4c995f36176ba8c7c1db",
+  "label": "DIAG-COSTONLY-OFF-748C1B2E-ARM-A",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-cost-owned-off-748c1b2e-arm",
+  "command": [
+    "router-pytest",
+    "--leg",
+    "A",
+    "--label",
+    "DIAG-COSTONLY-OFF-748C1B2E-ARM-A",
+    "--",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt"
+  ],
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+  "tool_sha256": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+  "packet_sha256": "6c130ceb0d80319644cd1d9affc82c2168b56f0621a888b490b5420a9389952b",
+  "pg_result_sha256": "1cb821f63a2bd33cf2de8a4fa136d1e48a70eda91c3a78f1ca69b1c5c36e322f",
+  "scope_cases": 1,
+  "scope_argv": 1,
+  "target": "original root@172.31.0.3:int22",
+  "status": "STARTING_AFTER_ROOT_QUEUE_RELEASE",
+  "grade": "DIAGNOSTIC_NOT_QUALIFYING; strict warnings/oracles held; no14/4cold/3/19 replay; OFFcost None/UNMEASURED not performance or native acceptance"
+}

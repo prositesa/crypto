@@ -1,0 +1,51 @@
+{
+  "format": "recon.cost_only_off.source_proof.v1",
+  "claim_head": "b3db8ca0c90327f4575612cdea97e2d7ebcaaf1d",
+  "base": "a92b0306361602e81c96e4bd8c78bde3dea1fdfe",
+  "details": {
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "sha256": "14ae7d46cd7279af05c9c17378db1491dcb27b378c8b24b9f721e59827c4504a",
+      "changed_nodes": [
+        "_OriginalHttpObservation",
+        "_observe_original_http",
+        "_controlled_manual_chain"
+      ],
+      "all_other_top_level_nodes_exact": true,
+      "observation_class_inverse_after_only_new_DATA_and_None_output": true,
+      "record_cost_record_begin_returned_exact": true,
+      "default_ON_exact_HTTP5_plus_COST3_Code_mapping": true,
+      "OFF_only_COST3_not_activated": true,
+      "timer_10s_callback_args_exact": true,
+      "no_global_set_events": true,
+      "existing_local_activation_cleanup_callbacks_same_operations": true,
+      "all_original_assertions_preserved": 213
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "sha256": "000951745c59af1f2fa6b5a6155693e07342da5ec03abee88adba17cd87f0773",
+      "changed_nodes": [
+        "_actual_setting_chain"
+      ],
+      "all_other_top_level_nodes_exact": true,
+      "all_original_assertions_preserved": 245
+    },
+    "tests/unit/service/test_native_paper_market_refresh.py": {
+      "sha256": "8e8cf8cf91e975a2560c84ef3fb214f8e7276648164d26094da172000d048d74",
+      "changed_nodes": [
+        "_actual_primary",
+        "test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt"
+      ],
+      "all_other_top_level_nodes_exact": true,
+      "all_original_assertions_preserved": 108
+    }
+  },
+  "all_product_tool_config_peer_deadline_quality_inputs_unchanged": true,
+  "original_test_payloads_oracles_and_all_other_functions_exact": true,
+  "default_true_restored_inverses_exact": true,
+  "only_selected_firstfailed_positive_passes_false": true,
+  "masks": "Inside own tool: passive get_events +8local before/active/retired; expected0global, HTTP5START|RETURN, COST3zero whenOFF; no globalwrite/unownedtoolchange",
+  "original_exception_preservation": "New cleanup mismatch throws only if no active original exception; originalerror object not inspected/logged. All original cleanup calls and checks retained.",
+  "output": "OFF cost_count_total_max_ns/cost_open/cost_overlap None and UNMEASURED, never zero. Actualmask qualification/retirement separate.",
+  "static_sha256": "b979f131a29a28c105965a1ea9a1df645d58b51c1b5c1aa402b80e1dedd9db2b",
+  "native": "UNRUN; single originalfailedpositive only, no14/4cold/3/19 rerun",
+  "preparation": "Signature trailingcomma and split-new-assertion Ruff preparation failures retained; no source/gate acceptance inferred."
+}

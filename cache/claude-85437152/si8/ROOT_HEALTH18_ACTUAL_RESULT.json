@@ -1,0 +1,95 @@
+{
+  "actual": {
+    "findings": [],
+    "head": "unknown",
+    "label": "DIAG-SI8HEALTH18-2685664B-X86-A",
+    "machine": "x86_64",
+    "max_rss_kib": 68860,
+    "python": "3.14.8",
+    "started_utc": "2026-11-10T07:03:00.574509+00:00",
+    "steps": {
+      "install": {
+        "exit": 0,
+        "seconds": 1.7,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "report": {
+          "deselected": 0,
+          "exit_status": 0,
+          "failures": [],
+          "outcomes": {
+            "passed": 18
+          },
+          "skip_ids": {},
+          "skips": {}
+        },
+        "seconds": 1.6,
+        "tail": ""
+      },
+      "snapshot": {
+        "directories": 203,
+        "exit": 0,
+        "files": 2508,
+        "seconds": 29.5,
+        "skipped": 0,
+        "tail": "{\"files\": 2508, \"directories\": 203, \"skipped\": 0}"
+      }
+    },
+    "verdict": "GREEN"
+  },
+  "cases": 18,
+  "exit": 0,
+  "format": "root.si8.health18.actual-diagnostic.v1",
+  "head": "2685664bf95d0b73d8c47cb3853c2a33b94f4fa7",
+  "identity": "FULL_RAW_BLOB_SHA1_AND_SHA256_BEFORE_AFTER_EXACT",
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING; no98replay/no54paths wholeacceptance",
+  "receipt": {
+    "after": {
+      "head": "2685664bf95d0b73d8c47cb3853c2a33b94f4fa7",
+      "status_porcelain": [],
+      "tracked_files": 2507,
+      "tracked_index_sha256": "c3f4a108c22b866827858e423d24474916b754279f791853b53f0aae2698b52a",
+      "tree": "bc689a3cf35d0136a638c558b4783445c53de513",
+      "utc": "2026-11-10T07:03:34Z"
+    },
+    "before": {
+      "head": "2685664bf95d0b73d8c47cb3853c2a33b94f4fa7",
+      "status_porcelain": [],
+      "tracked_files": 2507,
+      "tracked_index_sha256": "c3f4a108c22b866827858e423d24474916b754279f791853b53f0aae2698b52a",
+      "tree": "bc689a3cf35d0136a638c558b4783445c53de513",
+      "utc": "2026-11-10T07:02:58Z"
+    },
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "A",
+      "--label",
+      "DIAG-SI8HEALTH18-2685664B-X86-A",
+      "--",
+      "tests/unit/deploy/test_sbox_health.py::test_installed_command_refuses_an_argument_with_no_output",
+      "tests/unit/deploy/test_sbox_health.py::test_health_sh_has_valid_shell_syntax",
+      "tests/unit/deploy/test_sbox_health.py::test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role",
+      "tests/unit/deploy/test_sbox_health.py::test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role"
+    ],
+    "exit": 0,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "label": "DIAG-SI8HEALTH18-2685664B-X86-A",
+    "result_lines": [
+      "GREEN DIAG-SI8HEALTH18-2685664B-X86-A: pytest-A"
+    ],
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si8-health4-268-pg"
+  },
+  "selectors": [
+    "tests/unit/deploy/test_sbox_health.py::test_installed_command_refuses_an_argument_with_no_output",
+    "tests/unit/deploy/test_sbox_health.py::test_health_sh_has_valid_shell_syntax",
+    "tests/unit/deploy/test_sbox_health.py::test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role",
+    "tests/unit/deploy/test_sbox_health.py::test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role"
+  ],
+  "source_or_HF_changed": false,
+  "tree": "bc689a3cf35d0136a638c558b4783445c53de513"
+}

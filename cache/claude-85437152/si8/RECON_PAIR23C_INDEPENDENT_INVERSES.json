@@ -1,0 +1,222 @@
+{
+  "format": "recon.si8.pair.independent_source_inverses.v1",
+  "head": "23c0a3ac92648e9d03ecd67356ee385f11d98685",
+  "base": "2ab432a65a23dc9fb0f77b55489b8b9e5380c4c8",
+  "source_hashes": {
+    "deploy/router/safebox_state.py": "f558e661c3585fb6635c33949d5f3bdfa7cbade4cb8860b237e726b949f3d9ea",
+    "deploy/router/supervisor_image.py": "07216898455b7677f052bce5ac4d3e8cb9e623caeff43a60fb90b87ef8ca4905",
+    "src/trader_safebox/approve/pairing.py": "8e74191dd0210e86bb35bb8af0004d5901eeeecee783df1768b9c63b94e3cda5",
+    "tests/safebox/approve/test_pairing.py": "1909ca57737e3a8e73af47e6f663d1845eccd1a9f4bfacf94b7b2c18fd30f2a0",
+    "tests/safebox/approve/test_pairing_root_reference.py": "26d72a6bb31edf2e8398587a0f90b2e3e99b7310b492adbd3f079f2d46a1b401",
+    "tests/unit/deploy/test_safebox_pair_client.py": "d166742074a5b3f7054af2ad88307cccdabe0b0cfb0ae688becbbe870d7bb694"
+  },
+  "nodes": {
+    "deploy/router/safebox_state.py": {
+      "old_nodes": 55,
+      "new_nodes": [
+        "PairControlError",
+        "_pair_arguments",
+        "_pair_call",
+        "_pair_current",
+        "_pair_decision",
+        "_pair_exchange",
+        "_pair_public_row",
+        "_pair_rows",
+        "run_pair"
+      ],
+      "old_changed": [],
+      "all_other_old_nodes_ASTexact": true
+    },
+    "deploy/router/supervisor_image.py": {
+      "old_nodes": 130,
+      "new_nodes": [
+        "SboxPairModule",
+        "_sbox_pair"
+      ],
+      "old_changed": [
+        "_wrapper"
+      ],
+      "all_other_old_nodes_ASTexact": true
+    },
+    "src/trader_safebox/approve/pairing.py": {
+      "old_Pairing_methods": 19,
+      "changed_old": [
+        "list_root",
+        "approve_root",
+        "reject_root"
+      ],
+      "new_methods": [
+        "_conditional_root"
+      ],
+      "legacy_approve_reject_tail_ASTexact": true,
+      "all_other_methods_and_module_top_ASTexact": true
+    },
+    "tests/safebox/approve/test_pairing.py": {
+      "old_functions": 15,
+      "only_changed": [
+        "test_start_status_approve_and_finish_store_only_the_hash_of_each_token"
+      ],
+      "all_other_functions_ASTexact": true
+    }
+  },
+  "manifest": {
+    "old": 328,
+    "new": 329,
+    "only_changed_SHA_rows": [
+      "src/trader_safebox/approve/pairing.py",
+      "tests/safebox/approve/test_pairing.py"
+    ],
+    "only_added": [
+      "tests/safebox/approve/test_pairing_root_reference.py"
+    ],
+    "every_other_row_and_top_field_exact": true,
+    "all_changed_pins_match_bytes": true
+  },
+  "kernel_byteexact": true,
+  "literal_cases": {
+    "tests/unit/deploy/test_safebox_pair_client.py": {
+      "test_functions": 20,
+      "literal_cases": 86,
+      "items": [
+        {
+          "name": "test_pair_exchange_uses_one_plain_frame_without_waiting_for_server_eof",
+          "line": 139,
+          "cases": 3
+        },
+        {
+          "name": "test_pair_exchange_refuses_actual_incomplete_prefix_or_body",
+          "line": 151,
+          "cases": 4
+        },
+        {
+          "name": "test_pair_exchange_refuses_declared_oversize_before_reading_body",
+          "line": 160,
+          "cases": 3
+        },
+        {
+          "name": "test_pair_exchange_refuses_uncorrelated_or_nonclosed_reply",
+          "line": 180,
+          "cases": 7
+        },
+        {
+          "name": "test_pair_exchange_closes_unsolicited_received_fd_and_keeps_original",
+          "line": 187,
+          "cases": 1
+        },
+        {
+          "name": "test_pair_exchange_refuses_other_verbs_before_sending_any_byte",
+          "line": 210,
+          "cases": 4
+        },
+        {
+          "name": "test_pair_rows_accepts_the_three_original_public_previews_and_internal_refs",
+          "line": 218,
+          "cases": 1
+        },
+        {
+          "name": "test_pair_rows_refuses_one_malformed_or_ambiguous_preview_without_echo",
+          "line": 257,
+          "cases": 22
+        },
+        {
+          "name": "test_pair_decision_requires_the_original_public_preview",
+          "line": 268,
+          "cases": 2
+        },
+        {
+          "name": "test_pair_decision_keeps_original_fixed_refusal_as_unconfirmed_data",
+          "line": 275,
+          "cases": 2
+        },
+        {
+          "name": "test_pair_decision_refuses_unrelated_or_extra_reply_fields",
+          "line": 291,
+          "cases": 7
+        },
+        {
+          "name": "test_closed_pair_cli_refuses_before_kernel_or_role_lookup",
+          "line": 323,
+          "cases": 12
+        },
+        {
+          "name": "test_pair_client_needs_actual_root_before_role_or_socket_io",
+          "line": 336,
+          "cases": 1
+        },
+        {
+          "name": "test_image_pair_route_passes_original_clock_role_and_source_basis",
+          "line": 346,
+          "cases": 1
+        },
+        {
+          "name": "test_image_pair_client_failure_never_echoes_private_exception",
+          "line": 387,
+          "cases": 1
+        },
+        {
+          "name": "test_pair_list_prints_only_public_fields_over_the_original_client_flow",
+          "line": 558,
+          "cases": 1
+        },
+        {
+          "name": "test_confirmed_model_route_sends_only_the_exact_preview_ref_after_list_close",
+          "line": 579,
+          "cases": 2
+        },
+        {
+          "name": "test_negative_or_eof_prompt_never_sends_a_decision",
+          "line": 606,
+          "cases": 5
+        },
+        {
+          "name": "test_changed_modeled_owner_after_prompt_refuses_before_decision_bytes",
+          "line": 630,
+          "cases": 4
+        },
+        {
+          "name": "test_model_decision_may_have_happened_but_lost_confirmation_is_never_retried",
+          "line": 654,
+          "cases": 3
+        }
+      ]
+    },
+    "tests/safebox/approve/test_pairing_root_reference.py": {
+      "test_functions": 6,
+      "literal_cases": 11,
+      "items": [
+        {
+          "name": "test_conditional_preview_is_root_only_and_original_finish_still_issues_once",
+          "line": 24,
+          "cases": 1
+        },
+        {
+          "name": "test_expired_code_reuse_cannot_redirect_old_preview",
+          "line": 53,
+          "cases": 1
+        },
+        {
+          "name": "test_malformed_reference_never_falls_back_to_code",
+          "line": 88,
+          "cases": 6
+        },
+        {
+          "name": "test_wrong_reference_and_concurrent_decisions_change_exactly_one_row",
+          "line": 105,
+          "cases": 1
+        },
+        {
+          "name": "test_original_sqlite_reopen_retains_reference_and_lost_reply_is_not_a_retry",
+          "line": 129,
+          "cases": 1
+        },
+        {
+          "name": "test_conditional_clock_is_sampled_only_inside_owned_lock_and_sqlite_write_turn",
+          "line": 152,
+          "cases": 1
+        }
+      ]
+    }
+  },
+  "actual_source_clean_before_after": true,
+  "no_imports_tests_native_or_source_edits": true
+}

@@ -225,6 +225,18 @@ class Parser:
             if not re.fullmatch(r"[1-9][0-9]*s", seconds):
                 raise RosSyntaxError("only a fixed seconds delay is modelled")
             return ("delay", int(seconds[:-1]))
+        if value in ("/container/start", "/container/stop"):
+            return ("container-act", value.rsplit("/", 1)[1], self.primary(), [])
+        if value == "/container/set":
+            target, changes = self.primary(), []
+            while self.peek() not in (("NL", "\n"), ("OP", ";"), ("OP", "}"), ("EOF", "")):
+                field = self.expect("WORD")
+                if field not in ("mountlists", "envlists"):
+                    raise RosSyntaxError("only original closed scripted set fields are modelled")
+                self.expect("OP", "=")
+                offered = ("const", self.take()[1]) if self.peek()[0] == "WORD" else self.primary()
+                changes.append((field, offered))
+            return ("container-act", "set", target, changes)
         if value.startswith("/") and value.endswith("/remove"):
             return ("remove", value[: -len("/remove")], self.primary())
         raise RosSyntaxError(f"statement {value!r} outside the subset")
@@ -358,15 +370,22 @@ def _eq(a: object, b: object) -> bool:
     return type(a) is type(b) and a == b
 
 
+class FirstEffectReached(Exception):
+    """Intentional prefix-only DATA-model stop after recording the real parsed act."""
+
+
 class Ros:
     """RouterOS menus as ordered row tables; ids are '*<n>' strings, find returns a list of ids."""
 
-    def __init__(self, tables: dict[str, list[dict]], hooks=()) -> None:
+    def __init__(self, tables: dict[str, list[dict]], hooks=(), first_effect_only=False) -> None:
         self.tables = copy.deepcopy(tables)
         self.hooks = list(hooks)
         self.puts: list[str] = []
         self.removed: list[tuple[str, dict]] = []
         self.logs: list[str] = []
+        self.effects: list[tuple] = []
+        self.gets: list[tuple] = []
+        self.first_effect_only = first_effect_only
 
     def rows(self, menu: str) -> list[dict]:
         if menu not in self.tables:
@@ -450,7 +469,9 @@ class Ros:
         if tag == "find":
             return [row[".id"] for row in self.rows(node[1]) if self.match(node[2], row, scope)]
         if tag == "get":
-            return self.one(node[1], self.eval(node[2], scope)).get(node[3])
+            target = self.eval(node[2], scope)
+            self.gets.append((node[1], copy.deepcopy(target), node[3]))
+            return self.one(node[1], target).get(node[3])
         if tag == "config-get":
             config = self.rows("/container/config")
             if len(config) != 1:
@@ -528,12 +549,23 @@ class Ros:
             for prefix, hook in self.hooks:
                 if prefix == "DELAY":
                     hook(self.tables)
+        elif tag == "container-act":
+            row = self.one("/container", self.eval(st[2], scope))
+            changes = {name: self.eval(value, scope) for name, value in st[3]}
+            self.effects.append((st[1], row[".id"], copy.deepcopy(changes)))
+            if st[1] == "set":
+                row.update(changes)
+            else:
+                row["status"] = "running" if st[1] == "start" else "stopped"
+            if self.first_effect_only:
+                raise FirstEffectReached
         elif tag == "remove":
             target = self.eval(st[2], scope)
             for one_id in target if isinstance(target, list) else [target]:
                 row = self.one(st[1], one_id)
                 self.rows(st[1]).remove(row)
                 self.removed.append((st[1], row))
+                self.effects.append(("remove", st[1], row[".id"]))
                 for prefix, hook in self.hooks:
                     if prefix == "REMOVED":
                         hook(self.tables)
@@ -541,21 +573,32 @@ class Ros:
             raise RosSyntaxError(tag)
 
 
-def execute(text: str, tables: dict[str, list[dict]], hooks=()) -> dict:
+def execute(text: str, tables: dict[str, list[dict]], hooks=(), *, first_effect_only=False) -> dict:
     """Run one rendered file (placeholders filled for simulation only) and return what actually happened."""
+    if first_effect_only:
+        lines = text.splitlines(keepends=True)
+        last = next(i for i, line in enumerate(lines) if not line.lstrip().startswith("#") and re.search(r"/container/(?:set|start|stop) ", line))
+        text = "".join(lines[:last + 1])
+        # Close only the lexical block scopes around this real original act. Later code is not qualified here.
+        depth = text.count("{") - text.count("}")
+        if depth < 0:
+            raise RosSyntaxError("invalid first-act prefix")
+        text += "\n" + "}\n" * depth
     for placeholder, fill in SIM_FILLS.items():
         text = text.replace(placeholder, fill)
-    ros = Ros(tables, hooks)
-    error = None
+    ros = Ros(tables, hooks, first_effect_only)
+    error, prefix_reached = None, False
     try:
         if "<<VERIFY:" in text:
             raise RosSyntaxError("unfilled VERIFY placeholder")
         ros.run_body(Parser(tokenize(text)).program(), [{}])
+    except FirstEffectReached:
+        prefix_reached = True
     except RosScriptError as exc:
         error = str(exc)
     except (RosSyntaxError, RosRuntimeError) as exc:
         error = f"INTERPRETER {type(exc).__name__}: {exc}"
-    return {"error": error, "puts": ros.puts, "removed": ros.removed, "tables": ros.tables}
+    return {"error": error, "puts": ros.puts, "removed": ros.removed, "tables": ros.tables, "effects": ros.effects, "gets": ros.gets, "scope": "PREFIX_FIRST_EFFECT" if first_effect_only else "WHOLE_MODELLED_SCRIPT", "prefix_reached": prefix_reached}
 
 
 # --- RouterOS-print-shaped DATA ---------------------------------------------------------------------------
@@ -633,13 +676,11 @@ def owned_rows(setup: str) -> dict[str, list[dict]]:
         )
     ]
     containers = [
-        {"name": m[3], "root-dir": m[1], "layer-dir": m[2], "mountlists": m[0], "status": "stopped"}
+        {"interface": m[0], "envlists": m[1] or "", "mountlists": m[2], "root-dir": m[3],
+         "layer-dir": m[4], "name": m[5], "status": "stopped", "tag": "SIM-original-image:" + m[5]}
         for m in re.findall(
-            r"^/container/add file=\S+ interface=\S+ (?:envlists=\S+ )?mountlists=(\S+) root-dir=(\S+)"
-            r" layer-dir=(\S+) name=(\S+) ",
-            setup,
-            re.M,
-        )
+            r"^/container/add file=\S+ interface=(\S+) (?:envlists=(\S+) )?mountlists=(\S+) root-dir=(\S+)"
+            r" layer-dir=(\S+) name=(\S+) ", setup, re.M)
     ]
     return {"mounts": mounts, "envs": envs, "veths": veths, "containers": containers}
 
@@ -715,7 +756,34 @@ class Kit:
         self.run_dir = f"nvme1/test/data/si9b-{self.r8}"
         self.old_run_dir = f"nvme1/test/si9b-{self.r8}"
         # One original U0/U1 DATA binding, captured before hostile mutations, never from a mutated candidate.
-        original09 = execute(self.text["09-rollback.rsc"], state_before_09(self.owned))
+        original_config = state_before_09(self.owned)
+        self.original_config_ids = {}
+        for menu, token, props in (
+            ("/container", "OWN_CONTAINER_ID", ("name",)),
+            ("/container/mounts", "OWN_MOUNT_ID", ("list", "dst")),
+            ("/container/envs", "OWN_ENV_ID", ("list", "key")),
+            ("/interface/veth", "OWN_VETH_ID", ("name",)),
+        ):
+            for row in original_config[menu]:
+                if not any("si9b-" in str(row.get(prop)) for prop in props):
+                    continue
+                arg = ",".join(str(row[prop]) for prop in props)
+                placeholder = "<<VERIFY:" + token + ":" + arg + ">>"
+                self.original_config_ids[(menu, arg)] = row[".id"]
+                SIM_FILLS[placeholder] = json.dumps(row[".id"])
+        assert len(self.original_config_ids) == 54
+        for row in original_config["/container"]:
+            if not str(row["name"]).startswith("trader-si9b-"):
+                continue
+            for field, token in (("root-dir", "OWN_ROOT"), ("layer-dir", "OWN_LAYER"),
+                                 ("interface", "OWN_INTERFACE"), ("tag", "OWN_IMAGE"),
+                                 ("envlists", "OWN_INITIAL_ENVLIST")):
+                SIM_FILLS["<<VERIFY:" + token + ":" + row["name"] + ">>"] = json.dumps(row[field])
+        SIM_FILLS["<<VERIFY:OWN_IMAGE_GET:$issuedRole>>"] = "/container/get $issuedRole tag"
+        config = original_config["/container/config"][0]
+        SIM_FILLS["<<VERIFY:OWN_CONFIG_LAYER>>"] = json.dumps(config["layer-dir"])
+        SIM_FILLS["<<VERIFY:OWN_CONFIG_TMP>>"] = json.dumps(config["tmpdir"])
+        original09 = execute(self.text["09-rollback.rsc"], original_config)
         baseline = state_before_10(original09["tables"], self.r8, self.size)
         carrier = next(row for row in baseline["/container"] if row["name"] == "trader-test")
         mount = next(row for row in baseline["/container/mounts"] if row["list"] == "test" and row["dst"] == "/data")
@@ -934,6 +1002,149 @@ def control_rows_10(kit: Kit, text: str, text_09: str) -> list[tuple[str, str, b
                 row["name"] = run_dir + "/wsx/moved-layers" + row["name"][len(old):]
     changed = execute(text, base, (("SI9B-RUNDIR-CENSUS pass 1", move_owned_child),))
     rows.append(("B2-CLEAN1", "owned child set changes between passes while original run-dir ID stays", changed["error"] == "SI9B_RUN_DIR_CHANGED_HELD" and run_dir_present(changed["tables"], run_dir), f"error={changed['error']}"))
+    return rows
+
+
+def control_rows_original_ids(kit: Kit, text: str) -> list[tuple]:
+    base = state_before_09(kit.owned)
+    rows = []
+    healthy = execute(text, base)
+    ok, detail = check_09_healthy(kit, healthy)
+    rows.append(("U1-IDS", "healthy original54 rows physically removed in DATA model", ok, detail))
+    selected = [
+        ("/container", lambda row: row.get("name") == "trader-si9b-ws"),
+        ("/container", lambda row: row.get("name") == "trader-si9b-probe"),
+        ("/container/mounts", lambda row: row.get("list") == "si9b-sb" and row.get("dst") == "/mnt/si9b-tool"),
+        ("/container/envs", lambda row: row.get("list") == "si9b-sbox" and row.get("key") == "TRADER_VAULT_KEY"),
+        ("/interface/veth", lambda row: row.get("name") == "veth-si9b-probe"),
+    ]
+    for menu, choose in selected:
+        offered = copy.deepcopy(base)
+        row = next(row for row in offered[menu] if choose(row))
+        original_id = row[".id"]
+        row[".id"] = "*foreign-u1-replacement"
+        got = execute(text, offered)
+        ok = got["error"] is not None and got["error"].startswith("SI9B_ORIGINAL_U1_ID_REQUIRED") and not got["effects"] and not got["gets"]
+        rows.append(("U1-IDS", "same-properties replaced ID " + menu + " " + original_id, ok,
+                     f"error={got['error']} effects={len(got['effects'])} property_gets={len(got['gets'])}"))
+        row[".id"] = original_id
+        assert offered == base
+        restored = execute(text, offered)
+        ok, detail = check_09_healthy(kit, restored)
+        rows.append(("U1-IDS", "same original restored " + menu + " " + original_id, ok, detail))
+    # Idempotence is original absence, not a same-name replacement or a renamed still-present original ID.
+    absent = copy.deepcopy(base)
+    absent["/container"] = [row for row in absent["/container"] if row["name"] != "trader-si9b-ws"]
+    got = execute(text, absent)
+    rows.append(("U1-IDS", "known original absent without same-name replacement", got["error"] is None, f"error={got['error']}"))
+    renamed = copy.deepcopy(base)
+    next(row for row in renamed["/container"] if row["name"] == "trader-si9b-ws")["name"] = "renamed-original"
+    got = execute(text, renamed)
+    rows.append(("U1-IDS", "original ID still present under changed name is not absence", got["error"] is not None and got["error"].startswith("SI9B_ORIGINAL_U1_ID_REQUIRED") and not got["effects"], f"error={got['error']}"))
+    duplicate = copy.deepcopy(base)
+    copied = copy.deepcopy(next(row for row in duplicate["/container"] if row["name"] == "trader-si9b-ws"))
+    copied[".id"] = "*duplicate"
+    duplicate["/container"].append(copied)
+    got = execute(text, duplicate)
+    rows.append(("U1-IDS", "duplicate same-name row preflights before all removals", got["error"] == "SI9B_NOT_UNIQUE ws" and not got["effects"], f"error={got['error']}"))
+    return rows
+
+
+def control_rows_between_removes(kit: Kit, text: str) -> list[tuple]:
+    base = state_before_09(kit.owned)
+    rows = []
+    original = execute(text, base)
+    ok, detail = check_09_healthy(kit, original)
+    rows.append(("EACH-REMOVE", "original healthy still removes exactly54 owned objects", ok, detail))
+    for field in (".id", "root-dir", "layer-dir", "interface", "tag", "config:layer-dir", "config:tmpdir"):
+        changed = {"done": False, "old": None}
+        def mutate_after_first(tables):
+            if changed["done"]:
+                return
+            changed["done"] = True
+            target = tables["/container/config"][0] if field.startswith("config:") else next(row for row in tables["/container"] if row["name"] == "trader-si9b-wsx")
+            key = field.split(":", 1)[1] if field.startswith("config:") else field
+            changed["old"] = target[key]
+            target[key] = "*changed-after-prefix" if key == ".id" else "SIM-CHANGED-AFTER-LEGITIMATE-PREFIX"
+        got = execute(text, base, (("REMOVED", mutate_after_first),))
+        remaining = any(row["name"] == "trader-si9b-wsx" for row in got["tables"]["/container"])
+        first_only = len(got["removed"]) == 1 and got["removed"][0][0] == "/container" and got["removed"][0][1]["name"] == "trader-si9b-ws"
+        code = got["error"] or ""
+        expected = code.startswith("SI9B_ORIGINAL_U1_ID_REQUIRED") if field == ".id" else (
+            code.startswith("SI9B_ORIGINAL_U1_FIELDS_REQUIRED") or field == "root-dir" and code.startswith("SI9B_FOREIGN_ROOT"))
+        rows.append(("EACH-REMOVE", "after first legitimate remove changes only " + field, bool(expected and first_only and remaining),
+                     f"error={got['error']} removed={len(got['removed'])} changed_target_kept={remaining}"))
+        if not remaining:
+            rows.append(("EACH-REMOVE", "exact remaining-original restoration after " + field, False,
+                         "changed original was already deleted; no fabricated replacement/restoration"))
+            continue
+        target = got["tables"]["/container/config"][0] if field.startswith("config:") else next(row for row in got["tables"]["/container"] if row["name"] == "trader-si9b-wsx")
+        key = field.split(":", 1)[1] if field.startswith("config:") else field
+        target[key] = changed["old"]
+        restored = execute(text, got["tables"])
+        rows.append(("EACH-REMOVE", "exact remaining-original restoration after " + field,
+                     restored["error"] is None and len(restored["removed"]) == 53,
+                     f"error={restored['error']} remaining_removals={len(restored['removed'])}"))
+    return rows
+
+
+ROLE_PREFIX_TARGETS = {
+    "02-probe.rsc": "probe", "03-ws-first.rsc": "ws", "04-ws-restart-ws3.rsc": "ws",
+    "05-wsx-fresh-sbun.rsc": "wsx", "06-sbox-neg.rsc": "sbox", "07-sbox-pos.rsc": "sbox",
+    "08-sbox-restart.rsc": "sbox", **{f"S-{role}.rsc": role for role in ("ws", "wsx", "sbox", "probe")},
+}
+
+
+def role_prefix_state(kit: Kit, file_name: str) -> dict:
+    state = state_before_09(kit.owned)
+    target = next(row for row in state["/container"] if row["name"] == "trader-si9b-" + ROLE_PREFIX_TARGETS[file_name])
+    if file_name == "07-sbox-pos.rsc":
+        target["mountlists"] = "si9b-sbrw"  # exact prior original06 assignment
+    elif file_name == "08-sbox-restart.rsc":
+        target["mountlists"] = "si9b-sb"    # exact prior original07 assignment
+    if file_name.startswith("S-"):
+        target["status"] = "running"      # explicit DATA model of the original process being stopped
+    return state
+
+
+def control_rows_role_fields(kit: Kit, file_name: str, text: str) -> list[tuple]:
+    base = role_prefix_state(kit, file_name)
+    role = "trader-si9b-" + ROLE_PREFIX_TARGETS[file_name]
+    rows = []
+    healthy = execute(text, base, first_effect_only=True)
+    ok = healthy["error"] is None and healthy["prefix_reached"] and len(healthy["effects"]) == 1
+    rows.append(("ROLE-FIRST-ACT", file_name + " original healthy reaches exact parsed first act", ok,
+                 f"error={healthy['error']} effects={healthy['effects']} scope={healthy['scope']}"))
+    for field in (".id", "root-dir", "layer-dir", "interface", "tag"):
+        offered = copy.deepcopy(base)
+        target = next(row for row in offered["/container"] if row["name"] == role)
+        original = target[field]
+        target[field] = "*foreign-id" if field == ".id" else "SIM-CHANGED-" + field
+        got = execute(text, offered, first_effect_only=True)
+        code = "SI9B_ORIGINAL_U1_ID_REQUIRED" if field == ".id" else "SI9B_ORIGINAL_U1_FIELDS_REQUIRED"
+        ok = got["error"] is not None and got["error"].startswith(code) and not got["effects"]
+        rows.append(("ROLE-FIRST-ACT", file_name + " single changed " + field, ok, f"error={got['error']} effects={len(got['effects'])}"))
+        target[field] = original
+        assert offered == base
+    for field in ("layer-dir", "tmpdir"):
+        offered = copy.deepcopy(base)
+        offered["/container/config"][0][field] = "SIM-FOREIGN-CONFIG"
+        got = execute(text, offered, first_effect_only=True)
+        rows.append(("ROLE-FIRST-ACT", file_name + " changed original config " + field,
+                     got["error"] is not None and got["error"].startswith("SI9B_ORIGINAL_U1_FIELDS_REQUIRED") and not got["effects"],
+                     f"error={got['error']}"))
+    if not file_name.startswith("S-"):
+        for field in ("mountlists", "envlists"):
+            offered = copy.deepcopy(base)
+            next(row for row in offered["/container"] if row["name"] == role)[field] = "foreign-unscripted"
+            got = execute(text, offered, first_effect_only=True)
+            rows.append(("ROLE-FIRST-ACT", file_name + " rejects unscripted prior " + field,
+                         got["error"] is not None and got["error"].startswith("SI9B_SCRIPTED_TRANSITION_REQUIRED") and not got["effects"],
+                         f"error={got['error']}"))
+    restored = execute(text, base, first_effect_only=True)
+    rows.append(("ROLE-FIRST-ACT", file_name + " exact original restoration reaches first act",
+                 restored["error"] is None and restored["prefix_reached"] and len(restored["effects"]) == 1,
+                 f"error={restored['error']}"))
     return rows
 
 
@@ -1355,13 +1566,8 @@ def main() -> int:
         mutant_rows.append((label, "STATIC", len(static_red), static_red[:2]))
     extra = {**texts, "11-more.rsc": "{}\\n"}
     bound_extra = {**listing, "11-more.rsc": hashlib.sha256(extra["11-more.rsc"].encode("utf-8")).hexdigest()}
-    # Compare this target row's result with an otherwise native-matching baseline: an already pending new
-    # table name must not make every unrelated mutant appear killed.
-    native_listing = {name: digest for name, digest in listing.items() if name != "S-probe.rsc"}
-    native_texts = {name: body for name, body in texts.items() if name != "S-probe.rsc"}
-    base_extra = {**native_texts, "11-more.rsc": extra["11-more.rsc"]}
-    bound_extra = {**native_listing, "11-more.rsc": bound_extra["11-more.rsc"]}
-    native_red = [row[1] for row in static_rows(kit, base_extra, bound_extra, verify) if not row[2]]
+    # Run the extra-name input through the same actual static subject against the now-matching native14.
+    native_red = [row[1] for row in static_rows(kit, extra, bound_extra, verify) if not row[2]]
     mutant_rows.append(("an extra .rsc name in KIT.json through actual static_rows", "STATIC", len(native_red), native_red[:2]))
     # Guard-deletion mutants enter the same content subject with correctly rebound hashes.
     targets = []

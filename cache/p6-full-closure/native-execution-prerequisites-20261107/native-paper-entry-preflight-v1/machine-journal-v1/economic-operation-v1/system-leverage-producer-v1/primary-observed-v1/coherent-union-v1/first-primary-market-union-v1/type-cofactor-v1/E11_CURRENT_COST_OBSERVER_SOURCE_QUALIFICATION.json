@@ -1,0 +1,140 @@
+{
+  "format": "E11_CURRENT_COST_OBSERVER_SOURCE_QUALIFICATION_V1",
+  "status": "READONLY_PROPOSAL_NO_CODE_OR_NATIVE",
+  "source_head": "befdc034c2df5e541b57918e0b67669fcde9e7b7",
+  "source_tree": "d005c3c9702276f55815e7bd5e0878884c91ae2a",
+  "source_inputs": {
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "sha256": "ab1c3d13666b99c9df922ef2ac4ad159dc64cc11c77b4d237dd09bb07d10e914",
+      "bytes": 82412
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "sha256": "c65585d9d1b7fbc6d3b74218c4a2e4b9d71d3225d9b48aab13d8c3d2e0fce91c",
+      "bytes": 69472
+    },
+    "tests/unit/service/test_native_paper_market_refresh.py": {
+      "sha256": "aa3a12faac23ce6ba8461215550c40f866d06563b6859ad5e03079d8a3677605",
+      "bytes": 28038
+    },
+    "tests/unit/service/test_native_paper_read_data.py": {
+      "sha256": "842cd665b1c0a5b522577b0ee9d787f7941e23b9308739cd8e7a40e2a6fb0692",
+      "bytes": 17673
+    },
+    "src/trader/marketdata/history.py": {
+      "sha256": "f1f9a91cff6548a45fc0e8d19e9a843e2be80333e855971d9d81a4ffb89d917e",
+      "bytes": 32796
+    },
+    "src/trader/marketdata/candle_keeper.py": {
+      "sha256": "54310f1daeaa946a3d57563296870ff92b5c855e88101ca129f015429929efd4",
+      "bytes": 13932
+    },
+    "src/trader/adapters/base/transport/httpx2_transport.py": {
+      "sha256": "323fd3e9650c33470488380c337623320857b4efae51fbd74241334543b7b216",
+      "bytes": 19048
+    },
+    "tests/unit/binance_read/fake_exchange.py": {
+      "sha256": "97f61ebf3aff11b9e582c69151ece5ab9f8dc9f0b80b6001e028aa5d765fa62d",
+      "bytes": 13045
+    }
+  },
+  "raw": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-market-primary-befdc034-arm\\.cache\\linux-gate\\DIAG-PRE-PRIMARY18-BEFDC034-ARM-A\\run-0001\\router-pytest-A.log",
+    "sha256": "8dcd6124797c4fd3e6b1504cb77c273ffa231ac31c0abeb74ab6248b638abfa4",
+    "bytes": 1036769,
+    "first_failure_line": 4756
+  },
+  "exact_enable": {
+    "helper": "order_records917-960",
+    "local_codes": {
+      "HTTP5": [
+        "Httpx2Transport._guarded",
+        "_exchange",
+        "_send_on",
+        "_collect",
+        "_to_fault"
+      ],
+      "COST3": [
+        "VerdictPublisher.run_pass",
+        "OwnedMarketController._publish",
+        "_copy_market_value"
+      ]
+    },
+    "local_flags": "PY_START|PY_RETURN",
+    "global_set_events_calls": 0,
+    "current_native_masks": "UNMEASURED; no get_events/get_local_events snapshot retained",
+    "costs_enabled": "unconditionally codes925-927 via controlled_manual_chain1134",
+    "current_OFF_seam": false,
+    "cleanup": "own8 localmasks0;2callbacks unregistered;tool freed;timer10s cancelled/joined; no globalwrite"
+  },
+  "actual_first_trace": {
+    "overflow": true,
+    "in_flight_entry": 0,
+    "max_concurrent": 4,
+    "inclusive_not_additive_costs": {
+      "COST_TYPED_COPY": [
+        5025,
+        14565841724,
+        299980553
+      ],
+      "COST_RISK_PUBLISH": [
+        4957,
+        15409810278,
+        300163245
+      ],
+      "COST_QUALITY_PASS": [
+        21,
+        6560512562,
+        558618716
+      ]
+    },
+    "open": [],
+    "overlap": false,
+    "solecause": "UNPROVED"
+  },
+  "OFF_proposed_nodes": [
+    {
+      "file": "tests/unit/service/test_native_paper_order_records.py",
+      "nodes": [
+        "_OriginalHttpObservation836-913 new observe_cost DATA flag plus explicit None costoutputs whenOFF",
+        "_observe_original_http917-960 kwonly observe_cost:bool=True; omit ONLY3COST codes ifFalse",
+        "_controlled_manual_chain1107-1134 forwarding only"
+      ]
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_system_journal.py",
+      "nodes": [
+        "_actual_setting_chain508-512 keyword forwarding only"
+      ]
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_market_refresh.py",
+      "nodes": [
+        "_actual_primary45-50 forwarding only",
+        "original firstfailed positive136 passesFalse, all oldoracles held"
+      ]
+    }
+  ],
+  "OFF_DATA": "cost_observer_enabled=False; cost_count_total_max_ns=None;cost_open=None;cost_overlap=None. None means UNMEASURED, never measuredzero.",
+  "OFF_enable_proof": "Record actual get_events(tool), get_local_events on fixedHTTP5+COST3 beforeyield. Require actualglobal0+HTTP5oldflags+COST3zero for COST_ONLY_OFF label. Never clear inheritedglobalmask silently; mismatch UNKNOWN/HOLD. Verify ownlocal retirement/tool release.",
+  "held_inputs": [
+    "all product/package/config/pins",
+    "realSystemClock/Source/Root/currentness",
+    "61payloads/topic cadence",
+    "HTTP/WS/budgets",
+    "30s cutoff",
+    "HTTP5 callbacks/caps128events16faults32taskordinals",
+    "timer10s",
+    "quality metrics",
+    "all original oracles/exceptions/cleanup"
+  ],
+  "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+  "owner_next": "Root authorizes TEST-only nodes/dispatch; Recon owns actualbranch. No14replay. Compare currentON vs COST_ONLY_OFF only, not allobserversOFF or nativeperf/fullphase acceptance.",
+  "counter_interpretation": {
+    "boot_pages0": "keeper293-310 increments ONLY after wholebootstrap taskdone; not proof no acceptedpage",
+    "http_pages2-3": "testhistory466 appends BEFORE reply; only serverhandler executed, no clientparse/Storeproof",
+    "CONNECT timeout": "transport guarded257-267 includes semaphoreadmission+exchange; defaultphase alone cannot proveTCPcause; traceoverflowtrue"
+  },
+  "per_page_join_HELD": "If stillneeded, exact original PagingWorker._call577-588 RETURN ->_store_page620-645 ->CandleStore.add_history816-861, fixedCode START/RETURN plus closedframeenum/plainint counts/times; no genericlocals/payload/frame retention. Do NOT combine with costOFF; Rootlease first.",
+  "input_preflight": "No additional malformedcalendar/row mismatch proved from fixed genuine14-page/499limit/endTime bucket generator. Actual perpage completion/acceptance UNKNOWN. No fixturecadence/time/policy/deadline/budget change proposed.",
+  "report_preparation": "One inline syntaxerror beforeexecution then normal270charPath.is_dir false; extendedcanonicalpath after containment proves existingQ/FROZEN. Neither was Source/native failure or empty inventory."
+}

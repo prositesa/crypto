@@ -1,0 +1,99 @@
+{
+  "format": "root.si9b.current-affected-bcf.actual-results.v1",
+  "actual": [
+    {
+      "leg": "A",
+      "label": "PRE-SI9B-BCFDEB5B-A",
+      "source": "bcfdeb5b693ce5e25fe0ed7d8bd30f6b1b6510b3",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "outcomes": {
+        "failed": 14,
+        "passed": 7136,
+        "skipped": 1
+      },
+      "findings_count": 15,
+      "actual_test_failures": 14,
+      "seconds": 2808.7,
+      "failure_ids": [
+        "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_route_transitions_accept_the_synthetic_route_and_the_judge_marks_missing_evidence",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_transition_refuses_each_one_field_change_outside_its_named_rule[o0-source-rewritten]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_transition_refuses_each_one_field_change_outside_its_named_rule[o0-ws-root-replaced]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_transition_refuses_each_one_field_change_outside_its_named_rule[o1-fresh-renamed-inode]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_accepts_every_probed_list_and_refuses_each_one_property_change",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[mode-si9b-sbun]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[mode-si9b-sbrw]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[mode-si9b-sb]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[source-si9b-sbun]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[source-si9b-sbrw]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[source-si9b-sb]"
+      ],
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\bcf-affected-results\\A",
+      "files": {
+        "pytest-A.log": {
+          "bytes": 113898,
+          "sha256": "ed406792684bc7ab7506dbb9528501f936d015e2b137f171aaa997f38c8b037e"
+        },
+        "summary.json": {
+          "bytes": 19742,
+          "sha256": "20d9b056064c8634cffa3d7e28bc3d02e7211e55f34beb1ae188fc8dce7b980a"
+        },
+        "receipt.json": {
+          "bytes": 8850,
+          "sha256": "65efaaaf6060b56555639af77090e27be662018aeafb5788b9deab7d8517c00a"
+        }
+      }
+    },
+    {
+      "leg": "B",
+      "label": "PRE-SI9B-BCFDEB5B-B",
+      "source": "bcfdeb5b693ce5e25fe0ed7d8bd30f6b1b6510b3",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "outcomes": {
+        "failed": 14,
+        "passed": 7136,
+        "skipped": 1
+      },
+      "findings_count": 15,
+      "actual_test_failures": 14,
+      "seconds": 2831.1,
+      "failure_ids": [
+        "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_route_transitions_accept_the_synthetic_route_and_the_judge_marks_missing_evidence",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_transition_refuses_each_one_field_change_outside_its_named_rule[o0-source-rewritten]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_transition_refuses_each_one_field_change_outside_its_named_rule[o0-ws-root-replaced]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_transition_refuses_each_one_field_change_outside_its_named_rule[o1-fresh-renamed-inode]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_accepts_every_probed_list_and_refuses_each_one_property_change",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[mode-si9b-sbun]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[mode-si9b-sbrw]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[mode-si9b-sb]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[source-si9b-sbun]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[source-si9b-sbrw]",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup[source-si9b-sb]"
+      ],
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\bcf-affected-results\\B",
+      "files": {
+        "pytest-B.log": {
+          "bytes": 113898,
+          "sha256": "769714ac2578e52e1fc8b45f597020dfc41c2809f62d44822cf2006dfa895282"
+        },
+        "summary.json": {
+          "bytes": 19742,
+          "sha256": "d7e09b774cf48797b4cd002503164e744dbf2daa40bf1a21ec73de2e44ea87ad"
+        },
+        "receipt.json": {
+          "bytes": 8853,
+          "sha256": "efa3e2dee946608d91dabe9fa28444d88777b944093e23e12499a1d193c44c20"
+        }
+      }
+    }
+  ],
+  "verdict": "RED_BOTH_LEGS_NOT_ACCEPTED",
+  "source_owner": "UID sameclaude/p6-si9-routeb; frozenfixture/FDmeasurement successore36a packet479b5082",
+  "classification": "One UTF8 architecture case identifies3ASCII writes;11actualDATA fixtures/log mutation subjects need exactacceptedstaging/framedpayload;2Step4 bootstrapFD_HEADROOM remain actual causeUNKNOWN. Teststage exit addsonefinding, not15testfailures.",
+  "next": "Currente36a focusedfailed12 plus2Step4measurementonly, no7136passed replay/no limits/pins/guards relaxed. Originalnativeoracle/control bytes da70b272/135 exactbcf. Product/final/phase/operator acceptance OPEN."
+}

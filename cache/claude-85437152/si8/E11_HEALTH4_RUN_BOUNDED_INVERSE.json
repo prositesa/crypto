@@ -1,0 +1,36 @@
+{
+  "format": "e11.si8.health4.existing_runner.inverse.v1",
+  "status": "SOURCE_INVERSE_GREEN_RUNTIME_UNRUN",
+  "before_sha256": "e21bd6a18ed7791714d4a38a16b48b7f8a0c2f6dc8266846de81ba252adbddc0",
+  "after_sha256": "785196a55078fed3bcfeb8c8fb8702661d24e9ef1236364945814f2c7cb3e321",
+  "existing_helper_sha256": "f3d243b2fe62b6e82bfbaa19b48ec6063568fd8dfa8dde8c78a3458fc296f427",
+  "actual_scope": [
+    {
+      "selector": "tests/unit/deploy/test_sbox_health.py::test_installed_command_refuses_an_argument_with_no_output",
+      "timeout_s": 30,
+      "argv_env_cwd_checkFalse_and_old_assertions_inverse_exact": true
+    },
+    {
+      "selector": "tests/unit/deploy/test_sbox_health.py::test_health_sh_has_valid_shell_syntax",
+      "timeout_s": 10,
+      "argv_env_cwd_checkFalse_and_old_assertions_inverse_exact": true
+    },
+    {
+      "selector": "tests/unit/deploy/test_sbox_health.py::test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role",
+      "timeout_s": 30,
+      "argv_env_cwd_checkFalse_and_old_assertions_inverse_exact": true
+    },
+    {
+      "selector": "tests/unit/deploy/test_sbox_health.py::test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role",
+      "timeout_s": 30,
+      "argv_env_cwd_checkFalse_and_old_assertions_inverse_exact": true
+    }
+  ],
+  "whole_module_inverse_after_only_import_4bounded_calls_and_4DATA_byte_adapters": true,
+  "other_functions_AST_exact": 21,
+  "all_original_payloads_assertions_inverse_exact": true,
+  "UTF8": "Originalhelper text=True/encoding=utf8/no errors override => strict decoding. Explicit UTF8encode preserves accepted empty/ASCII output; invalidUTF8 raises, no replacement success. Existing stdoutASCII.strip/empty and stderrempty assertions held literally.",
+  "old_GATE_RED4": "ROOT_PAIR23C_PG.RESULT.json",
+  "tests_native_PG": "NOT_RUN",
+  "next": "Root solecommit/MF/HF; currentPG after coherentSource"
+}

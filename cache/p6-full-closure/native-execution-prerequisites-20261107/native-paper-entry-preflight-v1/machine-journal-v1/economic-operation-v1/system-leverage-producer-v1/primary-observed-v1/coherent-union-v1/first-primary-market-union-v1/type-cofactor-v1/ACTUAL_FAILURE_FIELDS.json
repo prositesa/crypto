@@ -1,0 +1,1854 @@
+{
+  "format": "recon.prefirst18.actual_failure_fields.v1",
+  "raw_sha256": "8dcd6124797c4fd3e6b1504cb77c273ffa231ac31c0abeb74ab6248b638abfa4",
+  "method": "literal_eval of exact semicolon-named failure fields, no execution/imports",
+  "rows": [
+    {
+      "line": 4756,
+      "fields": {
+        "coverage_count": 0,
+        "coverage_incomplete": false,
+        "coverage_gaps": 0,
+        "required_days": 30,
+        "http_pages": 3,
+        "state": {
+          "unparsed_length": 7,
+          "prefix": "UNKNOWN"
+        },
+        "watch_added": 1,
+        "watch_already": 0,
+        "watch_unknown": 0,
+        "watch_not_trading": 0,
+        "watch_over_limit": 0,
+        "watched_count": 1,
+        "reasons": [
+          "MD-30.BOOK_SYNCING",
+          "MD-13.CANDLES_MISSING"
+        ],
+        "codes": [
+          "NTC.STALE_MARKET_DATA",
+          "NTC.MISSING_ORDER_BOOK",
+          "NTC.ABNORMAL_LATENCY"
+        ],
+        "paired_quality": {
+          "unparsed_length": 1446,
+          "prefix": "{\"grade\": \"BOUNDED_SAME_PUBLISHED_PASS\", \"same_stored_symbol\": true, \"same_pass\": true, \"global_stat"
+        },
+        "boot_started": 1,
+        "boot_complete": 0,
+        "boot_partial": 0,
+        "boot_pages": 0,
+        "clock_unusable": 0,
+        "plan_refused": 0,
+        "keeper_crashes": 0,
+        "critical": [
+          [
+            "15m",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "1h",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "4h",
+            [
+              0,
+              false,
+              0
+            ]
+          ]
+        ],
+        "books": [
+          [
+            "BUFFERING",
+            null,
+            93,
+            true
+          ]
+        ],
+        "books_overflow": false,
+        "subscribed": {
+          "btcusdt@depth@100ms": 1,
+          "btcusdt@kline_1m": 1
+        },
+        "snapshots_requested": 2,
+        "snapshots_loaded": 0,
+        "snapshots_failed": 1,
+        "snapshot_faults": [
+          [
+            "TIMEOUT",
+            1
+          ]
+        ],
+        "history_pages": [
+          [
+            "15m",
+            0
+          ],
+          [
+            "1h",
+            0
+          ],
+          [
+            "4h",
+            0
+          ],
+          [
+            "1d",
+            0
+          ]
+        ],
+        "http_peers": [
+          "http://127.0.0.1:41131",
+          "http://127.0.0.1:38311"
+        ],
+        "http_owner_inflight_holders": [
+          "Httpx2Transport",
+          8,
+          0
+        ],
+        "original_http_trace": {
+          "unparsed_length": 5906,
+          "prefix": "{\"events\": [[1, \"GUARDED\", \"START\", 10813244], [1, \"EXCHANGE\", \"START\", 10875804], [1, \"SEND_ON\", \"S"
+        },
+        "peer_ports": [
+          [
+            "127.0.0.1",
+            44697
+          ],
+          [
+            "127.0.0.1",
+            44697
+          ]
+        ],
+        "peer_overflow": false,
+        "control_overflow": false
+      }
+    },
+    {
+      "line": 5229,
+      "fields": {
+        "coverage_count": 0,
+        "coverage_incomplete": false,
+        "coverage_gaps": 0,
+        "required_days": 30,
+        "http_pages": 2,
+        "state": {
+          "unparsed_length": 7,
+          "prefix": "UNKNOWN"
+        },
+        "watch_added": 1,
+        "watch_already": 0,
+        "watch_unknown": 0,
+        "watch_not_trading": 0,
+        "watch_over_limit": 0,
+        "watched_count": 1,
+        "reasons": [
+          "MD-30.BOOK_SYNCING",
+          "MD-13.CANDLES_MISSING",
+          "MD-01.CONNECTION_SILENT",
+          "MD-10.DEPENDENCY_DISCONNECTED"
+        ],
+        "codes": [
+          "NTC.STALE_MARKET_DATA",
+          "NTC.MISSING_ORDER_BOOK",
+          "NTC.ABNORMAL_LATENCY"
+        ],
+        "paired_quality": {
+          "unparsed_length": 1435,
+          "prefix": "{\"grade\": \"BOUNDED_SAME_PUBLISHED_PASS\", \"same_stored_symbol\": true, \"same_pass\": true, \"global_stat"
+        },
+        "boot_started": 1,
+        "boot_complete": 0,
+        "boot_partial": 0,
+        "boot_pages": 0,
+        "clock_unusable": 0,
+        "plan_refused": 0,
+        "keeper_crashes": 0,
+        "critical": [
+          [
+            "15m",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "1h",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "4h",
+            [
+              0,
+              false,
+              0
+            ]
+          ]
+        ],
+        "books": [
+          [
+            "BUFFERING",
+            null,
+            100,
+            true
+          ]
+        ],
+        "books_overflow": false,
+        "subscribed": {
+          "btcusdt@depth@100ms": 1,
+          "btcusdt@kline_1m": 1
+        },
+        "snapshots_requested": 3,
+        "snapshots_loaded": 0,
+        "snapshots_failed": 2,
+        "snapshot_faults": [
+          [
+            "TIMEOUT",
+            2
+          ]
+        ],
+        "history_pages": [
+          [
+            "15m",
+            0
+          ],
+          [
+            "1h",
+            0
+          ],
+          [
+            "4h",
+            0
+          ],
+          [
+            "1d",
+            0
+          ]
+        ],
+        "http_peers": [
+          "http://127.0.0.1:39949",
+          "http://127.0.0.1:38025"
+        ],
+        "http_owner_inflight_holders": [
+          "Httpx2Transport",
+          6,
+          0
+        ],
+        "original_http_trace": {
+          "unparsed_length": 6058,
+          "prefix": "{\"events\": [[1, \"GUARDED\", \"START\", 10139422], [1, \"EXCHANGE\", \"START\", 10200422], [1, \"SEND_ON\", \"S"
+        },
+        "peer_ports": [
+          [
+            "127.0.0.1",
+            43879
+          ],
+          [
+            "127.0.0.1",
+            43879
+          ]
+        ],
+        "peer_overflow": false,
+        "control_overflow": false
+      }
+    },
+    {
+      "line": 5697,
+      "fields": {
+        "coverage_count": 0,
+        "coverage_incomplete": false,
+        "coverage_gaps": 0,
+        "required_days": 30,
+        "http_pages": 3,
+        "state": {
+          "unparsed_length": 7,
+          "prefix": "UNKNOWN"
+        },
+        "watch_added": 1,
+        "watch_already": 0,
+        "watch_unknown": 0,
+        "watch_not_trading": 0,
+        "watch_over_limit": 0,
+        "watched_count": 1,
+        "reasons": [
+          "MD-30.BOOK_SYNCING",
+          "MD-13.CANDLES_MISSING"
+        ],
+        "codes": [
+          "NTC.STALE_MARKET_DATA",
+          "NTC.MISSING_ORDER_BOOK",
+          "NTC.ABNORMAL_LATENCY"
+        ],
+        "paired_quality": {
+          "unparsed_length": 1442,
+          "prefix": "{\"grade\": \"BOUNDED_SAME_PUBLISHED_PASS\", \"same_stored_symbol\": true, \"same_pass\": true, \"global_stat"
+        },
+        "boot_started": 1,
+        "boot_complete": 0,
+        "boot_partial": 0,
+        "boot_pages": 0,
+        "clock_unusable": 0,
+        "plan_refused": 0,
+        "keeper_crashes": 0,
+        "critical": [
+          [
+            "15m",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "1h",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "4h",
+            [
+              0,
+              false,
+              0
+            ]
+          ]
+        ],
+        "books": [
+          [
+            "BUFFERING",
+            null,
+            93,
+            true
+          ]
+        ],
+        "books_overflow": false,
+        "subscribed": {
+          "btcusdt@depth@100ms": 1,
+          "btcusdt@kline_1m": 1
+        },
+        "snapshots_requested": 2,
+        "snapshots_loaded": 0,
+        "snapshots_failed": 1,
+        "snapshot_faults": [
+          [
+            "TIMEOUT",
+            1
+          ]
+        ],
+        "history_pages": [
+          [
+            "15m",
+            0
+          ],
+          [
+            "1h",
+            0
+          ],
+          [
+            "4h",
+            0
+          ],
+          [
+            "1d",
+            0
+          ]
+        ],
+        "http_peers": [
+          "http://127.0.0.1:42903",
+          "http://127.0.0.1:40873"
+        ],
+        "http_owner_inflight_holders": [
+          "Httpx2Transport",
+          5,
+          0
+        ],
+        "original_http_trace": {
+          "unparsed_length": 6044,
+          "prefix": "{\"events\": [[1, \"GUARDED\", \"START\", 9866811], [1, \"EXCHANGE\", \"START\", 9925344], [1, \"SEND_ON\", \"STA"
+        },
+        "peer_ports": [
+          [
+            "127.0.0.1",
+            41481
+          ],
+          [
+            "127.0.0.1",
+            41481
+          ]
+        ],
+        "peer_overflow": false,
+        "control_overflow": false
+      }
+    },
+    {
+      "line": 6224,
+      "fields": {
+        "coverage_count": 0,
+        "coverage_incomplete": false,
+        "coverage_gaps": 0,
+        "required_days": 30,
+        "http_pages": 3,
+        "state": {
+          "unparsed_length": 7,
+          "prefix": "UNKNOWN"
+        },
+        "watch_added": 1,
+        "watch_already": 0,
+        "watch_unknown": 0,
+        "watch_not_trading": 0,
+        "watch_over_limit": 0,
+        "watched_count": 1,
+        "reasons": [
+          "MD-30.BOOK_SYNCING",
+          "MD-13.CANDLES_MISSING",
+          "MD-01.CONNECTION_SILENT",
+          "MD-10.DEPENDENCY_DISCONNECTED"
+        ],
+        "codes": [
+          "NTC.STALE_MARKET_DATA",
+          "NTC.MISSING_ORDER_BOOK",
+          "NTC.ABNORMAL_LATENCY"
+        ],
+        "paired_quality": {
+          "unparsed_length": 1393,
+          "prefix": "{\"grade\": \"BOUNDED_SAME_PUBLISHED_PASS\", \"same_stored_symbol\": true, \"same_pass\": true, \"global_stat"
+        },
+        "boot_started": 1,
+        "boot_complete": 0,
+        "boot_partial": 0,
+        "boot_pages": 0,
+        "clock_unusable": 0,
+        "plan_refused": 0,
+        "keeper_crashes": 0,
+        "critical": [
+          [
+            "15m",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "1h",
+            [
+              499,
+              false,
+              0
+            ]
+          ],
+          [
+            "4h",
+            [
+              0,
+              false,
+              0
+            ]
+          ]
+        ],
+        "books": [
+          [
+            "BUFFERING",
+            null,
+            98,
+            true
+          ]
+        ],
+        "books_overflow": false,
+        "subscribed": {
+          "btcusdt@depth@100ms": 1,
+          "btcusdt@kline_1m": 1
+        },
+        "snapshots_requested": 2,
+        "snapshots_loaded": 0,
+        "snapshots_failed": 1,
+        "snapshot_faults": [
+          [
+            "TIMEOUT",
+            1
+          ]
+        ],
+        "history_pages": [
+          [
+            "15m",
+            0
+          ],
+          [
+            "1h",
+            1
+          ],
+          [
+            "4h",
+            0
+          ],
+          [
+            "1d",
+            0
+          ]
+        ],
+        "http_peers": [
+          "http://127.0.0.1:34307",
+          "http://127.0.0.1:36475"
+        ],
+        "http_owner_inflight_holders": [
+          "Httpx2Transport",
+          4,
+          0
+        ],
+        "original_http_trace": {
+          "unparsed_length": 6040,
+          "prefix": "{\"events\": [[1, \"GUARDED\", \"START\", 9808945], [1, \"EXCHANGE\", \"START\", 9867665], [1, \"SEND_ON\", \"STA"
+        },
+        "peer_ports": [
+          [
+            "127.0.0.1",
+            35785
+          ],
+          [
+            "127.0.0.1",
+            35785
+          ]
+        ],
+        "peer_overflow": false,
+        "control_overflow": false
+      }
+    },
+    {
+      "line": 6750,
+      "fields": {
+        "coverage_count": 0,
+        "coverage_incomplete": false,
+        "coverage_gaps": 0,
+        "required_days": 30,
+        "http_pages": 3,
+        "state": {
+          "unparsed_length": 7,
+          "prefix": "UNKNOWN"
+        },
+        "watch_added": 1,
+        "watch_already": 0,
+        "watch_unknown": 0,
+        "watch_not_trading": 0,
+        "watch_over_limit": 0,
+        "watched_count": 1,
+        "reasons": [
+          "MD-30.BOOK_SYNCING",
+          "MD-13.CANDLES_MISSING",
+          "MD-01.CONNECTION_SILENT",
+          "MD-10.DEPENDENCY_DISCONNECTED"
+        ],
+        "codes": [
+          "NTC.STALE_MARKET_DATA",
+          "NTC.MISSING_ORDER_BOOK",
+          "NTC.ABNORMAL_LATENCY"
+        ],
+        "paired_quality": {
+          "unparsed_length": 1391,
+          "prefix": "{\"grade\": \"BOUNDED_SAME_PUBLISHED_PASS\", \"same_stored_symbol\": true, \"same_pass\": true, \"global_stat"
+        },
+        "boot_started": 1,
+        "boot_complete": 0,
+        "boot_partial": 0,
+        "boot_pages": 0,
+        "clock_unusable": 0,
+        "plan_refused": 0,
+        "keeper_crashes": 0,
+        "critical": [
+          [
+            "15m",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "1h",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "4h",
+            [
+              0,
+              false,
+              0
+            ]
+          ]
+        ],
+        "books": [
+          [
+            "BUFFERING",
+            null,
+            57,
+            true
+          ]
+        ],
+        "books_overflow": false,
+        "subscribed": {
+          "btcusdt@depth@100ms": 1,
+          "btcusdt@kline_1m": 1
+        },
+        "snapshots_requested": 1,
+        "snapshots_loaded": 0,
+        "snapshots_failed": 0,
+        "snapshot_faults": [],
+        "history_pages": [
+          [
+            "15m",
+            0
+          ],
+          [
+            "1h",
+            0
+          ],
+          [
+            "4h",
+            0
+          ],
+          [
+            "1d",
+            0
+          ]
+        ],
+        "http_peers": [
+          "http://127.0.0.1:36957",
+          "http://127.0.0.1:42483"
+        ],
+        "http_owner_inflight_holders": [
+          "Httpx2Transport",
+          9,
+          0
+        ],
+        "original_http_trace": {
+          "unparsed_length": 5921,
+          "prefix": "{\"events\": [[1, \"GUARDED\", \"START\", 9867985], [1, \"EXCHANGE\", \"START\", 9926704], [1, \"SEND_ON\", \"STA"
+        },
+        "peer_ports": [
+          [
+            "127.0.0.1",
+            38569
+          ],
+          [
+            "127.0.0.1",
+            38569
+          ]
+        ],
+        "peer_overflow": false,
+        "control_overflow": false
+      }
+    },
+    {
+      "line": 7264,
+      "fields": {
+        "coverage_count": 0,
+        "coverage_incomplete": false,
+        "coverage_gaps": 0,
+        "required_days": 30,
+        "http_pages": 4,
+        "state": {
+          "unparsed_length": 7,
+          "prefix": "UNKNOWN"
+        },
+        "watch_added": 1,
+        "watch_already": 0,
+        "watch_unknown": 0,
+        "watch_not_trading": 0,
+        "watch_over_limit": 0,
+        "watched_count": 1,
+        "reasons": [
+          "MD-30.BOOK_SYNCING",
+          "MD-13.CANDLES_MISSING",
+          "MD-01.CONNECTION_SILENT",
+          "MD-10.DEPENDENCY_DISCONNECTED"
+        ],
+        "codes": [
+          "NTC.STALE_MARKET_DATA",
+          "NTC.MISSING_ORDER_BOOK",
+          "NTC.ABNORMAL_LATENCY"
+        ],
+        "paired_quality": {
+          "unparsed_length": 1456,
+          "prefix": "{\"grade\": \"BOUNDED_SAME_PUBLISHED_PASS\", \"same_stored_symbol\": true, \"same_pass\": true, \"global_stat"
+        },
+        "boot_started": 1,
+        "boot_complete": 0,
+        "boot_partial": 0,
+        "boot_pages": 0,
+        "clock_unusable": 0,
+        "plan_refused": 0,
+        "keeper_crashes": 0,
+        "critical": [
+          [
+            "15m",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "1h",
+            [
+              499,
+              false,
+              0
+            ]
+          ],
+          [
+            "4h",
+            [
+              0,
+              false,
+              0
+            ]
+          ]
+        ],
+        "books": [
+          [
+            "BUFFERING",
+            null,
+            91,
+            true
+          ]
+        ],
+        "books_overflow": false,
+        "subscribed": {
+          "btcusdt@depth@100ms": 1,
+          "btcusdt@kline_1m": 1
+        },
+        "snapshots_requested": 2,
+        "snapshots_loaded": 0,
+        "snapshots_failed": 1,
+        "snapshot_faults": [
+          [
+            "TIMEOUT",
+            1
+          ]
+        ],
+        "history_pages": [
+          [
+            "15m",
+            0
+          ],
+          [
+            "1h",
+            1
+          ],
+          [
+            "4h",
+            0
+          ],
+          [
+            "1d",
+            0
+          ]
+        ],
+        "http_peers": [
+          "http://127.0.0.1:44227",
+          "http://127.0.0.1:38199"
+        ],
+        "http_owner_inflight_holders": [
+          "Httpx2Transport",
+          5,
+          0
+        ],
+        "original_http_trace": {
+          "unparsed_length": 6041,
+          "prefix": "{\"events\": [[1, \"GUARDED\", \"START\", 9866011], [1, \"EXCHANGE\", \"START\", 9925997], [1, \"SEND_ON\", \"STA"
+        },
+        "peer_ports": [
+          [
+            "127.0.0.1",
+            46185
+          ],
+          [
+            "127.0.0.1",
+            46185
+          ]
+        ],
+        "peer_overflow": false,
+        "control_overflow": false
+      }
+    },
+    {
+      "line": 7839,
+      "fields": {
+        "coverage_count": 0,
+        "coverage_incomplete": false,
+        "coverage_gaps": 0,
+        "required_days": 30,
+        "http_pages": 3,
+        "state": {
+          "unparsed_length": 7,
+          "prefix": "UNKNOWN"
+        },
+        "watch_added": 1,
+        "watch_already": 0,
+        "watch_unknown": 0,
+        "watch_not_trading": 0,
+        "watch_over_limit": 0,
+        "watched_count": 1,
+        "reasons": [
+          "MD-30.BOOK_SYNCING",
+          "MD-13.CANDLES_MISSING"
+        ],
+        "codes": [
+          "NTC.STALE_MARKET_DATA",
+          "NTC.MISSING_ORDER_BOOK",
+          "NTC.ABNORMAL_LATENCY"
+        ],
+        "paired_quality": {
+          "unparsed_length": 1415,
+          "prefix": "{\"grade\": \"BOUNDED_SAME_PUBLISHED_PASS\", \"same_stored_symbol\": true, \"same_pass\": true, \"global_stat"
+        },
+        "boot_started": 1,
+        "boot_complete": 0,
+        "boot_partial": 0,
+        "boot_pages": 0,
+        "clock_unusable": 0,
+        "plan_refused": 0,
+        "keeper_crashes": 0,
+        "critical": [
+          [
+            "15m",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "1h",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "4h",
+            [
+              0,
+              false,
+              0
+            ]
+          ]
+        ],
+        "books": [
+          [
+            "BUFFERING",
+            null,
+            94,
+            true
+          ]
+        ],
+        "books_overflow": false,
+        "subscribed": {
+          "btcusdt@depth@100ms": 1,
+          "btcusdt@kline_1m": 1
+        },
+        "snapshots_requested": 2,
+        "snapshots_loaded": 0,
+        "snapshots_failed": 1,
+        "snapshot_faults": [
+          [
+            "TIMEOUT",
+            1
+          ]
+        ],
+        "history_pages": [
+          [
+            "15m",
+            0
+          ],
+          [
+            "1h",
+            0
+          ],
+          [
+            "4h",
+            0
+          ],
+          [
+            "1d",
+            0
+          ]
+        ],
+        "http_peers": [
+          "http://127.0.0.1:42909",
+          "http://127.0.0.1:41729"
+        ],
+        "http_owner_inflight_holders": [
+          "Httpx2Transport",
+          5,
+          0
+        ],
+        "original_http_trace": {
+          "unparsed_length": 6082,
+          "prefix": "{\"events\": [[1, \"GUARDED\", \"START\", 9828078], [1, \"EXCHANGE\", \"START\", 9886171], [1, \"SEND_ON\", \"STA"
+        },
+        "peer_ports": [
+          [
+            "127.0.0.1",
+            42689
+          ],
+          [
+            "127.0.0.1",
+            42689
+          ]
+        ],
+        "peer_overflow": false,
+        "control_overflow": false
+      }
+    },
+    {
+      "line": 8382,
+      "fields": {
+        "coverage_count": 0,
+        "coverage_incomplete": false,
+        "coverage_gaps": 0,
+        "required_days": 30,
+        "http_pages": 3,
+        "state": {
+          "unparsed_length": 7,
+          "prefix": "UNKNOWN"
+        },
+        "watch_added": 1,
+        "watch_already": 0,
+        "watch_unknown": 0,
+        "watch_not_trading": 0,
+        "watch_over_limit": 0,
+        "watched_count": 1,
+        "reasons": [
+          "MD-30.BOOK_SYNCING",
+          "MD-13.CANDLES_MISSING",
+          "MD-01.CONNECTION_SILENT",
+          "MD-10.DEPENDENCY_DISCONNECTED"
+        ],
+        "codes": [
+          "NTC.STALE_MARKET_DATA",
+          "NTC.MISSING_ORDER_BOOK",
+          "NTC.ABNORMAL_LATENCY"
+        ],
+        "paired_quality": {
+          "unparsed_length": 1389,
+          "prefix": "{\"grade\": \"BOUNDED_SAME_PUBLISHED_PASS\", \"same_stored_symbol\": true, \"same_pass\": true, \"global_stat"
+        },
+        "boot_started": 1,
+        "boot_complete": 0,
+        "boot_partial": 0,
+        "boot_pages": 0,
+        "clock_unusable": 0,
+        "plan_refused": 0,
+        "keeper_crashes": 0,
+        "critical": [
+          [
+            "15m",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "1h",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "4h",
+            [
+              0,
+              false,
+              0
+            ]
+          ]
+        ],
+        "books": [
+          [
+            "BUFFERING",
+            null,
+            75,
+            true
+          ]
+        ],
+        "books_overflow": false,
+        "subscribed": {
+          "btcusdt@depth@100ms": 1,
+          "btcusdt@kline_1m": 1
+        },
+        "snapshots_requested": 2,
+        "snapshots_loaded": 0,
+        "snapshots_failed": 1,
+        "snapshot_faults": [
+          [
+            "TIMEOUT",
+            1
+          ]
+        ],
+        "history_pages": [
+          [
+            "15m",
+            0
+          ],
+          [
+            "1h",
+            0
+          ],
+          [
+            "4h",
+            0
+          ],
+          [
+            "1d",
+            0
+          ]
+        ],
+        "http_peers": [
+          "http://127.0.0.1:44663",
+          "http://127.0.0.1:43499"
+        ],
+        "http_owner_inflight_holders": [
+          "Httpx2Transport",
+          5,
+          0
+        ],
+        "original_http_trace": {
+          "unparsed_length": 6042,
+          "prefix": "{\"events\": [[1, \"GUARDED\", \"START\", 9912237], [1, \"EXCHANGE\", \"START\", 9965344], [1, \"SEND_ON\", \"STA"
+        },
+        "peer_ports": [
+          [
+            "127.0.0.1",
+            37251
+          ],
+          [
+            "127.0.0.1",
+            37251
+          ]
+        ],
+        "peer_overflow": false,
+        "control_overflow": false
+      }
+    },
+    {
+      "line": 8948,
+      "fields": {
+        "coverage_count": 0,
+        "coverage_incomplete": false,
+        "coverage_gaps": 0,
+        "required_days": 30,
+        "http_pages": 4,
+        "state": {
+          "unparsed_length": 7,
+          "prefix": "UNKNOWN"
+        },
+        "watch_added": 1,
+        "watch_already": 0,
+        "watch_unknown": 0,
+        "watch_not_trading": 0,
+        "watch_over_limit": 0,
+        "watched_count": 1,
+        "reasons": [
+          "MD-30.BOOK_SYNCING",
+          "MD-13.CANDLES_MISSING"
+        ],
+        "codes": [
+          "NTC.STALE_MARKET_DATA",
+          "NTC.MISSING_ORDER_BOOK",
+          "NTC.ABNORMAL_LATENCY"
+        ],
+        "paired_quality": {
+          "unparsed_length": 1556,
+          "prefix": "{\"grade\": \"BOUNDED_SAME_PUBLISHED_PASS\", \"same_stored_symbol\": true, \"same_pass\": true, \"global_stat"
+        },
+        "boot_started": 1,
+        "boot_complete": 0,
+        "boot_partial": 0,
+        "boot_pages": 0,
+        "clock_unusable": 0,
+        "plan_refused": 0,
+        "keeper_crashes": 0,
+        "critical": [
+          [
+            "15m",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "1h",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "4h",
+            [
+              0,
+              false,
+              0
+            ]
+          ]
+        ],
+        "books": [
+          [
+            "BUFFERING",
+            null,
+            90,
+            true
+          ]
+        ],
+        "books_overflow": false,
+        "subscribed": {
+          "btcusdt@depth@100ms": 1,
+          "btcusdt@kline_1m": 1
+        },
+        "snapshots_requested": 2,
+        "snapshots_loaded": 0,
+        "snapshots_failed": 2,
+        "snapshot_faults": [
+          [
+            "TIMEOUT",
+            2
+          ]
+        ],
+        "history_pages": [
+          [
+            "15m",
+            0
+          ],
+          [
+            "1h",
+            1
+          ],
+          [
+            "4h",
+            0
+          ],
+          [
+            "1d",
+            0
+          ]
+        ],
+        "http_peers": [
+          "http://127.0.0.1:38769",
+          "http://127.0.0.1:35319"
+        ],
+        "http_owner_inflight_holders": [
+          "Httpx2Transport",
+          4,
+          0
+        ],
+        "original_http_trace": {
+          "unparsed_length": 6059,
+          "prefix": "{\"events\": [[1, \"GUARDED\", \"START\", 9823838], [1, \"EXCHANGE\", \"START\", 9882745], [1, \"SEND_ON\", \"STA"
+        },
+        "peer_ports": [
+          [
+            "127.0.0.1",
+            45631
+          ],
+          [
+            "127.0.0.1",
+            45631
+          ]
+        ],
+        "peer_overflow": false,
+        "control_overflow": false
+      }
+    },
+    {
+      "line": 9511,
+      "fields": {
+        "coverage_count": 0,
+        "coverage_incomplete": false,
+        "coverage_gaps": 0,
+        "required_days": 30,
+        "http_pages": 3,
+        "state": {
+          "unparsed_length": 7,
+          "prefix": "UNKNOWN"
+        },
+        "watch_added": 1,
+        "watch_already": 0,
+        "watch_unknown": 0,
+        "watch_not_trading": 0,
+        "watch_over_limit": 0,
+        "watched_count": 1,
+        "reasons": [
+          "MD-30.BOOK_SYNCING",
+          "MD-13.CANDLES_MISSING",
+          "MD-01.CONNECTION_SILENT",
+          "MD-10.DEPENDENCY_DISCONNECTED"
+        ],
+        "codes": [
+          "NTC.STALE_MARKET_DATA",
+          "NTC.MISSING_ORDER_BOOK",
+          "NTC.ABNORMAL_LATENCY"
+        ],
+        "paired_quality": {
+          "unparsed_length": 1433,
+          "prefix": "{\"grade\": \"BOUNDED_SAME_PUBLISHED_PASS\", \"same_stored_symbol\": true, \"same_pass\": true, \"global_stat"
+        },
+        "boot_started": 1,
+        "boot_complete": 0,
+        "boot_partial": 0,
+        "boot_pages": 0,
+        "clock_unusable": 0,
+        "plan_refused": 0,
+        "keeper_crashes": 0,
+        "critical": [
+          [
+            "15m",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "1h",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "4h",
+            [
+              0,
+              false,
+              0
+            ]
+          ]
+        ],
+        "books": [
+          [
+            "BUFFERING",
+            null,
+            83,
+            true
+          ]
+        ],
+        "books_overflow": false,
+        "subscribed": {
+          "btcusdt@depth@100ms": 1,
+          "btcusdt@kline_1m": 1
+        },
+        "snapshots_requested": 2,
+        "snapshots_loaded": 0,
+        "snapshots_failed": 1,
+        "snapshot_faults": [
+          [
+            "TIMEOUT",
+            1
+          ]
+        ],
+        "history_pages": [
+          [
+            "15m",
+            0
+          ],
+          [
+            "1h",
+            0
+          ],
+          [
+            "4h",
+            0
+          ],
+          [
+            "1d",
+            0
+          ]
+        ],
+        "http_peers": [
+          "http://127.0.0.1:44889",
+          "http://127.0.0.1:36425"
+        ],
+        "http_owner_inflight_holders": [
+          "Httpx2Transport",
+          6,
+          0
+        ],
+        "original_http_trace": {
+          "unparsed_length": 6044,
+          "prefix": "{\"events\": [[1, \"GUARDED\", \"START\", 9826051], [1, \"EXCHANGE\", \"START\", 9883664], [1, \"SEND_ON\", \"STA"
+        },
+        "peer_ports": [
+          [
+            "127.0.0.1",
+            39631
+          ],
+          [
+            "127.0.0.1",
+            39631
+          ]
+        ],
+        "peer_overflow": false,
+        "control_overflow": false
+      }
+    },
+    {
+      "line": 10037,
+      "fields": {
+        "coverage_count": 0,
+        "coverage_incomplete": false,
+        "coverage_gaps": 0,
+        "required_days": 30,
+        "http_pages": 3,
+        "state": {
+          "unparsed_length": 7,
+          "prefix": "UNKNOWN"
+        },
+        "watch_added": 1,
+        "watch_already": 0,
+        "watch_unknown": 0,
+        "watch_not_trading": 0,
+        "watch_over_limit": 0,
+        "watched_count": 1,
+        "reasons": [
+          "MD-30.BOOK_SYNCING",
+          "MD-13.CANDLES_MISSING",
+          "MD-01.CONNECTION_SILENT",
+          "MD-10.DEPENDENCY_DISCONNECTED"
+        ],
+        "codes": [
+          "NTC.STALE_MARKET_DATA",
+          "NTC.MISSING_ORDER_BOOK",
+          "NTC.ABNORMAL_LATENCY"
+        ],
+        "paired_quality": {
+          "unparsed_length": 1342,
+          "prefix": "{\"grade\": \"BOUNDED_SAME_PUBLISHED_PASS\", \"same_stored_symbol\": true, \"same_pass\": true, \"global_stat"
+        },
+        "boot_started": 1,
+        "boot_complete": 0,
+        "boot_partial": 0,
+        "boot_pages": 0,
+        "clock_unusable": 0,
+        "plan_refused": 0,
+        "keeper_crashes": 0,
+        "critical": [
+          [
+            "15m",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "1h",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "4h",
+            [
+              0,
+              false,
+              0
+            ]
+          ]
+        ],
+        "books": [
+          [
+            "BUFFERING",
+            null,
+            82,
+            true
+          ]
+        ],
+        "books_overflow": false,
+        "subscribed": {
+          "btcusdt@depth@100ms": 1,
+          "btcusdt@kline_1m": 1
+        },
+        "snapshots_requested": 2,
+        "snapshots_loaded": 0,
+        "snapshots_failed": 1,
+        "snapshot_faults": [
+          [
+            "TIMEOUT",
+            1
+          ]
+        ],
+        "history_pages": [
+          [
+            "15m",
+            0
+          ],
+          [
+            "1h",
+            0
+          ],
+          [
+            "4h",
+            0
+          ],
+          [
+            "1d",
+            0
+          ]
+        ],
+        "http_peers": [
+          "http://127.0.0.1:46521",
+          "http://127.0.0.1:35013"
+        ],
+        "http_owner_inflight_holders": [
+          "Httpx2Transport",
+          5,
+          0
+        ],
+        "original_http_trace": {
+          "unparsed_length": 6055,
+          "prefix": "{\"events\": [[1, \"GUARDED\", \"START\", 10568713], [1, \"EXCHANGE\", \"START\", 10628419], [1, \"SEND_ON\", \"S"
+        },
+        "peer_ports": [
+          [
+            "127.0.0.1",
+            39565
+          ],
+          [
+            "127.0.0.1",
+            39565
+          ]
+        ],
+        "peer_overflow": false,
+        "control_overflow": false
+      }
+    },
+    {
+      "line": 10513,
+      "fields": {
+        "coverage_count": 0,
+        "coverage_incomplete": false,
+        "coverage_gaps": 0,
+        "required_days": 30,
+        "http_pages": 3,
+        "state": {
+          "unparsed_length": 7,
+          "prefix": "UNKNOWN"
+        },
+        "watch_added": 1,
+        "watch_already": 0,
+        "watch_unknown": 0,
+        "watch_not_trading": 0,
+        "watch_over_limit": 0,
+        "watched_count": 1,
+        "reasons": [
+          "MD-30.BOOK_SYNCING",
+          "MD-13.CANDLES_MISSING",
+          "MD-01.CONNECTION_SILENT",
+          "MD-10.DEPENDENCY_DISCONNECTED"
+        ],
+        "codes": [
+          "NTC.STALE_MARKET_DATA",
+          "NTC.MISSING_ORDER_BOOK",
+          "NTC.ABNORMAL_LATENCY"
+        ],
+        "paired_quality": {
+          "unparsed_length": 1389,
+          "prefix": "{\"grade\": \"BOUNDED_SAME_PUBLISHED_PASS\", \"same_stored_symbol\": true, \"same_pass\": true, \"global_stat"
+        },
+        "boot_started": 1,
+        "boot_complete": 0,
+        "boot_partial": 0,
+        "boot_pages": 0,
+        "clock_unusable": 0,
+        "plan_refused": 0,
+        "keeper_crashes": 0,
+        "critical": [
+          [
+            "15m",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "1h",
+            [
+              499,
+              false,
+              0
+            ]
+          ],
+          [
+            "4h",
+            [
+              0,
+              false,
+              0
+            ]
+          ]
+        ],
+        "books": [
+          [
+            "BUFFERING",
+            null,
+            93,
+            true
+          ]
+        ],
+        "books_overflow": false,
+        "subscribed": {
+          "btcusdt@depth@100ms": 1,
+          "btcusdt@kline_1m": 1
+        },
+        "snapshots_requested": 2,
+        "snapshots_loaded": 0,
+        "snapshots_failed": 1,
+        "snapshot_faults": [
+          [
+            "TIMEOUT",
+            1
+          ]
+        ],
+        "history_pages": [
+          [
+            "15m",
+            0
+          ],
+          [
+            "1h",
+            1
+          ],
+          [
+            "4h",
+            0
+          ],
+          [
+            "1d",
+            0
+          ]
+        ],
+        "http_peers": [
+          "http://127.0.0.1:41503",
+          "http://127.0.0.1:43039"
+        ],
+        "http_owner_inflight_holders": [
+          "Httpx2Transport",
+          5,
+          0
+        ],
+        "original_http_trace": {
+          "unparsed_length": 6062,
+          "prefix": "{\"events\": [[1, \"GUARDED\", \"START\", 9931890], [1, \"EXCHANGE\", \"START\", 9985036], [1, \"SEND_ON\", \"STA"
+        },
+        "peer_ports": [
+          [
+            "127.0.0.1",
+            38923
+          ],
+          [
+            "127.0.0.1",
+            38923
+          ]
+        ],
+        "peer_overflow": false,
+        "control_overflow": false
+      }
+    },
+    {
+      "line": 11085,
+      "fields": {
+        "coverage_count": 0,
+        "coverage_incomplete": false,
+        "coverage_gaps": 0,
+        "required_days": 30,
+        "http_pages": 3,
+        "state": {
+          "unparsed_length": 7,
+          "prefix": "UNKNOWN"
+        },
+        "watch_added": 1,
+        "watch_already": 0,
+        "watch_unknown": 0,
+        "watch_not_trading": 0,
+        "watch_over_limit": 0,
+        "watched_count": 1,
+        "reasons": [
+          "MD-30.BOOK_SYNCING",
+          "MD-13.CANDLES_MISSING",
+          "MD-01.CONNECTION_SILENT",
+          "MD-10.DEPENDENCY_DISCONNECTED"
+        ],
+        "codes": [
+          "NTC.STALE_MARKET_DATA",
+          "NTC.MISSING_ORDER_BOOK",
+          "NTC.ABNORMAL_LATENCY"
+        ],
+        "paired_quality": {
+          "unparsed_length": 1337,
+          "prefix": "{\"grade\": \"BOUNDED_SAME_PUBLISHED_PASS\", \"same_stored_symbol\": true, \"same_pass\": true, \"global_stat"
+        },
+        "boot_started": 1,
+        "boot_complete": 0,
+        "boot_partial": 0,
+        "boot_pages": 0,
+        "clock_unusable": 0,
+        "plan_refused": 0,
+        "keeper_crashes": 0,
+        "critical": [
+          [
+            "15m",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "1h",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "4h",
+            [
+              0,
+              false,
+              0
+            ]
+          ]
+        ],
+        "books": [
+          [
+            "BUFFERING",
+            null,
+            70,
+            true
+          ]
+        ],
+        "books_overflow": false,
+        "subscribed": {
+          "btcusdt@depth@100ms": 1,
+          "btcusdt@kline_1m": 1
+        },
+        "snapshots_requested": 2,
+        "snapshots_loaded": 0,
+        "snapshots_failed": 1,
+        "snapshot_faults": [
+          [
+            "TIMEOUT",
+            1
+          ]
+        ],
+        "history_pages": [
+          [
+            "15m",
+            0
+          ],
+          [
+            "1h",
+            0
+          ],
+          [
+            "4h",
+            0
+          ],
+          [
+            "1d",
+            0
+          ]
+        ],
+        "http_peers": [
+          "http://127.0.0.1:43519",
+          "http://127.0.0.1:36771"
+        ],
+        "http_owner_inflight_holders": [
+          "Httpx2Transport",
+          6,
+          0
+        ],
+        "original_http_trace": {
+          "unparsed_length": 6042,
+          "prefix": "{\"events\": [[1, \"GUARDED\", \"START\", 9883584], [1, \"EXCHANGE\", \"START\", 9941464], [1, \"SEND_ON\", \"STA"
+        },
+        "peer_ports": [
+          [
+            "127.0.0.1",
+            42175
+          ],
+          [
+            "127.0.0.1",
+            42175
+          ]
+        ],
+        "peer_overflow": false,
+        "control_overflow": false
+      }
+    },
+    {
+      "line": 11537,
+      "fields": {
+        "coverage_count": 0,
+        "coverage_incomplete": false,
+        "coverage_gaps": 0,
+        "required_days": 30,
+        "http_pages": 3,
+        "state": {
+          "unparsed_length": 7,
+          "prefix": "UNKNOWN"
+        },
+        "watch_added": 1,
+        "watch_already": 0,
+        "watch_unknown": 0,
+        "watch_not_trading": 0,
+        "watch_over_limit": 0,
+        "watched_count": 1,
+        "reasons": [
+          "MD-30.BOOK_SYNCING",
+          "MD-13.CANDLES_MISSING"
+        ],
+        "codes": [
+          "NTC.STALE_MARKET_DATA",
+          "NTC.MISSING_ORDER_BOOK",
+          "NTC.ABNORMAL_LATENCY"
+        ],
+        "paired_quality": {
+          "unparsed_length": 1399,
+          "prefix": "{\"grade\": \"BOUNDED_SAME_PUBLISHED_PASS\", \"same_stored_symbol\": true, \"same_pass\": true, \"global_stat"
+        },
+        "boot_started": 1,
+        "boot_complete": 0,
+        "boot_partial": 0,
+        "boot_pages": 0,
+        "clock_unusable": 0,
+        "plan_refused": 0,
+        "keeper_crashes": 0,
+        "critical": [
+          [
+            "15m",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "1h",
+            [
+              0,
+              false,
+              0
+            ]
+          ],
+          [
+            "4h",
+            [
+              0,
+              false,
+              0
+            ]
+          ]
+        ],
+        "books": [
+          [
+            "BUFFERING",
+            null,
+            71,
+            true
+          ]
+        ],
+        "books_overflow": false,
+        "subscribed": {
+          "btcusdt@depth@100ms": 1,
+          "btcusdt@kline_1m": 1
+        },
+        "snapshots_requested": 1,
+        "snapshots_loaded": 0,
+        "snapshots_failed": 1,
+        "snapshot_faults": [
+          [
+            "TIMEOUT",
+            1
+          ]
+        ],
+        "history_pages": [
+          [
+            "15m",
+            0
+          ],
+          [
+            "1h",
+            0
+          ],
+          [
+            "4h",
+            0
+          ],
+          [
+            "1d",
+            0
+          ]
+        ],
+        "http_peers": [
+          "http://127.0.0.1:33279",
+          "http://127.0.0.1:39675"
+        ],
+        "http_owner_inflight_holders": [
+          "Httpx2Transport",
+          4,
+          0
+        ],
+        "original_http_trace": {
+          "unparsed_length": 6080,
+          "prefix": "{\"events\": [[1, \"GUARDED\", \"START\", 9820931], [1, \"EXCHANGE\", \"START\", 9874371], [1, \"SEND_ON\", \"STA"
+        },
+        "peer_ports": [
+          [
+            "127.0.0.1",
+            38111
+          ],
+          [
+            "127.0.0.1",
+            38111
+          ]
+        ],
+        "peer_overflow": false,
+        "control_overflow": false
+      }
+    }
+  ]
+}

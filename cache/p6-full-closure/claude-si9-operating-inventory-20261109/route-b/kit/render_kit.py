@@ -15,10 +15,10 @@ from pathlib import Path
 EV = Path("C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109")
 RB = EV / "route-b"
 KIT = RB / "kit"
-FROZEN = Path("C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-routeb-fb91")
-SOURCE_HEAD = "fb91585cf8644076610c1002ae37b4adc5198f01"
+FROZEN = Path("C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/UID_FROZEN_bcfdeb5b6")
+SOURCE_HEAD = "bcfdeb5b693ce5e25fe0ed7d8bd30f6b1b6510b3"
 LOG_MIN_LINES = 4096
-SOURCE_PINS = {'tests/unit/deploy/test_si9_route_b_controls.py': '8283ecf9a10918a2dbcc3204c511f97f1b3eba26bd412d49b98700e650d3427e', 'scripts/linux_si9_root_control.py': 'd16446c6f39744cad40a4f591e2a78fd526a63f46cf8fec021fc2a0159846d51'}
+SOURCE_PINS = {'tests/unit/deploy/test_si9_route_b_controls.py': 'f91129cef23b67b022b2a92778cee466e939eb669fae06d9df71912551db828f', 'scripts/linux_si9_root_control.py': 'ca92d66c0102361c1eeb3256a55b2bd88ce2889c911eb4ee04418d436ea12df5'}
 SCRATCH = Path(__file__).resolve().parent
 
 PINS = {
@@ -28,6 +28,10 @@ PINS = {
     "build_record": (RB / "IMAGE_BUILD_RECORD.json", "5ea58fd7f1aec8bc1bd3200b852727639d53c6425220dbb515e1e54fb4ffa720"),
     "static_census": (RB / "IMAGE_STATIC_CENSUS.json", "d67d2678d2eceafc0830675104d2206b129e7d71a20ddc2d74d7acb034f59387"),
     "kat_fixture": (FROZEN / "tests/fixtures/vault/linux_vault_v1.json", "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447"),
+    "uid_source_packet": (RB / "UID_ROUTE_B_FINAL_SOURCE_PACKET.json", "93d30d1815a284c4a12e456f56d485045f189d0d4f5dc51a7de6c4f961242770"),
+    "uid_source_successor": (RB / "UID_RETIRE_NAMES_FIXED_FROZEN.json", "eadc46f7bcc2281df0f64fffe8afd3380a8731dffd881046cfd9a086fb6375c4"),
+    "native_table_values": (FROZEN / "NATIVE_TABLES.json", "f2ddf4392273c50f7a68a03e78035861810039edc1015aed27f3edf434841bba"),
+    "driver": (RB / "si9b_judge.py", "910ae811780b0d8a1f2e5229e111abe198493d5f33a8a2dc260fcd53d097ce30"),
 }
 
 
@@ -62,12 +66,17 @@ ret = next(n for n in ast.walk(fn) if isinstance(n, ast.Return) and isinstance(n
 TABLES = {}
 for k, v in zip(ret.value.keys, ret.value.values, strict=True):
     name = ast.literal_eval(k) if k is not None else None
-    if name in ("kit", "w_bound", "import_line", "tar", "sockets"):
+    if name in ("kit", "kit_stage1", "w_bound", "import_line", "tar", "sockets"):
         TABLES[name] = ast.literal_eval(v)
 W_BOUND = TABLES["w_bound"]
 assert W_BOUND == "KEY_MISSING" and TABLES["import_line"] == "entries: 0"
 assert '"w_bound": "KEY_MISSING"' in CONTROL.read_text(encoding="utf-8")
 NATIVE_KIT = list(TABLES["kit"])
+NATIVE_TABLE_VALUES = json.loads(RAW["native_table_values"])
+assert NATIVE_TABLE_VALUES["kit"] == NATIVE_KIT
+assert NATIVE_TABLE_VALUES["kit_stage1"] == list(TABLES["kit_stage1"]) == ["01-setup.rsc"]
+assert NATIVE_TABLE_VALUES["tool_sha256"]["probe.sh"] == "0d9974cdb6d02127161a631f887f86fab353895fea27ad21787538372fbf462a"
+assert all(sha(text.encode("ascii")) == NATIVE_TABLE_VALUES["tool_sha256"][name] for name, text in NATIVE_TABLE_VALUES["tools"].items())
 
 K = design["routeros_kit"]
 T = {key.split(" ")[0]: lines for key, lines in K["files"].items()}
@@ -147,6 +156,14 @@ ONE = [
     + ')) do={ :error ("SI9B_ONE_AT_A_TIME_REFUSED " . $n) } }',
 ]
 
+ONE[1] = ONE[1].replace(
+    ':if (!(',
+    "; ".join(
+        f':if ($n = "trader-si9b-{role}") do={{ :if ([:tostr $o] != {V("OWN_CONTAINER_ID", "trader-si9b-" + role)}) do={{ :error "SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-{role}" }} }}'
+        for role in ("ws", "wsx", "sbox", "probe")
+    ) + '; :if (!(', 1,
+)
+
 
 def header(step: str, verbose: bool) -> list[str]:
     how = "verbose=yes" if verbose else "WITHOUT verbose=yes"
@@ -185,6 +202,9 @@ for line in T["01-setup.rsc"][1:-1]:
 mount_sources = sorted(set(re.findall(r"^/container/mounts/add list=\S+ src=(\S+)", "\n".join(setup), re.M)))
 fresh_sources = {f"nvme1/test/data/si9b/fresh/{n}" for n in ("si", "out")}
 existing_sources = sorted(set(mount_sources) | {"nvme1/test/data/si9b/fresh", RUN_DIR, *[RUN_DIR + "/" + n for n in ("ws", "wsx", "sbox", "probe", "layers")]})
+native_prepared_sources = {"nvme1/test/data/si9b/" + row[0] for row in NATIVE_TABLE_VALUES["rows"] if row[1] == "dir"}
+native_prepared_sources |= {RUN_DIR + ("/" + name if name else "") for name in NATIVE_TABLE_VALUES["opaque_rows"]}
+assert set(existing_sources) == native_prepared_sources
 source_guards = [
     f':if ([:len [/file/find where (name="{src}" or name="/{src}")]] != 1) do={{ :error "SI9B_LAYOUT_ABSENT {src}" }}'
     for src in existing_sources
@@ -271,7 +291,7 @@ for lst, key, quoted, bare in created_envs:
     )
 files["09-rollback.rsc"] = [
     "{",
-    *header("U9 first file, also the rollback at any point once the evidence of the failed step is saved", False),
+    *header("U9 first file; conditional rollback only with original U1 IDs/fields and saved failure evidence", False),
     "# It holds the public test env values it compares, so it is imported WITHOUT verbose=yes; no line prints a value.",
     d09[1],
     "# B2-CLEAN3: each of the 41 mount rows is removed only when list, dst, src (either slash form) AND the created mode match;",
@@ -286,6 +306,167 @@ files["09-rollback.rsc"] = [
     *d09[49:52],
 ]
 assert files["09-rollback.rsc"][-2] == f':put "SI9B_OWN_CONFIG_REMOVED run {R8}"'
+
+# U1 identity DATA: final-only literals, never populated from a later same-shape candidate.
+D = chr(36)
+
+
+def owned_id(menu: str, variable: str, token: str, arg: str, selection: str,
+             label: str, duplicate: str, *, absent: bool) -> str:
+    want = V(token, arg)
+    present = f':if ([:tostr {D}{variable}] != {want}) do={{ :error "SI9B_ORIGINAL_U1_ID_REQUIRED {label}" }}'
+    if absent:
+        missing = (f':foreach oldId in=[{menu}/find] do={{ :if ([:tostr $oldId] = {want}) do={{ '
+                   f':error "SI9B_ORIGINAL_U1_ID_REQUIRED {label}" }} }}')
+        check = (f':if ([:len {D}{variable}] > 1) do={{ :error "{duplicate}" }}; '
+                 f':if ([:len {D}{variable}] = 1) do={{ {present} }} else={{ {missing} }}')
+    else:
+        check = f':if ([:len {D}{variable}] != 1) do={{ :error "{duplicate}" }}; {present}'
+    return f'{{ :local {variable} [{menu}/find where {selection}]; {check} }}'
+
+
+def role_id(name: str, target: str | None = None) -> str:
+    guard = owned_id("/container", "issuedRole", "OWN_CONTAINER_ID", name,
+                     f'name="{name}"', "container " + name, "SI9B_NOT_UNIQUE " + name, absent=False)
+    if target is not None:
+        assert target in ("c", "s")
+        guard += f'; :if ([:tostr {D}{target}] != {V("OWN_CONTAINER_ID", name)}) do={{ :error "SI9B_ORIGINAL_U1_ID_REQUIRED target {name}" }}'
+    # Existing role fields and the original config are immutable during the bounded script transitions.
+    guard += f'; {{ :local issuedRole [/container/find where name="{name}"]; :if (([:len $issuedRole] != 1) || ([:tostr $issuedRole] != {V("OWN_CONTAINER_ID", name)})) do={{ :error "SI9B_ORIGINAL_U1_ID_REQUIRED container {name}" }}; '
+    for field, token in (("root-dir", "OWN_ROOT"), ("layer-dir", "OWN_LAYER"), ("interface", "OWN_INTERFACE")):
+        guard += f':if ([/container/get $issuedRole {field}] != {V(token, name)}) do={{ :error "SI9B_ORIGINAL_U1_FIELDS_REQUIRED {name} {field}" }}; '
+    guard += f':if ([{V("OWN_IMAGE_GET", "$issuedRole")}] != {V("OWN_IMAGE", name)}) do={{ :error "SI9B_ORIGINAL_U1_FIELDS_REQUIRED {name} image" }}; '
+    guard += f':if (([/container/config/get layer-dir] != {V("OWN_CONFIG_LAYER")}) || ([/container/config/get tmpdir] != {V("OWN_CONFIG_TMP")})) do={{ :error "SI9B_ORIGINAL_U1_FIELDS_REQUIRED config" }} }}'
+    return guard
+
+
+ID_OBJECTS = []
+for role in ("ws", "wsx", "sbox", "probe"):
+    name = "trader-si9b-" + role
+    ID_OBJECTS.append(("/container", "c", "OWN_CONTAINER_ID", name, f'name="{name}"',
+                       "container " + name, "SI9B_NOT_UNIQUE " + role))
+for lst, src, dst, mode in created_mounts:
+    ID_OBJECTS.append(("/container/mounts", "m", "OWN_MOUNT_ID", lst + "," + dst,
+                       f'list="{lst}" and dst="{dst}"', "mount " + lst + " " + dst,
+                       "SI9B_MOUNT_NOT_UNIQUE " + lst + " " + dst))
+for lst, key, quoted, bare in created_envs:
+    ID_OBJECTS.append(("/container/envs", "e", "OWN_ENV_ID", lst + "," + key,
+                       f'list="{lst}" and key="{key}"', "env " + lst + " " + key,
+                       "SI9B_ENV_NOT_UNIQUE " + lst + " " + key))
+for role in ("ws", "wsx", "sbox", "probe"):
+    name = "veth-si9b-" + role
+    ID_OBJECTS.append(("/interface/veth", "v", "OWN_VETH_ID", name, f'name="{name}"',
+                       "veth " + name, "SI9B_IFACE_NOT_UNIQUE " + role))
+assert len(ID_OBJECTS) == 54
+first_remove = next(i for i, line in enumerate(files["09-rollback.rsc"]) if "/container/remove" in line)
+files["09-rollback.rsc"][first_remove:first_remove] = [owned_id(*obj, absent=True) for obj in ID_OBJECTS]
+# Property validation remains behind the complete identity preflight and before any removal.
+first_remove = next(i for i, line in enumerate(files["09-rollback.rsc"]) if "/container/remove" in line)
+files["09-rollback.rsc"][first_remove:first_remove] = [
+    f'{{ :local optionalRole [/container/find where name="trader-si9b-{role}"]; :if ([:len $optionalRole] = 1) do={{ {role_id("trader-si9b-" + role)} }} }}'
+    for role in ("ws", "wsx", "sbox", "probe")
+]
+for index, line in enumerate(files["09-rollback.rsc"]):
+    if line.startswith(":foreach n in=") and "/container/remove" in line:
+        needle = ":local r [/container/get $c root-dir]"
+        cases = "; ".join(
+            f':if ($n = "{role}") do={{ {role_id("trader-si9b-" + role, "c")} }}'
+            for role in ("ws", "wsx", "sbox", "probe"))
+        assert line.count(needle) == 1
+        files["09-rollback.rsc"][index] = line.replace(needle, cases + "; " + needle)
+    elif line.startswith(":foreach n in=") and "/interface/veth/remove" in line:
+        needle = ':if ([/interface/veth/get $v comment]'
+        cases = "; ".join(
+            f':if ($n = "{role}") do={{ :if ([:tostr $v] != {V("OWN_VETH_ID", "veth-si9b-" + role)}) do={{ :error "SI9B_ORIGINAL_U1_ID_REQUIRED veth veth-si9b-{role}" }} }}'
+            for role in ("ws", "wsx", "sbox", "probe"))
+        assert line.count(needle) == 1
+        files["09-rollback.rsc"][index] = line.replace(needle, cases + "; " + needle)
+    elif line.startswith("{ :local m ") and "/container/mounts/remove" in line:
+        match = re.search(r'list="([^"]+)" and dst="([^"]+)"', line)
+        assert match
+        guard = f':if ([:tostr $m] != {V("OWN_MOUNT_ID", match[1] + "," + match[2])}) do={{ :error "SI9B_ORIGINAL_U1_ID_REQUIRED mount {match[1]} {match[2]}" }}; '
+        files["09-rollback.rsc"][index] = line.replace(":local s [/container/mounts/get", guard + ":local s [/container/mounts/get")
+    elif line.startswith("{ :local e ") and "/container/envs/remove" in line:
+        match = re.search(r'list="([^"]+)" and key="([^"]+)"', line)
+        assert match
+        guard = f':if ([:tostr $e] != {V("OWN_ENV_ID", match[1] + "," + match[2])}) do={{ :error "SI9B_ORIGINAL_U1_ID_REQUIRED env {match[1]} {match[2]}" }}; '
+        files["09-rollback.rsc"][index] = line.replace(":if ([/container/envs/get", guard + ":if ([/container/envs/get")
+
+ROLE_TARGETS = {"02-probe.rsc": {"c": "probe"}, "03-ws-first.rsc": {"c": "ws"},
+                "04-ws-restart-ws3.rsc": {"c": "ws"}, "05-wsx-fresh-sbun.rsc": {"c": "wsx", "s": "sbox"},
+                "06-sbox-neg.rsc": {"c": "sbox"}, "07-sbox-pos.rsc": {"c": "sbox"},
+                "08-sbox-restart.rsc": {"c": "sbox"},
+                **{f"S-{role}.rsc": {"c": role} for role in ("ws", "wsx", "sbox", "probe")}}
+for name, targets in ROLE_TARGETS.items():
+    output = []
+    initial = [role_id("trader-si9b-" + role) for role in
+               (("ws", "wsx", "sbox", "probe") if name[:2].isdigit() else tuple(targets.values()))]
+    inserted = False
+    for line in files[name]:
+        if not inserted and not line.startswith(("{", "#")):
+            output.extend(initial)
+            inserted = True
+        if "/container/" in line and any(verb in line for verb in ("/container/set ", "/container/start ", "/container/stop ")):
+            found = re.findall(r"/container/(?:set|start|stop) \$(c|s)", line)
+            assert found, (name, line)
+            for var in sorted(set(found)):
+                output.append(role_id("trader-si9b-" + targets[var], var))
+        output.append(line)
+        found_target = re.match(r'\s*:local (c|s) \[/container/find where name="([^"]+)"\]', line)
+        if found_target:
+            output.append(role_id(found_target[2], found_target[1]))
+    assert inserted
+    files[name] = output
+
+SCRIPT_ENTRY = {
+    "02-probe.rsc": {"probe": ("si9b-ws", "")},
+    "03-ws-first.rsc": {"ws": ("si9b-ws", "si9b-ws")},
+    "04-ws-restart-ws3.rsc": {"ws": ("si9b-ws", "si9b-ws")},
+    "05-wsx-fresh-sbun.rsc": {"wsx": ("si9b-wsxpos", "si9b-ws"), "sbox": ("si9b-sbun", "si9b-sbox")},
+    "06-sbox-neg.rsc": {"sbox": ("si9b-sbun", "si9b-sbox")},
+    "07-sbox-pos.rsc": {"sbox": ("si9b-sbrw", "si9b-sbox")},
+    "08-sbox-restart.rsc": {"sbox": ("si9b-sb", "si9b-sbox")},
+}
+for name, initial in SCRIPT_ENTRY.items():
+    state = {role: tuple(json.dumps(value) for value in values) for role, values in initial.items()}
+    output = []
+    if name == "02-probe.rsc":
+        # This local DATA follows the actual prior L assignment, not an accepted-state union.
+        state["probe"] = ("$previousProbeMount", V("OWN_INITIAL_ENVLIST", "trader-si9b-probe"))
+    for line in files[name]:
+        if name == "02-probe.rsc" and line.startswith(":foreach L in="):
+            output.append(':local previousProbeMount "si9b-ws"')
+        call = re.search(r"/container/(set|start) \$(c|s)", line)
+        if call:
+            verb, var = call.groups()
+            role = ROLE_TARGETS[name][var]
+            mount, env = state[role]
+            output.append(f':if (([/container/get {D}{var} mountlists] != {mount}) || ([/container/get {D}{var} envlists] != {env})) do={{ :error "SI9B_SCRIPTED_TRANSITION_REQUIRED trader-si9b-{role}" }}')
+        output.append(line)
+        if call and call[1] == "set":
+            role = ROLE_TARGETS[name][call[2]]
+            mount, env = state[role]
+            for field, value in re.findall(r"(mountlists|envlists)=(\$L|[A-Za-z0-9-]+)", line):
+                if field == "mountlists":
+                    if value == "$L":
+                        output.append(":set previousProbeMount $L")
+                        mount = "$previousProbeMount"
+                    else:
+                        mount = json.dumps(value)
+                else:
+                    env = json.dumps(value)
+            state[role] = (mount, env)
+    files[name] = output
+
+capture = ["{", "# Read-only original U1 object IDs; keep the complete transcript before final rendering."]
+for menu, var, token, arg, selection, label, duplicate in ID_OBJECTS:
+    capture.append(f'{{ :local {var} [{menu}/find where {selection}]; :if ([:len {D}{var}] != 1) do={{ :error "{duplicate}" }}; :put ("SI9B-U1-ID {label} " . [:tostr {D}{var}]) }}')
+for role in ("ws", "wsx", "sbox", "probe"):
+    name = "trader-si9b-" + role
+    capture.append(f'{{ :local issuedRole [/container/find where name="{name}"]; :if ([:len $issuedRole] != 1) do={{ :error "SI9B_NOT_UNIQUE {name}" }}; :put ("SI9B-U1-FIELDS {name} root " . [/container/get $issuedRole root-dir] . " layer " . [/container/get $issuedRole layer-dir] . " interface " . [/container/get $issuedRole interface] . " mountlists " . [/container/get $issuedRole mountlists] . " envlists " . [/container/get $issuedRole envlists] . " image " . [{V("OWN_IMAGE_GET", "$issuedRole")}]) }}')
+capture.append(':put ("SI9B-U1-CONFIG layer " . [/container/config/get layer-dir] . " tmp " . [/container/config/get tmpdir])')
+capture.append("}")
+files["U1-identities.txt"] = capture
 
 # --- 10-files.rsc: B2-CLEAN1 ---
 def census(getter: str, label: str) -> str:
@@ -462,8 +643,8 @@ for name, lines in files.items():
         body = "\n".join(lines)
         assert body.count("{") == body.count("}"), name
         assert name in ("01-setup.rsc", "09-rollback.rsc") or (KAT not in body and "PUBLIC-SI9-ROUTE-B-NOT-A-KEY" not in body)
-assert sorted(n for n in files if n.endswith(".rsc")) == sorted([*NATIVE_KIT, "S-probe.rsc"]), (sorted(files), NATIVE_KIT)
-# This planned extra file is NOT native-authorized until UID's reviewed table successor.
+assert sorted(n for n in files if n.endswith(".rsc")) == sorted(NATIVE_KIT), (sorted(files), NATIVE_KIT)
+assert list(TABLES["kit_stage1"]) == ["01-setup.rsc"]
 
 # --- VERIFY list ---
 VERIFY_MEANING = {
@@ -501,6 +682,18 @@ VERIFY_MEANING = {
     "CARRIER_SRC": ("Quoted exact original mount src value, one leading slash allowed only in the original recorded value; normalized path MUST equal nvme1/test/data."),
     "CARRIER_MODE": ("Quoted exact original /data carrier mode from U0; any change refuses."),
     "RUN_DIR_ID": ("Quoted actual original prepared run-dir RouterOS /file .id from U1, associated by Root with native original dev/ino/owner/mode and accepted PRE_U2_KIT/O6 continuity. No name-only ownership."),
+    "OWN_CONTAINER_ID": ("Quoted exact original U1-created role-container RouterOS .id from U1-identities.txt, bound to U1 raw SHA and finalKIT Root review; never recapture from a later row."),
+    "OWN_MOUNT_ID": ("Quoted exact original U1 mount-row .id for the literal list,dst pair; all41 captured without printing values."),
+    "OWN_ENV_ID": ("Quoted exact original U1 env-row .id for the literal list,key pair; values are never printed."),
+    "OWN_VETH_ID": ("Quoted exact original U1 veth-row .id for the literal name; no same-shape replacement adoption."),
+    "OWN_ROOT": ("Quoted exact original U1 root-dir for the literal role name; changed/unreadable value holds before effects."),
+    "OWN_LAYER": ("Quoted actual supported U1 layer-dir for the literal role name; unsupported/unreadable holds, no fallback."),
+    "OWN_INTERFACE": ("Quoted exact original U1 interface for the literal role name."),
+    "OWN_IMAGE_GET": ("Actual genuine image-identity getter syntax for $issuedRole inspected before U1 capture, never guessed; missing support holds."),
+    "OWN_IMAGE": ("Quoted genuine original U1 image identity for the literal role, bound by Root to the actual imported image; no name-only image assumption."),
+    "OWN_CONFIG_LAYER": ("Quoted actual original config layer-dir under the recorded U1 Root window; changed or unsupported holds."),
+    "OWN_CONFIG_TMP": ("Quoted actual original config tmpdir under the recorded U1 Root window; changed or unsupported holds."),
+    "OWN_INITIAL_ENVLIST": ("Quoted actual original U1 envlists value for the literal role; an unset probe value is measured, never invented."),
     "DIR_TYPE": (
         "The quoted /file 'type' word RouterOS 7.25 reports for a directory (e.g. \"directory\"), from U0 "
         "'/file/print detail where (name=\"nvme1/test\" or name=\"/nvme1/test\")'. New for B2-CLEAN1; P-ROS11."
@@ -566,9 +759,7 @@ A(f"# SI9 Route B: USER RouterOS kit, run {R8}")
 A("")
 A("Status: RENDERED FOR ROOT REVIEW. NOT RUNNABLE YET. Nothing in this kit has been run, transported or given to the user.")
 A("")
-A("- VERIFY is staged: U0 CLI capability, then U1 created-stopped and stored-mount facts; then the kit is rendered "
-  "again, KIT.json is rewritten with the new sha256 values and Root ACKs that final render before any transport or "
-  "user act (design steps 6-8). A file that still holds a placeholder does not parse in RouterOS, so none of its lines runs.")
+A("- VERIFY is staged: U0 CLI capability first. Root ACKs the fully rendered STAGE1 manifest before initial tar/01 transport and U1. U1 supplies actual created-stopped/mount/file-ID facts; Root then reviews the FINAL render and its stage1 raw-SHA binding before only NEW final files are transferred. Original01/tar identities stay unchanged. No U2 role act before accepted PRE_U2_KIT and its original read-only capture. A file holding a placeholder cannot run.")
 A("- Claude has no RouterOS access. Every RouterOS line is the user's act; Root and Claude only judge transcripts and "
   "run the governed native cases on trader-test.")
 A("")
@@ -582,7 +773,7 @@ A(f"- Design: CLAUDE_SI9_ROUTE_B_DESIGN_V2.json `{PINS['design'][1][:8]}` (route
 A(f"- Root Q1-Q15: ROOT_ROUTE_B_Q1_Q15_DISPOSITION.json `{PINS['root_q1_q15'][1][:8]}`; Recon cleanup review "
   f"RECON_ROUTE_B_CLEANUP_REVIEW.json `{PINS['recon_cleanup'][1][:8]}` with Root's HANDOFF answer 2026-11-09 22:32 UTC "
   "(B2-CLEAN1/2/3).")
-A(f"- Frozen route B source `c85-routeb-fb91` (`tests/unit/deploy/test_si9_route_b_controls.py` "
+A(f"- Frozen route B source `{SOURCE_HEAD}` / immutable `UID_FROZEN_bcfdeb5b6` archive (`tests/unit/deploy/test_si9_route_b_controls.py` "
   f"`{sha(TESTS.read_bytes())[:8]}`): the native-declared kit file names prepare and the judge accept, W_BOUND `{W_BOUND}`, "
   f"import line `{TABLES['import_line']}`.")
 A(f"- Public KAT: tvk1 text of `tests/fixtures/vault/linux_vault_v1.json` (`{PINS['kat_fixture'][1][:8]}`, "
@@ -608,12 +799,10 @@ A("6. Window (Q3, Q13, Recon condition 3): the HANDOFF line `TRADER-TEST .3 HELD
   "and stays open through O6; it is held again (or a fresh ownership/reference census is taken) for U9 and si9b-retire. "
   "Between the observe before a user act and the observe after it, no other native job of any uid runs on .3, and no "
   ".4/.5 native job runs during role runs or protected windows.")
-A("7. Failure rule: any unexpected word, state, identity, exit or `:error`: stop typing; if a trader-si9b container "
-  "runs, stop it with its S-*.rsc (never remove it first); send every transcript; Root runs one si9b-observe; the RED "
+A("7. Failure rule: any unexpected word, state, identity, exit or `:error`: stop typing; only a role whose genuine original U1 CID/fields are fully captured may use its rendered S-*.rsc. Otherwise HOLD without guessed stop/remove effects. Send every transcript; Root runs the governed original observation; the RED "
   "or INFRA stays recorded and its cause is measured before any change or rerun. No retry, no budget change, no "
   "relaxed guard. Route B stays OPEN and keeps blocking full phases 5/6.")
-A("8. Rollback: 09-rollback.rsc at any point once the failed step's evidence is saved; it removes only the kit's own "
-  "RouterOS config by identity and refuses anything changed. 10-files.rsc only after Root's written disposition (Q15). "
+A("8. Rollback is conditional: rendered09 requires the genuine original U1 IDs/fields and Root-reviewed binding, not merely a same-shape current row. A partial01 failure before those facts exist is HOLD/cleanup debt, not universally runnable rollback. Preserve actual failure/full console/run/window and every actually recorded original ID; Root later gives a bounded disposition from ORIGINAL evidence. No invented OID/absence, fresh adoption or broad namespace delete. 10-files.rsc only after Root's written disposition (Q15). "
   "The data side (/data/si9b, /data/si9b-xfer) is removed only by Root's native si9b-retire.")
 A("")
 A("## VERIFY placeholders (U0 capability and U1 actual created-stopped/mount rows)")
@@ -627,7 +816,10 @@ A("")
 A("## Preconditions measured at U0/U1 (any miss or HOLD: STOP)")
 A("")
 for p in K["preconditions_from_U0"]:
-    A(f"- {p}")
+    if p.startswith("P-ROS8"):
+        A("- P-ROS8: U0 authenticates the actual state-field syntax and the running value; U1 newly created si9b stopped rows supply the stopped value. If no health-output field exists, render the exact NO_FIELD fallback and keep U26 healthcheck OPEN, without calling a guessed getter or treating NO_FIELD as success.")
+    else:
+        A(f"- {p}")
 A(f"- P-ROS9 (new, B2-CLEAN1) the six read-only expression prints at the end of U0 answer exactly, in order: "
   f"{', '.join('`' + e + '`' for e in U0_EXPECT)}. They measure the :find/:pick/:typeof/:tostr behaviour 10-files.rsc relies on.")
 A(f"- P-ROS10 (new, B2-CLEAN1) in `/container/print detail` and `/container/mounts/print detail` every container shows "
@@ -655,8 +847,7 @@ A("- Rollback: none needed.")
 A("")
 A("### Transport and O0 (Claude/Root, not the user)")
 A("")
-A("- After Root's ACK of the final render: the P0 transport (design step 9) puts the tar into `/data/si9b-xfer/` and "
-  "exactly the stage-declared .rsc files into `/data/si9b-xfer/kit/` (no .md, .txt, .json or .py). The window line opens.")
+A("- After Root's initial STAGE1 ACK: P0 transport puts the immutable tar into /data/si9b-xfer and ONLY fully rendered01 into its kit directory. Governed prepare captures TRANSFER_STAGE1 and creates the exact source-pinned data/root directories. After U1, final transfer adds only the other13 RSC files: no recopy/rename of original01/tar. Root reviews the actual final read-only capture and issues accepted PRE_U2_KIT before the pre-U2 native observe; no silent hash/identity rebind. No md/txt/json/py is transported as a kit script. The exclusive window covers both stages.")
 A("- Root runs native si9b-prepare; its final gather is O0. Required: PREPARED, the tar sha256/size equal the build "
   "record, every kit sha256 equal KIT.json, all layout rows as designed. An unreadable or different tar is a STOP.")
 A("")
@@ -672,19 +863,22 @@ A("  4. `/container/print detail where name~\"^trader-si9b-\"` and repeat read-o
 A("  5. `/container/mounts/print detail where list~\"^si9b-\"`: save every stored mount row and compare all 41 tuples/modes to 01 before any U2 start.")
 A(f"  6. `/file/print detail where (name=\"{RUN_DIR}\" or name=\"/{RUN_DIR}\")` plus `:put [/file/find where (name=\"{RUN_DIR}\" or name=\"/{RUN_DIR}\")]`: preserve original run-dir row/identity for U9.")
 A("- STOP after U1: V_STOPPED comes only from these actual newly created stopped containers. Root must approve exact staged hash binding before U2; O0 hashes cannot silently change.")
+A("- Also execute the read-only U1-identities.txt block and archive all54 original object IDs in U1.txt. Final13 scripts bind those exact literals before mutable/start/stop/remove effects;09 preflights every original row before its first removal. A changed ID is not an absent original; no fresh adoption.")
+A("- Bind each original role CID to its actual U1 root-dir, supported layer-dir, interface and genuinely inspected image getter/value, plus original config layer-dir/tmpdir. Missing/unreadable/unsupported/changed fields HOLD before a set/start/stop/remove. Actual scripted mount/env changes must match the exact prior assignment before each set/start; stop helpers and rollback only quiesce/remove exact original identities and do not grant arbitrary mount/env changes.")
+A("- The original role identity and fields are rechecked immediately before EACH role effect, including every09 container removal. If one legitimate removal has already occurred, a later changed original remains present with the remaining cleanup debt; the valid prefix is preserved rather than represented as no effects.")
 A(f"- Expect: `SI9B_CREATED_NOT_STARTED run {R8}: ...`; no `:error`.")
 A("- Paste back: the whole output as `route-b/ros/U1.txt`.")
 A("- Refusals: SI9B_NAME_COLLISION, SI9B_IFACE_COLLISION, SI9B_SUBNET_COLLISION, SI9B_MOUNT_COLLISION, "
   "SI9B_ENV_COLLISION, SI9B_RUN_DIR_EXISTS_PRESERVE_IT, SI9B_FRESH_EXISTS_PRESERVE_IT, SI9B_COPY_EXACT_IMAGE_FIRST, "
   "SI9B_IMAGE_SIZE_REFUSED: nothing after the error ran; save the transcript; failure rule.")
 A("- If RouterOS refuses the tar: STOP; the to_docker_archive fallback (image procedure 8) is Root's decision.")
-A("- Rollback: 09-rollback.rsc (no verbose).")
+A("- Rollback:09 without verbose only after genuine original U1 identity binding exists. Partial01 before that is HOLD/debt: preserve original failure/evidence and await bounded Root disposition, never fabricate missing IDs.")
 A("")
 A("### U2: probe every mount list (user, about 25-35 min)")
 A("")
 A("- Precondition: U1 judged; all four stopped.")
 A("- The source-pinned probe parent waits for its ONE actual child containing the entire original probe body including sleep60, prints SI9B-PROBE-RESULT child <actual wait status> and exits with it. Require exactly one child result0 plus complete original census. This is CHILD_WAIT_RESULT, NOT whole-container exit0; whole-container exit remains UNMEASURED. Await natural completion in the existing wait budget; a premature S-probe stop consumes the attempt as HOLD.")
-A(f"- Lines: `/import file-name={XFER}02-probe.rsc verbose=yes`. Each probe immediately prints its complete marker-relative window after actual stop/exit check. Do NOT append duplicate LOGPRINT for U2.")
+A(f"- Lines: `/import file-name={XFER}02-probe.rsc verbose=yes`. Each probe immediately prints its complete marker-relative window after natural stopped state and actual source-owned CHILD_WAIT_RESULT. This is not a whole-container exit check. Do NOT append duplicate LOGPRINT for U2.")
 A("- Expect: 11 `SI9B-HCSHOW <list> ...` lines, `SI9B_U2_DONE: ...`; the log shows for each of the 11 lists a "
   f"`SI9B-MARK {R8} U2 <list>` line followed by SI9B-PROBE-BEGIN ... SI9B-PROBE-END.")
 A("- Paste back: the whole output as `route-b/ros/U2.txt`. Claude/Root run the U2 table judge (U2_TABLES.json); it "
@@ -730,7 +924,7 @@ A("")
 A("- Precondition: Root's native acceptance disposition of ROUTE_B_RESULT (ROOT_ROUTE_B_NATIVE_ACCEPTANCE.json), or a "
   "written Root failure disposition that names U9 (Q15); all four trader-si9b stopped; the .3 window held again or a "
   f"fresh ownership/reference census taken (Recon condition 3); U1.txt shows `SI9B_CREATED_NOT_STARTED run {R8}` "
-  "(01-setup.rsc refuses an existing run directory, so the directory was created by this run).")
+  "and its actual file-ID row is bound by Root to the original native-prepared DATA root identities and accepted transitions. 01 requires that prepared new root and refuses the old outside-DATA root; no RouterOS directory creation is inferred.")
 A("- Lines:")
 A(f"  1. `/import file-name={XFER}09-rollback.rsc` (no verbose). Expect `SI9B_OWN_CONFIG_REMOVED run {R8}`.")
 A(f"- Before 10: read-only /file detail and find of {RUN_DIR}; Root compares the ORIGINAL U1 row/.id and all available creation metadata. Missing/changed/unqualified identity => KEEP as debt, no 10.")
@@ -771,8 +965,8 @@ A("- B2-CLEAN1 (10-files.rsc): the tar copy is removed only at its exact name an
   "the entry must be one directory (DIR_TYPE), its direct entries only ws, wsx, sbox, probe and layers, and the same "
   "entry with the same entries in both passes; the removal happens inside pass 2 right after its recheck. Anything "
   "else keeps the directory with a *_HELD word. RouterOS creation identity is not assumed: actual U0/U1 metadata and .id continuity must be qualified; the "
-  "owned identity used here is the exact name, the type, the owned entry set, the unchanged entry between the passes and "
-  "the U1 transcript (01-setup.rsc refuses an existing run directory). Root decides whether that suffices (open item).")
+   "owned identity requires the actual original native prepared dev/ino/owner/mode, the U1 RouterOS file-ID association, "
+   "Root-accepted transition continuity and the unchanged exact entry/child set in both censuses. 01 requires the native-precreated new DATA root and refuses only the old outside-DATA root. Missing identity proof keeps the directory as debt.")
 A("")
 A("## Controls")
 A("")
@@ -825,6 +1019,11 @@ kit_json = {
     "verify": verify_rows,
     "inputs": {
         "source_head": SOURCE_HEAD,
+        "uid_source_packet": {"path": str(RB / "UID_ROUTE_B_FINAL_SOURCE_PACKET.json"), "sha256": "93d30d1815a284c4a12e456f56d485045f189d0d4f5dc51a7de6c4f961242770"},
+        "native_table_values": {"path": str(FROZEN / "NATIVE_TABLES.json"), "sha256": "f2ddf4392273c50f7a68a03e78035861810039edc1015aed27f3edf434841bba"},
+        "native_oracle": {"ast_sha256": "da70b272791527374912b3661323a2d2b118e1e801da5c1c1b6d73d0451660f5", "assertions": 135},
+        "probe_tool_sha256": "0d9974cdb6d02127161a631f887f86fab353895fea27ad21787538372fbf462a",
+        "driver": {"path": str(RB / "si9b_judge.py"), "sha256": "910ae811780b0d8a1f2e5229e111abe198493d5f33a8a2dc260fcd53d097ce30"},
         "renderer_sha256": sha((KIT / "render_kit.py").read_bytes()),
         **{key: {"path": str(path), "sha256": digest} for key, (path, digest) in PINS.items()},
         "root_answer_handoff": "origin/main docs/HANDOFF.md 'ANSWER 2026-11-09 22:32 UTC TO CLAUDE: ALL15 designanswers' (B2-CLEAN1/2/3)",
@@ -843,7 +1042,7 @@ kit_json = {
     "corrections": ["B2-CLEAN1 10-files.rsc", "B2-CLEAN2 09-rollback.rsc", "B2-CLEAN3 09-rollback.rsc",
                     "Q13 one-at-a-time guard in 02-08"],
     "execution_authority": "HUMAN-only RouterOS acts after Root's ACK of the final rendered kit",
-    "pending_source_protocol": ["S-probe native name successor", "U1 STOPPED staged hash binding", "governed prepared-root source table + post-extraction parent/ID qualification"],
+    "pending_source_protocol": ["actual U0/U1 STOPPED/mount/logging/carrier measurements", "Root accepted staged transfer and native original-ID continuity", "post-extraction parent/mode qualification and governed restore on drift", "Root integrated review/official gates/final KIT ACK"],
     "log_min_lines": LOG_MIN_LINES,
     "prepared_paths": [{"routeros": path, "native": path.removeprefix("nvme1/test")} for path in existing_sources],
     "cleanup_context_required": ["original U0 carrier container/mount/image identity", "U1 actual run-dir file ID", "original native prepared root dev/ino/owner/mode", "accepted PRE_U2_KIT and O6 continuity", "Root current U9 disposition and exclusive window"],
@@ -852,8 +1051,8 @@ kit_json = {
 stage1 = {**kit_json, "stage": "STAGE1", "files": {"01-setup.rsc": listing["01-setup.rsc"]}, "transported_rsc": ["01-setup.rsc"],
           "steps": {"U0": ["U0-read-only.txt"], "U1": ["01-setup.rsc"]},
           "verify": [row for row in verify_rows if "01-setup.rsc" in row["occurrences"]]}
-stage1_raw = (json.dumps(stage1, indent=1, ensure_ascii=True) + "\n").encode("ascii")
+stage1_raw = (json.dumps(stage1, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
 (KIT / "KIT-STAGE1.json").write_bytes(stage1_raw)
 kit_json.update(stage="FINAL", stage1_sha256=sha(stage1_raw))
-(KIT / "KIT.json").write_bytes((json.dumps(kit_json, indent=1, ensure_ascii=True) + "\n").encode("ascii"))
+(KIT / "KIT.json").write_bytes((json.dumps(kit_json, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii"))
 print("written", len(listing) + 1, "files; KIT.json", sha((KIT / "KIT.json").read_bytes()))

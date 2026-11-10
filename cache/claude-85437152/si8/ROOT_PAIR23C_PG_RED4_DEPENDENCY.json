@@ -1,0 +1,44 @@
+{
+  "format": "e11.si8.current_default_pregate.red4_dependency.v1",
+  "source_head": "23c0a3ac92648e9d03ecd67356ee385f11d98685",
+  "receipt_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si8-pair-23c-pg",
+  "status": "ACTUAL_PREGATE_RED4_NOT_PATCHED",
+  "current_tool": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+  "file": "tests/unit/deploy/test_sbox_health.py",
+  "sha256": "e21bd6a18ed7791714d4a38a16b48b7f8a0c2f6dc8266846de81ba252adbddc0",
+  "byte_exact_original2ab": true,
+  "findings": [
+    {
+      "line": 263,
+      "function": "test_installed_command_refuses_an_argument_with_no_output",
+      "function_start": 262,
+      "function_end": 269
+    },
+    {
+      "line": 341,
+      "function": "test_health_sh_has_valid_shell_syntax",
+      "function_start": 340,
+      "function_end": 344
+    },
+    {
+      "line": 483,
+      "function": "test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role",
+      "function_start": 434,
+      "function_end": 487
+    },
+    {
+      "line": 545,
+      "function": "test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role",
+      "function_start": 503,
+      "function_end": 553
+    }
+  ],
+  "reason": "Captured subprocess.run(timeout=...) can wait on descendant-held pipes; original3da9 lesson6 controls apply to current inherited affectedSource. No falseGREEN/no differentbase.",
+  "result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\si8\\ROOT_PAIR23C_PG.RESULT.json",
+    "sha256": "4fb4c0256cf41965f1c68d0a3a0361ae68feef1c778682ec3849c0818785cd8c"
+  },
+  "source_held": true,
+  "tests_native_images_devices": "NOT_RUN",
+  "next": "Root chooses exact owned repair/reused accepted supplier, then currentqualification. E11 has no health-file edit lease; receipt/source untouched."
+}

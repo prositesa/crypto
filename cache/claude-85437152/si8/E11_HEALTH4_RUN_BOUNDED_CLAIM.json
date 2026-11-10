@@ -1,0 +1,53 @@
+{
+  "format": "e11.si8.health4.bounded_runner_dependency.claim.v1",
+  "owner": "E11 file-only successor under Root SI8 ownership",
+  "author_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\si8-root-pair-client",
+  "source_head": "23c0a3ac92648e9d03ecd67356ee385f11d98685",
+  "only_source_file": "tests/unit/deploy/test_sbox_health.py",
+  "before_sha256": "e21bd6a18ed7791714d4a38a16b48b7f8a0c2f6dc8266846de81ba252adbddc0",
+  "nodes": {
+    "test_installed_command_refuses_an_argument_with_no_output": {
+      "start": 262,
+      "end": 269,
+      "ast_sha256": "664c8ff837d1676f9cd7b77c545aed0244321cd1f5fc23ce924b41949651fe23"
+    },
+    "test_health_sh_has_valid_shell_syntax": {
+      "start": 340,
+      "end": 344,
+      "ast_sha256": "4ec30cc3a90f3c085e74b08954bbe40e86eadfa8a921b4a3eae009a518328242"
+    },
+    "test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role": {
+      "start": 434,
+      "end": 487,
+      "ast_sha256": "69a6d95a77baacf51e69bb7cafffc98472ea42364db4ad02c435e0ec711f04e3"
+    },
+    "test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role": {
+      "start": 503,
+      "end": 553,
+      "ast_sha256": "25518380a7707840afc8ac247afc61c84eeef5692e848b26ffaeb4c26381244e"
+    }
+  },
+  "original_bounds_seconds": [
+    30,
+    10,
+    30,
+    30
+  ],
+  "existing_runner": {
+    "path": "tests/unit/scaffold/test_hypothesis.py",
+    "sha256": "f3d243b2fe62b6e82bfbaa19b48ec6063568fd8dfa8dde8c78a3458fc296f427",
+    "signature": "run_bounded(command:list[str],*,cwd:Path,env:dict[str,str],timeout_s:float)->CompletedProcess[str]",
+    "actual_mode": "text=True/encoding=UTF8/start_new_session; killpg onTimeout then boundedreap"
+  },
+  "before_edit_issue": "Original calls capture bytes, helper returns text; finite local CompletedProcess bytes adaptation sentRoot beforeSource edit. No newrunner/cast/stub/changedassertions/bounds.",
+  "held": [
+    "all argv/executable/env/cwd/checkFalse behavior",
+    "literal original stdout/stderr assertions",
+    "all old tests/payloads",
+    "Root client2 andUID server3 andMF/HF/Git",
+    "frozen run-si8-pair-23c-pg receipt"
+  ],
+  "actual_RED": "ROOT_PAIR23C_PG.RESULT.json SHA4fb4c0256cf41965f1c68d0a3a0361ae68feef1c778682ec3849c0818785cd8c",
+  "checks_allowed": "boundedstatic1+ASTinverse only; no pytest/native/PG",
+  "Root_owns": "commit/MF/main/currentPG and further runs"
+}

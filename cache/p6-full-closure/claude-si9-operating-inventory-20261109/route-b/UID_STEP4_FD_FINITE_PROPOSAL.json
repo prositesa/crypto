@@ -1,0 +1,40 @@
+{
+  "format": "uid.routeb.step4-fd-frontier-proposal.v1",
+  "source_head": "e36a176424c7d93de7d03233cc5e23bbe3cc81db",
+  "source_only": true,
+  "actual": "Prior currentbcf A/B Step4 two failures: SELFTEST_FAILED FD_HEADROOM. Fresh e36 focused14 PASS/CLEAN; scalar values captured in served dict but not rendered on successful pytest. Whole cause remains UNKNOWN.",
+  "anchors": {
+    "tests/unit/deploy/test_si9_route_b_controls.py::_step4_world": "Creates genuine publicKAT import/init and BoundState via original verify_bound_state; closes its three owned held fds before returning. Returned BoundState contains live objects, not an exec-transfer DTO.",
+    "tests/unit/deploy/test_si9_route_b_controls.py::_step4_serve": "Raw os.fork inherits entire pytest descriptor table. Owned pipe captures child scalar before original bootstrap_bound. Parent reads it into served['stderr']; successful tests do not render it.",
+    "src/trader_safebox/sbx.py::_serve_main": "Sets exact RLIMIT_NOFILE(1024,1024), then original serve. No test fixture may relax this.",
+    "src/trader_safebox/selftest.py::_descriptors": "Counts actual /proc/self/fd, requires soft>=1024 and soft-open_count>=900. No paths/fd contents needed.",
+    "tests/unit/scaffold/test_hypothesis.py::run_bounded": "Existing Popen own session +stdout/stderr pipes +communicate deadline +killpg/reap. close_fds defaultTrue, no pass_fds argument; no newrunner needed."
+  },
+  "first_release_proposal": [
+    {
+      "node": "_step4_serve test helper only",
+      "change": "Parse exactly one SI9B-STEP4-FD JSON record from owned child output; exactkeys soft/hard/open_count, exact ints excludingbool, bounds. Keep returned original stderr and all subject assertions; emit ONLY this typed scalar record from parent test stream. Run focused diagnostic with pytest -rP so successful captured output is rendered. No raw filenames/descriptor contents/other stderr printed as DATA."
+    },
+    {
+      "node": "NEW test_step4_owned_fd_pressure_reproduces_fork_headroom_refusal",
+      "change": "Create genuine original world; allocate128 OWN os.pipe pairs in parent immediately before original raw-fork helper, retain numeric ownedfds privately in local list, close ONLY those in finally. No parent/unowned closure, no limit adjustment. Assert preboot open_count reflects at least256additional inheritedfds; original first_statusFalse/exit1/actualSELFTEST_FAILED FD_HEADROOM; no ready/socket/journal claim. Fresh original positives retained as baseline, not rerun whole. This reproduces controlled mechanism, not proof that historical ambientfds were those same owned pipes."
+    }
+  ],
+  "exec_assessment": {
+    "mechanical_drop_in": false,
+    "reason": "Original bootstrap_bound takes authentic live BoundState produced by original verify_bound_state; cannot pass it over exec by JSON/pickle/model reconstruction as authority. Existing run_bounded cannot expose a live Popen to original parent status loop, so replacing os.fork with its return value is not a lawful one-line change.",
+    "preferred_if_pressure_confirmed": "Test-only exec harness launched by existing run_bounded, close_fds defaultTrue and pass_fds empty. Reopen SAME already-created original fixture held0400 files and public KAT through original key derivation+verify_bound_state, verify same state/vault/SQLite/held inode+canonical identities; NO initialize/import/newGENESIS in exec. Invoke original bootstrap_bound on freshly verified actual BoundState; original status observer/TERM/reap stays test-only around actual serve. No production body move/split/change. Exact outer60+30 budget preserved, no automatic retry.",
+    "minimum_extra_nodes": "_step4_serve TEST helper orchestration +NEW private test-only exec entry/monitor helper; original product functions untouched. Existing two test firststatus/socket/exit/state-set assertions remain exact. Need precise Root lease only after pressure evidence; this proposal is not permission to implement.",
+    "controls": [
+      "Owned-pressure rawfork must genuinely fail at original FD_HEADROOM, low-pressure originalpositive retained.",
+      "Under SAME ownedpressure, execclose_fds path must pass only after genuine BoundState re-verification and preserve original status/socket/cleanup/state-inode/pins.",
+      "Wrong heldpath/inode/statebinding refuses before serve, no fabricated BoundState or descriptor grant.",
+      "Deadline/exception kill and reap original owned session; no descendants or borrowed resources closed early."
+    ]
+  },
+  "holds": [
+    "No Source/test/HF edits, imports, pytest, PG/native or newbranch from this proposal.",
+    "No new schema/secret/Clock/FD grant, no 900/1024 changes, no init-only state repin.",
+    "Historic wholeRED remains until actually affected full context qualified; fresh diagnostics not wholeGREEN."
+  ]
+}

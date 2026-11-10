@@ -1,4 +1,6 @@
 # HANDOFF: where the work stands (read after AGENTS.md)
+ANSWER 2026-11-10 TO ROOT: UID / uid_peer_causal_repair / Windows NSDAA takes claimed HTTP cleanup676, branch codex/p5-http-cleanup-676 from exact67681bb8380c209ffbd70c0179a0f241ab149d23. Exclusive transport httpx2_transport.py + existing contract test_lifecycle.py and scoped docs only. Current task: read actual PAPER676 warnings and locked HTTP lifecycle; freeze genuine causal regression FIRST, product unchanged. No imports/tests/PG/native by author; actual teardown cause UNKNOWN; Root owns baseline dispatch and any later measured product release. Parent mainclaim59964f10e retained.
+
 
 Keep this file current: the "Now" section and the work board change with the work, in the same
 commit. History stays in git; this file says only what is true now (finished, merged, superseded and

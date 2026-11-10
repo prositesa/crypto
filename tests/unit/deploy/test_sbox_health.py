@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 from deploy.router import sbox_health as health
+from tests.unit.scaffold.test_hypothesis import run_bounded
 
 if TYPE_CHECKING:
     from trader_safebox.vault.clock import Clock
@@ -260,11 +261,17 @@ def test_any_argument_is_refused_before_any_read_and_never_echoed(
 
 
 def test_installed_command_refuses_an_argument_with_no_output() -> None:
-    result = subprocess.run(
+    captured = run_bounded(
         [sys.executable, "-I", "-B", str(SCRIPT), "READY"],
-        check=False,
-        capture_output=True,
-        timeout=30,
+        cwd=Path.cwd(),
+        env=dict(os.environ),
+        timeout_s=30,
+    )
+    result = subprocess.CompletedProcess(
+        captured.args,
+        captured.returncode,
+        captured.stdout.encode("utf-8"),
+        captured.stderr.encode("utf-8"),
     )
     assert (result.returncode, result.stdout, result.stderr) == (1, b"", b"")
 
@@ -338,8 +345,17 @@ def test_tool_never_names_ready_outside_the_closed_word_table() -> None:
 
 
 def test_health_sh_has_valid_shell_syntax() -> None:
-    result = subprocess.run(
-        ["sh", "-n", str(HEALTH_SH)], check=False, capture_output=True, timeout=10
+    captured = run_bounded(
+        ["sh", "-n", str(HEALTH_SH)],
+        cwd=Path.cwd(),
+        env=dict(os.environ),
+        timeout_s=10,
+    )
+    result = subprocess.CompletedProcess(
+        captured.args,
+        captured.returncode,
+        captured.stdout.encode("utf-8"),
+        captured.stderr.encode("utf-8"),
     )
     assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
 
@@ -480,8 +496,12 @@ def test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role(
     script = tmp_path / "health.sh"
     script.write_text(text, encoding="utf-8", newline="\n")
     environment = {"PATH": os.environ["PATH"], "SBOX_HEALTH_CANARY": "inherited"}
-    result = subprocess.run(
-        ["sh", str(script)], check=False, capture_output=True, timeout=30, env=environment
+    captured = run_bounded(["sh", str(script)], cwd=Path.cwd(), env=environment, timeout_s=30)
+    result = subprocess.CompletedProcess(
+        captured.args,
+        captured.returncode,
+        captured.stdout.encode("utf-8"),
+        captured.stderr.encode("utf-8"),
     )
     assert (result.returncode, result.stdout.decode("ascii").strip()) == (0, expected)
     assert result.stderr == b""
@@ -542,12 +562,17 @@ def test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role(
         text = text.replace(original, replacement)
     script = tmp_path / "health.sh"
     script.write_text(text, encoding="utf-8", newline="\n")
-    result = subprocess.run(
+    captured = run_bounded(
         ["sh", str(script)],
-        check=False,
-        capture_output=True,
-        timeout=30,
+        cwd=Path.cwd(),
         env={"PATH": os.environ["PATH"]},
+        timeout_s=30,
+    )
+    result = subprocess.CompletedProcess(
+        captured.args,
+        captured.returncode,
+        captured.stdout.encode("utf-8"),
+        captured.stderr.encode("utf-8"),
     )
     assert (result.returncode, result.stdout.decode("ascii").strip()) == (0, expected)
     assert result.stderr == b""

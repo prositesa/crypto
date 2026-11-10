@@ -257,8 +257,20 @@ def _si9b_tables() -> dict[str, Any]:
         "w_bound": "KEY_MISSING",
         "import_line": "entries: 0",
         "sockets": {"link-attest": "attest.sock", "link-sbox": "sbox.sock"},
-        "post_init_state": None,
-        "post_serve_state": None,
+        "post_init_state": ["backup", "sbox.db", "vault.lock", "vault.tv1", "vault.tv1.prev"],
+        "post_serve_state": [
+            "backup",
+            "journal",
+            "sbox.db",
+            "sbox.db-shm",
+            "sbox.db-wal",
+            "stars.db",
+            "stars.db-shm",
+            "stars.db-wal",
+            "vault.lock",
+            "vault.tv1",
+            "vault.tv1.prev",
+        ],
         "state_dirs": {"journal": "[0-9]{4}-[0-9]{2}-[0-9]{2}\\.jsonl"},
     }
 

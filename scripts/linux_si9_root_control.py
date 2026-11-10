@@ -2076,7 +2076,7 @@ ROUTE_B_ORACLE_NAMES = frozenset(
         "_root_si9b_retire",
     }
 )
-ROUTE_B_ORACLE_AST_SHA256 = "ebad14a8bca3d78f2020d38f4fea05df3e6e014946aa1a007cfffc177edda8f4"
+ROUTE_B_ORACLE_AST_SHA256 = "58d8395dd1b043ef9673775fba8f9588b3ac7d4dc531aae812d57addd72259cf"
 ROUTE_B_NATIVE_ASSERTIONS = 49
 ROUTE_B_LAYOUT = ("/data/si9b", "/data/si9b-xfer")
 # Each case its own literal timer (ROOT Q6), never enlarged without a measurement.
@@ -2098,8 +2098,20 @@ ROUTE_B_DATA_PINS: dict[str, object] = {
     "w_bound": "KEY_MISSING",
     "import_line": "entries: 0",
     "sockets": {"link-attest": "attest.sock", "link-sbox": "sbox.sock"},
-    "post_init_state": None,
-    "post_serve_state": None,
+    "post_init_state": ["backup", "sbox.db", "vault.lock", "vault.tv1", "vault.tv1.prev"],
+    "post_serve_state": [
+        "backup",
+        "journal",
+        "sbox.db",
+        "sbox.db-shm",
+        "sbox.db-wal",
+        "stars.db",
+        "stars.db-shm",
+        "stars.db-wal",
+        "vault.lock",
+        "vault.tv1",
+        "vault.tv1.prev",
+    ],
 }
 ROUTE_B_NAMESPACE = frozenset(
     {"__builtins__", "ROOT", "Path", "os", "stat", "json", "hashlib", "sys", "time", "re"}

@@ -732,6 +732,12 @@ they stay where Claude Code keeps them and on claude.ai.
   router flag. On exit2 before dispatch, preserve USAGE with zero tests, check whether result
   files exist before parsing them, and never infer a native run or cleanup receipt.
 
+- Full physical identity uses one Git tree/index table and direct raw-file hashing, not one
+  Git subprocess per file. Confirm the Git object format first; for SHA1 blobs compare the
+  raw blob-header SHA1 and SHA256 without filters or line-ending normalization. Reject
+  unsupported modes/unreadable paths instead of adopting them. Preserve interrupted proof
+  evidence; never interrupt a test or gate to speed up its separate identity recorder.
+
 - UTF-8 on Windows: read and write project text, JSON, plans, evidence and memory with explicit
   encoding="utf-8" in Python. Never rely on Python 3.14 Windows defaults when comparing ASTs or
   literals. For PowerShell pipelines containing Arabic or other non-ASCII source, set UTF-8 output

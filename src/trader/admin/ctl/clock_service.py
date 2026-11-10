@@ -771,3 +771,13 @@ _PAPER_FUNDING_CLOCK_METHODS = tuple(
     )
     for name in names
 )
+
+
+# Finite defining completion; no clock estimate, instance or permission is issued.
+def _complete_paper_service_parts() -> object:
+    from trader.store.runtime import _DECLARE_PAPER_SERVICE_PARTS  # noqa: PLC0415 -- Exact EOF completion after the original Parts property exists.
+
+    return _DECLARE_PAPER_SERVICE_PARTS()
+
+
+_PAPER_SERVICE_PARTS_ORIGINALS = _complete_paper_service_parts()

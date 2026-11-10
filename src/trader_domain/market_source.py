@@ -274,7 +274,7 @@ def _clone(value: object) -> object:  # noqa: C901, PLR0911, PLR0912 - closed na
             _InvalidationUpdate,
         ):
             raise TypeError("unsupported original market dataclass")
-        hints = get_type_hints(kind)
+        hints = dict(kind.__annotations__)
         try:
             raw = {
                 item.name: _typed(getattr(value, item.name), hints[item.name])

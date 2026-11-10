@@ -2462,20 +2462,32 @@ def test_selected_deploy_from_linked_context_uses_only_the_original_cache(world:
 
 
 def test_selected_deploy_does_not_bypass_the_existing_lock(
-    world: World, monkeypatch: pytest.MonkeyPatch
+    world: World, monkeypatch: pytest.MonkeyPatch, live_pid: int
 ) -> None:
     laptop = _router_machine(world, [ENTRY], Router())
     _selected_manifest(laptop)
     monkeypatch.setattr(sync, "LOCK_WAIT_S", 0.0)
-    ctx = _context(laptop.path)
-    with sync.held_lock(ctx, 0.0):
-        before = (laptop.state_dir / "lock").read_bytes()
-        code, text = laptop.run("deploy", "--yes", "--manifest", SELECTED_MANIFEST)
-        assert code == EXIT_FAILED
-        assert "the sync lock is held" in text
-        assert (laptop.state_dir / "lock").read_bytes() == before
-        assert laptop.runner.tool_calls("scp") == []
-        assert laptop.runner.tool_calls("ssh") == []
+    ctx = sync.make_context(
+        laptop.path, runner=laptop.runner, environ=laptop.env, home=laptop.home, system="Linux"
+    )
+    holder = {
+        "pid": live_pid,
+        "token": "selected-deploy-holder",
+        "start": sync.process_start(live_pid),
+    }
+    assert live_pid != os.getpid()
+    assert sync.holder_alive(ctx, holder)
+    ctx.state_dir.mkdir(parents=True, exist_ok=True)
+    lock = laptop.state_dir / "lock"
+    lock.write_text(json.dumps(holder), encoding="utf-8")
+    before = lock.read_bytes()
+    code, text = laptop.run("deploy", "--yes", "--manifest", SELECTED_MANIFEST)
+    assert code == EXIT_FAILED
+    assert "the sync lock is held" in text
+    assert lock.read_bytes() == before
+    assert sync.holder_alive(ctx, holder)
+    assert laptop.runner.tool_calls("scp") == []
+    assert laptop.runner.tool_calls("ssh") == []
 
 
 def test_manifest_selection_is_not_a_watch_or_inventory_option(world: World) -> None:

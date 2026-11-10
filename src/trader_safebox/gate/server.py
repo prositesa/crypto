@@ -74,6 +74,7 @@ from trader_safebox.gate.weight import (
 from trader_safebox.guard.rules import Lane
 from trader_safebox.vault.clock import Clock
 from trader_safebox.vault.import_legacy import ImportOwner
+from trader_safebox.vault.init_owner import InitOwner
 from trader_safebox.venues.common import ParamType
 from trader_safebox.wire import FaultPhase, GateEffect, GateOutcomeKind, NotReadyReason, Venue
 
@@ -1234,18 +1235,29 @@ class Listener:
         self._thread.start()
 
     def start_root_maintenance(
-        self, clock: Clock, *, import_owner: ImportOwner | None = None
+        self,
+        clock: Clock,
+        *,
+        import_owner: ImportOwner | None = None,
+        init_owner: InitOwner | None = None,
     ) -> None:
-        """SI9 STUCK root-only ownership, never a protected gate capability."""
+        """SI9 STUCK root-only ownership, never a protected gate capability.
+
+        ``init_owner`` (supplement 1c5aa56b C2) adds only the explicit init verb's closed
+        three-descriptor exchange to this same native root listener; it is never READY.
+        """
         from trader_safebox.gate.rootsock import (  # noqa: PLC0415 -- Avoid the existing rootsock/server type cycle.
             ROOT_MODE,
             ROOT_SOCKET,
             serve_root,
             serve_root_import,
+            serve_root_init,
         )
 
         if import_owner is not None and type(import_owner) is not ImportOwner:
             raise ServerError("maintenance import owner refused")
+        if init_owner is not None and type(init_owner) is not InitOwner:
+            raise ServerError("maintenance init owner refused")
         if self._socket is not None:
             raise ServerError("already listening")
         owner = _MaintenanceRootOwner(self._address)
@@ -1259,11 +1271,18 @@ class Listener:
             or self._stopping.is_set()
         ):
             raise ServerError("maintenance is root.sock only")
-        self._handler = (
-            serve_root({}, clock)
-            if import_owner is None
-            else serve_root_import(import_owner.handle, clock)
-        )
+        if init_owner is not None:
+            self._handler = serve_root_init(
+                init_owner.handle,
+                clock,
+                importer=None if import_owner is None else import_owner.handle,
+            )
+        else:
+            self._handler = (
+                serve_root({}, clock)
+                if import_owner is None
+                else serve_root_import(import_owner.handle, clock)
+            )
         try:
             self._socket = owner.open()
             self._thread = threading.Thread(

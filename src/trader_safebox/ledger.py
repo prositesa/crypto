@@ -15,6 +15,15 @@ rows AND the ledger row that attests them, so a Save and its consent rebinding, 
 its receipt, commit together or not at all (CA-05). ``head`` is the chain head the daily digest
 carries (the C29 anchor).
 
+SI9 (the SafeBox state, ROOT_SI9_ENGINEERING_ACK c49baf55 "genesis" and its C1 supplement):
+SBOX_INIT is the explicit init's genesis, ONLY ever the first row of a chain (the appender and
+``verify`` both refuse it anywhere else). ``first_row`` returns the first row of a fully verified
+chain, or None for an empty one; the empty ledger's zero sentinel or an SBOX_START row is never a
+genesis substitute. ``Ledger(path, clock=..., create=False)`` opens ONLY an existing WAL ledger:
+read-write by URI (``mode=rw``, so SQLite never creates the file), journal mode and the exact
+``ledger`` table read before anything else; a missing file, a foreign SQLite file or a non-database
+is refused with its bytes unchanged (no WAL switch, no CREATE TABLE).
+
 SBOX_UNSTABLE (4.4 rule 6): two unclean sbox exits within 10 minutes refuse risk-increasing
 requests on all venues for 1 h and fire rollback trigger S1. An exit is unclean when an
 SBOX_START has no SBOX_STOP before the next SBOX_START. The latch row carries until_ns.
@@ -48,6 +57,15 @@ _SCHEMA: Final = (
     "CREATE TABLE IF NOT EXISTS ledger ("
     "seq INTEGER PRIMARY KEY, at_ns INTEGER NOT NULL, kind TEXT NOT NULL, "
     "fields TEXT NOT NULL, prev TEXT NOT NULL, sha TEXT NOT NULL)"
+)
+# PRAGMA table_info(ledger) of _SCHEMA: (cid, name, type, notnull, default, pk).
+_COLUMNS: Final = (
+    (0, "seq", "INTEGER", 0, None, 1),
+    (1, "at_ns", "INTEGER", 1, None, 0),
+    (2, "kind", "TEXT", 1, None, 0),
+    (3, "fields", "TEXT", 1, None, 0),
+    (4, "prev", "TEXT", 1, None, 0),
+    (5, "sha", "TEXT", 1, None, 0),
 )
 
 
@@ -92,6 +110,7 @@ class LedgerKind(StrEnum):
     APPROVAL_OPENED = "APPROVAL_OPENED"
     APPROVAL_DECIDED = "APPROVAL_DECIDED"
     PHRASE_SET = "PHRASE_SET"
+    SBOX_INIT = "SBOX_INIT"
 
 
 URGENT_KINDS: Final = frozenset(
@@ -234,6 +253,17 @@ class ExistingLedger:
     last_sequence: int
 
 
+@dataclass(frozen=True, slots=True)
+class LedgerRow:
+    """One row of a verified chain as DATA (``first_row``); never vault/state authentication."""
+
+    seq: int
+    at_ns: int
+    kind: str
+    fields: dict[str, object]
+    sha256: str
+
+
 def _verify_connection(db: sqlite3.Connection) -> ExistingLedger | None:
     prev = GENESIS
     first = None
@@ -244,6 +274,7 @@ def _verify_connection(db: sqlite3.Connection) -> ExistingLedger | None:
             seq != expected
             or row_prev != prev
             or kind not in LedgerKind.__members__
+            or (kind == LedgerKind.SBOX_INIT and seq != 1)
             or _sha(seq, at_ns, kind, fields, row_prev) != sha
         ):
             raise LedgerError("ledger chain broken")
@@ -299,22 +330,54 @@ def observe_existing_ledger(path: Path) -> ExistingLedger:
     return observed
 
 
+def _connect_existing(path: Path) -> sqlite3.Connection:
+    """An existing WAL ledger, opened read-write without create; a refusal writes nothing.
+
+    ``mode=rw`` never creates the file. Only reads run before the verdict: the persistent
+    journal mode must already be WAL and ``ledger`` must be exactly _SCHEMA's table, so a
+    foreign SQLite file never gets a WAL switch or the ledger table.
+    """
+    try:
+        db = sqlite3.connect(
+            path.as_uri() + "?mode=rw", uri=True, check_same_thread=False, isolation_level=None
+        )
+    except (sqlite3.Error, ValueError):
+        raise LedgerError("existing ledger unavailable") from None
+    try:
+        journal = db.execute("PRAGMA journal_mode").fetchone()
+        columns = tuple(db.execute("PRAGMA table_info(ledger)").fetchall())
+    except sqlite3.Error:
+        db.close()
+        raise LedgerError("existing ledger unavailable") from None
+    if journal != ("wal",) or columns != _COLUMNS:
+        db.close()
+        raise LedgerError("existing ledger unavailable")
+    return db
+
+
 class Ledger:
     """sbox.db's ledger table (thread safe; one connection, WAL, synchronous=FULL)."""
 
-    def __init__(self, path: Path, *, clock: Clock) -> None:
+    def __init__(self, path: Path, *, clock: Clock, create: bool = True) -> None:
+        """Open (and by default create) sbox.db; ``create=False``: only an existing ledger."""
         self._clock = clock
         self._lock = threading.RLock()
         self._transaction_seal = object()
         self._transaction: LedgerTransaction | None = None
         try:
-            self._db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+            self._db = (
+                sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+                if create
+                else _connect_existing(path)
+            )
         except sqlite3.Error:
             raise LedgerError("ledger unavailable") from None
         try:
-            self._db.execute("PRAGMA journal_mode=WAL")
+            if create:
+                self._db.execute("PRAGMA journal_mode=WAL")
             self._db.execute("PRAGMA synchronous=FULL")
-            self._db.execute(_SCHEMA)
+            if create:
+                self._db.execute(_SCHEMA)
             self.verify()
         except sqlite3.Error:
             self._db.close()
@@ -413,6 +476,8 @@ class Ledger:
         text = _fields(fields)
         seq, prev = self._last()
         seq += 1
+        if checked is LedgerKind.SBOX_INIT and seq != 1:
+            raise LedgerError("genesis is only the first ledger row")
         at_ns = self._clock.now_utc_ns()
         sha = _sha(seq, at_ns, checked.value, text, prev)
         self._db.execute(
@@ -466,6 +531,37 @@ class Ledger:
     def verify(self) -> None:
         """Walk the whole chain; LedgerError on any break."""
         _verify_connection(self._db)
+
+    def first_row(self) -> LedgerRow | None:
+        """The first row of the whole verified chain (None: empty), read under the lock.
+
+        One read transaction walks every row (the original chain, kind and hash guards) and
+        returns row 1 from that same snapshot; a broken chain is LedgerError, never a row.
+        """
+        with self._lock:
+            if self._transaction is not None or self._db.in_transaction:
+                raise LedgerError("ledger transaction active")
+            self._db.execute("BEGIN")
+            try:
+                verified = _verify_connection(self._db)
+                row = self._db.execute(
+                    "SELECT seq, at_ns, kind, fields, prev, sha FROM ledger WHERE seq = 1"
+                ).fetchone()
+            finally:
+                self._db.execute("ROLLBACK")
+        if verified is None:
+            if row is not None:
+                raise LedgerError("ledger chain broken")
+            return None
+        if row is None or row[5] != verified.genesis_sha256 or row[4] != GENESIS:
+            raise LedgerError("ledger chain broken")
+        try:
+            fields: object = json.loads(row[3])
+        except ValueError:
+            raise LedgerError("ledger chain broken") from None
+        if type(fields) is not dict:
+            raise LedgerError("ledger chain broken")
+        return LedgerRow(seq=row[0], at_ns=row[1], kind=row[2], fields=fields, sha256=row[5])
 
     def rows(self, kind: LedgerKind) -> list[tuple[int, dict[str, object]]]:
         """(at_ns, fields) of every row of ``kind``, oldest first."""

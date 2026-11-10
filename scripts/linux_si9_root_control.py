@@ -23,6 +23,7 @@ import struct
 import subprocess
 import sys
 import time
+import types
 from collections.abc import Callable
 from contextlib import suppress
 from pathlib import Path, PurePosixPath
@@ -119,6 +120,11 @@ ROLE_LIBRARY_MODES = {
     "brain_startup.py": 0o644,
     "brain_runtime_policy.py": 0o644,
     "brain_startup_coordinator.py": 0o644,
+    # The already-loaded SI9 IMAGE modules (Dockerfile COPY --chmod=0644): the sbox start's
+    # sbgk owner and init step 0 load them from this library (ROOT_BENCH_LEAF_ACK Q-B11).
+    "safebox_state.py": 0o644,
+    "adv12_keyowner.py": 0o644,
+    "adv12_pins.py": 0o644,
 }
 ROLE_REQUIRED_SOURCE = frozenset(
     {
@@ -130,11 +136,132 @@ ROLE_REQUIRED_SOURCE = frozenset(
         "deploy/router/Dockerfile",
         "tests/fixtures/vault/linux_vault_v1.json",
         "tests/unit/deploy/test_safebox_role.py",
+        "tests/unit/deploy/test_si9_native_controls.py",
         "src/trader_safebox/__init__.py",
         "src/trader_safebox/bootstrap.py",
         "src/trader_safebox/sbx.py",
         "src/trader_safebox/data/MANIFEST.toml",
         *("deploy/router/" + name for name in ROLE_LIBRARY_MODES),
+    }
+)
+
+# Third closed installed purpose (ROOT_ROUTE_A_DESIGN_ACK): route A ADV-12 component controls in
+# one owned plain layout of the protected run; never route B, a mount, slot or initialization.
+ADV12_CASE = "sbox-installed-adv12"
+ADV12_FORMAT = "linux-gate.root-control.sbox-installed-adv12.v1"
+ADV12_RECEIPT_FORMAT = "linux-gate.adv12-observations.v1"
+ADV12_SOURCE = "tests/unit/deploy/test_si9_native_controls.py"
+ADV12_ORACLE_NAMES = frozenset(
+    {
+        "_adv12_absent",
+        "_adv12_bench",
+        "_adv12_bytes",
+        "_adv12_caps",
+        "_adv12_custody",
+        "_adv12_dac_bits",
+        "_adv12_descriptors",
+        "_adv12_drain",
+        "_adv12_drop_dac",
+        "_adv12_entries",
+        "_adv12_exec",
+        "_adv12_failed",
+        "_adv12_fd7",
+        "_adv12_image",
+        "_adv12_mkdir",
+        "_adv12_mounts",
+        "_adv12_observe",
+        "_adv12_open",
+        "_adv12_owner",
+        "_adv12_parent",
+        "_adv12_paths",
+        "_adv12_public",
+        "_adv12_recorder",
+        "_adv12_retire",
+        "_adv12_sbgk",
+        "_adv12_stat",
+        "_adv12_step",
+        "_adv12_unwind",
+        "_root_adv12_controls",
+    }
+)
+ADV12_ORACLE_AST_SHA256 = "5ffba11f61fba8d0727480fdf39aa2572836665598b3418df3cf070e5ec051a0"
+ADV12_NATIVE_ASSERTIONS = 53
+# One canonical receipt write; F_GETPIPE_SZ is checked against it before the child is awaited.
+ADV12_RECEIPT_LIMIT = 4096
+ADV12_LAYOUT = "adv12"
+ADV12_LAYOUT_FORMAT = "linux-gate.role-adv12-layout.v1"
+# The literal production paths the oracle redirects; the uncapped harness proves them absent.
+ADV12_PRODUCTION = ("/data/sb", "/data/si", "/data/si-out")
+# Live-UID preabsence (Q12): the sbox/sbgk/bench rows and the SI uids, never the runner 1000.
+ADV12_UIDS = frozenset({1010, 1011, 1012, 1013, 1210, *range(1201, 1207), *range(1221, 1227)})
+ADV12_CONTROLS = (
+    "C-SB-ADV12-1",
+    "C-SB-ADV12-2",
+    "C-SB-ADV12-3",
+    "C-SB-ADV12-4",
+    "C-WS-ADV12-1",
+    "C-WS-ADV12-3",
+    "C-WS-ADV12-5",
+)
+ADV12_DAC_WORDS = frozenset({"PRESENT", "ABSENT"})
+ADV12_NAMESPACE = frozenset(
+    {
+        "__builtins__",
+        "ROOT",
+        "LAYOUT",
+        "LAYOUT_IDENTITY",
+        "Path",
+        "sys",
+        "os",
+        "ctypes",
+        "errno",
+        "json",
+        "stat",
+        "select",
+        "signal",
+        "types",
+        "importlib",
+    }
+)
+# Environmental preconditions each governed case relies on (AGENTS.md lesson 75). linux_gate
+# reads this table from the PACKED bytes by AST literals before the remote mkrun (so the keys are
+# string literals, equal to ROLE_CASE/METADATA_CASE/ADV12_CASE by a static test) and from this
+# loaded module before the fence; a field whose word is not MEASURED (EACCES, REFUSED, ...)
+# refuses. Pure DATA: run_installed_role and its post-fence checks are unchanged.
+ROLE_PRECONDITIONS = types.MappingProxyType(
+    {
+        "sbox-installed-role": (
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+            ("prefixes", ("ABSENT",)),
+            ("uids_role", ("ABSENT",)),
+        ),
+        "sbox-installed-metadata": (
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_metadata", ("ABSENT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+            ("prefixes", ("ABSENT",)),
+            ("uids_role", ("ABSENT",)),
+        ),
+        "sbox-installed-adv12": (
+            ("adv12_mounts", ("ABSENT",)),
+            ("adv12_production", ("ABSENT",)),
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("data_acl", ("ABSENT", "UNSUPPORTED")),
+            ("data_search_capped", ("DENIED",)),
+            ("groups", ("ROOT_ONLY",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+            ("prefixes", ("ABSENT",)),
+            ("uids_adv12", ("ABSENT",)),
+        ),
     }
 )
 
@@ -1310,6 +1437,146 @@ def _role_oracle(work: Path, timer: int) -> None:
     require(_wait(pid, timer) == 0)
 
 
+def _adv12_receipt(raw: bytes) -> dict[str, Any]:
+    """Closed canonical bounded DATA codec of the oracle child's receipt; never an acceptance."""
+    require(type(raw) is bytes and 0 < len(raw) <= ADV12_RECEIPT_LIMIT)
+    try:
+        receipt = json.loads(raw, object_pairs_hook=_role_pairs)
+    except (ValueError, UnicodeError) as error:
+        raise ControlError("SBOX_ADV12_RECEIPT_INVALID") from error
+    require(
+        type(receipt) is dict
+        and set(receipt) == {"format", "root_initial_dac_caps", "observations"}
+    )
+    require(receipt["format"] == ADV12_RECEIPT_FORMAT)
+    measured = receipt["root_initial_dac_caps"]
+    require(type(measured) is str and measured in ADV12_DAC_WORDS)
+    observations = receipt["observations"]
+    require(type(observations) is dict and set(observations) == set(ADV12_CONTROLS))
+    require(all(type(value) is dict for value in observations.values()))
+    canonical = json.dumps(receipt, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    require(raw == canonical.encode("ascii"))
+    return cast("dict[str, Any]", receipt)
+
+
+def _adv12_oracle(work: Path, timer: int, layout: _OwnedPrefix) -> dict[str, Any]:
+    """Execute exactly the source-pinned ADV-12 oracle functions in one forked Root child."""
+    _role_active(timer)
+    path = work / ADV12_SOURCE
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    nodes = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name in ADV12_ORACLE_NAMES
+    ]
+    require(
+        len(nodes) == len(ADV12_ORACLE_NAMES) and all(not node.decorator_list for node in nodes)
+    )
+    require(
+        sum(isinstance(node, ast.Assert) for function in nodes for node in ast.walk(function))
+        == ADV12_NATIVE_ASSERTIONS
+    )
+    module = ast.Module(body=list[ast.stmt](nodes), type_ignores=[])
+    require(
+        hashlib.sha256(ast.dump(module, include_attributes=False).encode("utf-8")).hexdigest()
+        == ADV12_ORACLE_AST_SHA256
+    )
+    code = compile(module, str(path), "exec", flags=__future__.annotations.compiler_flag)
+    layout.check_root()
+    require(layout.identity is not None and _role_directory_entries(layout.fd) == [])
+    target = work.parent.parent / layout.name
+    named = target.lstat()
+    require(stat.S_ISDIR(named.st_mode) and (named.st_dev, named.st_ino) == layout.identity)
+    namespace: dict[str, Any] = {
+        "__builtins__": __builtins__,
+        "ROOT": work,
+        "LAYOUT": target,
+        "LAYOUT_IDENTITY": layout.identity,
+        "Path": Path,
+        "sys": sys,
+        "os": os,
+        "ctypes": ctypes,
+        "errno": errno,
+        "json": json,
+        "stat": stat,
+        "select": select,
+        "signal": signal,
+        "types": types,
+        "importlib": importlib,
+    }
+    require(set(namespace) == ADV12_NAMESPACE)
+    # Fixed captured code only; neither a caller source/module nor a Root pytest entry.
+    exec(code, namespace)  # noqa: S102 - exact source-pinned ADV-12 oracle functions
+    fcntl = importlib.import_module("fcntl")  # Linux only; this module stays importable elsewhere.
+    reader, writer = os.pipe2(os.O_CLOEXEC | os.O_NONBLOCK)
+    try:
+        # A single receipt write of at most ADV12_RECEIPT_LIMIT bytes fits the measured pipe
+        # capacity, so awaiting the child before the read can never hold its exit.
+        require(fcntl.fcntl(reader, fcntl.F_GETPIPE_SZ) >= ADV12_RECEIPT_LIMIT)
+        sys.stdout.flush()
+        sys.stderr.flush()
+        pid = os.fork()
+        if pid == 0:
+            status = 1
+            try:
+                os.close(timer)
+                os.close(reader)
+                namespace["_root_adv12_controls"](writer)
+                sys.stdout.flush()
+                sys.stderr.flush()
+                status = 0
+            finally:
+                os._exit(status)
+        closing, writer = writer, -1
+        os.close(closing)
+        require(_wait(pid, timer) == 0)
+        raw = os.read(reader, ADV12_RECEIPT_LIMIT + 1)
+        require(os.read(reader, 1) == b"")
+        receipt = _adv12_receipt(raw)
+        layout.check_root()
+        require(_role_directory_entries(layout.fd) == [])
+        return receipt
+    finally:
+        # The existing outer _RoleChildren owns failure signalling/reap under its ONE
+        # shared two-second cleanup timer. No additional containment budget is minted.
+        _role_close((reader, writer))
+
+
+def _adv12_production_words() -> list[str]:
+    """Uncapped Root lstat of the literal production paths; an errno word is never absence."""
+    words: list[str] = []
+    for raw in ADV12_PRODUCTION:
+        try:
+            Path(raw).lstat()
+        except FileNotFoundError:
+            words.append("ABSENT")
+        except OSError as error:
+            words.append(errno.errorcode.get(error.errno or 0, "UNKNOWN"))
+        else:
+            words.append("PRESENT")
+    return words
+
+
+def _adv12_layout_record(layout: _OwnedPrefix) -> bytes:
+    """The layout's creation identity, canonical DATA, recorded in the run before the child."""
+    if not layout.created or layout.identity is None:
+        raise ControlError("SI9_ROOT_CONTROL_REFUSED")
+    dev, ino = layout.identity
+    return json.dumps(
+        {"format": ADV12_LAYOUT_FORMAT, "dev": dev, "ino": ino},
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("ascii")
+
+
+def _adv12_layout_retire(layout: _OwnedPrefix, timer: int) -> None:
+    """Remove only the empty owned layout; a non-empty one is never walked, read or adopted."""
+    layout.check_root()
+    require(_role_directory_entries(layout.fd) == [])
+    layout.seal(lambda: _role_active(timer))
+    layout.remove(lambda: _role_active(timer))
+
+
 class _RoleSignals:
     """Only this closed control owns these handlers; cancellation cannot interrupt retirement."""
 
@@ -1343,8 +1610,8 @@ class _RoleSignals:
             raise ControlError("SBOX_ROLE_HANDLER_RETIREMENT_UNCONFIRMED") from failure
 
 
-def _role_uid_preabsence() -> None:
-    """No pre-existing UID1010 process may write into the newly handed-off runtime."""
+def _role_uid_preabsence(uids: frozenset[int] = frozenset({ROLE_UID})) -> None:
+    """No pre-existing process of a fixed UID (default 1010) may act in the handed-off state."""
     for path in Path("/proc").iterdir():
         if not path.name.isdecimal():
             continue
@@ -1355,7 +1622,7 @@ def _role_uid_preabsence() -> None:
         rows = [line.split()[1:] for line in lines if line.startswith("Uid:")]
         require(len(rows) == 1 and len(rows[0]) == PROC_UID_FIELDS)
         require(all(word.isdecimal() for word in rows[0]))
-        require(ROLE_UID not in {int(word) for word in rows[0]})
+        require(uids.isdisjoint(int(word) for word in rows[0]))
 
 
 def _role_retirement_record(
@@ -1381,10 +1648,30 @@ def _role_retirement_record(
     return None
 
 
+def _adv12_layout_cleanup(
+    layout: _OwnedPrefix, owner: _RoleChildren | None, cleanup: int
+) -> OSError | ControlError | None:
+    """After descendant retirement only: remove an empty layout, else keep it as uncertainty."""
+    failure: OSError | ControlError | None = None
+    if layout.created and owner is not None and not owner.enabled and cleanup >= 0:
+        try:
+            _adv12_layout_retire(layout, cleanup)
+        except (OSError, ControlError) as error:
+            failure = error
+    if layout.created:  # A retained, possibly foreign layout is never adopted or recovered.
+        failure = failure or ControlError("SBOX_ADV12_LAYOUT_RETAINED")
+    try:
+        layout.close()
+    except (OSError, ControlError) as error:
+        failure = failure or error
+    return failure
+
+
 def _role_cleanup(
     prefixes: _RolePrefixes | None,
     owner: _RoleChildren | None,
     descriptors: tuple[int, ...],
+    layout: _OwnedPrefix | None = None,
 ) -> list[str]:
     cleanup = -1
     failure: OSError | ControlError | None = None
@@ -1407,6 +1694,8 @@ def _role_cleanup(
             except (OSError, ControlError) as error:
                 failure = failure or error
     finally:
+        if layout is not None:  # Still after owner.retire, under the same cleanup timer.
+            failure = failure or _adv12_layout_cleanup(layout, owner, cleanup)
         if prefixes is not None:
             try:
                 prefixes.close()
@@ -1421,8 +1710,9 @@ def _role_cleanup(
     return removed
 
 
-def run_installed_role(*, metadata: bool = False) -> dict[str, Any]:  # noqa: PLR0915 - one admitted resource lifecycle, independent retirement in finally
+def run_installed_role(*, metadata: bool = False, adv12: bool = False) -> dict[str, Any]:  # noqa: PLR0915 - one admitted resource lifecycle, independent retirement in finally
     """Governed installed ARM maintenance component; activation/final IMAGE stay OPEN."""
+    require(not (metadata and adv12))  # One closed purpose per run, refused before any effect.
     require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
     require(os.getresgid() == (0, 0, 0) and os.getpid() > 0)
     require(sys.version_info[:3] == (3, 14, 8) and os.uname().machine == "aarch64")
@@ -1437,6 +1727,9 @@ def run_installed_role(*, metadata: bool = False) -> dict[str, Any]:  # noqa: PL
     directory = payload = -1
     prefixes: _RolePrefixes | None = None
     owner: _RoleChildren | None = None
+    layout: _OwnedPrefix | None = None
+    receipt: dict[str, Any] = {}
+    after_oracle: list[str] = []
     source: dict[str, bytes] = {}
     document: dict[str, Any] = {}
     package_files = 0
@@ -1467,7 +1760,10 @@ def run_installed_role(*, metadata: bool = False) -> dict[str, Any]:  # noqa: PL
             require(len(data) == row["size"] and hashlib.sha256(data).hexdigest() == row["sha256"])
         source = _role_source_census(work, document, timer)
         package_files = _role_package_census(source, artifacts)
-        _role_uid_preabsence()
+        if adv12:
+            _role_uid_preabsence(ADV12_UIDS)
+        else:
+            _role_uid_preabsence()
         owner = _RoleChildren()
         prefixes = _RolePrefixes(metadata=metadata)
 
@@ -1511,6 +1807,21 @@ def run_installed_role(*, metadata: bool = False) -> dict[str, Any]:  # noqa: PL
         prefixes.check_parents()
         if metadata:
             _metadata_oracle(work, timer, prefixes.prefixes[METADATA_PREFIX])
+        elif adv12:
+            layout = _OwnedPrefix(directory, ADV12_LAYOUT)
+            layout.create()
+            os.fchmod(layout.fd, 0o700)
+            made = os.fstat(layout.fd)
+            require((made.st_uid, made.st_gid, stat.S_IMODE(made.st_mode)) == (0, 0, 0o700))
+            require((made.st_dev, made.st_ino) == layout.identity)
+            # The creation identity is recorded in the run BEFORE the child: a retained layout
+            # is always bound to a recorded birth, never adopted from a later observation.
+            _role_write(directory, "adv12-layout.json", _adv12_layout_record(layout), 0o444, timer)
+            receipt = _adv12_oracle(work, timer, layout)
+            # Uncapped Root after the capped child exited: genuine absence, never a capped EACCES.
+            after_oracle = _adv12_production_words()
+            require(after_oracle == ["ABSENT", "ABSENT", "ABSENT"])
+            _adv12_layout_retire(layout, timer)
         else:
             _role_oracle(work, timer)
         require(_role_source_census(work, document, timer) == source)
@@ -1532,12 +1843,12 @@ def run_installed_role(*, metadata: bool = False) -> dict[str, Any]:  # noqa: PL
     finally:
         signals.retiring = True
         try:
-            removed = _role_cleanup(prefixes, owner, (payload, directory))
+            removed = _role_cleanup(prefixes, owner, (payload, directory), layout)
         finally:
             signals.close()
     require(not signals.interrupted)
     _role_active(timer)  # Original operation expiry wins even after known physical cleanup.
-    return {
+    report: dict[str, Any] = {
         "format": METADATA_FORMAT if metadata else ROLE_FORMAT,
         "case": METADATA_CASE if metadata else ROLE_CASE,
         "root_uid": list(os.getresuid()),
@@ -1561,6 +1872,23 @@ def run_installed_role(*, metadata: bool = False) -> dict[str, Any]:  # noqa: PL
         "slot_or_initialization_accepted": False,
         "final_arm_image_accepted": False,
     }
+    if adv12:
+        require(layout is not None and not layout.created)
+        report.update(
+            format=ADV12_FORMAT,
+            case=ADV12_CASE,
+            oracle_ast_sha256=ADV12_ORACLE_AST_SHA256,
+            oracle_assertions=ADV12_NATIVE_ASSERTIONS,
+            layout_removed=True,
+            route="A",
+            route_b_claimed=False,
+            controls=list(ADV12_CONTROLS),
+            root_init_end_to_end="ROUTE_B_ONLY",
+            root_initial_dac_caps=receipt["root_initial_dac_caps"],
+            observations=receipt["observations"],
+            literal_data_uncapped_after_oracle=after_oracle,
+        )
+    return report
 
 
 def _child(read_fd: int, report_fd: int) -> None:
@@ -1761,9 +2089,307 @@ def run() -> dict[str, Any]:
         _retire((read_fd, write_fd, report_read, report_write, timer), pid, reaped=reaped)
 
 
+# Fourth closed purpose (ROOT_ROUTE_B_Q1_Q15_DISPOSITION Q6): route B native observation only, over
+# trader-test's fixed TEST-ONLY layout (Q3); never a RouterOS act, role start, mount, private read,
+# READY, native or phase acceptance. The laptop judge decides every state word from the receipts.
+ROUTE_B_CASES = ("si9b-prepare", "si9b-observe", "si9b-retire")
+ROUTE_B_FORMAT = "linux-gate.root-control.si9b.v1"
+ROUTE_B_RECEIPT_FORMAT = "linux-gate.si9b-receipt.v1"
+ROUTE_B_QUALIFICATION = "ROUTE_B_NATIVE_OBSERVATION_ONLY"
+ROUTE_B_SOURCE = "tests/unit/deploy/test_si9_route_b_controls.py"
+ROUTE_B_ORACLE_NAMES = frozenset(
+    {
+        "_si9b_tables",
+        "_si9b_opaque_census",
+        "_si9b_capture_ids",
+        "_si9b_accepted_capture",
+        "_si9b_acceptance_document",
+        "_si9b_accepted_kits",
+        "_si9b_cleanup_binding",
+        "_si9b_acceptance",
+        "_si9b_transfer_foreign",
+        "_si9b_pre_u2_foreign",
+        "_si9b_o6_foreign",
+        "_si9b_stat",
+        "_si9b_entries",
+        "_si9b_dir",
+        "_si9b_public",
+        "_si9b_hash",
+        "_si9b_gather",
+        "_si9b_classify",
+        "_si9b_owned",
+        "_si9b_remove",
+        "_si9b_failure",
+        "_si9b_emit",
+        "_si9b_prepare",
+        "_si9b_retire",
+        "_root_si9b_prepare",
+        "_root_si9b_observe",
+        "_root_si9b_retire",
+    }
+)
+ROUTE_B_ORACLE_AST_SHA256 = "da70b272791527374912b3661323a2d2b118e1e801da5c1c1b6d73d0451660f5"
+ROUTE_B_NATIVE_ASSERTIONS = 135
+ROUTE_B_LAYOUT = ("/data/si9b", "/data/si9b-xfer")
+# Each case its own literal timer (ROOT Q6), never enlarged without a measurement.
+ROUTE_B_SECONDS = {"si9b-prepare": 600, "si9b-observe": 90, "si9b-retire": 180}
+# One canonical receipt, drained concurrently while the oracle child writes it (Route A ACK Q4).
+ROUTE_B_RECEIPT_LIMIT = 262144
+ROUTE_B_KAT = (
+    "tests/fixtures/vault/linux_vault_v1.json",
+    "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447",
+)
+ROUTE_B_TOOL_SHA256 = {
+    "census.sh": "87c6eabcd9e0528c2532abc065febb7adad69ad82677774faa77eb6ddc591ce5",
+    "hc.sh": "c9f8011cb803cdd17617b4c38c8375323e88ec8109ffa9d56a4be9dee5a09824",
+    "probe.sh": "0d9974cdb6d02127161a631f887f86fab353895fea27ad21787538372fbf462a",
+    "ready.sh": "4d8be7a6603c8144a6d10da81660eac23c4a5685b17ffd0fe6cc610873b8b71a",
+}
+# Step-4 DATA pins (ROOT Q11), never READY; None is UNMEASURED and refuses every state needing it.
+ROUTE_B_DATA_PINS: dict[str, object] = {
+    "w_bound": "KEY_MISSING",
+    "import_line": "entries: 0",
+    "sockets": {"link-attest": "attest.sock", "link-sbox": "sbox.sock"},
+    "post_init_state": ["backup", "sbox.db", "vault.lock", "vault.tv1", "vault.tv1.prev"],
+    "post_serve_state": [
+        "backup",
+        "journal",
+        "sbox.db",
+        "sbox.db-shm",
+        "sbox.db-wal",
+        "stars.db",
+        "stars.db-shm",
+        "stars.db-wal",
+        "vault.lock",
+        "vault.tv1",
+        "vault.tv1.prev",
+    ],
+}
+ROUTE_B_NAMESPACE = frozenset(
+    {"__builtins__", "ROOT", "Path", "os", "stat", "json", "hashlib", "sys", "time", "re"}
+)
+ROUTE_B_OUTCOMES = {
+    "si9b-prepare": frozenset({"PREPARED", "SI9B_PREPARE_REFUSED"}),
+    "si9b-observe": frozenset({"OBSERVED", "SI9B_STATE_UNCLASSIFIED"}),
+    # SI9B_RETIRE_REFUSED: the census did not join prepare's creation record; no effect at all.
+    "si9b-retire": frozenset({"RETIRED", "SI9B_RETIRE_RETAINED", "SI9B_RETIRE_REFUSED"}),
+}
+ROUTE_B_RECEIPT_KEYS = {
+    "si9b-prepare": frozenset(
+        {
+            "format",
+            "case",
+            "outcome",
+            "stage",
+            "infra",
+            "free_bytes",
+            "tar",
+            "kit",
+            "failure",
+            "retained",
+            "observation",
+        }
+    ),
+    "si9b-observe": frozenset({"format", "case", "outcome", "observation"}),
+    "si9b-retire": frozenset(
+        {"format", "case", "outcome", "before", "removed", "retained", "foreign", "absent"}
+    ),
+}
+
+
+def _route_b_tables_pinned(tables: object) -> bool:
+    """The native tables equal every pin of this harness (tools, KAT, layout, receipt, step 4)."""
+    if type(tables) is not dict:
+        return False
+    tools = tables.get("tools")
+    if type(tools) is not dict or not all(type(text) is str for text in tools.values()):
+        return False
+    if not set(ROUTE_B_DATA_PINS) <= set(tables):
+        return False  # an absent UNMEASURED pin is never the pinned None
+    layout = tuple(
+        str(tables.get("data")) + "/" + str(tables.get(name)) for name in ("layout", "xfer")
+    )
+    return (
+        {name: hashlib.sha256(text.encode("ascii")).hexdigest() for name, text in tools.items()}
+        == ROUTE_B_TOOL_SHA256
+        and tables.get("tool_sha256") == ROUTE_B_TOOL_SHA256
+        and tables.get("kat") == list(ROUTE_B_KAT)
+        and layout == ROUTE_B_LAYOUT
+        and tables.get("receipt_limit") == ROUTE_B_RECEIPT_LIMIT
+        and tables.get("receipt_format") == ROUTE_B_RECEIPT_FORMAT
+        and {name: tables.get(name) for name in ROUTE_B_DATA_PINS} == ROUTE_B_DATA_PINS
+    )
+
+
+def _route_b_oracle(work: Path) -> tuple[dict[str, Any], str, str]:
+    """Execute exactly the source-pinned Route B functions in their closed namespace."""
+    raw = _role_source_data(work / ROUTE_B_SOURCE)
+    tree = ast.parse(raw.decode("utf-8"))
+    nodes = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name in ROUTE_B_ORACLE_NAMES
+    ]
+    require(
+        len(nodes) == len(ROUTE_B_ORACLE_NAMES) and all(not node.decorator_list for node in nodes)
+    )
+    require(
+        sum(isinstance(node, ast.Assert) for function in nodes for node in ast.walk(function))
+        == ROUTE_B_NATIVE_ASSERTIONS
+    )
+    module = ast.Module(body=list[ast.stmt](nodes), type_ignores=[])
+    require(
+        hashlib.sha256(ast.dump(module, include_attributes=False).encode("utf-8")).hexdigest()
+        == ROUTE_B_ORACLE_AST_SHA256
+    )
+    code = compile(
+        module, str(work / ROUTE_B_SOURCE), "exec", flags=__future__.annotations.compiler_flag
+    )
+    kat = _role_source_data(work / ROUTE_B_KAT[0])
+    require(hashlib.sha256(kat).hexdigest() == ROUTE_B_KAT[1])
+    namespace: dict[str, Any] = {
+        "__builtins__": __builtins__,
+        "ROOT": work,
+        "Path": Path,
+        "os": os,
+        "stat": stat,
+        "json": json,
+        "hashlib": hashlib,
+        "sys": sys,
+        "time": time,
+        "re": re,
+    }
+    require(set(namespace) == ROUTE_B_NAMESPACE)
+    # Fixed captured code only; neither a caller source/module nor a Root pytest entry.
+    exec(code, namespace)  # noqa: S102 - exact source-pinned Route B oracle functions
+    require(_route_b_tables_pinned(namespace["_si9b_tables"]()))
+    return namespace, hashlib.sha256(raw).hexdigest(), hashlib.sha256(kat).hexdigest()
+
+
+def _route_b_receipt(raw: bytes, case: str) -> dict[str, Any]:
+    """Closed canonical bounded DATA codec of one Route B receipt; never an acceptance."""
+    require(case in ROUTE_B_CASES)
+    require(type(raw) is bytes and 0 < len(raw) <= ROUTE_B_RECEIPT_LIMIT)
+    try:
+        receipt = json.loads(raw, object_pairs_hook=_role_pairs)
+    except (ValueError, UnicodeError) as error:
+        raise ControlError("SI9B_RECEIPT_INVALID") from error
+    require(type(receipt) is dict and set(receipt) == ROUTE_B_RECEIPT_KEYS[case])
+    require(receipt["format"] == ROUTE_B_RECEIPT_FORMAT and receipt["case"] == case)
+    require(type(receipt["outcome"]) is str and receipt["outcome"] in ROUTE_B_OUTCOMES[case])
+    canonical = json.dumps(receipt, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    require(raw == canonical.encode("ascii"))
+    return cast("dict[str, Any]", receipt)
+
+
+def _route_b_drain(reader: int, timer: int) -> bytes:
+    """Drain the oracle child's receipt concurrently, bounded, under the one case timer."""
+    output = bytearray()
+    while True:
+        _ready(reader, timer)
+        block = os.read(reader, ROUTE_B_RECEIPT_LIMIT + 1 - len(output))
+        if not block:
+            return bytes(output)
+        output.extend(block)
+        require(len(output) <= ROUTE_B_RECEIPT_LIMIT)
+
+
+def run_route_b(case: str) -> dict[str, Any]:
+    """One closed Route B case on the existing simple skeleton: timer, fork, report pipe."""
+    require(case in ROUTE_B_CASES)
+    require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
+    require(os.getresgid() == (0, 0, 0) and sys.version_info[:3] == (3, 14, 8))
+    root = Path(__file__).resolve().parent
+    work = root.parent
+    names = ("linux_si9_root_control.py", "linux_gate.py")
+    pins = {name: protected_hash(root / name) for name in names}
+    namespace, source, kat = _route_b_oracle(work)
+    entry = namespace["_root_" + case.replace("-", "_")]
+    acceptance_raw = os.environ.get("SI9B_ACCEPTANCE_JSON", "")
+    acceptance = namespace["_si9b_acceptance"](
+        acceptance_raw,
+        case,
+        {
+            ROUTE_B_SOURCE: source,
+            "scripts/linux_si9_root_control.py": pins["linux_si9_root_control.py"],
+            "scripts/linux_gate.py": pins["linux_gate.py"],
+        },
+    )
+    reader = writer = timer = -1
+    pid = 0
+    reaped = False
+    try:
+        require(
+            all(
+                hasattr(os, name)
+                for name in (
+                    "timerfd_create",
+                    "timerfd_settime_ns",
+                    "TFD_CLOEXEC",
+                    "TFD_NONBLOCK",
+                    "pidfd_open",
+                )
+            )
+        )
+        timer = _timer(ROUTE_B_SECONDS[case])
+        reader, writer = os.pipe2(os.O_CLOEXEC)
+        sys.stdout.flush()
+        sys.stderr.flush()
+        pid = os.fork()
+        if pid == 0:
+            status = 1
+            try:
+                os.close(timer)
+                os.close(reader)
+                entry(writer, *(() if acceptance is None else (acceptance,)))
+                sys.stdout.flush()
+                sys.stderr.flush()
+                status = 0
+            finally:
+                os._exit(status)
+        closing, writer = writer, -1
+        os.close(closing)
+        raw = _route_b_drain(reader, timer)
+        status = _wait(pid, timer)
+        reaped = True
+        # The elapsed time is the kernel's own case timer (never a host clock read).
+        remaining, _interval = os.timerfd_gettime_ns(timer)
+        elapsed = ROUTE_B_SECONDS[case] * 1_000_000_000 - remaining
+        require(status == 0)
+        receipt = _route_b_receipt(raw, case)
+        require(pins == {name: protected_hash(root / name) for name in names})
+        require(hashlib.sha256(_role_source_data(work / ROUTE_B_SOURCE)).hexdigest() == source)
+        require(hashlib.sha256(_role_source_data(work / ROUTE_B_KAT[0])).hexdigest() == kat)
+        return {
+            "format": ROUTE_B_FORMAT,
+            "case": case,
+            "qualification": ROUTE_B_QUALIFICATION,
+            "acceptance_sha256": hashlib.sha256(acceptance_raw.encode("ascii")).hexdigest()
+            if acceptance_raw
+            else None,
+            "source": pins,
+            "oracle_source_sha256": source,
+            "kat_sha256": kat,
+            "root_uid": list(os.getresuid()),
+            "python_version": ".".join(str(value) for value in sys.version_info[:3]),
+            "machine": os.uname().machine,
+            "oracle_ast_sha256": ROUTE_B_ORACLE_AST_SHA256,
+            "oracle_assertions": ROUTE_B_NATIVE_ASSERTIONS,
+            "seconds": ROUTE_B_SECONDS[case],
+            "elapsed_ns": elapsed,
+            "child_pid": pid,
+            "wait_status": status,
+            "reaped": True,
+            "receipt": receipt,
+        }
+    finally:
+        _retire((reader, writer, timer), pid, reaped=reaped)
+
+
 def main() -> int:
-    require(sys.argv[1:] == [CASE])
-    report = run()
+    arguments = sys.argv[1:]
+    require(arguments == [CASE] or (len(arguments) == 1 and arguments[0] in ROUTE_B_CASES))
+    report = run() if arguments == [CASE] else run_route_b(arguments[0])
     print(MARKER + json.dumps({"root_control": report}), flush=True)
     return 0
 

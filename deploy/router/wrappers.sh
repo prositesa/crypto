@@ -7,6 +7,7 @@ unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT
 case ${0##*/} in
     trader-vault) mode=--wrapper-vault ;;
     trader-ctl) mode=--wrapper-ctl ;;
+    trader-safebox) mode=--wrapper-safebox ;;
     trader-brain) mode=--brain-control ;;
     *) printf '%s\n' 'wrapper name refused' >&2; exit 78 ;;
 esac

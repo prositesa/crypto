@@ -4,14 +4,17 @@
 
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import shlex
+import string
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+from scripts.deploy import build_image_context as build
 
 ROOT = Path(__file__).resolve().parents[3]
 DEPLOY = ROOT / "deploy/router"
@@ -107,6 +110,9 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "supervisor_image.py",
         "wrappers.sh",
         "health.sh",
+        "sbox_health.py",
+        "adv12_keyowner.py",
+        "adv12_pins.py",
         "bootstrap.example.toml",
         "brain_spawn_helper.py",
         "brain_root_policy.py",
@@ -116,6 +122,9 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "brain_startup.py",
         "brain_startup_coordinator.py",
         "brain_runtime_policy.py",
+        "brain_account_operations.py",
+        "safebox_state.py",
+        "release_manifest.py",
         "safe-box-wheels/",
         "safe-box-wheels/*.whl",
         "safe-box-wheels/safebox.lock",
@@ -138,6 +147,78 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         hashlib.sha256((DEPLOY / "profile.sh").read_bytes()).hexdigest()
         == "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0"
     )
+
+
+def _dockerignore_excludes(name: str) -> bool:
+    """Docker's patternmatcher on this file's literal/slash/star subset (last match wins)."""
+    patterns = [
+        line.strip()
+        for line in source(".dockerignore").splitlines()
+        if line.strip() and not line.startswith("#")
+    ]
+    for raw in patterns:  # no "?", "[", "**" or escapes: the subset evaluated below
+        assert set(raw) <= set(string.ascii_letters + string.digits + "!*./_-"), raw
+        assert "**" not in raw, raw
+    parts = name.split("/")
+    candidates = ["/".join(parts[:index]) for index in range(1, len(parts) + 1)]
+    excluded = False
+    for raw in patterns:
+        globs = raw.removeprefix("!").rstrip("/").split("/")
+        if any(
+            len(candidate.split("/")) == len(globs)
+            and all(
+                fnmatch.fnmatchcase(part, glob)
+                for part, glob in zip(candidate.split("/"), globs, strict=True)
+            )
+            for candidate in candidates
+        ):
+            excluded = not raw.startswith("!")
+    return excluded
+
+
+def _copy_sources() -> list[str]:
+    """Every local source operand of the Dockerfile's COPY instructions (one line each here)."""
+    found: list[str] = []
+    for line in source("Dockerfile").splitlines():
+        if not line.startswith("COPY "):
+            continue
+        parts = shlex.split(line)
+        assert not line.rstrip().endswith("\\")
+        assert not any(part.startswith("--from") for part in parts)
+        found.extend(part for part in parts[1:-1] if not part.startswith("--"))
+    return found
+
+
+def test_every_router_file_the_dockerfile_copies_is_admitted_by_dockerignore() -> None:
+    """A tracked router input the build COPYs must reach the context (review R8 class).
+
+    ``brain_account_operations.py`` and ``safebox_state.py`` were COPYed while ``*`` excluded
+    them; a build that honours .dockerignore stopped at those COPY lines.
+    """
+    copied = _copy_sources()
+    assert {"brain_account_operations.py", "safebox_state.py", "adv12_pins.py"} <= set(copied)
+    for operand in copied:
+        sample = operand.replace("*", "sample")  # the one glob operand: safe-box-wheels/*.whl
+        assert not _dockerignore_excludes(sample), operand
+    router = set(build.ROUTER_FILES) - {"Dockerfile", ".dockerignore"}
+    assert {"brain_account_operations.py", "safebox_state.py", "release_manifest.py"} <= router
+    for name in sorted(router):  # every generated router context input, copied or not
+        assert not _dockerignore_excludes(name), name
+    for name in ("release_manifest.py.bak", ".env", "keys/sbgk.key", "Dockerfile.local"):
+        assert _dockerignore_excludes(name), name
+
+
+def test_sbox_health_is_baked_executable_beside_the_one_unchanged_healthcheck() -> None:
+    docker = source("Dockerfile")
+    copies = [shlex.split(line) for line in docker.splitlines() if line.startswith("COPY ")]
+    assert [parts for parts in copies if "sbox_health.py" in parts] == [
+        ["COPY", "--chmod=0755", "sbox_health.py", "/usr/local/bin/trader-sbox-health"]
+    ]
+    healthcheck = 'HEALTHCHECK --interval=10s --timeout=5s --retries=3 CMD ["/usr/local/bin/'
+    assert [line for line in docker.splitlines() if line.startswith("HEALTHCHECK")] == [
+        healthcheck + 'trader-vps-health"]'
+    ]
+    assert source("sbox_health.py").startswith("#!/usr/local/bin/python3 -I\n")
 
 
 def test_account_factory_modules_have_exact_root_modes_without_expanding_copy_globs() -> None:
@@ -174,6 +255,133 @@ def test_account_factory_modules_have_exact_root_modes_without_expanding_copy_gl
         if not part.startswith("--") and any(character in part for character in "*?[]")
     ]
     assert wildcard_sources == ["safe-box-wheels/*.whl"]
+
+
+def test_image_declares_the_bench_1210_user_without_home_or_password() -> None:
+    """ROOT_BENCH_LEAF_ACK S2.2/Q-B6: bench 1210 only, HOME "/", no home, no password."""
+    docker = source("Dockerfile")
+    lines = (
+        "    groupadd --gid 1210 bench; \\",
+        (
+            "    useradd --uid 1210 --gid 1210 --home-dir / --no-create-home"
+            " --shell /usr/sbin/nologin bench; \\"
+        ),
+        "    usermod --password '*' bench; \\",
+    )
+    block = "\n".join(lines) + "\n"
+    assert docker.count(block) == 1
+    assert (docker.count("--uid 1210"), docker.count("--gid 1210")) == (1, 2)  # this block only
+    assert docker.index("usermod --password '*' sbgk;") < docker.index(block)
+    assert docker.index(block) < docker.index("python3 -I -B -m venv --copies")
+    assert "--create-home --shell /usr/sbin/nologin bench" not in docker
+    for uid in (*range(1201, 1207), *range(1211, 1215), *range(1221, 1227)):
+        assert f"--uid {uid}" not in docker  # every other workshop uid belongs to SI14
+
+
+def _workshop_branch(text: str) -> str:
+    start = text.index('if [ "$ROLE" = workshop ]; then\n')
+    return text[start : text.index('if [ "$ROLE" = sbox ]; then\n')]
+
+
+def test_entrypoint_workshop_branch_refuses_a_vault_key_and_keeps_the_shell_parent() -> None:
+    """S3.1/Q-B4/Q-B5: builtins refuse a vault key first; the serve is backgrounded and waited."""
+    text = source("entrypoint.sh")
+    assert "case $ROLE in vps | brain | sbox | workshop) ;; *) exit 78 ;; esac\n" in text
+    assert text.count('if [ "$ROLE" = workshop ]; then') == 1
+    branch = _workshop_branch(text)
+    assert text.index("case $ROLE in") < text.index(branch)
+    order = [
+        branch.index('if [ -n "${TRADER_VAULT_KEY+x}${TRADER_VAULT_KEY_NEXT+x}" ]; then'),
+        branch.index("unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT"),
+        branch.index("echo WORKSHOP_VAULT_KEY_REFUSED >&2"),
+        branch.index("exit 78"),
+        branch.index("env -i"),  # the first external command
+        branch.index("--prepare-role workshop 3<&- || exit 78"),
+        branch.index("trap _workshop_stop HUP INT TERM QUIT"),
+        branch.index("--serve-workshop 3<&- &\n"),
+        branch.index('if wait "$_workshop_pid"'),
+        branch.index('exit "$_workshop_rc"'),
+    ]
+    assert order == sorted(order)
+    assert "env --default-signal=INT,QUIT -i" in branch
+    for word in (
+        "exec ",
+        "3<<",
+        "mkdir",
+        "chown",
+        "chmod",
+        "/usr/sbin/sshd",
+        "_trader_",
+        "VAULT_KEY-",
+    ):
+        assert word not in branch
+
+
+def _workshop_prefix(tmp_path: Path) -> tuple[str, Path]:
+    text = source("entrypoint.sh")
+    prefix = text[: text.index('if [ "$ROLE" = sbox ]; then\n')] + "exit 0\n"
+    calls = tmp_path / "calls"
+    sentinel = tmp_path / "env"
+    sentinel.write_text(
+        "#!/bin/sh\nprintf '%s\\n' \"$@\" > " + shlex.quote(str(calls)) + "\nexit 73\n",
+        encoding="utf-8",
+    )
+    sentinel.chmod(0o700)
+    return prefix, calls
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("TRADER_VAULT_KEY", ""),
+        ("TRADER_VAULT_KEY", "PUBLIC_CURRENT"),
+        ("TRADER_VAULT_KEY_NEXT", ""),
+        ("TRADER_VAULT_KEY_NEXT", "PUBLIC_NEXT"),
+    ],
+)
+def test_entrypoint_workshop_refuses_any_vault_key_with_builtins_only(
+    tmp_path: Path, name: str, value: str
+) -> None:
+    prefix, calls = _workshop_prefix(tmp_path)
+    result = subprocess.run(
+        ["/bin/dash", "-c", prefix],
+        env={"PATH": str(tmp_path), "ROLE": "workshop", name: value},
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert (result.returncode, result.stdout, result.stderr) == (
+        78,
+        "",
+        "WORKSHOP_VAULT_KEY_REFUSED\n",
+    )
+    assert not calls.exists()  # no external command (python, env) was started
+
+
+def test_entrypoint_workshop_without_a_vault_key_prepares_its_role_first(tmp_path: Path) -> None:
+    """Control: the same prefix without a key reaches the fixed --prepare-role workshop step."""
+    prefix, calls = _workshop_prefix(tmp_path)
+    result = subprocess.run(
+        ["/bin/dash", "-c", prefix],
+        env={"PATH": str(tmp_path), "ROLE": "workshop"},
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert (result.returncode, result.stderr) == (78, "")  # the sentinel's 73 maps to 78
+    assert calls.read_text(encoding="utf-8").splitlines() == [
+        "-i",
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "HOME=/",
+        "/usr/local/bin/python3",
+        "-I",
+        "-B",
+        "/usr/local/lib/trader-vps/supervisor_image.py",
+        "--prepare-role",
+        "workshop",
+    ]
 
 
 def test_ssh_deploy_forcecommand_preserves_every_012_hardening_directive() -> None:

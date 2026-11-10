@@ -185,6 +185,8 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
     router = {
         ".dockerignore",
         "Dockerfile",
+        "adv12_keyowner.py",
+        "adv12_pins.py",
         "bootstrap.example.toml",
         "brain_account_homes.py",
         "brain_account_operations.py",
@@ -200,13 +202,14 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "profile.sh",
         "release_manifest.py",
         "safebox_state.py",
+        "sbox_health.py",
         "sshd_config",
         "supervisor.py",
         "supervisor_image.py",
         "wrappers.sh",
     }
     assert set(build.ROUTER_FILES) == router
-    assert len(router) == 21
+    assert len(router) == 24
     assert set(output) == router | {
         build.MANIFEST,
         "safe-box-wheels/safebox.lock",
@@ -214,7 +217,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "sbox-bootstrap/source.json",
         build.CORE_SUBSETS,
     } | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
-    assert len(output) == 30
+    assert len(output) == 33
     document = json.loads(output[build.MANIFEST])
     for name, expected in pins.items():
         assert output[name] == source["deploy/router/" + name]

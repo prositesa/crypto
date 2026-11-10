@@ -72,9 +72,14 @@ def test_start_status_approve_and_finish_store_only_the_hash_of_each_token(
         assert len(pre) >= 43  # 256 random bits, url-safe base64
         assert must(p.status({"pre": pre})) == {"display_id": code, "state": "PENDING"}
         assert must(p.finish({"pre": pre, "source": PHONE})) == {"refused": "STATE"}
+        root_rows = must(p.list_root({}))["pending"]
+        assert isinstance(root_rows, list)
+        assert len(root_rows) == 1
+        reference = root_rows[0]["expected_ref"]
+        assert re.fullmatch(r"prq_[0-9a-f]{16}", reference)
         assert must(p.list_root({})) == {
             "pending": [{"display_id": code, "source": PHONE, "device": "iPhone Safari",
-                         "age_s": 0}]
+                         "age_s": 0, "expected_ref": reference}]
         }  # fmt: skip
         decided = must(p.approve_root({"display_id": code.replace("-", "").lower()}))
         assert decided == {

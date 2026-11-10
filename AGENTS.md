@@ -767,6 +767,10 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Before dispatching a special gate variant, validate its complete command against the frozen parser, including required flags retained from the ordinary command. `router-pytest --root-control` still requires `--leg A|B`; a parser exit before dispatch is UNRUN, never a native failure. Preserve that receipt and use a new label for the corrected command.
 
+- Root confirmation after a preview must bind the existing immutable request ID in the same conditional database write; a reusable display code alone cannot identify the earlier preview. Keep internal references/tokens out of terminal output, preserve legacy web semantics, and report uncertain replies without resubmitting the decision.
+
+- Captured child-process tests use the existing run_bounded session/reap boundary, including inherited dependency tests. Keep their original argv, environment, cwd, deadline and output assertions; when its strict UTF-8 text result feeds an existing byte oracle, adapt only that returned DATA without changing process policy or hiding decode failures. Resolve a manifest from its tracked path before a freeze proof; never assume it is at the repository root.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run
@@ -789,3 +793,25 @@ For a shared-document table edit, anchor inside the named section first. A repea
 - Before a native dispatch, validate both literal selectors and every CLI option against the frozen runner allowlist. router-pytest accepts -k/-m/-x/-q/-v, not -s; use a test-local capture fixture for bounded nonsecret diagnostic output when needed. A clean source receipt with exit2/no strict report is a pre-run rejection, never a passing test. Read the actual producer receipt schema before validation (for example returncode versus exit); validate its source identities and log/tool hashes explicitly rather than assuming another wrapper format. Preserve it and retry only the unrun subject with supported arguments.
 
 Defining-origin metadata placement: check the actual architecture forbidden and indirect-import contracts before proposing a lower producer. A local EOF import or dynamic lookup is still a dependency. Two fixed own-package metadata completions may use the existing package owner; never import a forbidden higher Core package, hide that edge in sys.modules, or relax the architecture rule. A preflight refusal before source edits stays recorded and the invalid proposal is explicitly superseded.
+
+RouteB original-owner cleanup (2026-11-10): compare each late-created name to the SAME Root-accepted original O6 capture before the first unlink; a parent inode and current shape do not authenticate its child. Staged transfer requires original01/tar identity/hash and explicit Root-accepted final additions, never silent rebasing. Observe only fixed opaque Root-directory identities, never recursively adopt image contents. Keep actual physical cleanup debt and strict final absence.
+
+A probe child wait result is not a container exit. Preserve the entire original producer and its actual waitrc; require separate exact stdout/stderr framing and complete unique/count-bound log windows. Calculate changed tool pins from actual bytes, not from the old advertised value. Check each dependent command's exit/workdir before continuing. DATA fixtures and parser returns never establish native, Root initialization, readiness or phase acceptance.
+
+When independent ownership joins report the same refused path, canonicalize only their final name aggregate as sorted unique names. Preserve every original join/call/order and zero-effect refusal; do not disable a validator or weaken the exact hostile test to hide duplicated diagnostics. Retain the actual RED and qualify the failed/changed scope only.
+
+RouteB staged/frame test repair (2026-11-10): synthetic final transfers require the original parsed accepted-transfer DATA on the proper transition; a no-ACK fixture must retain exact ownership refusal and missing acceptance. Hostile log mutations must change exactly the original intended payload inside its unique complete frame, updating only the actual emitted line count for insertion. Never let empty-window mutation or a framing rejection stand in for the intended semantic guard. UTF8 is explicit even for ASCII-only fixture bytes. A forked functional daemon inherits the test runner descriptors: measure actual scalar soft/hard/open count and preserve owned stdout/stderr before attributing FD_HEADROOM; never relax selftest/limits or repin unreached state.
+
+FD measurement visibility (2026-11-10): a successful test hiding its returned child diagnostic has not supplied observed scalar values. Render only the exact typed bounded scalar record and use the existing passed-output reporting option for the focused diagnostic. Reproduce fork inheritance with explicitly test-owned descriptors and close only those in finally; no ambient descriptor closure, FD-headroom waiver, limit change or historical-cause claim from a fresh low-pressure pass.
+
+Clean-exec functional custody (2026-11-10): isolate a forked daemon test through the EXISTING bounded own-session exec runner, not by closing ambient parent descriptors or changing product headroom. Reverify the SAME existing held records/vault/SQLite with original producers and matching inode/mode/binding before bootstrap; never serialize a live BoundState/key or initialize a substitute state. Preserve original first-status/socket/exit/cleanup/state assertions and deadlines; owned-pressure success and same-byte inode replacement refusal must exercise the original path.
+
+Vault snapshot assumptions (2026-11-10): do not impose a blanket single-link rule on original FileVault primary/previous files: its authenticated canonical backup producer intentionally hard-links them. For exactly those files capture the ACTUAL full stat including nlink and require unchanged images before/after original vault/backup verification; do not guess a fixed link count, relax held-record/lock/SQLite rules or change product backup policy.
+
+## Historical superseded wording retained during main integration (2026-11-10)
+
+The current canonical amendments above govern. These exact old baseline excerpts are history only, not active instructions or exceptions:
+
+```text
+  sha256 pin of a changed file, the affected-test list, and (lesson 41) no async scope in any test file reaching asyncio.run/run_until_complete through its helpers. A full gate started without both is a process
+```

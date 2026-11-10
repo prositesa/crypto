@@ -134,7 +134,7 @@ def _si9b_tables() -> dict[str, Any]:
         "layout": "si9b",
         "xfer": "si9b-xfer",
         "tar": "trader-vps-si9b-arm64.tar",
-        "opaque_root": "si9b-52a28134",
+        "opaque_root": "si9b-9d92eeda",
         "opaque_rows": ("", "ws", "wsx", "sbox", "probe", "layers"),
         "kit_stage1": ("01-setup.rsc",),
         "kit": [
@@ -950,7 +950,7 @@ def _si9b_cleanup_binding(raw: str, phase: str) -> dict[str, Any]:
     assert type(ros_row) is dict
     assert set(ros_row) == {"id", "name", "type", "creation_time"}
     assert all(type(value) is str and bool(value) for value in ros_row.values())
-    assert ros_row["name"].removeprefix("/") == "nvme1/test/data/si9b-52a28134"
+    assert ros_row["name"].removeprefix("/") == "nvme1/test/data/si9b-9d92eeda"
     assert type(created["native_ids"]) is dict
     assert type(created["u1_sha256"]) is str
     assert re.fullmatch("[0-9a-f]{64}", created["u1_sha256"])
@@ -1015,7 +1015,7 @@ def _si9b_acceptance(raw: str, case: str, source: dict[str, Any]) -> dict[str, A
     assert type(body["cleanup_json"]) is str
     cleanup = _si9b_cleanup_binding(body["cleanup_json"], body["phase"])
     assert cleanup["run_creation"]["u1_sha256"] == body["u1_sha256"]
-    root = "si9b-52a28134"
+    root = "si9b-9d92eeda"
     names = {root, *(root + "/" + rel for rel in ("ws", "wsx", "sbox", "probe", "layers"))}
     assert set(cleanup["run_creation"]["native_ids"]) == names
     assert all(
@@ -1134,7 +1134,7 @@ def _si9b_o6_foreign(acceptance: dict[str, Any], before: dict[str, Any]) -> list
     for name in sorted(set(current["census"]) & set(expected["census"])):
         actual, original = current["census"][name], expected["census"][name]
         if actual is None or original is None:
-            opaque = "si9b-52a28134"
+            opaque = "si9b-9d92eeda"
             if actual is None and (
                 name == opaque
                 or name in {opaque + "/" + rel for rel in ("ws", "wsx", "sbox", "probe", "layers")}
@@ -1793,7 +1793,7 @@ _SI9B_SHELL_ACTS: Final[dict[str, tuple[bool, bool]]] = {
 }
 _SI9B_UID0: Final = re.compile(r"uid=0\(root\) gid=0\(root\)(?: groups=\S+)?")
 _SI9B_HEX64: Final = re.compile(r"[0-9a-f]{64}")
-_SI9B_RECORD_FORMAT: Final = "claude.si9-route-b-image-build.v1"
+_SI9B_RECORD_FORMAT: Final = "root.si9-route-b-current-c4-image-build.v1"
 _SI9B_CENSUS_FORMAT: Final = "claude.si9-route-b-image-static-census.v1"
 
 
@@ -2206,7 +2206,7 @@ def _si9b_fresh_findings(u2: str, o1: dict[str, Any]) -> list[str]:
 def _si9b_accepted_transition(
     old: dict[str, Any], new: dict[str, Any], transition: str, acceptance: dict[str, Any] | None
 ) -> tuple[set[str], list[str]]:
-    opaque = "si9b-52a28134"
+    opaque = "si9b-9d92eeda"
     opaque_names = {
         opaque,
         *(opaque + "/" + name for name in ("ws", "wsx", "sbox", "probe", "layers")),
@@ -2831,10 +2831,11 @@ _BENCH: Final = "2b" * 32
 _BENCH_POS: Final = "3c" * 32
 _SBGK: Final = "1a" * 32
 _DEV: Final = 66306
-# Synthetic image/run identity of the DATA route (never the real tar 52a28134... or its record).
-_R8: Final = "52a28134"
+# Synthetic DATA identity: measured run prefix/size, deliberately synthetic full tar SHA.
+# The real 9d92eeda... tar remains bound only by its actual record/census/KIT.
+_R8: Final = "9d92eeda"
 _TAR_SHA256: Final = _R8 + "9" * 56
-_TAR_BYTES: Final = 168735744
+_TAR_BYTES: Final = 168741376
 _HEAD: Final = "4" * 40
 _NS: Final = "pid:[4026532001]"
 _DATA_ID: Final = (_DEV, 2, stat.S_IFDIR | 0o750, 1000, 1000, 9, 4096, 7, 7)
@@ -3116,7 +3117,7 @@ def _synthetic_census(stage: int, *, socket_left: bool = False) -> _Census:  # n
     owner = [*rows["transfer"], 0o755]
     census.folder(box, owner, 0, ["kit", tables["tar"]])
     census.put(
-        box + "/" + tables["tar"], stat.S_IFREG, [*rows["transfer"], 0o644], 0, size=168735744
+        box + "/" + tables["tar"], stat.S_IFREG, [*rows["transfer"], 0o644], 0, size=168741376
     )
     active = tables["kit_stage1"] if stage == 0 else tables["kit"]
     census.folder(box + "/kit", owner, 0, list(active))
@@ -3860,7 +3861,7 @@ def _data_acceptance(evidence: dict[str, Any], *, retire: bool = False) -> str:
         "run_creation": {
             "ros_file_row": {
                 "id": "*3",
-                "name": "nvme1/test/data/si9b-52a28134",
+                "name": "nvme1/test/data/si9b-9d92eeda",
                 "type": "directory",
                 "creation_time": "synthetic-data",
             },
@@ -5582,7 +5583,7 @@ def test_extra_q3_capture_requires_original_previous_and_accepted_transfer(damag
     elif damage == "owner":
         captured["census"]["si9b-xfer/kit/02-probe.rsc"]["id"][1] += 1
     elif damage == "mode":
-        captured["census"]["si9b-52a28134"]["id"][2] = stat.S_IFDIR | 0o777
+        captured["census"]["si9b-9d92eeda"]["id"][2] = stat.S_IFDIR | 0o777
         captured["words"] = _si9b_classify(_TEST_TABLES, captured["census"])
     else:
         del evidence["acceptance_json"]

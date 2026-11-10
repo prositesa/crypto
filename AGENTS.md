@@ -1499,4 +1499,4 @@ Quality invalidation oracle (2026-11-10): read the original begin/abort/invalida
 
 - When frozen PAGE observation uses literal code line pins, compile the seven original function Code objects without product imports before a native run and compare the declared pins. Moving an unchanged definition through added DATA still requires its observer pin to move; preserve masks/callbacks and the original failure.
 
-- A diagnostic must not add default/underscore parameters to a pytest test function: configured PT015/PT028 reject them. Keep the original test signature, reuse existing observation controls through scoped test-only DATA restored in finally, and preserve actual masks/overhead classification. Never waive the lint to run it.
+- A diagnostic must not add default/underscore parameters to a pytest test function: configured PT019/PT028 reject them. Keep the original test signature, reuse existing observation controls through scoped test-only DATA restored in finally, and preserve actual masks/overhead classification. Never waive the lint to run it.

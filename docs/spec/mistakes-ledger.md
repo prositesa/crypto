@@ -257,6 +257,27 @@ Key: L<n> means lesson n in AGENTS.md section 4. Two different lessons are both 
 | 2026-10-15 | Claude | Gave a secret-printing RouterOS command (WireGuard show-client-config) in the same flow as needed output, protected only by a written warning | The user pasted the phone peer's private and preshared keys into chat; he declined rotation, and it was never verified | The user copies whole terminal sessions | mem feedback_secret-output-isolation; AGENTS §4 no secrets | memory note |
 | 2026-10-19 | unknown | A secret-scan regex (40+ alphanumeric characters) missed base64 WireGuard keys | An export called "redacted" still held 3 key lines | Pattern did not cover + / = | mem feedback_secret-output-isolation (addendum); transcripts not mirrored | RA 2026-10-19 |
 
+### PRIMARY PAPER source findings (formal record correction)
+
+The entries below were added in a docs-only successor to source 9f8af898f51acc1bdbb8d0ff0765d6b813e4a5a1. That source commit contained prevention notes in dev-error-protection.md but did not contain this formal ledger. These are source-preflight findings, not measured native failures; all 12 repaired-scope cases remain UNRUN.
+
+| Date | Who | Mistake | Cost | Cause | Prevention now | Source |
+|---|---|---|---|---|---|---|
+| 2026-11-09 | Codex UID helper | Economic commit verification/accounting conflated unchanged risk graph digest G1 with advancing outbox publication P1 | First PRIMARY source qualification held; no native cause or acceptance inferred | Independent graph and publication identifiers treated as interchangeable | Verify G1=G0 for UNCHANGED, parent P0 and advancing P1 separately; preserve issued physical receipt/member/Writer/backend joins and store actual G1. New genuine FULL copy/foreign getter-zero/parent/mutated-graph refusal-restoration, next same-Writer capture and reopen controls remain UNRUN | source 9f8af898; primary-observed-v1/ECONOMIC_IDENTITY_SOURCE_OPEN1_PROPOSAL.json SHA07fc4474; identity-remedy-v1/REPAIR_SOURCE_INVERSES.json SHA3a1c03ec; REPAIR_STATIC_SOURCE_WIP.json SHAfcfd0d01 |
+| 2026-11-09 | Codex UID helper; Recon source preflight | Source Core DATA projection and replay/oracle reconstructed strict OrderRequest from recursive model_dump(mode=python), turning native dataclass keys into dictionaries | Additional pre-Core source blocker found before native; Source/replay/oracle corrected together | Recursive serialization confused with shallow typed reconstruction | Authenticate full source request first; retain every original typed field object through shallow exact-field mapping, change only envelope=None, use original strict validator and independent all-field/native-key oracle. Full authoritative wire remains unchanged; all 12 cases UNRUN | source 9f8af898; RECON_A119_PRIMARY_PATH_SOURCE_PROOF.json SHA1310de42; RECON_A119_PRIMARY_PATH_REVIEW_OPEN1.json SHA01042b51; identity-remedy-v1/REPAIR_STATIC_SOURCE_WIP.json SHAfcfd0d01 |
+
+### MARKET leaf preparation
+
+| Date | Who | Mistake | Cost | Cause | Prevention now | Source |
+|---|---|---|---|---|---|---|
+| 2026-11-09 | Codex UID helper | New MARKET test assumed the retained _Active helper exposes venue directly; actual venue belongs to the original NativePaperPlans owner | Focused mypy preparation refused five new references; no product/native test ran | Helper fields guessed instead of using the actual typed owner | Reuse actual plans._owned().venue; preserve old helper/test bodies; qualify new literal selectors and strict typing before target dispatch. MARKET clock metadata also has a defining EOF completion checked before constructor/getters, exact captured cut/clock identities and raw scalar witness; scheduled deliveries remain DATA | primary-observed-v1/market-refresh-v1/PREPARATION_FAILURES.json; new test_native_paper_market_refresh.py; original 9f8 source/tests preserved |
+
+### MARKET cold-process preparation
+
+| Date | Who | Mistake | Cost | Cause | Prevention now | Source |
+|---|---|---|---|---|---|---|
+| 2026-11-09 | Codex UID helper; Recon independent review | New four-way cold clock control used subprocess.run with captured pipes and timeout | Recon source review found official pregate89cf383-387 would reject the call before any native case; all17 remain UNRUN | Existing whole-session runner rule was not applied to the new child interpreter | Reuse original tests.unit.scaffold.test_hypothesis.run_bounded, which starts and reaps its own session. Keep exact four script payloads/assertions/command, UTF-8 output, inherited environment/cwd and original timeout; no new runner, exemption or product change | immutable source0f940; market-refresh-v1/RECON_REVIEW_OPEN1.json SHAb34627fe and RECON_MARKET_0F94_SOURCE_PROOF.json SHAd7d850e2; Root exact test/docs repair release |
+
 ## Patterns
 
 - **Acting on assumptions that were never measured**: guessed fixes (L8), unmeasured native and RouterOS preconditions (L75, the P0 kit), assumed kernel or fake behaviour (L70-L72), a remembered "docs-only" carrier, emulation in place of the router.

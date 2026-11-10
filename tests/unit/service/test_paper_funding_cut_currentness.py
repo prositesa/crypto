@@ -348,11 +348,16 @@ def _one_native_material_change(case: _Case, damage: str) -> Iterator[None]:
         changes.append((connection, "generation", connection.generation))
         object.__setattr__(connection, "generation", connection.generation + 1)
     elif damage == "connection_name":
-        foreign = next(
-            name
-            for name, value in root.market.observations.connections.items()
-            if name != row.mark_connection and value.facts.phase is LinkPhase.LIVE
-        )
+        # The actual fixture may have just one LIVE native connection. Rename
+        # that SAME genuine row only in the refusal payload; keep every other
+        # snapshot predicate true so the sealed NAME is the actual subject.
+        connections = root.market.observations.connections
+        foreign = row.mark_connection + "/FOREIGN"
+        assert foreign not in connections
+        offered = dict(connections)
+        offered[foreign] = connection
+        changes.append((root.market.observations, "connections", connections))
+        object.__setattr__(root.market.observations, "connections", offered)
         changes.append((row, "mark_connection", row.mark_connection))
         object.__setattr__(row, "mark_connection", foreign)
     elif damage == "same_rates_new_period":
@@ -766,7 +771,19 @@ def test_nearer_native_record_storage_property_refuses_before_getter_then_restor
                 raise AssertionError("shadowed native storage getter executed")
 
             with monkeypatch.context() as patch:
-                patch.setattr(ContractRecord, slot, property(donated), raising=False)
+                if slot == "__dict__":
+                    # type.__dict__ cannot be reassigned. Insert the same
+                    # donated property in a nearer real model base instead.
+                    bases = ContractRecord.__bases__
+                    nearer = type(
+                        "FundingNearerNativeDictionary",
+                        (bases[0],),
+                        {"__module__": __name__, "__dict__": property(donated)},
+                    )
+                    patch.setattr(ContractRecord, "__bases__", (nearer,))
+                    assert ContractRecord.__mro__[1] is nearer
+                else:
+                    patch.setattr(ContractRecord, slot, property(donated), raising=False)
                 with pytest.raises(
                     PaperFundingUnavailableError,
                     match=r"^PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED$",

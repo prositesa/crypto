@@ -35,6 +35,7 @@ from tests.unit.service.test_native_paper_financial_source import (
 from tests.unit.service.test_native_paper_fresh_bootstrap import (
     _note_original_funding_pair_failure,
 )
+from tests.unit.service.test_native_paper_initial_state import observe_original_setup_failure
 from trader.adapters.base.transport.httpx2_transport import (
     _original_paper_funding_transport_state,
 )
@@ -240,7 +241,10 @@ def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_
                     assert vars(store)["_paper"] is None
                     try:
                         with _original_starts(calls):
-                            with _note_original_funding_pair_failure():
+                            with (
+                                _note_original_funding_pair_failure(),
+                                observe_original_setup_failure(),
+                            ):
                                 runtime = await service.start()
                             assert type(runtime) is NativePaperRuntime
                             assert await service.start() is runtime

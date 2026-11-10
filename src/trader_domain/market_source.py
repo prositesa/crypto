@@ -295,7 +295,14 @@ def _copy_market_value[T](value: object, kind: type[T]) -> T:
 def _checked_fields(value: object) -> None:
     if not is_dataclass(value) or isinstance(value, type):
         raise TypeError("a native market dataclass is required")
-    hints = get_type_hints(type(value))
+    # These two original classes have only resolved own annotations and an
+    # unannotated base. Their native producer fences authenticate that defining
+    # surface before construction. Take a fresh mapping, never a schema cache.
+    hints = (
+        dict(type(value).__annotations__)
+        if type(value) is OwnedInstrument or type(value) is OwnedSchedule
+        else get_type_hints(type(value))
+    )
     # Check nested originals before a constructor can fill defaults. Do not
     # clone self: reconstruction would recursively call its post-init again.
     for item in fields(value):
@@ -1186,8 +1193,8 @@ def _require_checked_market_class(definition: tuple[Any, ...]) -> None:
 def _make_checked_market_copy() -> tuple[Callable[[object, type[object]], object], tuple[Any, ...]]:
     kinds = (OwnedInstrument, OwnedSchedule)
     # Evaluate normal lazy annotations at defining completion, not at the first
-    # borrowed value. The constructor still resolves/validates its own hints on
-    # EVERY copy; no hint/schema/value cache supplies the reconstruction.
+    # borrowed value. The constructor still reads fresh resolved annotations and
+    # validates EVERY value; no hint/schema/value cache supplies reconstruction.
     for kind in kinds:
         get_type_hints(kind)
     definitions = tuple(_checked_market_class_definition(kind) for kind in kinds)

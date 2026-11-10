@@ -11,10 +11,10 @@ import json
 import sys
 from _thread import get_ident
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 from types import FunctionType
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, cast, get_type_hints
 
 import pytest
 
@@ -1389,3 +1389,128 @@ def test_issued_schedule_session_metadata_slot_rejects_callback_donation_before_
         quality_parent._require_quality_copy_origin().schedule_session_type()
         is quality_source.OwnedSession
     )
+
+
+@contextmanager
+def _watch_original_owned_hint_calls(kind: type[object]) -> Iterator[list[type[object]]]:
+    """Observe original stdlib hint resolution without replacing any fenced helper."""
+    function = get_type_hints
+    assert type(function) is FunctionType
+    code = function.__code__
+    owner = get_ident()
+    calls: list[type[object]] = []
+    monitor = sys.monitoring
+    tool = next((i for i in range(5, -1, -1) if monitor.get_tool(i) is None), None)
+    assert tool is not None
+    monitor.use_tool_id(tool, "owned-fresh-annotation-hint-count")
+    assert monitor.get_events(tool) == 0
+    previous_mask = monitor.get_local_events(tool, code)
+    assert previous_mask == 0
+
+    def entered(actual: CodeType, _offset: int) -> None:
+        if actual is code and get_ident() == owner:
+            frame = sys._getframe(1)
+            try:
+                if frame.f_code is code and frame.f_locals["obj"] is kind:
+                    assert len(calls) < MAX_WINDOW_COPIES
+                    calls.append(kind)
+            finally:
+                del frame
+
+    previous = monitor.register_callback(tool, monitor.events.PY_START, entered)
+    try:
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+        yield calls
+    finally:
+        monitor.set_local_events(tool, code, previous_mask)
+        monitor.register_callback(tool, monitor.events.PY_START, previous)
+        monitor.free_tool_id(tool)
+        assert vars(quality_source)["get_type_hints"] is function
+        assert function.__code__ is code
+
+
+@pytest.mark.parametrize("row", ["instrument", "schedule"])
+def test_actual_owned_fresh_annotations_match_full_hints_and_avoid_repeated_resolution(
+    row: str,
+) -> None:
+    world = _captured_world()
+    kind = quality_source.OwnedInstrument if row == "instrument" else quality_source.OwnedSchedule
+    assert kind.__mro__[1] is quality_source._CheckedValue
+    for base in kind.__mro__[1:]:
+        assert not vars(base).get("__annotations__", {})
+    annotations = kind.__annotations__
+    fresh = dict(annotations)
+    assert fresh is not annotations
+    assert fresh == get_type_hints(kind)
+    assert set(fresh) == {item.name for item in fields(cast("Any", kind))}
+    finance = world.finance()
+    with _watch_original_owned_hint_calls(kind) as hints:
+        # A real positive observation first; no counter reset hides a callback.
+        assert get_type_hints(kind) == fresh
+        with _watch_row_copies(row) as copies:
+            _drive_row(world, row)
+    assert hints == [kind]
+    assert copies.windows == [(1, MarketSourcePublishStatus.PUBLISHED)]
+    assert not copies.unexpected
+    _assert_row_detachment(world, row)
+    assert world.finance() == finance
+    assert kind.__annotations__ is annotations
+    assert fresh == annotations
+
+
+@pytest.mark.parametrize("row", ["instrument", "schedule"])
+@pytest.mark.parametrize("damage", ["annotations", "hint-alias", "hint-code", "field-map"])
+def test_actual_owned_annotation_fast_path_keeps_pregetter_metadata_refusal_and_restoration(
+    row: str, damage: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = _captured_world()
+    prepared = _prepared_row(world, row)
+    kind = quality_source.OwnedInstrument if row == "instrument" else quality_source.OwnedSchedule
+    operations = quality_parent._require_quality_copy_origin()
+    calls: list[object] = []
+
+    def donor(*args: object, **_kwargs: object) -> object:
+        calls.append(args)
+        raise AssertionError("fresh annotation metadata donor executed")
+
+    error: TypeError | None = None
+    with monkeypatch.context() as patch:
+        if damage == "annotations":
+            patch.setitem(kind.__annotations__, "extra", int)
+        elif damage == "field-map":
+            patch.setattr(kind, "__dataclass_fields__", dict(vars(kind)["__dataclass_fields__"]))
+        elif damage == "hint-alias":
+            patch.setattr(quality_source, "get_type_hints", donor)
+        else:
+            _taint_row_function_code(patch, get_type_hints, _row_helper_code_donor, calls)
+        try:
+            operations.copy_row(prepared)
+        except TypeError as caught:
+            error = caught
+    assert calls == []
+    assert error is not None
+    assert "original" in str(error) or "defining" in str(error)
+    assert operations.copy_row(prepared).value is not None
+
+
+@pytest.mark.parametrize("row", ["instrument", "schedule"])
+def test_actual_owned_fresh_annotations_keep_strict_nested_fields_and_missing_shell_refusal(
+    row: str,
+) -> None:
+    world = _captured_world()
+    _drive_row(world, row)
+    original, _detached, _stored = _row_points(world, row)
+    kind = type(original)
+    kwargs = {item.name: getattr(original, item.name) for item in fields(cast("Any", kind))}
+    malformed = dict(kwargs)
+    malformed["snapshot" if row == "instrument" else "schedule"] = None
+    with pytest.raises(TypeError, match="exact original native field type"):
+        cast("Callable[..., object]", kind)(**malformed)
+    shell = object.__new__(kind)
+    with pytest.raises(AttributeError):
+        quality_source._checked_fields(shell)
+    healthy = cast("Callable[..., object]", kind)(**kwargs)
+    assert healthy == original
+    assert healthy is not original
+    field_name = "snapshot" if row == "instrument" else "schedule"
+    assert getattr(healthy, field_name) is not getattr(original, field_name)

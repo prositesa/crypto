@@ -1469,3 +1469,6 @@ Strict copy accounting: read the actual class MRO and constructor/post-init vali
 
 
 Checked dataclass Field boundary (2026-11-10): an unchanged dataclass field map or instance does not prove the Field descriptors are original. Pin the actual Field class MRO and complete defining namespaces, including native slots and __getattribute__, BEFORE getattr(spec, ...), Field.name/type/_field_type reads, or dataclasses.fields(). The original checker function Code/globals/closure must itself be qualified before invocation. Preserve strict constructors/detachment/generic fallback; no class-slot waiver or new permission/cache follows from metadata.
+
+
+Existing Rule59/fixture-boundary application (2026-11-10): a class's __dict__ is not assignable. To test a nearer native storage shadow, qualify a genuine temporary MRO base containing the donated property, retain the same actual model class, then restore its bases. A single LIVE connection does not imply a second one exists: isolate only the foreign NAME with genuine connection DATA and restore its exact mapping. Keep strict donor0/error/cut/restore oracles. Diagnose an original clock refusal from its matched original clause/stored facts and actual physical boundary; do not infer expiry from an age alone or conflate pre-FULL with post-FULL failure.

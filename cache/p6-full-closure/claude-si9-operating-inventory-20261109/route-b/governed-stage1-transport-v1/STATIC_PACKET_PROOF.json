@@ -1,0 +1,94 @@
+{
+  "kind": "STDLIB_PARSE_COMPILE_AND_SCHEMA_ASSERTIONS_ONLY_NOT_TEST_EXECUTION",
+  "code": [
+    {
+      "path": "local_asset_check.py",
+      "sha256": "19dfbb084056365eb7fc7efd4883a6156c87be76ffe2df211cd796d1ac688c1f",
+      "bytes": 2959,
+      "imports": [
+        "hashlib",
+        "json",
+        "os",
+        "stat",
+        "pathlib"
+      ],
+      "AST_and_compile_ONLY_no_execution": true
+    },
+    {
+      "path": "directory_bootstrap_DRAFT.py",
+      "sha256": "0d3c9592a0eb93ee74e4280afb394d745919d82ec6bd5c29279be683ab87ede0",
+      "bytes": 4683,
+      "imports": [
+        "json",
+        "os",
+        "socket",
+        "stat",
+        "sys"
+      ],
+      "AST_and_compile_ONLY_no_execution": true
+    },
+    {
+      "path": "pre_transfer_readonly_DRAFT.py",
+      "sha256": "dcd917417194dc94dcb97363c05bea72e173a1affd26b111197f63d925cffe83",
+      "bytes": 4651,
+      "imports": [
+        "json",
+        "os",
+        "socket",
+        "stat",
+        "sys"
+      ],
+      "AST_and_compile_ONLY_no_execution": true
+    },
+    {
+      "path": "after_tar_readonly.py",
+      "sha256": "41557ce0ee65fbb7597ace55bf800bb4e134a805a6ad635ad1beb6fe263af4b1",
+      "bytes": 3977,
+      "imports": [
+        "json",
+        "os",
+        "socket",
+        "stat",
+        "sys"
+      ],
+      "AST_and_compile_ONLY_no_execution": true
+    },
+    {
+      "path": "after_rsc_readonly.py",
+      "sha256": "1d7019519837a1d4bf1d6ba29a2a7f37e453338b546e630351d8fc7407c2f302",
+      "bytes": 4481,
+      "imports": [
+        "json",
+        "os",
+        "socket",
+        "stat",
+        "sys",
+        "hashlib"
+      ],
+      "AST_and_compile_ONLY_no_execution": true
+    }
+  ],
+  "manifest_original_schema_shape_checked_without_project_import": true,
+  "anchor_metadata": [
+    {
+      "name": ".cache",
+      "symlink": false,
+      "junction": false
+    },
+    {
+      "name": ".cache/sync-router",
+      "symlink": false,
+      "junction": false
+    },
+    {
+      "name": ".cache/sync-router/si9b-stage1-9d92eeda.json",
+      "symlink": false,
+      "junction": false
+    }
+  ],
+  "only_remote_file_entries": 2,
+  "directory_bootstrap_mkdir_calls": 2,
+  "tar_after_no_read_or_hash_calls": true,
+  "all_scripts": "UNEXECUTED_UNQUALIFIED",
+  "source_and_gates": "Root owned/unrun byauthor"
+}

@@ -1,0 +1,36 @@
+{
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "2ee98f",
+        "wall_time_seconds": 2.1653691,
+        "exit_code": 0,
+        "original_token_count": 7,
+        "output": "2 files already formatted\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "0fc00c",
+        "wall_time_seconds": 2.2374689,
+        "exit_code": 0,
+        "original_token_count": 5,
+        "output": "All checks passed!\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "d7a669",
+        "wall_time_seconds": 8.6e-06,
+        "exit_code": 1,
+        "original_token_count": 49,
+        "output": "tests\\unit\\scaffold\\test_linux_gate.py:1391: error: Module \"scripts.linux_gate\" does not explicitly export attribute \"tarfile\"  [attr-defined]\r\nFound 1 error in 1 file (checked 2 source files)\r\n"
+      }
+    }
+  ],
+  "grade": "FORMAT_RUFF_GREEN_MYPY_PREPARATION_RED1",
+  "next": "direct stdlib tarfile import in new test; old payloads held"
+}

@@ -1,0 +1,169 @@
+{
+  "format": "recon.sync-watch-bounded-readonly-audit.v1",
+  "status": "LIVE_OWNER_COUNTER_ACTIVITY_STAGE_UNKNOWN_NO_LOCK_OVERRIDE",
+  "observed_final_utc": "2026-11-10T18:42:59.922824+00:00",
+  "root_task_inputs": {
+    "manual_sync_session": 69948,
+    "manual_sync_result": "LOCK_HELD as supplied by Root; not rerun",
+    "specified_ownerPID": 175264,
+    "Root_previous_counter_snapshot": {
+      "read_transfer_bytes": 275602548052,
+      "write_transfer_bytes": 180700475967,
+      "timestamp": "not supplied; no rate/stage derived"
+    },
+    "prior_lock_creation_utc": "15:56UTC as supplied by Root, not independently inspected at that earlier time"
+  },
+  "snapshots": {
+    "a": {
+      "observed_utc": "2026-11-10T18:39:40.8802465Z",
+      "processes": [
+        {
+          "Name": "pythonw.exe",
+          "ProcessId": 175264,
+          "ParentProcessId": 3048,
+          "CreationUtc": "2026-11-04T14:30:12.4272600Z",
+          "KernelModeTime": 572435468750,
+          "UserModeTime": 559807812500,
+          "ReadOperationCount": 28277451,
+          "WriteOperationCount": 3283,
+          "ReadTransferCount": 279100873586,
+          "WriteTransferCount": 182919741250,
+          "ThreadCount": 1,
+          "HandleCount": 148
+        }
+      ]
+    },
+    "b": {
+      "observed_utc": "2026-11-10T18:40:12.6845737Z",
+      "processes": [
+        {
+          "Name": "pythonw.exe",
+          "ProcessId": 175264,
+          "ParentProcessId": 3048,
+          "CreationUtc": "2026-11-04T14:30:12.4272600Z",
+          "KernelModeTime": 572445937500,
+          "UserModeTime": 559817968750,
+          "ReadOperationCount": 28278581,
+          "WriteOperationCount": 3283,
+          "ReadTransferCount": 279113889647,
+          "WriteTransferCount": 182919741250,
+          "ThreadCount": 1,
+          "HandleCount": 148
+        }
+      ]
+    }
+  },
+  "bounded_window": {
+    "seconds": 31.804327,
+    "deltas": {
+      "KernelModeTime": 10468750,
+      "UserModeTime": 10156250,
+      "ReadOperationCount": 1130,
+      "WriteOperationCount": 0,
+      "ReadTransferCount": 13016061,
+      "WriteTransferCount": 0
+    },
+    "cpu_seconds": 2.0625,
+    "cpu_one_core_fraction": 0.06484966652493543,
+    "direct_children_at_both_samples": [],
+    "interpretation": "CPU and read-operation/transfer counters changed; writes unchanged. This proves sampled process activity, not successful sync/mirror advancement. IO counters cover process transfer activity, not a measured filename/path or sync phase."
+  },
+  "lock": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock",
+    "public_json": {
+      "pid": 175264,
+      "machine": "win-naji",
+      "token": "f7888e9d5876b908",
+      "start": "",
+      "image": "pythonw.exe"
+    },
+    "sha256": "8fba3a8ae7d618d60250b95546dc87535ecd6d629b567d30046697c5114a80dc",
+    "size": 104,
+    "created_utc": "2026-11-10T17:33:54.915826+00:00",
+    "modified_utc": "2026-11-10T17:33:54.915826+00:00",
+    "age_seconds_at_final": 4145.006997823715,
+    "owner_pid_still_matches_last_sample": true,
+    "liveness": "samePID+image+creation at both CIM samples; not a stale-lock finding",
+    "windows_birth_utc": "2026-11-10T17:33:54.915826+00:00"
+  },
+  "own_watch_log": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\watch.log",
+    "size": 617049,
+    "modified_utc": "2026-11-10T17:31:54.899911+00:00",
+    "unchanged_mtime_vs_prior_read": true,
+    "tail_read_bound_bytes": 16384,
+    "tail_sha256": "d2e0464cd9e76b98958071bd97d104a1c1ac873908a3bd02fc3a05959c691aa0",
+    "last_visible_round": 184,
+    "last_visible_head": "0a8a4a8c",
+    "last6_lines": [
+      "[round 184] sync win-naji: main at 0a8a4a8c",
+      "[round 184] code: integrated nothing; pushed nothing; wip 4; backup 283",
+      "[round 184] state: up 213, down 0, conflicts 0, skipped 56176",
+      "[round 184] router: reachable, drift 5 files",
+      "[round 184] skipped: 29668 excluded suffix, 14694 possible secret (private key), 9480 possible secret (secret assignment), 1494 excluded directory, 698 secret name, 121 secret directory, 6 too large, 3 unsafe name, 2 possible secret (slack token), 2 possible secret (aws key), 2 case collision, 1 symlink, 1 possible secret (anthropic key), 1 possible secret (github token), 1 possible secret (google key), 1 possible secret (openai key), 1 possible secret (wireguard key)",
+      "[round 184] refused 18447 local deletions (more than 100); run sync --allow-deletions to propagate them"
+    ],
+    "last_round_mass_deletion_refusal": "18447 local deletions refused by existing100 limit; historical completed-round output, NOT authorization to use allow-deletions",
+    "limits": "log contains completed-round summaries, no current in-flight stage marker. Lines are not per-PID stack traces."
+  },
+  "disk_source_read": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+    "sha256": "58d7b0e59f3f14091cb9e254d3c94dfb0aecd9c8d331778b0096569079bacd8e",
+    "relevant_nodes": {
+      "run_process": [
+        432,
+        456
+      ],
+      "acquire_lock": [
+        838,
+        874
+      ],
+      "release_lock": [
+        877,
+        893
+      ],
+      "run_sync": [
+        3379,
+        3405
+      ],
+      "WatchLog": [
+        3480,
+        3507
+      ],
+      "watch": [
+        3510,
+        3531
+      ]
+    },
+    "watch_semantics": "on current disk source, watch logs only after run_sync/optional default auto-deploy exits original held_lock. run_sync phases include fetch/read_remote/integration/publish/router/state. No phase-local progress/stack emission in these current functions.",
+    "loaded_version_limit": "Owner started2026-11-04; current disk Source is not proof of loaded Python Code or active frame. No live stack capture performed."
+  },
+  "actual_current_stage": {
+    "grade": "UNKNOWN",
+    "directly_observed": "live specified owner at two sample instants; CPU/read counters advance in31.804327s; no direct children at those instants. Current lock timestamp17:33 follows last visible completed round184 at17:31. Exact current phase/stack remains UNKNOWN.",
+    "not_proven": [
+      "exact active Python function/frame/line",
+      "which filesystem/network/pipe supplied the read count",
+      "whether within publish/state/integration/router/other original step",
+      "deadlock/spin/cache-size/IO/TCP cause",
+      "successful current mirror/full round completion",
+      "unqualified stale-lock status"
+    ]
+  },
+  "safe_next_action": "Keep the live-owner lock intact. Continue independent already-authorized work and use a later genuine completed owner round/phase log or newly authorized cooperative owner-local diagnostic to locate a persistent bottleneck. An exact stack would require capability beyond this read-only lease; do not attach/debug/signal/stop/kill/restart, break lock, allow deletions, install anything or rerun sync based on age alone. Root owns any separate further diagnosis/disposition.",
+  "actions_performed": {
+    "CIM_public_fields_only": "name/PID/parent/creation/IO/CPU/thread/handles; target and direct children only",
+    "source_read": "only scripts/sync_state.py",
+    "log_and_lock_read": "only own canonical .git/sync-state lock/watch.log",
+    "one_new_evidence_json_only": true,
+    "kill_stop_restart_breaklock_allowdeletions_install_debugger_filemutation_sourceedit": false,
+    "network_SSH_credentials_env_commandline_dumps_external_Claude_watch": false,
+    "protected_name_access": false
+  },
+  "timeline_correction": {
+    "current_lock_creation_utc": "2026-11-10T17:33:54.915826+00:00",
+    "last_visible_completed_log_utc": "2026-11-10T17:31:54.899911+00:00",
+    "gap_seconds": 120.015915,
+    "interpretation": "Current lock is timestamped17:33:54UTC and last visible round completion17:31:54UTC, later than Root-supplied15:56. Do not carry the older lock age or label it continuously stuck since15:56. Rough120s gap is consistent with ordinary next-round wait, not proof of exact loaded interval or active function."
+  }
+}

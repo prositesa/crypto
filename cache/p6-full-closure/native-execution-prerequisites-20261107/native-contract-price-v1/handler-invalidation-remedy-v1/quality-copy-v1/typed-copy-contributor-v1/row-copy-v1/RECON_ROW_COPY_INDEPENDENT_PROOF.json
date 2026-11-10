@@ -1,0 +1,133 @@
+{
+  "format": "recon.row-copy-independent-inverse.v1",
+  "head": "5301590e4430990255bcb3a5115606ddc1ddd2b3",
+  "tree": "db973116f98a41f6db735cd4ea5e2780e2024453",
+  "base": "2bd6888f26ed793c4ba19aa9e287e8a5c55d453f",
+  "files": [
+    {
+      "path": "src/trader_domain/market_source.py",
+      "old_sha256": "9866bb919b51fce78241cf5f8b95ec6f29d14349d5f364be7580591a15fa2381",
+      "sha256": "9d734dd65abc98d87180cd2da850d04c5c18b9af6ab959b22a673ca755aa76a3",
+      "changed_named": [
+        "_QualityPassOperations",
+        "_complete_quality_pass_update"
+      ],
+      "added_named": [
+        "_InstrumentPassUpdate",
+        "_SchedulePassUpdate",
+        "_copy_instrument_pass",
+        "_copy_schedule_pass",
+        "_make_row_pass_metadata",
+        "_complete_row_pass_copy"
+      ]
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "old_sha256": "b976fba39e501e2f1d043363d7b28e75aca2946930a81e076eeff1f6278c8d3e",
+      "sha256": "440f236367f41996b2285da69cd9955e7ed936cd42c30f5b47ab47952cd59761",
+      "changed_named": [
+        "BinanceMarketSource",
+        "BinanceMarketSource._instrument_updates",
+        "BinanceMarketSource._schedule_updates"
+      ],
+      "added_named": []
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "old_sha256": "bdfc91e032f763686a7f601ed3ad12db7c1cb351e3751e44f75c5a4153ca7da2",
+      "sha256": "ef68fc4d1d002dfd8e8924eb28222f99e24599bd0ee0644775ac294aaa5ab09d",
+      "changed_named": [
+        "OwnedMarketController",
+        "OwnedMarketController._publish"
+      ],
+      "added_named": []
+    },
+    {
+      "path": "tests/unit/risk/test_market_source_quality_copy.py",
+      "old_sha256": "4d179808fa3744b41972dad783dff5bb868909d4f8c641691b7eea63bec99694",
+      "sha256": "f0c68220f9cb5cf38faa990000ed849e2a0ca5830df38112cd8edb685143c587",
+      "changed_named": [],
+      "added_named": [
+        "_RowCopies",
+        "_watch_row_copies",
+        "_drive_row",
+        "_row_points",
+        "_assert_row_detachment",
+        "test_actual_row_producer_copies_once_at_terminal_and_detaches_every_public_graph",
+        "test_actual_row_financial_winner_refuses_old_candidate_and_does_not_rebase",
+        "test_actual_completed_row_delta_cannot_be_replayed_or_donated",
+        "_prepared_row",
+        "test_row_schedule_clear_preserves_original_none_semantics_without_publication_grant",
+        "_row_helper_code_donor",
+        "_row_constructor_code_donor",
+        "_taint_row_function_code",
+        "_taint_row_constructor",
+        "test_new_row_metadata_refuses_before_donor_and_restores",
+        "test_actual_issued_holder_callback_slot_donation_refuses_before_callback_and_restores",
+        "test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters",
+        "test_unused_row_metadata_does_not_veto_old_quality_or_the_other_row",
+        "test_row_terminal_key_validation_keeps_original_reducer_and_no_data_publication_grant",
+        "test_unlisted_actual_store_top_keeps_original_no_update_branch_and_finance",
+        "test_actual_session_producer_without_keeper_schedule_publishes_original_clear_only",
+        "test_actual_malformed_row_terminal_aborts_staged_invocation_and_fresh_producer_recovers",
+        "test_row_key_method_code_is_original_before_terminal_key_use"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "old_sha256": "31a8c47aaa67e17631fdc4072f8808a3dbb1a1d6bf8e63fdac8916224a202772",
+      "sha256": "b252d215226a4a877f641e9289666f13de7545a8de5475e41d73d17c9f8a8ce0",
+      "changed_named": [
+        "_OriginalHttpObservation",
+        "_OriginalHttpObservation.page_configuration"
+      ],
+      "added_named": []
+    }
+  ],
+  "whole_three_product_inverse_exact": true,
+  "old22_defs_global_assignments_exact": true,
+  "literal_counts": {
+    "test_original_captured_quality_pass_has_two_full_copies_before_root_install": 1,
+    "test_genuine_financial_winner_during_terminal_quality_copy_is_not_rebased": 1,
+    "test_producer_and_two_public_captures_keep_independent_quality_graphs": 1,
+    "test_foreign_quality_candidate_refuses_before_any_donated_getter": 2,
+    "test_new_quality_record_metadata_refuses_before_donor_and_restores": 5,
+    "test_new_quality_record_foreign_payload_is_not_a_copy_or_publication_grant": 1,
+    "test_original_terminal_quality_codec_still_refuses_damaged_store_data": 2,
+    "test_actual_store_invocation_winner_does_not_publish_the_displaced_candidate": 1,
+    "test_cold_quality_child_origin_refuses_before_consumer_callback": 4,
+    "test_original_actual_quality_completion_cannot_be_replayed_or_restaged": 1,
+    "test_cold_quality_declaration_rejects_early_foreign_and_duplicate_child": 1,
+    "test_new_quality_fields_dependency_refuses_before_metadata_callback_and_restores": 2,
+    "test_actual_row_producer_copies_once_at_terminal_and_detaches_every_public_graph": 2,
+    "test_actual_row_financial_winner_refuses_old_candidate_and_does_not_rebase": 2,
+    "test_actual_completed_row_delta_cannot_be_replayed_or_donated": 2,
+    "test_row_schedule_clear_preserves_original_none_semantics_without_publication_grant": 3,
+    "test_new_row_metadata_refuses_before_donor_and_restores": 20,
+    "test_actual_issued_holder_callback_slot_donation_refuses_before_callback_and_restores": 5,
+    "test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters": 2,
+    "test_unused_row_metadata_does_not_veto_old_quality_or_the_other_row": 2,
+    "test_row_terminal_key_validation_keeps_original_reducer_and_no_data_publication_grant": 1,
+    "test_unlisted_actual_store_top_keeps_original_no_update_branch_and_finance": 1,
+    "test_actual_session_producer_without_keeper_schedule_publishes_original_clear_only": 1,
+    "test_actual_malformed_row_terminal_aborts_staged_invocation_and_fresh_producer_recovers": 1,
+    "test_row_key_method_code_is_original_before_terminal_key_use": 2
+  },
+  "new44": 44,
+  "all66": "UNRUN",
+  "old_quality_current_prepare_copy_and6kind_table_exact": true,
+  "old_parent_Store_Source_body_inputs_held": true,
+  "require_compile_only_freevars": [
+    "completion",
+    "current",
+    "operation_roles",
+    "operations"
+  ],
+  "PAGE_raw_inverse": "only772to796",
+  "SourceOperations_complete_compile_only_firstline": 796,
+  "reviewer_execution": "AST/Code compilation only; no imports/test/probe/PG/native; protected NAME not accessed",
+  "source_preparation_note": {
+    "optional_lookup": "src/trader/marketdata/quality.py does not exist at baseline; read-only git failure retained in exec7caef1; not treated as empty/verified input",
+    "qualified_contracts_instead": "actual named MarketStateStore state.py, Domain codec/quality functions and unchanged Domain parent plus source complete/controller methods were read"
+  }
+}

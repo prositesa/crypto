@@ -1,0 +1,101 @@
+{
+  "utc": "2026-11-10T18:58:02.489998+00:00",
+  "label": "GATE-P6-DEPLOY6E9E",
+  "status": "UNQUALIFIED_PROCESS_NO_GATE_OR_MERGE_ACCEPTANCE",
+  "reason": "Whole gate started before current scope-qualified affected receipt; composed diagnostic receipts were not a qualifying current affected leg. Do not promote partial/diagnostic passes into required pre-gate acceptance.",
+  "stop_scope": "Only exact Root-owned container IDs with matching original label/step/source mount; no process/router/service/laptop-power operation",
+  "identified_owned": [
+    {
+      "id": "9139b118ac7f59762510caf9c20064b2ad2b6c9abf8eeb90ca54489c41ab90c9",
+      "labels": {
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "GATE-P6-DEPLOY6E9E",
+        "trader.linux-gate.step": "pytest-B"
+      },
+      "mounts": [
+        {
+          "Destination": "/scratch",
+          "Driver": "local",
+          "Mode": "z",
+          "Name": "3aa5dc70cae7a0c39bc1e34aaaae5655d3ff47c17bf397b306f59ed6e26552cc",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/3aa5dc70cae7a0c39bc1e34aaaae5655d3ff47c17bf397b306f59ed6e26552cc/_data",
+          "Type": "volume"
+        },
+        {
+          "Destination": "/src",
+          "Mode": "",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-gate",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/work/.cache/hypothesis",
+          "Driver": "local",
+          "Mode": "z",
+          "Name": "trader-linux-hyp-B",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/trader-linux-hyp-B/_data",
+          "Type": "volume"
+        }
+      ],
+      "running": true,
+      "started": "2026-11-10T18:46:36.326562346Z"
+    },
+    {
+      "id": "eebb46612dc4923efe77da4478eafb41f91ac9f6d7d5485527cad108dcfbf060",
+      "labels": {
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "GATE-P6-DEPLOY6E9E",
+        "trader.linux-gate.step": "pytest-A"
+      },
+      "mounts": [
+        {
+          "Destination": "/scratch",
+          "Driver": "local",
+          "Mode": "z",
+          "Name": "c6c38b29b7398e1d2ebb7534580b3740ac1f2b888f31cd551cb5b01adac4eb41",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/c6c38b29b7398e1d2ebb7534580b3740ac1f2b888f31cd551cb5b01adac4eb41/_data",
+          "Type": "volume"
+        },
+        {
+          "Destination": "/src",
+          "Mode": "",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-gate",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/work/.cache/hypothesis",
+          "Driver": "local",
+          "Mode": "z",
+          "Name": "trader-linux-hyp-A",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/trader-linux-hyp-A/_data",
+          "Type": "volume"
+        }
+      ],
+      "running": true,
+      "started": "2026-11-10T18:46:34.890947018Z"
+    }
+  ],
+  "retained": "All partial logs, source receipt, tools and tests remain historical unqualified evidence; original1893 and repaired1 facts preserved",
+  "stop": {
+    "exit": 0,
+    "stdout": "Flag --time has been deprecated, use --timeout instead\n9139b118ac7f59762510caf9c20064b2ad2b6c9abf8eeb90ca54489c41ab90c9\neebb46612dc4923efe77da4478eafb41f91ac9f6d7d5485527cad108dcfbf060\n",
+    "stderr": ""
+  },
+  "remaining_owned": [
+    "9139b118ac7f59762510caf9c20064b2ad2b6c9abf8eeb90ca54489c41ab90c9",
+    "eebb46612dc4923efe77da4478eafb41f91ac9f6d7d5485527cad108dcfbf060"
+  ]
+}

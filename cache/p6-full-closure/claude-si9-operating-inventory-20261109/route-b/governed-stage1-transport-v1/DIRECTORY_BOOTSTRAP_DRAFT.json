@@ -1,0 +1,31 @@
+{
+  "format": "si9b.directory-bootstrap-command-DRAFT.v1",
+  "status": "DRAFT_HOLD_NOT_EXECUTED_NOT_OPERATOR_RELEASED",
+  "argv": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-T",
+    "-p",
+    "22",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=8",
+    "-o",
+    "StrictHostKeyChecking=accept-new",
+    "--",
+    "trader@172.31.0.3",
+    "python3 -I -"
+  ],
+  "stdin_file": "directory_bootstrap_DRAFT.py",
+  "stdin_sha256": "0d3c9592a0eb93ee74e4280afb394d745919d82ec6bd5c29279be683ab87ede0",
+  "outer_timeout_seconds": 120.0,
+  "timeout_source": "unchanged sync_state.py SSH_TIMEOUT_S",
+  "authentication": "existing Windows ssh-agent; no keyfile material read; no new identity/key",
+  "effects_if_later_authorized": [
+    "mkdir /data/si9b-xfer ONLY if si9b+xfer absent",
+    "mkdir /data/si9b-xfer/kit ONLY in same fresh original xferFD"
+  ],
+  "no_remote_controlfile": true,
+  "partial": "HOLD with creation intents/actualIDs, no cleanup/retry/adoption",
+  "before_actual_execution": "Root review/currentPR170tests/actualRootACK/exclusivewindow +original target binding"
+}

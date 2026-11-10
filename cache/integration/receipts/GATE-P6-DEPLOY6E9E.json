@@ -1,0 +1,34 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-gate",
+ "label": "GATE-P6-DEPLOY6E9E",
+ "command": [
+  "scripts/linux_gate.py",
+  "gate",
+  "--label",
+  "GATE-P6-DEPLOY6E9E"
+ ],
+ "before": {
+  "utc": "2026-11-10T18:46:32Z",
+  "head": "6e9e65ac96637ad189193f027e26d4ebacaa9c4c",
+  "tree": "bd466e96bea9c94bdba322e3590fc22a5191d9b7",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "5febb55a1af43c0828a731d9398686225d8bbae8ee6cf34ed8689cd6160b5636"
+ },
+ "after": {
+  "utc": "2026-11-10T18:58:04Z",
+  "head": "6e9e65ac96637ad189193f027e26d4ebacaa9c4c",
+  "tree": "bd466e96bea9c94bdba322e3590fc22a5191d9b7",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "5febb55a1af43c0828a731d9398686225d8bbae8ee6cf34ed8689cd6160b5636"
+ },
+ "scope": null,
+ "exit": 3,
+ "result_lines": [
+  "  - pytest-A: no result line (exit 143; C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-gate\\.cache\\linux-gate\\GATE-P6-DEPLOY6E9E\\run-0001\\pytest-A.log)",
+  "  - pytest-B: no result line (exit 143; C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-gate\\.cache\\linux-gate\\GATE-P6-DEPLOY6E9E\\run-0001\\pytest-B.log)",
+  "RED GATE-P6-DEPLOY6E9E: infrastructure failure, the gate could not judge the tree (.cache/linux-gate/GATE-P6-DEPLOY6E9E/run-0001)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

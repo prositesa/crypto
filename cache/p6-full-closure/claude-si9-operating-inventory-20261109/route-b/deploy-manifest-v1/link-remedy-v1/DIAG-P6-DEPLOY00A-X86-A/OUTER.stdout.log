@@ -1,0 +1,38 @@
+..................... [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 83%]
+........................................................................ [ 87%]
+........................................................................ [ 91%]
+........................................................................ [ 95%]
+....................................................................F... [ 98%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+____________ test_selected_deploy_does_not_bypass_the_existing_lock ____________
+
+world = World(root=PosixPath('/scratch/basetemp/test_selected_deploy_does_not_0'), env={'PATH': '/opt/venv/bin:/usr/local/bin:...MMITTER_EMAIL': 'sync@test.invalid'}, origin=PosixPath('/scratch/basetemp/test_selected_deploy_does_not_0/origin.git'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b8d90543af0>
+
+    def test_selected_deploy_does_not_bypass_the_existing_lock(
+        world: World, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        laptop = _router_machine(world, [ENTRY], Router())
+        _selected_manifest(laptop)
+        monkeypatch.setattr(sync, "LOCK_WAIT_S", 0.0)
+        ctx = _context(laptop.path)
+        with sync.held_lock(ctx, 0.0):
+            before = (laptop.state_dir / "lock").read_bytes()
+            code, text = laptop.run("deploy", "--yes", "--manifest", SELECTED_MANIFEST)
+>           assert code == EXIT_FAILED
+E           assert 0 == 1
+
+tests/unit/scaffold/test_sync_state.py:2474: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_sync_state.py::test_selected_deploy_does_not_bypass_the_existing_lock
+1 failed, 1893 passed in 386.95s (0:06:26)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-10T18:12:45.420496+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 312832, "steps": {"snapshot": {"exit": 0, "seconds": 31.6, "tail": "{\"files\": 2488, \"directories\": 203, \"skipped\": 0}", "files": 2488, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 389.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1893}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_sync_state.py::test_selected_deploy_does_not_bypass_the_existing_lock", "kind": "failed", "fingerprint": "2fbdd885f1494d95b4ed3706c97c8cdb505bbc95853c9c15fe9c7d2d73591ca7", "lines": ["E           assert 0 == 1"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/scaffold/test_sync_state.py::test_selected_deploy_does_not_bypass_the_existing_lock
+RED DIAG-P6-DEPLOY00A-X86-A: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 00a4abfb1 DIAG-P6-DEPLOY00A-X86-A (DIAGNOSTIC, not qualifying)

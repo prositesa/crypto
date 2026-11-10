@@ -1,0 +1,111 @@
+"""Root current full affected leg through the unchanged scope-enforcing receipt tool."""
+from pathlib import Path
+import ast
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+R = Path('C:/Users/NSDAA/CRYPTO')
+assert len(sys.argv) == 7
+pg_rel, work_name, label, mode, leg, selector_rel = sys.argv[1:]
+assert re.fullmatch('[a-z0-9-]+', work_name)
+assert re.fullmatch('[A-Z0-9-]+', label)
+assert mode in {'pytest', 'router-pytest'} and leg in {'A', 'B'}
+P = R / pg_rel
+S = R / selector_rel
+assert P.is_relative_to(R / '.cache/p6-full-closure')
+assert S.is_relative_to(R / '.cache/p6-full-closure')
+pg = json.loads((P / 'RESULT.json').read_bytes())
+assert pg['exit'] == 0 and pg['included_RAW_and_all_metadata_before_after_exact']
+HEAD, TREE = pg['head'], pg['tree']
+expected_count = pg['git_metadata_count']
+F = R / '.claude/worktrees' / work_name
+N = S.parent / label
+T = R / '_wf/claude-85437152/pregate.py'
+TSHA = '3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7'
+W = R / '_wf/claude-85437152/run_with_receipt.py'
+WSHA = '845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db'
+PROTECTED = 'deploy/router/bootstrap.toml'
+OID = '007735c8c2f6a76bc7e5788597dbf8b32228b47f'
+sha = lambda data: hashlib.sha256(data).hexdigest()
+env = dict(os.environ, GIT_OPTIONAL_LOCKS='0')
+assert sha(T.read_bytes()) == TSHA and sha(W.read_bytes()) == WSHA
+assert not F.exists() and not N.exists()
+selectors = json.loads(S.read_bytes())
+assert isinstance(selectors, list) and selectors and len(set(selectors)) == len(selectors)
+assert mode == 'pytest' and selectors == pg['actual_affected_paths']
+N.mkdir()
+subprocess.run(['git', '-c', 'core.fsmonitor=false', 'worktree', 'add', '--detach', str(F), HEAD], cwd=R, env=env, check=True, stdout=subprocess.DEVNULL)
+
+page_preflight = None
+page_importers = {'tests/unit/service/test_native_paper_market_refresh.py', 'tests/unit/service/test_native_paper_order_records.py', 'tests/unit/service/test_native_paper_primary_observed.py'}
+if any(selector.split('::')[0] in page_importers for selector in selectors):
+    page_guard = R / '_wf/codex-01a187fc/page_source_pin_preflight.py'
+    page_namespace = {'__name__': '_root_frozen_page_preflight'}
+    exec(compile(page_guard.read_text(encoding='utf-8'), str(page_guard), 'exec'), page_namespace)
+    page_preflight = page_namespace['validate_page_pins'](F)
+    page_preflight['guard_sha256'] = sha(page_guard.read_bytes())
+
+# Reuse the exact already-qualified public RAW/index capture; no protected file access.
+source = ast.parse((R / '_wf/codex-01a187fc/run_current_source_pregate.py').read_text(encoding='utf-8'))
+functions = [node for node in source.body if isinstance(node, ast.FunctionDef) and node.name in {'git', 'capture'}]
+assert len(functions) == 2
+import stat
+namespace = dict(globals())
+exec(compile(ast.Module(body=functions, type_ignores=[]), '<same-current-public-source-capture>', 'exec'), namespace)
+capture = namespace['capture']
+before = capture()
+assert before == json.loads((P / 'AFTER.json').read_bytes())
+seen = {}
+directory_AST_inputs = {}
+for selector in selectors:
+    assert isinstance(selector, str) and not selector.startswith('-')
+    parts = selector.split('::')
+    name = parts[0]
+    assert name.startswith('tests/') and '..' not in name.split('/')
+    assert name != PROTECTED
+    if not name.endswith('.py'):
+        assert len(parts) == 1 and name in pg['actual_affected_paths']
+        literal_inputs = sorted(path for path in before['files'] if path.startswith(name.rstrip('/') + '/') and path.endswith('.py'))
+        assert literal_inputs
+        directory_AST_inputs[name] = literal_inputs
+        for literal_input in literal_inputs:
+            seen.setdefault(literal_input, ast.parse((F / literal_input).read_text(encoding='utf-8')))
+        continue
+    tree = seen.setdefault(name, ast.parse((F / name).read_text(encoding='utf-8')))
+    node = tree
+    for literal in parts[1:]:
+        assert re.fullmatch('[A-Za-z_][A-Za-z0-9_]*', literal)
+        matches = [item for item in node.body if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and item.name == literal]
+        assert len(matches) == 1, selector
+        node = matches[0]
+for tree in seen.values():
+    for call in ast.walk(tree):
+        if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) and call.func.attr == 'parametrize' and call.args:
+            arg = call.args[0]
+            if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                assert 'request' not in {item.strip() for item in arg.value.split(',')}
+            elif isinstance(arg, (ast.List, ast.Tuple)):
+                assert all(not (isinstance(item, ast.Constant) and item.value == 'request') for item in arg.elts)
+
+command = [mode, '--leg', leg, '--label', label, '--', *selectors]
+(N / 'BEFORE.json').write_text(json.dumps(before, indent=2) + '\n', encoding='utf-8')
+(N / 'START.json').write_text(json.dumps({'head': HEAD, 'tree': TREE, 'worktree': str(F), 'label': label, 'command': command, 'selectors_literal_AST_validated': True, 'directory_AST_inputs': directory_AST_inputs, 'no_reserved_literal_request': True, 'page_source_pin_preflight': page_preflight, 'pregate_result_sha256': sha((P / 'RESULT.json').read_bytes()), 'wrapper_sha256': WSHA, 'scope': 'FULL_CURRENT_IMPORT_GRAPH_AFFECTED', 'protected_physical': before['protected_physical']}, indent=2) + '\n', encoding='utf-8')
+with (N / 'OUTER.stdout.log').open('xb') as out, (N / 'OUTER.stderr.log').open('xb') as err:
+    child = subprocess.Popen([sys.executable, '-I', '-B', '-X', 'utf8', str(W), str(F), label, *command], cwd=R, env=env, stdout=out, stderr=err)
+    (N / 'PROCESS.json').write_text(json.dumps({'workflow_pid': os.getpid(), 'wrapper_pid': child.pid}, indent=2) + '\n', encoding='utf-8')
+    print('CURRENT_BOUNDED_DIAGNOSTIC_RUNNING', label, child.pid, flush=True)
+    code = child.wait()
+after = capture()
+(N / 'AFTER.json').write_text(json.dumps(after, indent=2) + '\n', encoding='utf-8')
+exact = before == after and sha(T.read_bytes()) == TSHA and sha(W.read_bytes()) == WSHA
+result = {'head': HEAD, 'label': label, 'exit': code, 'included_RAW_and_all_metadata_before_after_exact': exact, 'scope': 'FULL_CURRENT_IMPORT_GRAPH_AFFECTED', 'stdout_sha256': sha((N / 'OUTER.stdout.log').read_bytes()), 'stderr_sha256': sha((N / 'OUTER.stderr.log').read_bytes()), 'status': 'TERMINAL_OUTER_CHECK_ACTUAL_RECEIPT_AND_SUMMARY'}
+(N / 'OUTER_RESULT.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+print('CURRENT_BOUNDED_DIAGNOSTIC_TERMINAL', json.dumps(result), flush=True)
+print((N / 'OUTER.stdout.log').read_text(encoding='utf-8')[-2500:])
+print((N / 'OUTER.stderr.log').read_text(encoding='utf-8')[-1000:])
+assert exact
+raise SystemExit(code)

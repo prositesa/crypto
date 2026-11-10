@@ -9,14 +9,23 @@ import subprocess
 import sys
 
 R = Path('C:/Users/NSDAA/CRYPTO')
+
+def extended_io(path, root=R / '.cache'):
+    raw = str(path)
+    if raw.startswith('\\\\?\\'):
+        raw = raw[4:]
+    normal = Path(raw)
+    assert root.is_absolute() and root.is_relative_to(R) and '..' not in root.parts
+    assert normal.is_absolute() and normal.is_relative_to(root) and '..' not in normal.parts
+    return Path('\\\\?\\' + str(normal)) if sys.platform == 'win32' else normal
+
 assert len(sys.argv) == 6
 HEAD, TREE, count_text, evidence_rel, work_name = sys.argv[1:]
 assert re.fullmatch('[0-9a-f]{40}', HEAD) and re.fullmatch('[0-9a-f]{40}', TREE)
 assert re.fullmatch('[a-z0-9-]+', work_name)
 expected_count = int(count_text)
 assert expected_count in {2487, 2512, 2564, 2566}
-N = R / evidence_rel
-assert N.is_relative_to(R / '.cache/p6-full-closure')
+N = extended_io(R / evidence_rel, R / '.cache/p6-full-closure')
 F = R / '.claude/worktrees' / work_name
 T = R / '_wf/claude-85437152/pregate.py'
 TSHA = '3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7'

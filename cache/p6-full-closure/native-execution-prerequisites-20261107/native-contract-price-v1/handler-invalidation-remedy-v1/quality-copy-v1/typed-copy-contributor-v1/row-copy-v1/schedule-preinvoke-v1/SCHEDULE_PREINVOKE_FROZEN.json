@@ -1,0 +1,67 @@
+{
+  "status": "SOURCE_ONLY_FROZEN; SAME7813fixed-delta review pending; new5/all71runtimeUNRUN",
+  "head": "c4468f32aa82ff6a79245f681a63ac09f6774959",
+  "tree": "da52a628b9236d57ad9829d6d8ad929926bdd358",
+  "base": "5301590e4430990255bcb3a5115606ddc1ddd2b3",
+  "branch": "codex/p5-quality-copy-baseline",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-quality-copy-baseline",
+  "review_preserved": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\typed-copy-contributor-v1\\row-copy-v1\\RECON_ROW_COPY_INTEGRATED_SOURCE_REVIEW.json",
+    "sha256": "7813b3ceb328b40a2fec848ba07cb0c89b799f27e95fa1477f2ed218a0c984b2",
+    "finding": "ROW-SCHEDULE-PREINVOKE-01"
+  },
+  "proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\typed-copy-contributor-v1\\row-copy-v1\\schedule-preinvoke-v1\\SCHEDULE_PREINVOKE_SOURCE_PROOF.json",
+    "sha256": "931cf5c3fa4a112f1ea964a13d6295a038350ef84a07aff1d12d33bc541020d8"
+  },
+  "statics": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\typed-copy-contributor-v1\\row-copy-v1\\schedule-preinvoke-v1\\SCHEDULE_PREINVOKE_STATIC.json",
+    "sha256": "aad5d458096e686df5d7344ca48c74950a658ce1e07fa7c98cef9ea235d1f561"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\typed-copy-contributor-v1\\row-copy-v1\\schedule-preinvoke-v1\\SCHEDULE_PREINVOKE_SOURCE.patch",
+    "sha256": "ea5afa306e7b84d6a6d3526417b8911253b85d9d734fd4cf17873236c17b563c"
+  },
+  "files": {
+    "src/trader_domain/market_source.py": {
+      "sha256": "d83756a540761cd1266fb10f5d2820df47ff2adf5f3519d25a389dbd9cc8f9cc",
+      "git_oid": "f03e5fe37fdd70d9ff6832a1093850089658cdd6"
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "58db097fac2271a4ede62c99efae12033698cadad22d4eb8f0e2455be8dd2f30",
+      "git_oid": "0d5e40e82f0b12282fa4a4e4cdfc5d1dbfaa21b5"
+    },
+    "tests/unit/risk/test_market_source_quality_copy.py": {
+      "sha256": "235ff988ea2ae5597cafe4f7aa30bf714bbd87417d98a53dfbb37aa6024a4365",
+      "git_oid": "bb5c0bfa25fe03d8784e8f9ed36f991015fbc124"
+    }
+  },
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader_domain/market_source.py",
+    "tests/unit/risk/test_market_source_quality_copy.py"
+  ],
+  "new_selectors": [
+    "tests/unit/risk/test_market_source_quality_copy.py::test_primed_actual_schedule_session_constructor_is_checked_before_invocation_and_restores[domain-alias]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_primed_actual_schedule_session_constructor_is_checked_before_invocation_and_restores[constructor-alias]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_primed_actual_schedule_session_constructor_is_checked_before_invocation_and_restores[constructor-code]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_primed_actual_schedule_session_constructor_is_checked_before_invocation_and_restores[consumer-alias]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_issued_schedule_session_metadata_slot_rejects_callback_donation_before_return"
+  ],
+  "new_cases": 5,
+  "all_current_cases": 71,
+  "old66": "wholeAST/payload/oracles held, runtimeUNRUN on current inputs; source530PG0/207paths retained historically",
+  "implemented": "Fixed zeroarg issued schedule_session_type validates selected schedule5 and returns captured ORIGINAL OwnedSession inert metadata; Admin uses IS on actual import alias before unchanged _sessions, only when schedule+mono present. All6 holder callbacks Code/globals/closure/defaults/native slot identities guarded.",
+  "causality_control": "Already primed actual keeper and Source sessions before taint; original constructor Code-entry0 AND donorhits0; no initial capture under taint/no cleared hits; original actual producer restoration.",
+  "old_invariants": "quality6-kind/current/prepare/copy/require literal, four-cell ABI; Risk/parent/PAGE wholebyteheld; other-row isolation and None branches, SourceOps/finance/CAS/strictness unchanged",
+  "not_claimed": [
+    "No actual runtime/pass/benefit/solecause/TCP/looplag/ENTRY/fullphase acceptance",
+    "No grant/token from returned class; no dummyNoneprepare/rawsessionrewrite/newcache/registry/pool",
+    "No protected NAME physical read/hash; only fixed public files raw-qualified"
+  ],
+  "Root_next": "same integrated fixed review, current source/input qualification, actual controls; author source/W HELD",
+  "no_author_imports_tests_probes_PG_native": true
+}

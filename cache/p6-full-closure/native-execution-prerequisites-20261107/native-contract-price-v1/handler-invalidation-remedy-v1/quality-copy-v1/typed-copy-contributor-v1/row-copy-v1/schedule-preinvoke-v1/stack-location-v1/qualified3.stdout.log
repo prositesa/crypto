@@ -1,0 +1,47 @@
+{
+  "mode": "FROZEN_COMPILE_ONLY_NO_PRODUCT_IMPORT_NO_RUNTIME_GRANT",
+  "checked": [
+    {
+      "label": "PAGE_FETCH",
+      "path": "src/trader/adapters/binance/market_client.py",
+      "qualname": "BinanceMarketClient.fetch_klines",
+      "line": 397
+    },
+    {
+      "label": "PAGE_HTTP",
+      "path": "src/trader/adapters/binance/client.py",
+      "qualname": "ReadClient.get",
+      "line": 239
+    },
+    {
+      "label": "PAGE_FAULT",
+      "path": "src/trader/marketdata/history.py",
+      "qualname": "PagingWorker._read_page",
+      "line": 549
+    },
+    {
+      "label": "PAGE_STORE",
+      "path": "src/trader/marketdata/history.py",
+      "qualname": "PagingWorker._store_page",
+      "line": 620
+    },
+    {
+      "label": "PAGE_ADD",
+      "path": "src/trader/marketdata/candle_store.py",
+      "qualname": "CandleStore.add_history",
+      "line": 816
+    },
+    {
+      "label": "PAGE_PUBLISH",
+      "path": "src/trader_domain/market_source.py",
+      "qualname": "_SourceOperations._complete",
+      "line": 796
+    },
+    {
+      "label": "PAGE_PRODUCER",
+      "path": "src/trader/marketdata/candle_store.py",
+      "qualname": "CandleStore._complete_source_series",
+      "line": 686
+    }
+  ]
+}

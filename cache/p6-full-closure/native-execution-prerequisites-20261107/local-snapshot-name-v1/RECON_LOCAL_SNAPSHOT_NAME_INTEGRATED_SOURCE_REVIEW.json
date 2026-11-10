@@ -1,0 +1,99 @@
+{
+  "format": "recon.local-snapshot-name-integrated-source-review.v1",
+  "status": "CLOSED0_SOURCE_ONLY",
+  "head": "f40793de6c6c00f651ea9d349cb62be04cc7942d",
+  "tree": "de000b72a5bc58aa767cfd9afd17d4fc2d0a3a20",
+  "base": "6de3b3e9d61be2d2c762b2bdfd7689d049166c59",
+  "pr": 171,
+  "scope": "LOCAL-SNAPSHOT-NAME-01 only",
+  "packet_sha256": "429e29e3873be69e4fdf7389a9016a31db00a29f5887555dcfa41452784d05bc",
+  "confirmed_findings": [],
+  "whole_read_scope": [
+    "whole snapshot/new7 delta and original snapshot tests/import/helper contracts",
+    "shared pure-string snapshot_refusal/SECRET_NAMES/SECRET_DIRS/write_pack",
+    "real _InnerRun.prepare caller, main CLI and final module guard",
+    "current installed pathlib.Path.walk/subclass and pytest Failed/os.walk handling source; no execution",
+    "frozen public Git blobs and declared inverse/static artifact hashes"
+  ],
+  "independent_proof": {
+    "whole_script_byte_inverse_only_snapshot": true,
+    "whole_script_AST_inverse": true,
+    "old_top_definitions": 209,
+    "other_top_definitions_exact": 208,
+    "expanded_including_methods": 251,
+    "expanded_other_exact": 250,
+    "old_test_helpers81exact": true,
+    "old_test_sourceprefix_inverse_only3needed_stdlib_imports": true,
+    "new_literal_counts": {
+      "test_local_snapshot_refuses_names_before_file_join_stat_or_read": 4,
+      "test_local_snapshot_prunes_secret_directories_before_scandir": 2,
+      "test_local_and_router_snapshots_agree_on_public_bytes_modes_and_modification_times": 1
+    },
+    "all7": "UNRUN",
+    "native_predicate_SECRET_NAMES_SECRET_DIRS_write_pack_held": true,
+    "actual_predicate_before_main": [
+      4618,
+      4631,
+      5671
+    ],
+    "named_artifact_hashes_verified": {
+      "source_manifest": "68c7fe343446649365b7d760a0f07c2dc8e7108e43c524b28b2b3e836cba2559",
+      "proof": "706c7d40a872a138a1b1c25ba3c65206b6c6a93b770b80a2cd8b51e0a18d3e7a",
+      "statics": "59fe59cb6a92123d065df68cfa0f8eae6342fc9146449867c9ad05f85f1a64e4",
+      "patch": "a8e733ab414361189ff3ac3fcc9a247e5d23faca56f60aabc98ad79bf98b90e5"
+    },
+    "metadata2487_protected_NAME_absent_only": true,
+    "preparation_note": "First reviewer assertion compared expanded251 inventory to top-level209 taxonomy; failed before report write. Correct scoped counts independently reconciled, not a source defect/test outcome."
+  },
+  "source_disposition": {
+    "name_before_file_path": "Unchanged pure string name predicate executes before concrete current/name Path join, lstat and read_bytes. A refused file increments skipped only. This concerns explicit snapshot file operations, not a promise that filename enumeration never observes directory-entry metadata.",
+    "directory_pruning": "In-place top-down dirnames filtering rejects case-insensitive secret/secrets before descent. Original pruned directory set and modes/times/copy regular-only body held.",
+    "native_policy": "No native predicate, SECRET_NAMES, SECRET_DIRS or write_pack changes. This aligns local known-name policy; it is not content-secret detection or a new verdict exemption.",
+    "public_behavior": "All original copy bytes/0644files/0755dirs/mtime restoration and nonregular handling held byte-exact outside doc/prune/earlyguard."
+  },
+  "control_effectiveness_SOURCE_REASONING_NOT_EXECUTED": [
+    {
+      "cases": 4,
+      "subject": "synthetic name lower/upper bootstrap,.env,local.pem",
+      "why_meaningful": "Fixture setup occurs before patch; current snapshot is called with tmp source. Class-level Path join/stat/lstat/read guards fail at old actual read path. pytest.Failed is a BaseException, neither caught by snapshot nor its OSError-only real driver. Required public.txt bytes/file+skip counts kill unconditional filtering. Patches restore before target assertions.",
+      "not_claimed": "No executed mutation kill or measured privacy proof."
+    },
+    {
+      "cases": 2,
+      "subject": "secret/SeCrEtS directory pruning",
+      "why_meaningful": "Path.walk delegates to top-down os.walk using mutable dirnames. Removing only directory pruning reaches patched os.scandir before leaf-name predicate could hide traversal. Sentinel failure is not swallowed as OSError. Exact public.py/count expectations prevent a blanket no-walk fake success.",
+      "not_claimed": "No real secret directory walked by reviewer."
+    },
+    {
+      "cases": 1,
+      "subject": "local/native public parity",
+      "why_meaningful": "Independent expected set retains ordinary source AND test_secret.py. Exact public bytes/modes/mtime, archive member names/public bytes and job.json assert leak/overfilter/metadata regressions. Original native writer is actually called by authored test, no replacement fake pack.",
+      "not_claimed": "Test and tar control remain UNRUN."
+    }
+  ],
+  "cold_driver_and_package_contract": {
+    "helper": "test imports actual scripts.linux_gate.snapshot, no test-local shadow implementation",
+    "CLI": "All module definitions complete before real __main__5671; predicate4618..4631 is available before CLI invokes snapshot. No cold NameError from textual late definition.",
+    "real_local_driver": "_InnerRun.prepare calls snapshot(self.source,Path(self.paths.work)); only OSError caught, no PASS substitution. Source/path selection and rest of gate/argument parsing unchanged.",
+    "Path_inheritance": "Read installed3.14 PosixPath/WindowsPath inheritance: patching Path applies to actual path objects. Path.walk yields directory Paths and filename strings; guard covers explicit snapshot file join.",
+    "fixture_privacy": "Every planted protected-looking filename is under tmp_path, not the actual canonical protected file. No newly authored command/child process args or Linux fixture import precondition."
+  },
+  "limits": {
+    "all7": "UNRUN",
+    "configured_static2": "author GREEN evidence hash-verified only, no replay",
+    "old_local_c44671PASS_private_exclusion": "historical UNQUALIFIED retained, not upgraded",
+    "separate_native71PASS5902_refused1": "bounded old evidence retained, not current privacy/runtime acceptance",
+    "current_PG_focused_controls_finaltrain": "Root responsibility; only actual affected qualification then ONE final train, no independent fullgate recommendation",
+    "PR170_stopped_premature_fullrun": "UNQUALIFIED_PROCESS remains no gate acceptance",
+    "merge_deploy_phase_acceptance": "HOLD"
+  },
+  "reviewer_actions": {
+    "only_one_report_written": true,
+    "source_HF_main_edit": false,
+    "project_imports_exec_tests_PG_native_Docker_SSH": false,
+    "actual_protected_NAME_Path_stat_read_hash": false,
+    "protected_evidence": "Git metadata absence only; no old007OID or borrowed contentSHA",
+    "external_Claude_watcher": false
+  },
+  "next": "Root current-source official qualification and actual new7/affected controls, then existing ONE final train/merge discipline. This source closure does not authorize tool diagnostics, deployment or whole Phase5/6 acceptance."
+}

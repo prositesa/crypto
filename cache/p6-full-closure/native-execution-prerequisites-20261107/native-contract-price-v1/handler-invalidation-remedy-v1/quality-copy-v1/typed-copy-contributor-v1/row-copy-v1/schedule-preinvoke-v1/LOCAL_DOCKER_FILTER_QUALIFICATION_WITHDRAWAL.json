@@ -1,0 +1,19 @@
+{
+  "status": "LOCAL_PRIVATE_NAME_EXCLUSION_UNQUALIFIED_NO_LOCAL_GATE_ACCEPTANCE",
+  "actual_local_result": "303dbe3a7539fa531c785cb124268b899a994ea2d4063849625ece5b3276f7a0",
+  "actual_local_outcomes": {
+    "passed": 71
+  },
+  "source_finding": "scripts/linux_gate.py snapshot1268 only prunes directories; file Path/lstat/read before any secret-name refusal, unlike native snapshot_refusal",
+  "local_counts": {
+    "files": 2565,
+    "skipped": 0
+  },
+  "inference_limit": "protected NAME is present in Git metadata; local runner does not prove exclusion; no protected bytes/stat/hash examined by Root audit and no content inference",
+  "protected_NAME": "deploy/router/bootstrap.toml",
+  "protected_Git_OID": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+  "protected_physical": "UNQUALIFIED_NO_PHYSICAL_CREDIT",
+  "separate_native": "5902b004b2223db73764eb5a5ed9e0fa5590915f1b2807ecc193233b23dfc61e",
+  "native_actual": "71PASS/CLEAN/2563publicfiles/secret-name-refused1/complete+removedtrue",
+  "next": "fix pre-Path local snapshot name filtering on claimed branch; preserve local71 fact, no repeat without changed runner/current required scope"
+}

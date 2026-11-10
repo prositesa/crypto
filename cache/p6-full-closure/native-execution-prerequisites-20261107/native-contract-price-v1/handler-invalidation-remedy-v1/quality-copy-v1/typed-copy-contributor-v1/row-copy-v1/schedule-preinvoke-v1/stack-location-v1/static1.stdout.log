@@ -1,0 +1,23 @@
+too-many-statements: Too many statements (52 > 50)
+   --> tests\unit\service\test_native_paper_market_refresh.py:685:5
+    |
+685 | def test_actual_positive_rtt_market_stack_location_diagnostic(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+686 |     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+687 | ) -> None:
+    |
+
+suppressible-exception: Use `contextlib.suppress(OSError)` instead of `try`-`except`-`pass`
+   --> tests\unit\service\test_native_paper_market_refresh.py:743:13
+    |
+741 |                   sys.stdout.write("\nPAPER-STACK-END\n")
+742 |           except Exception as error:  # noqa: BLE001 - preserve original subject exception
+743 | /             try:
+744 | |                 sys.stdout.write(f"PAPER-STACK-UNKNOWN output_error {type(error).__name__}\n")
+745 | |             except OSError:
+746 | |                 pass
+    | |____________________^
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(OSError): ...`
+
+Found 2 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

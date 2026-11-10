@@ -1,0 +1,39 @@
+{
+  "base": "5301590e4430990255bcb3a5115606ddc1ddd2b3",
+  "whole_Domain_inverse": true,
+  "whole_Admin_inverse": true,
+  "old66_AST_payload_oracles_exact": true,
+  "old_quality6_current_prepare_copy_require_literal": true,
+  "old_sessions_helper_literal": true,
+  "parent_Risk_PAGE_byte_exact": true,
+  "require4_cells": [
+    "completion",
+    "current",
+    "operation_roles",
+    "operations"
+  ],
+  "new_test_nodes": [
+    "_watch_original_session_constructor",
+    "test_primed_actual_schedule_session_constructor_is_checked_before_invocation_and_restores",
+    "test_issued_schedule_session_metadata_slot_rejects_callback_donation_before_return"
+  ],
+  "new_literal_cases": 5,
+  "whole_current_cases": 71,
+  "selectors": [
+    "tests/unit/risk/test_market_source_quality_copy.py::test_primed_actual_schedule_session_constructor_is_checked_before_invocation_and_restores[domain-alias]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_primed_actual_schedule_session_constructor_is_checked_before_invocation_and_restores[constructor-alias]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_primed_actual_schedule_session_constructor_is_checked_before_invocation_and_restores[constructor-code]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_primed_actual_schedule_session_constructor_is_checked_before_invocation_and_restores[consumer-alias]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_issued_schedule_session_metadata_slot_rejects_callback_donation_before_return"
+  ],
+  "reserved_request": false,
+  "files_sha256": {
+    "src/trader_domain/market_source.py": "d83756a540761cd1266fb10f5d2820df47ff2adf5f3519d25a389dbd9cc8f9cc",
+    "src/trader/admin/ctl/market_source.py": "58db097fac2271a4ede62c99efae12033698cadad22d4eb8f0e2455be8dd2f30",
+    "tests/unit/risk/test_market_source_quality_copy.py": "235ff988ea2ae5597cafe4f7aa30bf714bbd87417d98a53dfbb37aa6024a4365"
+  },
+  "causal_witness": "Already-primed keeper/session graph before taint; original ctor Code-entry count0 AND donorhits0 before error. Domain class alias alone can cause only late baseline refusal, so ctor-entry witness is required. Healthy restoration same genuine producer. No hit clearing/no initial capture while tainted.",
+  "all_runtime": "UNRUN; old530PG0/207paths preserved, review7813 remains OPEN until samebatch fixed review",
+  "no_imports_tests_probes_PG_native": true,
+  "protected_name": "not physically accessed; no full physical claim"
+}

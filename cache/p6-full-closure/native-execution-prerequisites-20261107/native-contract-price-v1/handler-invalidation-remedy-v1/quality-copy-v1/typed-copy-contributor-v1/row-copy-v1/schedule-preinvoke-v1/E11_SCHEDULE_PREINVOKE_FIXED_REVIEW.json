@@ -1,0 +1,186 @@
+{
+  "format": "crypto.integrated-source-review.v1",
+  "finding": "ROW-SCHEDULE-PREINVOKE-01",
+  "status": "CLOSED0_SOURCE_ONLY",
+  "reviewer": "/root/e11_takeover",
+  "scope": "SAME 7813 integrated batch fixed delta only; frozen Git objects, source/AST/compile-only inspection and retained evidence. No project/test import or execution.",
+  "head": "c4468f32aa82ff6a79245f681a63ac09f6774959",
+  "tree": "da52a628b9236d57ad9829d6d8ad929926bdd358",
+  "base": "5301590e4430990255bcb3a5115606ddc1ddd2b3",
+  "inputs": {
+    "frozen": {
+      "file": "SCHEDULE_PREINVOKE_FROZEN.json",
+      "sha256": "37f18c0beaa257c27b2fb485287e1b0c8d7568f321b10e71411e6a4c4af0ea13"
+    },
+    "source_proof": {
+      "file": "SCHEDULE_PREINVOKE_SOURCE_PROOF.json",
+      "sha256": "931cf5c3fa4a112f1ea964a13d6295a038350ef84a07aff1d12d33bc541020d8"
+    },
+    "statics": {
+      "file": "SCHEDULE_PREINVOKE_STATIC.json",
+      "sha256": "aad5d458096e686df5d7344ca48c74950a658ce1e07fa7c98cef9ea235d1f561",
+      "grade": "Retained author STATIC3_GREEN_PAGE7_COMPILE_ONLY, exact three source hashes; not rerun by reviewer"
+    },
+    "patch": {
+      "file": "SCHEDULE_PREINVOKE_SOURCE.patch",
+      "sha256": "ea5afa306e7b84d6a6d3526417b8911253b85d9d734fd4cf17873236c17b563c"
+    },
+    "previous_review": {
+      "file": "../RECON_ROW_COPY_INTEGRATED_SOURCE_REVIEW.json",
+      "sha256": "7813b3ceb328b40a2fec848ba07cb0c89b799f27e95fa1477f2ed218a0c984b2",
+      "status": "Historical OPEN1 retained; unaffected source findings/coverage reused, not relabeled runtime acceptance"
+    },
+    "hashes_verified": true
+  },
+  "independent_proof": {
+    "head": "c4468f32aa82ff6a79245f681a63ac09f6774959",
+    "tree": "da52a628b9236d57ad9829d6d8ad929926bdd358",
+    "base": "5301590e4430990255bcb3a5115606ddc1ddd2b3",
+    "tracked_entries_base": 2564,
+    "tracked_entries_head": 2564,
+    "changed_paths": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "src/trader/admin/ctl/market_source.py",
+      "src/trader_domain/market_source.py",
+      "tests/unit/risk/test_market_source_quality_copy.py"
+    ],
+    "all_other_git_entries_modes_oids_equal": 2558,
+    "physical_scope": "Only the three declared Git blobs read; no filesystem worktree/protected file read",
+    "blobs": {
+      "src/trader/admin/ctl/market_source.py": {
+        "git_oid": "0d5e40e82f0b12282fa4a4e4cdfc5d1dbfaa21b5",
+        "sha256": "58db097fac2271a4ede62c99efae12033698cadad22d4eb8f0e2455be8dd2f30",
+        "bytes": 156758
+      },
+      "src/trader_domain/market_source.py": {
+        "git_oid": "f03e5fe37fdd70d9ff6832a1093850089658cdd6",
+        "sha256": "d83756a540761cd1266fb10f5d2820df47ff2adf5f3519d25a389dbd9cc8f9cc",
+        "bytes": 62562
+      },
+      "tests/unit/risk/test_market_source_quality_copy.py": {
+        "git_oid": "bb5c0bfa25fe03d8784e8f9ed36f991015fbc124",
+        "sha256": "235ff988ea2ae5597cafe4f7aa30bf714bbd87417d98a53dfbb37aa6024a4365",
+        "bytes": 55681
+      }
+    },
+    "whole_Domain_inverse": true,
+    "whole_Admin_inverse": true,
+    "test_old_whole_raw_prefix_exact": true,
+    "old_test_all_top_level_AST_exact": true,
+    "old_test_top_level_nodes": 77,
+    "new_test_nodes": [
+      "_watch_original_session_constructor",
+      "test_primed_actual_schedule_session_constructor_is_checked_before_invocation_and_restores",
+      "test_issued_schedule_session_metadata_slot_rejects_callback_donation_before_return"
+    ],
+    "literal_held": {
+      "_make_row_pass_metadata": true,
+      "_require_checked_market_class": true,
+      "quality.current": true,
+      "quality.prepare": true,
+      "quality.copy": true,
+      "quality.require": true,
+      "Admin._sessions": true
+    },
+    "require_freevars": [
+      "completion",
+      "current",
+      "operation_roles",
+      "operations"
+    ],
+    "PAGE_SourceOperations_complete_firstline_base_head": [
+      796,
+      796
+    ],
+    "old_cases": 66,
+    "new_cases": 5,
+    "whole_cases": 71,
+    "reserved_request": [],
+    "new_selectors": [
+      {
+        "name": "test_primed_actual_schedule_session_constructor_is_checked_before_invocation_and_restores",
+        "cases": 4,
+        "parameters": [
+          "damage"
+        ]
+      },
+      {
+        "name": "test_issued_schedule_session_metadata_slot_rejects_callback_donation_before_return",
+        "cases": 1,
+        "parameters": []
+      }
+    ],
+    "compile_only_no_execution": true
+  },
+  "source_disposition": [
+    {
+      "path": "src/trader_domain/market_source.py",
+      "lines": [
+        1311,
+        1388,
+        1423,
+        1427
+      ],
+      "result": "Fixed zero-argument schedule_session_type calls captured current(_SchedulePassUpdate) before returning captured original_session_type. Original selected schedule5 metadata checks class namespace identity, original constructor/function Code/globals/closure/cell contents/defaults/kwdefaults and class surfaces before return. Returned type is inert DATA, not constructed here and not a grant."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "lines": [
+        1013,
+        1039
+      ],
+      "result": "Existing original _quality_operations authentication and completion retrieval dominates new callback access. When both original schedule and mono exist, actual imported OwnedSession must IS-match checked captured original class before the unchanged _sessions helper executes. Domain/consumer alias and original constructor alias/Code changes therefore refuse before constructor invocation. Original None branches and complete _sessions body retained."
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "lines": [
+        1398,
+        1421,
+        1473,
+        1496,
+        1587,
+        1639
+      ],
+      "result": "All six holder operations have captured native MemberDescriptor slots/owner/name plus exact expected callback identity. New callback and existing current/check_holder operations are included in function-role Code/globals/closure/cell/default/kwdefault checks. Existing current authenticates holder class surface before original check_holder reads pinned slots. Four-cell require ABI remains exact."
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "lines": [
+        1311,
+        1315,
+        1444,
+        1459
+      ],
+      "result": "Original selected-group metadata and instrument/schedule constructors/copiers are unchanged. New schedule metadata is invoked only on the actual populated schedule branch; instrument-row selection and old quality6 current/prepare/copy/require remain literal. No new copying algorithm, permission, cache, registry, Source operation or financial behavior."
+    }
+  ],
+  "new_controls_source_read": {
+    "cases": 5,
+    "whole_cases": 71,
+    "constructor_cases": [
+      "domain-alias",
+      "constructor-alias",
+      "constructor-code",
+      "consumer-alias"
+    ],
+    "causality": "Actual captured full-listing world is primed by original schedule read before taint; actual keeper schedule, real Source session rows and original finance are asserted before damage. Local PY_START counts the ORIGINAL constructor Code only; both original constructor entries and donor hits must remain zero. Same-function Code donor uses existing closure-compatible helper. No initial capture under taint or hit clearing.",
+    "restoration": "Monkeypatch restores exact definitions; authentic original schedule producer must publish one terminal copied schedule with unchanged financial state and no pending/active Source operation. Slot control restores exact original operation after attempted callback donation and requires actual parent completion before returning class.",
+    "limits": "All new controls inspected as source only; no actual constructor-entry, donor-zero, restored-publication or runtime pass asserted by this review."
+  },
+  "findings": [],
+  "closed_findings": [
+    "ROW-SCHEDULE-PREINVOKE-01"
+  ],
+  "scope_limits": [
+    "All 2558 unchanged entries are Git mode/OID metadata equality, not physical raw proof. Protected deploy/router/bootstrap.toml was not physically read/stat-ed/hashed or accessed via a constructed filesystem path.",
+    "Only the changed source delta and new five controls were reviewed anew. Prior integrated 7813 unaffected row-copy/quality/Risk/PAGE/origin review coverage remains reused.",
+    "All71/new5 runtime tests were UNRUN in the frozen author packet; this review performed no tests/imports/PG/native/network, no source/HF/Git/worktree edits, no protected access and no performance experiment.",
+    "Current DEFAULT PG, actual controls, quality/latency benefit, first PAPER entry/fill/effects/reopen/default service and full phase acceptance remain Root-owned/open; this is not merge/deploy/ready authority."
+  ],
+  "preparation_history": [
+    "An initial readonly PowerShell git rev-parse invocation did not quote ^{tree}; shell argument expansion made that command fail. No source/index/test/gate mutation occurred. It was discarded and corrected with checked Python subprocess argv; the exact frozen tree da52a628b9236d57ad9829d6d8ad929926bdd358 was then verified. The first identity attempt is not claimed GREEN."
+  ],
+  "next": "Root may consume this SAME integrated fixed-delta source closure and run/assess current required gates and controls on qualified inputs. Author source remains held."
+}

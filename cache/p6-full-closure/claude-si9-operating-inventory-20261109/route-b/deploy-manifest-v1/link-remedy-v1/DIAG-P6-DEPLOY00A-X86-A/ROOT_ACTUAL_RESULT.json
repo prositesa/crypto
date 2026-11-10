@@ -1,0 +1,71 @@
+{
+  "head": "00a4abfb1c3c7b30e33b4837926dfd71d75c10aa",
+  "tree": "07850068586859aec034918d0d0abef083951182",
+  "label": "DIAG-P6-DEPLOY00A-X86-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 1,
+    "passed": 1893
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/scaffold/test_sync_state.py::test_selected_deploy_does_not_bypass_the_existing_lock",
+      "kind": "failed",
+      "fingerprint": "2fbdd885f1494d95b4ed3706c97c8cdb505bbc95853c9c15fe9c7d2d73591ca7",
+      "lines": [
+        "E           assert 0 == 1"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 389.2,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 4812,
+      "sha256": "afd9245fb43274e7abf155aa7324b47b3a61c7e376797e76cc048a1eda48070e"
+    },
+    "summary.json": {
+      "bytes": 1234,
+      "sha256": "4271c1efaa38f66c8e76922e5ce7fe96d8afcaa10c2cfb52e1be4573c958a536"
+    },
+    "receipt.json": {
+      "bytes": 1380,
+      "sha256": "9d82de9474433e175914e83a290a01c31fd4e3937c584353618342d2114c8132"
+    },
+    "ROOT_START.json": {
+      "bytes": 2559,
+      "sha256": "be1da9e3dcf199d991f703912e68c74f81a78bd764bdaaf0f17e1ba1b5843064"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 754408,
+      "sha256": "13219ec7716f9afab08d30f59919a9372611263ddb3d5d5477ae276112acab81"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 754408,
+      "sha256": "13219ec7716f9afab08d30f59919a9372611263ddb3d5d5477ae276112acab81"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 455,
+      "sha256": "50d812a0786c0cf3f9b344a0efed570bf7034ff70dd9c8929604da8f8ba09f99"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3136,
+      "sha256": "fbd98444da243a94999bf7aa95539688e518e11f2b287ce64807504c18b69360"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

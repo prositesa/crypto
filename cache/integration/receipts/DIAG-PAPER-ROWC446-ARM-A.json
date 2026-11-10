@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-paper-rowc446-arm",
+ "label": "DIAG-PAPER-ROWC446-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PAPER-ROWC446-ARM-A",
+  "--",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt"
+ ],
+ "before": {
+  "utc": "2026-11-10T19:01:43Z",
+  "head": "c4468f32aa82ff6a79245f681a63ac09f6774959",
+  "tree": "da52a628b9236d57ad9829d6d8ad929926bdd358",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "196bd1c06a0e20d0738bc05de6c08eba2f247b4c2f19294a2733cbafe90fce45"
+ },
+ "after": {
+  "utc": "2026-11-10T19:03:43Z",
+  "head": "c4468f32aa82ff6a79245f681a63ac09f6774959",
+  "tree": "da52a628b9236d57ad9829d6d8ad929926bdd358",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "196bd1c06a0e20d0738bc05de6c08eba2f247b4c2f19294a2733cbafe90fce45"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+  "RED DIAG-PAPER-ROWC446-ARM-A: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/DIAG-PAPER-ROWC446-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,37 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_native_paper_market_refresh.py:681:9
+    |
+679 |             )
+680 |     finally:
+681 |         assert _CALL_ONLY_COST_PROBE is False and actor_cases._COPY_CONTRIBUTOR_PROBE is False
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+680 |     finally:
+    -         assert _CALL_ONLY_COST_PROBE is False and actor_cases._COPY_CONTRIBUTOR_PROBE is False
+681 +         assert _CALL_ONLY_COST_PROBE is False
+682 +         assert actor_cases._COPY_CONTRIBUTOR_PROBE is False
+683 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_native_paper_market_refresh.py:718:9
+    |
+716 |         errors.append(type(error).__name__)
+717 |     try:
+718 |         assert _CALL_ONLY_COST_PROBE is False and actor_cases._COPY_CONTRIBUTOR_PROBE is False
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+719 |         test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+720 |             initial_inputs, monkeypatch
+    |
+help: Break down assertion into multiple parts
+    |
+717 |     try:
+    -         assert _CALL_ONLY_COST_PROBE is False and actor_cases._COPY_CONTRIBUTOR_PROBE is False
+718 +         assert _CALL_ONLY_COST_PROBE is False
+719 +         assert actor_cases._COPY_CONTRIBUTOR_PROBE is False
+720 |         test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+    |
+
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.

@@ -1,0 +1,133 @@
+{
+  "format": "recon.governed-stage1-transport-static-read-proof.v1",
+  "packet_sha256": "1c4cfab03388611b4def7489f5370d52838e2d4610f9cd0427bca942a91b1ba4",
+  "frozen13file_manifest_sha256": "6ccba7a57c77be8fba01aa2b1d9e69552e3119eca6a2e4ddb9ad7e8ad1f8697f",
+  "all13_named_bytes_size_hash_held": true,
+  "canonical_candidate_exact": true,
+  "candidate_sha256": "f04d3e6120721af1585f26e400e6c796c810954255062d7520d6c4226602f019",
+  "all5scripts_whole_read_AST_only": [
+    {
+      "name": "directory_bootstrap_DRAFT.py",
+      "sha256": "0d3c9592a0eb93ee74e4280afb394d745919d82ec6bd5c29279be683ab87ede0",
+      "lines": 113,
+      "effect_callnames": [
+        "descriptors.append",
+        "json.dumps",
+        "os.close",
+        "os.fstat",
+        "os.getresgid",
+        "os.getresuid",
+        "os.mkdir",
+        "os.open",
+        "os.scandir",
+        "os.stat",
+        "os.uname",
+        "report.get",
+        "report['created'].append",
+        "socket.gethostname",
+        "stat.S_IMODE",
+        "stat.S_ISDIR"
+      ]
+    },
+    {
+      "name": "pre_transfer_readonly_DRAFT.py",
+      "sha256": "dcd917417194dc94dcb97363c05bea72e173a1affd26b111197f63d925cffe83",
+      "lines": 110,
+      "effect_callnames": [
+        "descriptors.append",
+        "expected.values",
+        "json.dumps",
+        "json.loads",
+        "os.close",
+        "os.fstat",
+        "os.getresgid",
+        "os.getresuid",
+        "os.open",
+        "os.scandir",
+        "os.stat",
+        "os.uname",
+        "report.get",
+        "socket.gethostname",
+        "stat.S_IMODE",
+        "stat.S_ISDIR"
+      ]
+    },
+    {
+      "name": "local_asset_check.py",
+      "sha256": "19dfbb084056365eb7fc7efd4883a6156c87be76ffe2df211cd796d1ac688c1f",
+      "lines": 65,
+      "effect_callnames": [
+        "fixed_path(KIT[0]).open",
+        "hashed.hexdigest",
+        "hashed.update",
+        "hashlib.sha256",
+        "hashlib.sha256(raw).hexdigest",
+        "json.loads",
+        "path.is_junction",
+        "path.is_symlink",
+        "path.open",
+        "path.stat",
+        "relative.split",
+        "stat.S_ISREG",
+        "stream.read"
+      ]
+    },
+    {
+      "name": "after_tar_readonly.py",
+      "sha256": "41557ce0ee65fbb7597ace55bf800bb4e134a805a6ad635ad1beb6fe263af4b1",
+      "lines": 101,
+      "effect_callnames": [
+        "descriptors.append",
+        "json.dumps",
+        "os.close",
+        "os.fstat",
+        "os.getresgid",
+        "os.getresuid",
+        "os.open",
+        "os.stat",
+        "os.uname",
+        "report.get",
+        "socket.gethostname",
+        "stat.S_IMODE",
+        "stat.S_ISDIR",
+        "stat.S_ISREG"
+      ]
+    },
+    {
+      "name": "after_rsc_readonly.py",
+      "sha256": "1d7019519837a1d4bf1d6ba29a2a7f37e453338b546e630351d8fc7407c2f302",
+      "lines": 110,
+      "effect_callnames": [
+        "descriptors.append",
+        "hashlib.sha256",
+        "hashlib.sha256(content).hexdigest",
+        "json.dumps",
+        "os.close",
+        "os.dup",
+        "os.fdopen",
+        "os.fstat",
+        "os.getresgid",
+        "os.getresuid",
+        "os.open",
+        "os.stat",
+        "os.uname",
+        "report.get",
+        "socket.gethostname",
+        "stat.S_IMODE",
+        "stat.S_ISDIR",
+        "stat.S_ISREG",
+        "stream.read"
+      ]
+    }
+  ],
+  "bootstrap_exact2mkdir": true,
+  "no_other_remote_create_delete_mode_owner_process_env_effect_calls": true,
+  "tar_after_no_read_hash_call": true,
+  "embedded_hooks_exact_current_script_text": true,
+  "same_test_spec_both_assets": true,
+  "default_manifest": "author held31f9 evidence only; reviewer did not stat/read/hash default or its src/credential files",
+  "hostname_binding": "all4 current remote headers require trader-test; Root task shorthand trdtest is NOT treated as measurement; actual current fact pending Root",
+  "after_observation_limit": "current hooks report call-local data/directory identities, do not independently join original bootstrap numericIDs",
+  "all_scripts_tests_runtime": "UNEXECUTED by reviewer; no control/import/network/SSH/deploy/native",
+  "protected_name": "not accessed"
+}

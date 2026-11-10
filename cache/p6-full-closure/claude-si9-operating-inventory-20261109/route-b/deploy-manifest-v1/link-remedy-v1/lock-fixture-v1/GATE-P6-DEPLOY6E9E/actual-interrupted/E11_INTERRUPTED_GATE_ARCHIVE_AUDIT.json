@@ -1,0 +1,259 @@
+{
+  "status": "ARCHIVED_INTERRUPTED_UNQUALIFIED_PROCESS_NO_GATE_ACCEPTANCE",
+  "label": "GATE-P6-DEPLOY6E9E",
+  "utc": "2026-11-10T19:33:11.920670+00:00",
+  "source": {
+    "head": "6e9e65ac96637ad189193f027e26d4ebacaa9c4c",
+    "tree": "bd466e96bea9c94bdba322e3590fc22a5191d9b7",
+    "retained_before_after_identical": true,
+    "retained_manifest_entries": 2487,
+    "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "tracked_index_sha256": "5febb55a1af43c0828a731d9398686225d8bbae8ee6cf34ed8689cd6160b5636",
+    "original_receipt_before_utc": "2026-11-10T18:46:32Z",
+    "original_receipt_after_utc": "2026-11-10T18:58:04Z",
+    "audit_current_Git_metadata_same": true,
+    "physical_limit": "Stored before/after manifest identity reused, no new physical source inventory performed. Protected NAME absent in stored tables and current Git metadata only; no actual protected Path/stat/read/hash."
+  },
+  "scope_disposition": {
+    "mandatory_scope_policy": "UNQUALIFIED_PROCESS_NO_GATE_OR_MERGE_ACCEPTANCE",
+    "reason": "Whole gate started before current scope-qualified affected receipt; composed diagnostic receipts were not a qualifying current affected leg. Do not promote partial/diagnostic passes into required pre-gate acceptance.",
+    "outer_scope_annotation_historical_wrong": "FIRST_AUTHORITATIVE_WHOLE_TOOLS_AND_COMPLETE_A_B_NOT_PHASE_ACCEPTANCE",
+    "corrected": "FIRST_AUTHORITATIVE annotation is historical incorrect metadata, never acceptance; tools/partial dots are not a qualifying completed affected leg or whole gate."
+  },
+  "actual_results": {
+    "outer_exit": 3,
+    "receipt_exit": 3,
+    "host_summary_verdict": "INFRA",
+    "host_summary_head": "unknown",
+    "host_summary_counts": {},
+    "tools": {
+      "complete_result_marker": true,
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 17.3,
+          "files": 2488,
+          "directories": 203,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.8
+        },
+        "ruff-check": {
+          "exit": 0,
+          "seconds": 0.5
+        },
+        "ruff-format": {
+          "exit": 0,
+          "seconds": 0.3
+        },
+        "mypy": {
+          "exit": 0,
+          "seconds": 4.1
+        },
+        "lint-imports": {
+          "exit": 0,
+          "seconds": 2.5
+        },
+        "lock-verify": {
+          "exit": 0,
+          "seconds": 0.3
+        }
+      },
+      "bounded_counts": {
+        "formatted_files": 2020,
+        "mypy_source_files": 1977,
+        "architecture_contracts_kept": 32,
+        "architecture_contracts_broken": 0
+      },
+      "limit": "Measured seven step exit0 results preserved as historical unqualified whole-run evidence, no authoritative gate GREEN."
+    },
+    "legs": {
+      "A": {
+        "exit": 143,
+        "complete_result_marker": false,
+        "strict_test_counts": null,
+        "status": "INTERRUPTED_UNJUDGED",
+        "limit": "Progress dots retained but not converted into accepted test counts."
+      },
+      "B": {
+        "exit": 143,
+        "complete_result_marker": false,
+        "strict_test_counts": null,
+        "status": "INTERRUPTED_UNJUDGED",
+        "limit": "Progress dots retained but not converted into accepted test counts."
+      }
+    },
+    "snapshot_count_limit": "Tools snapshot says2488 copied files while tracked identity manifest has2487; extra-name identity unmeasured in this bounded audit, no inference/content claim."
+  },
+  "cleanup": {
+    "original_stop_exit": 0,
+    "original_stop_stderr": "",
+    "original_stop_stdout_preserved": true,
+    "exact_recorded_ids": [
+      "9139b118ac7f59762510caf9c20064b2ad2b6c9abf8eeb90ca54489c41ab90c9",
+      "eebb46612dc4923efe77da4478eafb41f91ac9f6d7d5485527cad108dcfbf060"
+    ],
+    "both_recorded_labels_steps_mounts_match_receipt_source": true,
+    "historical_remaining_owned": [
+      "9139b118ac7f59762510caf9c20064b2ad2b6c9abf8eeb90ca54489c41ab90c9",
+      "eebb46612dc4923efe77da4478eafb41f91ac9f6d7d5485527cad108dcfbf060"
+    ],
+    "historical_R1_correction": "Presence in docker ps -a is not running state. Parent-reported R1 inference is invalid; original stop/remaining_owned bytes archived unchanged, not rewritten or reused as proof of running.",
+    "current_exact_label_ps_a": {
+      "argv": [
+        "docker",
+        "ps",
+        "-a",
+        "--no-trunc",
+        "--filter",
+        "label=trader.linux-gate.label=GATE-P6-DEPLOY6E9E",
+        "--format",
+        "{{json .}}"
+      ],
+      "utc": "2026-11-10T19:31:31.901618+00:00",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "current_exact_label_absence": true,
+    "limit": "Current exact-label absence is a later read-only observation, not proof of immediate post-stop running state or global/resource-volume cleanup. No stop/kill/remove/process/router/native action by auditor."
+  },
+  "archive": {
+    "root": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\deploy-manifest-v1\\link-remedy-v1\\lock-fixture-v1\\GATE-P6-DEPLOY6E9E\\actual-interrupted",
+    "file_count": 14,
+    "files": [
+      {
+        "original": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\deploy-manifest-v1\\link-remedy-v1\\lock-fixture-v1\\GATE-P6-DEPLOY6E9E\\AFTER.json",
+        "archive_relative": "outer/AFTER.json",
+        "bytes": 754408,
+        "sha256": "c49ff3bda2a2294a0105dad5675ea6efff1675bc2b9a8e2b0e32faa44b1cdf97",
+        "original_mtime_ns": 1794337136055690400,
+        "action": "CREATED_EXCLUSIVE"
+      },
+      {
+        "original": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\deploy-manifest-v1\\link-remedy-v1\\lock-fixture-v1\\GATE-P6-DEPLOY6E9E\\BEFORE.json",
+        "archive_relative": "outer/BEFORE.json",
+        "bytes": 754408,
+        "sha256": "c49ff3bda2a2294a0105dad5675ea6efff1675bc2b9a8e2b0e32faa44b1cdf97",
+        "original_mtime_ns": 1794336391534155600,
+        "action": "CREATED_EXCLUSIVE"
+      },
+      {
+        "original": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\deploy-manifest-v1\\link-remedy-v1\\lock-fixture-v1\\GATE-P6-DEPLOY6E9E\\OUTER.stderr.log",
+        "archive_relative": "outer/OUTER.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "original_mtime_ns": 1794336391556342700,
+        "action": "CREATED_EXCLUSIVE"
+      },
+      {
+        "original": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\deploy-manifest-v1\\link-remedy-v1\\lock-fixture-v1\\GATE-P6-DEPLOY6E9E\\OUTER.stdout.log",
+        "archive_relative": "outer/OUTER.stdout.log",
+        "bytes": 691,
+        "sha256": "8867e37e3d099973f43c8089da1523e2f8e9598e7bb23707380abe0878559b1b",
+        "original_mtime_ns": 1794337085707360900,
+        "action": "CREATED_EXCLUSIVE"
+      },
+      {
+        "original": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\deploy-manifest-v1\\link-remedy-v1\\lock-fixture-v1\\GATE-P6-DEPLOY6E9E\\OUTER_RESULT.json",
+        "archive_relative": "outer/OUTER_RESULT.json",
+        "bytes": 549,
+        "sha256": "a5839faac4fae4355c0fb155dff3c9f0f84dd010148a5903c8d390e3c13c84a9",
+        "original_mtime_ns": 1794337136055690400,
+        "action": "CREATED_EXCLUSIVE"
+      },
+      {
+        "original": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\deploy-manifest-v1\\link-remedy-v1\\lock-fixture-v1\\GATE-P6-DEPLOY6E9E\\PREFLIGHT_REUSE.json",
+        "archive_relative": "outer/PREFLIGHT_REUSE.json",
+        "bytes": 722,
+        "sha256": "9d74eab29ab7147cf88a0744d21140bed38452a40f7c72fad88fb3be8148c77c",
+        "original_mtime_ns": 1794336391534155600,
+        "action": "CREATED_EXCLUSIVE"
+      },
+      {
+        "original": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\deploy-manifest-v1\\link-remedy-v1\\lock-fixture-v1\\GATE-P6-DEPLOY6E9E\\PROCESS.json",
+        "archive_relative": "outer/PROCESS.json",
+        "bytes": 49,
+        "sha256": "f24817d3e90714aade55c160b0804d753f552ca5dd379b5af336b86baa8592e6",
+        "original_mtime_ns": 1794336391570574300,
+        "action": "CREATED_EXCLUSIVE"
+      },
+      {
+        "original": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\deploy-manifest-v1\\link-remedy-v1\\lock-fixture-v1\\GATE-P6-DEPLOY6E9E\\ROOT_PROCESS_QUALIFICATION_AND_STOP.json",
+        "archive_relative": "outer/ROOT_PROCESS_QUALIFICATION_AND_STOP.json",
+        "bytes": 3961,
+        "sha256": "7c5c5f14136dc9fe87e64520b902868172efdfb904768f153c4896dc6a960eed",
+        "original_mtime_ns": 1794337083432000600,
+        "action": "CREATED_EXCLUSIVE"
+      },
+      {
+        "original": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\deploy-manifest-v1\\link-remedy-v1\\lock-fixture-v1\\GATE-P6-DEPLOY6E9E\\START.json",
+        "archive_relative": "outer/START.json",
+        "bytes": 321,
+        "sha256": "b4bded11c049fda6ad6398149b70de3cfd8c66d02a92ffd2fe59a94e61bebd6a",
+        "original_mtime_ns": 1794336391555327000,
+        "action": "CREATED_EXCLUSIVE"
+      },
+      {
+        "original": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-gate\\.cache\\linux-gate\\GATE-P6-DEPLOY6E9E\\run-0001\\pytest-A.log",
+        "archive_relative": "run-0001/pytest-A.log",
+        "bytes": 3935,
+        "sha256": "ea4aa52023c2fa81e9aefc12e9aa9b0a08171fb43ea6884a3e36fbbede75dc12",
+        "original_mtime_ns": 1794337083716122400,
+        "action": "CREATED_EXCLUSIVE"
+      },
+      {
+        "original": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-gate\\.cache\\linux-gate\\GATE-P6-DEPLOY6E9E\\run-0001\\pytest-B.log",
+        "archive_relative": "run-0001/pytest-B.log",
+        "bytes": 3876,
+        "sha256": "30a152f83f20351b27fa5a05f236680a2d963bc8d8e968eb72bab7b48455e240",
+        "original_mtime_ns": 1794337083990166600,
+        "action": "CREATED_EXCLUSIVE"
+      },
+      {
+        "original": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-gate\\.cache\\linux-gate\\GATE-P6-DEPLOY6E9E\\run-0001\\summary.json",
+        "archive_relative": "run-0001/summary.json",
+        "bytes": 1607,
+        "sha256": "2e5a649eecac8552e824fd68be75f0c95c9df7bafed30104e334a3e3bed62f24",
+        "original_mtime_ns": 1794337084299051200,
+        "action": "CREATED_EXCLUSIVE"
+      },
+      {
+        "original": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-gate\\.cache\\linux-gate\\GATE-P6-DEPLOY6E9E\\run-0001\\tools.log",
+        "archive_relative": "run-0001/tools.log",
+        "bytes": 6431,
+        "sha256": "f654d4a73ba375efefd317e11ff1ecc088e5917f88086fdfd147d45a7eaae124",
+        "original_mtime_ns": 1794336426689934300,
+        "action": "CREATED_EXCLUSIVE"
+      },
+      {
+        "original": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-gate\\.cache\\linux-gate\\GATE-P6-DEPLOY6E9E\\receipt.json",
+        "archive_relative": "receipt.json",
+        "bytes": 1432,
+        "sha256": "9f33691e895600c418280cd44f747dc21198601c1c5e5ea420730cfd4bcbc198",
+        "original_mtime_ns": 1794337085707360900,
+        "action": "CREATED_EXCLUSIVE"
+      }
+    ],
+    "all_source_bytes_match_archives_and_rechecked_unchanged": true,
+    "symlinks_junctions_nonregular_refused": true,
+    "overwrites": false,
+    "no_whole_source_raw_claim": true
+  },
+  "preparation_note": "First inspection printed excessive existing manifest metadata and terminal output was truncated; bounded schema projection and retained JSON/log markers, not the truncated display, supply all conclusions. Originals remained unchanged.",
+  "not_performed": [
+    "source/HF/PR edits",
+    "project/test imports",
+    "test rerun",
+    "pregate",
+    "native/Docker test execution",
+    "SSH/network",
+    "global Docker inventory or process action",
+    "actual protected file access"
+  ],
+  "Root_next": "Retain this gate as interrupted UNQUALIFIED_PROCESS. Root owns current focused qualifications, journals and any future scoped gate; no flag upgrade from this archive."
+}

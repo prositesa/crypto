@@ -1,0 +1,40 @@
+{
+ "label": "PRE-P6-DEPLOY6E9E-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-10T19:24:00.292307+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 313040,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.0,
+   "tail": "{\"files\": 2488, \"directories\": 203, \"skipped\": 0}",
+   "files": 2488,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 425.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1894
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,87 @@
+{
+  "status": "CLOSED0_SOURCE_ONLY",
+  "finding": "STACK-OUTPUT-PRESERVE-01",
+  "reviewer": "/root/e11_takeover",
+  "scope": "SAME b45 finding fixed-delta only; no restudy of the previously reviewed stack-observer scope.",
+  "head": "0eac5bc009738788d1390eb89ed966f07025ad3a",
+  "tree": "64a376443047f99a059cc639970ac696c2ed1387",
+  "base": "04dd8eade4478146d04eee37404761c1b7aa2a7a",
+  "inputs": {
+    "frozen": {
+      "file": "OUTPUT_PRESERVE_FROZEN.json",
+      "sha256": "d5f1ef5c3a2bda0c6672cdb46409db40675d30b0f96daaaaeeb2a04872f491bf"
+    },
+    "previous_OPEN": {
+      "file": "../E11_STACK_LOCATION_INTEGRATED_SOURCE_REVIEW.json",
+      "sha256": "b45b23c91bfd2e3b8ec1183213e0c1a8f0949c00ae06ac9bd5459cfb2de30cc0",
+      "retained": true
+    },
+    "inverse": {
+      "file": "INVERSE.json",
+      "sha256": "1dfa1d651ae5799241cf6bf9e5b9e27dd63b0988abb3e994c20728cc3c6c61d5"
+    },
+    "stdlib_envelope": {
+      "file": "STDLIB_OUTPUT_ENVELOPE.json",
+      "sha256": "7b17e7f545c56ba644ae1f8f6fb85c5b21bec80572ffe526abaec4f7b3911697"
+    },
+    "qualified_statics": {
+      "file": "QUALIFIED_STATIC.json",
+      "sha256": "1e084e3db53105d8d1720fdd23bee7b2fec8b836098fed330ec95d7670e21d58"
+    },
+    "patch": {
+      "file": "SOURCE.patch",
+      "sha256": "caf5097d59b445a81aad24ee9431cae8d08ef02046c4eeae0decfd7f85ba8cde"
+    },
+    "all_hashes_verified": true
+  },
+  "independent_proof": {
+    "head": "0eac5bc009738788d1390eb89ed966f07025ad3a",
+    "tree": "64a376443047f99a059cc639970ac696c2ed1387",
+    "base": "04dd8eade4478146d04eee37404761c1b7aa2a7a",
+    "source_sha256": "5170218c01a3b553fb93a1a25a7b7cee08a12fe1b440eda873abaf35d27c26bb",
+    "changed_paths": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "tests/unit/service/test_native_paper_market_refresh.py"
+    ],
+    "only_non_doc_change": "tests/unit/service/test_native_paper_market_refresh.py",
+    "whole_module_AST_inverse_after_exact_final_report_restoration": true,
+    "other_top_level_definitions_literal": 16,
+    "diagnostic_pre_report_and_subject_call_literal_AST_held": true,
+    "stop_join_syntax_held": true,
+    "original_error_captured_before_report": true,
+    "no_original_branch_bare_reraise": true,
+    "active_original_fallback_suppresses_Exception": true,
+    "normal_report_three_writes_same_order_same_argument_AST": true,
+    "new_report_line_range": [
+      727,
+      746
+    ],
+    "no_execution_or_import": true
+  },
+  "disposition": [
+    "The exact final report tail captures sys.exception() before attempting observer output. A subject failure already propagating through finally is captured before the output exception replaces the active exception context.",
+    "When no subject exception is active, a report/output Exception is re-raised with bare raise. Failed observation after a successful subject is not silently converted to success.",
+    "With an active original subject exception, the fallback report write is enclosed in suppress(Exception). A closed-stream ValueError from that last write cannot escape and replace the original subject exception. Natural exit from finally preserves the pending original exception.",
+    "The combined normal report is byte-equivalent in the successful output path: same header, same decoded capped payload and same suffix, in that order. Its three component argument ASTs match the old three write arguments exactly.",
+    "Only this reporting tail changed. All16 other top-level definitions remain literal-held; the complete diagnostic pre-report/subject path, sampler/thread/FD/stop/join statements and all other module AST are held after the exact report-tail inverse. Prior watchdog/mask/PAGE/product/quality/budget review coverage remains reusable."
+  ],
+  "retained_author_evidence": {
+    "active_original": "Extracted stdlib closedStringIO envelope records RuntimeError with SAME original identity.",
+    "successful_subject": "Same retained envelope records observer ValueError refusal when there is no original subject error.",
+    "restoration": "Retained restored output succeeds.",
+    "limit": "Evidence was read/hash-verified, not rerun by reviewer; this is isolated stdlib output-tail evidence, not a genuine PAPER or native pass.",
+    "statics": "Author Ruff/format/Mypy and PAGE7 compile-only exit0 retained; no reviewer execution."
+  },
+  "findings": [],
+  "closed_findings": [
+    "STACK-OUTPUT-PRESERVE-01"
+  ],
+  "limits": [
+    "No join finding added or inferred; its unchanged behavior remains within the prior bounded review.",
+    "No project/test imports, exec/runtime probe, tests, PG/native, SSH/Docker/network, source/HF edits or actual protected NAME Path/stat/read/hash by reviewer.",
+    "One new diagnostic runtime case remains UNRUN. Original04dd PG was UNRUN due Win206 preparation; workflow repair/current successor PG are Root-owned and not accepted by this source review.",
+    "Original PAPER failure cause remains UNKNOWN; this observer defect is not asserted as its cause. No new performance, first-entry/fill/effects/reopen/default or full-phase acceptance."
+  ],
+  "Root_next": "Qualify current immutable0eac inputs/workflow, current PG and FIRST observer case under existing scope. No automatic whole gate or source/runtime flag upgrade."
+}

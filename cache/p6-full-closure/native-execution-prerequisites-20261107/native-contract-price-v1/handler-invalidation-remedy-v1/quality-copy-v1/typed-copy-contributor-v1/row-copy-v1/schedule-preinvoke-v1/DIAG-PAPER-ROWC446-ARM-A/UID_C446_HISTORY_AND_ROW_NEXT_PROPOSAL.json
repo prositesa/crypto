@@ -1,0 +1,43 @@
+{
+  "status": "READONLY_FINITE_NEXT_OBSERVATION_PROPOSAL_SOURCE_NOT_CAUSAL_PROOF",
+  "source": "c4468f32aa82ff6a79245f681a63ac09f6774959",
+  "previous_evidence_sha256": "e4b0ef89fdc8391be42bf33d43ec8c9bad3803568deef2e0de20c2f9ba12067b",
+  "source_sha256": {
+    "tests/unit/service/test_native_paper_order_records.py": "b252d215226a4a877f641e9289666f13de7545a8de5475e41d73d17c9f8a8ce0",
+    "src/trader/marketdata/history.py": "f1f9a91cff6548a45fc0e8d19e9a843e2be80333e855971d9d81a4ffb89d917e",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader/adapters/binance/market_client.py": "c71915ee4a597273644ba259ddcdf70c21efad3b2ce946b82956286e71bdb19e",
+    "src/trader_domain/market_source.py": "d83756a540761cd1266fb10f5d2820df47ff2adf5f3519d25a389dbd9cc8f9cc",
+    "src/trader/admin/ctl/market_source.py": "58db097fac2271a4ede62c99efae12033698cadad22d4eb8f0e2455be8dd2f30",
+    "src/trader/risk/market_source.py": "ef68fc4d1d002dfd8e8924eb28222f99e24599bd0ee0644775ac294aaa5ab09d",
+    "src/trader/marketdata/candle_store.py": "8ef1116b0acb528a48c0aa356e9c873dd3ed78b1f82908fae309ba6de0a34939"
+  },
+  "history_contract": {
+    "actual_api": "fetch_klines(venue,symbol,timeframe,limit,end_ms): no startTime argument; market_client397-427 sends symbol/interval/limit and optional endTime only",
+    "peer": "order_records450-487 parses actual interval/limit/endTime. last=floor(end/width)*width with explicit endTime; first=last-(limit-1)*width; emits exactlylimit contiguous closed-boundary rows ending opened+width-1. It honors the actual requested backwards end range; no fixed recent window or ignored startTime demonstrated.",
+    "progression": "history497-511 uses first planned end then earlier_page_end_ms(first_open); candles518+ returns firstOpen-1. Peer floors that into prior interval, so next page is contiguous, older and nonoverlapping. Full499 does not mean complete history; page_ends_history508-515 tests closed+forming count against requestedlimit.",
+    "required_depth": "watch_tier history169-176 plans ALL EIGHT frames, not seven. Critical15m/1h/4h require6/2/1 pages for30days; otherfive frames1 each =>14pages total,28weight. D1 needs one499 page and exceeds30daily bars. Three successful1m/3m/5m pages do not satisfy D1 or decision-frame horizon.",
+    "actual_rows": "Three pages each499,PUBLISHED,merge added499/refused0;15m/30m/1h/4h requests then TIMEOUT and BUDGET_REFUSED. No actual D1 HTTP page or complete critical outcome demonstrated. These are incomplete transport/budget progression, not short-page/fixture-complete outcomes.",
+    "finding": "No concrete historical-range producer defect found in exact operands. Do not change499/min_days/page counts/deadlines or infer CPU solecause."
+  },
+  "row_copy_chain": {
+    "producer": "Admin984-1039 authenticates original operations; Instrument uses actualStore snapshot/links/activity; Schedule obtains actualkeeper schedule+mono, authenticates original OwnedSession via schedule_session_type BEFORE unchanged_sessions, then prepare_schedule.",
+    "shared_require": "Domain1602-1639 checks ALL fixed operation function roles (six exposed callbacks plus holder checker), originalCode/globals/closure/cell contents/defaults; invokes original quality current() six-kind fence and all-six native instance callback-slot identity check. This is shared metadata validation, not construction of every row.",
+    "selected_metadata": "Domain1311-1386 has two exact five-kind groups. New current(kind) validates ONLY selected group roles/class definitions. Instrument prepare calls selectedcurrent before+after rawcarrier. Schedule session_type validates schedule group; prepare_schedule repeats before+after. copy_row validates selectedgroup before+after original strict terminal constructor.",
+    "terminal": "Risk479+ _publish selects issued qualitycopy / issued rowcopy only for their exact kinds, retains original generic strictfallback/CAS/lifetime/currentroot path. Store first ownership copy and original terminal strictOwned construction stay; no root reducer/finance semantics bypass.",
+    "interpretation": "Source visibly repeats finite metadata fences. Actual costOFF provides NO per-fence time/count or attribution. 1232 previous unmapped returns remain UNKNOWN; no claimed optimization benefit, exclusive CPUcause or perf conclusion."
+  },
+  "next_observation": {
+    "priority": "Do not add another copy optimization from this result. First resolve why original post-first-three requests hit CONNECT deadline and retain bootstrap after clock lifetime closes.",
+    "minimum_scope": "If Root authorizes one test-only observation: at existing scoped HTTP trace record bounded original request role/timeframe, CONNECT attempt start/completion/fault and current bootstrap task state at Hub.stop / first clock.close entry (one scalar closed/loop_closed snapshot). Retain owner-task identity ordinal only, no body/frame/socket private contents. Existing mask budget/functional deadlines/61peer scenario unchanged.",
+    "separation": "Transport stage delay and lifetime retirement ordering are separate unknowns; closed-clock exception might be unwind consequence, not initial readiness cause. Observe first closer/bootstrap done order before product repair.",
+    "no_dispatch": "Proposal only; no new diagnostic/source/edit/run performed."
+  },
+  "limits": [
+    "No imports/productexecution/tests/gates/native/SSH/HF/source changes",
+    "Protected NAME untouched",
+    "Old e4b evidence and all failures preserved",
+    "No posthoc attribution of unknown1232; no speed/solecause or financial authority claim"
+  ],
+  "preparation_note": "One bounded source display asked past end of candles.py and exited IndexError after read; no writes/effects. Subsequent source ranges bounded."
+}

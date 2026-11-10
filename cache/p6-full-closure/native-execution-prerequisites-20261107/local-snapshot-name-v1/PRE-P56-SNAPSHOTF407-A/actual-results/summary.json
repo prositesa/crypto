@@ -1,0 +1,47 @@
+{
+ "label": "PRE-P56-SNAPSHOTF407-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-10T19:23:59.843656+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 332220,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.5,
+   "tail": "{\"files\": 2488, \"directories\": 203, \"skipped\": 0}",
+   "files": 2488,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 417.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1923,
+     "skipped": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {
+     "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+    },
+    "skip_ids": {
+     "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+      "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+     ]
+    }
+   }
+  }
+ }
+}

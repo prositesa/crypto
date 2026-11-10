@@ -6,13 +6,16 @@ import sys
 
 R = Path('C:/Users/NSDAA/CRYPTO')
 assert len(sys.argv) == 2
-N = R / sys.argv[1]
-assert N.is_relative_to(R / '.cache/p6-full-closure')
-assert '..' not in N.parts
+def extended_io(path, root=R / '.cache'):
+    raw = str(path)
+    if raw.startswith('\\\\?\\'):
+        raw = raw[4:]
+    normal = Path(raw)
+    assert root.is_absolute() and root.is_relative_to(R) and '..' not in root.parts
+    assert normal.is_absolute() and normal.is_relative_to(root) and '..' not in normal.parts
+    return Path('\\\\?\\' + str(normal)) if sys.platform == 'win32' else normal
 
-def extended_io(path):
-    assert path.is_absolute() and path.is_relative_to(R) and '..' not in path.parts
-    return Path('\\\\?\\' + str(path)) if sys.platform == 'win32' else path
+N = extended_io(R / sys.argv[1], R / '.cache/p6-full-closure')
 start = json.loads((N / 'START.json').read_bytes())
 outer = json.loads((N / 'OUTER_RESULT.json').read_bytes())
 assert start['head'] == outer['head'] and outer['included_RAW_and_all_metadata_before_after_exact']
@@ -22,10 +25,10 @@ assert leg in {'A', 'B'}
 label = start['label']
 F = Path(start['worktree'])
 assert F.is_relative_to(R / '.claude/worktrees')
-source = F / '.cache/linux-gate' / label / 'run-0001'
+source = extended_io(F / '.cache/linux-gate' / label / 'run-0001', F / '.cache/linux-gate')
 summary = json.loads((source / 'summary.json').read_bytes())
 native = json.loads((source / 'router-result.json').read_bytes())
-receipt_path = R / '.cache/integration/receipts' / (label + '.json')
+receipt_path = extended_io(R / '.cache/integration/receipts' / (label + '.json'))
 receipt = json.loads(receipt_path.read_bytes())
 assert receipt['before']['head'] == receipt['after']['head'] == start['head']
 assert receipt['identity'] == 'PROVEN_CLEAN_AND_UNCHANGED'

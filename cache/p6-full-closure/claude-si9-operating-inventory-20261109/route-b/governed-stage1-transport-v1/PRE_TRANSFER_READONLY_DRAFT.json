@@ -1,0 +1,13 @@
+{
+  "format": "si9b.pre-transfer-readonly-command-DRAFT.v1",
+  "status": "UNBOUND_HOLD",
+  "target": "trader@172.31.0.3",
+  "stdin_file": "pre_transfer_readonly_DRAFT.py",
+  "stdin_sha256": "dcd917417194dc94dcb97363c05bea72e173a1affd26b111197f63d925cffe83",
+  "expected_argument": "compact JSON {data:[dev,ino,uid,gid,mode],xfer:[...],kit:[...]} from actual original bootstrap receipt; UNKNOWN now",
+  "outer_timeout_seconds": 120.0,
+  "effects": [],
+  "data_only_notRootACK": true,
+  "required_before_deploy": "originalIDs stable; si9b absent; final/sync-new/sync-prev sixnames absent; xfer contains ONLY kit andkit empty",
+  "no_dryrun_retry_on_existing_tar": "deployer remote_hashes is inherited and would hash it outside nativeprepare"
+}

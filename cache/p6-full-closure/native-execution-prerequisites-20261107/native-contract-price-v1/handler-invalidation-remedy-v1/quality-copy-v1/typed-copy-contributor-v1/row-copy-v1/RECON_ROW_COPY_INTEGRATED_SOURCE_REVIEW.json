@@ -1,0 +1,111 @@
+{
+  "format": "recon.row-copy-integrated-source-review.v1",
+  "status": "OPEN1_SOURCE_ONLY",
+  "head": "5301590e4430990255bcb3a5115606ddc1ddd2b3",
+  "tree": "db973116f98a41f6db735cd4ea5e2780e2024453",
+  "base": "2bd6888f26ed793c4ba19aa9e287e8a5c55d453f",
+  "prior_quality_review": {
+    "sha256": "52e56ba047397918e0cc30ef341cf8b24e1868c1cb53d2ddf4bf96fc4fc823fe",
+    "reuse": "closed old quality-only scope; not upgraded to approval of substantial new row delta"
+  },
+  "input_packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\typed-copy-contributor-v1\\row-copy-v1\\ROW_COPY_FROZEN.json",
+    "sha256": "b16cc01d59bafab3d8894e7e0b121309c1e2cb6e9f2eb03c988c1a5c9c234c88"
+  },
+  "independent_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\typed-copy-contributor-v1\\row-copy-v1\\RECON_ROW_COPY_INDEPENDENT_PROOF.json",
+    "sha256": "34d47609fbf0596e4dfe753296a89a4de2f9eade673dca70fa934ebd6394e282"
+  },
+  "whole_read_scope": [
+    "whole3product delta Domain/Admin/Risk",
+    "whole1285-line66-case quality test module including old22 andnew44",
+    "original Store.snapshot/apply_book_top/apply_session and SourceOperations begin/current/stage/claim/valid/discard/end/complete",
+    "original Admin producer registration/complete/consume and legacy instrument/schedule/sessions capture",
+    "original strict typed/clone/checked_fields/checked2kind and class/function metadata guards",
+    "Domain parent original issued origin and original quality6-kind completion",
+    "actual Risk typed reducer/expectedRoot/financial CAS/discard and PAGE one-line pin"
+  ],
+  "findings": [
+    {
+      "id": "ROW-SCHEDULE-PREINVOKE-01",
+      "status": "OPEN_SOURCE",
+      "actual_anchors": [
+        "src/trader/admin/ctl/market_source.py:1013-1033 (_schedule_updates)",
+        "src/trader/admin/ctl/market_source.py:794-806 (_sessions; OwnedSession constructor at797)",
+        "src/trader_domain/market_source.py:1309-1386 (selected schedule5-kind metadata includes OwnedSession)",
+        "src/trader_domain/market_source.py:1430-1445 (first selected schedule current check)",
+        "src/trader_domain/market_source.py:1471-1607 (old quality6 current and holder require)"
+      ],
+      "causal_trace": [
+        "genuine Source schedule/session completion selects new _schedule_updates",
+        "function() authenticates issued holder and old quality6 current only; it validates new callback Code identities but does not execute selected row-current metadata",
+        "with keeper schedule+mono present, line1028 invokes unchanged self._sessions()",
+        "line797 invokes actual imported OwnedSession(...) for each stored native session",
+        "only afterward operations.prepare_schedule(...) invokes selected row current, which carries the newly promised OwnedSession constructor Fn/Code guard"
+      ],
+      "existing_guard_qualification": "Read actual _registered/_SourceOperations._current/_source_complete, parent issued-role path and both old quality/current definitions. They authenticate producer/owner/revision/currentRoot/holder roles but no prior selected OwnedSession constructor surface. Admin occurrences of OwnedSession are import and unchanged _sessions constructor. New role guard therefore detects this donation after possible invocation, not before it.",
+      "concrete_counterexample_SOURCE_ONLY": "After genuine warm graph and keeper/session DATA exist, replace actual OwnedSession.__init__ alias or same original function Code, then invoke a genuine schedule/session producer. The constructor donation can execute in _sessions before new prepare_schedule reaches current(_SchedulePassUpdate). No probe/test was run and no Root/financial exploit or native cause is claimed.",
+      "control_gap": "New20 metadata cases cover carrier and terminal OwnedSchedule constructors, not the earlier OwnedSession construction. New5 holder tests cover function-slot donation, not this selected dependent constructor before preflight.",
+      "minimal_repair_direction": "Root selected ONE fixed zero-argument schedule_session_type() metadata operation in the existing issued holder. It authenticates only the existing selected schedule5-class group and returns the captured ORIGINAL OwnedSession class as inert defining metadata. Before unchanged self._sessions(), Admin compares its actual imported OwnedSession alias with that returned original using IS. Include the new operation in ALL holder slot identities and Fn/Code/globals/closure/cells/defaults/kwdefaults checks before any callback/slot read. Preserve old helper body/None semantics/other-row isolation/parent4-cell require ABI. No dummy None preparation, readiness token, Admin-supplied callback, generic resolver or raw-session rewrite.",
+      "meaningful_controls": "Exactly bounded actual preinvoke controls on an already-primed genuine schedule/session producer: (1) replace Admin imported OwnedSession alias with a donor; (2) preserve actual original OwnedSession.__init__ function object/freevar shape but donate its Code. In both cases reach the original Session/Schedule event path with real existing keeper schedule and session DATA, require refusal with donor0, restore exact alias/Code without clearing donor hits, then use original genuine producer to demonstrate healthy restoration. Prepare graph/payload before taint and avoid unrelated old captures/serializers while tainted. Constructor-attribute alias is additionally refused by the selected defining class surface; do not claim a library-wide fix.",
+      "root_disposition": "Root explicitly accepted ROW-SCHEDULE-PREINVOKE-01 and selected schedule_session_type metadata-return direction after complete review; Root owns exact Sourceauthor lease. Earlier7f378c1c report preserved byte-for-byte as historical before this disposition clarification.",
+      "consumer_alias_addendum": "The current new row-group binding guards the Domain OwnedSession global, not Admin's separately imported OwnedSession alias used in _sessions. A donor replacing only Admin alias can therefore also execute before/without that row-group class binding check. The original-class IS comparison is necessary in addition to the selected class/constructor metadata preflight."
+    }
+  ],
+  "otherwise_source_qualified": [
+    {
+      "area": "row optimization shape",
+      "facts": "Only actual Admin instrument/schedule producer replaces middle Owned construction with fixed private raw DATA. Existing Store writes/first copy, legacy _instrument/_schedule/_sessions, initial/listing/capture paths held. Terminal uses original complete strict OwnedInstrument/OwnedSchedule constructor exactly once along this path; _typed/_clone/_checked_fields/checked2kind body unchanged. No copy flag/cache/pool/skip update/new owner permission."
+    },
+    {
+      "area": "terminal before-getter discipline",
+      "facts": "At copy_row, kind dispatch uses identity before hash/equality; selected5-class MRO/namespace/annotations/Field/native-member+ctor/helper FunctionCode/globals/closures/defaults checked before raw slot reads and terminal construction. InstrumentKey original hash/eq Code witnesses precede reducer key use. Row-current is checked again after copy. The prior finding concerns the earlier Admin OwnedSession call, not this terminal boundary."
+    },
+    {
+      "area": "issued shared holder",
+      "facts": "Original require validates all original/new operation Code/globals/closure/cells/defaults, then old quality current validates holder definition before native holder-slot reads. All5 callback slot identities must match originals before returning issued holder. Parent origin remains byte-exact and require compile-only4 cells are completion/current/operation_roles/operations."
+    },
+    {
+      "area": "one-use/currentness/CAS",
+      "facts": "Raw carriers have no completion/publication grant. Original source registration/scope/key/revision/claimed samepending/expectedRoot/update-tuple identity checks held. Copy remains outside publication lock; actual financial winner causes original CAS STALE rather than rebase. Original end/abort/discard paths and finance fields literal held."
+    },
+    {
+      "area": "detachment/strictness/None/isolation",
+      "facts": "Final original constructor detaches private Root from Store inputs; public capture remains original independent copy. Terminal exact-kind/bool/foreign payload checks held; wrong native key still rejected by unchanged reducer. Schedule/mono absent still normalize to original clear update and no OwnedSchedule construction. Original quality current/prepare/copy and6-kind function table exact; unused row class poison is not a blanket16-kind veto."
+    },
+    {
+      "area": "test/PAGE inputs",
+      "facts": "Old22 functions/global assignments AST held; new44 expands whole66. Whole PAGE raw inverse is only SourceOperations._complete firstline772\u2192796; compile-only actual Code firstline796 confirmed. Other product/tool/peer/clock/time/61-universe source inputs held by exact base delta, with no runtime health/latency inference."
+    }
+  ],
+  "mechanical_results": {
+    "whole_three_product_declared_inverse_exact": true,
+    "old_quality_current_prepare_copy_and_function_tables_literal": true,
+    "parent_byte_exact": true,
+    "old22_function_AST_held": true,
+    "new44_and_all66_literal_AST_reserved_preflight": true,
+    "PAGE_one_literal_raw_inverse": true,
+    "source_packet_hashes_verified": [
+      "1e13d8fefd775d5f19c90d648035b44e00ead939660b9fc41a654f75e91b59ea",
+      "b2846e8c5efa737873b601cc4fd50bac6b2a4571a7e0c6ddb9df96c1e72df386",
+      "1d5207e8f3b5029d79aa4541ff67a9aa38c93f42ec62cfbc9b17384b1ef3572f"
+    ]
+  },
+  "acceptance_limits": {
+    "all66": "UNRUN on changed dependencies; old22 earlier actualPASS remains historical",
+    "all_new44": "UNRUN; authored donor0/copycount/CAS/detachment assertions are not measured facts",
+    "measured_cost": "prior contributor UNKNOWN/partial; no benefit/solecause/TCP/looplag claim",
+    "unrefined16kindWIP": "historical UNQUALIFIED preserved; not current design approval",
+    "actual_PAPER_first_entry_fill_effects_reopen_default_fullphase": "Root-owned/HOLD"
+  },
+  "reviewer_actions": {
+    "read_immutable_named_source_and_artifacts": true,
+    "AST_Code_compilation_only": true,
+    "project_import_test_probe_pg_native": false,
+    "source_hf_edits": false,
+    "protected_name_stat_read_hash": false,
+    "full_physical_tree_claim": false,
+    "inbox_poll_ack_loop": false
+  },
+  "next": "Root narrow selected-schedule preinvoke repair and meaningful2 controls, then SAME integrated fixed-delta closure and current qualification; no original target dispatch or optimization acceptance before controls."
+}

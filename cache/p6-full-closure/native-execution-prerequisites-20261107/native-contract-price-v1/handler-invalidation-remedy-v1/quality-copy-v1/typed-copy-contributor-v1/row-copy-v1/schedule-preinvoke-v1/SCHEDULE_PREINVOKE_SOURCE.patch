@@ -1,0 +1,240 @@
+diff --git a/src/trader/admin/ctl/market_source.py b/src/trader/admin/ctl/market_source.py
+index cec2426d2..0d5e40e82 100644
+--- a/src/trader/admin/ctl/market_source.py
++++ b/src/trader/admin/ctl/market_source.py
+@@ -1025,6 +1025,12 @@ class BinanceMarketSource:
+         operations = function()
+         keeper = self._hub_required()._schedule  # noqa: SLF001 - same original synchronous keeper
+         schedule, mono = keeper._source_schedule, keeper._source_schedule_mono  # noqa: SLF001
++        if (
++            schedule is not None
++            and mono is not None
++            and OwnedSession is not operations.schedule_session_type()
++        ):
++            raise TypeError("the original schedule session constructor is required")
+         sessions = () if schedule is None or mono is None else self._sessions()
+         return (
+             operations.prepare_schedule(
+diff --git a/src/trader_domain/market_source.py b/src/trader_domain/market_source.py
+index 01c129b8d..f03e5fe37 100644
+--- a/src/trader_domain/market_source.py
++++ b/src/trader_domain/market_source.py
+@@ -1262,6 +1262,7 @@ class _QualityPassOperations:
+         _SchedulePassUpdate,
+     ]
+     copy_row: Callable[[object], _InstrumentUpdate | _ScheduleUpdate]
++    schedule_session_type: Callable[[], type[OwnedSession]]
+ 
+ 
+ type _RowPassFunctions = tuple[
+@@ -1274,6 +1275,7 @@ type _RowPassFunctions = tuple[
+         _SchedulePassUpdate,
+     ],
+     Callable[[object], _InstrumentUpdate | _ScheduleUpdate],
++    Callable[[], type[OwnedSession]],
+     Callable[[type[object]], None],
+     Callable[[_QualityPassOperations], None],
+ ]
+@@ -1393,7 +1395,14 @@ def _complete_row_pass_copy(
+     current = _make_row_pass_metadata()
+     row_kinds = (_InstrumentPassUpdate, _SchedulePassUpdate)
+     row_slots = tuple(tuple(vars(kind)[item.name] for item in fields(kind)) for kind in row_kinds)
+-    holder_names = ("prepare", "copy", "prepare_instrument", "prepare_schedule", "copy_row")
++    holder_names = (
++        "prepare",
++        "copy",
++        "prepare_instrument",
++        "prepare_schedule",
++        "copy_row",
++        "schedule_session_type",
++    )
+     holder_slots = tuple(vars(_QualityPassOperations)[name] for name in holder_names)
+     slot_rows = tuple(
+         (kind, item.name, descriptor)
+@@ -1411,6 +1420,11 @@ def _complete_row_pass_copy(
+     ):
+         raise TypeError("the original row pass slot is required")
+     time_basis = OriginalTimeBasis.HOST_UTC_UNMAPPED
++    original_session_type = OwnedSession
++
++    def schedule_session_type() -> type[OwnedSession]:
++        current(_SchedulePassUpdate)
++        return original_session_type
+ 
+     def prepare_instrument(
+         symbol: str,
+@@ -1456,7 +1470,14 @@ def _complete_row_pass_copy(
+         current(kind)
+         return result
+ 
+-    expected = (prepare, copy, prepare_instrument, prepare_schedule, copy_row)
++    expected = (
++        prepare,
++        copy,
++        prepare_instrument,
++        prepare_schedule,
++        copy_row,
++        schedule_session_type,
++    )
+ 
+     def check_holder(operations: _QualityPassOperations) -> None:
+         if any(
+@@ -1465,7 +1486,14 @@ def _complete_row_pass_copy(
+         ):
+             raise TypeError("the original row pass operations are required")
+ 
+-    return prepare_instrument, prepare_schedule, copy_row, current, check_holder
++    return (
++        prepare_instrument,
++        prepare_schedule,
++        copy_row,
++        schedule_session_type,
++        current,
++        check_holder,
++    )
+ 
+ 
+ def _complete_quality_pass_update() -> tuple[object, Callable[[object], _QualityPassOperations]]:
+@@ -1545,11 +1573,16 @@ def _complete_quality_pass_update() -> tuple[object, Callable[[object], _Quality
+         return result
+ 
+     current()
+-    prepare_instrument, prepare_schedule, copy_row, row_current, check_holder = (
+-        _complete_row_pass_copy(prepare, copy)
+-    )
++    (
++        prepare_instrument,
++        prepare_schedule,
++        copy_row,
++        schedule_session_type,
++        row_current,
++        check_holder,
++    ) = _complete_row_pass_copy(prepare, copy)
+     operations = _QualityPassOperations(
+-        prepare, copy, prepare_instrument, prepare_schedule, copy_row
++        prepare, copy, prepare_instrument, prepare_schedule, copy_row, schedule_session_type
+     )
+     operation_roles = tuple(
+         _checked_market_function_role(None, fn)
+@@ -1560,6 +1593,7 @@ def _complete_quality_pass_update() -> tuple[object, Callable[[object], _Quality
+             prepare_instrument,
+             prepare_schedule,
+             copy_row,
++            schedule_session_type,
+             row_current,
+             check_holder,
+         )
+diff --git a/tests/unit/risk/test_market_source_quality_copy.py b/tests/unit/risk/test_market_source_quality_copy.py
+index 4cffb83a6..bb5c0bfa2 100644
+--- a/tests/unit/risk/test_market_source_quality_copy.py
++++ b/tests/unit/risk/test_market_source_quality_copy.py
+@@ -1283,3 +1283,109 @@ def test_row_key_method_code_is_original_before_terminal_key_use(
+     assert error is not None
+     assert str(error) == "the defining row copy function is required"
+     assert quality_parent._require_quality_copy_origin().copy_row(prepared).value is not None
++
++
++@contextmanager
++def _watch_original_session_constructor(
++    kind: type[quality_source.OwnedSession],
++) -> Iterator[list[int]]:
++    function = vars(kind)["__init__"]
++    assert type(function) is FunctionType
++    actual = function.__code__
++    owner = get_ident()
++    entries: list[int] = []
++    monitor = sys.monitoring
++    tool = next((i for i in range(5, -1, -1) if monitor.get_tool(i) is None), None)
++    assert tool is not None
++    monitor.use_tool_id(tool, "original-session-preinvoke-only")
++    previous_mask = monitor.get_local_events(tool, actual)
++    assert previous_mask == 0
++    assert monitor.get_events(tool) == 0
++
++    def entered(code: CodeType, _offset: int) -> None:
++        if code is actual and get_ident() == owner:
++            assert len(entries) < MAX_WINDOW_COPIES
++            entries.append(1)
++
++    previous = monitor.register_callback(tool, monitor.events.PY_START, entered)
++    try:
++        monitor.set_local_events(tool, actual, monitor.events.PY_START)
++        yield entries
++    finally:
++        monitor.set_local_events(tool, actual, previous_mask)
++        monitor.register_callback(tool, monitor.events.PY_START, previous)
++        monitor.free_tool_id(tool)
++
++
++@pytest.mark.parametrize(
++    "damage", ["domain-alias", "constructor-alias", "constructor-code", "consumer-alias"]
++)
++def test_primed_actual_schedule_session_constructor_is_checked_before_invocation_and_restores(
++    damage: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    world = _captured_world()
++    _drive_row(world, "schedule")
++    keeper = world.hub._schedule
++    assert keeper._source_schedule is not None
++    assert world.hub._store._source_sessions
++    finance = world.finance()
++    original = quality_source.OwnedSession
++    calls: list[object] = []
++
++    def donor(*args: object, **_kwargs: object) -> object:
++        calls.append(args)
++        raise AssertionError("preinvoke session constructor donor executed")
++
++    error: BaseException | None = None
++    with _watch_original_session_constructor(original) as entries, monkeypatch.context() as patch:
++        if damage == "domain-alias":
++            patch.setattr(quality_source, "OwnedSession", donor)
++        elif damage == "consumer-alias":
++            patch.setattr(bridge, "OwnedSession", donor)
++        elif damage == "constructor-alias":
++            patch.setattr(original, "__init__", donor)
++        else:
++            _taint_row_function_code(
++                patch, vars(original)["__init__"], _row_constructor_code_donor(None), calls
++            )
++        try:
++            _drive_row(world, "schedule")
++        except (TypeError, RuntimeError) as caught:
++            error = caught
++    assert calls == []
++    assert entries == []
++    assert error is not None
++    assert "original" in str(error) or "defining" in str(error)
++    assert quality_source.OwnedSession is original
++    assert vars(bridge)["OwnedSession"] is original
++    assert world.finance() == finance
++    assert keeper._source_operations._active == 0
++    assert all(slot.pending is None for slot in keeper._source_operations._slots.values())
++    with _watch_row_copies("schedule") as restored:
++        _drive_row(world, "schedule")
++    assert restored.windows == [(1, MarketSourcePublishStatus.PUBLISHED)]
++    assert not restored.active
++    assert not restored.unexpected
++    assert world.finance() == finance
++
++
++def test_issued_schedule_session_metadata_slot_rejects_callback_donation_before_return() -> None:
++    operations = quality_parent._require_quality_copy_origin()
++    original = operations.schedule_session_type
++    calls: list[object] = []
++
++    def donor() -> type[quality_source.OwnedSession]:
++        calls.append(())
++        raise AssertionError("session metadata callback donor executed")
++
++    try:
++        object.__setattr__(operations, "schedule_session_type", donor)
++        with pytest.raises(TypeError, match="original row pass operations"):
++            quality_parent._require_quality_copy_origin()
++    finally:
++        object.__setattr__(operations, "schedule_session_type", original)
++    assert calls == []
++    assert (
++        quality_parent._require_quality_copy_origin().schedule_session_type()
++        is quality_source.OwnedSession
++    )

@@ -1,0 +1,31 @@
+{
+ "label": "DIAG-PAPER-ROWC446-ARM-A",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "9b33816ddbed17e20088993a5e63681eb7979c5ca954ae0d5967a55c89e55493",
+   "lines": [
+    "E                           Failed: actual native history/quality unavailable; coverage_count=0; coverage_incomplete=True; coverage_gaps=0; required_days=30; http_pages=3; state=UNKNOWN; HANDLER_GENERATED=(('1m', 1794307380000, 1794337260000), ('3m', 1794247380000, 1794337020000), ('5m', 1794187500000, 1794336900000)); HANDLER_GENERATED_overflow=False; watch_added=1; watch_already=0; watch_unknown"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "A": {}
+ },
+ "skip_ids": {
+  "A": {}
+ },
+ "step_exits": {
+  "install-A": 0,
+  "pytest-A": 1,
+  "router:snapshot": 0,
+  "tree-A": 0,
+  "venv": 0
+ }
+}

@@ -1,0 +1,35 @@
+{
+  "status": "CLOSED0_SOURCE_ONLY",
+  "scope": "SAME PR170 lock fixture fixed delta only",
+  "head": "9f346078ff83aa3755f8ffa3ab7d36eab56a7e14",
+  "tree": "e51cb93366e112ea48d78a3d0d0404b386d1868b",
+  "base": "00a4abfb1c3c7b30e33b4837926dfd71d75c10aa",
+  "finding_count": 0,
+  "source_inputs": {
+    "tests/unit/scaffold/test_sync_state.py": "9fd40805de03b9faee6426f76f09f62ba75679f8bfbf027f47aea9426ab906f0",
+    "scripts/sync_state.py": "dcc3856912c0690c37bf5688e61e87463cdc634d168387a175f603b35fefbd2e"
+  },
+  "whole_test_inverse_single_declared_function": true,
+  "product_byte_exact_base": true,
+  "actual_reviewed_contract": [
+    "holder_alive explicitly returns False for pid==os.getpid: the old nested samePID held_lock fixture represents documented stale-reclaim, not contention or product failure.",
+    "Existing live_pid fixture starts a real different Python child blocked on its own open stdin pipe, yields its actual PID, and finally closes stdin/communicates with bounded timeout. New test reuses it unchanged.",
+    "New make_context uses actual fixture clone/runner/env/home and system Linux, matching Machine.run default Host Linux. _router_machine returns an ordinary World.clone with .git, so ctx.state_dir and laptop.state_dir resolve to the SAME lock path.",
+    "holder actual pid != current is asserted; process_start(actual PID) is recorded; holder_alive(ctx,holder) is asserted BEFORE lock write/deploy and AFTER refusal. Linux branch uses original real /proc existence/start comparison, not FakeRunner tasklist or stubbed liveness.",
+    "acquire_lock with zero wait first cannot O_EXCL-create while this holder lock exists, recognizes nonstale real holder, and raises LockBusyError without takeover. Bytes captured before real selected deploy call must remain identical.",
+    "Original refusal exit/message, unchanged lock bytes, zero SCP and zero SSH oracles retained. No weakened predicate/new product logic or actual network action. Child teardown remains existing fixture responsibility."
+  ],
+  "reused_reviews": "Root-retained product review ffaa unchanged; this closes only fixed fixture source delta",
+  "gates": "Root static3 GREEN evidence retained; no reviewer checks replayed, no runtime result inferred; other1893 prior passes preserved and actual failed1 execution Root-owned",
+  "existing_evidence": {
+    "PROOF.json": "1d447505a0bf163217b83f8f633fb668e3a8071ca2f58cb4836a897ccedb34ac",
+    "STATIC_GREEN.json": "75876d094309634560cb01f59ece286fc399a6e572ef23210b46ffd3c498dbbc"
+  },
+  "review_actions": {
+    "source_reads_and_AST_only": true,
+    "product_or_test_imports_execution_tests_PG_network": false,
+    "source_HF_edits": false,
+    "protected_NAME_physical_access": false
+  },
+  "preparation_note": "Abbreviated00a was not a resolvable Git revision; resolved exact immutable00a4abfb from local history before reading diff. No source changes or execution."
+}

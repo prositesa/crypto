@@ -1,0 +1,19 @@
+{
+  "head": "0eac5bc009738788d1390eb89ed966f07025ad3a",
+  "tree": "64a376443047f99a059cc639970ac696c2ed1387",
+  "status": "FROZEN_SOURCE_ONLY_NEW_DIAGNOSTIC_RUNTIME_UNRUN",
+  "finding": "STACK-OUTPUT-PRESERVE-01",
+  "historical_review": "b45b23c91bfd2e3b8ec1183213e0c1a8f0949c00ae06ac9bd5459cfb2de30cc0 OPEN1 retained",
+  "source_sha256": "5170218c01a3b553fb93a1a25a7b7cee08a12fe1b440eda873abaf35d27c26bb",
+  "patch_sha256": "caf5097d59b445a81aad24ee9431cae8d08ef02046c4eeae0decfd7f85ba8cde",
+  "evidence": {
+    "INVERSE.json": "1dfa1d651ae5799241cf6bf9e5b9e27dd63b0988abb3e994c20728cc3c6c61d5",
+    "STDLIB_OUTPUT_ENVELOPE.json": "7b17e7f545c56ba644ae1f8f6fb85c5b21bec80572ffe526abaec4f7b3911697",
+    "QUALIFIED_STATIC.json": "1e084e3db53105d8d1720fdd23bee7b2fec8b836098fed330ec95d7670e21d58"
+  },
+  "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_stack_location_diagnostic",
+  "cases": 1,
+  "held": "All original test module AST and diagnostic pre-report statements; sampler bounds/thread/FD/join/120watchdog/masks/quality71/products/scenario/assertions",
+  "limits": "No product imports/test/PG/native/protectedNAME read; observer defect not actual PAPER failure cause",
+  "preparation": "Unused-noqa and format-check failures preserved; corrected without waiver"
+}

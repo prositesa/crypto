@@ -1,0 +1,76 @@
+{
+  "head": "f40793de6c6c00f651ea9d349cb62be04cc7942d",
+  "tree": "de000b72a5bc58aa767cfd9afd17d4fc2d0a3a20",
+  "label": "PRE-P56-SNAPSHOTF407-A",
+  "scope": {
+    "base": "6de3b3e9d61be2d2c762b2bdfd7689d049166c59",
+    "delta": false,
+    "required": [
+      "tests/architecture",
+      "tests/safebox/gate/test_si5c_system.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_serial.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_root_namespace_view.py"
+    ]
+  },
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "verdict": "GREEN",
+  "outcomes": {
+    "passed": 1923,
+    "skipped": 1
+  },
+  "deselected": 0,
+  "failures": [],
+  "skips": {
+    "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+  },
+  "seconds": 417.8,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 4036,
+      "sha256": "2ff516d1a044f6b2e11586adfc0e198bbc0550473e336a07932d84a9ac30d6fc"
+    },
+    "summary.json": {
+      "bytes": 1174,
+      "sha256": "9c36e078919376b05776d0f5673663671dcc95b10d752de1ea839769d6b14966"
+    },
+    "receipt.json": {
+      "bytes": 1792,
+      "sha256": "ac1985b27dd4f5757a3bcbf5ce0e8d4594360c69ee7952ee136cda46fca8aef2"
+    },
+    "ROOT_START.json": {
+      "bytes": 2745,
+      "sha256": "e6185e849e81495f12d2e93c8f04f37b334af5777f575247a6ec41ac91a6e2b5"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 754407,
+      "sha256": "06d3a74337128e6f86f2dbf42edb2445a1b3a57aa971357844375485d4415b4a"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 754407,
+      "sha256": "06d3a74337128e6f86f2dbf42edb2445a1b3a57aa971357844375485d4415b4a"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 463,
+      "sha256": "3fce7f6af8ee58efd5fca730e2dbb50dd5265d5b950d5cab0d348e1583dd0f0e"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3098,
+      "sha256": "aa8655db0b729b4c69f1b7373f92c1ea8117662a043acabd242b34ceb9260752"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

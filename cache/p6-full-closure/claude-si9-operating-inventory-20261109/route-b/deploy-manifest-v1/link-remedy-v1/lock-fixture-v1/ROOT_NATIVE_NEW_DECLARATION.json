@@ -1,0 +1,19 @@
+{
+  "head": "6e9e65ac96637ad189193f027e26d4ebacaa9c4c",
+  "base": "06add968e5ae974cafa82b1bfdfe6585fe7a7469",
+  "selectors": [
+    "tests/unit/scaffold/test_sync_state.py::test_selected_deploy_is_per_call_and_keeps_the_default_manifest",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_manifest_lexical_refusal_precedes_filesystem",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_manifest_symlink_escape_is_not_read",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_missing_or_invalid_manifest_never_falls_back",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_deploy_still_tests_before_any_copy",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_deploy_selfcheck_failure_uses_original_rollback",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_deploy_from_linked_context_uses_only_the_original_cache",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_deploy_does_not_bypass_the_existing_lock",
+    "tests/unit/scaffold/test_sync_state.py::test_manifest_selection_is_not_a_watch_or_inventory_option",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_manifest_internal_links_are_refused_before_read_and_restore"
+  ],
+  "expected_cases": 30,
+  "case_count_status": "DECLARED_FROM_AUTHOR_PACKET_NOT_RUNTIME_MEASURED_YET",
+  "scope": "FIRST_NEW_MANIFEST_OPTION_CONTROLS_ONLY_NATIVE; legacy actual1894local held; no wholephase acceptance"
+}

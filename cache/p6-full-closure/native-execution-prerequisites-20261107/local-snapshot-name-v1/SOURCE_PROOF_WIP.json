@@ -1,0 +1,36 @@
+{
+  "base": "6de3b3e9d61be2d2c762b2bdfd7689d049166c59",
+  "script_whole_byte_inverse_after_only_3_declared_replacements": true,
+  "changed_old_script_definition_names": [
+    "snapshot"
+  ],
+  "old_script_definitions_total": 209,
+  "old_script_other_definitions_exact": 208,
+  "native_snapshot_refusal_and_write_pack_literal": true,
+  "SECRET_NAMES_and_SECRET_DIRS_literal": true,
+  "old_tests_raw_prefix_after_only_import_adjustment": true,
+  "old_test_definitions_AST_exact": 81,
+  "new_selectors": [
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate.py::test_local_snapshot_refuses_names_before_file_join_stat_or_read",
+      "literal_cases": 4
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate.py::test_local_snapshot_prunes_secret_directories_before_scandir",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate.py::test_local_and_router_snapshots_agree_on_public_bytes_modes_and_modification_times",
+      "literal_cases": 1
+    }
+  ],
+  "new_cases": 7,
+  "reserved_request": [],
+  "compile_only_no_execution": true,
+  "public_file_hashes": {
+    "scripts/linux_gate.py": "c94041deb3115c197669714725add970f99c7ce0a030bda51e1b2271b2225432",
+    "tests/unit/scaffold/test_linux_gate.py": "f7a555fa9e59ca33656fb918c8dda870341e7178f87ea8d01bf4f6e4deedabc2",
+    "AGENTS.md": "0473e19118e17987ca9be55a788fd8eccfae7537d8a526a30ff6710aa88f3755"
+  },
+  "protected": "Not Path/stat/read/hashed; Git metadata-only base absence; no all-physical assertion"
+}

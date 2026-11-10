@@ -1,0 +1,28 @@
+diff --git a/tests/unit/service/test_native_paper_market_refresh.py b/tests/unit/service/test_native_paper_market_refresh.py
+index 91535798f..45bea9cd0 100644
+--- a/tests/unit/service/test_native_paper_market_refresh.py
++++ b/tests/unit/service/test_native_paper_market_refresh.py
+@@ -724,6 +724,7 @@ def test_actual_positive_rtt_market_stack_location_diagnostic(
+         stop.set()
+         if worker.ident is not None:
+             worker.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++        original_error = sys.exception()
+         try:
+             if worker.is_alive():
+                 sys.stdout.write("PAPER-STACK-UNKNOWN retirement_unconfirmed\n")
+@@ -735,9 +736,11 @@ def test_actual_positive_rtt_market_stack_location_diagnostic(
+                 overflow = len(payload) > byte_bound or len(snapshots) == snapshot_bound
+                 sys.stdout.write(
+                     f"PAPER-STACK-BEGIN {len(snapshots)} overflow_UNKNOWN {overflow}\n"
++                    + payload[:byte_bound].decode("utf-8", errors="replace")
++                    + "\nPAPER-STACK-END\n"
+                 )
+-                sys.stdout.write(payload[:byte_bound].decode("utf-8", errors="replace"))
+-                sys.stdout.write("\nPAPER-STACK-END\n")
+-        except Exception as error:  # noqa: BLE001 - preserve original subject exception
+-            with suppress(OSError):
++        except Exception as error:
++            if original_error is None:
++                raise
++            with suppress(Exception):
+                 sys.stdout.write(f"PAPER-STACK-UNKNOWN output_error {type(error).__name__}\n")

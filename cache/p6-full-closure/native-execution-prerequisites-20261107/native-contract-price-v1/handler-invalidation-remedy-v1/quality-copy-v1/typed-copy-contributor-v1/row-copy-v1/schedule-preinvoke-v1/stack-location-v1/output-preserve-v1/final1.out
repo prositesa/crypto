@@ -1,0 +1,1498 @@
+unformatted: File would be reformatted
+   --> tests\unit\service\test_native_paper_market_refresh.py:1:84
+    |
+    - """One genuine non-send MARKET refresh; scheduled events remain unreceived DATA."""
+    -
+    - from __future__ import annotations
+    -
+    - import asyncio
+    - import faulthandler
+    - import os
+    - import sys
+    - import threading
+    - from contextlib import asynccontextmanager, contextmanager, suppress
+    - from dataclasses import replace
+    - from pathlib import Path
+    - from typing import TYPE_CHECKING, cast
+    -
+    - import pytest
+    -
+    - from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+    - from tests.unit.scaffold.test_hypothesis import run_bounded
+    - from tests.unit.service import test_native_paper_order_records as actor_cases
+    - from tests.unit.service import test_native_paper_read_data as read_cases
+    - from tests.unit.service import test_native_paper_system_journal as system_cases
+    - from trader.execution.engine import ExecStatus
+    - from trader.execution.settings_writes import SettingsVerdict
+    - from trader.store.repos.paper import PaperRepository
+    - from trader.sys.service import paper_financial_source as defining_source
+    - from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError
+    - from trader_domain.exchange_models import OrderStatus
+    - from trader_domain.exec_machine import OrderState
+    - from trader_domain.paper_ports import encode_transition
+    - from trader_domain.risk_intent import IntentOrigin, RiskBook
+    -
+    - if TYPE_CHECKING:
+    -     from collections.abc import AsyncIterator, Iterator
+    -     from types import CodeType
+    -
+    -     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    -     from trader.sys.service.paper_runtime import NativePaperRuntime
+    -     from trader_domain.paper_financial import PaperFinancialCut
+    -     from trader_domain.paper_ports import PaperSaved
+    -
+    - initial_inputs = system_cases.initial_inputs
+    - __all__ = ["initial_inputs"]
+    -
+    - _CALL_ONLY_COST_PROBE = False
+    -
+    -
+    - @asynccontextmanager
+    - async def _actual_primary(
+    -     inputs: InitialInputs,
+    -     monkeypatch: pytest.MonkeyPatch,
+    -     *,
+    -     observe_cost: bool = True,
+    -     observe_pages: bool = False,
+    - ) -> AsyncIterator[system_cases._ActualSettingChain]:
+    -     async with (
+    -         read_cases._active_case(inputs, monkeypatch) as active,
+    -         system_cases._actual_setting_chain(
+    -             active, inputs, observe_cost=observe_cost, observe_pages=observe_pages
+    -         ) as actual,
+    -     ):
+    -         original, case = actual.original, active.case
+    -         assert original.intent.origin is IntentOrigin.MANUAL
+    -         deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    -         intake = await original.intake.evaluate(
+    -             original.intent,
+    -             actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+    -         )
+    -         assert intake.answer is not None, ("BEFORE_MARKET_P4", intake.refusal)
+    -         assert intake.answer.approval is not None
+    -         intake.answer.approval.verify()
+    -         setting = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+    -         assert setting.verdict is SettingsVerdict.READY
+    -         report = await actual.engine.submit(original.intent, deadline_ns=deadline)
+    -         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
+    -         assert report.order_state is OrderState.ACKED
+    -         saved = actual.original.plans._owned().venue._saved
+    -         assert saved is not None
+    -         assert saved.transition.operation == "SUBMIT_ORDER"
+    -         assert saved.transition.fills == ()
+    -         rows = tuple(row for engine in saved.transition.state.engines for row in engine.orders)
+    -         assert rows
+    -         assert all(row.status is OrderStatus.NEW for row in rows)
+    -         assert all(row.ready_ns > saved.transition.utc_ns for row in rows)
+    -         try:
+    -             yield actual
+    -         finally:
+    -             # Actual Source tasks are a separate physical owner from Runtime._job.
+    -             await case.financial.quiesce_economic()
+    -
+    -
+    - def _deadline(actual: system_cases._ActualSettingChain) -> int:
+    -     return (
+    -         actual.original.active.case.paper.owner.clock.monotonic_ns()
+    -         + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    -     )
+    -
+    -
+    - @contextmanager
+    - def _original_market_horizon(
+    -     actual: system_cases._ActualSettingChain, requested: int
+    - ) -> Iterator[list[int]]:
+    -     source = actual.original.active.case.financial
+    -     origin, binding = defining_source._economic_bound(source)
+    -     original = defining_source._market_current
+    -     code = original.__code__
+    -     available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+    -     assert available
+    -     tool = available[0]
+    -     seen: list[int] = []
+    -
+    -     def entered(actual_code: CodeType, offset: int) -> None:
+    -         del offset
+    -         if actual_code is code:
+    -             assert binding.economic is not None
+    -             rows = tuple(binding.economic.operations.values())
+    -             assert len(rows) == 1
+    -             operation = rows[0]
+    -             assert type(operation) is defining_source._MarketOperation
+    -             remaining = operation.deadline_ns - origin.clock.monotonic_ns()
+    -             assert 0 < remaining <= origin.read_wait_ns
+    -             assert operation.deadline_ns <= requested
+    -             assert operation.pending.deadline_ns == operation.deadline_ns
+    -             assert operation.phase.clock is operation.clock
+    -             assert operation.phase.funding is operation.funding
+    -             assert len(seen) < 128
+    -             seen.append(operation.deadline_ns)
+    -
+    -     sys.monitoring.use_tool_id(tool, "actual-market-once-original-read-ceiling")
+    -     try:
+    -         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, entered)
+    -         sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+    -         yield seen
+    -         assert len(set(seen)) == 1
+    -     finally:
+    -         sys.monitoring.set_local_events(tool, code, 0)
+    -         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+    -         sys.monitoring.free_tool_id(tool)
+    -         assert defining_source._market_current is original
+    -
+    -
+    - def test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     async def scenario() -> None:
+    -         async with _actual_primary(
+    -             initial_inputs, monkeypatch, observe_cost=_CALL_ONLY_COST_PROBE, observe_pages=True
+    -         ) as actual:
+    -             active = actual.original.active
+    -             case, venue = active.case, actual.original.plans._owned().venue
+    -             before = venue._saved
+    -             assert before is not None
+    -             machine = case.owner.machine_snapshot()
+    -             root = case.owner._capture_root()
+    -             epoch = case.owner._configuration
+    -             debts = await actual.records.pending_primary_effects(deadline_ns=_deadline(actual))
+    -             assert debts
+    -             source = case.financial
+    -             _origin, _binding = defining_source._economic_bound(source)
+    -             requested = case.paper.owner.clock.monotonic_ns() + 2 * _origin.read_wait_ns
+    -             with _original_market_horizon(actual, requested) as seen:
+    -                 saved = await source.refresh_market(case.runtime, deadline_ns=requested)
+    -             assert seen
+    -             assert saved is venue._saved
+    -             assert saved.transition.operation == "MARKET"
+    -             assert saved.revision == before.revision + 1
+    -             assert saved.transition.fills
+    -             assert any(
+    -                 row.fill.commission is not None and row.fill.commission > 0
+    -                 for row in saved.transition.fills
+    -             )
+    -             assert all(row.fill.quantity > 0 for row in saved.transition.fills)
+    -             assert saved.transition.utc_ns > before.transition.utc_ns
+    -             assert all(
+    -                 row.status is OrderStatus.FILLED
+    -                 for engine in saved.transition.state.engines
+    -                 for row in engine.orders
+    -             )
+    -             assert case.owner._configuration is epoch
+    -             assert case.owner.machine_snapshot().orders == machine.orders
+    -             assert (
+    -                 case.owner._capture_root().books[RiskBook.PAPER].ledger
+    -                 is root.books[RiskBook.PAPER].ledger
+    -             )
+    -             assert (
+    -                 await actual.records.pending_primary_effects(deadline_ns=_deadline(actual)) == debts
+    -             )
+    -             # Scheduled deliveries are not STREAM reception, cursor acknowledgement or E2 proof.
+    -             assert saved.transition.events
+    -             financial = (await case.paper.native_flat_history()).financial
+    -             assert financial is not None
+    -             assert financial.inputs.intents
+    -             assert financial.fill_ids
+    -             assert len(financial.fill_ids) == len(set(financial.fill_ids))
+    -             assert case.owner.machine_snapshot().risk_digest == machine.risk_digest
+    -             assert case.owner.machine_snapshot().publication_id != machine.publication_id
+    -             await _assert_actual_market_repeat(actual, saved, financial)
+    -
+    -     asyncio.run(scenario())
+    -
+    -
+    - async def _assert_actual_market_repeat(
+    -     actual: system_cases._ActualSettingChain, saved: PaperSaved, financial: PaperFinancialCut
+    - ) -> None:
+    -     case, venue = actual.original.active.case, actual.original.plans._owned().venue
+    -     source = case.financial
+    -     again = await source.refresh_market(case.runtime, deadline_ns=_deadline(actual))
+    -     assert again.revision == saved.revision + 1
+    -     assert again.transition.fills == saved.transition.fills
+    -     assert venue._saved is again
+    -     history = await case.paper.native_flat_history()
+    -     assert history.latest == (again,)
+    -     assert history.financial is not None
+    -     assert history.financial.fill_ids == financial.fill_ids
+    -     assert history.risk is not None
+    -     assert history.risk.risk_publication_id == case.owner.machine_snapshot().publication_id
+    -     assert encode_transition(history.latest[0].transition) == encode_transition(again.transition)
+    -     assert not venue._lock.locked()
+    -     _origin, binding = defining_source._economic_bound(source)
+    -     assert binding.economic is not None
+    -     assert not binding.economic.operations
+    -     assert not binding.economic.issued
+    -     assert not binding.economic.failures
+    -
+    -
+    - @contextmanager
+    - def _cancel_original_market_pre_effect() -> Iterator[None]:
+    -     original = defining_source._market_current
+    -     code = original.__code__
+    -     available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+    -     assert available
+    -     tool = available[0]
+    -     seen = False
+    -
+    -     def started(actual: CodeType, offset: int) -> None:
+    -         nonlocal seen
+    -         del offset
+    -         if actual is code and not seen:
+    -             seen = True
+    -             raise asyncio.CancelledError
+    -
+    -     sys.monitoring.use_tool_id(tool, "actual-market-pre-effect-cancel")
+    -     try:
+    -         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
+    -         sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+    -         yield
+    -         assert seen
+    -     finally:
+    -         sys.monitoring.set_local_events(tool, code, 0)
+    -         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+    -         sys.monitoring.free_tool_id(tool)
+    -         assert defining_source._market_current is original
+    -         assert original.__code__ is code
+    -
+    -
+    - def test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     async def scenario() -> None:
+    -         async with _actual_primary(initial_inputs, monkeypatch) as actual:
+    -             case, venue = actual.original.active.case, actual.original.plans._owned().venue
+    -             saved = venue._saved
+    -             events = await actor_cases._actual_paper_risk_events(actual.original.active)
+    -             with _cancel_original_market_pre_effect(), pytest.raises(asyncio.CancelledError):
+    -                 await case.financial.refresh_market(case.runtime, deadline_ns=_deadline(actual))
+    -             await case.financial.quiesce_economic()
+    -             assert venue._saved is saved
+    -             assert await actor_cases._actual_paper_risk_events(actual.original.active) == events
+    -             assert not venue._lock.locked()
+    -             healthy = await case.financial.refresh_market(
+    -                 case.runtime, deadline_ns=_deadline(actual)
+    -             )
+    -             assert healthy.transition.operation == "MARKET"
+    -
+    -     asyncio.run(scenario())
+    -
+    -
+    - def test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     async def scenario() -> None:
+    -         async with _actual_primary(initial_inputs, monkeypatch) as actual:
+    -             case, venue = actual.original.active.case, actual.original.plans._owned().venue
+    -             before = venue._saved
+    -             with system_cases._pause_actual_setting_full() as (entered, release):
+    -                 pending = asyncio.create_task(
+    -                     case.financial.refresh_market(case.runtime, deadline_ns=_deadline(actual))
+    -                 )
+    -                 try:
+    -                     if not await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+    -                         await pending
+    -                         pytest.fail("actual original MARKET FULL was not reached")
+    -                     assert venue._lock.locked()
+    -                     pending.cancel()
+    -                     with pytest.raises(asyncio.CancelledError):
+    -                         await pending
+    -                     assert venue._lock.locked()
+    -                     _origin, binding = defining_source._economic_bound(case.financial)
+    -                     assert binding.economic is not None
+    -                     assert binding.economic.operations
+    -                     issued = next(iter(binding.economic.operations.values()))
+    -                     assert type(issued) is defining_source._MarketOperation
+    -                     copied = replace(issued)
+    -                     with pytest.raises(
+    -                         NativePaperFinancialUnavailableError,
+    -                         match="PAPER_MARKET_OPERATION_ORIGIN_CHANGED",
+    -                     ):
+    -                         defining_source._market_issued(case.financial, case.paper, copied)
+    -                     assert (
+    -                         defining_source._market_issued(case.financial, case.paper, issued) is issued
+    -                     )
+    -                     pending_copy = replace(issued.pending)
+    -                     with pytest.raises(
+    -                         NativePaperFinancialUnavailableError,
+    -                         match="PAPER_MARKET_PENDING_ORIGIN_CHANGED",
+    -                     ):
+    -                         defining_source._market_pending_issued(case.financial, pending_copy)
+    -                     clock_values = object.__getattribute__(issued.clock, "__dict__")
+    -                     original_mono = clock_values["mono_ns"]
+    -                     try:
+    -                         clock_values["mono_ns"] = original_mono + 1
+    -                         with pytest.raises(
+    -                             NativePaperFinancialUnavailableError,
+    -                             match="PAPER_MARKET_ORIGINAL_CLOCK_CHANGED",
+    -                         ):
+    -                             defining_source._market_issued(case.financial, case.paper, issued)
+    -                     finally:
+    -                         clock_values["mono_ns"] = original_mono
+    -                     assert (
+    -                         defining_source._market_issued(case.financial, case.paper, issued) is issued
+    -                     )
+    -                 finally:
+    -                     release.set()
+    -                     if not pending.done():
+    -                         pending.cancel()
+    -                     await asyncio.gather(pending, return_exceptions=True)
+    -             await case.financial.quiesce_economic()
+    -             assert venue._saved is not before
+    -             assert venue._saved is not None
+    -             assert venue._saved.transition.operation == "MARKET"
+    -             assert (await case.paper.native_flat_history()).latest == (venue._saved,)
+    -             assert not venue._lock.locked()
+    -
+    -     asyncio.run(scenario())
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     "boundary",
+    -     [
+    -         "unissued",
+    -         "foreign",
+    -         "holder_binding",
+    -         "holder_property",
+    -         "pending_binding",
+    -         "pending_property",
+    -         "expired",
+    -         "runtime",
+    -     ],
+    - )
+    - def test_actual_bound_source_refuses_market_donors_before_effect_and_restores(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, boundary: str
+    - ) -> None:
+    -     async def scenario() -> None:
+    -         async with _actual_primary(initial_inputs, monkeypatch) as actual:
+    -             case, venue = actual.original.active.case, actual.original.plans._owned().venue
+    -             original = (
+    -                 defining_source._MarketPending
+    -                 if boundary.startswith("pending_")
+    -                 else defining_source._MarketOperation
+    -             )
+    -             calls = 0
+    -
+    -             def donor(*args: object, **kwargs: object) -> object:
+    -                 nonlocal calls
+    -                 del args, kwargs
+    -                 calls += 1
+    -                 raise AssertionError("market donor executed")
+    -
+    -             before = venue._saved
+    -             if boundary == "expired":
+    -                 with pytest.raises(
+    -                     NativePaperFinancialUnavailableError, match="PAPER_MARKET_HORIZON_REQUIRED"
+    -                 ):
+    -                     await case.financial.refresh_market(case.runtime, deadline_ns=0)
+    -             elif boundary == "runtime":
+    -
+    -                 class ForeignRuntime:
+    -                     _paper = property(donor)
+    -
+    -                 with pytest.raises(
+    -                     NativePaperFinancialUnavailableError, match="PAPER_MARKET_BOUND_CALLER_REQUIRED"
+    -                 ):
+    -                     await case.financial.refresh_market(
+    -                         cast("NativePaperRuntime", ForeignRuntime()), deadline_ns=_deadline(actual)
+    -                     )
+    -             elif boundary in {
+    -                 "holder_binding",
+    -                 "holder_property",
+    -                 "pending_binding",
+    -                 "pending_property",
+    -             }:
+    -                 with monkeypatch.context() as patch:
+    -                     if boundary.endswith("_binding"):
+    -                         name = (
+    -                             "_MarketPending"
+    -                             if boundary.startswith("pending_")
+    -                             else "_MarketOperation"
+    -                         )
+    -                         patch.setattr(defining_source, name, donor)
+    -                     else:
+    -                         patch.setattr(original, "binding", property(donor))
+    -                     with pytest.raises(
+    -                         NativePaperFinancialUnavailableError,
+    -                         match="PAPER_ECONOMIC_ORIGINAL_HOLDER_REQUIRED",
+    -                     ):
+    -                         await case.financial.refresh_market(
+    -                             case.runtime, deadline_ns=_deadline(actual)
+    -                         )
+    -             elif boundary == "foreign":
+    -
+    -                 class Foreign:
+    -                     source = property(donor)
+    -
+    -                 with pytest.raises(
+    -                     NativePaperFinancialUnavailableError,
+    -                     match="PAPER_MARKET_ISSUED_OPERATION_REQUIRED",
+    -                 ):
+    -                     defining_source._market_issued(case.financial, case.paper, Foreign())
+    -             else:
+    -                 foreign = object.__new__(original)
+    -                 with pytest.raises(
+    -                     NativePaperFinancialUnavailableError,
+    -                     match="PAPER_MARKET_OPERATION_ORIGIN_CHANGED",
+    -                 ):
+    -                     defining_source._market_issued(case.financial, case.paper, foreign)
+    -             assert calls == 0
+    -             assert venue._saved is before
+    -             healthy = await case.financial.refresh_market(
+    -                 case.runtime, deadline_ns=_deadline(actual)
+    -             )
+    -             assert healthy.transition.operation == "MARKET"
+    -
+    -     asyncio.run(scenario())
+    -
+    -
+    - @contextmanager
+    - def _change_current_digest(actual: system_cases._ActualSettingChain) -> Iterator[None]:
+    -     source = actual.original.active.case.financial
+    -     repository = actual.original.active.case.owner
+    -     before = repository._digest
+    -     original = defining_source._market_current
+    -     code = original.__code__
+    -     available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+    -     assert available
+    -     tool = available[0]
+    -     changed = False
+    -
+    -     def entered(actual_code: CodeType, offset: int) -> None:
+    -         nonlocal changed
+    -         del offset
+    -         if actual_code is code and not changed:
+    -             _origin, binding = defining_source._economic_bound(source)
+    -             assert binding.economic is not None
+    -             assert binding.economic.operations
+    -             repository._digest = "0" * 64
+    -             changed = True
+    -
+    -     sys.monitoring.use_tool_id(tool, "actual-market-current-digest-refusal")
+    -     try:
+    -         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, entered)
+    -         sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+    -         yield
+    -         assert changed
+    -     finally:
+    -         repository._digest = before
+    -         sys.monitoring.set_local_events(tool, code, 0)
+    -         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+    -         sys.monitoring.free_tool_id(tool)
+    -         assert defining_source._market_current is original
+    -
+    -
+    - def test_actual_market_changed_current_digest_refuses_before_full_then_restores(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     async def scenario() -> None:
+    -         async with _actual_primary(initial_inputs, monkeypatch) as actual:
+    -             case, venue = actual.original.active.case, actual.original.plans._owned().venue
+    -             saved = venue._saved
+    -             events = await actor_cases._actual_paper_risk_events(actual.original.active)
+    -             with (
+    -                 _change_current_digest(actual),
+    -                 pytest.raises(
+    -                     NativePaperFinancialUnavailableError,
+    -                     match="PAPER_MARKET_PREEFFECT_CURRENTNESS_LOST",
+    -                 ),
+    -             ):
+    -                 await case.financial.refresh_market(case.runtime, deadline_ns=_deadline(actual))
+    -             assert venue._saved is saved
+    -             assert await actor_cases._actual_paper_risk_events(actual.original.active) == events
+    -             assert not venue._lock.locked()
+    -             healthy = await case.financial.refresh_market(
+    -                 case.runtime, deadline_ns=_deadline(actual)
+    -             )
+    -             assert healthy.transition.operation == "MARKET"
+    -
+    -     asyncio.run(scenario())
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     "boundary", ["constructor_alias", "clock_getter", "require_alias", "completion"]
+    - )
+    - def test_cold_defining_clock_donation_refuses_before_constructor_or_getter(
+    -     boundary: str,
+    - ) -> None:
+    -     script = r"""
+    - import sys
+    - import threading
+    - from pathlib import Path
+    - sys.path.insert(0, sys.argv[1])
+    - from trader.adapters.paper import state
+    - original_kind = state.PaperOperationClock
+    - original_getter = vars(original_kind)["now_utc_ns"]
+    - original_require = state._require_native_paper_operation_clock
+    - original_completion = state._NATIVE_PAPER_OPERATION_CLOCK_COMPLETION
+    - calls = 0
+    - def donor(*args, **kwargs):
+    -     global calls
+    -     calls += 1
+    -     raise AssertionError("clock donor executed")
+    - boundary = sys.argv[2]
+    - if boundary == "constructor_alias":
+    -     state.PaperOperationClock = donor
+    - elif boundary == "clock_getter":
+    -     original_kind.now_utc_ns = property(donor)
+    - elif boundary == "require_alias":
+    -     state._require_native_paper_operation_clock = donor
+    - else:
+    -     class Foreign:
+    -         values = property(donor)
+    -     state._NATIVE_PAPER_OPERATION_CLOCK_COMPLETION = Foreign()
+    - from trader.sys.service import paper_financial_source as source
+    - expected = {
+    -     "constructor_alias": "PAPER_MARKET_ORIGINAL_CLOCK_DEFINITION_REQUIRED",
+    -     "clock_getter": "PAPER_MARKET_ORIGINAL_CLOCK_DEFINITION_REQUIRED",
+    -     "require_alias": "PAPER_MARKET_CLOCK_DEFINITION_REQUIRED",
+    -     "completion": "PAPER_MARKET_UNISSUED_CLOCK_DEFINITION",
+    - }[boundary]
+    - try:
+    -     source._market_clock_definition()
+    - except ValueError as error:
+    -     assert str(error) == expected, type(error).__name__
+    - else:
+    -     raise AssertionError("donated clock definition accepted")
+    - assert calls == 0
+    - state.PaperOperationClock = original_kind
+    - original_kind.now_utc_ns = original_getter
+    - state._require_native_paper_operation_clock = original_require
+    - state._NATIVE_PAPER_OPERATION_CLOCK_COMPLETION = original_completion
+    - source.PaperOperationClock = original_kind
+    - assert source._market_clock_definition() is original_kind
+    - clock = original_kind(123, 456)
+    - assert clock.now_utc_ns() == 123 and clock.monotonic_ns() == 456
+    - assert calls == 0
+    - """
+    -     result = run_bounded(
+    -         [
+    -             sys.executable,
+    -             "-I",
+    -             "-B",
+    -             "-X",
+    -             "utf8",
+    -             "-c",
+    -             script,
+    -             str(Path(__file__).resolve().parents[3] / "src"),
+    -             boundary,
+    -         ],
+    -         cwd=Path.cwd(),
+    -         env=dict(os.environ),
+    -         timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    -     )
+    -     assert result.returncode == 0, result.stderr
+    -
+    -
+    - @contextmanager
+    - def _pause_original_market_read() -> Iterator[tuple[threading.Event, threading.Event]]:
+    -     original = PaperRepository._capture_native_work
+    -     code = original.__code__
+    -     entered, release = threading.Event(), threading.Event()
+    -     available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+    -     assert available
+    -     tool = available[0]
+    -
+    -     def started(actual: CodeType, offset: int) -> None:
+    -         del offset
+    -         if actual is code and not entered.is_set():
+    -             entered.set()
+    -             assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+    -
+    -     sys.monitoring.use_tool_id(tool, "actual-market-initial-read-observer-loss")
+    -     try:
+    -         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
+    -         sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+    -         yield entered, release
+    -     finally:
+    -         release.set()
+    -         sys.monitoring.set_local_events(tool, code, 0)
+    -         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+    -         sys.monitoring.free_tool_id(tool)
+    -         assert PaperRepository._capture_native_work is original
+    -
+    -
+    - def test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     async def scenario() -> None:
+    -         async with _actual_primary(initial_inputs, monkeypatch) as actual:
+    -             case, venue = actual.original.active.case, actual.original.plans._owned().venue
+    -             before = venue._saved
+    -             with _pause_original_market_read() as (entered, release):
+    -                 observer = asyncio.create_task(
+    -                     case.financial.refresh_market(case.runtime, deadline_ns=_deadline(actual))
+    -                 )
+    -                 try:
+    -                     if not await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+    -                         await observer
+    -                         pytest.fail("actual original MARKET READ was not reached")
+    -                     assert case.owner._works
+    -                     observer.cancel()
+    -                     with pytest.raises(asyncio.CancelledError):
+    -                         await observer
+    -                     _origin, binding = defining_source._economic_bound(case.financial)
+    -                     assert binding.economic is not None
+    -                     assert binding.economic.market_pending
+    -                     assert not binding.economic.operations
+    -                     assert case.owner._works
+    -                     assert not case.owner._closed
+    -                     assert venue._saved is before
+    -                 finally:
+    -                     release.set()
+    -                     if not observer.done():
+    -                         observer.cancel()
+    -                     await asyncio.gather(observer, return_exceptions=True)
+    -             await case.financial.quiesce_economic()
+    -             assert not case.owner._closed
+    -             assert not case.owner._works
+    -             assert venue._saved is before
+    -             assert not venue._lock.locked()
+    -             healthy = await case.financial.refresh_market(
+    -                 case.runtime, deadline_ns=_deadline(actual)
+    -             )
+    -             assert healthy.transition.operation == "MARKET"
+    -
+    -     asyncio.run(scenario())
+    -
+    -
+    - def test_actual_positive_rtt_market_call_cost_diagnostic(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     """The original scenario with explicit inclusive call timing, never acceptance."""
+    -     try:
+    -         with monkeypatch.context() as mode:
+    -             mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", value=True)
+    -             test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+    -                 initial_inputs, monkeypatch
+    -             )
+    -     finally:
+    -         assert _CALL_ONLY_COST_PROBE is False
+    -
+    -
+    - def test_actual_positive_rtt_market_copy_contributor_diagnostic(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     """Same original scenario; bounded type/caller costs are diagnostic DATA only."""
+    -     try:
+    -         with monkeypatch.context() as mode:
+    -             mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", value=True)
+    -             mode.setattr(actor_cases, "_COPY_CONTRIBUTOR_PROBE", True)
+    -             test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+    -                 initial_inputs, monkeypatch
+    -             )
+    -     finally:
+    -         assert _CALL_ONLY_COST_PROBE is False
+    -         assert actor_cases._COPY_CONTRIBUTOR_PROBE is False
+    -
+    -
+    - def test_actual_positive_rtt_market_stack_location_diagnostic(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    - ) -> None:
+    -     """Bounded Python stack locations around the unchanged cost-OFF original case."""
+    -     stop = threading.Event()
+    -     output = tmp_path / "paper-stack-locations.txt"
+    -     errors: list[str] = []
+    -     snapshots: list[int] = []
+    -     byte_bound, snapshot_bound = 131_072, 24
+    -
+    -     def sample() -> None:
+    -         try:
+    -             # This thread alone owns the descriptor, including exceptional exit.
+    -             with output.open("wb") as stream:
+    -                 for ordinal in range(1, snapshot_bound + 1):
+    -                     if stop.wait(2.0):
+    -                         break
+    -                     stream.write(f"PAPER-STACK-SNAPSHOT {ordinal}\n".encode("ascii"))
+    -                     stream.flush()
+    -                     faulthandler.dump_traceback(file=stream, all_threads=True)
+    -                     stream.flush()
+    -                     snapshots.append(ordinal)
+    -                     if stream.tell() > byte_bound:
+    -                         break
+    -         except Exception as error:  # noqa: BLE001 - observer cannot replace original failure
+    -             errors.append(type(error).__name__)
+    -
+    -     worker = threading.Thread(target=sample, name="paper-stack-observer", daemon=True)
+    -     try:
+    -         worker.start()
+    -     except RuntimeError as error:
+    -         errors.append(type(error).__name__)
+    -     try:
+    -         assert _CALL_ONLY_COST_PROBE is False
+    -         assert actor_cases._COPY_CONTRIBUTOR_PROBE is False
+    -         test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+    -             initial_inputs, monkeypatch
+    -         )
+    -     finally:
+    -         stop.set()
+    -         if worker.ident is not None:
+    -             worker.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+    -         original_error = sys.exception()
+    -         try:
+    -             if worker.is_alive():
+    -                 sys.stdout.write("PAPER-STACK-UNKNOWN retirement_unconfirmed\n")
+    -             elif errors:
+    -                 sys.stdout.write(f"PAPER-STACK-UNKNOWN observer_error {tuple(errors)!r}\n")
+    -             else:
+    -                 with output.open("rb") as stream:
+    -                     payload = stream.read(byte_bound + 1)
+    -                 overflow = len(payload) > byte_bound or len(snapshots) == snapshot_bound
+    -                 sys.stdout.write(
+    -                     f"PAPER-STACK-BEGIN {len(snapshots)} overflow_UNKNOWN {overflow}\n"
+    -                     + payload[:byte_bound].decode("utf-8", errors="replace")
+    -                     + "\nPAPER-STACK-END\n"
+    -                 )
+    -         except Exception as error:
+    -             if original_error is None:
+    -                 raise
+    -             with suppress(Exception):
+    -                 sys.stdout.write(f"PAPER-STACK-UNKNOWN output_error {type(error).__name__}\n")
+1   + """One genuine non-send MARKET refresh; scheduled events remain unreceived DATA."""
+2   +
+3   + from __future__ import annotations
+4   +
+5   + import asyncio
+6   + import faulthandler
+7   + import os
+8   + import sys
+9   + import threading
+10  + from contextlib import asynccontextmanager, contextmanager, suppress
+11  + from dataclasses import replace
+12  + from pathlib import Path
+13  + from typing import TYPE_CHECKING, cast
+14  +
+15  + import pytest
+16  +
+17  + from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+18  + from tests.unit.scaffold.test_hypothesis import run_bounded
+19  + from tests.unit.service import test_native_paper_order_records as actor_cases
+20  + from tests.unit.service import test_native_paper_read_data as read_cases
+21  + from tests.unit.service import test_native_paper_system_journal as system_cases
+22  + from trader.execution.engine import ExecStatus
+23  + from trader.execution.settings_writes import SettingsVerdict
+24  + from trader.store.repos.paper import PaperRepository
+25  + from trader.sys.service import paper_financial_source as defining_source
+26  + from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError
+27  + from trader_domain.exchange_models import OrderStatus
+28  + from trader_domain.exec_machine import OrderState
+29  + from trader_domain.paper_ports import encode_transition
+30  + from trader_domain.risk_intent import IntentOrigin, RiskBook
+31  +
+32  + if TYPE_CHECKING:
+33  +     from collections.abc import AsyncIterator, Iterator
+34  +     from types import CodeType
+35  +
+36  +     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+37  +     from trader.sys.service.paper_runtime import NativePaperRuntime
+38  +     from trader_domain.paper_financial import PaperFinancialCut
+39  +     from trader_domain.paper_ports import PaperSaved
+40  +
+41  + initial_inputs = system_cases.initial_inputs
+42  + __all__ = ["initial_inputs"]
+43  +
+44  + _CALL_ONLY_COST_PROBE = False
+45  +
+46  +
+47  + @asynccontextmanager
+48  + async def _actual_primary(
+49  +     inputs: InitialInputs,
+50  +     monkeypatch: pytest.MonkeyPatch,
+51  +     *,
+52  +     observe_cost: bool = True,
+53  +     observe_pages: bool = False,
+54  + ) -> AsyncIterator[system_cases._ActualSettingChain]:
+55  +     async with (
+56  +         read_cases._active_case(inputs, monkeypatch) as active,
+57  +         system_cases._actual_setting_chain(
+58  +             active, inputs, observe_cost=observe_cost, observe_pages=observe_pages
+59  +         ) as actual,
+60  +     ):
+61  +         original, case = actual.original, active.case
+62  +         assert original.intent.origin is IntentOrigin.MANUAL
+63  +         deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+64  +         intake = await original.intake.evaluate(
+65  +             original.intent,
+66  +             actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+67  +         )
+68  +         assert intake.answer is not None, ("BEFORE_MARKET_P4", intake.refusal)
+69  +         assert intake.answer.approval is not None
+70  +         intake.answer.approval.verify()
+71  +         setting = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+72  +         assert setting.verdict is SettingsVerdict.READY
+73  +         report = await actual.engine.submit(original.intent, deadline_ns=deadline)
+74  +         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
+75  +         assert report.order_state is OrderState.ACKED
+76  +         saved = actual.original.plans._owned().venue._saved
+77  +         assert saved is not None
+78  +         assert saved.transition.operation == "SUBMIT_ORDER"
+79  +         assert saved.transition.fills == ()
+80  +         rows = tuple(row for engine in saved.transition.state.engines for row in engine.orders)
+81  +         assert rows
+82  +         assert all(row.status is OrderStatus.NEW for row in rows)
+83  +         assert all(row.ready_ns > saved.transition.utc_ns for row in rows)
+84  +         try:
+85  +             yield actual
+86  +         finally:
+87  +             # Actual Source tasks are a separate physical owner from Runtime._job.
+88  +             await case.financial.quiesce_economic()
+89  +
+90  +
+91  + def _deadline(actual: system_cases._ActualSettingChain) -> int:
+92  +     return (
+93  +         actual.original.active.case.paper.owner.clock.monotonic_ns()
+94  +         + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+95  +     )
+96  +
+97  +
+98  + @contextmanager
+99  + def _original_market_horizon(
+100 +     actual: system_cases._ActualSettingChain, requested: int
+101 + ) -> Iterator[list[int]]:
+102 +     source = actual.original.active.case.financial
+103 +     origin, binding = defining_source._economic_bound(source)
+104 +     original = defining_source._market_current
+105 +     code = original.__code__
+106 +     available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+107 +     assert available
+108 +     tool = available[0]
+109 +     seen: list[int] = []
+110 +
+111 +     def entered(actual_code: CodeType, offset: int) -> None:
+112 +         del offset
+113 +         if actual_code is code:
+114 +             assert binding.economic is not None
+115 +             rows = tuple(binding.economic.operations.values())
+116 +             assert len(rows) == 1
+117 +             operation = rows[0]
+118 +             assert type(operation) is defining_source._MarketOperation
+119 +             remaining = operation.deadline_ns - origin.clock.monotonic_ns()
+120 +             assert 0 < remaining <= origin.read_wait_ns
+121 +             assert operation.deadline_ns <= requested
+122 +             assert operation.pending.deadline_ns == operation.deadline_ns
+123 +             assert operation.phase.clock is operation.clock
+124 +             assert operation.phase.funding is operation.funding
+125 +             assert len(seen) < 128
+126 +             seen.append(operation.deadline_ns)
+127 +
+128 +     sys.monitoring.use_tool_id(tool, "actual-market-once-original-read-ceiling")
+129 +     try:
+130 +         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, entered)
+131 +         sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+132 +         yield seen
+133 +         assert len(set(seen)) == 1
+134 +     finally:
+135 +         sys.monitoring.set_local_events(tool, code, 0)
+136 +         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+137 +         sys.monitoring.free_tool_id(tool)
+138 +         assert defining_source._market_current is original
+139 +
+140 +
+141 + def test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+142 +     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+143 + ) -> None:
+144 +     async def scenario() -> None:
+145 +         async with _actual_primary(
+146 +             initial_inputs, monkeypatch, observe_cost=_CALL_ONLY_COST_PROBE, observe_pages=True
+147 +         ) as actual:
+148 +             active = actual.original.active
+149 +             case, venue = active.case, actual.original.plans._owned().venue
+150 +             before = venue._saved
+151 +             assert before is not None
+152 +             machine = case.owner.machine_snapshot()
+153 +             root = case.owner._capture_root()
+154 +             epoch = case.owner._configuration
+155 +             debts = await actual.records.pending_primary_effects(deadline_ns=_deadline(actual))
+156 +             assert debts
+157 +             source = case.financial
+158 +             _origin, _binding = defining_source._economic_bound(source)
+159 +             requested = case.paper.owner.clock.monotonic_ns() + 2 * _origin.read_wait_ns
+160 +             with _original_market_horizon(actual, requested) as seen:
+161 +                 saved = await source.refresh_market(case.runtime, deadline_ns=requested)
+162 +             assert seen
+163 +             assert saved is venue._saved
+164 +             assert saved.transition.operation == "MARKET"
+165 +             assert saved.revision == before.revision + 1
+166 +             assert saved.transition.fills
+167 +             assert any(
+168 +                 row.fill.commission is not None and row.fill.commission > 0
+169 +                 for row in saved.transition.fills
+170 +             )
+171 +             assert all(row.fill.quantity > 0 for row in saved.transition.fills)
+172 +             assert saved.transition.utc_ns > before.transition.utc_ns
+173 +             assert all(
+174 +                 row.status is OrderStatus.FILLED
+175 +                 for engine in saved.transition.state.engines
+176 +                 for row in engine.orders
+177 +             )
+178 +             assert case.owner._configuration is epoch
+179 +             assert case.owner.machine_snapshot().orders == machine.orders
+180 +             assert (
+181 +                 case.owner._capture_root().books[RiskBook.PAPER].ledger
+182 +                 is root.books[RiskBook.PAPER].ledger
+183 +             )
+184 +             assert (
+185 +                 await actual.records.pending_primary_effects(deadline_ns=_deadline(actual)) == debts
+186 +             )
+187 +             # Scheduled deliveries are not STREAM reception, cursor acknowledgement or E2 proof.
+188 +             assert saved.transition.events
+189 +             financial = (await case.paper.native_flat_history()).financial
+190 +             assert financial is not None
+191 +             assert financial.inputs.intents
+192 +             assert financial.fill_ids
+193 +             assert len(financial.fill_ids) == len(set(financial.fill_ids))
+194 +             assert case.owner.machine_snapshot().risk_digest == machine.risk_digest
+195 +             assert case.owner.machine_snapshot().publication_id != machine.publication_id
+196 +             await _assert_actual_market_repeat(actual, saved, financial)
+197 +
+198 +     asyncio.run(scenario())
+199 +
+200 +
+201 + async def _assert_actual_market_repeat(
+202 +     actual: system_cases._ActualSettingChain, saved: PaperSaved, financial: PaperFinancialCut
+203 + ) -> None:
+204 +     case, venue = actual.original.active.case, actual.original.plans._owned().venue
+205 +     source = case.financial
+206 +     again = await source.refresh_market(case.runtime, deadline_ns=_deadline(actual))
+207 +     assert again.revision == saved.revision + 1
+208 +     assert again.transition.fills == saved.transition.fills
+209 +     assert venue._saved is again
+210 +     history = await case.paper.native_flat_history()
+211 +     assert history.latest == (again,)
+212 +     assert history.financial is not None
+213 +     assert history.financial.fill_ids == financial.fill_ids
+214 +     assert history.risk is not None
+215 +     assert history.risk.risk_publication_id == case.owner.machine_snapshot().publication_id
+216 +     assert encode_transition(history.latest[0].transition) == encode_transition(again.transition)
+217 +     assert not venue._lock.locked()
+218 +     _origin, binding = defining_source._economic_bound(source)
+219 +     assert binding.economic is not None
+220 +     assert not binding.economic.operations
+221 +     assert not binding.economic.issued
+222 +     assert not binding.economic.failures
+223 +
+224 +
+225 + @contextmanager
+226 + def _cancel_original_market_pre_effect() -> Iterator[None]:
+227 +     original = defining_source._market_current
+228 +     code = original.__code__
+229 +     available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+230 +     assert available
+231 +     tool = available[0]
+232 +     seen = False
+233 +
+234 +     def started(actual: CodeType, offset: int) -> None:
+235 +         nonlocal seen
+236 +         del offset
+237 +         if actual is code and not seen:
+238 +             seen = True
+239 +             raise asyncio.CancelledError
+240 +
+241 +     sys.monitoring.use_tool_id(tool, "actual-market-pre-effect-cancel")
+242 +     try:
+243 +         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
+244 +         sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+245 +         yield
+246 +         assert seen
+247 +     finally:
+248 +         sys.monitoring.set_local_events(tool, code, 0)
+249 +         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+250 +         sys.monitoring.free_tool_id(tool)
+251 +         assert defining_source._market_current is original
+252 +         assert original.__code__ is code
+253 +
+254 +
+255 + def test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier(
+256 +     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+257 + ) -> None:
+258 +     async def scenario() -> None:
+259 +         async with _actual_primary(initial_inputs, monkeypatch) as actual:
+260 +             case, venue = actual.original.active.case, actual.original.plans._owned().venue
+261 +             saved = venue._saved
+262 +             events = await actor_cases._actual_paper_risk_events(actual.original.active)
+263 +             with _cancel_original_market_pre_effect(), pytest.raises(asyncio.CancelledError):
+264 +                 await case.financial.refresh_market(case.runtime, deadline_ns=_deadline(actual))
+265 +             await case.financial.quiesce_economic()
+266 +             assert venue._saved is saved
+267 +             assert await actor_cases._actual_paper_risk_events(actual.original.active) == events
+268 +             assert not venue._lock.locked()
+269 +             healthy = await case.financial.refresh_market(
+270 +                 case.runtime, deadline_ns=_deadline(actual)
+271 +             )
+272 +             assert healthy.transition.operation == "MARKET"
+273 +
+274 +     asyncio.run(scenario())
+275 +
+276 +
+277 + def test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting(
+278 +     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+279 + ) -> None:
+280 +     async def scenario() -> None:
+281 +         async with _actual_primary(initial_inputs, monkeypatch) as actual:
+282 +             case, venue = actual.original.active.case, actual.original.plans._owned().venue
+283 +             before = venue._saved
+284 +             with system_cases._pause_actual_setting_full() as (entered, release):
+285 +                 pending = asyncio.create_task(
+286 +                     case.financial.refresh_market(case.runtime, deadline_ns=_deadline(actual))
+287 +                 )
+288 +                 try:
+289 +                     if not await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+290 +                         await pending
+291 +                         pytest.fail("actual original MARKET FULL was not reached")
+292 +                     assert venue._lock.locked()
+293 +                     pending.cancel()
+294 +                     with pytest.raises(asyncio.CancelledError):
+295 +                         await pending
+296 +                     assert venue._lock.locked()
+297 +                     _origin, binding = defining_source._economic_bound(case.financial)
+298 +                     assert binding.economic is not None
+299 +                     assert binding.economic.operations
+300 +                     issued = next(iter(binding.economic.operations.values()))
+301 +                     assert type(issued) is defining_source._MarketOperation
+302 +                     copied = replace(issued)
+303 +                     with pytest.raises(
+304 +                         NativePaperFinancialUnavailableError,
+305 +                         match="PAPER_MARKET_OPERATION_ORIGIN_CHANGED",
+306 +                     ):
+307 +                         defining_source._market_issued(case.financial, case.paper, copied)
+308 +                     assert (
+309 +                         defining_source._market_issued(case.financial, case.paper, issued) is issued
+310 +                     )
+311 +                     pending_copy = replace(issued.pending)
+312 +                     with pytest.raises(
+313 +                         NativePaperFinancialUnavailableError,
+314 +                         match="PAPER_MARKET_PENDING_ORIGIN_CHANGED",
+315 +                     ):
+316 +                         defining_source._market_pending_issued(case.financial, pending_copy)
+317 +                     clock_values = object.__getattribute__(issued.clock, "__dict__")
+318 +                     original_mono = clock_values["mono_ns"]
+319 +                     try:
+320 +                         clock_values["mono_ns"] = original_mono + 1
+321 +                         with pytest.raises(
+322 +                             NativePaperFinancialUnavailableError,
+323 +                             match="PAPER_MARKET_ORIGINAL_CLOCK_CHANGED",
+324 +                         ):
+325 +                             defining_source._market_issued(case.financial, case.paper, issued)
+326 +                     finally:
+327 +                         clock_values["mono_ns"] = original_mono
+328 +                     assert (
+329 +                         defining_source._market_issued(case.financial, case.paper, issued) is issued
+330 +                     )
+331 +                 finally:
+332 +                     release.set()
+333 +                     if not pending.done():
+334 +                         pending.cancel()
+335 +                     await asyncio.gather(pending, return_exceptions=True)
+336 +             await case.financial.quiesce_economic()
+337 +             assert venue._saved is not before
+338 +             assert venue._saved is not None
+339 +             assert venue._saved.transition.operation == "MARKET"
+340 +             assert (await case.paper.native_flat_history()).latest == (venue._saved,)
+341 +             assert not venue._lock.locked()
+342 +
+343 +     asyncio.run(scenario())
+344 +
+345 +
+346 + @pytest.mark.parametrize(
+347 +     "boundary",
+348 +     [
+349 +         "unissued",
+350 +         "foreign",
+351 +         "holder_binding",
+352 +         "holder_property",
+353 +         "pending_binding",
+354 +         "pending_property",
+355 +         "expired",
+356 +         "runtime",
+357 +     ],
+358 + )
+359 + def test_actual_bound_source_refuses_market_donors_before_effect_and_restores(
+360 +     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, boundary: str
+361 + ) -> None:
+362 +     async def scenario() -> None:
+363 +         async with _actual_primary(initial_inputs, monkeypatch) as actual:
+364 +             case, venue = actual.original.active.case, actual.original.plans._owned().venue
+365 +             original = (
+366 +                 defining_source._MarketPending
+367 +                 if boundary.startswith("pending_")
+368 +                 else defining_source._MarketOperation
+369 +             )
+370 +             calls = 0
+371 +
+372 +             def donor(*args: object, **kwargs: object) -> object:
+373 +                 nonlocal calls
+374 +                 del args, kwargs
+375 +                 calls += 1
+376 +                 raise AssertionError("market donor executed")
+377 +
+378 +             before = venue._saved
+379 +             if boundary == "expired":
+380 +                 with pytest.raises(
+381 +                     NativePaperFinancialUnavailableError, match="PAPER_MARKET_HORIZON_REQUIRED"
+382 +                 ):
+383 +                     await case.financial.refresh_market(case.runtime, deadline_ns=0)
+384 +             elif boundary == "runtime":
+385 +
+386 +                 class ForeignRuntime:
+387 +                     _paper = property(donor)
+388 +
+389 +                 with pytest.raises(
+390 +                     NativePaperFinancialUnavailableError, match="PAPER_MARKET_BOUND_CALLER_REQUIRED"
+391 +                 ):
+392 +                     await case.financial.refresh_market(
+393 +                         cast("NativePaperRuntime", ForeignRuntime()), deadline_ns=_deadline(actual)
+394 +                     )
+395 +             elif boundary in {
+396 +                 "holder_binding",
+397 +                 "holder_property",
+398 +                 "pending_binding",
+399 +                 "pending_property",
+400 +             }:
+401 +                 with monkeypatch.context() as patch:
+402 +                     if boundary.endswith("_binding"):
+403 +                         name = (
+404 +                             "_MarketPending"
+405 +                             if boundary.startswith("pending_")
+406 +                             else "_MarketOperation"
+407 +                         )
+408 +                         patch.setattr(defining_source, name, donor)
+409 +                     else:
+410 +                         patch.setattr(original, "binding", property(donor))
+411 +                     with pytest.raises(
+412 +                         NativePaperFinancialUnavailableError,
+413 +                         match="PAPER_ECONOMIC_ORIGINAL_HOLDER_REQUIRED",
+414 +                     ):
+415 +                         await case.financial.refresh_market(
+416 +                             case.runtime, deadline_ns=_deadline(actual)
+417 +                         )
+418 +             elif boundary == "foreign":
+419 +
+420 +                 class Foreign:
+421 +                     source = property(donor)
+422 +
+423 +                 with pytest.raises(
+424 +                     NativePaperFinancialUnavailableError,
+425 +                     match="PAPER_MARKET_ISSUED_OPERATION_REQUIRED",
+426 +                 ):
+427 +                     defining_source._market_issued(case.financial, case.paper, Foreign())
+428 +             else:
+429 +                 foreign = object.__new__(original)
+430 +                 with pytest.raises(
+431 +                     NativePaperFinancialUnavailableError,
+432 +                     match="PAPER_MARKET_OPERATION_ORIGIN_CHANGED",
+433 +                 ):
+434 +                     defining_source._market_issued(case.financial, case.paper, foreign)
+435 +             assert calls == 0
+436 +             assert venue._saved is before
+437 +             healthy = await case.financial.refresh_market(
+438 +                 case.runtime, deadline_ns=_deadline(actual)
+439 +             )
+440 +             assert healthy.transition.operation == "MARKET"
+441 +
+442 +     asyncio.run(scenario())
+443 +
+444 +
+445 + @contextmanager
+446 + def _change_current_digest(actual: system_cases._ActualSettingChain) -> Iterator[None]:
+447 +     source = actual.original.active.case.financial
+448 +     repository = actual.original.active.case.owner
+449 +     before = repository._digest
+450 +     original = defining_source._market_current
+451 +     code = original.__code__
+452 +     available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+453 +     assert available
+454 +     tool = available[0]
+455 +     changed = False
+456 +
+457 +     def entered(actual_code: CodeType, offset: int) -> None:
+458 +         nonlocal changed
+459 +         del offset
+460 +         if actual_code is code and not changed:
+461 +             _origin, binding = defining_source._economic_bound(source)
+462 +             assert binding.economic is not None
+463 +             assert binding.economic.operations
+464 +             repository._digest = "0" * 64
+465 +             changed = True
+466 +
+467 +     sys.monitoring.use_tool_id(tool, "actual-market-current-digest-refusal")
+468 +     try:
+469 +         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, entered)
+470 +         sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+471 +         yield
+472 +         assert changed
+473 +     finally:
+474 +         repository._digest = before
+475 +         sys.monitoring.set_local_events(tool, code, 0)
+476 +         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+477 +         sys.monitoring.free_tool_id(tool)
+478 +         assert defining_source._market_current is original
+479 +
+480 +
+481 + def test_actual_market_changed_current_digest_refuses_before_full_then_restores(
+482 +     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+483 + ) -> None:
+484 +     async def scenario() -> None:
+485 +         async with _actual_primary(initial_inputs, monkeypatch) as actual:
+486 +             case, venue = actual.original.active.case, actual.original.plans._owned().venue
+487 +             saved = venue._saved
+488 +             events = await actor_cases._actual_paper_risk_events(actual.original.active)
+489 +             with (
+490 +                 _change_current_digest(actual),
+491 +                 pytest.raises(
+492 +                     NativePaperFinancialUnavailableError,
+493 +                     match="PAPER_MARKET_PREEFFECT_CURRENTNESS_LOST",
+494 +                 ),
+495 +             ):
+496 +                 await case.financial.refresh_market(case.runtime, deadline_ns=_deadline(actual))
+497 +             assert venue._saved is saved
+498 +             assert await actor_cases._actual_paper_risk_events(actual.original.active) == events
+499 +             assert not venue._lock.locked()
+500 +             healthy = await case.financial.refresh_market(
+501 +                 case.runtime, deadline_ns=_deadline(actual)
+502 +             )
+503 +             assert healthy.transition.operation == "MARKET"
+504 +
+505 +     asyncio.run(scenario())
+506 +
+507 +
+508 + @pytest.mark.parametrize(
+509 +     "boundary", ["constructor_alias", "clock_getter", "require_alias", "completion"]
+510 + )
+511 + def test_cold_defining_clock_donation_refuses_before_constructor_or_getter(
+512 +     boundary: str,
+513 + ) -> None:
+514 +     script = r"""
+515 + import sys
+516 + import threading
+517 + from pathlib import Path
+518 + sys.path.insert(0, sys.argv[1])
+519 + from trader.adapters.paper import state
+520 + original_kind = state.PaperOperationClock
+521 + original_getter = vars(original_kind)["now_utc_ns"]
+522 + original_require = state._require_native_paper_operation_clock
+523 + original_completion = state._NATIVE_PAPER_OPERATION_CLOCK_COMPLETION
+524 + calls = 0
+525 + def donor(*args, **kwargs):
+526 +     global calls
+527 +     calls += 1
+528 +     raise AssertionError("clock donor executed")
+529 + boundary = sys.argv[2]
+530 + if boundary == "constructor_alias":
+531 +     state.PaperOperationClock = donor
+532 + elif boundary == "clock_getter":
+533 +     original_kind.now_utc_ns = property(donor)
+534 + elif boundary == "require_alias":
+535 +     state._require_native_paper_operation_clock = donor
+536 + else:
+537 +     class Foreign:
+538 +         values = property(donor)
+539 +     state._NATIVE_PAPER_OPERATION_CLOCK_COMPLETION = Foreign()
+540 + from trader.sys.service import paper_financial_source as source
+541 + expected = {
+542 +     "constructor_alias": "PAPER_MARKET_ORIGINAL_CLOCK_DEFINITION_REQUIRED",
+543 +     "clock_getter": "PAPER_MARKET_ORIGINAL_CLOCK_DEFINITION_REQUIRED",
+544 +     "require_alias": "PAPER_MARKET_CLOCK_DEFINITION_REQUIRED",
+545 +     "completion": "PAPER_MARKET_UNISSUED_CLOCK_DEFINITION",
+546 + }[boundary]
+547 + try:
+548 +     source._market_clock_definition()
+549 + except ValueError as error:
+550 +     assert str(error) == expected, type(error).__name__
+551 + else:
+552 +     raise AssertionError("donated clock definition accepted")
+553 + assert calls == 0
+554 + state.PaperOperationClock = original_kind
+555 + original_kind.now_utc_ns = original_getter
+556 + state._require_native_paper_operation_clock = original_require
+557 + state._NATIVE_PAPER_OPERATION_CLOCK_COMPLETION = original_completion
+558 + source.PaperOperationClock = original_kind
+559 + assert source._market_clock_definition() is original_kind
+560 + clock = original_kind(123, 456)
+561 + assert clock.now_utc_ns() == 123 and clock.monotonic_ns() == 456
+562 + assert calls == 0
+563 + """
+564 +     result = run_bounded(
+565 +         [
+566 +             sys.executable,
+567 +             "-I",
+568 +             "-B",
+569 +             "-X",
+570 +             "utf8",
+571 +             "-c",
+572 +             script,
+573 +             str(Path(__file__).resolve().parents[3] / "src"),
+574 +             boundary,
+575 +         ],
+576 +         cwd=Path.cwd(),
+577 +         env=dict(os.environ),
+578 +         timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+579 +     )
+580 +     assert result.returncode == 0, result.stderr
+581 +
+582 +
+583 + @contextmanager
+584 + def _pause_original_market_read() -> Iterator[tuple[threading.Event, threading.Event]]:
+585 +     original = PaperRepository._capture_native_work
+586 +     code = original.__code__
+587 +     entered, release = threading.Event(), threading.Event()
+588 +     available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+589 +     assert available
+590 +     tool = available[0]
+591 +
+592 +     def started(actual: CodeType, offset: int) -> None:
+593 +         del offset
+594 +         if actual is code and not entered.is_set():
+595 +             entered.set()
+596 +             assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+597 +
+598 +     sys.monitoring.use_tool_id(tool, "actual-market-initial-read-observer-loss")
+599 +     try:
+600 +         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
+601 +         sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+602 +         yield entered, release
+603 +     finally:
+604 +         release.set()
+605 +         sys.monitoring.set_local_events(tool, code, 0)
+606 +         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+607 +         sys.monitoring.free_tool_id(tool)
+608 +         assert PaperRepository._capture_native_work is original
+609 +
+610 +
+611 + def test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier(
+612 +     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+613 + ) -> None:
+614 +     async def scenario() -> None:
+615 +         async with _actual_primary(initial_inputs, monkeypatch) as actual:
+616 +             case, venue = actual.original.active.case, actual.original.plans._owned().venue
+617 +             before = venue._saved
+618 +             with _pause_original_market_read() as (entered, release):
+619 +                 observer = asyncio.create_task(
+620 +                     case.financial.refresh_market(case.runtime, deadline_ns=_deadline(actual))
+621 +                 )
+622 +                 try:
+623 +                     if not await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+624 +                         await observer
+625 +                         pytest.fail("actual original MARKET READ was not reached")
+626 +                     assert case.owner._works
+627 +                     observer.cancel()
+628 +                     with pytest.raises(asyncio.CancelledError):
+629 +                         await observer
+630 +                     _origin, binding = defining_source._economic_bound(case.financial)
+631 +                     assert binding.economic is not None
+632 +                     assert binding.economic.market_pending
+633 +                     assert not binding.economic.operations
+634 +                     assert case.owner._works
+635 +                     assert not case.owner._closed
+636 +                     assert venue._saved is before
+637 +                 finally:
+638 +                     release.set()
+639 +                     if not observer.done():
+640 +                         observer.cancel()
+641 +                     await asyncio.gather(observer, return_exceptions=True)
+642 +             await case.financial.quiesce_economic()
+643 +             assert not case.owner._closed
+644 +             assert not case.owner._works
+645 +             assert venue._saved is before
+646 +             assert not venue._lock.locked()
+647 +             healthy = await case.financial.refresh_market(
+648 +                 case.runtime, deadline_ns=_deadline(actual)
+649 +             )
+650 +             assert healthy.transition.operation == "MARKET"
+651 +
+652 +     asyncio.run(scenario())
+653 +
+654 +
+655 + def test_actual_positive_rtt_market_call_cost_diagnostic(
+656 +     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+657 + ) -> None:
+658 +     """The original scenario with explicit inclusive call timing, never acceptance."""
+659 +     try:
+660 +         with monkeypatch.context() as mode:
+661 +             mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", value=True)
+662 +             test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+663 +                 initial_inputs, monkeypatch
+664 +             )
+665 +     finally:
+666 +         assert _CALL_ONLY_COST_PROBE is False
+667 +
+668 +
+669 + def test_actual_positive_rtt_market_copy_contributor_diagnostic(
+670 +     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+671 + ) -> None:
+672 +     """Same original scenario; bounded type/caller costs are diagnostic DATA only."""
+673 +     try:
+674 +         with monkeypatch.context() as mode:
+675 +             mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", value=True)
+676 +             mode.setattr(actor_cases, "_COPY_CONTRIBUTOR_PROBE", True)
+677 +             test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+678 +                 initial_inputs, monkeypatch
+679 +             )
+680 +     finally:
+681 +         assert _CALL_ONLY_COST_PROBE is False
+682 +         assert actor_cases._COPY_CONTRIBUTOR_PROBE is False
+683 +
+684 +
+685 + def test_actual_positive_rtt_market_stack_location_diagnostic(
+686 +     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+687 + ) -> None:
+688 +     """Bounded Python stack locations around the unchanged cost-OFF original case."""
+689 +     stop = threading.Event()
+690 +     output = tmp_path / "paper-stack-locations.txt"
+691 +     errors: list[str] = []
+692 +     snapshots: list[int] = []
+693 +     byte_bound, snapshot_bound = 131_072, 24
+694 +
+695 +     def sample() -> None:
+696 +         try:
+697 +             # This thread alone owns the descriptor, including exceptional exit.
+698 +             with output.open("wb") as stream:
+699 +                 for ordinal in range(1, snapshot_bound + 1):
+700 +                     if stop.wait(2.0):
+701 +                         break
+702 +                     stream.write(f"PAPER-STACK-SNAPSHOT {ordinal}\n".encode("ascii"))
+703 +                     stream.flush()
+704 +                     faulthandler.dump_traceback(file=stream, all_threads=True)
+705 +                     stream.flush()
+706 +                     snapshots.append(ordinal)
+707 +                     if stream.tell() > byte_bound:
+708 +                         break
+709 +         except Exception as error:  # noqa: BLE001 - observer cannot replace original failure
+710 +             errors.append(type(error).__name__)
+711 +
+712 +     worker = threading.Thread(target=sample, name="paper-stack-observer", daemon=True)
+713 +     try:
+714 +         worker.start()
+715 +     except RuntimeError as error:
+716 +         errors.append(type(error).__name__)
+717 +     try:
+718 +         assert _CALL_ONLY_COST_PROBE is False
+719 +         assert actor_cases._COPY_CONTRIBUTOR_PROBE is False
+720 +         test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+721 +             initial_inputs, monkeypatch
+722 +         )
+723 +     finally:
+724 +         stop.set()
+725 +         if worker.ident is not None:
+726 +             worker.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+727 +         original_error = sys.exception()
+728 +         try:
+729 +             if worker.is_alive():
+730 +                 sys.stdout.write("PAPER-STACK-UNKNOWN retirement_unconfirmed\n")
+731 +             elif errors:
+732 +                 sys.stdout.write(f"PAPER-STACK-UNKNOWN observer_error {tuple(errors)!r}\n")
+733 +             else:
+734 +                 with output.open("rb") as stream:
+735 +                     payload = stream.read(byte_bound + 1)
+736 +                 overflow = len(payload) > byte_bound or len(snapshots) == snapshot_bound
+737 +                 sys.stdout.write(
+738 +                     f"PAPER-STACK-BEGIN {len(snapshots)} overflow_UNKNOWN {overflow}\n"
+739 +                     + payload[:byte_bound].decode("utf-8", errors="replace")
+740 +                     + "\nPAPER-STACK-END\n"
+741 +                 )
+742 +         except Exception as error:
+743 +             if original_error is None:
+744 +                 raise
+745 +             with suppress(Exception):
+746 +                 sys.stdout.write(f"PAPER-STACK-UNKNOWN output_error {type(error).__name__}\n")
+    |
+
+1 file would be reformatted

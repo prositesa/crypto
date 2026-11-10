@@ -9,15 +9,23 @@ import subprocess
 import sys
 
 R = Path('C:/Users/NSDAA/CRYPTO')
+
+def extended_io(path, root=R / '.cache'):
+    raw = str(path)
+    if raw.startswith('\\\\?\\'):
+        raw = raw[4:]
+    normal = Path(raw)
+    assert root.is_absolute() and root.is_relative_to(R) and '..' not in root.parts
+    assert normal.is_absolute() and normal.is_relative_to(root) and '..' not in normal.parts
+    return Path('\\\\?\\' + str(normal)) if sys.platform == 'win32' else normal
+
 assert len(sys.argv) == 7
 pg_rel, work_name, label, mode, leg, selector_rel = sys.argv[1:]
 assert re.fullmatch('[a-z0-9-]+', work_name)
 assert re.fullmatch('[A-Z0-9-]+', label)
 assert mode in {'pytest', 'router-pytest'} and leg in {'A', 'B'}
-P = R / pg_rel
-S = R / selector_rel
-assert P.is_relative_to(R / '.cache/p6-full-closure')
-assert S.is_relative_to(R / '.cache/p6-full-closure')
+P = extended_io(R / pg_rel, R / '.cache/p6-full-closure')
+S = extended_io(R / selector_rel, R / '.cache/p6-full-closure')
 pg = json.loads((P / 'RESULT.json').read_bytes())
 assert pg['exit'] == 0 and pg['included_RAW_and_all_metadata_before_after_exact']
 HEAD, TREE = pg['head'], pg['tree']

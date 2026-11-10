@@ -1,0 +1,147 @@
+{
+  "format": "crypto.integrated-source-review.v1",
+  "status": "OPEN1_SOURCE_ONLY",
+  "finding_count": 1,
+  "head": "04dd8eade4478146d04eee37404761c1b7aa2a7a",
+  "tree": "624d82ff572a7a37b4bb47d439547d2214dd816d",
+  "reviewer": "/root/e11_takeover",
+  "scope": "ONE new stack-location test and its actual original subject call, stdlib sampler ownership/retirement/output envelope; source-only on frozen Git blobs.",
+  "inputs": {
+    "frozen": {
+      "file": "STACK_LOCATION_FROZEN.json",
+      "sha256": "e5eeb7f30eacbee155fc7bef307290180f730d491230a2a66ee8e0823b914a72"
+    },
+    "source_proof": {
+      "file": "SOURCE_PROOF.json",
+      "sha256": "0a1b7f8b538af602cb84bb4d50dff84c6f6c0dd297b9073150e93f56b5621f2f"
+    },
+    "qualified_statics": {
+      "file": "QUALIFIED_STATIC.json",
+      "sha256": "da688c1491190dd74a5ca0e2cadedb41bffb9553c5c3100858eebde8161fa15b",
+      "retained": "Author format/Ruff/Mypy/PAGE compile-only exit0, not rerun by reviewer. Earlier FINAL_STATIC.json contains Ruff exit1 and remains historical preparation failure."
+    },
+    "patch": {
+      "file": "SOURCE.patch",
+      "sha256": "3b0e0ca2502a5e66843cda30683dfee739d08a3c20b0455834a48c70673c593d"
+    },
+    "hashes_verified": true
+  },
+  "independent_input_proof": {
+    "base": "3441ac251d8fc193e3514a75ac239fdec8b225dd",
+    "head": "04dd8eade4478146d04eee37404761c1b7aa2a7a",
+    "head_tree": "624d82ff572a7a37b4bb47d439547d2214dd816d",
+    "changed_paths": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "tests/unit/service/test_native_paper_market_refresh.py"
+    ],
+    "Git_entries_base": 2564,
+    "Git_entries_head": 2564,
+    "all_other_Git_modes_OIDs_held": 2561,
+    "source_sha256": "5fe25dd5f744b3e9237625287b79424e56a5be144d59834a03dfb02ec38bafa3",
+    "source_git_oid": "91535798f96210da969bc7661e2774444e2b6148",
+    "old_whole_module_AST_inverse": true,
+    "old_raw_prefix_exact_after_only_2_import_changes": true,
+    "old_top_level_definitions_literal": 16,
+    "new_functions": [
+      "test_actual_positive_rtt_market_stack_location_diagnostic"
+    ],
+    "new_cases": 1,
+    "literal_parameters": [
+      "initial_inputs",
+      "monkeypatch",
+      "tmp_path"
+    ],
+    "reserved_request": false,
+    "one_original_subject_call": true,
+    "new_calls": [
+      "threading.Event",
+      "threading.Thread",
+      "worker.start",
+      "test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+      "stop.set",
+      "errors.append",
+      "worker.join",
+      "worker.is_alive",
+      "output.open",
+      "range",
+      "errors.append",
+      "sys.stdout.write",
+      "stop.wait",
+      "stream.write",
+      "stream.flush",
+      "faulthandler.dump_traceback",
+      "stream.flush",
+      "snapshots.append",
+      "type",
+      "sys.stdout.write",
+      "sys.stdout.write",
+      "sys.stdout.write",
+      "sys.stdout.write",
+      "suppress",
+      "sys.stdout.write",
+      "f'PAPER-STACK-SNAPSHOT {ordinal}\\n'.encode",
+      "stream.tell",
+      "type",
+      "output.open",
+      "stream.read",
+      "payload[:byte_bound].decode",
+      "len",
+      "len",
+      "tuple",
+      "len",
+      "type"
+    ],
+    "new_function_lines": [
+      685,
+      743
+    ],
+    "protected": "Git tree metadata only; no physical NAME Path/stat/read/hash",
+    "compile_only_no_execution": true
+  },
+  "findings": [
+    {
+      "id": "STACK-OUTPUT-PRESERVE-01",
+      "severity": "P2",
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "lines": [
+        737,
+        743
+      ],
+      "node": "test_actual_positive_rtt_market_stack_location_diagnostic: final except Exception -> with suppress(OSError) -> last sys.stdout.write",
+      "contract": "An observer/output failure must not replace the original PAPER subject exception.",
+      "source_counterexample": {
+        "precondition": "The original PAPER call is propagating its own exception. The observer output stream raises ValueError on write, as a closed text stream can. No product, clock, permission or timing change is required for this I/O failure mode.",
+        "flow": [
+          "The original subject call is inside try/finally. Its exception remains active while the diagnostic finally runs.",
+          "A sys.stdout.write in the diagnostic reporting block raises ValueError; the enclosing except Exception catches it.",
+          "The fallback at the final line calls the same sys.stdout.write while suppressing only OSError.",
+          "The same ValueError is not an OSError, escapes this finally and becomes the outward exception, replacing the original PAPER failure."
+        ],
+        "measured": false,
+        "classification": "Concrete source-flow counterexample only; no claim this occurred in native execution or explains earlier PAPER timeout."
+      },
+      "minimal_remedy": "Make the exact final diagnostic-write boundary unable to leak ordinary observer/output exceptions, preserving the original subject exception. Keep the original PAPER call, watchdog, sampler cadence/count, output cap and FD/thread ownership unchanged. Same batch closure after UID supplies a frozen successor; no join finding added."
+    }
+  ],
+  "qualified_unaffected_scope": [
+    "Whole old module AST inverse succeeds after removing exactly the new test and the two import additions. Old 16 top-level definitions are literal-held; one new selector, one case, no reserved request parameter.",
+    "The new test calls the exact original positive-RTT PAPER subject once with actual initial_inputs and monkeypatch. No substitute fixture, fake Runtime or changed subject assertions. The old subject retains its actual original setup, PAGE/HTTP observers, 61-peer and budget inputs.",
+    "The new test asserts the existing cost and copy-contributor flags False and does not set them, monitoring masks, clocks, data, budgets or policies.",
+    "Immediate faulthandler.dump_traceback only: no dump_traceback_later/cancel calls, so the existing pytest 120-second watchdog is not replaced or cancelled. No C-stack/locals/environment/argument-value sampling added.",
+    "The sampler alone opens/writes/closes its FD through a with block. Sampling waits two seconds and performs at most24 dumps. Main reads only after join and is_alive false; unconfirmed retirement is reported UNKNOWN.",
+    "Main reads at most131073 bytes and emits at most131072 traceback payload bytes, plus fixed metadata framing. Cap crossing or exhausting24 samples is marked overflow_UNKNOWN. Full-stack writes can cross the file threshold by one dump; this is not represented as exact bounded disk size or complete observation.",
+    "Sampler exceptions are recorded as class names and the FD context retires. The retained extracted stdlib envelope proves only that limited sampler exercise, not genuine PAPER progress, cause or acceptance.",
+    "All other Git entry modes/OIDs are held, including product/quality test/config/PAGE defining inputs. This is Git metadata equality, not all-physical raw qualification."
+  ],
+  "review_limits": [
+    "ONE output-preservation finding only. No independent join finding is asserted without its causal precondition.",
+    "No project/test import or execution, runtime probe, tests, PG, native, Docker, SSH/network, source/HF edit or protected NAME filesystem Path/stat/read/hash by reviewer.",
+    "New observer case remains UNRUN in the frozen packet. Root reports current PG has not started due workflow Win206; no gate or runtime acceptance inferred.",
+    "Earlier original PAPER failures, clock/timeout cause UNKNOWN, quality71 results and source-only versus full-phase debts retain their original scopes."
+  ],
+  "preparation_history": [
+    "The first metadata check expected only the immediate commit's two changed paths, but proof.base3441 also contains a preceding AGENTS claim change. That readonly assertion failed and was not counted as success. Bounded Git diff confirmed the actual three-path cohort; the corrected full metadata/old-module inverse passed. No source/index/test mutation occurred."
+  ],
+  "owner_next": "UID owns the exact test-only output fix under Root's existing lease. Root owns current PG/runtime and final acceptance; reviewer will close this SAME finding only against an immutable successor."
+}

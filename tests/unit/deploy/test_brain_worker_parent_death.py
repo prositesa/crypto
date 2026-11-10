@@ -18,7 +18,6 @@ import os
 import select
 import signal
 import struct
-import subprocess
 import sys
 from contextlib import suppress
 from pathlib import Path
@@ -429,14 +428,11 @@ def _scenario(  # noqa: C901, PLR0912, PLR0915 -- One owned-process lifecycle.
 
 @pytest.mark.parametrize("case", _CASES)
 def test_native_worker_parent_death_guard_in_isolated_coordinator(case: str) -> None:
-    result = subprocess.run(
+    result = run_bounded(
         [sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--coordinator", case],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-        timeout=15,
-        start_new_session=True,
+        cwd=Path.cwd(),
+        env=dict(os.environ),
+        timeout_s=15,
     )
     assert result.returncode == 0, result.stderr
     assert len(result.stdout) <= 1024

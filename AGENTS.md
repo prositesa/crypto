@@ -1511,3 +1511,5 @@ Schedule preinvoke metadata (2026-11-10): authenticating a dependency after a he
 Quality PAPER stack diagnostic: own finite Event/thread dump_traceback only; preserve pytest120s watchdog (never replace/cancel it), no values/locals/C-stack or product hooks. Sampler owns its output descriptor until exit; join before reading, preserve original failure if observer fails. Root alone dispatches runtime.
 
 85. Bounded diagnostic output must preserve the exact active subject exception even if fallback output raises ValueError or another Exception. Without an active subject error, observer output failure must propagate rather than create false GREEN. Verify closed-output behaviour with an isolated stdlib envelope; never infer a product failure cause from this observer defect.
+
+86. Two-kind strict field-schema reuse must dispatch by defining original types, validate immutable schema and all consumed annotation/builtin/function operands before getters, and refuse missing/changed resolver instead of falling back for original types. Nested strict copies and independent Store copies remain mandatory; no readiness/performance claim from source optimization.

@@ -238,6 +238,32 @@ try:
     elif damage == 'annotation':
         before = kind.__annotations__[field]
         kind.__annotations__[field] = object
+    elif damage in ('annotator_alias', 'annotator_code', 'annotation_cache_clear'):
+        before = (kind.__annotate__, kind.__annotations__, vars(kind)['__annotate_func__'])
+        if damage == 'annotator_alias':
+            kind.__annotate__ = donor
+        elif damage == 'annotator_code':
+            target = kind.__annotate__
+            code_before = target.__code__
+            target.__code__ = donated_code(target)
+        else:
+            del kind.__annotations__
+            assert kind.__annotate__ is None
+    elif damage in ('annotation_key', 'field_map_key'):
+        target = (kind.__annotations__ if damage == 'annotation_key'
+            else vars(kind)['__dataclass_fields__'])
+        before = tuple(target.items())
+        class ForeignKey:
+            def __hash__(self):
+                calls.append('foreign hash')
+                return hash(field)
+            def __eq__(self, other):
+                calls.append('foreign equality')
+                raise AssertionError('foreign key equality executed')
+        target.clear()
+        for name, item in before:
+            target[ForeignKey() if name == field else name] = item
+        calls.clear()  # Fixture insertion is not the guarded subject.
     elif damage == 'field_definition':
         target = vars(kind)['__dataclass_fields__'][field]
         before = target.name
@@ -279,6 +305,15 @@ finally:
         del kind.__getattribute__
     elif damage == 'annotation':
         kind.__annotations__[field] = before
+    elif damage in ('annotator_alias', 'annotator_code', 'annotation_cache_clear'):
+        if damage == 'annotator_code':
+            target.__code__ = code_before
+        kind.__annotate__ = before[0]
+        kind.__annotations__ = before[1]
+        kind.__annotate_func__ = before[2]
+    elif damage in ('annotation_key', 'field_map_key'):
+        target.clear()
+        target.update(before)
     elif damage == 'field_definition':
         target.name = before
     elif damage in ('field_class_slot', 'field_class_type', 'field_class_getattribute'):
@@ -305,6 +340,11 @@ assert calls == []
         "slot",
         "getattribute",
         "annotation",
+        "annotator_alias",
+        "annotator_code",
+        "annotation_cache_clear",
+        "annotation_key",
+        "field_map_key",
         "field_definition",
         "field_class_slot",
         "field_class_type",

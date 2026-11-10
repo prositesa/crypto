@@ -98,3 +98,8 @@ Defining read origins (2026-11-10, same-fix prevention): validate original defin
 
 
 Defining absence identity (2026-11-10, native collection failure): preserve one original missing-field marker across snapshot capture and comparison when extracting helpers. Different object() sentinels refuse unchanged genuine classes. Keep every surface/Code/closure check, and qualify a supported original healthy import before native collection. Old source review is historical/refuted when an actual execution exposes a missed cause; never relabel zero collected tests as passes.
+
+
+Checked-copy virtual annotations (2026-11-10): Python3.14 native type annotation getters may retain cached annotations outside vars(class). Capture original native annotation descriptors and virtual annotator at defining completion; prove descriptor type/owner/name/binding and annotator function/Code/globals/closure/cells/defaults BEFORE annotation getter/evaluation. Check exact cached dict identity and every original member before value getters. Cache deletion changes the virtual annotator to None; refuse its changed binding before reading annotations. Restore actual native setter side effects, including original __annotate_func__ namespace storage, in negative controls. No annotation/schema/value cache replaces normal strict constructors or grants readiness.
+
+قبل lookup في annotations أو خريطة Field الأصلية، ارفض المفاتيح غير str الأصلية حتى لا يُستدعى hash أو equality أجنبي. مقارنة kwdefaults تبقى بهوية الأعضاء بعد فحص المفاتيح والطول، لا بمساواة قيم أجنبية.

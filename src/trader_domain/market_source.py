@@ -12,7 +12,7 @@ from decimal import Decimal
 from enum import Enum, StrEnum
 from math import isfinite
 from threading import Lock
-from types import FunctionType, UnionType
+from types import FunctionType, GetSetDescriptorType, UnionType
 from typing import (
     Annotated,
     Any,
@@ -1006,15 +1006,25 @@ def _checked_market_class_definition(
         for owner in owners
         if owner is not object
     )
-    annotations = tuple(
-        (
-            owner,
-            vars(owner).get("__annotations__"),
-            tuple(vars(owner).get("__annotations__", {}).items()),
+    annotations = []
+    annotate_descriptor = vars(type)["__annotate__"]
+    annotations_descriptor = vars(type)["__annotations__"]
+    for owner in mro:
+        if owner is object:
+            continue
+        annotate = annotate_descriptor.__get__(owner, type)
+        declared = annotations_descriptor.__get__(owner, type)
+        annotations.append(
+            (
+                owner,
+                annotate_descriptor,
+                annotations_descriptor,
+                annotate,
+                None if annotate is None else _checked_market_function_role(None, annotate),
+                declared,
+                tuple(declared.items()),
+            )
         )
-        for owner in mro
-        if owner is not object
-    )
     field_rows = tuple(
         (
             name,
@@ -1038,7 +1048,7 @@ def _checked_market_class_definition(
         )
         for name, spec in specs.items()
     )
-    return kind, mro, surfaces, annotations, specs, field_rows, tuple(fields(kind))
+    return kind, mro, surfaces, tuple(annotations), specs, field_rows, tuple(fields(kind))
 
 
 def _require_checked_market_class(definition: tuple[Any, ...]) -> None:
@@ -1051,25 +1061,70 @@ def _require_checked_market_class(definition: tuple[Any, ...]) -> None:
         raise TypeError("the original checked market class is required")
     absent = object()
     for owner, owner_mro, image in surfaces:
-        if len(owner.__mro__) != len(owner_mro) or any(
-            current is not original
-            for current, original in zip(owner.__mro__, owner_mro, strict=True)
-        ):
-            raise TypeError("the original checked market field class is required")
         current = vars(owner)
-        if len(current) != len(image) or any(
-            current.get(name, absent) is not item for name, item in image
+        if (
+            len(owner.__mro__) != len(owner_mro)
+            or any(
+                current_base is not original
+                for current_base, original in zip(owner.__mro__, owner_mro, strict=True)
+            )
+            or len(current) != len(image)
+            or any(current.get(name, absent) is not item for name, item in image)
         ):
             raise TypeError("the original checked market storage is required")
-    for owner, declared, items in annotations:
-        current = vars(owner).get("__annotations__")
-        if current is not declared or (
-            current is not None
-            and (
-                type(current) is not dict
-                or len(current) != len(items)
-                or any(current.get(name, absent) is not item for name, item in items)
+    for (
+        owner,
+        annotate_descriptor,
+        annotations_descriptor,
+        annotate,
+        role,
+        declared,
+        items,
+    ) in annotations:
+        if any(
+            type(descriptor) is not GetSetDescriptorType
+            or vars(type).get(name) is not descriptor
+            or cast("GetSetDescriptorType", descriptor).__objclass__ is not type
+            or cast("GetSetDescriptorType", descriptor).__name__ != name
+            for descriptor, name in (
+                (annotate_descriptor, "__annotate__"),
+                (annotations_descriptor, "__annotations__"),
             )
+        ):
+            raise TypeError("the original checked market annotation descriptor is required")
+        current_annotate = annotate_descriptor.__get__(owner, type)
+        if current_annotate is not annotate:
+            raise TypeError("the original checked market annotator is required")
+        if role is not None:
+            _, function, code, namespace, closure, cells, defaults, kwdefaults, kwitems = role
+            if (
+                type(current_annotate) is not FunctionType
+                or current_annotate is not function
+                or function.__code__ is not code
+                or function.__globals__ is not namespace
+                or function.__closure__ is not closure
+                or len(function.__closure__ or ()) != len(cells)
+                or any(
+                    cell.cell_contents is not item
+                    for cell, item in zip(function.__closure__ or (), cells, strict=True)
+                )
+                or function.__defaults__ is not defaults
+                or function.__kwdefaults__ is not kwdefaults
+                or any(type(name) is not str for name in function.__kwdefaults__ or {})
+                or len(function.__kwdefaults__ or {}) != len(kwitems)
+                or any(
+                    (function.__kwdefaults__ or {}).get(name) is not original
+                    for name, original in kwitems
+                )
+            ):
+                raise TypeError("the original checked market annotator code is required")
+        current = annotations_descriptor.__get__(owner, type)
+        if (
+            current is not declared
+            or type(current) is not dict
+            or len(current) != len(items)
+            or any(type(name) is not str for name in current)
+            or any(current.get(name, absent) is not item for name, item in items)
         ):
             raise TypeError("the original checked market annotations are required")
     current_specs = vars(kind).get("__dataclass_fields__")
@@ -1077,15 +1132,15 @@ def _require_checked_market_class(definition: tuple[Any, ...]) -> None:
         current_specs is not specs
         or type(current_specs) is not dict
         or len(current_specs) != len(field_rows)
-    ):
-        raise TypeError("the original checked market fields are required")
-    for name, spec, spec_kind, attributes in field_rows:
-        if (
+        or any(type(name) is not str for name in current_specs)
+        or any(
             current_specs.get(name, absent) is not spec
             or type(spec) is not spec_kind
             or any(getattr(spec, attribute) is not original for attribute, original in attributes)
-        ):
-            raise TypeError("the original checked market fields are required")
+            for name, spec, spec_kind, attributes in field_rows
+        )
+    ):
+        raise TypeError("the original checked market fields are required")
     current_fields = fields(kind)
     if len(current_fields) != len(declared_fields) or any(
         current is not original

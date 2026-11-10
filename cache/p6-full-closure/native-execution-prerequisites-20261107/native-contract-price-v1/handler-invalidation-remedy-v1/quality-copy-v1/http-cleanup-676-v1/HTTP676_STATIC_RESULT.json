@@ -1,0 +1,41 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "tests/contract/transport/test_lifecycle.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file left unchanged"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/contract/transport/test_lifecycle.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "tests/contract/transport/test_lifecycle.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file"
+    }
+  ],
+  "recording": "observed exact terminal tool output; no checks replayed to create this record",
+  "runtime_cases": "3 UNRUN"
+}

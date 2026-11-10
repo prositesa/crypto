@@ -1,0 +1,230 @@
+{
+  "format": "root.actual-user-u0-projection.v1",
+  "utc": "2026-11-10T16:14:27.164077+00:00",
+  "provenance": "Structured projection of user-pasted RouterOS command results in this chat; NOT a verbatim terminal transcript. Original raw U0-01/02/03 retained separately. No environment values reproduced.",
+  "original_list_commands": 40,
+  "original_list_received": 40,
+  "command30_replaced_before_user_execution": "Allowlisted getters for id/name/root-dir/layer-dir/mountlists replace broad /container/print detail because command5 unexpectedly emitted env-current.",
+  "router": {
+    "version": "7.25",
+    "architecture": "arm64",
+    "cpus": 16,
+    "memory_GiB": 16,
+    "board": "CCR2116-12G-4S+"
+  },
+  "nvme1": {
+    "mounted": true,
+    "rw": true,
+    "fs": "ext4",
+    "size": 1000204886016,
+    "free": 781444108288
+  },
+  "startup": {
+    "script": "start-trader-vps",
+    "wait_nvme_seconds_max": 180,
+    "starts_only": "trader-vps",
+    "recorder_after_delay_seconds": 15,
+    "other_scheduler": "auto-classify-devices; complete source inspects waiting DHCP leases and flushes DNS, no container calls"
+  },
+  "carrier": {
+    "container_id": "*4",
+    "name": "trader-test",
+    "image_file": "nvme1/trader-test-0.1.3-arm64.tar",
+    "tag": "0.1.3",
+    "root": "/nvme1/test/root2",
+    "layers": "/nvme1/test/layers2",
+    "mountlist": "test",
+    "data_mount_id": "*5",
+    "data_mount_src": "/nvme1/test/data",
+    "data_mount_dst": "/data",
+    "data_mount_mode": "rw",
+    "start_on_boot": false,
+    "privileged": false,
+    "memory_high_GiB": 5,
+    "memory_max_GiB": 6,
+    "default_healthcheck_cmd": "",
+    "image_id_print_and_actual_getter": "f4a9c3f03d727dd705729aacfafead02af33b4f8fa852d17be0f933a43974d47"
+  },
+  "config": {
+    "layer_dir": "/nvme1/containers/layers",
+    "tmpdir": "/nvme1/containers/tmp"
+  },
+  "existing_containers": [
+    {
+      "id": "*1",
+      "name": "trader-vps",
+      "root": "/nvme1/vps/root",
+      "layers": "/nvme1/containers/layers",
+      "mounts": "vps"
+    },
+    {
+      "id": "*4",
+      "name": "trader-test",
+      "root": "/nvme1/test/root2",
+      "layers": "/nvme1/test/layers2",
+      "mounts": "test"
+    },
+    {
+      "id": "*9",
+      "name": "trader-test2",
+      "root": "/nvme1/test2/root",
+      "layers": "/nvme1/test2/layers",
+      "mounts": "test2"
+    },
+    {
+      "id": "*A",
+      "name": "trader-test3",
+      "root": "/nvme1/test3/root",
+      "layers": "/nvme1/test3/layers",
+      "mounts": "test3"
+    }
+  ],
+  "mounts": {
+    "total": 12,
+    "all_modes": "rw",
+    "each_list": [
+      "test",
+      "test2",
+      "test3",
+      "vps"
+    ],
+    "destinations_each": [
+      "/home/trader",
+      "/data",
+      "/etc/ssh/keys"
+    ]
+  },
+  "veths_running": {
+    "veth-test": "172.31.0.3/24",
+    "veth-test2": "172.31.0.4/24",
+    "veth-test3": "172.31.0.5/24",
+    "veth-vps": "172.31.0.2/24"
+  },
+  "absence_censuses": {
+    "address_172_31_8": "EMPTY",
+    "route_172_31_8": "EMPTY",
+    "container_si9b": "EMPTY",
+    "mountlist_si9b": "EMPTY",
+    "envlist_si9b_count": 0,
+    "file_si9b": "EMPTY"
+  },
+  "inspected_syntax": {
+    "container_add_and_set": true,
+    "mount_add_mode": true,
+    "shell": [
+      "as-value",
+      "cmd",
+      "line-separator",
+      "no-sh",
+      "timeout",
+      "user",
+      "workdir"
+    ],
+    "file_copy": [
+      "<number>",
+      "name"
+    ],
+    "file_add": [
+      "contents",
+      "name",
+      "type"
+    ],
+    "container_stop": [
+      "<numbers>"
+    ],
+    "file_remove": [
+      "<numbers>"
+    ],
+    "env_remove": [
+      "<numbers>"
+    ],
+    "mount_get": [
+      "<number>",
+      "<value-name>",
+      "as-string",
+      "as-string-value"
+    ]
+  },
+  "mount_mode_completions": [
+    "ro",
+    "ro,noexec",
+    "rw",
+    "rw,noexec"
+  ],
+  "logging": {
+    "memory_action_name": "memory",
+    "lines": 1000,
+    "stop_on_full": false,
+    "current_count": 1000,
+    "rules": {
+      "info": "memory",
+      "error": "memory",
+      "warning": "memory",
+      "critical": "echo"
+    },
+    "required_floor_unchanged": 4096,
+    "disposition": "P-ROS12_HOLD_NO_CONFIG_CHANGE"
+  },
+  "parent_directory": {
+    "name": "nvme1/test",
+    "type": "directory",
+    "last_modified": "2026-11-05 17:36:12",
+    "id": "**7JSDYAir9oA0n9OXBbgy",
+    "id_repeated_stable": true,
+    "id_grammar": "Opaque file identifier; do not impose container HEX grammar"
+  },
+  "commands35_40_results_in_order": [
+    "num",
+    "nil",
+    0,
+    "/nvme1",
+    "ab",
+    0
+  ],
+  "actual_getter_followups": {
+    "image-id": {
+      "supported": true,
+      "matches_print": true
+    },
+    "status": {
+      "supported": false,
+      "exact_error": "input does not match any value of value-name"
+    },
+    "completion": {
+      "running": true,
+      "stopped": true,
+      "starting": true,
+      "stopping": true,
+      "deleting": true,
+      "downloading/extracting": true,
+      "download/extract failed": true,
+      "starting-with-healthcheck": true,
+      "healthy": true,
+      "unhealthy": true,
+      "healthcheck-status": true
+    },
+    "running": {
+      "actual_print": "true"
+    },
+    "stopped": {
+      "actual_print": "",
+      "actual_type": "nil",
+      "context": "The same carrier is RUNNING; not an actual stopped-state observation"
+    },
+    "healthcheck-status": {
+      "actual_print": "",
+      "disposition": "NO_HEALTH_SUCCESS_CREDIT"
+    }
+  },
+  "still_open": [
+    "Governed no-env allowlist U0 successor",
+    "State predicates rebind from actual flag fields; actual STOPPED value only from future U1",
+    "P-ROS12 log capacity solution; floor4096 retained",
+    "Actual U1 identities and field modes",
+    "Root stage1/final ACK and actual ACK size",
+    "Protected role window, actual role execution, cleanup and acceptance"
+  ],
+  "router_effects_performed_by_root": false,
+  "stage1_or_final_ACK_created": false,
+  "protected_window_open": false
+}

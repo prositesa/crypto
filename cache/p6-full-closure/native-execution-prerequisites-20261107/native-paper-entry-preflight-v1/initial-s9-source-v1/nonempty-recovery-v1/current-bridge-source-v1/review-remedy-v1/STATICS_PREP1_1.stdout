@@ -1,0 +1,46 @@
+unformatted: File would be reformatted
+    --> src\trader\risk\native_paper.py:5451:57
+     |
+5450 | for _operating_role in (
+     -     *(_role for _name, _role in _operating_metadata[5]), *_operating_metadata[6]
+5451 +     *(_role for _name, _role in _operating_metadata[5]),
+5452 +     *_operating_metadata[6],
+5453 | ):
+--------------------------------------------------------------------------------
+5475 | del (
+     -     _operating_parent, _operating_home, _operating_metadata,
+     -     _operating_name, _operating_role, _operating_function,
+5476 +     _operating_parent,
+5477 +     _operating_home,
+5478 +     _operating_metadata,
+5479 +     _operating_name,
+5480 +     _operating_role,
+5481 +     _operating_function,
+5482 | )
+     |
+
+unformatted: File would be reformatted
+    --> src\trader\risk\paper_prepared.py:1071:57
+     |
+1070 | for _operating_role in (
+     -     *(_role for _name, _role in _operating_metadata[5]), *_operating_metadata[6]
+1071 +     *(_role for _name, _role in _operating_metadata[5]),
+1072 +     *_operating_metadata[6],
+1073 | ):
+--------------------------------------------------------------------------------
+1143 | del (
+     -     _operating_parent, _operating_home, _operating_metadata,
+     -     _operating_name, _operating_role, _operating_function,
+     -     _operating_native_module, _operating_origin,
+1144 +     _operating_parent,
+1145 +     _operating_home,
+1146 +     _operating_metadata,
+1147 +     _operating_name,
+1148 +     _operating_role,
+1149 +     _operating_function,
+1150 +     _operating_native_module,
+1151 +     _operating_origin,
+1152 | )
+     |
+
+2 files would be reformatted, 3 files already formatted

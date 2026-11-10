@@ -1,0 +1,19 @@
+[admin@ALBALAWI_ROUTER] > /system/script/print detail where name=start-trader-vps
+0  name="start-trader-vps" owner="admin"
+   policy=read,write,test dont-require-permissions=no
+   last-started=2026-10-23 14:50:29 run-count=4
+   source=:local n 0; :while (([:len [/disk/find where
+      slot="nvme1" and mount-point="nvme1"]] = 0) and
+      ($n < 36)) do={:delay 5s; :set n ($n + 1)}; :if
+      ([:len [/disk/find where slot="nvme1" and mount-
+      point="nvme1"]] = 0) do={:log error "trader-vps:
+      nvme1 not mounted after 3 minutes, container not
+      started"} else={/container/start [/container/find
+      where name="trader-vps"]; :log info "trader-vps:
+      nvme1 mounted, container started"; :delay 15s;
+      /container/shell [/container/find where
+      name="trader-vps"] user=trader
+      cmd="/data/recorder/start-recorder.sh"; :log info
+      "trader-vps: tape recorder start requested"}
+[admin@ALBALAWI_ROUTER] >
+[admin@ALBALAWI_ROUTER] >

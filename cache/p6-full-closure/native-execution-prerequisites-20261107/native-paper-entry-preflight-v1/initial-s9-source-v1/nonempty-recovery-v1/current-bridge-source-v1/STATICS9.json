@@ -1,0 +1,83 @@
+{
+  "results": [
+    {
+      "name": "RUFF9",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_recovery.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/risk/paper_prepared.py",
+        "tests/unit/service/test_native_paper_operating_recovery.py",
+        "--output-format",
+        "concise"
+      ],
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "FORMAT9",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_recovery.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/risk/paper_prepared.py",
+        "tests/unit/service/test_native_paper_operating_recovery.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0321fffcb91606a42c0a19d8c1121d5c544379d663821fce616c71a7bb62f6b5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "MYPY9",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_recovery.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/risk/paper_prepared.py",
+        "tests/unit/service/test_native_paper_operating_recovery.py",
+        "--no-incremental"
+      ],
+      "exit": 0,
+      "stdout_sha256": "050c52a2b0c61e8b681ef5c485e0bc03340b8d55148e0acef27d744c8be42033",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_before": {
+    "src/trader/sys/service/paper_financial_source.py": "eefec8b35fdedd6372e1e26e257f9cc3f713f4bd31252e7317bbbd24920d2ce4",
+    "src/trader/sys/service/paper_recovery.py": "eefd8bbf751009274056a222730e0ea5f6790322b3aca315ece6a84f18d92176",
+    "src/trader/sys/service/paper_runtime.py": "177e371d8e5c55e408f2b4e3360fd74e34aaf9b434804fc5b41fc4023c2ed8c4",
+    "src/trader/store/repos/paper.py": "5edcd25cb1d4308fd2668c1185bbe46af0cd730712fc18f0e5809d487f673a5a",
+    "src/trader/risk/native_paper.py": "f227cfedd612bcf417f8aafb7cc7db1ffdfa7021e72e448a8467271b0faec714",
+    "src/trader/risk/paper_prepared.py": "4c61e65a02b662e29bf3c645adc31fb2a94a7062c81f39d83def3fab828b648e",
+    "tests/unit/service/test_native_paper_operating_recovery.py": "a420b01130e3940ec69e37b860e076f6af0f8fcd4db3e8c7fa7730c927a5c58f"
+  },
+  "source_after": {
+    "src/trader/sys/service/paper_financial_source.py": "eefec8b35fdedd6372e1e26e257f9cc3f713f4bd31252e7317bbbd24920d2ce4",
+    "src/trader/sys/service/paper_recovery.py": "eefd8bbf751009274056a222730e0ea5f6790322b3aca315ece6a84f18d92176",
+    "src/trader/sys/service/paper_runtime.py": "177e371d8e5c55e408f2b4e3360fd74e34aaf9b434804fc5b41fc4023c2ed8c4",
+    "src/trader/store/repos/paper.py": "5edcd25cb1d4308fd2668c1185bbe46af0cd730712fc18f0e5809d487f673a5a",
+    "src/trader/risk/native_paper.py": "f227cfedd612bcf417f8aafb7cc7db1ffdfa7021e72e448a8467271b0faec714",
+    "src/trader/risk/paper_prepared.py": "4c61e65a02b662e29bf3c645adc31fb2a94a7062c81f39d83def3fab828b648e",
+    "tests/unit/service/test_native_paper_operating_recovery.py": "a420b01130e3940ec69e37b860e076f6af0f8fcd4db3e8c7fa7730c927a5c58f"
+  },
+  "source_held": true
+}

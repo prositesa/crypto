@@ -1,0 +1,135 @@
+diff --git a/tests/contract/transport/test_lifecycle.py b/tests/contract/transport/test_lifecycle.py
+index a065b061c..81d20ea8e 100644
+--- a/tests/contract/transport/test_lifecycle.py
++++ b/tests/contract/transport/test_lifecycle.py
+@@ -10,7 +10,8 @@ import asyncio
+ import http.client
+ import socket
+ import threading
+-from collections.abc import Callable
++from collections.abc import Awaitable, Callable
++from typing import cast
+ 
+ import httpcore2
+ import pytest
+@@ -31,6 +32,7 @@ from tests.contract.transport.fake_server import (
+     silence,
+     slow_respond,
+ )
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from trader.adapters.base.transport import (
+     FaultClass,
+     FaultPhase,
+@@ -477,3 +479,112 @@ def test_loopback_stop_joins_worker_published_during_acceptor_shutdown(
+         _cleanup_shutdown_race(
+             server, workers, peer, (publish_worker, release_worker), original_join
+         )
++
++
++async def _httpx2_retirement_outcome(
++    httpx2_harness: Harness,
++    monkeypatch: pytest.MonkeyPatch,
++    server: LoopbackServer,
++    peer_eof: threading.Event,
++    termination: str,
++) -> tuple[bool, bool | None, int]:
++    loop = asyncio.get_running_loop()
++    original = cast(
++        "Callable[..., Awaitable[tuple[asyncio.Transport, asyncio.BaseProtocol]]]",
++        loop.create_connection,
++    )
++    connected: list[asyncio.Transport] = []
++    caller: asyncio.Task[HttpResponse] | None = None
++
++    async def connect(
++        *args: object, **kwargs: object
++    ) -> tuple[asyncio.Transport, asyncio.BaseProtocol]:
++        actual = await original(*args, **kwargs)
++        connected.append(actual[0])
++        if termination == "caller_cancel":
++            assert caller is not None
++            loop.call_soon(caller.cancel)
++        return actual
++
++    monkeypatch.setattr(loop, "create_connection", connect)
++    transport = _httpx2(httpx2_harness, server.origin)
++    try:
++        limits = (
++            deadlines(read_ms=9_000, total_ms=500)
++            if termination == "total_deadline"
++            else deadlines(
++                connect_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++                read_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++                total_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++            )
++        )
++        caller = asyncio.create_task(transport.send(get(server.origin), limits))
++        if termination == "caller_cancel":
++            with pytest.raises(asyncio.CancelledError):
++                await caller
++        elif termination == "total_deadline":
++            with pytest.raises(TransportFault) as caught:
++                await caller
++            assert caught.value.phase is FaultPhase.READ
++            assert caught.value.fault_class is FaultClass.TIMEOUT
++        else:
++            response = await caller
++            assert response.status == 200
++            assert response.body == b'{"ok":true}'
++        # Original close must retire the actual client, not just set idle/closed.
++        await transport.aclose()
++        eof = (
++            None
++            if termination == "response"
++            else await asyncio.to_thread(peer_eof.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
++        )
++        closed = all(item.is_closing() for item in connected)
++        return closed, eof, len(connected)
++    finally:
++        if caller is not None and not caller.done():
++            caller.cancel()
++            with pytest.raises(asyncio.CancelledError):
++                await caller
++        await transport.aclose()
++        for item in connected:
++            item.close()
++        # Complete only the exact transports owned by this local regression.
++        await asyncio.sleep(0)
++
++
++@pytest.mark.parametrize("termination", ["caller_cancel", "total_deadline", "response"])
++def test_httpx2_real_connection_is_retired_before_request_completion(
++    httpx2_harness: Harness, monkeypatch: pytest.MonkeyPatch, termination: str
++) -> None:
++    """Actual socket handoff, body deadline and healthy completion retain no live socket.
++
++    Cancellation is scheduled only after the original loop returns its real transport.
++    It therefore tests the library's connect-task-group handoff, not a fake client close.
++    The recorded pre-cleanup result is the oracle; finally closes only our exact handles
++    on a failing baseline so the regression does not add unrelated teardown warnings.
++    """
++    peer_eof = threading.Event()
++
++    def await_eof(conn: Conn) -> None:
++        try:
++            conn.sock.settimeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
++            while conn.sock.recv(4096):
++                pass
++            peer_eof.set()
++        except TimeoutError:
++            pass
++        finally:
++            conn.close()
++
++    server = httpx2_harness.server(respond() if termination == "response" else await_eof)
++
++    closed, eof, count = run(
++        _httpx2_retirement_outcome(httpx2_harness, monkeypatch, server, peer_eof, termination)
++    )
++    assert count == 1
++    assert closed, "original request/client close left its real connection open"
++    if termination == "response":
++        assert eof is None  # The healthy server initiates close; no peer-EOF claim.
++    else:
++        assert eof is True, "original request/client close did not deliver EOF to its real peer"
++    assert server.connections == 1

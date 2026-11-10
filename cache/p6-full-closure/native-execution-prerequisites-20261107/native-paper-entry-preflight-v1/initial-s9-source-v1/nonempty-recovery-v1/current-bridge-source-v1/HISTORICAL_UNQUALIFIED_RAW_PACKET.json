@@ -1,0 +1,108 @@
+{
+  "kind": "FROZEN_SOURCE_WIP_NOT_READY_NOT_NATIVE",
+  "at_utc": "2026-11-10T15:27:06.354981+00:00",
+  "branch": "codex/p5-paper-operating-recovery",
+  "base": "9e2297c15a35f0feb91e7c0eba549faaac7d52c8",
+  "claim": "47929f2a9",
+  "owner": "Root coordinator / E11 source author / win-naji",
+  "source_head": "5e7740254d7a3fd218bee385622c1a8a75a83712",
+  "actual_tracked_count": 2566,
+  "outside_changed_exact": 2556,
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader/risk/native_paper.py",
+    "src/trader/risk/paper_prepared.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/sys/service/paper_recovery.py",
+    "src/trader/sys/service/paper_runtime.py",
+    "tests/unit/service/test_native_paper_operating_recovery.py"
+  ],
+  "product_count": 6,
+  "test_files": 1,
+  "docs": 3,
+  "source_inverses": {
+    "old_named": 540,
+    "exact": 521,
+    "declared_inverse": 19,
+    "prepared_prefix_bytes": 43476,
+    "Recon_whole_exact": true,
+    "old11_cases_held": true
+  },
+  "selectors": [
+    {
+      "name": "test_native_recovery_math_defining_completion_before_first_consumer",
+      "cases": 5
+    },
+    {
+      "name": "test_actual_genesis_census_cannot_stand_in_for_completed_order_recovery",
+      "cases": 1
+    },
+    {
+      "name": "test_operating_capture_defining_origin_before_source_consumer",
+      "cases": 9
+    },
+    {
+      "name": "test_actual_operating_bridge_reads_genesis_without_inventing_completed_primary",
+      "cases": 1
+    },
+    {
+      "name": "test_unknown_inventory_is_never_an_empty_recovery_census",
+      "cases": 3
+    },
+    {
+      "name": "test_actual_source_refuses_unissued_recovery_before_donated_fields",
+      "cases": 2
+    },
+    {
+      "name": "test_operating_runtime_defining_completion_before_callbacks",
+      "cases": 8
+    },
+    {
+      "name": "test_actual_operating_runtime_requires_original_constructor_before_callback",
+      "cases": 2
+    }
+  ],
+  "expanded_cases": 31,
+  "all31_tests": "UNRUN",
+  "static_current_inputs": "CURRENT_STATIC_QUALIFICATION.json",
+  "artifacts": [
+    "SOURCE_INVERSE.json",
+    "PROTECTED_LITERAL_METHODS.json",
+    "MODULE_INPUT_QUALIFICATION.json",
+    "FULL_SOURCE_MANIFEST.json",
+    "MISSING_ORIGINAL_PRODUCER.json",
+    "CURRENT_STATIC_QUALIFICATION.json",
+    "PROOF_PREPARATION_FAILURES.json",
+    "NATIVE_FACTOR_PREP1_FAILURE.json"
+  ],
+  "runtime_contract": {
+    "runtime": "restore_operating_risk(*,deadline_ns:int)->tuple[RiskState,...]",
+    "source": "restore_operating_state(runtime,*,deadline_ns:int)->tuple[RiskState,...]",
+    "writer": "operating_state_unit(cut,work,writer)->PreparedStateEvents",
+    "risk": "_restore_operating_async(cut,*,deadline_ns:int)->StateEventsCommitted",
+    "opaque": "Cut/Observation/Operations are DATA; original Source registry+same Work/Task/Writer joins issue; no economic/System permission",
+    "execution": "STATE-only actual RetainedJob/Future/pool/nativeThread/Writer tuple; caller capture only; worker/retire original storage; no newpool/ContextVar",
+    "outcome": "existing DATA-only outcome box; raise process interrupt on original observing Task after actual cleanup; no economic loan",
+    "import_order": "native fixed declarations -> prepared actual EOF -> Runtime original issuance + baseline -> Source consumer",
+    "reload": "old pure math reload does not reissue operating provenance; changed identities held, not fresh blessing"
+  },
+  "explicit_debt": [
+    "genuine original effect receiver/durable closure selector missing",
+    "completed-flat SAMEday newgraph positive not reached",
+    "operating worker-positive/cancellation/barrier acceptance not fabricated",
+    "midnight fact absent -> original UNRESTORED",
+    "Service._start/default caller not leased",
+    "integrated Source review/defaultPG/native/fullgates/build/phase acceptance OPEN"
+  ],
+  "no_author_execution": [
+    "no project/test imports",
+    "no pytest/HOST/native/PG/build",
+    "no Source/Clock/horizon/schema/money relaxation",
+    "no RouterOS/SSH/Root operator act"
+  ],
+  "source_tree": "48a32df95f2f5a87c40404a6bbbcf4e6e325b854",
+  "clean": true
+}

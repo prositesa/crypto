@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-http-handoff-d10-arm",
+ "label": "DIAG-HTTP-HANDOFF-D10-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-HTTP-HANDOFF-D10-ARM-A",
+  "--",
+  "tests/contract/transport/test_lifecycle.py::test_httpx2_real_connection_is_retired_before_request_completion"
+ ],
+ "before": {
+  "utc": "2026-11-10T16:18:11Z",
+  "head": "d10b8e7d8e875a4595f99452d46fbf20db7c4c5a",
+  "tree": "6db1fa81e11263be16fda25b85236d247b7d74d4",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "6930bf474756438ff8e6b618061572fecb206b60c1d8e4e8cc8519401b9ca25f"
+ },
+ "after": {
+  "utc": "2026-11-10T16:19:28Z",
+  "head": "d10b8e7d8e875a4595f99452d46fbf20db7c4c5a",
+  "tree": "6db1fa81e11263be16fda25b85236d247b7d74d4",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "6930bf474756438ff8e6b618061572fecb206b60c1d8e4e8cc8519401b9ca25f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg A: tests/contract/transport/test_lifecycle.py::test_httpx2_real_connection_is_retired_before_request_completion[caller_cancel]",
+  "RED DIAG-HTTP-HANDOFF-D10-ARM-A: router pytest-A: 1 strict finding(s); pytest-A {'failed': 1, 'passed': 2}; .cache/linux-gate/DIAG-HTTP-HANDOFF-D10-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

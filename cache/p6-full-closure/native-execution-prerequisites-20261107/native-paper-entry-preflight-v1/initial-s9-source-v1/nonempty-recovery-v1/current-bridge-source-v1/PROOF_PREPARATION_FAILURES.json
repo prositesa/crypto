@@ -1,0 +1,6 @@
+{
+  "syntax_preparation": "quote-consuming replacement of NEW_ROLES refused by compile BEFORE checker/source write",
+  "dependent_old_checker": "outer exec mistakenly ran previous checker after prep nonzero; expected three undeclared new-role inverses refused; NO tests/gates/source/index mutation",
+  "correction": "structured ast.literal_eval/repr sets and compile before write; caller now checks every dependent exit",
+  "status": "historical PREPARATION FAILURES retained, not product/test acceptance"
+}

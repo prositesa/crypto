@@ -1,0 +1,17 @@
+{
+ "label": "DIAG-HTTP-HANDOFF-D10-ARM-A",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/contract/transport/test_lifecycle.py::test_httpx2_real_connection_is_retired_before_request_completion[caller_cancel]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "2eba6789301f5ad93a1476c5260e532b9d2c902e9753b816b7e8bd5d8f6f84ee",
+   "lines": [
+    "E           AssertionError: original request/client close did not deliver EOF to its real peer",
+    "E           assert False is True"
+   ]
+  }
+ ]
+}

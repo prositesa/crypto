@@ -1,0 +1,1095 @@
+{
+  "head": "a80f5de19b37b5e5a53963c966749fbea1fcdff6",
+  "result_sha256": "6b1058e2f889a7e8622aadd3ccbaabe28411a3e520c00d182ace155be8637f42",
+  "raw_sha256": "d997fb3b54c3169d472b693de730526ef94a8091f2273d8ffc5da906425863ab",
+  "actual_result": {
+    "outcomes": {
+      "error": 1,
+      "failed": 1
+    },
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "router": {
+      "run": "/data/test-runs/DIAG-PAPER-CALLCOST-A80-ARM-A-20261110T152725Z",
+      "stale_lock": "",
+      "swept": [],
+      "host": "root@172.31.0.3",
+      "removed": true
+    }
+  },
+  "cost": {
+    "cost_observer_enabled": true,
+    "cost_measurement": "INCLUSIVE_PREFIX_OVERHEAD_UNQUALIFIED",
+    "cost_count_total_max_ns": {
+      "COST_TYPED_COPY": [
+        6666,
+        14864507349,
+        281133912
+      ],
+      "COST_RISK_PUBLISH": [
+        5264,
+        15877680286,
+        293243187
+      ],
+      "COST_QUALITY_PASS": [
+        23,
+        6040847409,
+        505971951
+      ]
+    },
+    "cost_open": [],
+    "cost_overlap": false
+  },
+  "monitoring_masks": {
+    "global_before": 0,
+    "local_before": [
+      [
+        "GUARDED",
+        0
+      ],
+      [
+        "EXCHANGE",
+        0
+      ],
+      [
+        "SEND_ON",
+        0
+      ],
+      [
+        "COLLECT",
+        0
+      ],
+      [
+        "FAULT",
+        0
+      ],
+      [
+        "COST_QUALITY_PASS",
+        0
+      ],
+      [
+        "COST_RISK_PUBLISH",
+        0
+      ],
+      [
+        "COST_TYPED_COPY",
+        0
+      ],
+      [
+        "PAGE_FETCH",
+        0
+      ],
+      [
+        "PAGE_HTTP",
+        0
+      ],
+      [
+        "PAGE_FAULT",
+        0
+      ],
+      [
+        "PAGE_STORE",
+        0
+      ],
+      [
+        "PAGE_ADD",
+        0
+      ],
+      [
+        "PAGE_PUBLISH",
+        0
+      ]
+    ],
+    "global_active": 0,
+    "local_active": [
+      [
+        "GUARDED",
+        5
+      ],
+      [
+        "EXCHANGE",
+        5
+      ],
+      [
+        "SEND_ON",
+        5
+      ],
+      [
+        "COLLECT",
+        5
+      ],
+      [
+        "FAULT",
+        5
+      ],
+      [
+        "COST_QUALITY_PASS",
+        5
+      ],
+      [
+        "COST_RISK_PUBLISH",
+        5
+      ],
+      [
+        "COST_TYPED_COPY",
+        5
+      ],
+      [
+        "PAGE_FETCH",
+        37
+      ],
+      [
+        "PAGE_HTTP",
+        36
+      ],
+      [
+        "PAGE_FAULT",
+        32
+      ],
+      [
+        "PAGE_STORE",
+        5
+      ],
+      [
+        "PAGE_ADD",
+        37
+      ],
+      [
+        "PAGE_PUBLISH",
+        0
+      ]
+    ],
+    "expected": {
+      "GUARDED": 5,
+      "EXCHANGE": 5,
+      "SEND_ON": 5,
+      "COLLECT": 5,
+      "FAULT": 5,
+      "COST_QUALITY_PASS": 5,
+      "COST_RISK_PUBLISH": 5,
+      "COST_TYPED_COPY": 5,
+      "PAGE_FETCH": 37,
+      "PAGE_HTTP": 36,
+      "PAGE_FAULT": 32,
+      "PAGE_STORE": 5,
+      "PAGE_ADD": 37,
+      "PAGE_PUBLISH": 0
+    },
+    "qualified": true
+  },
+  "page_observation": {
+    "enabled": true,
+    "grade": "UNKNOWN",
+    "overflow": false,
+    "unsupported_or_ambiguous": false,
+    "rows": [
+      {
+        "slot": 1,
+        "task_ordinal": 6,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "1m",
+          "limit": 499,
+          "end_ms": 1794324479999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324514588,
+          "uncertainty_ms": 4
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "1m",
+          "limit": 499,
+          "end_ms": 1794324479999
+        },
+        "http_receipt": {
+          "status": 200,
+          "body_bytes": 47905,
+          "elapsed_ms": 537
+        },
+        "decoded_json": {
+          "count": 499,
+          "first2_utc_ms": [
+            [
+              1794294540000,
+              1794294599999
+            ],
+            [
+              1794294600000,
+              1794294659999
+            ]
+          ],
+          "last2_utc_ms": [
+            [
+              1794324360000,
+              1794324419999
+            ],
+            [
+              1794324420000,
+              1794324479999
+            ]
+          ],
+          "min_open_ms": 1794294540000,
+          "max_close_ms": 1794324479999,
+          "ascending_violations": 0,
+          "gap_intervals": 0,
+          "alignment_violations": 0,
+          "close_after_requested_end": 0
+        },
+        "kline_page": {
+          "end_ms": 1794324479999,
+          "fetched_utc_ns": 1794324515132249014,
+          "forming_dropped": false,
+          "count": 499,
+          "first2_utc_ms": [
+            [
+              1794294540000,
+              1794294599999
+            ],
+            [
+              1794294600000,
+              1794294659999
+            ]
+          ],
+          "last2_utc_ms": [
+            [
+              1794324360000,
+              1794324419999
+            ],
+            [
+              1794324420000,
+              1794324479999
+            ]
+          ],
+          "min_open_ms": 1794294540000,
+          "max_close_ms": 1794324479999,
+          "ascending_violations": 0,
+          "gap_intervals": 0,
+          "alignment_violations": 0,
+          "close_after_requested_end": 0
+        },
+        "store_request": {
+          "symbol": "BTCUSDT",
+          "frame": "1m",
+          "end_ms": 1794324479999
+        },
+        "add_input": {
+          "count": 499,
+          "first2_utc_ms": [
+            [
+              1794294540000,
+              1794294599999
+            ],
+            [
+              1794294600000,
+              1794294659999
+            ]
+          ],
+          "last2_utc_ms": [
+            [
+              1794324360000,
+              1794324419999
+            ],
+            [
+              1794324420000,
+              1794324479999
+            ]
+          ],
+          "min_open_ms": 1794294540000,
+          "max_close_ms": 1794324479999,
+          "ascending_violations": 0,
+          "gap_intervals": 0,
+          "alignment_violations": 0,
+          "close_after_requested_end": 0
+        },
+        "publication": "PUBLISHED",
+        "history_merge": {
+          "added": 499,
+          "unchanged": 0,
+          "replaced": 0,
+          "refused": 0,
+          "trimmed": 0
+        },
+        "store_return": 499
+      },
+      {
+        "slot": 2,
+        "task_ordinal": 7,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "3m",
+          "limit": 499,
+          "end_ms": 1794324419999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324514591,
+          "uncertainty_ms": 4
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "3m",
+          "limit": 499,
+          "end_ms": 1794324419999
+        },
+        "http_receipt": {
+          "status": 200,
+          "body_bytes": 49402,
+          "elapsed_ms": 1039
+        },
+        "decoded_json": {
+          "count": 499,
+          "first2_utc_ms": [
+            [
+              1794234600000,
+              1794234779999
+            ],
+            [
+              1794234780000,
+              1794234959999
+            ]
+          ],
+          "last2_utc_ms": [
+            [
+              1794324060000,
+              1794324239999
+            ],
+            [
+              1794324240000,
+              1794324419999
+            ]
+          ],
+          "min_open_ms": 1794234600000,
+          "max_close_ms": 1794324419999,
+          "ascending_violations": 0,
+          "gap_intervals": 0,
+          "alignment_violations": 0,
+          "close_after_requested_end": 0
+        },
+        "kline_page": {
+          "end_ms": 1794324419999,
+          "fetched_utc_ns": 1794324515634117620,
+          "forming_dropped": false,
+          "count": 499,
+          "first2_utc_ms": [
+            [
+              1794234600000,
+              1794234779999
+            ],
+            [
+              1794234780000,
+              1794234959999
+            ]
+          ],
+          "last2_utc_ms": [
+            [
+              1794324060000,
+              1794324239999
+            ],
+            [
+              1794324240000,
+              1794324419999
+            ]
+          ],
+          "min_open_ms": 1794234600000,
+          "max_close_ms": 1794324419999,
+          "ascending_violations": 0,
+          "gap_intervals": 0,
+          "alignment_violations": 0,
+          "close_after_requested_end": 0
+        },
+        "store_request": {
+          "symbol": "BTCUSDT",
+          "frame": "3m",
+          "end_ms": 1794324419999
+        },
+        "add_input": {
+          "count": 499,
+          "first2_utc_ms": [
+            [
+              1794234600000,
+              1794234779999
+            ],
+            [
+              1794234780000,
+              1794234959999
+            ]
+          ],
+          "last2_utc_ms": [
+            [
+              1794324060000,
+              1794324239999
+            ],
+            [
+              1794324240000,
+              1794324419999
+            ]
+          ],
+          "min_open_ms": 1794234600000,
+          "max_close_ms": 1794324419999,
+          "ascending_violations": 0,
+          "gap_intervals": 0,
+          "alignment_violations": 0,
+          "close_after_requested_end": 0
+        },
+        "publication": "PUBLISHED",
+        "history_merge": {
+          "added": 499,
+          "unchanged": 0,
+          "replaced": 0,
+          "refused": 0,
+          "trimmed": 0
+        },
+        "store_return": 499
+      },
+      {
+        "slot": 3,
+        "task_ordinal": 8,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "5m",
+          "limit": 499,
+          "end_ms": 1794324299999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324514593,
+          "uncertainty_ms": 4
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "5m",
+          "limit": 499,
+          "end_ms": 1794324299999
+        },
+        "http_receipt": {
+          "status": 200,
+          "body_bytes": 49402,
+          "elapsed_ms": 2552
+        },
+        "decoded_json": {
+          "count": 499,
+          "first2_utc_ms": [
+            [
+              1794174600000,
+              1794174899999
+            ],
+            [
+              1794174900000,
+              1794175199999
+            ]
+          ],
+          "last2_utc_ms": [
+            [
+              1794323700000,
+              1794323999999
+            ],
+            [
+              1794324000000,
+              1794324299999
+            ]
+          ],
+          "min_open_ms": 1794174600000,
+          "max_close_ms": 1794324299999,
+          "ascending_violations": 0,
+          "gap_intervals": 0,
+          "alignment_violations": 0,
+          "close_after_requested_end": 0
+        },
+        "kline_page": {
+          "end_ms": 1794324299999,
+          "fetched_utc_ns": 1794324517149040720,
+          "forming_dropped": false,
+          "count": 499,
+          "first2_utc_ms": [
+            [
+              1794174600000,
+              1794174899999
+            ],
+            [
+              1794174900000,
+              1794175199999
+            ]
+          ],
+          "last2_utc_ms": [
+            [
+              1794323700000,
+              1794323999999
+            ],
+            [
+              1794324000000,
+              1794324299999
+            ]
+          ],
+          "min_open_ms": 1794174600000,
+          "max_close_ms": 1794324299999,
+          "ascending_violations": 0,
+          "gap_intervals": 0,
+          "alignment_violations": 0,
+          "close_after_requested_end": 0
+        },
+        "store_request": {
+          "symbol": "BTCUSDT",
+          "frame": "5m",
+          "end_ms": 1794324299999
+        },
+        "add_input": {
+          "count": 499,
+          "first2_utc_ms": [
+            [
+              1794174600000,
+              1794174899999
+            ],
+            [
+              1794174900000,
+              1794175199999
+            ]
+          ],
+          "last2_utc_ms": [
+            [
+              1794323700000,
+              1794323999999
+            ],
+            [
+              1794324000000,
+              1794324299999
+            ]
+          ],
+          "min_open_ms": 1794174600000,
+          "max_close_ms": 1794324299999,
+          "ascending_violations": 0,
+          "gap_intervals": 0,
+          "alignment_violations": 0,
+          "close_after_requested_end": 0
+        },
+        "publication": "PUBLISHED",
+        "history_merge": {
+          "added": 499,
+          "unchanged": 0,
+          "replaced": 0,
+          "refused": 0,
+          "trimmed": 0
+        },
+        "store_return": 499
+      },
+      {
+        "slot": 4,
+        "task_ordinal": 9,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "15m",
+          "limit": 499,
+          "end_ms": 1794323699999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324514595,
+          "uncertainty_ms": 4
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "15m",
+          "limit": 499,
+          "end_ms": 1794323699999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 0
+        }
+      },
+      {
+        "slot": 5,
+        "task_ordinal": 6,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "30m",
+          "limit": 499,
+          "end_ms": 1794322799999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324515630,
+          "uncertainty_ms": 4
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "30m",
+          "limit": 499,
+          "end_ms": 1794322799999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 0
+        }
+      },
+      {
+        "slot": 6,
+        "task_ordinal": 7,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "1h",
+          "limit": 499,
+          "end_ms": 1794322799999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324516134,
+          "uncertainty_ms": 4
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "1h",
+          "limit": 499,
+          "end_ms": 1794322799999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 0
+        }
+      },
+      {
+        "slot": 7,
+        "task_ordinal": 8,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "4h",
+          "limit": 499,
+          "end_ms": 1794311999999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324517651,
+          "uncertainty_ms": 5
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "4h",
+          "limit": 499,
+          "end_ms": 1794311999999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 0
+        }
+      },
+      {
+        "slot": 8,
+        "task_ordinal": 9,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "15m",
+          "limit": 499,
+          "end_ms": 1794323699999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324521421,
+          "uncertainty_ms": 5
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "15m",
+          "limit": 499,
+          "end_ms": 1794323699999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 1
+        }
+      },
+      {
+        "slot": 9,
+        "task_ordinal": 6,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "30m",
+          "limit": 499,
+          "end_ms": 1794322799999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324523132,
+          "uncertainty_ms": 5
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "30m",
+          "limit": 499,
+          "end_ms": 1794322799999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 1
+        }
+      },
+      {
+        "slot": 10,
+        "task_ordinal": 7,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "1h",
+          "limit": 499,
+          "end_ms": 1794322799999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324526087,
+          "uncertainty_ms": 5
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "1h",
+          "limit": 499,
+          "end_ms": 1794322799999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 1
+        }
+      },
+      {
+        "slot": 11,
+        "task_ordinal": 8,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "4h",
+          "limit": 499,
+          "end_ms": 1794311999999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324527964,
+          "uncertainty_ms": 6
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "4h",
+          "limit": 499,
+          "end_ms": 1794311999999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 1
+        }
+      },
+      {
+        "slot": 12,
+        "task_ordinal": 9,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "15m",
+          "limit": 499,
+          "end_ms": 1794323699999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324532728,
+          "uncertainty_ms": 6
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "15m",
+          "limit": 499,
+          "end_ms": 1794323699999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 2
+        }
+      },
+      {
+        "slot": 13,
+        "task_ordinal": 6,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "30m",
+          "limit": 499,
+          "end_ms": 1794322799999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324536054,
+          "uncertainty_ms": 6
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "30m",
+          "limit": 499,
+          "end_ms": 1794322799999
+        }
+      },
+      {
+        "slot": 14,
+        "task_ordinal": 7,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "1h",
+          "limit": 499,
+          "end_ms": 1794322799999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324541013,
+          "uncertainty_ms": 7
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "1h",
+          "limit": 499,
+          "end_ms": 1794322799999
+        }
+      },
+      {
+        "slot": 15,
+        "task_ordinal": 9,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "1d",
+          "limit": 499,
+          "end_ms": 1794268799999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324541981,
+          "uncertainty_ms": 7
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "1d",
+          "limit": 499,
+          "end_ms": 1794268799999
+        }
+      },
+      {
+        "slot": 16,
+        "task_ordinal": 8,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "4h",
+          "limit": 499,
+          "end_ms": 1794311999999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794324544577,
+          "uncertainty_ms": 7
+        },
+        "validated_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "4h",
+          "limit": 499,
+          "end_ms": 1794311999999
+        }
+      }
+    ],
+    "shared_mask_open_at_snapshot": false
+  },
+  "paired_quality": {
+    "grade": "BOUNDED_SAME_PUBLISHED_PASS",
+    "same_stored_symbol": true,
+    "same_pass": true,
+    "global_state": "NO_TRADE",
+    "global_reasons": [
+      "MD-08.LOOP_LAG_FAIL",
+      "MD-52.BREADTH_FEED_FAULT",
+      "MD-05.LAG_ABOVE_WARN",
+      "MD-06.LAG_EXCESS_WARN"
+    ],
+    "global_codes": [
+      "NTC.STALE_MARKET_DATA",
+      "NTC.ABNORMAL_LATENCY"
+    ],
+    "global_inputs": [
+      [
+        "LATENCY",
+        "LAGGING",
+        "WARN",
+        [
+          "MD-05.LAG_ABOVE_WARN",
+          "MD-06.LAG_EXCESS_WARN"
+        ],
+        [
+          [
+            "samples",
+            268
+          ],
+          [
+            "lag_p95_ms",
+            2095
+          ],
+          [
+            "excess_ms",
+            805
+          ],
+          [
+            "lag_plus_uncertainty_ms",
+            2099
+          ]
+        ]
+      ],
+      [
+        "REST_RTT",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "rtt_fapi_ms",
+            618
+          ]
+        ]
+      ],
+      [
+        "LOOP_LAG",
+        "STALE",
+        "FAIL",
+        [
+          "MD-08.LOOP_LAG_FAIL"
+        ],
+        [
+          [
+            "samples",
+            16
+          ],
+          [
+            "loop_p99_ms",
+            3278
+          ]
+        ]
+      ],
+      [
+        "RECONNECTS",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "reconnects",
+            0
+          ],
+          [
+            "storm_n",
+            5
+          ]
+        ]
+      ],
+      [
+        "RESUME",
+        "FRESH",
+        "PASS",
+        [],
+        []
+      ],
+      [
+        "BREADTH",
+        "STALE",
+        "FAIL",
+        [
+          "MD-52.BREADTH_FEED_FAULT"
+        ],
+        [
+          [
+            "scored",
+            61
+          ],
+          [
+            "counted",
+            61
+          ],
+          [
+            "bad",
+            61
+          ]
+        ]
+      ]
+    ],
+    "symbol_inputs": [
+      [
+        "CONNECTION",
+        "DISCONNECTED",
+        "FAIL",
+        [
+          "MD-01.CONNECTION_SILENT"
+        ],
+        [
+          [
+            "silence_ms",
+            4107
+          ],
+          [
+            "limit_ms",
+            3000
+          ]
+        ]
+      ],
+      [
+        "MARK",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "age_ms",
+            383
+          ],
+          [
+            "limit_ms",
+            4000
+          ]
+        ]
+      ],
+      [
+        "BOOK_TOP",
+        "DISCONNECTED",
+        "FAIL",
+        [
+          "MD-10.DEPENDENCY_DISCONNECTED"
+        ],
+        []
+      ],
+      [
+        "PRICE",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "deviation_cbps",
+            75
+          ]
+        ]
+      ],
+      [
+        "BOOK",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-30.BOOK_SYNCING"
+        ],
+        [
+          [
+            "resyncs",
+            0
+          ],
+          [
+            "mismatch_streak",
+            0
+          ]
+        ]
+      ],
+      [
+        "CANDLES",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-13.CANDLES_MISSING"
+        ],
+        [
+          [
+            "frames",
+            3
+          ]
+        ]
+      ]
+    ]
+  },
+  "published_page_count": 3,
+  "not_inferred": [
+    "No nested totals sum",
+    "No exclusive or sole-causal performance claim",
+    "No readiness/P4/PRIMARY/accepted order/phase credit"
+  ]
+}

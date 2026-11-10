@@ -1,0 +1,29 @@
+[admin@ALBALAWI_ROUTER] > /disk/print detail
+Flags: E - EMPTY, B - BLOCK-DEVICE; M - MOUNTED
+0 BM type=hardware slot="nvme1" slot-default="nvme1"
+     parent="" fs-label="trader"
+     fs-uuid="cf49abba-fe47-4741-b189-547b0e9c7f9e"
+     fs=ext4 model="SanDisk SSD Plus 1TB A3N"
+     serial="25440X806644" fw-version="33006000"
+     size=1 000 204 886 016 free=781 444 108 288
+     total-inodes=61 054 976 free-inodes=59 684 075
+     use=21% mount-point="nvme1" mount-filesystem=yes
+     mount-read-only=no compress=no sector-size=512
+     interface="PCIe 4x8 GT/s" interface-speed=31.5Gbps
+     smb-sharing=no media-sharing=no media-interface=none
+     swap=no
+
+1    type=hardware slot="pcie1" slot-default="pcie1"
+     parent="" fs=- model="USB Controller"
+     mount-filesystem=yes mount-read-only=no compress=no
+     interface="PCIe 1x8 GT/s" interface-speed=7.8Gbps
+     smb-sharing=no media-sharing=no media-interface=none
+     swap=no
+
+2 E  type=hardware slot="usb1" slot-default="usb1"
+     parent=pcie1 fs=- mount-filesystem=yes
+     mount-read-only=no compress=no smb-sharing=no
+     media-sharing=no media-interface=none swap=no
+
+[admin@ALBALAWI_ROUTER] >
+[admin@ALBALAWI_ROUTER] >

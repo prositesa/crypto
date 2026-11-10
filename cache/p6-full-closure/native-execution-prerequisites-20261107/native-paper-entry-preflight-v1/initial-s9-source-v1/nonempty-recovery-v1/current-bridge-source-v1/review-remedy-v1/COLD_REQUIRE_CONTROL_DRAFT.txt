@@ -1,0 +1,77 @@
+\n\n_COLD_OPERATING_REQUIRE_ORIGIN = r"""
+import sys
+from trader.risk import native_paper as native
+from trader.risk.memory_store import InvalidCommit
+
+assert 'trader.risk.paper_prepared' not in sys.modules
+mode = sys.argv[1]
+original = native._require_native_paper_system_execution
+old_code = original.__code__
+calls = []
+native._OPERATING_REQUIRE_DONOR_CALLS = calls
+
+def donor(candidate, name):
+    _OPERATING_REQUIRE_DONOR_CALLS.append('executed')
+    raise AssertionError('donated native require executed')
+
+try:
+    if mode == 'alias':
+        native._require_native_paper_system_execution = donor
+    elif mode == 'same_function_code':
+        # Match the real closure shape, preserving the original function and
+        # its actual cells. A kind/freevar assignment error is not the subject.
+        labels = old_code.co_freevars
+        source = ('def make():\\n' + ''.join('    ' + label + ' = None\\n' for label in labels)
+            + '    def donated(candidate, name):\\n'
+            + '        (' + ', '.join(labels) + ',)\\n'
+            + "        _OPERATING_REQUIRE_DONOR_CALLS.append('executed')\\n"
+            + "        raise AssertionError('donated native require Code executed')\\n"
+            + '    return donated\\n')
+        namespace = {}
+        exec(source, vars(native), namespace)
+        donated = namespace['make']()
+        assert donated.__code__.co_freevars == labels
+        original.__code__ = donated.__code__
+    else:
+        raise AssertionError(mode)
+    try:
+        from trader.risk import paper_prepared
+    except InvalidCommit as error:
+        assert str(error) == 'PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATIONS_REQUIRED', str(error)
+    else:
+        raise AssertionError('cold donated require accepted')
+    assert calls == []
+    assert 'trader.risk.paper_prepared' not in sys.modules
+finally:
+    original.__code__ = old_code
+    native._require_native_paper_system_execution = original
+    del native._OPERATING_REQUIRE_DONOR_CALLS
+
+from trader.risk import paper_prepared as restored
+from trader.sys.service import paper_runtime as runtime
+kind, capture, storage, check = original(
+    native._NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, '_operating_runtime_operations'
+)()
+assert kind is restored._RuntimeMetadata
+assert capture is restored._runtime_capture
+assert storage is restored._runtime_storage
+assert check is vars(kind)['check']
+assert type(runtime._NATIVE_PAPER_PREPARATION_METADATA) is kind
+assert calls == []
+print('PAPER_OPERATING_REQUIRE_ORIGIN_OK', mode)
+"""
+
+
+@pytest.mark.parametrize("mutation", ["alias", "same_function_code"])
+def test_operating_require_origin_before_first_preparation_import(mutation: str) -> None:
+    project = Path(__file__).resolve().parents[3]
+    environment = dict(os.environ)
+    environment["PYTHONPATH"] = str(project / "src")
+    result = run_bounded(
+        [sys.executable, "-c", _COLD_OPERATING_REQUIRE_ORIGIN, mutation],
+        cwd=project,
+        env=environment,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert f"PAPER_OPERATING_REQUIRE_ORIGIN_OK {mutation}" in result.stdout

@@ -1,0 +1,84 @@
+{
+  "base": "67681bb8380c209ffbd70c0179a0f241ab149d23",
+  "head": "d10b8e7d8e875a4595f99452d46fbf20db7c4c5a",
+  "tree": "6db1fa81e11263be16fda25b85236d247b7d74d4",
+  "product_byte_exact": true,
+  "whole_old_test_AST_inverse": true,
+  "only_new_nodes": [
+    "_httpx2_retirement_outcome",
+    "test_httpx2_real_connection_is_retired_before_request_completion"
+  ],
+  "selectors": [
+    "tests/contract/transport/test_lifecycle.py::test_httpx2_real_connection_is_retired_before_request_completion[caller_cancel]",
+    "tests/contract/transport/test_lifecycle.py::test_httpx2_real_connection_is_retired_before_request_completion[total_deadline]",
+    "tests/contract/transport/test_lifecycle.py::test_httpx2_real_connection_is_retired_before_request_completion[response]"
+  ],
+  "reserved_request": false,
+  "compile_only": true,
+  "files": {
+    "tests/contract/transport/test_lifecycle.py": {
+      "sha256": "9176ae7e2632ae0fae220050bbc7e5348bd2bc5501402a187f84fa61e912591b",
+      "git_oid": "81d20ea8e48f826ece7a4458438c01ae2932429e"
+    },
+    "src/trader/adapters/base/transport/httpx2_transport.py": {
+      "sha256": "323fd3e9650c33470488380c337623320857b4efae51fbd74241334543b7b216",
+      "git_oid": "2a558be2a57c19f6764509e24e46940b70a0069e"
+    },
+    "tests/contract/transport/conftest.py": {
+      "sha256": "5ba45fe8f5a73d6ac7a6f262c2eb4b232315c4f022ba428ad4cae0a01fb6ddd1",
+      "git_oid": "7cfa260ce447a196c6509880c3f723af0421bd24"
+    },
+    "tests/contract/transport/fake_server.py": {
+      "sha256": "79ae5cbf5d1a1b0dbe43642178ac9d6919610d555c18c645e6e9a867774d110a",
+      "git_oid": "55086dfcbdcd7716b514cc54cb0af8e9cf789fc5"
+    },
+    "tests/support/journal_wait.py": {
+      "sha256": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418",
+      "git_oid": "ec5fbaca8b83dcc26267987a90a0f077056080e7"
+    },
+    "requirements.lock": {
+      "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "git_oid": "787bb6e9c7b97493082bec3f894b3e64fa9553d3"
+    }
+  },
+  "installed_versions": {
+    "httpx2": "2.13.1",
+    "httpcore2": "2.13.1",
+    "anyio": "4.15.1"
+  },
+  "installed_sources": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\httpx2\\_client.py": {
+      "sha256": "fa3948aa66a9efd5edf097c6d13d927612c617328b43ceefc4bdd5e350aaa93b",
+      "qualification": "host installed source read only; Linux wheel bytes not independently measured by author"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\httpcore2\\_async\\connection.py": {
+      "sha256": "9c3271ee7524a7d1d780e143a87514c48fed3f297d06d62e7c542a1bbe3eb980",
+      "qualification": "host installed source read only; Linux wheel bytes not independently measured by author"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\httpcore2\\_backends\\anyio.py": {
+      "sha256": "425339e66ee22c961335fd0809add56c58ca7be12a3296bf0e2f5be5d137a128",
+      "qualification": "host installed source read only; Linux wheel bytes not independently measured by author"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\httpcore2\\_backends\\auto.py": {
+      "sha256": "348fd45fcb028116eec6b6cafbab69695eeb8050603957e8e9dea2b532aa037a",
+      "qualification": "host installed source read only; Linux wheel bytes not independently measured by author"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\httpcore2\\_async\\connection_pool.py": {
+      "sha256": "2a2627625244f683a7f93bad4db2fd4f4e90d18c17eb520c1c1cd597d6168512",
+      "qualification": "host installed source read only; Linux wheel bytes not independently measured by author"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\httpcore2\\_synchronization.py": {
+      "sha256": "2588e6dde67d2859bec1c4d9053215f3b29c41232cd4065e4533f66a66f82281",
+      "qualification": "host installed source read only; Linux wheel bytes not independently measured by author"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\anyio\\_core\\_sockets.py": {
+      "sha256": "0bc6fedf0e47f67d05a3883b5fc589be4d26e821a1e8d540005b627811872b78",
+      "qualification": "host installed source read only; Linux wheel bytes not independently measured by author"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\anyio\\_backends\\_asyncio.py": {
+      "sha256": "56acbb3b5ca6984a714e23f37a14ae042553ce21802cd57e05bb0845a297b20e",
+      "qualification": "host installed source read only; Linux wheel bytes not independently measured by author"
+    }
+  },
+  "protected_name": "deploy/router/bootstrap.toml: not physically accessed; no whole-source physical claim"
+}

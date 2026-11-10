@@ -1,0 +1,35 @@
+{
+  "status": "SOURCE_ONLY_BASELINE; product unchanged; all3 UNRUN",
+  "branch": "codex/p5-http-cleanup-676",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-http-cleanup-676",
+  "head": "d10b8e7d8e875a4595f99452d46fbf20db7c4c5a",
+  "tree": "6db1fa81e11263be16fda25b85236d247b7d74d4",
+  "source_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\HTTP676_SOURCE_PROOF.json",
+    "sha256": "d5ab27b2fefe225645630c3a4ae7d5d1967463afcdbed2e464d1f32e0f3d2d1d"
+  },
+  "statics": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\HTTP676_STATIC_RESULT.json",
+    "sha256": "05111f453f6526bcb048ed380c1b2b31c71a25db6c6b57318b6994cb449ba990"
+  },
+  "warning_inventory": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\HTTP676_WARNING_INVENTORY.json",
+    "sha256": "0373b84d80ef19f6e685e00d6827f77f4d86d12fe0596640ad52d2b62377ecfb"
+  },
+  "patch_sha256": "d97914d97bcd3223014bd477e91ccb263ac1a4e44904606c50bbdeeada58f0c4",
+  "selectors": [
+    "tests/contract/transport/test_lifecycle.py::test_httpx2_real_connection_is_retired_before_request_completion[caller_cancel]",
+    "tests/contract/transport/test_lifecycle.py::test_httpx2_real_connection_is_retired_before_request_completion[total_deadline]",
+    "tests/contract/transport/test_lifecycle.py::test_httpx2_real_connection_is_retired_before_request_completion[response]"
+  ],
+  "exact_cause_proposal": {
+    "source_inference": "AnyIO connect_tcp retains connected_stream before task-group exit returns. Cancellation at that exit can leave httpcore2 AsyncHTTPConnection._connection None; its aclose cannot close a stream not installed there. Root baseline must prove/refute.",
+    "actual_historical_cause": "UNKNOWN",
+    "proposed_product_change": "NONE; dependency-owned seam may require separate precise lease after actual baseline",
+    "measurement": "call original loop.create_connection; retain actual transport; schedule original request Task cancellation only after it returns. Original full transport.close awaited, then actual peer EOF bounded await and closing-state snapshot BEFORE exact owned finally cleanup. Healthy EOF=None because server initiates close.",
+    "limits": "500ms only explicit total-deadline subject; healthy/cancel shared FUNCTIONAL_JOURNAL_WAIT_MS=30000; existing long functional constant, no product limits changed"
+  },
+  "no_imports_tests_probes_PG_native": true,
+  "clean_public_scoped_status": "",
+  "Root_next": "baseline only3 literal selectors via official tools; preserve any RED; no automatic product change or PAPER676-cause inference"
+}

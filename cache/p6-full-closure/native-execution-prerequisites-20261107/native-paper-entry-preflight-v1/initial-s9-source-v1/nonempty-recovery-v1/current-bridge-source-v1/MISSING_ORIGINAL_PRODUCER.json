@@ -1,0 +1,62 @@
+{
+  "status": "SOURCE_ONLY_MISSING_ORIGINAL_PRODUCER_NOT_NATIVE_FAILURE",
+  "anchors": [
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "name": "primary_effects_pending",
+      "line": 1488,
+      "file_sha256": "b7498090bae90bee3ab26eb00af87a8e772428817fde4c1bf12ff77efd8a90c2"
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "name": "pending_primary_effects",
+      "line": 572,
+      "file_sha256": "699f844a4010d94f09293b28138424624040ac9c5cd86a919ca0a9de7670fdd6"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "name": "primary_effect_debts",
+      "line": 2258,
+      "file_sha256": "06f0cb9579aa55901c2669800e8089d42cf427db8a9e1613be0e76470e81349b"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "name": "restore_operating_state",
+      "line": 3741,
+      "file_sha256": "06f0cb9579aa55901c2669800e8089d42cf427db8a9e1613be0e76470e81349b"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "name": "operating_state_unit",
+      "line": 4033,
+      "file_sha256": "06f0cb9579aa55901c2669800e8089d42cf427db8a9e1613be0e76470e81349b"
+    },
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "name": "_joined_flat_census",
+      "line": 154,
+      "file_sha256": "eefd8bbf751009274056a222730e0ea5f6790322b3aca315ece6a84f18d92176"
+    },
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "name": "recovery_book_facts",
+      "line": 364,
+      "file_sha256": "eefd8bbf751009274056a222730e0ea5f6790322b3aca315ece6a84f18d92176"
+    },
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "name": "prepare_operating_recovery",
+      "line": 405,
+      "file_sha256": "eefd8bbf751009274056a222730e0ea5f6790322b3aca315ece6a84f18d92176"
+    }
+  ],
+  "actual_existing_contract": "primary_effects_pending replays audited original PRIMARY effect rows and returns every nonempty debt; async actor/Source read is DATA only, never receiver acknowledgment",
+  "blocked_here": "_joined_flat_census refuses any pending_effects before prepare returns and before NativePaperWork registration; actual scalar NEW->ACKED/VERIFY does not close effects",
+  "required_next_original_abi": "original effect receiver must produce authenticated/durable per-effect result and a sameWriter verified closure selector joined to its exact publication/dispatch/Saved/effect lineage; Root must release that specific producer, no caller empty tuple/mark-done flag",
+  "consequence": "genuine completed-flat SAMEday newgraph operating positive + actual operating-worker positive/cancellation/physical-barrier controls remain HOLD; original GENESIS is a refusal only",
+  "separate_debt": [
+    "midnight known fact absent -> original restore_book UNRESTORED; never zero fallback",
+    "Service._start/default caller not leased",
+    "all31authored cases UNRUN; no defaultPG/native/build by author"
+  ]
+}

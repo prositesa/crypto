@@ -1,0 +1,24 @@
+pytest-fixture-param-without-value: Fixture `_observe_call_cost` without value is injected as parameter, use `@pytest.mark.usefixtures` instead
+   --> tests\unit\service\test_native_paper_market_refresh.py:142:5
+    |
+140 |     monkeypatch: pytest.MonkeyPatch,
+141 |     *,
+142 |     _observe_call_cost: bool = False,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+143 | ) -> None:
+144 |     async def scenario() -> None:
+    |
+
+pytest-parameter-with-default-argument: Test function parameter `_observe_call_cost` has default argument
+   --> tests\unit\service\test_native_paper_market_refresh.py:142:32
+    |
+140 |     monkeypatch: pytest.MonkeyPatch,
+141 |     *,
+142 |     _observe_call_cost: bool = False,
+    |                                ^^^^^
+143 | ) -> None:
+144 |     async def scenario() -> None:
+    |
+help: Remove default argument
+
+Found 2 errors.

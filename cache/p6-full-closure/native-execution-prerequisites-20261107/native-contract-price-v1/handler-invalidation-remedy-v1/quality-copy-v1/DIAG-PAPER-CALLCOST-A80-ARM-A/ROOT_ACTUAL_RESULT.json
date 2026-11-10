@@ -1,0 +1,186 @@
+{
+  "head": "a80f5de19b37b5e5a53963c966749fbea1fcdff6",
+  "tree": "c54f76bb77846d06b16b9f38ead8dcf7265551da",
+  "label": "DIAG-PAPER-CALLCOST-A80-ARM-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "error": 1,
+    "failed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_call_cost_diagnostic",
+      "kind": "failed",
+      "fingerprint": "b191bf7d38a41afeaa2fe8337804c1265eaa0664ba30d0b80c0f4073a9efa0c1",
+      "lines": [
+        "E                           Failed: actual native history/quality unavailable; coverage_count=0; coverage_incomplete=False; coverage_gaps=0; required_days=30; http_pages=3; state=UNKNOWN; HANDLER_GENERATED=(('1m', 1794294540000, 1794324420000), ('3m', 1794234600000, 1794324240000), ('5m', 1794174600000, 1794324000000)); HANDLER_GENERATED_overflow=False; watch_added=1; watch_already=0; watch_unknow"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_call_cost_diagnostic",
+      "kind": "error",
+      "fingerprint": "94cda709a15407465d92f06f4d8d7696e1d3e4eed739bf07c63a15c96cb0dcc5",
+      "lines": [
+        "+ Exception Group Traceback (most recent call last):",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+        "  |     result: TResult | None = func()",
+        "  |                              ~~~~^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+        "  |     lambda: runtest_hook(item=item, **kwds),",
+        "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+        "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+        "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+        "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+        "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+        "  |     raise exception",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+        "  |     teardown.throw(exception)",
+        "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown",
+        "  |     yield",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+        "  |     teardown.throw(exception)",
+        "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown",
+        "  |     return (yield)",
+        "  |             ^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+        "  |     res = hook_impl.function(*args)",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown",
+        "  |     collect_unraisable(item.config)",
+        "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+        "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+        "  | ExceptionGroup: multiple unraisable exception warnings (12 sub-exceptions)",
+        "  +-+---------------- 1 ----------------",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/usr/local/lib/python3.14/dataclasses.py\", line N, in <genexpr>",
+        "    |     return tuple(f for f in fields.values() if f._field_type is _FIELD)",
+        "    |",
+        "    | ResourceWarning: unclosed <socket.socket fd=46, family=2, type=1, proto=6, laddr=('127.0.0.1', 33576), raddr=('127.0.0.1', 33913)>",
+        "    |",
+        "    | The above exception was the direct cause of the following exception:",
+        "    |",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+        "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+        "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=46, family=2, type=1, proto=6, laddr=('127.0.0.1', 33576), raddr=('127.0.0.1', 33913)>: None",
+        "    |",
+        "    +---------------- 2 ----------------",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+        "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+        "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=46 read=idle write=<idle, bufsize=0>>",
+        "    |",
+        "    | The above exception was the direct cause of the following exception:",
+        "    |",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+        "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+        "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None",
+        "    |",
+        "    +---------------- 3 ----------------",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+        "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+        "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=32 read=idle write=<idle, bufsize=0>>",
+        "    |",
+        "    | The above exception was the direct cause of the following exception:",
+        "    |",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+        "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+        "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None",
+        "    |",
+        "    +---------------- 4 ----------------"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 99.0,
+  "machine": "aarch64",
+  "python": "3.14.8",
+  "complete": true,
+  "router": {
+    "run": "/data/test-runs/DIAG-PAPER-CALLCOST-A80-ARM-A-20261110T152725Z",
+    "stale_lock": "",
+    "swept": [],
+    "host": "root@172.31.0.3",
+    "removed": true
+  },
+  "pack": {
+    "files": 2563,
+    "directories": 203,
+    "skipped": 0,
+    "refused": {
+      "secret name": 1
+    }
+  },
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": "UNREAD_UNQUALIFIED_NO_HASH_CREDIT",
+  "actual_artifacts": {
+    "failures.json": {
+      "bytes": 8010,
+      "sha256": "a3cacc48741efbe30e7f65977adcfd6ff49be6e576fc204b8dc0ce959fdabde7"
+    },
+    "observed-results.json": {
+      "bytes": 8235,
+      "sha256": "b14c10fda23b4e47481078cfee3b8e6946494effac3cde34202cd696dc7559f8"
+    },
+    "router-pytest-A.log": {
+      "bytes": 98308,
+      "sha256": "d997fb3b54c3169d472b693de730526ef94a8091f2273d8ffc5da906425863ab"
+    },
+    "router-result.json": {
+      "bytes": 9168,
+      "sha256": "eaa736c5f3ab4aa5ab73eeae7e0e7f5b7fa8b8138c42f7c5c7f7997460754a21"
+    },
+    "summary.json": {
+      "bytes": 10244,
+      "sha256": "edf10e4933d4f38800cbe3609c72f54da87c1f82d99e5bb1c533e142a9eb8620"
+    },
+    "receipt.json": {
+      "bytes": 1687,
+      "sha256": "9f1734c8a02cd729a97ad26e4e898b44e60741164293806f3dfc45ca09d27b53"
+    },
+    "ROOT_START.json": {
+      "bytes": 2355,
+      "sha256": "16ec1ec303d7ffc8bad12a7a89a173b2ab2dc9edfbc5b9ff944e4027bcabc6ab"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 778270,
+      "sha256": "7fe75194328598f68511fc64a3a9847aadc81f2382e510471769fa8f4cff93ec"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 778270,
+      "sha256": "7fe75194328598f68511fc64a3a9847aadc81f2382e510471769fa8f4cff93ec"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 461,
+      "sha256": "6a94633c2779f948f6c5a2a5ba1c079268a0e00c458988956f9416722044dabc"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3110,
+      "sha256": "60ff7f731412f94b36c7bac56f60a117f974f9c7691c3d0802afe92cb7f943a0"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

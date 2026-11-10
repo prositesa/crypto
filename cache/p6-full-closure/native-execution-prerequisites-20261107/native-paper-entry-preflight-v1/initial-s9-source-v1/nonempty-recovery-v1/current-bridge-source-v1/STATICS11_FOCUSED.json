@@ -1,0 +1,51 @@
+{
+  "path": "src/trader/sys/service/paper_financial_source.py",
+  "reason": "one additional defining-holder check immediately before DATA outcome constructor after actual awaited cleanup; other6 exact STATICS10",
+  "results": [
+    {
+      "name": "RUFF11",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/sys/service/paper_financial_source.py",
+        "--output-format",
+        "concise"
+      ],
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "FORMAT11",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/sys/service/paper_financial_source.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "MYPY11",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "src/trader/sys/service/paper_financial_source.py",
+        "--no-incremental"
+      ],
+      "exit": 0,
+      "stdout_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_before": "06f0cb9579aa55901c2669800e8089d42cf427db8a9e1613be0e76470e81349b",
+  "source_after": "06f0cb9579aa55901c2669800e8089d42cf427db8a9e1613be0e76470e81349b",
+  "source_held": true
+}

@@ -1,0 +1,190 @@
+{
+  "format": "recon.operating-bridge.integrated-source-review.v1",
+  "status": "OPEN2_SOURCE_ONLY",
+  "reviewer": "Recon /root/recon_takeover; nonauthor",
+  "source": {
+    "head": "5e7740254d7a3fd218bee385622c1a8a75a83712",
+    "tree": "48a32df95f2f5a87c40404a6bbbcf4e6e325b854",
+    "doc_carrier": "267b8648c035ef929d01acc57388c9d32689908a",
+    "doc_tree": "5132b6105fe8c9ab7f21916030ad7a4628af521b",
+    "base": "9e2297c15a35f0feb91e7c0eba549faaac7d52c8",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-operating-recovery",
+    "author_frozen_clean_declaration_reused": true,
+    "named7_physical_bytes_match_immutable_Git_blobs": true,
+    "source_sha256": {
+      "src/trader/sys/service/paper_financial_source.py": "06f0cb9579aa55901c2669800e8089d42cf427db8a9e1613be0e76470e81349b",
+      "src/trader/sys/service/paper_recovery.py": "eefd8bbf751009274056a222730e0ea5f6790322b3aca315ece6a84f18d92176",
+      "src/trader/sys/service/paper_runtime.py": "177e371d8e5c55e408f2b4e3360fd74e34aaf9b434804fc5b41fc4023c2ed8c4",
+      "src/trader/store/repos/paper.py": "5edcd25cb1d4308fd2668c1185bbe46af0cd730712fc18f0e5809d487f673a5a",
+      "src/trader/risk/native_paper.py": "f227cfedd612bcf417f8aafb7cc7db1ffdfa7021e72e448a8467271b0faec714",
+      "src/trader/risk/paper_prepared.py": "4c61e65a02b662e29bf3c645adc31fb2a94a7062c81f39d83def3fab828b648e",
+      "tests/unit/service/test_native_paper_operating_recovery.py": "a420b01130e3940ec69e37b860e076f6af0f8fcd4db3e8c7fa7730c927a5c58f"
+    },
+    "doc_carrier_only_changed": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md"
+    ]
+  },
+  "scope": {
+    "effective_owner": "d89 P5 S9/E13/AM5; Root coordinator/E11 source author. SAMEday completed-flat USD-M/USDT FIRST supported operating STATE only; no whole S9 or Phase5/6 acceptance.",
+    "whole_product_delta_read": [
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/sys/service/paper_recovery.py",
+      "src/trader/sys/service/paper_runtime.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/risk/native_paper.py",
+      "src/trader/risk/paper_prepared.py"
+    ],
+    "whole_test_read": {
+      "path": "tests/unit/service/test_native_paper_operating_recovery.py",
+      "lines": 576,
+      "literal_functions": 8,
+      "expanded_cases": 31,
+      "runtime": "ALL31_UNRUN"
+    },
+    "necessary_original_contracts_read": [
+      "Store actual restored-history/current machine/effect/fingerprint read and original STATE transaction/FULL/return tail",
+      "NativePaperBackend publication/return/current/physical-receipt custody",
+      "NativePaperWork original issuance/arm/check and new retained/Writer execution capture",
+      "Runtime _observe/_run/_publish/_retire/_capture_system_execution plus RetainedJob.collect/_collect/_forget/reap",
+      "Prepared _module/_Surface/_RuntimeMetadata/original issued helper/runtime storage and publisher surface",
+      "Recovery full flat census/income/BookFacts/prepare path",
+      "Source _bound/_task/_venue/core-generation/holder surfaces and outcome/close custody"
+    ]
+  },
+  "findings": [
+    {
+      "id": "OPERATING-RETURN-01",
+      "severity": "NORMAL_PATH_BLOCKER_SOURCE_ONLY",
+      "path": "src/trader/risk/native_paper.py",
+      "line": 3322,
+      "title": "Physical running-worker check is imposed on original post-return RAM custody",
+      "exact_original_call_chain": [
+        {
+          "path": "src/trader/risk/native_paper.py",
+          "line": 4278,
+          "fact": "_restore_operating_async awaits publisher._publish(work)."
+        },
+        {
+          "path": "src/trader/sys/service/paper_runtime.py",
+          "line": 572,
+          "fact": "_observe awaits original RetainedJob.collect before returning outcome.value at588."
+        },
+        {
+          "path": "src/trader/sys/service/retained_job.py",
+          "line": 92,
+          "fact": "Successful _collect invokes _forget; lines71–72 set job._native and _bridge to None."
+        },
+        {
+          "path": "src/trader/risk/native_paper.py",
+          "line": 4283,
+          "fact": "After await returns, observing Task invokes original backend._current(work)."
+        },
+        {
+          "path": "src/trader/store/repos/paper.py",
+          "line": 1274,
+          "fact": "Original _current_native_work is RAM custody and calls work.check(caller=False)."
+        },
+        {
+          "path": "src/trader/risk/native_paper.py",
+          "line": 3322,
+          "fact": "New operating/caller=False branch unconditionally invokes _operating_execution_current."
+        },
+        {
+          "path": "src/trader/risk/native_paper.py",
+          "line": 3204,
+          "fact": "This method requires job_state._native is the retained original future, that future not done/running, and actual thread one of retained or Writer. Collected return has already forgotten future and runs on observing loop."
+        }
+      ],
+      "breach": "The old caller=False contract also serves post-return RAM/receipt custody. The added physical-only condition deterministically rejects a genuine operating FULL return before its success consumption/retirement. This is conditional on reaching that real path, independent of the separately missing genuine effect-closed producer; it is not a measured native failure.",
+      "minimal_repair_direction": [
+        "Preserve original general Work.check(caller=False) RAM/lifetime/Root/Clock semantics rather than require a running native Future after collection.",
+        "Keep explicit physical execution authentication at actual operating retained entry (_run_operating already does it) and actual SAMEWriter operating_state_unit before calculation and preFULL, or an equally narrow explicit original-custody phase distinction.",
+        "Retain original observing Task/current Root/deadline/receipt/financial hash/registry checks; no generic caller/thread bypass, completed-future DATA grant or reduced physical guard."
+      ],
+      "meaningful_control_direction": "With the genuine completed/effect-closed producer, prove actual retained+Writer checks AND collected observing return/retirement; hostile thread/Task/Future/cancellation/late FULL must remain refused/held. Until that producer exists, keep this runtime-positive debt HOLD; no fake Work/cut/empty effect closure is requested."
+    },
+    {
+      "id": "OPERATING-FIRST-BRIDGE-02",
+      "severity": "PREINVOKE_ORIGIN_EDGE_SOURCE_ONLY",
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1048,
+      "title": "New prepared EOF invokes current native require export after FunctionType-only check",
+      "exact_source_anchors": [
+        "paper_prepared1046–1057 resolves canonical already-loaded native module, reads its current _require_native_paper_system_execution export, checks only FunctionType and invokes it.",
+        "native_paper2390–2518 _make_system_execution_originals guards operation/check/closure provenance only once the ORIGINAL require executes; its operation tuple does not independently authenticate the exported require before this first foreign call.",
+        "The unchanged prepared prefix/import dependency source has no earlier check of this export. Its original _PUBLISHER_SURFACE/check pins publisher class methods, not that module-level require export."
+      ],
+      "concrete_counterexample_not_executed": "After genuine native_paper import, BEFORE first paper_prepared import, replace ONLY native_paper._require_native_paper_system_execution with a FunctionType donor (or replace original require Code). The new EOF calls it before original closed-require validation. No Runtime/Cut/economic state need be forged.",
+      "scope_limit": "A NEW first-bridge callback-before-auth edge, not an asserted financial permission bypass/native defect or redesign of arbitrary interpreter/library mutation.",
+      "current_control_gap": "The new runtime8 cold modes import genuine prepared/runtime first, then taint prepared helpers/metadata. They do not cover this pre-prepared-import native require substitution.",
+      "minimal_repair_direction": [
+        "Authenticate the exact existing native require function/Code/globals/closure against a defining-native witness independent of this later consumer BEFORE invocation, using the fixed defining-completion/issuer pattern. Do not bless a current substituted export by snapshotting it at prepared EOF.",
+        "Add finite pre-prepared-import alias and same-original-function Code donor0/refusal/exact-restoration controls, followed by genuine import/completion after restoration. No generic resolver/registry/instance authority or Store→Sys import."
+      ]
+    }
+  ],
+  "bounded_positive_source_assessment": [
+    "Actual Source pending registry/caller/deadline/runtime metadata/storage/job is retained before await; distinct Source Task issues Cut only after original admission, venue locks, core generation and committed SAMEWriter history/machine/effect census.",
+    "Fixed Store defining recovery completion otherwise checks Cut/Observation/Operations classes, constructors, slots/hash/functions before fields or Source registry lookups. Unissued/copied Cut shells remain DATA, not permission.",
+    "Committed-only history/restore/capture readers remain outside a transaction. PreFULL recheck uses transaction-safe original current_digest/machine/effect-pending/fingerprint/financial/current Saved selectors; it does not call restore_snapshot/capture_source/_native_primary_effects inside the transaction.",
+    "Same operating_state_unit is called before STATE calculation and at original preFULL, joining original Cut identity, Work/Source/Root/Clock/Task/Writer/configuration/venues/locks/deadline and canonical unit bytes.",
+    "Original STATE calculation/FULL/accounting/install/return receipt algorithms remain; optional operating STATE cannot alias SYSTEM/ENTRY/JOURNAL/initial/expiry/READ inputs. Original initial and SYSTEM literal methods held.",
+    "Actual pending effects/unresolved dispatches/cash holds/reservations/positions and completed terminal order obligations remain refusals. No caller empty tuple, GENESIS/reset, manual restored state, old fill replay, midnight zero or other-book claim is introduced.",
+    "Prepared/runtime completion otherwise retains original issued Runtime metadata and original class/slot/Code/closure/member baselines before later consumers. Finding02 concerns its first foreign bridge invocation, not an invented failure of those later guards.",
+    "Cancellation revokes observation; retained Source cleanup awaits original Runtime physical retirement when necessary, SAMEWriter barrier and resource-stack close before registry/lock release. Existing DATA-only _EconomicOutcome carries the actual error to the original observer after cleanup instead of intentionally raising process interrupts on the hidden retained Task. Actual positive/cancel proof is still HOLD."
+  ],
+  "independent_mechanical_results": {
+    "old_named_definitions": 540,
+    "old_AST_exact": 521,
+    "declared_changed_definitions_exact_after_inverse": 19,
+    "no_removals_or_undeclared_old_changes": true,
+    "protected_literal_bodies_exact": 13,
+    "prepared_raw_prefix_exact_bytes": 43476,
+    "Recon_whole_bytes_exact": true,
+    "old4_test_function_and_old11_harness_exact": true,
+    "selectors8_cases31_reserved_request_absent": true,
+    "module_assignments_inverse": "Only new pending-holder row in _ECONOMIC_HOLDERS and new method row in _NATIVE_PAPER_JOURNAL_ORIGINALS among old assignments; remove those additions restores exact AST.",
+    "current7_static_input_hashes_exact": true,
+    "doc_only3_successor": true
+  },
+  "missing_producer_and_acceptance_debt": {
+    "packet": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\initial-s9-source-v1\\nonempty-recovery-v1\\current-bridge-source-v1\\MISSING_ORIGINAL_PRODUCER.json",
+    "sha256": "e91f949c401577d039c0803b99ae358cea7d91664892c4b951203d26bab60b0a",
+    "held": [
+      "Genuine original effect receiver/durable per-effect closure absent; scalar ACK/VERIFY does not close it.",
+      "Completed-flat SAMEday newgraph positive/worker-positive/cancel/barrier controls not fabricated.",
+      "No actual midnight fact: original UNRESTORED, no fallback.",
+      "Service._start/default caller not leased; no default/whole S9 closure.",
+      "All31 current cases UNRUN; Root current PG/gates/native are separate."
+    ]
+  },
+  "evidence_sha256": {
+    "CURRENT_OPERATING_BRIDGE_SOURCE_PACKET.json": "755b4a3e5fc5a7d987212ec982bdd4bc629ecfb56386f646f48c1e5d2211cc28",
+    "FROZEN_HEAD.json": "b231211f8f1078c5ff28fc73d97fdb7a80225dfc5ab271c5b12f41ed5e0faf8c",
+    "SOURCE_INVERSE.json": "2db0ab2f599cbc710f63b2b9532dcae2f2ec526220b29b2917960ab549accbf4",
+    "PROTECTED_LITERAL_METHODS.json": "7ae0b8e72c66c7e313007b453c5dd347e5bc8f4fb09518f1fb37dd9d71201f27",
+    "MODULE_INPUT_QUALIFICATION.json": "11e71ecc17485523c2a9e77b80311b98810506ce8ac811d5a6659ef22c5a67fc",
+    "MISSING_ORIGINAL_PRODUCER.json": "e91f949c401577d039c0803b99ae358cea7d91664892c4b951203d26bab60b0a",
+    "CURRENT_STATIC_QUALIFICATION.json": "d3c8da93341686de5b9332dc8878b84d0256def23c665ef0e79cc1aa87644984"
+  },
+  "protected_name_boundary": {
+    "name": "deploy/router/bootstrap.toml",
+    "reviewer_stat_read_hash_open": false,
+    "generic_physical_tree_scan": false,
+    "all_Git_metadata_count": 2566,
+    "qualified_public_source_scope_reported": 2565,
+    "protected_current_physical": "UNREAD/UNQUALIFIED; OID007735c8 metadata only; no historical SHA borrowed.",
+    "prior_violation": "Original author generic RAW read/hash and rejected all2566 claim remain historical UNQUALIFIED, not erased/upgraded.",
+    "review_credit": "Only seven named public source/test files physically checked; no new whole-tree acceptance."
+  },
+  "reviewer_did_not": [
+    "edit Source/HF/main/branch",
+    "import project/tests",
+    "execute Host controls/pytest/PG/native/Docker/build/image/router/operator/network",
+    "poll/watch/ACK Claude inbox",
+    "read credential/protected bootstrap content"
+  ],
+  "next": "Root owns exact source remedies/disposition and later qualified controls/native. Preserve frozen5e/doc267 and all failures; same integrated batch followup, no duplicate whole review required."
+}

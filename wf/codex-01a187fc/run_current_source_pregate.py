@@ -14,7 +14,7 @@ HEAD, TREE, count_text, evidence_rel, work_name = sys.argv[1:]
 assert re.fullmatch('[0-9a-f]{40}', HEAD) and re.fullmatch('[0-9a-f]{40}', TREE)
 assert re.fullmatch('[a-z0-9-]+', work_name)
 expected_count = int(count_text)
-assert expected_count in {2512, 2564}
+assert expected_count in {2512, 2564, 2566}
 N = R / evidence_rel
 assert N.is_relative_to(R / '.cache/p6-full-closure')
 F = R / '.claude/worktrees' / work_name
@@ -56,7 +56,7 @@ def capture():
         assert stage == '0'
         index[name.decode('utf-8')] = {'mode': mode, 'git_blob': oid}
     assert entries == index and len(entries) == expected_count
-    assert (PROTECTED in entries) is (expected_count == 2564)
+    assert (PROTECTED in entries) is (expected_count in {2564, 2566})
     rows = {}
     for name, item in entries.items():
         if name == PROTECTED:

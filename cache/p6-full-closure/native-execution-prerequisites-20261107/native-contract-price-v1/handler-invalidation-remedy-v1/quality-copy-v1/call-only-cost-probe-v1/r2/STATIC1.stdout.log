@@ -1,0 +1,12 @@
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\unit\service\test_native_paper_market_refresh.py:660:62
+    |
+658 |     try:
+659 |         with monkeypatch.context() as mode:
+660 |             mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", True)
+    |                                                              ^^^^
+661 |             test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+662 |                 initial_inputs, monkeypatch
+    |
+
+Found 1 error.

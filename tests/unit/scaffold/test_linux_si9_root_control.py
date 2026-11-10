@@ -1151,3 +1151,346 @@ def test_adv12_harness_records_the_layout_birth_before_the_child_and_checks_abse
     assert sum(call.startswith("_adv12_production_words(") for call in calls) == 1
     report = next(call for call in calls if call.startswith("report.update("))
     assert "literal_data_uncapped_after_oracle=after_oracle" in report
+
+
+# --- Route B (ROOT_ROUTE_B_Q1_Q15_DISPOSITION Q6): static and DATA harness checks only -----------
+
+
+def _route_b_tree() -> ast.Module:
+    return ast.parse((gate.ROOT / control.ROUTE_B_SOURCE).read_text(encoding="utf-8"))
+
+
+def _route_b_nodes() -> list[ast.FunctionDef]:
+    return [
+        node
+        for node in _route_b_tree().body
+        if isinstance(node, ast.FunctionDef) and node.name in control.ROUTE_B_ORACLE_NAMES
+    ]
+
+
+def _route_b_namespace() -> dict[str, Any]:
+    """The pinned functions in the harness's closed namespace (DATA: no native entry is called)."""
+    module = ast.Module(body=list[ast.stmt](_route_b_nodes()), type_ignores=[])
+    flags = __import__("__future__").annotations.compiler_flag  # the harness's compile flag
+    code = compile(module, control.ROUTE_B_SOURCE, "exec", flags=flags)
+    namespace: dict[str, Any] = {
+        "__builtins__": builtins,
+        "ROOT": gate.ROOT,
+        "Path": Path,
+        "os": os,
+        "stat": __import__("stat"),
+        "json": json,
+        "hashlib": hashlib,
+        "sys": __import__("sys"),
+        "time": __import__("time"),
+        "re": __import__("re"),
+    }
+    assert set(namespace) == control.ROUTE_B_NAMESPACE
+    exec(code, namespace)  # noqa: S102 -- The exact pinned DATA tables only.
+    return namespace
+
+
+def test_route_b_oracle_pin_covers_the_complete_native_source_and_its_assertions() -> None:
+    """Static DATA pin of the source-pinned functions; never a native acceptance."""
+    nodes = _route_b_nodes()
+    assert len(nodes) == len(control.ROUTE_B_ORACLE_NAMES)
+    assert all(not node.decorator_list for node in nodes)
+    assert _ast_digest(nodes) == control.ROUTE_B_ORACLE_AST_SHA256
+    assert (
+        sum(isinstance(node, ast.Assert) for function in nodes for node in ast.walk(function))
+        == control.ROUTE_B_NATIVE_ASSERTIONS
+    )
+    native = next(
+        node.value
+        for node in _route_b_tree().body
+        if isinstance(node, ast.AnnAssign) and ast.unparse(node.target) == "_NATIVE"
+    )
+    assert isinstance(native, ast.Call)
+    assert ast.literal_eval(native.args[0]) == set(control.ROUTE_B_ORACLE_NAMES)
+    pins = {
+        control.ROUTE_B_ORACLE_AST_SHA256,
+        control.ADV12_ORACLE_AST_SHA256,
+        control.ROLE_ORACLE_AST_SHA256,
+        control.METADATA_ORACLE_AST_SHA256,
+    }
+    assert len(pins) == 4
+    assert control.ROUTE_B_SOURCE != control.ADV12_SOURCE
+
+
+def test_route_b_oracle_loads_only_its_closed_namespace_builtins_and_pinned_names() -> None:
+    """Cheap pre-dispatch free-name check of the exact captured code (lessons 23 and 41)."""
+    source = "from __future__ import annotations\n" + ast.unparse(
+        ast.Module(body=list[ast.stmt](_route_b_nodes()), type_ignores=[])
+    )
+    loaded: set[str] = set()
+
+    def visit(table: symtable.SymbolTable) -> None:
+        for symbol in table.get_symbols():
+            if symbol.is_referenced() and symbol.is_global():
+                loaded.add(symbol.get_name())
+        for child in table.get_children():
+            visit(child)
+
+    for child in symtable.symtable(source, "route-b-oracle", "exec").get_children():
+        visit(child)
+    allowed = control.ROUTE_B_NAMESPACE | set(dir(builtins)) | control.ROUTE_B_ORACLE_NAMES
+    assert loaded <= allowed, sorted(loaded - allowed)
+    assert {"ROOT", "os", "stat", "json", "hashlib", "time", "re", "sys", "Path"} <= loaded
+    imports = (ast.Import, ast.ImportFrom)
+    assert not any(isinstance(n, imports) for f in _route_b_nodes() for n in ast.walk(f))
+
+
+def test_route_b_tables_equal_every_harness_pin_and_refuse_each_change() -> None:
+    tables = _route_b_namespace()["_si9b_tables"]()
+    assert control._route_b_tables_pinned(tables)
+    fixture = (gate.ROOT / control.ROUTE_B_KAT[0]).read_bytes()
+    assert hashlib.sha256(fixture).hexdigest() == control.ROUTE_B_KAT[1]
+    assert control.ROUTE_B_SECONDS == {"si9b-prepare": 600, "si9b-observe": 90, "si9b-retire": 180}
+    assert tuple(control.ROUTE_B_SECONDS) == control.ROUTE_B_CASES
+    assert control.ROUTE_B_LAYOUT == ("/data/si9b", "/data/si9b-xfer")
+    assert control.ROUTE_B_DATA_PINS["w_bound"] == "KEY_MISSING"
+    # Measured by the step-4 Linux x86 qualification (Root Q11), PRE-routeb-5451-A/B.
+    assert control.ROUTE_B_DATA_PINS["post_init_state"] == [
+        "backup",
+        "sbox.db",
+        "vault.lock",
+        "vault.tv1",
+        "vault.tv1.prev",
+    ]
+    assert control.ROUTE_B_DATA_PINS["post_serve_state"] == [
+        "backup",
+        "journal",
+        "sbox.db",
+        "sbox.db-shm",
+        "sbox.db-wal",
+        "stars.db",
+        "stars.db-shm",
+        "stars.db-wal",
+        "vault.lock",
+        "vault.tv1",
+        "vault.tv1.prev",
+    ]
+    changed = [
+        tables | {"tools": tables["tools"] | {"hc.sh": tables["tools"]["hc.sh"] + "id\n"}},
+        tables | {"tool_sha256": tables["tool_sha256"] | {"hc.sh": "0" * 64}},
+        tables | {"kat": [control.ROUTE_B_KAT[0], "0" * 64]},
+        tables | {"layout": "si9b-other"},
+        tables | {"xfer": "si9b"},
+        tables | {"data": "/data/s"},
+        tables | {"receipt_limit": control.ROUTE_B_RECEIPT_LIMIT * 2},
+        tables | {"receipt_format": "linux-gate.si9b-receipt.v2"},
+        tables | {"w_bound": "READY"},
+        tables | {"import_line": "entries: 1"},
+        tables | {"sockets": {"link-sbox": "sbox.sock"}},
+        tables | {"post_init_state": ["vault.tv1"]},
+        {name: value for name, value in tables.items() if name != "post_serve_state"},
+        [tables],
+    ]
+    for value in changed:
+        assert not control._route_b_tables_pinned(value)
+
+
+def _route_b_receipt(case: str) -> dict[str, Any]:
+    """Codec DATA only: the closed key set of one case; no native fact."""
+    body: dict[str, Any] = dict.fromkeys(control.ROUTE_B_RECEIPT_KEYS[case])
+    body.update(format=control.ROUTE_B_RECEIPT_FORMAT, case=case)
+    body["outcome"] = min(control.ROUTE_B_OUTCOMES[case])
+    return body
+
+
+@pytest.mark.parametrize("case", ["si9b-prepare", "si9b-observe", "si9b-retire"])
+def test_route_b_receipt_codec_accepts_only_its_case_shape_and_closed_outcomes(case: str) -> None:
+    for outcome in sorted(control.ROUTE_B_OUTCOMES[case]):
+        body = _route_b_receipt(case) | {"outcome": outcome}
+        assert control._route_b_receipt(_role_bytes(body), case) == body
+    for other in control.ROUTE_B_CASES:
+        if other != case:
+            with pytest.raises(control.ControlError):
+                control._route_b_receipt(_role_bytes(_route_b_receipt(case)), other)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "extra",
+        "missing",
+        "format",
+        "case",
+        "outcome",
+        "outcome-bool",
+        "spaced",
+        "duplicate",
+        "oversize",
+        "empty",
+        "list",
+        "unknown-case",
+    ],
+)
+def test_route_b_receipt_codec_refuses_every_open_or_noncanonical_receipt(change: str) -> None:
+    case = "si9b-observe"
+    body = _route_b_receipt(case)
+    if change == "extra":
+        body["approved"] = True
+    elif change == "missing":
+        del body["observation"]
+    elif change == "format":
+        body["format"] = "linux-gate.si9b-receipt.v2"
+    elif change == "case":
+        body["case"] = "si9b-retire"
+    elif change == "outcome":
+        body["outcome"] = "READY"
+    elif change == "outcome-bool":
+        body["outcome"] = True
+    raw = _role_bytes(body)
+    if change == "spaced":
+        raw = json.dumps(body, sort_keys=True).encode("ascii")
+    elif change == "duplicate":
+        raw = raw[:-1] + b',"case":"si9b-observe"}'
+    elif change == "oversize":
+        raw += b" " * control.ROUTE_B_RECEIPT_LIMIT
+    elif change == "empty":
+        raw = b""
+    elif change == "list":
+        raw = b"[]"
+    with pytest.raises(control.ControlError):
+        control._route_b_receipt(raw, "si9b-exec" if change == "unknown-case" else case)
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        [],
+        ["si9b-prepare", "si9b-observe"],
+        ["si9b-observe", "/data/si9b"],
+        ["si9-fd3", "si9b-retire"],
+        ["sbox-installed-adv12"],
+        ["SI9B-OBSERVE"],
+        ["si9b-exec"],
+    ],
+)
+def test_route_b_main_refuses_every_argv_but_exactly_one_closed_case(
+    monkeypatch: pytest.MonkeyPatch, argv: list[str]
+) -> None:
+    def forbidden(*_args: object) -> dict[str, Any]:
+        pytest.fail("a refused argv must not reach any native case")
+
+    monkeypatch.setattr(control, "run", forbidden)
+    monkeypatch.setattr(control, "run_route_b", forbidden)
+    monkeypatch.setattr("scripts.linux_si9_root_control.sys.argv", ["control", *argv])
+    with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
+        control.main()
+
+
+@pytest.mark.parametrize("case", ["si9-fd3", "si9b-prepare", "si9b-observe", "si9b-retire"])
+def test_route_b_main_dispatches_exactly_one_closed_case(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], case: str
+) -> None:
+    """DATA dispatch only: the stand-ins confer no native Root authority."""
+    calls: list[str] = []
+
+    def fd3() -> dict[str, Any]:
+        calls.append(control.CASE)
+        return {"DATA": "fd3"}
+
+    def route_b(name: str) -> dict[str, Any]:
+        calls.append(name)
+        return {"DATA": name}
+
+    monkeypatch.setattr(control, "run", fd3)
+    monkeypatch.setattr(control, "run_route_b", route_b)
+    monkeypatch.setattr("scripts.linux_si9_root_control.sys.argv", ["control", case])
+    assert control.main() == 0
+    assert calls == [case]
+    printed = capsys.readouterr().out
+    expected = "fd3" if case == control.CASE else case
+    assert gate.find_result(printed) == {"root_control": {"DATA": expected}}
+
+
+@pytest.mark.parametrize(
+    ("case", "uid"), [("si9b-exec", (0, 0, 0)), ("si9b-observe", (1000, 1000, 1000))]
+)
+def test_route_b_refuses_an_unknown_case_or_foreign_uid_before_any_effect(
+    monkeypatch: pytest.MonkeyPatch, case: str, uid: tuple[int, int, int]
+) -> None:
+    def forbidden(*_args: object) -> object:
+        pytest.fail("refused before any source read, timer or fork")
+
+    monkeypatch.setattr("scripts.linux_si9_root_control.sys.platform", "linux")
+    monkeypatch.setattr("scripts.linux_si9_root_control.os.getresuid", lambda: uid, raising=False)
+    for name in ("protected_hash", "_route_b_oracle", "_timer"):
+        monkeypatch.setattr(control, name, forbidden)
+    monkeypatch.setattr("scripts.linux_si9_root_control.os.fork", forbidden, raising=False)
+    with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
+        control.run_route_b(case)
+
+
+def test_route_b_harness_reads_its_pinned_source_once_and_rechecks_every_input_after() -> None:
+    """Static order of run_route_b: pins, oracle, timer, fork, drain, reap, codec, rechecks."""
+    tree = ast.parse(Path(control.__file__).read_text(encoding="utf-8"))
+    entry = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "run_route_b"
+    )
+    calls = [node for node in ast.walk(entry) if isinstance(node, ast.Call)]
+    calls.sort(key=lambda node: (node.lineno, node.col_offset))
+    names = [ast.unparse(node.func) for node in calls]
+    order = [
+        "protected_hash",
+        "_route_b_oracle",
+        "_timer",
+        "os.fork",
+        "_route_b_drain",
+        "_wait",
+        "_route_b_receipt",
+        "_retire",
+    ]
+    positions = [names.index(name) for name in order]
+    assert positions == sorted(positions)
+    assert names.count("_role_source_data") == 2  # the oracle source and the KAT, after the reap
+    assert "exec" not in names  # the only exec is _route_b_oracle's fixed captured code
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd and pipe capacity")
+def test_route_b_drain_reads_a_receipt_beyond_the_pipe_capacity_and_refuses_oversize() -> None:
+    """Actual same-UID pipe and timer mechanics; never Root or native acceptance."""
+    for size, accepted in (
+        (control.ROUTE_B_RECEIPT_LIMIT, True),
+        (control.ROUTE_B_RECEIPT_LIMIT + 1, False),
+    ):
+        timer = control._timer(5)
+        reader, writer = os.pipe()
+        pid = os.fork()
+        if pid == 0:  # pragma: no cover -- The writer child reports through the pipe only.
+            code = 1
+            try:
+                os.close(reader)
+                view = memoryview(b"x" * size)
+                while view:
+                    view = view[os.write(writer, view) :]
+                code = 0
+            except OSError:
+                code = 2
+            finally:
+                os._exit(code)
+        os.close(writer)
+        try:
+            if accepted:
+                assert control._route_b_drain(reader, timer) == b"x" * size
+            else:
+                with pytest.raises(control.ControlError):
+                    control._route_b_drain(reader, timer)
+        finally:
+            control._retire((reader, timer), pid, reaped=False)
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+def test_route_b_drain_never_outlives_its_case_timer() -> None:
+    timer = control._timer(1)
+    reader, writer = os.pipe()
+    try:
+        assert select.select([timer], [], [], 2)[0] == [timer]
+        with pytest.raises(control.ControlError):
+            control._route_b_drain(reader, timer)
+    finally:
+        control._retire((reader, writer, timer), 0, reaped=True)

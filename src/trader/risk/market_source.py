@@ -35,6 +35,7 @@ from trader_domain.market_source import (
     _BookUpdate,
     _ConnectionUpdate,
     _copy_market_value,
+    _InstrumentPassUpdate,
     _InstrumentUpdate,
     _InvalidationUpdate,
     _ListingUpdate,
@@ -49,6 +50,7 @@ from trader_domain.market_source import (
     _QualityPassUpdate,
     _QualityUpdate,
     _RiskListingUpdate,
+    _SchedulePassUpdate,
     _ScheduleUpdate,
     _SeriesBindingUpdate,
     _SeriesContractPriceUpdate,
@@ -523,6 +525,8 @@ class OwnedMarketController:
             owned = (
                 cast("Callable[[], _QualityPassOperations]", operation)().copy(patch)
                 if type(patch) is _QualityPassUpdate
+                else cast("Callable[[], _QualityPassOperations]", operation)().copy_row(patch)
+                if type(patch) is _InstrumentPassUpdate or type(patch) is _SchedulePassUpdate
                 else _copy_market_value(patch, type(patch))
             )
             rows = _changed(rows, owned)

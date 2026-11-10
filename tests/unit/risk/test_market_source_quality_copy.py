@@ -23,13 +23,18 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.binance_market.rest_support import raw_body
 from tests.unit.binance_read.scripted import response
 from tests.unit.ctl.market_source_support import BTC, NativeWorld, native_world
+from tests.unit.marketdata.support import receipt_at, run_async, top_event
 from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader.admin.ctl import market_source as bridge
+from trader.marketdata.refresh import SCHEDULE_STREAM
+from trader.marketdata.state import ApplyResult, SourceClass
 from trader.risk import market_source as owned_source
 from trader_domain import market_source as quality_source
 from trader_domain import quality_publication as quality
 from trader_domain.contract_family import ContractRecord, ContractVenue
+from trader_domain.market_ports import SessionEvent
 from trader_domain.market_source import MarketSourcePublishStatus, _SourceFamily
+from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -696,3 +701,585 @@ def test_new_quality_fields_dependency_refuses_before_metadata_callback_and_rest
     assert world.capture().quality is not None
     assert world.finance() == finance
     assert called == []
+
+
+@dataclass
+class _RowCopies:
+    active: bool = False
+    calls: int = 0
+    windows: list[tuple[int, MarketSourcePublishStatus]] = field(default_factory=list)
+    delta: quality_source._MarketDelta | None = None
+    unexpected: bool = False
+    tool: int = -1
+
+
+@contextmanager
+def _watch_row_copies(
+    row: str, on_terminal: Callable[[], None] | None = None
+) -> Iterator[_RowCopies]:
+    updates = (
+        bridge.BinanceMarketSource._instrument_updates.__code__
+        if row == "instrument"
+        else bridge.BinanceMarketSource._schedule_updates.__code__
+    )
+    constructor = (
+        quality_source.OwnedInstrument.__init__.__code__
+        if row == "instrument"
+        else quality_source.OwnedSchedule.__init__.__code__
+    )
+    publish = owned_source.OwnedMarketController._publish.__code__
+    state = _RowCopies()
+    monitor = sys.monitoring
+    tool = next((i for i in range(5, -1, -1) if monitor.get_tool(i) is None), None)
+    assert tool is not None
+    state.tool = tool
+    monitor.use_tool_id(tool, "row-pass-original-constructor-count")
+
+    def started(code: CodeType, _offset: int) -> None:
+        if code is updates:
+            state.unexpected |= state.active
+            state.active, state.calls = True, 0
+        elif code is constructor and state.active:
+            state.calls += 1
+            if on_terminal is not None:
+                on_terminal()
+        elif code is publish and state.active and state.delta is None:
+            frame = sys._getframe(1)
+            assert frame.f_code is code
+            delta = frame.f_locals["delta"]
+            assert type(delta) is quality_source._MarketDelta
+            state.delta = delta
+
+    def returned(code: CodeType, _offset: int, value: object) -> None:
+        if code is publish and state.active:
+            assert type(value) is MarketSourcePublishStatus
+            assert len(state.windows) < MAX_WINDOW_COPIES
+            state.windows.append((state.calls, value))
+            state.active = False
+
+    try:
+        monitor.register_callback(tool, monitor.events.PY_START, started)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+        for code in (updates, constructor, publish):
+            monitor.set_local_events(tool, code, monitor.events.PY_START | monitor.events.PY_RETURN)
+        yield state
+    finally:
+        for code in (updates, constructor, publish):
+            monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.free_tool_id(tool)
+
+
+def _drive_row(world: NativeWorld, row: str, *, update_id: int = 100) -> None:
+    if row == "instrument":
+        event = top_event(update_id=update_id, event_ms=world.clock.now_utc_ns() // 1_000_000)
+        assert (
+            world.hub._store.apply_book_top(
+                event,
+                receipt_at(world.clock),
+                source_class=SourceClass.REALTIME,
+                connection="row-test",
+            )
+            is ApplyResult.APPLIED
+        )
+    else:
+        assert run_async(world.hub._schedule.read_once())
+
+
+def _row_points(world: NativeWorld, row: str) -> tuple[object, object, object]:
+    root = world.bundle.repository._capture_root()
+    assert root.market is not None
+    rows = root.market.observations
+    if row == "instrument":
+        point = rows.instruments[InstrumentKey(ContractVenue.USD_M, BTC)]
+        return point, point.snapshot, world.hub._store.snapshot(BTC)
+    assert rows.schedule is not None
+    return rows.schedule, rows.schedule.schedule, world.hub._schedule._source_schedule
+
+
+def _assert_row_detachment(world: NativeWorld, row: str) -> None:
+    point, detached, original = _row_points(world, row)
+    assert detached == original
+    assert detached is not original
+    first, second = world.capture(), world.capture()
+    if row == "instrument":
+        public1 = next(item for item in first.instruments if item.snapshot.record.symbol == BTC)
+        public2 = next(item for item in second.instruments if item.snapshot.record.symbol == BTC)
+        expected = world.source._instrument(BTC)
+        assert point == expected
+        assert point is not expected
+        assert public1 == public2 == point
+        assert public1 is not public2
+        assert public1 is not point
+        assert public1.snapshot is not public2.snapshot
+        assert public1.snapshot is not detached
+        snapshot = world.hub._store.snapshot(BTC)
+        assert snapshot is not None
+        top = snapshot.top
+        assert top is not None
+        assert public1.snapshot.top is not None
+        previous_bid = public1.snapshot.top.bid
+        object.__setattr__(top, "bid", top.bid + 1)
+        assert public1.snapshot.top.bid == previous_bid
+        assert cast("Any", detached).top.bid == previous_bid
+    else:
+        assert first.schedule is not None
+        assert second.schedule is not None
+        assert first.schedule == second.schedule == point
+        assert first.schedule is not second.schedule
+        assert first.schedule is not point
+        assert first.schedule.schedule is not second.schedule.schedule
+        assert point == world.source._schedule()
+        previous = cast("Any", original).fetched_utc_ns
+        object.__setattr__(original, "fetched_utc_ns", previous + 1)
+        assert cast("Any", detached).fetched_utc_ns == previous
+        assert first.schedule.schedule.fetched_utc_ns == previous
+
+
+@pytest.mark.parametrize("row", ["instrument", "schedule"])
+def test_actual_row_producer_copies_once_at_terminal_and_detaches_every_public_graph(
+    row: str,
+) -> None:
+    world = _captured_world()
+    if row == "schedule":
+        # Prime genuine session receipts before measuring one fresh schedule read.
+        _drive_row(world, row)
+    finance = world.finance()
+    with _watch_row_copies(row) as observed:
+        _drive_row(world, row)
+    assert observed.windows
+    assert all(
+        count == 1 and result is MarketSourcePublishStatus.PUBLISHED
+        for count, result in observed.windows
+    )
+    assert not observed.unexpected
+    assert not observed.active
+    assert sys.monitoring.get_tool(observed.tool) is None
+    _assert_row_detachment(world, row)
+    assert world.finance() == finance
+
+
+@pytest.mark.parametrize("row", ["instrument", "schedule"])
+def test_actual_row_financial_winner_refuses_old_candidate_and_does_not_rebase(row: str) -> None:
+    world = _captured_world()
+    if row == "schedule":
+        _drive_row(world, row)
+    winner: list[tuple[object, ...]] = []
+
+    def commit() -> None:
+        if not winner:
+            winner.append(())
+            world.financial_commit()
+            winner[0] = world.finance()
+
+    with _watch_row_copies(row, commit) as observed:
+        _drive_row(world, row)
+    assert winner
+    assert observed.windows[0][1] is MarketSourcePublishStatus.STALE
+    assert world.finance() == winner[0]
+    assert observed.delta is not None
+    invocation = observed.delta.completion.invocation
+    assert invocation.ended
+    assert invocation.operations._active == 0
+    assert all(slot.pending is None for slot in invocation.operations._slots.values())
+    _drive_row(world, row, update_id=101)
+    _row_points(world, row)
+    assert world.finance() == winner[0]
+
+
+@pytest.mark.parametrize("row", ["instrument", "schedule"])
+def test_actual_completed_row_delta_cannot_be_replayed_or_donated(row: str) -> None:
+    world = _captured_world()
+    with _watch_row_copies(row) as observed:
+        _drive_row(world, row)
+    delta = observed.delta
+    assert delta is not None
+    invocation = delta.completion.invocation
+    assert invocation.ended
+    root = world.bundle.repository._capture_root()
+    finance = world.finance()
+    assert (
+        world.source._controller._publish(world.source, invocation.expected_root, delta)
+        is MarketSourcePublishStatus.STALE
+    )
+    with pytest.raises(TypeError, match="fixed native owner"):
+        world.source._controller._publish(object(), invocation.expected_root, delta)
+    assert world.bundle.repository._capture_root() is root
+    assert world.finance() == finance
+
+
+def _prepared_row(world: NativeWorld, row: str) -> object:
+    operations = quality_parent._require_quality_copy_origin()
+    if row == "instrument":
+        point = world.source._instrument(BTC)
+        assert point is not None
+        return operations.prepare_instrument(
+            BTC,
+            point.snapshot,
+            (point.top_connection, point.mark_connection, point.book_connection),
+            (
+                point.tracked_since_mono_ns,
+                point.activity_rate_per_s,
+                point.activity_evaluated_mono_ns,
+            ),
+        )
+    assert run_async(world.hub._schedule.read_once())
+    schedule = world.source._schedule()
+    assert schedule is not None
+    return operations.prepare_schedule(
+        schedule.schedule,
+        schedule.accepted_mono_ns,
+        schedule.read_time_basis,
+        schedule.selected_sessions,
+    )
+
+
+@pytest.mark.parametrize("absent", ["schedule", "receipt", "both"])
+def test_row_schedule_clear_preserves_original_none_semantics_without_publication_grant(
+    absent: str,
+) -> None:
+    world = _captured_world()
+    prepared = _prepared_row(world, "schedule")
+    assert type(prepared) is quality_source._SchedulePassUpdate
+    operations = quality_parent._require_quality_copy_origin()
+    root = world.bundle.repository._capture_root()
+    cleared = operations.prepare_schedule(
+        None if absent in ("schedule", "both") else prepared.schedule,
+        None if absent in ("receipt", "both") else prepared.accepted_mono_ns,
+        prepared.read_time_basis,
+        prepared.selected_sessions,
+    )
+    result = operations.copy_row(cleared)
+    assert type(result) is quality_source._ScheduleUpdate
+    assert result.value is None
+    assert world.bundle.repository._capture_root() is root
+
+
+_ROW_PASS_CALLBACK_CALLS: list[object] = []
+
+
+def _row_helper_code_donor(*args: object, **_kwargs: object) -> object:
+    _ROW_PASS_CALLBACK_CALLS.append(args)
+    raise AssertionError("row helper Code donor executed")
+
+
+def _row_constructor_code_donor(cell: object) -> Callable[..., None]:
+    def changed(self: object, *_args: object, **_kwargs: object) -> None:
+        _held = (cell, self)
+        _ROW_PASS_CALLBACK_CALLS.append(_args)
+        raise AssertionError("row constructor Code donor executed")
+
+    return changed
+
+
+def _taint_row_function_code(
+    patch: pytest.MonkeyPatch, function: object, replacement: object, calls: list[object]
+) -> None:
+    assert type(function) is FunctionType
+    assert type(replacement) is FunctionType
+    assert len(function.__code__.co_freevars) == len(replacement.__code__.co_freevars)
+    patch.setitem(function.__globals__, "_ROW_PASS_CALLBACK_CALLS", calls)
+    patch.setattr(function, "__code__", replacement.__code__)
+
+
+def _taint_row_constructor(
+    patch: pytest.MonkeyPatch,
+    target: type[object],
+    damage: str,
+    calls: list[object],
+    donor: Callable[..., object],
+) -> None:
+    if damage.endswith("-code"):
+        _taint_row_function_code(
+            patch, vars(target)["__init__"], _row_constructor_code_donor(None), calls
+        )
+    else:
+        patch.setattr(target, "__init__", donor)
+
+
+@pytest.mark.parametrize("row", ["instrument", "schedule"])
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "slot",
+        "lookup",
+        "constructor",
+        "constructor-code",
+        "terminal-constructor",
+        "terminal-constructor-code",
+        "annotation",
+        "field-class",
+        "helper-alias",
+        "helper-code",
+    ],
+)
+def test_new_row_metadata_refuses_before_donor_and_restores(
+    row: str, damage: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = _captured_world()
+    prepared = _prepared_row(world, row)
+    operations = quality_parent._require_quality_copy_origin()
+    kind = (
+        quality_source._InstrumentPassUpdate
+        if row == "instrument"
+        else quality_source._SchedulePassUpdate
+    )
+    name = "snapshot" if row == "instrument" else "schedule"
+    calls: list[object] = []
+    annotations = kind.__annotations__
+    original_annotation = annotations[name]
+
+    def donor(*args: object, **_kwargs: object) -> object:
+        calls.append(args)
+        raise AssertionError("row metadata donor executed")
+
+    error: BaseException | None = None
+    with monkeypatch.context() as patch:
+        if damage == "slot":
+            patch.setattr(kind, name, property(donor))
+        elif damage == "lookup":
+            patch.setattr(kind, "__getattribute__", donor)
+        elif damage in (
+            "constructor",
+            "constructor-code",
+            "terminal-constructor",
+            "terminal-constructor-code",
+        ):
+            target = (
+                (
+                    quality_source.OwnedInstrument
+                    if row == "instrument"
+                    else quality_source.OwnedSchedule
+                )
+                if damage.startswith("terminal-")
+                else kind
+            )
+            _taint_row_constructor(patch, target, damage, calls, donor)
+        elif damage == "annotation":
+            annotations[name] = object()
+        elif damage == "field-class":
+            spec = vars(kind)["__dataclass_fields__"][name]
+            patch.setattr(type(spec), "__getattribute__", donor)
+        else:
+            helper = "_copy_instrument_pass" if row == "instrument" else "_copy_schedule_pass"
+            if damage == "helper-alias":
+                patch.setattr(quality_source, helper, donor)
+            else:
+                _taint_row_function_code(
+                    patch, vars(quality_source)[helper], _row_helper_code_donor, calls
+                )
+        try:
+            operations.copy_row(prepared)
+        except (TypeError, RuntimeError) as caught:
+            error = caught
+        finally:
+            if damage == "annotation":
+                annotations[name] = original_annotation
+    assert calls == []
+    assert error is not None
+    assert "original" in str(error) or "defining" in str(error)
+    restored = quality_parent._require_quality_copy_origin()
+    result = restored.copy_row(prepared)
+    assert result.value is not None
+    _drive_row(world, row)
+
+
+@pytest.mark.parametrize(
+    "name", ["prepare", "copy", "prepare_instrument", "prepare_schedule", "copy_row"]
+)
+def test_actual_issued_holder_callback_slot_donation_refuses_before_callback_and_restores(
+    name: str,
+) -> None:
+    world = _captured_world()
+    operations = quality_parent._require_quality_copy_origin()
+    original = getattr(operations, name)
+    calls: list[object] = []
+
+    def donor(*args: object, **_kwargs: object) -> object:
+        calls.append(args)
+        raise AssertionError("issued holder callback donor executed")
+
+    try:
+        object.__setattr__(operations, name, donor)
+        with pytest.raises(TypeError, match="original row pass operations"):
+            quality_parent._require_quality_copy_origin()
+    finally:
+        object.__setattr__(operations, name, original)
+    assert calls == []
+    assert quality_parent._require_quality_copy_origin() is operations
+    _drive_row(world, "instrument")
+
+
+@pytest.mark.parametrize("row", ["instrument", "schedule"])
+def test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters(
+    row: str,
+) -> None:
+    world = _captured_world()
+    prepared = _prepared_row(world, row)
+    operations = quality_parent._require_quality_copy_origin()
+    calls: list[str] = []
+
+    class Donor:
+        def __getattribute__(self, name: str) -> object:
+            calls.append(name)
+            raise AssertionError("foreign row getter executed")
+
+    with pytest.raises(TypeError, match="exact original instrument or schedule pass"):
+        operations.copy_row(Donor())
+    name = "snapshot" if row == "instrument" else "schedule"
+    original = getattr(prepared, name)
+    object.__setattr__(prepared, name, Donor())
+    with pytest.raises((TypeError, ValueError)):
+        operations.copy_row(prepared)
+    assert calls == []
+    object.__setattr__(prepared, name, original)
+    scalar = "tracked_since_mono_ns" if row == "instrument" else "accepted_mono_ns"
+    original_scalar = getattr(prepared, scalar)
+    object.__setattr__(prepared, scalar, True)
+    with pytest.raises((TypeError, ValueError)):
+        operations.copy_row(prepared)
+    object.__setattr__(prepared, scalar, original_scalar)
+    assert operations.copy_row(prepared).value is not None
+
+
+@pytest.mark.parametrize("damaged", ["instrument", "schedule"])
+def test_unused_row_metadata_does_not_veto_old_quality_or_the_other_row(
+    damaged: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = _captured_world()
+    prepared = _prepared_row(world, damaged)
+    operations = quality_parent._require_quality_copy_origin()
+    finance = world.finance()
+    kind = (
+        quality_source._InstrumentPassUpdate
+        if damaged == "instrument"
+        else quality_source._SchedulePassUpdate
+    )
+    name = "snapshot" if damaged == "instrument" else "schedule"
+    calls: list[object] = []
+
+    def donor(value: object) -> object:
+        calls.append(value)
+        raise AssertionError("unused row descriptor donor executed")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(kind, name, property(donor))
+        world.hub._publisher.run_pass()
+        assert world.capture().quality is not None
+        _drive_row(world, "schedule" if damaged == "instrument" else "instrument")
+        with pytest.raises(TypeError, match=r"original|defining"):
+            operations.copy_row(prepared)
+    assert calls == []
+    assert world.finance() == finance
+    assert quality_parent._require_quality_copy_origin().copy_row(prepared).value is not None
+
+
+def test_row_terminal_key_validation_keeps_original_reducer_and_no_data_publication_grant() -> None:
+    world = _captured_world()
+    operations = quality_parent._require_quality_copy_origin()
+    point = world.source._instrument(BTC)
+    assert point is not None
+    prepared = operations.prepare_instrument(
+        "ETHUSDT",
+        point.snapshot,
+        (point.top_connection, point.mark_connection, point.book_connection),
+        (point.tracked_since_mono_ns, point.activity_rate_per_s, point.activity_evaluated_mono_ns),
+    )
+    root = world.bundle.repository._capture_root()
+    assert root.market is not None
+    copied = operations.copy_row(prepared)
+    with pytest.raises(ValueError, match="instrument original belongs to another native key"):
+        owned_source._changed(root.market.observations, copied)
+    assert world.bundle.repository._capture_root() is root
+
+
+def test_unlisted_actual_store_top_keeps_original_no_update_branch_and_finance() -> None:
+    world = _captured_world()
+    root = world.bundle.repository._capture_root()
+    finance = world.finance()
+    event = top_event(symbol="NOTLISTEDUSDT", event_ms=world.clock.now_utc_ns() // 1_000_000)
+    with _watch_row_copies("instrument") as observed:
+        result = world.hub._store.apply_book_top(
+            event, receipt_at(world.clock), source_class=SourceClass.REALTIME, connection="row-test"
+        )
+    assert result is ApplyResult.GHOST
+    assert observed.windows == []
+    assert observed.calls == 0
+    assert world.bundle.repository._capture_root() is root
+    assert world.finance() == finance
+    assert world.hub._store._source_operations._active == 0
+
+
+def test_actual_session_producer_without_keeper_schedule_publishes_original_clear_only() -> None:
+    world = _captured_world()
+    keeper = world.hub._schedule
+    assert keeper._source_schedule is None
+    schedule = run_async(keeper._rest.fetch_trading_schedule())
+    assert schedule.sessions
+    finance = world.finance()
+    event = SessionEvent(stream=SCHEDULE_STREAM, state=schedule.sessions[0])
+    with _watch_row_copies("schedule") as observed:
+        world.hub._store.apply_session(event, receipt_at(world.clock))
+    assert observed.windows == [(0, MarketSourcePublishStatus.PUBLISHED)]
+    assert not observed.active
+    assert not observed.unexpected
+    assert world.capture().schedule is None
+    assert world.finance() == finance
+    assert keeper._source_schedule is None
+
+
+def test_actual_malformed_row_terminal_aborts_staged_invocation_and_fresh_producer_recovers() -> (
+    None
+):
+    world = _captured_world()
+    store = world.hub._store
+    meta = store._meta[BTC]
+    tracked = meta.tracked_since_ns
+    finance = world.finance()
+    try:
+        object.__setattr__(meta, "tracked_since_ns", True)
+        with (
+            _watch_row_copies("instrument") as observed,
+            pytest.raises(TypeError, match="exact original native field type"),
+        ):
+            _drive_row(world, "instrument")
+    finally:
+        object.__setattr__(meta, "tracked_since_ns", tracked)
+    assert observed.delta is not None
+    invocation = observed.delta.completion.invocation
+    assert invocation.aborted
+    assert invocation.ended
+    assert invocation.operations._active == 0
+    assert all(slot.pending is None for slot in invocation.operations._slots.values())
+    assert invocation.operations._slots[(_SourceFamily.INSTRUMENT, (BTC,))].closed
+    assert sys.monitoring.get_tool(observed.tool) is None
+    assert world.finance() == finance
+    with _watch_row_copies("instrument") as restored:
+        _drive_row(world, "instrument", update_id=101)
+    assert restored.windows == [(1, MarketSourcePublishStatus.PUBLISHED)]
+    assert not restored.active
+    assert not restored.unexpected
+    assert world.finance() == finance
+
+
+@pytest.mark.parametrize("method", ["__hash__", "__eq__"])
+def test_row_key_method_code_is_original_before_terminal_key_use(
+    method: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = _captured_world()
+    prepared = _prepared_row(world, "instrument")
+    operations = quality_parent._require_quality_copy_origin()
+    calls: list[object] = []
+    function = vars(InstrumentKey)[method]
+    error: TypeError | None = None
+    with monkeypatch.context() as patch:
+        _taint_row_function_code(patch, function, _row_helper_code_donor, calls)
+        try:
+            operations.copy_row(prepared)
+        except TypeError as caught:
+            error = caught
+    assert calls == []
+    assert error is not None
+    assert str(error) == "the defining row copy function is required"
+    assert quality_parent._require_quality_copy_origin().copy_row(prepared).value is not None

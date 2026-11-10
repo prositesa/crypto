@@ -510,9 +510,10 @@ async def _actual_setting_chain(
     initial: InitialInputs,
     *,
     observe_cost: bool = True,
+    observe_pages: bool = False,
 ) -> AsyncIterator[_ActualSettingChain]:
     async with actor_cases._controlled_manual_chain(
-        active, initial, observe_cost=observe_cost
+        active, initial, observe_cost=observe_cost, observe_pages=observe_pages
     ) as original:
         case = active.case
         records = NativePaperOrderRecords(case.runtime, original.admission)

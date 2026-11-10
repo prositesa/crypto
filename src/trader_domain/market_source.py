@@ -1247,6 +1247,7 @@ def _complete_quality_pass_update() -> tuple[object, Callable[[object], _Quality
     namespace = globals()
     functions = (
         ("_require_checked_market_class", require_class),
+        ("fields", fields),
         ("_copy_market_value", copier),
         ("_clone", _clone),
         ("_typed", _typed),

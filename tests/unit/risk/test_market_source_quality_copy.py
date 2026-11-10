@@ -13,6 +13,7 @@ from _thread import get_ident
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import FunctionType
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
@@ -581,3 +582,70 @@ def test_cold_quality_declaration_rejects_early_foreign_and_duplicate_child() ->
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout == "QUALITY_DECLARATION_DONOR0_RESTORED\n"
     assert result.stderr == ""
+
+
+_QUALITY_FIELDS_DONOR_CALLS: list[object] = []
+
+
+def _quality_fields_code_donor(kind: object) -> tuple[()]:
+    _QUALITY_FIELDS_DONOR_CALLS.append(kind)
+    raise AssertionError("quality fields Code donor executed")
+
+
+@pytest.mark.parametrize("damage", ["alias", "code"])
+def test_new_quality_fields_dependency_refuses_before_metadata_callback_and_restores(
+    damage: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = _captured_world()
+    world.hub._publisher.run_pass()
+    publication = world.hub._store._quality.publication
+    assert publication is not None
+    operations = quality_parent._require_quality_copy_origin()
+    assert type(operations) is quality_source._QualityPassOperations
+    # All old Store/quality codec work and the real carrier construction occur
+    # BEFORE taint. Donor0 below qualifies ONLY the new metadata/copy boundary.
+    prepared = operations.prepare(publication)
+    assert prepared.publication is publication
+    before = world.bundle.repository._capture_root()
+    finance = world.finance()
+    original = vars(quality_source)["fields"]
+    assert type(original) is FunctionType
+    original_code = original.__code__
+    called: list[object] = []
+
+    def donor(kind: object) -> tuple[()]:
+        called.append(kind)
+        raise AssertionError("quality fields alias donor executed")
+
+    refusal: TypeError | None = None
+    with monkeypatch.context() as patch:
+        if damage == "alias":
+            patch.setattr(quality_source, "fields", donor)
+        else:
+            assert original_code.co_freevars == _quality_fields_code_donor.__code__.co_freevars
+            patch.setitem(original.__globals__, "_QUALITY_FIELDS_DONOR_CALLS", called)
+            patch.setattr(original, "__code__", _quality_fields_code_donor.__code__)
+        try:
+            operations.copy(prepared)
+        except TypeError as error:
+            refusal = error
+    # Never clear donor hits: old shared codecs were deliberately not invoked
+    # while the shared fields function Code was tainted.
+    assert called == []
+    assert refusal is not None
+    assert str(refusal) == "the defining quality copy function is required"
+    assert vars(quality_source)["fields"] is original
+    assert original.__code__ is original_code
+    assert world.bundle.repository._capture_root() is before
+    assert world.finance() == finance
+    copied = operations.copy(prepared)
+    assert copied.publication == publication
+    assert copied.publication is not publication
+    with _watch_copies() as observed:
+        world.hub._publisher.run_pass()
+    assert observed.calls == ORIGINAL_WINDOW_COPIES
+    assert observed.returns == [MarketSourcePublishStatus.PUBLISHED]
+    assert not observed.unexpected
+    assert world.capture().quality is not None
+    assert world.finance() == finance
+    assert called == []

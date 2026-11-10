@@ -796,3 +796,5 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
 - Native receipt consumers must join the actual inner report to the host summary before interpreting cleanup: inner complete/run/steps are not host cleanup facts. Check actual host removed and matching run basename/steps; never assume the raw report shares the enriched summary schema.
 
 - A diagnostic must not add default/underscore parameters to a pytest test function: configured PT019/PT028 reject them. Keep the original test signature, reuse existing observation controls through scoped test-only DATA restored in finally, and preserve actual masks/overhead classification. Never waive the lint to run it.
+
+- Operator-kit prose image identity must derive from the pinned build record tag, not a copied prior tag. Before releasing a bundle, assert README tag equals both stage manifests and the actual record; a metadata-only correction reuses unchanged RSC/source tests but regenerates and binds manifest/ZIP hashes.

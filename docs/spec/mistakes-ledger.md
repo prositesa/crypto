@@ -285,3 +285,7 @@ An archive-only helper required `router.removed` in raw `router-result.json`, bo
 ### 2026-11-10 Root: optional pytest diagnostic parameter rejected before tests
 
 The first call-cost probe added a default underscore keyword to an existing pytest function. Configured fixture/default-parameter rules PT019/PT028 refused it before any gate or test. Preserved R1 source and STATIC1 failure in call-only-cost-probe-v1. R2 positional boolean was also refused by FBT003 before any gate; R3 uses the actual MonkeyPatch.setitem value keyword and restores the exact original signature and uses only a scoped test DATA observation flag restored in finally; the original observer, financial scenario, limits and Source are unchanged. Ruff remains the automated guard, no suppression or fake fixture.
+
+### 2026-11-10 Root/UID/Recon: rendered kit prose retained an old image tag
+
+Current record/manifests correctly bound c4/9d92, but the reused renderer hardcoded old8e in the README Image binding. Root found it after source-only review9e; no operator ACK/transport occurred. Preserved originalZIP261e/draft. Root successor derives prose from pinned record.tag and checks README/stage1/final/record agreement before ZIP. Only metadata/output path changed; all14RSC raw bytes and16 renderer functions remain exact. NewZIP15b107/stage1raw3f8e/final0499/proof741e; no code/test/image/native replay or execution grant.

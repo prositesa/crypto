@@ -3042,7 +3042,7 @@ def test_route_b_router_entry_names_each_case_only_with_a_leg(tmp_path: Path, ca
     argv = ["router-pytest", "--leg", "A", "--root-control", case]
     if case == "si9b-retire":
         accepted = tmp_path / "accepted.json"
-        accepted.write_text(_route_b_ack(case), encoding="ascii")
+        accepted.write_text(_route_b_ack(case), encoding="utf-8")
         argv += ["--si9b-acceptance", str(accepted)]
     parsed = gate._parser().parse_args(argv)
     assert gate._router_job_of(parsed) == RouterJob(
@@ -3219,7 +3219,7 @@ def test_route_b_acceptance_file_is_read_once_and_refuses_replaced_path(
 ) -> None:
     target = tmp_path / "accepted.json"
     raw = _route_b_ack("si9b-retire")
-    target.write_text(raw, encoding="ascii")
+    target.write_text(raw, encoding="utf-8")
     assert gate._read_si9b_acceptance(target, "si9b-retire") == raw
     original = Path.open
     reads = 0
@@ -3230,7 +3230,7 @@ def test_route_b_acceptance_file_is_read_once_and_refuses_replaced_path(
         if path == target:
             reads += 1
             replacement = tmp_path / "replacement.json"
-            replacement.write_text(raw, encoding="ascii")
+            replacement.write_text(raw, encoding="utf-8")
             replacement.replace(target)
         return opened
 

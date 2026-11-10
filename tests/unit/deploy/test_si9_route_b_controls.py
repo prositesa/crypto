@@ -3414,10 +3414,19 @@ def test_route_transitions_accept_the_synthetic_route_and_the_judge_marks_missin
     None
 ):
     observations = [_synthetic(stage) for stage in range(7)]
+    complete = _route_evidence()
+    accepted = _si9b_acceptance(
+        complete["acceptance_json"], "si9b-observe", complete["source_files"]
+    )
     for index in range(1, 7):
         transition = ROUTE_B_STEPS[index][2]
         assert (
-            _si9b_transition_findings(observations[index - 1], observations[index], transition)
+            _si9b_transition_findings(
+                observations[index - 1],
+                observations[index],
+                transition,
+                accepted if index == 1 else None,
+            )
             == []
         )
     left = _synthetic(6, socket_left=True)
@@ -3430,11 +3439,24 @@ def test_route_transitions_accept_the_synthetic_route_and_the_judge_marks_missin
     }
     judged = _si9b_judge({"reports": reports, "transcripts": {}}, _TEST_TABLES)
     assert judged["verdict"] == "UNQUALIFIED"
-    assert judged["findings"] == []
-    assert judged["missing"] == [*_ACTS, "record", "census", "kit"]
+    added = sorted(set(_TEST_TABLES["kit"]) - set(_TEST_TABLES["kit_stage1"]))
+    expected = []
+    for label in range(1, 7):
+        expected += [
+            f"O{label}: si9b-xfer/kit/{name} is not prepare's recorded ownership" for name in added
+        ]
+        if label == 1:
+            expected += [f"O0->O1: si9b-xfer/kit/{name} appeared" for name in added]
+    assert judged["findings"] == expected
+    assert judged["missing"] == [*_ACTS, "record", "census", "kit", "PRE_U2_KIT_ACCEPTANCE"]
     assert judged["ready_claimed"] is False
-    reports["O3"] = reports["O3"] | {"outcome": "SI9B_STATE_UNCLASSIFIED"}
-    assert _si9b_judge({"reports": reports, "transcripts": {}}, _TEST_TABLES)["findings"] == [
+    del complete["transcripts"]["U2"]
+    qualified = _si9b_judge(complete, _TEST_TABLES)
+    assert qualified["verdict"] == "UNQUALIFIED"
+    assert qualified["missing"] == ["U2"]
+    assert qualified["findings"] == []
+    complete["reports"]["O3"]["outcome"] = "SI9B_STATE_UNCLASSIFIED"
+    assert _si9b_judge(complete, _TEST_TABLES)["findings"] == [
         "O3: outcome 'SI9B_STATE_UNCLASSIFIED'"
     ]
 
@@ -3461,9 +3483,15 @@ def test_transition_refuses_each_one_field_change_outside_its_named_rule(shift: 
     stage, rel, index, number = _SHIFT[shift]
     before, after = _synthetic(stage - 1), _synthetic(stage)
     transition = ROUTE_B_STEPS[stage][2]
-    assert _si9b_transition_findings(before, after, transition) == []
+    evidence = _route_evidence()
+    accepted = (
+        _si9b_acceptance(evidence["acceptance_json"], "si9b-observe", evidence["source_files"])
+        if stage == 1
+        else None
+    )
+    assert _si9b_transition_findings(before, after, transition, accepted) == []
     after["census"][rel]["id"][index] = number
-    assert _si9b_transition_findings(before, after, transition)
+    assert _si9b_transition_findings(before, after, transition, accepted)
 
 
 def test_transition_requires_bound_sockets_data_continuity_and_the_same_uid_map() -> None:
@@ -3574,9 +3602,19 @@ def test_table_judge_accepts_every_probed_list_and_refuses_each_one_property_cha
         "no-probe-end": ("U2 si9b-v2a", "SI9B-PROBE-END", "SI9B-PROBE-HALT"),
     }
     for name, (tag, old, new) in changes.items():
-        head, marker, tail = text.partition(tag + "\n")  # never the si9b-sbun prefix
-        window, rest = tail.split("SI9B-MARK", 1) if "SI9B-MARK" in tail else (tail, "")
-        damaged = head + marker + window.replace(old, new, 1) + ("SI9B-MARK" + rest if rest else "")
+        begin = f"SI9B-LOG-WINDOW-BEGIN {_R8} {tag}\n"
+        end = f"SI9B-LOG-WINDOW-END {_R8} {tag} lines "
+        assert text.count(begin) == 1
+        head, marker, tail = text.partition(begin)
+        window, ending, rest = tail.partition(end)
+        assert ending == end
+        prefix, original, suffix_window = window.partition(old)
+        assert original == old
+        changed = prefix + new + suffix_window
+        assert changed == window.replace(old, new, 1)
+        count, suffix = rest.split("\n", 1)
+        updated_count = int(count) + changed.count("\n") - window.count("\n")
+        damaged = head + marker + changed + ending + str(updated_count) + "\n" + suffix
         assert damaged != text, name
         assert _si9b_table_findings(damaged, o0, shas), name
     other = shas | {"/usr/local/bin/trader-sbox-health": "e" * 64}
@@ -4473,6 +4511,8 @@ def _step4_serve(world: dict[str, Any], base: Path) -> dict[str, Any]:  # noqa: 
     """The ORIGINAL sbx.bootstrap_bound(bound) in a forked child with only its production paths
     (production_layout and the guard's STATE_DIR) redirected into ``base``; measured, never READY.
     """
+    import resource  # noqa: PLC0415 -- Actual Linux child scalar diagnostic only.
+
     from trader_safebox import sbx  # noqa: PLC0415 -- Linux-only (resource).
     from trader_safebox.vault.clock import SystemClock  # noqa: PLC0415
 
@@ -4498,6 +4538,22 @@ def _step4_serve(world: dict[str, Any], base: Path) -> dict[str, Any]:  # noqa: 
         try:
             os.dup2(writer, 2)
             os.close(reader)
+            child_output = os.fdopen(os.dup(writer), "w", encoding="utf-8", buffering=1)
+            sys.stdout = child_output
+            sys.stderr = child_output
+            soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+            open_count = sum(1 for _ in Path("/proc/self/fd").iterdir())
+            child_output.write(
+                "SI9B-STEP4-FD "
+                + json.dumps(
+                    {
+                        "soft": soft,
+                        "hard": hard,
+                        "open_count": open_count,
+                    }
+                )
+                + "\n"
+            )
             with pytest.MonkeyPatch.context() as patch:  # only these two production paths
                 patch.setattr(sbx, "production_layout", lambda: layout)
                 patch.setattr(sbx, "STATE_DIR", world["state"])
@@ -5016,18 +5072,33 @@ def test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup(
     other = (source, "ro" if mode == "rw" else "rw") if change == "mode" else ("ws-si", mode)
     line = next(row for row in _list_table(name) if " /data/si-out " in row)
     stacked = _mount(39, 24, "259:3", "/test/data/si9b/" + other[0], "/data/si-out", other[1])
-    head, marker, tail = text.partition(f"U2 {name}\n")
-    window, mark, rest = tail.partition("SI9B-MARK")
+    begin = f"SI9B-LOG-WINDOW-BEGIN {_R8} U2 {name}\n"
+    end = f"SI9B-LOG-WINDOW-END {_R8} U2 {name} lines "
+    assert text.count(begin) == 1
+    head, marker, tail = text.partition(begin)
+    window, mark, rest = tail.partition(end)
+    assert mark == end
     healthy = "SI9B-MI " + line + "\n"
     assert window.count(healthy) == 1
     extra = "SI9B-MI " + stacked + "\n 12:00:01 container,info "
-    damaged = head + marker + window.replace(healthy, extra + healthy) + mark + rest
+    count, suffix = rest.split("\n", 1)
+    damaged = (
+        head
+        + marker
+        + window.replace(healthy, extra + healthy, 1)
+        + mark
+        + str(int(count) + 1)
+        + "\n"
+        + suffix
+    )
     table = _si9b_tokens(_si9b_windows(damaged)["U2 " + name][-1], "SI9B-MI ")
     assert _si9b_mount_verdicts(table) == _SI9B_VERDICTS[name]  # the whole-table answers hide it
     assert _si9b_table_findings(damaged, o0, shas) == [
         f"{name}: /data/si-out is mounted more than once"
     ]
-    restored = damaged.replace(extra + healthy, healthy, 1)
+    restored = damaged.replace(extra + healthy, healthy, 1).replace(
+        end + str(int(count) + 1) + "\n", end + count + "\n", 1
+    )
     assert restored == text
     assert _si9b_table_findings(restored, o0, shas) == []
 

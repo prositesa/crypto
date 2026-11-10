@@ -72,3 +72,5 @@
 المعيار ليس سرعة الكتابة، بل جودة التحقق قبل الدمج.
 
 تاريخ الإضافة: 2026-10-27 (بطلب المستخدم).
+
+RouteB staged/frame test repair (2026-11-10): synthetic final transfers require the original parsed accepted-transfer DATA on the proper transition; a no-ACK fixture must retain exact ownership refusal and missing acceptance. Hostile log mutations must change exactly the original intended payload inside its unique complete frame, updating only the actual emitted line count for insertion. Never let empty-window mutation or a framing rejection stand in for the intended semantic guard. UTF8 is explicit even for ASCII-only fixture bytes. A forked functional daemon inherits the test runner descriptors: measure actual scalar soft/hard/open count and preserve owned stdout/stderr before attributing FD_HEADROOM; never relax selftest/limits or repin unreached state.

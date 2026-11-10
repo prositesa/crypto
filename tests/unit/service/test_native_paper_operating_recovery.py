@@ -315,7 +315,7 @@ def donor(*args, **kwargs):
 def checked():
     _economic_backend_originals()
     issuer = _native_paper_issuer()
-    issuer.check(current=False)
+    issuer.canonical(current=False)
     operation = next(fn for name, fn, code, scope, bound in issuer.economic
         if name == '_NATIVE_OPERATING_RECOVERY_CANONICAL' and not bound)
     return operation(recovery._NATIVE_OPERATING_RECOVERY_COMPLETION)

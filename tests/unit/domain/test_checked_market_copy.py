@@ -242,6 +242,12 @@ try:
         target = vars(kind)['__dataclass_fields__'][field]
         before = target.name
         target.name = 'foreign_field'
+    elif damage in ('field_class_slot', 'field_class_type', 'field_class_getattribute'):
+        target = type(vars(kind)['__dataclass_fields__'][field])
+        attribute = {'field_class_slot':'name','field_class_type':'_field_type',
+            'field_class_getattribute':'__getattribute__'}[damage]
+        before = vars(target).get(attribute)
+        setattr(target, attribute, donor if attribute == '__getattribute__' else property(donor))
     elif damage == 'helper_alias':
         before = domain._checked_fields
         domain._checked_fields = donor
@@ -275,6 +281,11 @@ finally:
         kind.__annotations__[field] = before
     elif damage == 'field_definition':
         target.name = before
+    elif damage in ('field_class_slot', 'field_class_type', 'field_class_getattribute'):
+        if before is None:
+            delattr(target, attribute)
+        else:
+            setattr(target, attribute, before)
     elif damage == 'helper_alias':
         domain._checked_fields = before
     del domain._COPY_CONTROL_CALLS
@@ -295,6 +306,9 @@ assert calls == []
         "getattribute",
         "annotation",
         "field_definition",
+        "field_class_slot",
+        "field_class_type",
+        "field_class_getattribute",
         "helper_alias",
         "helper_code",
         "copier_code",

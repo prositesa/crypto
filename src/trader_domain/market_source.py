@@ -996,7 +996,16 @@ def _checked_market_class_definition(
     kind: type[OwnedInstrument] | type[OwnedSchedule],
 ) -> tuple[Any, ...]:
     mro = kind.__mro__
-    surfaces = tuple((owner, tuple(vars(owner).items())) for owner in mro if owner is not object)
+    specs = vars(kind)["__dataclass_fields__"]
+    field_kinds = tuple(dict.fromkeys(type(spec) for spec in specs.values()))
+    owners = tuple(
+        dict.fromkeys((*mro, *(base for field_kind in field_kinds for base in field_kind.__mro__)))
+    )
+    surfaces = tuple(
+        (owner, owner.__mro__, tuple(vars(owner).items()))
+        for owner in owners
+        if owner is not object
+    )
     annotations = tuple(
         (
             owner,
@@ -1006,7 +1015,6 @@ def _checked_market_class_definition(
         for owner in mro
         if owner is not object
     )
-    specs = vars(kind)["__dataclass_fields__"]
     field_rows = tuple(
         (
             name,
@@ -1042,7 +1050,12 @@ def _require_checked_market_class(definition: tuple[Any, ...]) -> None:
     ):
         raise TypeError("the original checked market class is required")
     absent = object()
-    for owner, image in surfaces:
+    for owner, owner_mro, image in surfaces:
+        if len(owner.__mro__) != len(owner_mro) or any(
+            current is not original
+            for current, original in zip(owner.__mro__, owner_mro, strict=True)
+        ):
+            raise TypeError("the original checked market field class is required")
         current = vars(owner)
         if len(current) != len(image) or any(
             current.get(name, absent) is not item for name, item in image

@@ -45,6 +45,10 @@ ADV12_KEYOWNER: Final = LIB / "adv12_keyowner.py"
 ADV12_PINS: Final = LIB / "adv12_pins.py"
 KERNEL: Final = LIB / "supervisor.py"
 KERNEL_SHA: Final = "8aa667ea63997e556461d40c191d53646afc5cff0b50d46108b363f0d3a4db53"
+_SAFEBOX_PAIR_DISPLAY: Final = re.compile(
+    r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
+)
+_SAFEBOX_PAIR_DECISION_WORDS: Final = 3
 RUN: Final = Path("/run/trader-vps")
 CORE_RUN: Final = Path("/run/trader-core")
 STATE: Final = Path("/data/state")
@@ -3287,9 +3291,45 @@ def _sbox_init(arguments: Sequence[str]) -> int:
         raise ImageError("IMAGE sbox init unconfirmed") from None
 
 
+class SboxPairModule(Protocol):
+    def run_pair(
+        self,
+        arguments: Sequence[str],
+        *,
+        clock: kernel_types.NativeClock,
+        live_role: Callable[[], Mapping[str, object]],
+        basis: bytes,
+    ) -> int: ...
+
+
+def _sbox_pair(arguments: Sequence[str]) -> int:
+    words = tuple(arguments)
+    if any(type(word) is not str for word in words) or not (
+        words == ("pair", "list")
+        or (
+            len(words) == _SAFEBOX_PAIR_DECISION_WORDS
+            and words[0] == "pair"
+            and words[1] in {"approve", "reject"}
+            and _SAFEBOX_PAIR_DISPLAY.fullmatch(words[2]) is not None
+        )
+    ):
+        raise ImageError("IMAGE pair arguments refused")
+    kernel = load_kernel()
+    live_role = _sbox_live_role(kernel)
+    live_role()
+    basis = _sbox_program()
+    module = cast("SboxPairModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state"))
+    try:
+        return module.run_pair(words, clock=kernel.NativeClock(), live_role=live_role, basis=basis)
+    except (OSError, ValueError, RuntimeError):
+        raise ImageError("IMAGE pair result unconfirmed") from None
+
+
 def _wrapper(kind: Literal["vault", "ctl", "safebox"], arguments: Sequence[str]) -> int:
     """Run the fixed Root SBOX import/init or the activated receipt-consistent VPS wrapper."""
     if kind == "safebox":
+        if arguments and arguments[0] == "pair":
+            return _sbox_pair(arguments)
         return _sbox_init(arguments)
     if kind == "vault" and arguments and arguments[0] == "import-legacy":
         if tuple(arguments) != ("import-legacy", "/mnt/oldvault"):

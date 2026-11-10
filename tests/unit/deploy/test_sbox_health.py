@@ -11,10 +11,8 @@ with no echo, a closed argv, no socket, and the role-aware health.sh dispatch.
 from __future__ import annotations
 
 import ast
-import contextlib
 import json
 import os
-import signal
 import subprocess
 import sys
 import threading
@@ -23,6 +21,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 from deploy.router import sbox_health as health
+from tests.unit.scaffold.test_hypothesis import run_bounded
 
 if TYPE_CHECKING:
     from trader_safebox.vault.clock import Clock
@@ -34,7 +33,6 @@ HEALTH_SH = DEPLOY / "health.sh"
 NOW = 1_794_000_000_123_456_789
 WORDS = ("READY", "KEY_MISSING", "UNRESTORED", "HALT", "LIVE_OFF")
 SECOND_NS = 1_000_000_000
-REAP_TIMEOUT_S = 60
 MALFORMED = {
     "empty": b"",
     "newline-only": b"\n",
@@ -75,33 +73,6 @@ class FixedClock:
 
     def monotonic_ns(self) -> int:
         return self.at_ns
-
-
-def run_bounded(
-    command: list[str], *, timeout_s: float, env: dict[str, str] | None = None
-) -> subprocess.CompletedProcess[bytes]:
-    """Run ``command`` in its own session and, past ``timeout_s``, kill the whole session.
-
-    AGENTS lesson 6, the run_bounded pattern of tests/unit/scaffold/test_hypothesis.py:
-    ``subprocess.run(timeout=...)`` can wait forever when a process the shell started still
-    holds the output pipes. Killing the session closes them and the original TimeoutExpired is
-    raised, so a hung shell fails here instead of holding the leg until its time limit.
-    """
-    with subprocess.Popen(
-        command,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        env=env,
-        start_new_session=True,
-    ) as process:
-        try:
-            stdout, stderr = process.communicate(timeout=timeout_s)
-        except subprocess.TimeoutExpired:
-            os.killpg(process.pid, signal.SIGKILL)
-            with contextlib.suppress(subprocess.TimeoutExpired):
-                process.communicate(timeout=REAP_TIMEOUT_S)
-            raise
-    return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
 
 
 def system_now_ns() -> int:
@@ -290,7 +261,18 @@ def test_any_argument_is_refused_before_any_read_and_never_echoed(
 
 
 def test_installed_command_refuses_an_argument_with_no_output() -> None:
-    result = run_bounded([sys.executable, "-I", "-B", str(SCRIPT), "READY"], timeout_s=30)
+    captured = run_bounded(
+        [sys.executable, "-I", "-B", str(SCRIPT), "READY"],
+        cwd=Path.cwd(),
+        env=dict(os.environ),
+        timeout_s=30,
+    )
+    result = subprocess.CompletedProcess(
+        captured.args,
+        captured.returncode,
+        captured.stdout.encode("utf-8"),
+        captured.stderr.encode("utf-8"),
+    )
     assert (result.returncode, result.stdout, result.stderr) == (1, b"", b"")
 
 
@@ -363,7 +345,18 @@ def test_tool_never_names_ready_outside_the_closed_word_table() -> None:
 
 
 def test_health_sh_has_valid_shell_syntax() -> None:
-    result = run_bounded(["sh", "-n", str(HEALTH_SH)], timeout_s=10)
+    captured = run_bounded(
+        ["sh", "-n", str(HEALTH_SH)],
+        cwd=Path.cwd(),
+        env=dict(os.environ),
+        timeout_s=10,
+    )
+    result = subprocess.CompletedProcess(
+        captured.args,
+        captured.returncode,
+        captured.stdout.encode("utf-8"),
+        captured.stderr.encode("utf-8"),
+    )
     assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
 
 
@@ -503,7 +496,13 @@ def test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role(
     script = tmp_path / "health.sh"
     script.write_text(text, encoding="utf-8", newline="\n")
     environment = {"PATH": os.environ["PATH"], "SBOX_HEALTH_CANARY": "inherited"}
-    result = run_bounded(["sh", str(script)], timeout_s=30, env=environment)
+    captured = run_bounded(["sh", str(script)], cwd=Path.cwd(), env=environment, timeout_s=30)
+    result = subprocess.CompletedProcess(
+        captured.args,
+        captured.returncode,
+        captured.stdout.encode("utf-8"),
+        captured.stderr.encode("utf-8"),
+    )
     assert (result.returncode, result.stdout.decode("ascii").strip()) == (0, expected)
     assert result.stderr == b""
 
@@ -563,6 +562,17 @@ def test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role(
         text = text.replace(original, replacement)
     script = tmp_path / "health.sh"
     script.write_text(text, encoding="utf-8", newline="\n")
-    result = run_bounded(["sh", str(script)], timeout_s=30, env={"PATH": os.environ["PATH"]})
+    captured = run_bounded(
+        ["sh", str(script)],
+        cwd=Path.cwd(),
+        env={"PATH": os.environ["PATH"]},
+        timeout_s=30,
+    )
+    result = subprocess.CompletedProcess(
+        captured.args,
+        captured.returncode,
+        captured.stdout.encode("utf-8"),
+        captured.stderr.encode("utf-8"),
+    )
     assert (result.returncode, result.stdout.decode("ascii").strip()) == (0, expected)
     assert result.stderr == b""

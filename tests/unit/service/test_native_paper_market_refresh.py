@@ -40,6 +40,8 @@ if TYPE_CHECKING:
 initial_inputs = system_cases.initial_inputs
 __all__ = ["initial_inputs"]
 
+_CALL_ONLY_COST_PROBE = False
+
 
 @asynccontextmanager
 async def _actual_primary(
@@ -140,7 +142,7 @@ def test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_deb
 ) -> None:
     async def scenario() -> None:
         async with _actual_primary(
-            initial_inputs, monkeypatch, observe_cost=False, observe_pages=True
+            initial_inputs, monkeypatch, observe_cost=_CALL_ONLY_COST_PROBE, observe_pages=True
         ) as actual:
             active = actual.original.active
             case, venue = active.case, actual.original.plans._owned().venue
@@ -647,3 +649,17 @@ def test_actual_market_initial_read_observer_loss_retains_read_work_until_barrie
             assert healthy.transition.operation == "MARKET"
 
     asyncio.run(scenario())
+
+
+def test_actual_positive_rtt_market_call_cost_diagnostic(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The original scenario with explicit inclusive call timing, never acceptance."""
+    try:
+        with monkeypatch.context() as mode:
+            mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", value=True)
+            test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+                initial_inputs, monkeypatch
+            )
+    finally:
+        assert _CALL_ONLY_COST_PROBE is False

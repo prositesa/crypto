@@ -626,3 +626,7 @@ The fixed synchronous shared completion bracket uses original add_history854→8
 ### 2026-11-10 Root: PAGE observer line pin lagged a DATA-only definition shift
 
 The original PAPER target on quality389 stopped with PAGE_ORIGINAL_CODE_UNKNOWN: adding Quality DATA shifted unchanged SourceOperations._complete from762 to772 while its PAGE observer pin remained762. Native22 controls passed separately; no new performance/frontier was inferred from the failed target. Preserved actual4b67 receipt/raw. Fixed exactly one observer literal after proving the whole original function AST and observer inverse; no product/mask/callback/clock/deadline/data relaxation. Added frozen compile-only seven-function PAGE preflight before dispatch, with actual3de positive, unchanged389 expected refusal2 and repaired positive.
+
+### 2026-11-10 Root: optional pytest diagnostic parameter rejected before tests
+
+The first call-cost probe added a default underscore keyword to an existing pytest function. Configured fixture/default-parameter rules PT015/PT028 refused it before any gate or test. Preserved R1 source and STATIC1 failure in call-only-cost-probe-v1. R2 positional boolean was also refused by FBT003 before any gate; R3 uses the actual MonkeyPatch.setitem value keyword and restores the exact original signature and uses only a scoped test DATA observation flag restored in finally; the original observer, financial scenario, limits and Source are unchanged. Ruff remains the automated guard, no suppression or fake fixture.

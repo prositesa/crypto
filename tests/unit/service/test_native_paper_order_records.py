@@ -868,6 +868,7 @@ class _OriginalHttpObservation:
     page_codes: dict[CodeType, str] = field(default_factory=dict)
     page_rows: list[dict[str, object]] = field(default_factory=list)
     page_tasks: dict[int, int] = field(default_factory=dict)
+    page_fetch_frames: dict[int, int] = field(default_factory=dict)
     page_ids: dict[int, int] = field(default_factory=dict)
     page_tool: int | None = None
     page_thread: int = 0
@@ -948,7 +949,12 @@ class _OriginalHttpObservation:
                     item, kind, ("open_time_ms", "close_time_ms")
                 )
                 opened, closed = fields["open_time_ms"], fields["close_time_ms"]
-            if type(opened) is not int or type(closed) is not int:
+            if (
+                type(opened) is not int
+                or type(closed) is not int
+                or not 0 <= opened <= 2**63 - 1
+                or not 0 <= closed <= 2**63 - 1
+            ):
                 raise ValueError("PAGE_UTC_UNKNOWN")
             pairs.append((opened, closed))
         width = widths[frame]
@@ -1017,13 +1023,29 @@ class _OriginalHttpObservation:
             parent = parent.f_back
         return False
 
+    def _page_fetch_matches(self, frame: FrameType) -> bool:
+        task = asyncio.current_task()
+        expected = self.page_fetch_frames.get(0 if task is None else id(task))
+        parent: FrameType | None = frame
+        for _ in range(8):
+            if parent is None:
+                return False
+            if self.page_codes.get(parent.f_code) == "PAGE_FETCH":
+                return id(parent) == expected
+            parent = parent.f_back
+        return False
+
     def _page_current(self) -> tuple[int, dict[str, object]] | None:
         if threading.get_ident() != self.page_thread:
             self.page_unknown = True
             return None
         task = asyncio.current_task()
         slot = self.page_tasks.get(0 if task is None else id(task))
-        return None if slot is None else (slot, self.page_rows[slot])
+        if slot is None:
+            return None
+        row = self.page_rows[slot]
+        row["task_ordinal"] = self.tasks.get(0 if task is None else id(task))
+        return slot, row
 
     def _page_new(self, frame: FrameType) -> None:
         task = asyncio.current_task()
@@ -1033,19 +1055,38 @@ class _OriginalHttpObservation:
         local = frame.f_locals
         if not self._page_has_caller(frame, "PAGE_FAULT"):
             return
+        if id(task) in self.page_fetch_frames:
+            self.page_unknown = True
+            return
         if len(self.page_rows) == 32:
             self.page_overflow = True
+            self.page_tasks.pop(id(task), None)
             return
         values = {name: local[name] for name in ("symbol", "timeframe", "limit", "end_ms")}
         if (
             type(values["symbol"]) is not str
+            or not 0 < len(values["symbol"]) <= 64
+            or not values["symbol"].isascii()
+            or not values["symbol"].isprintable()
             or type(values["timeframe"]) is not str
+            or not 0 < len(values["timeframe"]) <= 4
             or type(values["limit"]) is not int
-            or (values["end_ms"] is not None and type(values["end_ms"]) is not int)
+            or not 0 < values["limit"] <= 1500
+            or (
+                values["end_ms"] is not None
+                and (type(values["end_ms"]) is not int or not 0 <= values["end_ms"] <= 2**63 - 1)
+            )
         ):
             raise ValueError("PAGE_REQUEST_UNKNOWN")
         self.page_tasks[id(task)] = len(self.page_rows)
-        self.page_rows.append({"slot": len(self.page_rows) + 1, "request": values})
+        self.page_fetch_frames[id(task)] = id(frame)
+        self.page_rows.append(
+            {
+                "slot": len(self.page_rows) + 1,
+                "task_ordinal": self.tasks.get(id(task)),
+                "request": values,
+            }
+        )
         return
 
     def _page_start(self, code: CodeType, frame: FrameType) -> None:
@@ -1064,10 +1105,21 @@ class _OriginalHttpObservation:
             job = self._page_fields(local["job"], SeriesJob, ("symbol", "timeframe"))
             if type(job["symbol"]) is not str or type(job["timeframe"]) is not Timeframe:
                 raise ValueError("PAGE_JOB_UNKNOWN")
+            request = row["request"]
+            assert type(request) is dict
+            end = local["end_ms"]
+            if end is not None and type(end) is not int:
+                raise ValueError("PAGE_STORE_END_UNKNOWN")
+            if (
+                job["symbol"] != request["symbol"]
+                or str.__str__(job["timeframe"]) != request["timeframe"]
+                or end != request["end_ms"]
+            ):
+                raise ValueError("PAGE_STORE_COORDINATES_UNKNOWN")
             row["store_request"] = {
                 "symbol": job["symbol"],
                 "frame": str.__str__(job["timeframe"]),
-                "end_ms": local["end_ms"],
+                "end_ms": end,
             }
         elif label == "PAGE_ADD":
             caller = frame.f_back
@@ -1097,6 +1149,7 @@ class _OriginalHttpObservation:
             )
             if (
                 type(fields["fetched_utc_ns"]) is not int
+                or not 0 <= fields["fetched_utc_ns"] <= 2**63 - 1
                 or type(fields["forming_dropped"]) is not bool
                 or (fields["end_ms"] is not None and type(fields["end_ms"]) is not int)
             ):
@@ -1112,19 +1165,21 @@ class _OriginalHttpObservation:
             if id(value) in self.page_ids:
                 raise ValueError("PAGE_REUSED_ID_UNKNOWN")
             self.page_ids[id(value)] = slot
+            task = asyncio.current_task()
+            self.page_fetch_frames.pop(0 if task is None else id(task), None)
         elif label == "PAGE_HTTP":
             row["decoded_json"] = self._page_range(
                 value, None, request["timeframe"], request["end_ms"]
             )
         elif label == "PAGE_STORE":
-            if value is not None and type(value) is not int:
+            if value is not None and (type(value) is not int or not 0 <= value <= 1500):
                 raise ValueError("PAGE_STORE_RETURN_UNKNOWN")
             row["store_return"] = value
         elif label == "PAGE_ADD" and id(frame) == self.page_add_frame:
             fields = self._page_fields(
                 value, HistoryMerge, ("added", "unchanged", "replaced", "refused", "trimmed")
             )
-            if any(type(item) is not int for item in fields.values()):
+            if any(type(item) is not int or not 0 <= item <= 2**63 - 1 for item in fields.values()):
                 raise ValueError("PAGE_MERGE_UNKNOWN")
             row["history_merge"] = fields
             self.page_bracket(enable=False)
@@ -1178,17 +1233,35 @@ class _OriginalHttpObservation:
         label, local = self.page_codes[code], frame.f_locals
         if label == "PAGE_FETCH" and line == 411:
             fields = self._page_fields(local["now"], ExchangeNow, ("now_ms", "uncertainty_ms"))
-            if any(type(value) is not int for value in fields.values()):
+            if any(
+                type(value) is not int or not 0 <= value <= 2**63 - 1 for value in fields.values()
+            ):
                 raise ValueError("PAGE_EXCHANGE_TIME_UNKNOWN")
             row["pre_request_exchange"] = fields
+            name, interval, until = local["name"], local["frame"], local["until"]
+            limit = local["limit"]
+            request = row["request"]
+            assert type(request) is dict
+            validated = {"symbol": name, "timeframe": interval, "limit": limit, "end_ms": until}
+            if (
+                type(name) is not str
+                or type(interval) is not str
+                or type(limit) is not int
+                or (until is not None and type(until) is not int)
+                or validated != request
+            ):
+                raise ValueError("PAGE_VALIDATED_QUERY_UNKNOWN")
+            row["validated_request"] = validated
         elif label == "PAGE_HTTP" and line == 263:
             fields = self._page_fields(
                 local["response"], HttpResponse, ("status", "body", "elapsed_ms")
             )
             if (
                 type(fields["status"]) is not int
+                or not 100 <= fields["status"] <= 599
                 or type(fields["body"]) is not bytes
                 or type(fields["elapsed_ms"]) is not int
+                or not 0 <= fields["elapsed_ms"] <= 2**63 - 1
             ):
                 raise ValueError("PAGE_HTTP_RECEIPT_UNKNOWN")
             row["http_receipt"] = {
@@ -1198,6 +1271,8 @@ class _OriginalHttpObservation:
             }
         elif label == "PAGE_FAULT" and line == 565:
             row["fault"] = self._page_fault(local)
+            task = asyncio.current_task()
+            self.page_fetch_frames.pop(0 if task is None else id(task), None)
         elif label == "PAGE_ADD" and id(frame) == self.page_add_frame:
             if line == 854:
                 self.page_bracket(enable=True)
@@ -1215,7 +1290,10 @@ class _OriginalHttpObservation:
         ):
             self.page_unknown = True
             return
-        if self.page_codes[code] == "PAGE_HTTP" and not self._page_has_caller(frame, "PAGE_FETCH"):
+        label = self.page_codes[code]
+        if (
+            label == "PAGE_HTTP" or (label == "PAGE_FETCH" and edge != "START")
+        ) and not self._page_fetch_matches(frame):
             return
         try:
             if edge == "START":
@@ -1237,17 +1315,24 @@ class _OriginalHttpObservation:
         if self.page_shared_owned:
             self.page_bracket(enable=False)
         self.page_add_frame = None
+        self.page_fetch_frames.clear()
 
     def page_data(self) -> dict[str, object]:
         complete = bool(self.page_rows) and all(
-            all(
+            type(row.get("task_ordinal")) is int
+            and all(
                 name in row
                 for name in (
+                    "validated_request",
+                    "pre_request_exchange",
                     "http_receipt",
                     "decoded_json",
                     "kline_page",
+                    "store_request",
+                    "add_input",
                     "history_merge",
                     "publication",
+                    "store_return",
                 )
             )
             for row in self.page_rows

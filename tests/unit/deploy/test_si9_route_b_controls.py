@@ -4620,6 +4620,176 @@ def _step4_serve(world: dict[str, Any], base: Path) -> dict[str, Any]:  # noqa: 
     return found
 
 
+def _step4_exec_images(base: Path) -> dict[str, list[int]]:
+    """Only the existing test world's fixed held/state identities, never private file bytes."""
+    names = (
+        "releases/INIT_INTENT",
+        "trust/pins.json",
+        "releases/INIT_BASIS",
+        "state",
+        "state/vault.tv1",
+        "state/vault.tv1.prev",
+        "state/vault.lock",
+        "state/sbox.db",
+    )
+    images = {}
+    for name in names:
+        info = (base / name).lstat()
+        assert info.st_uid == os.getuid()
+        if name == "state":
+            assert stat.S_ISDIR(info.st_mode)
+            images[name] = [info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid]
+        else:
+            assert stat.S_ISREG(info.st_mode)
+            assert info.st_nlink == 1
+            images[name] = [
+                info.st_dev,
+                info.st_ino,
+                info.st_mode,
+                info.st_uid,
+                info.st_gid,
+                info.st_nlink,
+                info.st_size,
+                info.st_mtime_ns,
+                info.st_ctime_ns,
+            ]
+    return images
+
+
+def _step4_exec_capture(world: dict[str, Any], base: Path) -> dict[str, Any]:
+    from trader_safebox.vault.state_binding import encode_binding  # noqa: PLC0415
+
+    assert world["state"].resolve() == base.resolve() / "state"
+    return {
+        "base": str(base.resolve()),
+        "images": _step4_exec_images(base),
+        "binding": encode_binding(world["bound"].binding).decode("ascii"),
+        "post_init": world["post_init"],
+    }
+
+
+def _step4_exec_orchestrator(captured: dict[str, Any]) -> dict[str, Any]:
+    """Fresh exec re-verifies the SAME existing state before the unchanged fork/serve helper."""
+    from trader_safebox.vault.clock import SystemClock  # noqa: PLC0415
+    from trader_safebox.vault.filekeys import derive_intake  # noqa: PLC0415
+    from trader_safebox.vault.init_owner import verify_bound_state  # noqa: PLC0415
+    from trader_safebox.vault.state_binding import encode_binding  # noqa: PLC0415
+    from trader_safebox.vault.vaultkey import KeyIntake, VaultKey  # noqa: PLC0415
+
+    assert type(captured) is dict
+    assert set(captured) == {"base", "images", "binding", "post_init"}
+    assert type(captured["base"]) is str
+    base = Path(captured["base"])
+    assert base.is_absolute()
+    assert base.resolve() == base
+    assert _step4_exec_images(base) == captured["images"], "STEP4_EXISTING_INPUT_CHANGED"
+    assert _names(base / "state") == captured["post_init"]
+    kat = json.loads((ROOT / _si9b_tables()["kat"][0]).read_text(encoding="utf-8"))
+    key = VaultKey.parse(kat["tvk1"]["text"])  # Existing public KAT, not a serialized key.
+    keys = derive_intake(KeyIntake(key, None, ()))
+    key.wipe()
+    paths = tuple(
+        str(base / name)
+        for name in (
+            "releases/INIT_INTENT",
+            "trust/pins.json",
+            "releases/INIT_BASIS",
+        )
+    )
+    descriptors: list[int] = []
+    try:
+        descriptors.extend(
+            os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC) for path in paths
+        )
+        bound = verify_bound_state(
+            tuple(descriptors),
+            keys,
+            state=base / "state",
+            uid=os.getuid(),
+            clock=SystemClock(),
+            owner=(os.getuid(), os.getgid()),
+            paths=(paths[0], paths[1], paths[2]),
+        )
+    finally:
+        for descriptor in descriptors:
+            os.close(descriptor)
+    assert encode_binding(bound.binding).decode("ascii") == captured["binding"]
+    assert _step4_exec_images(base) == captured["images"], "STEP4_EXISTING_INPUT_CHANGED"
+    assert _names(base / "state") == captured["post_init"]
+    return _step4_serve({"state": base / "state", "trust": base / "trust", "bound": bound}, base)
+
+
+def _step4_exec_serve(
+    world: dict[str, Any], base: Path, *, captured: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    from tests.unit.scaffold.test_hypothesis import run_bounded  # noqa: PLC0415
+
+    original = _step4_exec_capture(world, base) if captured is None else captured
+    raw = json.dumps(original, sort_keys=True, separators=(",", ":"))
+    assert len(raw.encode("utf-8")) <= 16_384
+    code = (
+        "import importlib.util,json,sys\n"
+        "from pathlib import Path\n"
+        "root=Path(sys.argv[1]);sys.path[:0]=[str(root),str(root/'src')]\n"
+        "p=root/'tests/unit/deploy/test_si9_route_b_controls.py'\n"
+        "s=importlib.util.spec_from_file_location('step4_exact_exec',p)\n"
+        "m=importlib.util.module_from_spec(s);sys.modules[s.name]=m;s.loader.exec_module(m)\n"
+        "try:\n"
+        " result=m._step4_exec_orchestrator(json.loads(sys.argv[2]))\n"
+        "except AssertionError as e:\n"
+        " if str(e)!='STEP4_EXISTING_INPUT_CHANGED':raise\n"
+        " sys.stderr.write('SI9B-STEP4-EXEC-REFUSED EXISTING_INPUT_CHANGED\\n')\n"
+        " raise SystemExit(78)\n"
+        "sys.stdout.write('SI9B-STEP4-EXEC '+json.dumps(result,sort_keys=True)+'\\n')\n"
+    )
+    done = run_bounded(
+        [sys.executable, "-I", "-B", "-c", code, str(ROOT), raw],
+        cwd=ROOT,
+        env=dict(os.environ),
+        timeout_s=90,
+    )
+    if done.returncode != 0:
+        assert done.returncode == 78, "STEP4_EXEC_UNEXPECTED_FAILURE"
+        assert done.stdout == "", "STEP4_EXEC_UNEXPECTED_FAILURE"
+        assert done.stderr == "SI9B-STEP4-EXEC-REFUSED EXISTING_INPUT_CHANGED\n", (
+            "STEP4_EXEC_UNEXPECTED_FAILURE"
+        )
+        raise AssertionError("STEP4_EXEC_EXISTING_INPUT_CHANGED")
+    assert done.stderr == "", "STEP4_EXEC_UNEXPECTED_STDERR"
+    assert len(done.stdout.encode("utf-8")) <= 65_536
+    lines = done.stdout.splitlines()
+    assert len(lines) == 2
+    assert lines[0].startswith("SI9B-STEP4-FD ")
+    assert lines[1].startswith("SI9B-STEP4-EXEC ")
+    served = json.loads(lines[1].removeprefix("SI9B-STEP4-EXEC "))
+    assert type(served) is dict
+    required = {"first_status", "word", "exit", "stderr", "fd", "after", "post_serve", "local"}
+    assert required <= set(served) <= required | {"sockets", "state_serving", "killed"}
+    assert type(served["first_status"]) is bool
+    assert type(served["exit"]) is int
+    assert served["word"] is None or type(served["word"]) is str
+    assert "killed" not in served or served["killed"] is True
+    for field in ("stderr", "post_serve", "local", "state_serving"):
+        if field in served:
+            assert type(served[field]) is list
+            assert len(served[field]) <= 64
+            assert all(type(name) is str and len(name) <= 1024 for name in served[field])
+    for field in ("after", "sockets"):
+        if field in served:
+            assert type(served[field]) is dict
+            assert set(served[field]) == {"link-sbox", "link-attest"}
+            for names in served[field].values():
+                assert type(names) is list
+                assert len(names) <= 2
+                assert all(type(name) is str and len(name) <= 128 for name in names)
+    assert served["fd"] == json.loads(lines[0].removeprefix("SI9B-STEP4-FD "))
+    assert type(served["fd"]) is dict
+    assert set(served["fd"]) == {"soft", "hard", "open_count"}
+    assert all(type(number) is int for number in served["fd"].values())
+    sys.stdout.write(lines[0] + "\n")  # Only the bounded scalar record, never the input binding.
+    return served
+
+
 @pytest.mark.skipif(sys.platform != "linux", reason="native Linux vault, fork, sockets and /proc")
 def test_step4_kat_import_and_init_through_the_original_owners(tmp_path: Path) -> None:
     """Step 4 (a): the KAT legacy file imports with the pinned line and initializes BOUND."""
@@ -4640,7 +4810,7 @@ def test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_wor
     """Step 4 (b), critique B1 / Root Q11: ending before the first status is a PRODUCT DEFECT."""
     tables = _si9b_tables()
     world = _step4_world(tmp_path)
-    served = _step4_serve(world, tmp_path)
+    served = _step4_exec_serve(world, tmp_path)
     assert served["first_status"], "PRODUCT_DEFECT premature bound serve exit: " + json.dumps(
         served, default=str
     )
@@ -4657,7 +4827,7 @@ def test_step4_state_name_pins_equal_the_measured_original_sets(tmp_path: Path) 
     """The post-init and post-serve sb/state names are pinned ONLY from this measurement."""
     tables = _si9b_tables()
     world = _step4_world(tmp_path)
-    served = _step4_serve(world, tmp_path)
+    served = _step4_exec_serve(world, tmp_path)
     measured = {"post_init_state": world["post_init"], "post_serve_state": served["post_serve"]}
     assert {name: tables[name] for name in measured} == measured, "STEP4_PINS " + json.dumps(
         measured
@@ -4687,6 +4857,64 @@ def test_step4_owned_descriptor_pressure_reaches_original_fd_headroom_refusal(
     finally:
         for descriptor in owned:
             os.close(descriptor)
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="native Linux exec, fork and existing state")
+def test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure(tmp_path: Path) -> None:
+    from trader_safebox.selftest import FD_FREE_MIN, NOFILE  # noqa: PLC0415
+
+    world = _step4_world(tmp_path)
+    tables = _si9b_tables()
+    owned: list[int] = []
+    try:
+        for _ in range(128):
+            owned.extend(os.pipe())
+        assert len(owned) == 256
+        served = _step4_exec_serve(world, tmp_path)
+        assert NOFILE - served["fd"]["open_count"] >= FD_FREE_MIN
+        for descriptor in owned:
+            os.fstat(descriptor)  # Parent-owned, still held after exec.
+        assert served["first_status"] is True
+        assert served["word"] == tables["w_bound"] != "READY"
+        assert served["sockets"] == {name: [socket] for name, socket in tables["sockets"].items()}
+        assert served["exit"] == 0
+        assert "killed" not in served
+        assert served["after"] == {"link-sbox": [], "link-attest": []}
+        assert {
+            "post_init_state": world["post_init"],
+            "post_serve_state": served["post_serve"],
+        } == {name: tables[name] for name in ("post_init_state", "post_serve_state")}
+        assert served["post_serve"] != world["post_init"]
+    finally:
+        for descriptor in owned:
+            os.close(descriptor)
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="native Linux exec and original held inodes")
+def test_step4_clean_exec_refuses_same_byte_held_inode_replacement_before_bootstrap(
+    tmp_path: Path,
+) -> None:
+    world = _step4_world(tmp_path)
+    captured = _step4_exec_capture(world, tmp_path)
+    path = tmp_path / "releases/INIT_BASIS"
+    original = path.read_bytes()  # Public test INIT_BASIS, never a key or production record.
+    replacement = tmp_path / "same-byte-held"
+    replacement.write_bytes(original)
+    replacement.chmod(0o400)
+    Path(replacement).replace(path)
+    assert path.read_bytes() == original
+    changed = _step4_exec_images(tmp_path)
+    assert changed["releases/INIT_BASIS"][1] != captured["images"]["releases/INIT_BASIS"][1]
+    assert {name: image for name, image in changed.items() if name != "releases/INIT_BASIS"} == {
+        name: image for name, image in captured["images"].items() if name != "releases/INIT_BASIS"
+    }
+    with pytest.raises(AssertionError, match=r"^STEP4_EXEC_EXISTING_INPUT_CHANGED$"):
+        _step4_exec_serve(world, tmp_path, captured=captured)
+    assert _step4_exec_images(tmp_path) == changed
+    assert _names(world["state"]) == world["post_init"]
+    assert not (tmp_path / "local").exists()
+    assert not (tmp_path / "link-sbox").exists()
+    assert not (tmp_path / "link-attest").exists()
 
 
 # --- DATA: the pinned prepare/retire over an in-memory tree (RB-SOURCE-1; never a kernel fact) ---

@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-S9-CAPTURE-F82-X86-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-10T17:12:01.018824+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 221768,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 43.4,
+   "tail": "{\"files\": 2567, \"directories\": 203, \"skipped\": 0}",
+   "files": 2567,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 26.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 9
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

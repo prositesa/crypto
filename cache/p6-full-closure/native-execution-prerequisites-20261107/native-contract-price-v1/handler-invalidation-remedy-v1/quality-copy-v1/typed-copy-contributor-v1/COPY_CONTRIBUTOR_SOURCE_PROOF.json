@@ -1,0 +1,161 @@
+{
+  "base": "a80f5de19b37b5e5a53963c966749fbea1fcdff6",
+  "head": "2bd6888f26ed793c4ba19aa9e287e8a5c55d453f",
+  "tree": "8b409535aff67610baae65c07c1c4c564e0516ff",
+  "whole_order_records_AST_inverse": true,
+  "whole_market_refresh_AST_inverse_ONE_appended_wrapper": true,
+  "old_default_scenario_AST_exact": true,
+  "all_old_PAGE_methods_AST_exact": true,
+  "old_product4_quality22_byte_exact": true,
+  "new_methods": [
+    "configure_copy_contributors",
+    "copy_begin",
+    "copy_data",
+    "copy_end"
+  ],
+  "declared_old_nodes": [
+    "begin additive copy branch",
+    "returned additive copy branch",
+    "data extra copy row",
+    "_observe_original_http construction chain only"
+  ],
+  "labels": {
+    "copy_kinds": [
+      "FRAME",
+      "RISK_LISTING",
+      "CONTRACT_PRICE",
+      "BOOK_POLICY",
+      "QUALITY_POLICY",
+      "BOOK_TOP",
+      "LISTING_UPDATE",
+      "RISK_LISTING_UPDATE",
+      "SCHEDULE_UPDATE",
+      "INSTRUMENT_UPDATE",
+      "CONNECTION_UPDATE",
+      "BOOK_UPDATE",
+      "SERIES_UPDATE",
+      "CONTRACT_PRICE_UPDATE",
+      "WATCH_UPDATE",
+      "SERIES_BINDING_UPDATE",
+      "QUALITY_UPDATE",
+      "INVALIDATION_UPDATE"
+    ],
+    "copy_callers": [
+      "ROOT_INITIAL",
+      "RISK_LISTING_CAPTURE",
+      "ROOT_PUBLISH",
+      "QUALITY_RAW",
+      "QUALITY_PROOFS",
+      "INSTRUMENT_READ",
+      "SERIES_PRICE"
+    ]
+  },
+  "max_aggregate_rows": 64,
+  "fixed_ephemeral_frame_reads": [
+    "f_code",
+    "f_locals[kind]",
+    "f_locals[value]",
+    "f_back.f_code"
+  ],
+  "retained_only": [
+    "exact predefined labels",
+    "count",
+    "inclusive total_ns",
+    "inclusive max_ns",
+    "open label/start_ns"
+  ],
+  "never_retained": [
+    "frame",
+    "argument value",
+    "raw names",
+    "caller arguments",
+    "body"
+  ],
+  "original3costCode_flags5_global0_PAGE_masks_held": true,
+  "copy_Code_varnames": [
+    "value",
+    "kind"
+  ],
+  "compile_only": true,
+  "reserved_request": false,
+  "files": {
+    "src/trader_domain/__init__.py": {
+      "sha256": "0edb7a1f63780a07930d6964bdf193754fe1069e071994de79f55d4266aaf90b",
+      "git_oid": "80896914683e027c9fc9e2e4559ca5cfd3c53a74",
+      "byte_exact_a80": true
+    },
+    "src/trader_domain/market_source.py": {
+      "sha256": "9866bb919b51fce78241cf5f8b95ec6f29d14349d5f364be7580591a15fa2381",
+      "git_oid": "d9163e69190a8506cd237be8388e7f060f3e7df4",
+      "byte_exact_a80": true
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "b976fba39e501e2f1d043363d7b28e75aca2946930a81e076eeff1f6278c8d3e",
+      "git_oid": "3a7e07d69b6c8dfaf500317f48f8b42ef8f4e23b",
+      "byte_exact_a80": true
+    },
+    "src/trader/risk/market_source.py": {
+      "sha256": "bdfc91e032f763686a7f601ed3ad12db7c1cb351e3751e44f75c5a4153ca7da2",
+      "git_oid": "5e8f6ff5ffe590773f9fd05de51f0c5b89fa7886",
+      "byte_exact_a80": true
+    },
+    "tests/unit/risk/test_market_source_quality_copy.py": {
+      "sha256": "4d179808fa3744b41972dad783dff5bb868909d4f8c641691b7eea63bec99694",
+      "git_oid": "a744c04a6a6fb903647f6458dd5b363522d18f8c",
+      "byte_exact_a80": true
+    },
+    "src/trader/risk/inputs.py": {
+      "sha256": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+      "git_oid": "2ee1f5f832dadbb719dbc81b3fe58ade54bb4537",
+      "byte_exact_a80": true
+    },
+    "src/trader/marketdata/publisher.py": {
+      "sha256": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
+      "git_oid": "424f4ef58772c3b075d557b69de85acbe150ef79",
+      "byte_exact_a80": true
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "sha256": "31a8c47aaa67e17631fdc4072f8808a3dbb1a1d6bf8e63fdac8916224a202772",
+      "git_oid": "46ff02141f7472b770c7b53b315026cd29510066",
+      "byte_exact_a80": false
+    },
+    "tests/unit/service/test_native_paper_market_refresh.py": {
+      "sha256": "bc07f11634d5d59bfe5e7f27843cbc59c239990d6911ff24ba8f015c083a5a1d",
+      "git_oid": "e0ea8c8b3fb9648fec7d3fd1cec5cbd52e8ae4b4",
+      "byte_exact_a80": false
+    }
+  },
+  "prior_actual": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\DIAG-PAPER-CALLCOST-A80-ARM-A\\ROOT_CALLCOST_FRONTIER.json",
+    "sha256": "e593a3a72a2c0674447ace9000ea275153cea01ea84d7c4274c6f9bc4ed3968a",
+    "cost": {
+      "cost_observer_enabled": true,
+      "cost_measurement": "INCLUSIVE_PREFIX_OVERHEAD_UNQUALIFIED",
+      "cost_count_total_max_ns": {
+        "COST_TYPED_COPY": [
+          6666,
+          14864507349,
+          281133912
+        ],
+        "COST_RISK_PUBLISH": [
+          5264,
+          15877680286,
+          293243187
+        ],
+        "COST_QUALITY_PASS": [
+          23,
+          6040847409,
+          505971951
+        ]
+      },
+      "cost_open": [],
+      "cost_overlap": false
+    }
+  },
+  "preparation_failures_preserved": [
+    "Mypy non-exported attribute3 corrected actual declaring modules",
+    "Ruff existing helper51 statements corrected NEW setup chaining only; no old movement/waiver",
+    "import sort",
+    "flat generic Code lookup StopIteration: recursively collect unique original Code; no source delta"
+  ]
+}

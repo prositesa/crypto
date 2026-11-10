@@ -1,0 +1,86 @@
+{
+  "format": "recon.deploy-manifest-source-inverse.v1",
+  "head": "7cd74fab47d02ff7dd44cdeeb00be3a639fa3a66",
+  "tree": "6e68cc98648c43282b60a8c89ef689118fb092ce",
+  "base": "06add968e5ae974cafa82b1bfdfe6585fe7a7469",
+  "records": [
+    {
+      "path": "scripts/sync_state.py",
+      "old_sha256": "58d7b0e59f3f14091cb9e254d3c94dfb0aecd9c8d331778b0096569079bacd8e",
+      "new_sha256": "f323be5b11dd4ef9dfb055e6a657e1c82fe739ac86132b8b4753a614c34c9cae",
+      "old_named": 241,
+      "exact_old": 236,
+      "changed_old": [
+        "load_manifest",
+        "DeployOptions",
+        "deploy",
+        "build_parser",
+        "locked_command"
+      ],
+      "added": [
+        "selected_manifest_file"
+      ]
+    },
+    {
+      "path": "tests/unit/scaffold/test_sync_state.py",
+      "old_sha256": "44bf8e7bf749eb0505bd6c12b564ab0207b93cb34d22f737f6efd19fe1f73723",
+      "new_sha256": "440d04e84d95c89cdcbe1f1fb9d9b30486d75c8a1801e8e1138a91d4aee1d47e",
+      "old_named": 137,
+      "exact_old": 137,
+      "changed_old": [],
+      "added": [
+        "_selected_manifest",
+        "test_selected_deploy_is_per_call_and_keeps_the_default_manifest",
+        "test_selected_manifest_lexical_refusal_precedes_filesystem",
+        "test_selected_manifest_symlink_escape_is_not_read",
+        "test_selected_missing_or_invalid_manifest_never_falls_back",
+        "test_selected_deploy_still_tests_before_any_copy",
+        "test_selected_deploy_selfcheck_failure_uses_original_rollback",
+        "test_selected_deploy_from_linked_context_uses_only_the_original_cache",
+        "test_selected_deploy_does_not_bypass_the_existing_lock",
+        "test_manifest_selection_is_not_a_watch_or_inventory_option"
+      ]
+    }
+  ],
+  "total_old_definitions": 378,
+  "old_exact": 373,
+  "declared_five_inverses_independently_exact": true,
+  "old_raw_test_prefix_exact": true,
+  "new_test_case_counts": {
+    "test_selected_deploy_is_per_call_and_keeps_the_default_manifest": 3,
+    "test_selected_manifest_lexical_refusal_precedes_filesystem": 13,
+    "test_selected_manifest_symlink_escape_is_not_read": 3,
+    "test_selected_missing_or_invalid_manifest_never_falls_back": 3,
+    "test_selected_deploy_still_tests_before_any_copy": 2,
+    "test_selected_deploy_selfcheck_failure_uses_original_rollback": 1,
+    "test_selected_deploy_from_linked_context_uses_only_the_original_cache": 1,
+    "test_selected_deploy_does_not_bypass_the_existing_lock": 1,
+    "test_manifest_selection_is_not_a_watch_or_inventory_option": 1
+  },
+  "all28": "UNRUN",
+  "source018d_bytes_held": true,
+  "all2487_git_entries_only": true,
+  "protected_name": "metadata absent; not physically inspected; no historical OID borrowed",
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/sync_state.py",
+    "tests/unit/scaffold/test_sync_state.py"
+  ],
+  "symlink_check_observation": [
+    [
+      3115,
+      "folder.joinpath(*parts).resolve()"
+    ],
+    [
+      3114,
+      "ctx.repo.resolve()"
+    ],
+    [
+      3116,
+      "folder.resolve()"
+    ]
+  ],
+  "reviewer_execution": "AST parse/Git metadata/cache proof only; no project import/test/PG/native/deploy"
+}

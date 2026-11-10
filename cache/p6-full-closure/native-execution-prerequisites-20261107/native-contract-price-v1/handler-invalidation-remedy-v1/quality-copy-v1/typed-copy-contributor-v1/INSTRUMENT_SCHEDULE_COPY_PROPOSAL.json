@@ -1,0 +1,334 @@
+{
+  "status": "READONLY_PROPOSAL; no source edits/tests/imports/profiling/PG/native; awaiting exact Root node lease",
+  "head": "2bd6888f26ed793c4ba19aa9e287e8a5c55d453f",
+  "effective_scope": "existing P5 d89 / AMENDMENT5 local PAPER prerequisite, same Source copy task, no new permission or clock change",
+  "measured": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\DIAG-PAPER-COPY2BD-ARM-A\\ROOT_TYPED_COPY_CONTRIBUTORS.json",
+    "sha256": "df8dbd6434032ea1b3b00b61464e5668da02a7196372e916fde109166831750d",
+    "contributors": {
+      "enabled": true,
+      "grade": "UNKNOWN",
+      "unknown": true,
+      "overflow": false,
+      "open_at_snapshot": false,
+      "counted_returns": 4874,
+      "existing_typed_copy_returns": 6106,
+      "rows": [
+        [
+          "CONNECTION_UPDATE",
+          "ROOT_PUBLISH",
+          999,
+          545905382,
+          1248698
+        ],
+        [
+          "FRAME",
+          "ROOT_INITIAL",
+          1,
+          1781294,
+          1781294
+        ],
+        [
+          "INSTRUMENT_UPDATE",
+          "ROOT_PUBLISH",
+          3617,
+          6002265895,
+          9172189
+        ],
+        [
+          "LISTING_UPDATE",
+          "ROOT_PUBLISH",
+          2,
+          57968167,
+          31420220
+        ],
+        [
+          "RISK_LISTING_UPDATE",
+          "ROOT_PUBLISH",
+          1,
+          46487528,
+          46487528
+        ],
+        [
+          "SCHEDULE_UPDATE",
+          "ROOT_PUBLISH",
+          250,
+          4885033282,
+          22030859
+        ],
+        [
+          "SERIES_UPDATE",
+          "ROOT_PUBLISH",
+          3,
+          723271456,
+          244787726
+        ],
+        [
+          "WATCH_UPDATE",
+          "ROOT_PUBLISH",
+          1,
+          141705,
+          141705
+        ]
+      ]
+    },
+    "global_grade": "UNKNOWN; 1232 unmapped returns; no exclusive/solecause/benefit or performance promise"
+  },
+  "preferred_minimum": {
+    "reason": "Old _instrument/_schedule construct strict Owned values before staging; terminal generic outer update then reconstructs those Owned values through the checked2kind path. Remove ONLY that producer-middle Owned reconstruction on the TWO ordinary update producers. A shallow terminal copy would be incorrect; merely adding outer kinds to checked2kind would not preserve both detachment and remove the middle full copy.",
+    "new_fixed_DATA_records": {
+      "_InstrumentPassUpdate": {
+        "symbol": "str",
+        "snapshot": "original SymbolSnapshot",
+        "top_connection": "str|None",
+        "mark_connection": "str|None",
+        "book_connection": "str|None",
+        "tracked_since_mono_ns": "int",
+        "activity_rate_per_s": "float",
+        "activity_evaluated_mono_ns": "int"
+      },
+      "_SchedulePassUpdate": {
+        "schedule": "original TradingSchedule|None",
+        "accepted_mono_ns": "int|None",
+        "read_time_basis": "OriginalTimeBasis (existing HOST_UTC_UNMAPPED)",
+        "selected_sessions": "tuple[OwnedSession,...]"
+      }
+    },
+    "issued_operation_ABI": {
+      "issuer": "SAME existing fixed Domain-parent QUALITY defining origin and original _require_quality_pass_update completion; no second registry/tag/resolver/caller registration",
+      "holder": "Add three fixed callable fields to existing _QualityPassOperations; original prepare/copy fields and original quality copy body remain unchanged",
+      "prepare_instrument": "(symbol:str,snapshot:SymbolSnapshot,connections:tuple[str|None,str|None,str|None],activity:tuple[int,float,int])->_InstrumentPassUpdate. The closed tuples are DATA only: exact3 links and tracked/rate/evaluated, no arbitrary mapping/callback.",
+      "prepare_schedule": "(schedule:TradingSchedule|None,accepted_mono_ns:int|None,basis:OriginalTimeBasis,sessions:tuple[OwnedSession,...])->_SchedulePassUpdate",
+      "copy_row": "(value:object)->_InstrumentUpdate|_ScheduleUpdate; only exact TWO new pass kinds, authenticate current metadata before slots/getters; invoke original strict Owned constructor ONCE and original outer update constructor. No generic carrier fast path."
+    },
+    "actual_producer_nodes": {
+      "BinanceMarketSource._instrument_updates": "Read SAME original store.snapshot/links/tracked/_source_points/activity_rate in SAME order/arguments as _instrument. Missing snapshot/links/tracked => original empty tuple. Capture observed=source_points.get(symbol,tracked), no clock read. Prepare pass DATA through authenticated issued ops. Original _instrument itself, initial capture and LISTING helper remain literal and use old fallback.",
+      "BinanceMarketSource._schedule_updates": "Read SAME keeper._source_schedule/_source_schedule_mono. If either missing, pass normalized clear (None,None,HOST_UTC_UNMAPPED,()); do NOT call _sessions. If present, use original _sessions() once and original time basis; prepare raw schedule pass without OwnedSchedule middle constructor. Existing _schedule body untouched."
+    },
+    "terminal": "Risk OwnedMarketController._publish only extends its existing authenticated typed-copy selection for the exact TWO new pass kinds. copy_row constructs OwnedInstrument/OwnedSchedule through original full _checked_fields/_typed/nested normal codecs. Instrument key remains original InstrumentKey(copied.snapshot.record.venue, original requested symbol); original _changed key/scope validation remains. Schedule clear remains _ScheduleUpdate(None); present retains exact schedule/mono/basis/sessions. Return original _InstrumentUpdate/_ScheduleUpdate, so _changed and CAS are unchanged.",
+    "synchronous_custody": "No new await/task/pool: original _source_complete->_updates->_stage->_consume->_claim->_publish synchronous route retained. Carrier never supplies grant: original _ProducerInvocation identity, registered Source/family/key/callsite/current revision, exact completed.updates tuple, claimed pending slot, original expected Root and final publication-lock CAS remain mandatory. Financial/Store winner still refuses stale candidate and discards once.",
+    "literal_held": "Old _instrument/_schedule/initial/listing; original Store/schedule state construction; _clone/_typed/_checked_fields/get_type_hints normal behavior; checked2kind; generic old update codec/fallback; quality publication codecs/old quality prepare+copy; legacy/global deep copies; clock/readiness/61peers/deadlines/fees/finance."
+  },
+  "defining_metadata_BEFORE_any_getter": [
+    "Parent exact ModuleType/sys.modules + original parent role Code/globals/closure/cells/defaults before invoking child require. Existing parent fixed issuer captures the expanded actual holder at its own defining EOF, not a consumer snapshot.",
+    "Child completion adds exact new carrier/expanded holder/original target update/Owned/key class definitions: kind/metaclass/MRO/native namespace/slots/Field class and field-map exact string keys/annotation dictionary and virtual annotator witnesses BEFORE getters.",
+    "Pin new three operation functions plus original require_class/fields/_typed/_clone/get_type_hints and every invoked original ctor/__post_init__ Code/globals/closure tuple+cell contents/defaults/kwdefaults BEFORE any invocation. Existing checked2kind role remains independently enforced.",
+    "Use captured native member descriptors only after exact descriptor type/objclass/name/binding checks. Exact raw class and field types; no model_construct/object.__new__/unchecked serializer/cache or foreign callable.",
+    "prepare stores fixed original inputs as DATA without deep copying. The final Owned constructors still do normal complete strict nested reconstruction; no source old UTC/mono restamp and no immutable-value alias accepted as detached output."
+  ],
+  "finite_source_lease_requested": [
+    "src/trader_domain/market_source.py: TWO new raw pass DATA records + _MarketUpdate finite union arms; _QualityPassOperations THREE additive fields; _complete_quality_pass_update finite kinds/roles/new operations/construction only; old quality copy/prepare bodies held",
+    "src/trader/admin/ctl/market_source.py: ONLY _instrument_updates/_schedule_updates capture path + fixed authenticated existing _quality_operations getter reuse before call; finite canonical role additions if actually needed; _instrument/_schedule/initial/listing literal",
+    "src/trader/risk/market_source.py: ONLY _publish existing closed copy selection + needed imports; old _changed/CAS/math held",
+    "tests/unit/risk/test_market_source_quality_copy.py: append real same-Store instrument/schedule pass tests and causal metadata/copy/currentness controls; existing22 payloads/oracles held",
+    "No parent __init__ body change proposed: its existing fixed own-child EOF captures expanded holder+require. If actual typed bridge cannot authenticate this ABI without a parent delta, STOP before any extra edit and report exact gap."
+  ],
+  "needed_meaningful_controls": [
+    "Actual Store top/mark instrument completion and actual schedule/session completion through current Source/root: once terminal Owned constructor (vs original middle+terminal2), original Store construction held; count exact ctor Code, not a mocked success table.",
+    "Canonical full field equality vs unchanged strict fallback, independent public/Root/Store detachment; mutate one original input after complete and ensure Root unchanged; None/absence branches and original key mismatch refusal.",
+    "Genuine financial Root winner/current invocation supersession prevents candidate publication; ended/replayed/foreign completion refuses, pending cleared, no retry or fresh deadline.",
+    "New carrier/slot/Field/annotation/ctor/helper alias and same-function Code donors0, copied completion/joint cold require+completion donors0, exact restoration+genuine producer positive; original metadata refusal semantics held.",
+    "Counterfactual skipped terminal strict reconstruction/aliasing must fail; wrong bool/int/foreign nested record must fail; old generic updates/legacy/global/quality tests untouched."
+  ],
+  "known_source_only_unmapped": {
+    "kinds_missing_from_18_label_table": [
+      "QualityPassPublication",
+      "SymbolVerdict",
+      "GlobalVerdict"
+    ],
+    "callers_missing_from_7_Code_table": [
+      "trader_domain.market_source._complete_quality_pass_update.<locals>.copy",
+      "its <genexpr> for per-row SymbolVerdict"
+    ],
+    "exact_sites": "copier alias assigned _copy_market_value at1246; calls1299 QualityPassPublication,1301 SymbolVerdict generator,1305 GlobalVerdict. The direct _copy_market_value(...) search missed alias calls.",
+    "qualification": "These are declared source gaps only; do NOT assign all1232 unknown samples or reconstruct exclusive costs without retained per-call evidence. Existing measured result remains UNKNOWN; no new profiling requested."
+  },
+  "refs": {
+    "src/trader_domain/market_source.py": {
+      "sha256": "9866bb919b51fce78241cf5f8b95ec6f29d14349d5f364be7580591a15fa2381",
+      "git_oid": "d9163e69190a8506cd237be8388e7f060f3e7df4",
+      "anchors": [
+        {
+          "name": "_typed",
+          "line": 109,
+          "end": 137,
+          "AST_sha256": "5a7f90832deaaa2bf2600f243021f338e1c576823dfc1b00204f475cce8b719e"
+        },
+        {
+          "name": "_clone",
+          "line": 180,
+          "end": 286,
+          "AST_sha256": "c25efd6b6aede3d7a43b04070363666aa013d5d3474fb7c3ce6a6685f9b64fbf"
+        },
+        {
+          "name": "_SourceOperations",
+          "line": 661,
+          "end": 808,
+          "AST_sha256": "f9244e40895fe6a1df49c3400cc234533b743c2831dce9b5212a0598dbaee860"
+        },
+        {
+          "name": "_make_checked_market_copy",
+          "line": 1162,
+          "end": 1222,
+          "AST_sha256": "851edb6cc46e6c6f95a8125f7c35eda7e35b31399e5fe75d25bfdca1801e4512"
+        },
+        {
+          "name": "_QualityPassOperations",
+          "line": 1229,
+          "end": 1231,
+          "AST_sha256": "d113af4c4a4ca5cf4431b3732962f21bddd91d46565cd0b290fa865c9e221a02"
+        },
+        {
+          "name": "_complete_quality_pass_update",
+          "line": 1234,
+          "end": 1353,
+          "AST_sha256": "4ebf272323ac1efaf1b5edccf9aa707a8a6e642b6a05f687c30bb7c8c68bc5b6"
+        },
+        {
+          "name": "_source_complete",
+          "line": 492,
+          "end": 492,
+          "AST_sha256": "590b374744a0e5f5233079d69cb05100ccbfd1f0c0dc6baaf2acad6f7ea8de3d"
+        },
+        {
+          "name": "_source_complete",
+          "line": 643,
+          "end": 643,
+          "AST_sha256": "ac15af21b78de543309a4638a15a3badce688fa3c0a625ef6b469e487b70bc64"
+        }
+      ]
+    },
+    "src/trader_domain/__init__.py": {
+      "sha256": "0edb7a1f63780a07930d6964bdf193754fe1069e071994de79f55d4266aaf90b",
+      "git_oid": "80896914683e027c9fc9e2e4559ca5cfd3c53a74",
+      "anchors": [
+        {
+          "name": "_quality_copy_declare",
+          "line": 96,
+          "end": 176,
+          "AST_sha256": "1f0237cb17cf68e53b78c6c002bfaf11dbc23120e0e40f8b55806462dd6e2ba2"
+        },
+        {
+          "name": "_quality_copy_require",
+          "line": 179,
+          "end": 222,
+          "AST_sha256": "c05daaac363e8ac0a8b69c0a0048c84ebdb3116230210e58eda1e5a8d1823aea"
+        }
+      ]
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "b976fba39e501e2f1d043363d7b28e75aca2946930a81e076eeff1f6278c8d3e",
+      "git_oid": "3a7e07d69b6c8dfaf500317f48f8b42ef8f4e23b",
+      "anchors": [
+        {
+          "name": "_quality_operations",
+          "line": 3257,
+          "end": 3341,
+          "AST_sha256": "2f1ddacf4196ffee77822a4633f0650ff80286ec5ce1972776122a73fdfa700a"
+        },
+        {
+          "name": "_instrument",
+          "line": 714,
+          "end": 729,
+          "AST_sha256": "97c017e15b7e89f16fb6a3b4728d939b2bba5e53d57b91c954a491f56ccfcce1"
+        },
+        {
+          "name": "_schedule",
+          "line": 809,
+          "end": 814,
+          "AST_sha256": "0c670a792c3516252baf929134fda3c47f0068a1bc8171875a5a4805ac4f276e"
+        },
+        {
+          "name": "_listing_updates",
+          "line": 953,
+          "end": 983,
+          "AST_sha256": "9009c84a0178f80d29df59210a7e7f122d99f1248ccde02db457298d18494b17"
+        },
+        {
+          "name": "_instrument_updates",
+          "line": 985,
+          "end": 991,
+          "AST_sha256": "ee9389b9d3380128a7407f6c96f87bc03193201e5a34d28d0fd7c0452f075c9a"
+        },
+        {
+          "name": "_schedule_updates",
+          "line": 993,
+          "end": 994,
+          "AST_sha256": "398c8542bc6105b67accf8110a66260fa87b65bd1c3e53fa78d33eba42338737"
+        },
+        {
+          "name": "_source_complete",
+          "line": 1148,
+          "end": 1159,
+          "AST_sha256": "8aa7de33d3dd66cc5ba2769b699724697fa5d1f6081522bfb0e4e9f511f73ba7"
+        },
+        {
+          "name": "_consume",
+          "line": 1161,
+          "end": 1169,
+          "AST_sha256": "2c3ab685acec09802390992b67a67bbb3933c27eb2f8f6f0fbabdbae02c21aa5"
+        }
+      ]
+    },
+    "src/trader/risk/market_source.py": {
+      "sha256": "bdfc91e032f763686a7f601ed3ad12db7c1cb351e3751e44f75c5a4153ca7da2",
+      "git_oid": "5e8f6ff5ffe590773f9fd05de51f0c5b89fa7886",
+      "anchors": [
+        {
+          "name": "_changed",
+          "line": 202,
+          "end": 263,
+          "AST_sha256": "0cf2cf1e633a26e1f0f53d9cc3012a81915a4baf5077b8691fa7aeac32916146"
+        },
+        {
+          "name": "_quality_operations",
+          "line": 737,
+          "end": 821,
+          "AST_sha256": "2f1ddacf4196ffee77822a4633f0650ff80286ec5ce1972776122a73fdfa700a"
+        },
+        {
+          "name": "_publish",
+          "line": 477,
+          "end": 572,
+          "AST_sha256": "d6b3931679c05932683f96de06a1532c094eaf710cc68c981f72974295ebc39a"
+        }
+      ]
+    },
+    "src/trader/marketdata/state.py": {
+      "sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+      "git_oid": "a2257f51a31dd65d24f458be9d148fc68a0e635c",
+      "anchors": [
+        {
+          "name": "snapshot",
+          "line": 443,
+          "end": 445,
+          "AST_sha256": "cee101bba724a1d06b1e45013a679e03f233ae80dc3b3c86ef232f6c21cd4d44"
+        },
+        {
+          "name": "links",
+          "line": 480,
+          "end": 487,
+          "AST_sha256": "58269fd5dc3713d259602339ca61b395e0372b20e7ec9afec2765c611b2629b2"
+        }
+      ]
+    },
+    "src/trader/marketdata/refresh.py": {
+      "sha256": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+      "git_oid": "e88b51e99679b0277f254d9e4accdafc2d2f267e",
+      "anchors": []
+    },
+    "tests/unit/risk/test_market_source_quality_copy.py": {
+      "sha256": "4d179808fa3744b41972dad783dff5bb868909d4f8c641691b7eea63bec99694",
+      "git_oid": "a744c04a6a6fb903647f6458dd5b363522d18f8c",
+      "anchors": []
+    }
+  },
+  "held_public_scoped_status": "",
+  "not_authorized_or_claimed": [
+    "no actual optimization implemented",
+    "no causal TCP/looplag repair",
+    "no performance benefit",
+    "no old PAPER rerun",
+    "no product/source/Clock/financial permissions from DATA"
+  ]
+}

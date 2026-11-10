@@ -1,0 +1,481 @@
+diff --git a/src/trader/risk/__init__.py b/src/trader/risk/__init__.py
+index 259060981..084c10611 100644
+--- a/src/trader/risk/__init__.py
++++ b/src/trader/risk/__init__.py
+@@ -4,3 +4,125 @@ Owner document: RISK_PORTFOLIO.md.
+ Filled in: Phase 4 (AR-P-04).
+ Step 1b adds nothing here unless the phase above names Phase 1.
+ """
++
++# One fixed defining origin for the operating STATE bridge. No instance grant.
++import sys as _operating_sys
++from types import BuiltinFunctionType as _OperatingBuiltin
++from types import FunctionType as _OperatingFunction
++from types import ModuleType as _OperatingModule
++from typing import Any as _OperatingAny
++
++
++class _NativeOperatingExecutionOrigin(tuple[_OperatingAny, ...]):
++    __slots__ = ()
++
++
++def _complete_native_operating_execution_origin() -> tuple[_OperatingAny, ...]:
++    namespace = globals()
++    system, function_type = _operating_sys, _OperatingFunction
++    module = system.modules[__name__]
++    kind = _NativeOperatingExecutionOrigin
++    mro, image = kind.__mro__, tuple(vars(kind).items())
++    frame = system._getframe  # noqa: SLF001 -- Actual defining EOF only; no retained frame.
++    if (
++        type(frame) is not _OperatingBuiltin
++        or frame.__self__ is not system
++        or frame.__name__ != "_getframe"
++    ):
++        raise RuntimeError("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
++    issued: list[_NativeOperatingExecutionOrigin] = []
++    completed: dict[str, tuple[_OperatingAny, ...]] = {}
++
++    def role(function: object) -> tuple[_OperatingAny, ...]:
++        if _OperatingFunction is not function_type or type(function) is not _OperatingFunction:
++            raise RuntimeError("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
++        return (
++            function,
++            function.__code__,
++            function.__globals__,
++            function.__closure__,
++            tuple(cell.cell_contents for cell in function.__closure__ or ()),
++            function.__defaults__,
++            function.__kwdefaults__,
++            tuple((function.__kwdefaults__ or {}).items()),
++        )
++
++    def check() -> None:
++        if (
++            _operating_sys is not system
++            or type(module) is not _OperatingModule
++            or system.modules.get("trader.risk") is not module
++            or vars(module) is not namespace
++            or namespace.get("_NativeOperatingExecutionOrigin") is not kind
++            or kind.__mro__ != mro
++            or len(vars(kind)) != len(image)
++            or any(vars(kind).get(name) is not value for name, value in image)
++            or namespace.get("_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA")
++            is not completed.get("metadata")
++        ):
++            raise RuntimeError("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
++
++    def declare() -> _NativeOperatingExecutionOrigin:
++        check()
++        child = system.modules.get("trader.risk.native_paper")
++        caller = frame(1)
++        if (
++            type(child) is not _OperatingModule
++            or issued
++            or caller.f_globals is not vars(child)
++            or caller.f_code.co_name != "<module>"
++            or caller.f_code.co_filename != vars(child).get("__file__")
++        ):
++            raise RuntimeError("PAPER_OPERATING_EXECUTION_DEFINING_EOF_REQUIRED")
++        home = vars(child)
++        functions = tuple(
++            home.get(name)
++            for name in ("_system_execution_originals", "_require_native_paper_system_execution")
++        )
++        witness = tuple.__new__(
++            kind,
++            (
++                child,
++                home,
++                home.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION"),
++                tuple(role(function) for function in functions),
++            ),
++        )
++        issued.append(witness)
++        return witness
++
++    def require() -> _NativeOperatingExecutionOrigin:
++        check()
++        if len(issued) != 1 or type(issued[0]) is not kind:
++            raise RuntimeError("PAPER_OPERATING_EXECUTION_ISSUED_ORIGIN_REQUIRED")
++        witness = issued[0]
++        child = system.modules.get("trader.risk.native_paper")
++        if (
++            type(child) is not _OperatingModule
++            or child is not witness[0]
++            or vars(child) is not witness[1]
++            or vars(child).get("_NATIVE_OPERATING_EXECUTION_ORIGIN") is not witness
++        ):
++            raise RuntimeError("PAPER_OPERATING_EXECUTION_ISSUED_ORIGIN_REQUIRED")
++        if type(witness) is not _NativeOperatingExecutionOrigin:
++            raise RuntimeError("PAPER_OPERATING_EXECUTION_ISSUED_ORIGIN_REQUIRED")
++        return witness
++
++    operations = tuple(
++        (name, role(function))
++        for name, function in (
++            ("_declare_native_operating_execution_origin", declare),
++            ("_require_native_operating_execution_origin", require),
++        )
++    )
++    metadata = (module, namespace, kind, mro, image, operations, (role(check), role(role)))
++    completed["metadata"] = metadata
++    return metadata, declare, require
++
++
++(
++    _NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA,
++    _declare_native_operating_execution_origin,
++    _require_native_operating_execution_origin,
++) = _complete_native_operating_execution_origin()
++del _complete_native_operating_execution_origin
+diff --git a/src/trader/risk/native_paper.py b/src/trader/risk/native_paper.py
+index 86049ea54..b24045d41 100644
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -3319,8 +3319,6 @@ class NativePaperWork:
+ 
+     def check(self, *, caller: bool) -> None:
+         self._issued()
+-        if self._capture.operating_state is not None and not caller:
+-            self._operating_execution_current()
+         if self._kind is NativePaperWorkKind.ENTRY:
+             self.entry(caller=caller)
+         if self._kind is NativePaperWorkKind.JOURNAL:
+@@ -5423,3 +5421,65 @@ def _retire_native_paper_system(
+     _require_native_paper_system_execution,
+ ) = _make_system_execution_originals()
+ del _make_system_execution_originals
++
++
++# Earlier parent origin is metadata only; authenticate it before actual native EOF issuance.
++_operating_parent = sys.modules.get("trader.risk")
++if type(_operating_parent) is not ModuleType:
++    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
++_operating_home = vars(_operating_parent)
++_operating_metadata = _operating_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA")
++if type(_operating_metadata) is not tuple or len(_operating_metadata) != len(
++    ("module", "namespace", "kind", "mro", "image", "operations", "helpers")
++):
++    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
++if (
++    _operating_metadata[0] is not _operating_parent
++    or _operating_metadata[1] is not _operating_home
++    or type(_operating_metadata[2]) is not type
++    or _operating_home.get("_NativeOperatingExecutionOrigin") is not _operating_metadata[2]
++    or _operating_metadata[2].__mro__ != _operating_metadata[3]
++    or len(vars(_operating_metadata[2])) != len(_operating_metadata[4])
++    or any(
++        vars(_operating_metadata[2]).get(name) is not value
++        for name, value in _operating_metadata[4]
++    )
++):
++    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
++for _operating_name, _operating_role in _operating_metadata[5]:
++    if _operating_home.get(_operating_name) is not _operating_role[0]:
++        raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
++_operating_function: object = None
++for _operating_role in (
++    *(_role for _name, _role in _operating_metadata[5]),
++    *_operating_metadata[6],
++):
++    _operating_function = _operating_role[0]
++    if (
++        type(_operating_function) is not FunctionType
++        or _operating_function.__code__ is not _operating_role[1]
++        or _operating_function.__globals__ is not _operating_role[2]
++        or _operating_function.__closure__ is not _operating_role[3]
++        or any(
++            cell.cell_contents is not value
++            for cell, value in zip(_operating_role[3] or (), _operating_role[4], strict=True)
++        )
++        or _operating_function.__defaults__ is not _operating_role[5]
++        or _operating_function.__kwdefaults__ is not _operating_role[6]
++        or len(_operating_function.__kwdefaults__ or {}) != len(_operating_role[7])
++        or any(
++            (_operating_function.__kwdefaults__ or {}).get(name) is not value
++            for name, value in _operating_role[7]
++        )
++    ):
++        raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
++_NATIVE_OPERATING_EXECUTION_PARENT_METADATA = _operating_metadata
++_NATIVE_OPERATING_EXECUTION_ORIGIN = _operating_metadata[5][0][1][0]()
++del (
++    _operating_parent,
++    _operating_home,
++    _operating_metadata,
++    _operating_name,
++    _operating_role,
++    _operating_function,
++)
+diff --git a/src/trader/risk/paper_prepared.py b/src/trader/risk/paper_prepared.py
+index d766e5dc1..ffc38992e 100644
+--- a/src/trader/risk/paper_prepared.py
++++ b/src/trader/risk/paper_prepared.py
+@@ -1043,15 +1043,115 @@ def _entry_loan_type() -> type[_EntryLoan]:
+     return _EntryLoan
+ 
+ 
+-# Operating STATE consumes this fixed defining completion; old entry code stays exact.
++# Authenticate earlier parent metadata before either native bridge function executes.
++_operating_parent = sys.modules.get("trader.risk")
++if type(_operating_parent) is not ModuleType:
++    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
++_operating_home = vars(_operating_parent)
++_operating_metadata = _operating_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA")
++if type(_operating_metadata) is not tuple or len(_operating_metadata) != len(
++    ("module", "namespace", "kind", "mro", "image", "operations", "helpers")
++):
++    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
++if (
++    _operating_metadata[0] is not _operating_parent
++    or _operating_metadata[1] is not _operating_home
++    or type(_operating_metadata[2]) is not type
++    or _operating_home.get("_NativeOperatingExecutionOrigin") is not _operating_metadata[2]
++    or _operating_metadata[2].__mro__ != _operating_metadata[3]
++    or len(vars(_operating_metadata[2])) != len(_operating_metadata[4])
++    or any(
++        vars(_operating_metadata[2]).get(name) is not value
++        for name, value in _operating_metadata[4]
++    )
++):
++    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
++for _operating_name, _operating_role in _operating_metadata[5]:
++    if _operating_home.get(_operating_name) is not _operating_role[0]:
++        raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
++_operating_function: object = None
++for _operating_role in (
++    *(_role for _name, _role in _operating_metadata[5]),
++    *_operating_metadata[6],
++):
++    _operating_function = _operating_role[0]
++    if (
++        type(_operating_function) is not FunctionType
++        or _operating_function.__code__ is not _operating_role[1]
++        or _operating_function.__globals__ is not _operating_role[2]
++        or _operating_function.__closure__ is not _operating_role[3]
++        or any(
++            cell.cell_contents is not value
++            for cell, value in zip(_operating_role[3] or (), _operating_role[4], strict=True)
++        )
++        or _operating_function.__defaults__ is not _operating_role[5]
++        or _operating_function.__kwdefaults__ is not _operating_role[6]
++        or len(_operating_function.__kwdefaults__ or {}) != len(_operating_role[7])
++        or any(
++            (_operating_function.__kwdefaults__ or {}).get(name) is not value
++            for name, value in _operating_role[7]
++        )
++    ):
++        raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+ _operating_native_module = _module("trader.risk.native_paper")
+-_operating_native_require = vars(_operating_native_module).get(
+-    "_require_native_paper_system_execution"
+-)
+-if type(_operating_native_require) is not FunctionType:
+-    raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+-_NATIVE_OPERATING_PREPARATION_COMPLETION = _operating_native_require(
+-    vars(_operating_native_module).get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION"),
+-    "_declare_operating_preparation",
++if (
++    vars(_operating_native_module).get("_NATIVE_OPERATING_EXECUTION_PARENT_METADATA")
++    is not _operating_metadata
++    or type(_operating_metadata) is not tuple
++):
++    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
++_operating_origin = _operating_metadata[5][1][1][0]()
++if (
++    vars(_operating_native_module).get("_NATIVE_OPERATING_EXECUTION_ORIGIN")
++    is not _operating_origin
++    or type(_operating_origin) is not _operating_metadata[2]
++    or not isinstance(_operating_origin, tuple)
++):
++    raise InvalidCommit("PAPER_OPERATING_EXECUTION_ISSUED_ORIGIN_REQUIRED")
++# Original parent require authenticates issuance before any witness field access.
++if (
++    _operating_origin[0] is not _operating_native_module
++    or _operating_origin[1] is not vars(_operating_native_module)
++    or _operating_origin[2]
++    is not vars(_operating_native_module).get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION")
++):
++    raise InvalidCommit("PAPER_OPERATING_EXECUTION_ISSUED_ORIGIN_REQUIRED")
++for _operating_name, _operating_role in zip(
++    ("_system_execution_originals", "_require_native_paper_system_execution"),
++    _operating_origin[3],
++    strict=True,
++):
++    _operating_function = _operating_role[0]
++    if (
++        vars(_operating_native_module).get(_operating_name) is not _operating_function
++        or type(_operating_function) is not FunctionType
++        or _operating_function.__code__ is not _operating_role[1]
++        or _operating_function.__globals__ is not _operating_role[2]
++        or _operating_function.__closure__ is not _operating_role[3]
++        or any(
++            cell.cell_contents is not value
++            for cell, value in zip(_operating_role[3] or (), _operating_role[4], strict=True)
++        )
++        or _operating_function.__defaults__ is not _operating_role[5]
++        or _operating_function.__kwdefaults__ is not _operating_role[6]
++        or len(_operating_function.__kwdefaults__ or {}) != len(_operating_role[7])
++        or any(
++            (_operating_function.__kwdefaults__ or {}).get(name) is not value
++            for name, value in _operating_role[7]
++        )
++    ):
++        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATIONS_REQUIRED")
++_operating_origin[3][0][0]()
++_NATIVE_OPERATING_PREPARATION_COMPLETION = _operating_origin[3][1][0](
++    _operating_origin[2], "_declare_operating_preparation"
+ )()
+-del _operating_native_module, _operating_native_require
++del (
++    _operating_parent,
++    _operating_home,
++    _operating_metadata,
++    _operating_name,
++    _operating_role,
++    _operating_function,
++    _operating_native_module,
++    _operating_origin,
++)
+diff --git a/src/trader/sys/service/paper_financial_source.py b/src/trader/sys/service/paper_financial_source.py
+index f85e01d46..3391e0f9d 100644
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -4097,6 +4097,10 @@ class NativePaperFinancialSource:
+                 "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+             )
+         work.check(caller=False)
++        _require_native_paper_system_execution(
++            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
++        )
++        work._operating_execution_current()
+         for venue, inputs, saved in zip(
+             captured.venues, captured.venue_inputs, captured.observation.history.latest, strict=True
+         ):
+diff --git a/tests/unit/service/test_native_paper_operating_recovery.py b/tests/unit/service/test_native_paper_operating_recovery.py
+index 3d1f3c1e9..7c29b383b 100644
+--- a/tests/unit/service/test_native_paper_operating_recovery.py
++++ b/tests/unit/service/test_native_paper_operating_recovery.py
+@@ -171,6 +171,122 @@ def test_actual_genesis_census_cannot_stand_in_for_completed_order_recovery(
+     asyncio.run(scenario())
+ 
+ 
++_COLD_OPERATING_EXECUTION_ORIGIN = r"""
++import sys
++from trader import risk
++from trader.risk.memory_store import InvalidCommit
++
++mode = sys.argv[1]
++assert 'trader.risk.native_paper' not in sys.modules
++assert 'trader.risk.paper_prepared' not in sys.modules
++
++if mode == 'early':
++    try:
++        risk._declare_native_operating_execution_origin()
++    except RuntimeError as error:
++        assert str(error) == 'PAPER_OPERATING_EXECUTION_DEFINING_EOF_REQUIRED', str(error)
++    else:
++        raise AssertionError('early native origin issued')
++
++from trader.risk import native_paper as native
++assert 'trader.risk.paper_prepared' not in sys.modules
++names = {
++    'check_alias': '_system_execution_originals',
++    'check_code': '_system_execution_originals',
++    'require_alias': '_require_native_paper_system_execution',
++    'require_code': '_require_native_paper_system_execution',
++}
++calls = []
++native._OPERATING_REQUIRE_DONOR_CALLS = calls
++
++def donor(*args, **kwargs):
++    _OPERATING_REQUIRE_DONOR_CALLS.append('executed')
++    raise AssertionError('donated native execution bridge executed')
++
++if mode in names:
++    name = names[mode]
++    original = vars(native)[name]
++    old_code = original.__code__
++    try:
++        if mode.endswith('_alias'):
++            setattr(native, name, donor)
++        else:
++            # Preserve the actual function and closure shape. Assignment must
++            # succeed; a Python Code/freevar mismatch is not a refusal oracle.
++            labels = old_code.co_freevars
++            source = ('def make():\n'
++                + ''.join('    ' + label + ' = None\n' for label in labels)
++                + '    def donated(*args, **kwargs):\n'
++                + '        (' + ', '.join(labels) + ',)\n'
++                + "        _OPERATING_REQUIRE_DONOR_CALLS.append('executed')\n"
++                + "        raise AssertionError('donated native execution Code executed')\n"
++                + '    return donated\n')
++            namespace = {}
++            exec(source, vars(native), namespace)
++            donated = namespace['make']()
++            assert donated.__code__.co_freevars == labels
++            original.__code__ = donated.__code__
++        try:
++            from trader.risk import paper_prepared
++        except InvalidCommit as error:
++            assert str(error) == 'PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATIONS_REQUIRED', str(error)
++        else:
++            raise AssertionError('cold donated bridge accepted')
++        assert calls == []
++        assert 'trader.risk.paper_prepared' not in sys.modules
++    finally:
++        original.__code__ = old_code
++        setattr(native, name, original)
++elif mode in {'foreign', 'duplicate'}:
++    try:
++        if mode == 'foreign':
++            risk._declare_native_operating_execution_origin()
++        else:
++            # A second real-module EOF-shaped call still cannot reissue origin.
++            exec(compile(
++                "sys.modules['trader.risk']._declare_native_operating_execution_origin()",
++                native.__file__, 'exec'), vars(native))
++    except RuntimeError as error:
++        assert str(error) == 'PAPER_OPERATING_EXECUTION_DEFINING_EOF_REQUIRED', str(error)
++    else:
++        raise AssertionError('native origin reissued')
++elif mode != 'early':
++    raise AssertionError(mode)
++
++del native._OPERATING_REQUIRE_DONOR_CALLS
++from trader.risk import paper_prepared as restored
++from trader.sys.service import paper_runtime as runtime
++kind, capture, storage, check = native._require_native_paper_system_execution(
++    native._NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, '_operating_runtime_operations'
++)()
++assert kind is restored._RuntimeMetadata
++assert capture is restored._runtime_capture
++assert storage is restored._runtime_storage
++assert check is vars(kind)['check']
++assert type(runtime._NATIVE_PAPER_PREPARATION_METADATA) is kind
++assert calls == []
++print('PAPER_OPERATING_EXECUTION_ORIGIN_OK', mode)
++"""
++
++
++@pytest.mark.parametrize(
++    "mutation",
++    ["check_alias", "check_code", "require_alias", "require_code", "early", "foreign", "duplicate"],
++)
++def test_operating_execution_origin_before_first_preparation_import(mutation: str) -> None:
++    project = Path(__file__).resolve().parents[3]
++    environment = dict(os.environ)
++    environment["PYTHONPATH"] = str(project / "src")
++    result = run_bounded(
++        [sys.executable, "-c", _COLD_OPERATING_EXECUTION_ORIGIN, mutation],
++        cwd=project,
++        env=environment,
++        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
++    )
++    assert result.returncode == 0, result.stdout + result.stderr
++    assert f"PAPER_OPERATING_EXECUTION_ORIGIN_OK {mutation}" in result.stdout
++
++
+ _COLD_OPERATING_CAPTURE = r"""
+ import sys
+ from dataclasses import replace

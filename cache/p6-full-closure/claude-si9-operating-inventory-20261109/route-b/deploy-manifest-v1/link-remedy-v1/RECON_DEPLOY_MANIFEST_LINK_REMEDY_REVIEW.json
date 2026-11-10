@@ -1,0 +1,66 @@
+{
+  "format": "recon.deploy-manifest-same-batch-link-remedy-review.v1",
+  "status": "CLOSED0_SOURCE_ONLY",
+  "head": "00a4abfb1c3c7b30e33b4837926dfd71d75c10aa",
+  "tree": "07850068586859aec034918d0d0abef083951182",
+  "prior_head": "7cd74fab47d02ff7dd44cdeeb00be3a639fa3a66",
+  "prior_integrated_review": {
+    "sha256": "a05333f1f8fac88cacd5f0e44a83d7c7c6731c042d35d5e45a03e340a207cccc",
+    "status": "OPEN1_SOURCE_ONLY retained on prior source; full old pipeline review reused"
+  },
+  "packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\deploy-manifest-v1\\link-remedy-v1\\DEPLOY_MANIFEST_LINK_REMEDY_SOURCE_PACKET.json",
+    "sha256": "58763392c52e1e05c1230c26f5701be99d3ea7daa60a5505f5bbd7244769d76b"
+  },
+  "independent_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\deploy-manifest-v1\\link-remedy-v1\\RECON_DEPLOY_MANIFEST_LINK_INDEPENDENT_PROOF.json",
+    "sha256": "236dffbff2c94688d7fe0f47806975090c326db9d4dd63f0086c969c21444d41"
+  },
+  "finding_closure": {
+    "id": "DEPLOY-MANIFEST-LINK-01",
+    "status": "CLOSED_SOURCE",
+    "anchor": "scripts/sync_state.py:selected_manifest_file lines3114-3118",
+    "actual": "New top-down component loop covers canonical .cache, sync-router and every selected directory/file part. Each component is checked for symlink OR junction and refuses immediately. Thus both former in-anchor examples refuse rather than being accepted after resolution. The loop occurs after the original lexical rejection branches and before any resolve/JSON-read call. The original selected=None return remains before all new work.",
+    "windows_posix_source_qualification": "Existing separator normalization and case handling are exact. Path.is_junction delegates to os.path.isjunction; installed3.14 stdlib ntpath uses native nt._path_isjunction and POSIX inherits genericpath.isjunction returningFalse. POSIX file/directory links are covered by is_symlink; Windows junctions additionally covered. This is source/API reading only, not measured target behavior.",
+    "scope": "Bounded explicit config selection policy, not claimed exploit/runtime cause or default loader hardening."
+  },
+  "new_controls_read": {
+    "function": "test_selected_manifest_internal_links_are_refused_before_read_and_restore",
+    "literal_cases": [
+      "file",
+      "directory"
+    ],
+    "sequence": "genuine ordinary in-anchor JSON baseline loads; test-owned internal link created; current selected path must refuse with zero read_text calls; only test-owned link replaced with ordinary original JSON storage; identical selected spelling must equal healthy manifest",
+    "original28_raw_prefix_and_all_asts_held": true,
+    "all30": "UNRUN; no assertions promoted to actual no-read/restore outcomes"
+  },
+  "independently_held": {
+    "whole_script_ast_after_removing_only_new_assignment_and_for_exact_prior": true,
+    "all_other_script_functions_classes_assignments_parser_deploy_TestSpec_lock_watch_rollback_exact": true,
+    "default_none_body_and_original_containment_error_path_exact": true,
+    "original28_test_prefix_bytes_exact": true,
+    "new_only_one_parametrized_function_two_cases": true,
+    "reserved_request_not_added": true,
+    "metadata_count2487_protected_name_absent": true,
+    "all7_packet_artifact_hashes_verified": true
+  },
+  "remaining": {
+    "author_static2": "existing configured Ruff/format/Mypy2 GREEN source evidence hash-verified, not rerun",
+    "default_production_manifest": "existing12entries/SHA31f9 author held record reused; no default/entry source/credential read by reviewer",
+    "tests_all30": "UNRUN",
+    "current_official_pg_affected_checks": "Root responsibility, not claimed by review",
+    "pr_readiness_verified_merge_actual_deploy_transfer": "HOLD",
+    "selected_manifest_content_source_tar_KIT_operator_bindings": "Root must qualify before actual transfer; no authority granted by selector",
+    "livewatch_lock": "unchanged/enforced; no clearance inferred"
+  },
+  "reviewer_actions": {
+    "read_immutable_delta_and_new2_control_only_plus_necessary_stdlib_source": true,
+    "source_hf_edit": false,
+    "project_import": false,
+    "host_control_tests_pg_native_deploy_router": false,
+    "protected_path_stat_read_hash_or_oldOIDborrow": false,
+    "inbox_poll_ack_loop": false,
+    "cache_report_only": true
+  },
+  "next": "Root may qualify current source/tests and PR170 readiness in existing integrated batch. No old passed replay or actual transfer acceptance follows from this source closure."
+}

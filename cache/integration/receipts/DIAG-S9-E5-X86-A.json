@@ -1,0 +1,46 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s9-e5-x86",
+ "label": "DIAG-S9-E5-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S9-E5-X86-A",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py"
+ ],
+ "before": {
+  "utc": "2026-11-10T16:53:09Z",
+  "head": "e5d30f2e4d85dae32899383c7943966c56c3c176",
+  "tree": "f6b4967ef18de4fe4a52575ac2c37a344c5de84f",
+  "status_porcelain": [],
+  "tracked_files": 2566,
+  "tracked_index_sha256": "4dbc9dd438244bda7828db3b11ac8e86baba935b96559ef8fb62cc59a72e98ba"
+ },
+ "after": {
+  "utc": "2026-11-10T16:56:11Z",
+  "head": "e5d30f2e4d85dae32899383c7943966c56c3c176",
+  "tree": "f6b4967ef18de4fe4a52575ac2c37a344c5de84f",
+  "status_porcelain": [],
+  "tracked_files": 2566,
+  "tracked_index_sha256": "4dbc9dd438244bda7828db3b11ac8e86baba935b96559ef8fb62cc59a72e98ba"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[cut_kind]",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[cut_constructor]",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[observation_slot]",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[cut_hash]",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[prepare_code]",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[completion_copy]",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[completion_pair]",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[operations_field]",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[store_guard_alias]",
+  "RED DIAG-S9-E5-X86-A: pytest-A: 10 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

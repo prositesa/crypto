@@ -1,0 +1,117 @@
+{
+  "status": "SOURCE_ONLY_FROZEN; 44NEW/66current runtimeALLUNRUN; not optimization/financial/ENTRY/fullphase acceptance",
+  "branch": "codex/p5-quality-copy-baseline",
+  "head": "5301590e4430990255bcb3a5115606ddc1ddd2b3",
+  "tree": "db973116f98a41f6db735cd4ea5e2780e2024453",
+  "base": "2bd6888f26ed793c4ba19aa9e287e8a5c55d453f",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-quality-copy-baseline",
+  "source_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\typed-copy-contributor-v1\\row-copy-v1\\ROW_COPY_SOURCE_PROOF.json",
+    "sha256": "1e13d8fefd775d5f19c90d648035b44e00ead939660b9fc41a654f75e91b59ea"
+  },
+  "static5_PAGE7": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\typed-copy-contributor-v1\\row-copy-v1\\ROW_COPY_STATIC.json",
+    "sha256": "b2846e8c5efa737873b601cc4fd50bac6b2a4571a7e0c6ddb9df96c1e72df386"
+  },
+  "source_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\typed-copy-contributor-v1\\row-copy-v1\\ROW_COPY_SOURCE.patch",
+    "sha256": "1d5207e8f3b5029d79aa4541ff67a9aa38c93f42ec62cfbc9b17384b1ef3572f"
+  },
+  "source_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/risk/market_source.py",
+    "src/trader_domain/market_source.py",
+    "tests/unit/risk/test_market_source_quality_copy.py",
+    "tests/unit/service/test_native_paper_order_records.py"
+  ],
+  "source_files": {
+    "src/trader_domain/market_source.py": {
+      "sha256": "9d734dd65abc98d87180cd2da850d04c5c18b9af6ab959b22a673ca755aa76a3",
+      "git_oid": "01c129b8d720c45661433a5b719539f4c16c3b48"
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "440f236367f41996b2285da69cd9955e7ed936cd42c30f5b47ab47952cd59761",
+      "git_oid": "cec2426d2932b6aee208d773a7d857138d01cf84"
+    },
+    "src/trader/risk/market_source.py": {
+      "sha256": "ef68fc4d1d002dfd8e8924eb28222f99e24599bd0ee0644775ac294aaa5ab09d",
+      "git_oid": "37f5b8874b7b564443df109a76eaf7c4139a2763"
+    },
+    "tests/unit/risk/test_market_source_quality_copy.py": {
+      "sha256": "f0c68220f9cb5cf38faa990000ed849e2a0ca5830df38112cd8edb685143c587",
+      "git_oid": "4cffb83a6ba68574e5041ca61adac7e2dc5c1007"
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "sha256": "b252d215226a4a877f641e9289666f13de7545a8de5475e41d73d17c9f8a8ce0",
+      "git_oid": "fa6851c2db145251dd29cd82099a548755b9fa05"
+    }
+  },
+  "literal_new_selectors": [
+    "tests/unit/risk/test_market_source_quality_copy.py::test_actual_row_producer_copies_once_at_terminal_and_detaches_every_public_graph[instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_actual_row_producer_copies_once_at_terminal_and_detaches_every_public_graph[schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_actual_row_financial_winner_refuses_old_candidate_and_does_not_rebase[instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_actual_row_financial_winner_refuses_old_candidate_and_does_not_rebase[schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_actual_completed_row_delta_cannot_be_replayed_or_donated[instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_actual_completed_row_delta_cannot_be_replayed_or_donated[schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_row_schedule_clear_preserves_original_none_semantics_without_publication_grant[schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_row_schedule_clear_preserves_original_none_semantics_without_publication_grant[receipt]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_row_schedule_clear_preserves_original_none_semantics_without_publication_grant[both]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[slot-instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[slot-schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[lookup-instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[lookup-schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[constructor-instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[constructor-schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[constructor-code-instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[constructor-code-schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[terminal-constructor-instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[terminal-constructor-schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[terminal-constructor-code-instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[terminal-constructor-code-schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[annotation-instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[annotation-schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[field-class-instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[field-class-schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[helper-alias-instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[helper-alias-schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[helper-code-instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores[helper-code-schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_actual_issued_holder_callback_slot_donation_refuses_before_callback_and_restores[prepare]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_actual_issued_holder_callback_slot_donation_refuses_before_callback_and_restores[copy]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_actual_issued_holder_callback_slot_donation_refuses_before_callback_and_restores[prepare_instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_actual_issued_holder_callback_slot_donation_refuses_before_callback_and_restores[prepare_schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_actual_issued_holder_callback_slot_donation_refuses_before_callback_and_restores[copy_row]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters[instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters[schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_unused_row_metadata_does_not_veto_old_quality_or_the_other_row[instrument]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_unused_row_metadata_does_not_veto_old_quality_or_the_other_row[schedule]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_row_terminal_key_validation_keeps_original_reducer_and_no_data_publication_grant",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_unlisted_actual_store_top_keeps_original_no_update_branch_and_finance",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_actual_session_producer_without_keeper_schedule_publishes_original_clear_only",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_actual_malformed_row_terminal_aborts_staged_invocation_and_fresh_producer_recovers",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_row_key_method_code_is_original_before_terminal_key_use[__hash__]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_row_key_method_code_is_original_before_terminal_key_use[__eq__]"
+  ],
+  "new_cases": 44,
+  "old22": "prior nativePASS source2bd heldhistorically; current dependencies changed, no fresh pass inferred",
+  "current_cases": 66,
+  "constructor_contract": "Original Store values unchanged; raw carriers only at actual instrument/schedule producers; original full strict Owned constructor ONCE terminal; all original legacy/initial/listing/generic codecs preserved",
+  "original_quality_contract": "Original six-kind/function tables/current/prepare/copy literal. Existing issued require retains its original quality current check; new row callbacks independently validate ONLY their fixed5-kind group. Shared holder all5 exact callback slot identities and all original/new operation Code witnesses checked before return. No16-kind common fence.",
+  "metadata": "Two fixed private groups only; no caller registration/resolver/cache/new authority. Exact constructors/Code/globals/closure tuple+cellcontents/defaults/kwdefaults, class/MRO/Field/annotations/native member slots before getters/callbacks. InstrumentKey hash/equality Code guarded before terminal key use.",
+  "ABI": "Same issued Domain-parent QUALITY completion; holder adds3 fixed ops; no parent body change; original require4-cell ABI retained through actual checked tail role",
+  "PAGE": "Only measured source-operation firstline772→796; whole raw PAGE module inverse exact; canonical compile-only all7Code pins GREEN",
+  "currentness": "Original invocation/registered Source/family/key/revision/claimed samepending/completion tuple/expectedRoot/financial winner/finalCAS/discard/end held. No new grant from Data or hash.",
+  "unknowns": [
+    "Actual COPY2BD6106/4874 contributor gradeUNKNOWN remains; no posthoc1232 attribution",
+    "All44new and66current runtime unrun; no measured benefit/solecause/TCP/looplag fix",
+    "Actual PAPER entry/fill/effects/reopen/default/fullphase prerequisites remain Root-owned and open"
+  ],
+  "protected_name": "deploy/router/bootstrap.toml NOT physically accessed; only scoped public files raw-qualified, no whole physical clean claim",
+  "public_scoped_git_clean": true,
+  "whole_other_Git_inputs_exact_base": true,
+  "no_author_imports_tests_probes_PG_native": true,
+  "Root_next": "independent integrated source review/current input qualification then actual controlled scope; original target only after controls. Author W/source HELD."
+}

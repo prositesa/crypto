@@ -1,0 +1,224 @@
+diff --git a/tests/unit/service/test_native_paper_market_refresh.py b/tests/unit/service/test_native_paper_market_refresh.py
+index 32a1545c9..e0ea8c8b3 100644
+--- a/tests/unit/service/test_native_paper_market_refresh.py
++++ b/tests/unit/service/test_native_paper_market_refresh.py
+@@ -663,3 +663,19 @@ def test_actual_positive_rtt_market_call_cost_diagnostic(
+             )
+     finally:
+         assert _CALL_ONLY_COST_PROBE is False
++
++
++def test_actual_positive_rtt_market_copy_contributor_diagnostic(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Same original scenario; bounded type/caller costs are diagnostic DATA only."""
++    try:
++        with monkeypatch.context() as mode:
++            mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", value=True)
++            mode.setattr(actor_cases, "_COPY_CONTRIBUTOR_PROBE", True)
++            test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
++                initial_inputs, monkeypatch
++            )
++    finally:
++        assert _CALL_ONLY_COST_PROBE is False
++        assert actor_cases._COPY_CONTRIBUTOR_PROBE is False
+diff --git a/tests/unit/service/test_native_paper_order_records.py b/tests/unit/service/test_native_paper_order_records.py
+index c65f25ef7..46ff02141 100644
+--- a/tests/unit/service/test_native_paper_order_records.py
++++ b/tests/unit/service/test_native_paper_order_records.py
+@@ -48,6 +48,7 @@ from trader.execution.intake import IntentIntake, OccupiedInstruments
+ from trader.marketdata.candle_store import CandleStore, HistoryMerge
+ from trader.marketdata.history import PagingWorker, SeriesJob
+ from trader.marketdata.publisher import VerdictPublisher
++from trader.risk import market_source as copy_callers
+ from trader.risk import native_paper as native_module
+ from trader.risk.engine import RiskEngine
+ from trader.risk.inputs import (
+@@ -72,19 +73,21 @@ from trader.sys.service.paper_entry_publication import NativePaperEntryPublicati
+ from trader.sys.service.paper_funding import NativePaperFunding
+ from trader.sys.service.paper_order_records import NativePaperOrderRecords
+ from trader.sys.service.paper_plans import NativePaperPlans
++from trader_domain import market_source as copy_values
+ from trader_domain.candles import Candle, Timeframe, parse_timeframe
+ from trader_domain.canonical_json import canonical_bytes
+ from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+ from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
+-from trader_domain.market_models import KlineBar, KlinePage
++from trader_domain.market_models import BookTop, KlineBar, KlinePage
+ from trader_domain.market_ports import (
+     BookTopEvent,
+     MarketRestError,
+     MarketRestFault,
+     MarkPriceEvents,
+ )
++from trader_domain.market_quality import BookPolicy, QualityPolicy
+ from trader_domain.market_source import (
+     MarketSourcePublishStatus,
+     _copy_market_value,
+@@ -849,6 +852,9 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
+         assert controlled_peer.synthetic_frames is original_frames
+ 
+ 
++_COPY_CONTRIBUTOR_PROBE = False
++
++
+ @dataclass(slots=True)
+ class _OriginalHttpObservation:
+     codes: dict[CodeType, str]
+@@ -863,6 +869,13 @@ class _OriginalHttpObservation:
+     cost_open: dict[CodeType, int] = field(default_factory=dict)
+     cost_overlap: bool = False
+     observe_cost: bool = True
++    observe_copy_contributors: bool = False
++    copy_kinds: tuple[tuple[type[object], str], ...] = ()
++    copy_callers: tuple[tuple[CodeType, str], ...] = ()
++    copy_rows: dict[tuple[str, str], tuple[int, int, int]] = field(default_factory=dict)
++    copy_open: tuple[str, str, int] | None = None
++    copy_unknown: bool = False
++    copy_overflow: bool = False
+     monitoring_masks: dict[str, object] = field(default_factory=dict)
+     observe_pages: bool = False
+     page_codes: dict[CodeType, str] = field(default_factory=dict)
+@@ -1350,6 +1363,106 @@ class _OriginalHttpObservation:
+             "shared_mask_open_at_snapshot": self.page_shared_owned,
+         }
+ 
++    def configure_copy_contributors(self, enabled: bool) -> _OriginalHttpObservation:
++        self.observe_copy_contributors = enabled
++        if not enabled:
++            return self
++        assert self.observe_cost
++        self.copy_kinds = (
++            (copy_values.MarketSourceFrame, "FRAME"),
++            (copy_values.OwnedRiskListing, "RISK_LISTING"),
++            (copy_values.OwnedContractPrice, "CONTRACT_PRICE"),
++            (BookPolicy, "BOOK_POLICY"),
++            (QualityPolicy, "QUALITY_POLICY"),
++            (BookTop, "BOOK_TOP"),
++            (copy_values._ListingUpdate, "LISTING_UPDATE"),
++            (copy_values._RiskListingUpdate, "RISK_LISTING_UPDATE"),
++            (copy_values._ScheduleUpdate, "SCHEDULE_UPDATE"),
++            (copy_values._InstrumentUpdate, "INSTRUMENT_UPDATE"),
++            (copy_values._ConnectionUpdate, "CONNECTION_UPDATE"),
++            (copy_values._BookUpdate, "BOOK_UPDATE"),
++            (copy_values._SeriesUpdate, "SERIES_UPDATE"),
++            (copy_values._SeriesContractPriceUpdate, "CONTRACT_PRICE_UPDATE"),
++            (copy_values._WatchUpdate, "WATCH_UPDATE"),
++            (copy_values._SeriesBindingUpdate, "SERIES_BINDING_UPDATE"),
++            (copy_values._QualityUpdate, "QUALITY_UPDATE"),
++            (copy_values._InvalidationUpdate, "INVALIDATION_UPDATE"),
++        )
++        self.copy_callers = (
++            (copy_callers._initial.__code__, "ROOT_INITIAL"),
++            (OwnedMarketController.capture_risk_listing.__code__, "RISK_LISTING_CAPTURE"),
++            (OwnedMarketController._publish.__code__, "ROOT_PUBLISH"),
++            (
++                original_market_source.BinanceMarketSource._capture_native_quality_raw.__code__,
++                "QUALITY_RAW",
++            ),
++            (original_market_source._nq_proofs.__code__, "QUALITY_PROOFS"),
++            (OwnedInstruments.instrument.__code__, "INSTRUMENT_READ"),
++            (copy_values._series_with_contract_price.__code__, "SERIES_PRICE"),
++        )
++        return self
++
++    def copy_begin(self, code: CodeType, frame: FrameType) -> None:
++        """Fixed entry locals become labels only; no frame or value escapes this call."""
++        if frame.f_code is not code or self.copy_open is not None:
++            self.copy_unknown = True
++            return
++        local, caller = frame.f_locals, frame.f_back
++        kind, value = local.get("kind"), local.get("value")
++        kind_label = next((label for original, label in self.copy_kinds if kind is original), None)
++        caller_label = next(
++            (
++                label
++                for original, label in self.copy_callers
++                if caller is not None and caller.f_code is original
++            ),
++            None,
++        )
++        if kind_label is None or caller_label is None or type(value) is not kind:
++            self.copy_unknown = True
++            return
++        self.copy_open = kind_label, caller_label, perf_counter_ns()
++
++    def copy_end(self) -> None:
++        opened, self.copy_open = self.copy_open, None
++        if opened is None:
++            self.copy_unknown = True
++            return
++        kind, caller, started = opened
++        key = kind, caller
++        if key not in self.copy_rows and len(self.copy_rows) >= 64:
++            self.copy_overflow = True
++            return
++        count, total, maximum = self.copy_rows.get(key, (0, 0, 0))
++        elapsed = perf_counter_ns() - started
++        self.copy_rows[key] = count + 1, total + elapsed, max(maximum, elapsed)
++
++    def copy_data(self) -> dict[str, object]:
++        counted = sum(row[0] for row in self.copy_rows.values())
++        expected = self.costs.get("COST_TYPED_COPY", (0, 0, 0))[0]
++        return {
++            "enabled": self.observe_copy_contributors,
++            "grade": "UNMEASURED"
++            if not self.observe_copy_contributors
++            else "UNKNOWN"
++            if self.copy_unknown
++            or self.copy_overflow
++            or self.copy_open is not None
++            or counted != expected
++            else "COMPLETE_TO_SNAPSHOT_OVERHEAD_UNQUALIFIED",
++            "unknown": self.copy_unknown,
++            "overflow": self.copy_overflow,
++            "open_at_snapshot": self.copy_open is not None,
++            "counted_returns": counted,
++            "existing_typed_copy_returns": expected,
++            "rows": tuple(
++                (kind, caller, count, total, maximum)
++                for (kind, caller), (count, total, maximum) in sorted(self.copy_rows.items())
++            )
++            if self.observe_copy_contributors
++            else None,
++        }
++
+     def record_cost(self, edge: str, code: CodeType) -> None:
+         now = perf_counter_ns()
+         if edge == "START":
+@@ -1402,12 +1515,16 @@ class _OriginalHttpObservation:
+         if code in self.page_codes:
+             self.page_event("START", code, sys._getframe(1))
+             return
++        if self.observe_copy_contributors and self.codes[code] == "COST_TYPED_COPY":
++            self.copy_begin(code, sys._getframe(1))
+         self.record("START", code)
+ 
+     def returned(self, code: CodeType, _offset: int, value: object) -> None:
+         if code in self.page_codes:
+             self.page_event("RETURN", code, sys._getframe(1), value)
+             return
++        if self.observe_copy_contributors and self.codes[code] == "COST_TYPED_COPY":
++            self.copy_end()
+         self.record("RETURN", code, value)
+ 
+     def data(self) -> dict[str, object]:
+@@ -1428,6 +1545,7 @@ class _OriginalHttpObservation:
+             "cost_overlap": self.cost_overlap if self.observe_cost else None,
+             "monitoring_masks": self.monitoring_masks,
+             "page_observation": self.page_data(),
++            "typed_copy_contributors": self.copy_data(),
+         }
+ 
+ 
+@@ -1458,7 +1576,7 @@ def _observe_original_http(
+         transport._settings.max_concurrent_requests,
+         observe_cost=observe_cost,
+         observe_pages=observe_pages,
+-    )
++    ).configure_copy_contributors(_COPY_CONTRIBUTOR_PROBE)
+     available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+     assert available
+     tool = available[0]

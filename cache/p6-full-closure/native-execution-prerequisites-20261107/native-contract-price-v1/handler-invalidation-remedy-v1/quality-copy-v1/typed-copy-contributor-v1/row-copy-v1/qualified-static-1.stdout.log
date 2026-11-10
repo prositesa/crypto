@@ -1,0 +1,13 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+    --> tests\unit\risk\test_market_source_quality_copy.py:1144:45
+     |
+1142 |         assert world.capture().quality is not None
+1143 |         _drive_row(world, "schedule" if damaged == "instrument" else "instrument")
+1144 |         with pytest.raises(TypeError, match="original|defining"):
+     |                                             ^^^^^^^^^^^^^^^^^^^
+1145 |             operations.copy_row(prepared)
+1146 |     assert calls == []
+     |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 1 error.

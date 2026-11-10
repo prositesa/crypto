@@ -1,0 +1,75 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/market_source.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/risk/market_source.py",
+        "tests/unit/risk/test_market_source_quality_copy.py",
+        "tests/unit/service/test_native_paper_order_records.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/market_source.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/risk/market_source.py",
+        "tests/unit/risk/test_market_source_quality_copy.py",
+        "tests/unit/service/test_native_paper_order_records.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "src/trader_domain/market_source.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/risk/market_source.py",
+        "tests/unit/risk/test_market_source_quality_copy.py",
+        "tests/unit/service/test_native_paper_order_records.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\page_source_pin_preflight.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-quality-copy-baseline"
+      ],
+      "exit": 0,
+      "stdout_sha256": "d6e33601628b9295070b28d12c2eb88fd95cd859b19f9659eaf772c85c086928",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_sha256": {
+    "src/trader_domain/market_source.py": "9d734dd65abc98d87180cd2da850d04c5c18b9af6ab959b22a673ca755aa76a3",
+    "src/trader/admin/ctl/market_source.py": "440f236367f41996b2285da69cd9955e7ed936cd42c30f5b47ab47952cd59761",
+    "src/trader/risk/market_source.py": "ef68fc4d1d002dfd8e8924eb28222f99e24599bd0ee0644775ac294aaa5ab09d",
+    "tests/unit/risk/test_market_source_quality_copy.py": "4a8aa730f77a8f4d3edd0fe62b1e9056de360554d38a8a722efffed86dcd9f0d",
+    "tests/unit/service/test_native_paper_order_records.py": "b252d215226a4a877f641e9289666f13de7545a8de5475e41d73d17c9f8a8ce0"
+  },
+  "no_imports_tests_probes_PG_native": true,
+  "grade": "STATIC5_GREEN_PAGE7_COMPILE_ONLY"
+}

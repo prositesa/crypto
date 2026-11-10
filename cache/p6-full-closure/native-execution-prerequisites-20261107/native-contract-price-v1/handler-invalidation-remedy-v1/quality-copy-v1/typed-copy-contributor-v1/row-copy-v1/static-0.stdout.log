@@ -1,0 +1,11 @@
+unformatted: File would be reformatted
+    --> tests\unit\risk\test_market_source_quality_copy.py:1155:19
+     |
+1154 |     prepared = operations.prepare_instrument(
+     -         "ETHUSDT", point.snapshot,
+1155 +         "ETHUSDT",
+1156 +         point.snapshot,
+1157 |         (point.top_connection, point.mark_connection, point.book_connection),
+     |
+
+1 file would be reformatted, 4 files already formatted

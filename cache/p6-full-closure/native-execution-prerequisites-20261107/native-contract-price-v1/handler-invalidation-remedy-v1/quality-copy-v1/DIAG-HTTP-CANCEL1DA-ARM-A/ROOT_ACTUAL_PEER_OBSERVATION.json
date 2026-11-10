@@ -1,0 +1,62 @@
+{
+  "observation": {
+    "caller_cancelled": true,
+    "caller_done": true,
+    "caller_outcome": "CANCELLED_OBSERVED",
+    "client_rows": [
+      {
+        "is_closing": true,
+        "native_socket_kind": true,
+        "socket_fd": -1,
+        "write_buffer_bytes": 0
+      }
+    ],
+    "client_rows_complete": true,
+    "clock_units": "original_SystemClock_monotonic_ns",
+    "connected_count": 1,
+    "grade": "PRE_OWNED_CLEANUP_OBSERVATION_NOT_PERFORMANCE_ACCEPTANCE",
+    "loop_closed": false,
+    "peer": {
+      "active_workers": 0,
+      "actual_eof": true,
+      "handler_finished": true,
+      "peer_fd_now": -1,
+      "peer_present": true,
+      "registered_workers": 1,
+      "server_connections": 1,
+      "server_stopping": false,
+      "state": {
+        "closed_ns": 1550094051196729,
+        "entered_ns": 1550063959049848,
+        "errno": null,
+        "fd_after_close": -1,
+        "fd_before_close": 16,
+        "received_bytes": 142,
+        "recv_calls": 2,
+        "terminal": "EOF",
+        "terminal_ns": 1550094050542507
+      },
+      "thread_alive": false,
+      "thread_present": true,
+      "thread_registered": true
+    },
+    "peer_wait_result": true,
+    "times": {
+      "before_owned_cleanup_ns": 1550094051444634,
+      "begin_ns": 1550063925573962,
+      "caller_cancel_observed_ns": 1550094050847972,
+      "cancel_scheduled_ns": 1550063959122660,
+      "client_aclose_begin_ns": 1550094050849679,
+      "client_aclose_end_ns": 1550094050873065,
+      "create_connection_return_ns": 1550063959120527,
+      "peer_wait_begin_ns": 1550094050875252,
+      "peer_wait_return_ns": 1550094051436768
+    }
+  },
+  "derived_durations": {
+    "cancel_schedule_to_observed_ms": 30091.725312,
+    "client_aclose_ms": 0.023386,
+    "peer_terminal_from_enter_ms": 30091.492659
+  },
+  "interpretation": "NEW diagnostic1PASS/EOFobserved BEFOREownedcleanup, originald10failure92592 remainsUNRESOLVED; noPAPER676leakcause orproductrepair/performanceclaim. Functional configured total budget30000ms unchanged."
+}

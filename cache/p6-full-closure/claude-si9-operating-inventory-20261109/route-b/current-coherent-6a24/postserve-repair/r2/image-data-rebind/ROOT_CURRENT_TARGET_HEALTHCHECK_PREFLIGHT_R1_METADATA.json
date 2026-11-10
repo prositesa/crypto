@@ -1,0 +1,44 @@
+{
+  "status": "P_ROS7_CURRENT_TARGET_ADOPTION_UNMEASURED; HOLD_BEFORE_ANY_ROLE_START",
+  "carrier": {
+    "config_sha256": "f4a9c3f03d727dd705729aacfafead02af33b4f8fa852d17be0f933a43974d47",
+    "Healthcheck": null,
+    "os": "linux",
+    "architecture": "arm64"
+  },
+  "target": {
+    "config_sha256": "8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521",
+    "Healthcheck": {
+      "Test": [
+        "CMD",
+        "/usr/local/bin/trader-vps-health"
+      ],
+      "Interval": 10000000000,
+      "Timeout": 5000000000,
+      "Retries": 3
+    },
+    "os": "linux",
+    "architecture": "arm64"
+  },
+  "why": "Actual running carrier has no image Healthcheck, so its blank default-healthcheck-cmd cannot measure whether RouterOS adopts the NEW target image Healthcheck. Target config contains real health dispatcher. No assumption from absent-feature carrier.",
+  "permitted_preparation": "Existing stage1 file remains create-only/start-on-boot=no. Root staged scope must explicitly require target U1 stopped rows and allowlisted effective/default healthcheck fields before any U2/probe/role start. No initial/final ACK issued yet.",
+  "required_actual_U1_fields": [
+    "id",
+    "name",
+    "stopped value/type",
+    "image-id",
+    "default-healthcheck-cmd",
+    "healthcheck-cmd",
+    "healthcheck-status"
+  ],
+  "on_nonempty_role_healthcheck": "HOLD; Root must provide measured governed disposition; no guessed disable/no-op health command/no false healthy status.",
+  "references": {
+    "actual_U0_projection": "0478c8c80287932e32dc9e1f93f943d81534452893187f91c3bd69d65eebba23",
+    "staged01": "c76bc8e6820afe8720a171452be08597c802022cc13bc823aaf0ae64419a00cb",
+    "stage1": "f4b8ae916c4d503ae03174aba8c679def5112b445cce655159afd69b794fad2f",
+    "current_build_record": "e78fb4cacf235403b55eb6645b020740431cc687e5e744bae7bcbaf58b05d22c"
+  },
+  "no_env_values_read_or_output": true,
+  "no_full_tar_hash_repeat_or_image_execution": true,
+  "no_RSC_product_test_build_transport_or_RouterOS_change": true
+}

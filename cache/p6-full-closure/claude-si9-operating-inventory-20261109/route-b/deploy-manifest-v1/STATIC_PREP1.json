@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "scripts/sync_state.py",
+        "tests/unit/scaffold/test_sync_state.py",
+        "--output-format",
+        "concise"
+      ],
+      "exit": 1
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "scripts/sync_state.py",
+        "tests/unit/scaffold/test_sync_state.py"
+      ],
+      "exit": 1
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "scripts/sync_state.py",
+        "tests/unit/scaffold/test_sync_state.py",
+        "--no-incremental"
+      ],
+      "exit": 0
+    }
+  ],
+  "source_before": {
+    "scripts/sync_state.py": "582df412e2469e9edd777d8ea65b645d82fb3509dffd5d9fd27f37559f764ee8",
+    "tests/unit/scaffold/test_sync_state.py": "b4465762923d4ae18c96c24a359df863535e744b465edfcde19e81f08a7c644d"
+  },
+  "source_after": {
+    "scripts/sync_state.py": "582df412e2469e9edd777d8ea65b645d82fb3509dffd5d9fd27f37559f764ee8",
+    "tests/unit/scaffold/test_sync_state.py": "b4465762923d4ae18c96c24a359df863535e744b465edfcde19e81f08a7c644d"
+  }
+}

@@ -1,0 +1,26 @@
+unused-variable: Local variable `bindings` is assigned to but never used
+    --> src\trader_domain\market_source.py:1348:5
+     |
+1346 |         for group, selected in zip(groups, functions, strict=True)
+1347 |     )
+1348 |     bindings = tuple(tuple((kind.__name__, kind) for kind in group) for group in groups)
+     |     ^^^^^^^^
+1349 |     namespace = globals()
+1350 |     require_class = _require_checked_market_class
+     |
+help: Remove assignment to unused variable `bindings`
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+    --> tests\unit\risk\test_market_source_quality_copy.py:1144:45
+     |
+1142 |         assert world.capture().quality is not None
+1143 |         _drive_row(world, "schedule" if damaged == "instrument" else "instrument")
+1144 |         with pytest.raises(TypeError, match="original|defining"):
+     |                                             ^^^^^^^^^^^^^^^^^^^
+1145 |             operations.copy_row(prepared)
+1146 |     assert calls == []
+     |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 2 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

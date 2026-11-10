@@ -1,0 +1,3 @@
+The deploy CLI reads only the product manifest, so preparing SI9 test files otherwise requires changing that shared configuration. Add an optional JSON manifest under the canonical `.cache/sync-router` directory. Missing, invalid or escaping selections fail before transfer; ordinary deploy, watch and inventory keep their existing default.
+
+Tests, remote self-checks, rollback and locking remain in the existing deployment path. The product manifest is unchanged. Ruff, format and Mypy pass; the 28 new behavioral cases and integrated qualification are pending. This draft grants no router deployment or phase acceptance.

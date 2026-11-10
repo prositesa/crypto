@@ -8,6 +8,11 @@ R = Path('C:/Users/NSDAA/CRYPTO')
 assert len(sys.argv) == 2
 N = R / sys.argv[1]
 assert N.is_relative_to(R / '.cache/p6-full-closure')
+assert '..' not in N.parts
+
+def extended_io(path):
+    assert path.is_absolute() and path.is_relative_to(R) and '..' not in path.parts
+    return Path('\\\\?\\' + str(path)) if sys.platform == 'win32' else path
 start = json.loads((N / 'START.json').read_bytes())
 outer = json.loads((N / 'OUTER_RESULT.json').read_bytes())
 assert start['head'] == outer['head'] and outer['included_RAW_and_all_metadata_before_after_exact']
@@ -31,22 +36,28 @@ report = step['report']
 assert report['exit_status'] == step['exit'] == outer['exit']
 assert json.loads((N / 'BEFORE.json').read_bytes()) == json.loads((N / 'AFTER.json').read_bytes())
 out = N / 'actual-results'
-assert not out.exists()
-out.mkdir()
+out = extended_io(out)
+assert not out.is_symlink()
+out.mkdir(exist_ok=True)
 items = {path.name: path for path in source.iterdir() if path.is_file()}
 items.update({'receipt.json': receipt_path})
 for name in ('START.json', 'BEFORE.json', 'AFTER.json', 'OUTER_RESULT.json', 'OUTER.stdout.log', 'OUTER.stderr.log'):
     items['ROOT_' + name] = N / name
+assert {path.name for path in out.iterdir()} <= set(items)
 hashes = {}
 for name, path in items.items():
     assert not path.is_symlink()
     raw = path.read_bytes()
     target = out / name
-    shutil.copyfile(path, target)
+    assert not target.is_symlink()
+    if target.exists():
+        assert target.read_bytes() == raw  # Resume only exact partial archive bytes.
+    else:
+        shutil.copyfile(path, target)
     assert target.read_bytes() == raw
     hashes[name] = {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
 result = {'head': start['head'], 'tree': start['tree'], 'label': label, 'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'identity': receipt['identity'], 'exit': outer['exit'], 'verdict': summary['verdict'], 'outcomes': report['outcomes'], 'deselected': report['deselected'], 'failures': report['failures'], 'skips': report['skips'], 'seconds': step['seconds'], 'machine': summary['machine'], 'python': summary['python'], 'included_RAW_and_all_metadata_before_after_exact': True, 'protected_physical': start['protected_physical'], 'actual_artifacts': hashes, 'not_done': ['Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6']}
-path = N / 'ROOT_ACTUAL_RESULT.json'
+path = extended_io(N / 'ROOT_ACTUAL_RESULT.json')
 assert not path.exists()
 path.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
 print(json.dumps({key: result[key] for key in ('head', 'label', 'exit', 'outcomes', 'deselected', 'seconds')}))

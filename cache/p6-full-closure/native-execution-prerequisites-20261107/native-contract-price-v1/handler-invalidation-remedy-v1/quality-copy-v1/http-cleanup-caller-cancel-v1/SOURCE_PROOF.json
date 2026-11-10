@@ -1,0 +1,97 @@
+{
+  "format": "root.httpx2-caller-cancel-source-proof.v1",
+  "base_head": "d10b8e7d8e875a4595f99452d46fbf20db7c4c5a",
+  "claim_head": "b3920747956d43cf50f95a85a05a55c02c0b0135",
+  "test_before_sha256": "9176ae7e2632ae0fae220050bbc7e5348bd2bc5501402a187f84fa61e912591b",
+  "test_after_sha256": "be242ed4899965210d40fbcd9ab16f5db97240e3548672c1d178be22223d9415",
+  "old_top_nodes_exact": 21,
+  "old_function_count": 45,
+  "old_function_source_segments_exact": true,
+  "old_original_three_cases_and_assertions_exact": true,
+  "appended_nodes": [
+    "_Httpx2CancelPeer",
+    "_httpx2_real_transport_snapshot",
+    "_httpx2_cancel_handoff_observed",
+    "test_httpx2_cancel_handoff_records_real_peer_terminal_before_cleanup"
+  ],
+  "only_added_imports": [
+    "json",
+    "sys",
+    "asyncio.trsock.TransportSocket",
+    "dataclasses.dataclass/field"
+  ],
+  "whole_old_prefix_inverse_exact_except_appended_separator_newlines": true,
+  "new_cleanup_original_statement_ast_prefix_exact": true,
+  "new_literal_500_count": 0,
+  "reserved_parametrize_request": false,
+  "selectors": [
+    "tests/contract/transport/test_lifecycle.py::test_httpx2_cancel_handoff_records_real_peer_terminal_before_cleanup"
+  ],
+  "new_cases": 1,
+  "new_cases_status": "UNRUN",
+  "original_result": "1FAIL 2PASS native CLEAN; caller_cancel EOF false, cause UNKNOWN",
+  "input_named_hashes": [
+    {
+      "path": "tests/contract/transport/conftest.py",
+      "sha256": "5ba45fe8f5a73d6ac7a6f262c2eb4b232315c4f022ba428ad4cae0a01fb6ddd1",
+      "equals_d10": true,
+      "equals_product676": false
+    },
+    {
+      "path": "tests/contract/transport/fake_server.py",
+      "sha256": "79ae5cbf5d1a1b0dbe43642178ac9d6919610d555c18c645e6e9a867774d110a",
+      "equals_d10": true,
+      "equals_product676": false
+    },
+    {
+      "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+      "sha256": "323fd3e9650c33470488380c337623320857b4efae51fbd74241334543b7b216",
+      "equals_d10": true,
+      "equals_product676": true
+    },
+    {
+      "path": "src/trader/adapters/base/transport/stdlib_transport.py",
+      "sha256": "8c9db3df0ef956a35ae4af9e0bb06856d40aff3d5b2e4ffb83de477eff4ada9d",
+      "equals_d10": true,
+      "equals_product676": true
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "equals_d10": true,
+      "equals_product676": false
+    },
+    {
+      "path": "tests/support/journal_wait.py",
+      "sha256": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418",
+      "equals_d10": true,
+      "equals_product676": false
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "equals_d10": true,
+      "equals_product676": false
+    }
+  ],
+  "protected_name": "deploy/router/bootstrap.toml",
+  "protected_content": "UNOPENED_UNSTAT_UNREAD_UNHASHED; no physical claim",
+  "no_tests_project_imports_pg_native": "performed by author: NONE",
+  "observer_limits": {
+    "peer": 1,
+    "client_rows_logged": 2,
+    "times_fixed_keys_max": 12,
+    "peer_fixed_scalar_keys": 10,
+    "payload_bytes_retained": false,
+    "exception_text_logged": false,
+    "addresses_logged": false,
+    "diagnostic_clock": "dedicated original SystemClock observer only; not transport input"
+  },
+  "interpretation_limits": [
+    "peer snapshot fields can straddle a concurrent terminal transition; timestamps and separate before/after cleanup labels remain distinct",
+    "thread_registered false can reflect original acceptor starts worker before appending it to _threads",
+    "natural peer timeout closes its own socket as original behavior; it is not client EOF",
+    "post-cleanup state never upgrades the pre-cleanup EOF oracle",
+    "no performance or TCP/AnyIO cause claim"
+  ]
+}

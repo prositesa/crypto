@@ -1,0 +1,86 @@
+unformatted: File would be reformatted
+    --> scripts\sync_state.py:3096:26
+     |
+3095 |     prefix = f"{ctx.repo.as_posix().rstrip('/')}/.cache/{ROUTER_DIR}/"
+     -     compare, expected = (raw.casefold(), prefix.casefold()) if ctx.case_insensitive else (raw, prefix)
+3096 +     compare, expected = (
+3097 +         (raw.casefold(), prefix.casefold()) if ctx.case_insensitive else (raw, prefix)
+3098 +     )
+3099 |     if compare.startswith(expected):
+--------------------------------------------------------------------------------
+3382 |     if manifest is None:
+     -         return EXIT_FAILED, [f"deploy: no manifest at {selected_manifest_file(ctx, options.manifest)}"]
+3383 +         return EXIT_FAILED, [
+3384 +             f"deploy: no manifest at {selected_manifest_file(ctx, options.manifest)}"
+3385 +         ]
+3386 |     plan = deploy_plan(ctx, manifest, options.only)
+--------------------------------------------------------------------------------
+3762 |         return deploy(
+     -             ctx, DeployOptions(args.yes, args.dry_run, tuple(args.only), args.manifest), host.confirm
+3763 +             ctx,
+3764 +             DeployOptions(args.yes, args.dry_run, tuple(args.only), args.manifest),
+3765 +             host.confirm,
+3766 |         )
+     |
+
+unformatted: File would be reformatted
+    --> tests\unit\scaffold\test_sync_state.py:2283:69
+     |
+2282 | @pytest.mark.parametrize("spelling", ["relative", "absolute", "windows_separators"])
+     - def test_selected_deploy_is_per_call_and_keeps_the_default_manifest(world: World, spelling: str) -> None:
+2283 + def test_selected_deploy_is_per_call_and_keeps_the_default_manifest(
+2284 +     world: World, spelling: str
+2285 + ) -> None:
+2286 |     laptop = _router_machine(world, [ENTRY], Router())
+--------------------------------------------------------------------------------
+2314 |     [
+     -         "", "../outside.json", ".cache/sync-router/../outside.json",
+     -         ".cache/sync-router//x.json", ".cache/sync-router/./x.json",
+     -         ".cache/sync-router/x.txt", ".cache/sync-router/x.json:stream",
+     -         ".cache/sync-router/CON.json", ".cache/sync-router/x\x00.json",
+     -         "/elsewhere/x.json", "C:/elsewhere/x.json", "\\\\server\\share\\x.json",
+2315 +         "",
+2316 +         "../outside.json",
+2317 +         ".cache/sync-router/../outside.json",
+2318 +         ".cache/sync-router//x.json",
+2319 +         ".cache/sync-router/./x.json",
+2320 +         ".cache/sync-router/x.txt",
+2321 +         ".cache/sync-router/x.json:stream",
+2322 +         ".cache/sync-router/CON.json",
+2323 +         ".cache/sync-router/x\x00.json",
+2324 +         "/elsewhere/x.json",
+2325 +         "C:/elsewhere/x.json",
+2326 +         "\\\\server\\share\\x.json",
+2327 |         "deploy/router/bootstrap.toml",
+--------------------------------------------------------------------------------
+2384 | @pytest.mark.parametrize("body", [None, "{", '{"format": 2}'])
+     - def test_selected_missing_or_invalid_manifest_never_falls_back(world: World, body: str | None) -> None:
+2385 + def test_selected_missing_or_invalid_manifest_never_falls_back(
+2386 +     world: World, body: str | None
+2387 + ) -> None:
+2388 |     laptop = _router_machine(world, [ENTRY], Router())
+--------------------------------------------------------------------------------
+2402 |     code_text = "raise SystemExit(4)" if failing else "pass"
+     -     _selected_manifest(laptop, {
+     -         **ENTRY, "name": "si9-test",
+     -         "test": {"cwd": "cache/okx-check", "argv": ["{python}", "-c", code_text]},
+     -     })
+2403 +     _selected_manifest(
+2404 +         laptop,
+2405 +         {
+2406 +             **ENTRY,
+2407 +             "name": "si9-test",
+2408 +             "test": {"cwd": "cache/okx-check", "argv": ["{python}", "-c", code_text]},
+2409 +         },
+2410 +     )
+2411 |     code, text = laptop.run("deploy", "--yes", "--manifest", SELECTED_MANIFEST)
+--------------------------------------------------------------------------------
+2426 |     laptop = _router_machine(world, [ENTRY], Router(fail_after=True))
+     -     _selected_manifest(laptop, {**ENTRY, "name": "si9-test", "restart": ["echo", "SI9_TEST_RESTART"]})
+2427 +     _selected_manifest(
+2428 +         laptop, {**ENTRY, "name": "si9-test", "restart": ["echo", "SI9_TEST_RESTART"]}
+2429 +     )
+2430 |     code, text = laptop.run("deploy", "--yes", "--manifest", SELECTED_MANIFEST)
+     |
+
+2 files would be reformatted

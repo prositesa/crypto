@@ -1,0 +1,43 @@
+{
+  "status": "ACTUAL_APPROVED_LOG_CAPACITY_STEP_CLOSED_ONLY; ROLE_ACCEPTANCE_STILL_OPEN",
+  "decision": "SI9-LOG-CAPACITY-20261110",
+  "source": "User-pasted command/output excerpts, whitespace normalized in the file-detail/rules tables; no log content read/copied",
+  "snapshot": {
+    "router_file": "nvme1/si9b-pre-log-9d92eeda.txt",
+    "display_size": "166.5KiB",
+    "exact_bytes": "UNMEASURED_DISPLAY_ONLY",
+    "last_modified_local": "2026-11-10 19:30:52",
+    "nonempty": true,
+    "contents_not_read": true
+  },
+  "before": {
+    "capacity": 1000,
+    "count": 1000
+  },
+  "after": {
+    "capacity": 4096,
+    "count": 1014,
+    "stop_on_full": false,
+    "rules": {
+      "info": "memory",
+      "error": "memory",
+      "warning": "memory",
+      "critical": "echo"
+    }
+  },
+  "receipt_index": {
+    "LOG_CAPACITY_01.txt": "97663056d4e36c40aa9cf53fa9bd29ee8a7885fc82762ed69c109c38edf14a10",
+    "LOG_CAPACITY_02.txt": "fef9527673208fa8d53a6f02590d5ed23448fd83c22c653a4c7f80886522f231",
+    "LOG_CAPACITY_03.txt": "1b5571aedd948b2ebe4169272498d69d9e0431698c3359364eaf113c3a40d2ad",
+    "LOG_CAPACITY_04.txt": "709eb98a97417e26df183d433d6e80c7cb0d41ae43cafaf211ba5bb8cbcefe90",
+    "LOG_CAPACITY_05.txt": "dfdea02280d7799223f25fdc6e0b72b565dc3b06811e1c7fb176342633fceb8d",
+    "LOG_CAPACITY_06.txt": "d1332012597b603c459ac2ba89e4e86207cc4228106c808f6b6727e43482223b",
+    "LOG_CAPACITY_07.txt": "adcacb047d552b4654d191089d7fc028983f8d466cf1e82119d605a2b090af2f"
+  },
+  "floor4096_unchanged": true,
+  "not_inferred": [
+    "No general resize retention guarantee",
+    "No log attribution of future role probes",
+    "No Root role ACK/transport/window/deploy/full6"
+  ]
+}

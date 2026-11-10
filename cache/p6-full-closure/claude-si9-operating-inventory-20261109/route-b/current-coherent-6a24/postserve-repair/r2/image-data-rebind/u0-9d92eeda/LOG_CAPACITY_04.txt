@@ -1,0 +1,2 @@
+[admin@ALBALAWI_ROUTER] > { :local a [/system/logging/action/find where name="memory" and target="memory"]; :if ([:len $a] != 1) do={ :error "SI9B_LOG_ACTION_NOT_UNIQUE" }; :if ([/system/logging/action/get $a memory-lines] != 1000) do={ :error "SI9B_LOG_CAPACITY_CHANGED" }; /system/logging/action/set $a memory-lines=4096 }
+[admin@ALBALAWI_ROUTER] >

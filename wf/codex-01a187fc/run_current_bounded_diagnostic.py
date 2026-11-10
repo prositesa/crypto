@@ -59,12 +59,21 @@ capture = namespace['capture']
 before = capture()
 assert before == json.loads((P / 'AFTER.json').read_bytes())
 seen = {}
+directory_AST_inputs = {}
 for selector in selectors:
     assert isinstance(selector, str) and not selector.startswith('-')
     parts = selector.split('::')
     name = parts[0]
-    assert name.startswith('tests/') and name.endswith('.py') and '..' not in name.split('/')
+    assert name.startswith('tests/') and '..' not in name.split('/')
     assert name != PROTECTED
+    if not name.endswith('.py'):
+        assert len(parts) == 1 and name in pg['actual_affected_paths']
+        literal_inputs = sorted(path for path in before['files'] if path.startswith(name.rstrip('/') + '/') and path.endswith('.py'))
+        assert literal_inputs
+        directory_AST_inputs[name] = literal_inputs
+        for literal_input in literal_inputs:
+            seen.setdefault(literal_input, ast.parse((F / literal_input).read_text(encoding='utf-8')))
+        continue
     tree = seen.setdefault(name, ast.parse((F / name).read_text(encoding='utf-8')))
     node = tree
     for literal in parts[1:]:
@@ -83,7 +92,7 @@ for tree in seen.values():
 
 command = [mode, '--leg', leg, '--label', label, '--', *selectors]
 (N / 'BEFORE.json').write_text(json.dumps(before, indent=2) + '\n', encoding='utf-8')
-(N / 'START.json').write_text(json.dumps({'head': HEAD, 'tree': TREE, 'worktree': str(F), 'label': label, 'command': command, 'selectors_literal_AST_validated': True, 'no_reserved_literal_request': True, 'page_source_pin_preflight': page_preflight, 'pregate_result_sha256': sha((P / 'RESULT.json').read_bytes()), 'wrapper_sha256': WSHA, 'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'protected_physical': before['protected_physical']}, indent=2) + '\n', encoding='utf-8')
+(N / 'START.json').write_text(json.dumps({'head': HEAD, 'tree': TREE, 'worktree': str(F), 'label': label, 'command': command, 'selectors_literal_AST_validated': True, 'directory_AST_inputs': directory_AST_inputs, 'no_reserved_literal_request': True, 'page_source_pin_preflight': page_preflight, 'pregate_result_sha256': sha((P / 'RESULT.json').read_bytes()), 'wrapper_sha256': WSHA, 'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'protected_physical': before['protected_physical']}, indent=2) + '\n', encoding='utf-8')
 with (N / 'OUTER.stdout.log').open('xb') as out, (N / 'OUTER.stderr.log').open('xb') as err:
     child = subprocess.Popen([sys.executable, '-I', '-B', '-X', 'utf8', str(W), str(F), label, '--diagnostic', *command], cwd=R, env=env, stdout=out, stderr=err)
     (N / 'PROCESS.json').write_text(json.dumps({'workflow_pid': os.getpid(), 'wrapper_pid': child.pid}, indent=2) + '\n', encoding='utf-8')

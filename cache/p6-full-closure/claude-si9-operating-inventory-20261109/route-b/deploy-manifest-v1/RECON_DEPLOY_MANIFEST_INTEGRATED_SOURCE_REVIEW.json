@@ -1,0 +1,122 @@
+{
+  "format": "recon.optional-deploy-manifest-integrated-source-review.v1",
+  "status": "OPEN1_SOURCE_ONLY",
+  "source_head": "7cd74fab47d02ff7dd44cdeeb00be3a639fa3a66",
+  "tree": "6e68cc98648c43282b60a8c89ef689118fb092ce",
+  "code_head": "018d073730a82decb700b4ecf76f19f59326b29f",
+  "code_to_source_carrier_paths_only": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "base": "06add968e5ae974cafa82b1bfdfe6585fe7a7469",
+  "pr": 170,
+  "reviewer": "Recon /root/recon_takeover nonauthor",
+  "source_packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\deploy-manifest-v1\\DEPLOY_MANIFEST_SOURCE_PACKET.json",
+    "sha256": "55be08eca040ab2604c9cc403fba7a5790426dbabe3c08e8c650e1a3e4700014"
+  },
+  "independent_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\deploy-manifest-v1\\RECON_DEPLOY_MANIFEST_INDEPENDENT_PROOF.json",
+    "sha256": "98157b74da0d45b7eb46f4e45245004951f01b3990cbff4b8d03dc478da6497e"
+  },
+  "scope_read": [
+    "whole59-line scripts/sync_state.py delta",
+    "whole216-line append containing selected helper+9 test functions/28cases",
+    "original Context/find_repository/make_context canonical linked checkout selection",
+    "actual windows_name_problem/parse_manifest/parse_entry/src_path/TestSpec/run_tests/deploy_plan",
+    "original ssh/scp selection and deploy_entry after/rollback/restart",
+    "actual dispatch/held_lock/default router_step/watch/load_manifest callers",
+    "packet/inverse/default-manifest record/static evidence hashes; no entry-source or credential file read"
+  ],
+  "findings": [
+    {
+      "id": "DEPLOY-MANIFEST-LINK-01",
+      "status": "OPEN_SOURCE",
+      "policy": "Root confirms explicit rejection of file and directory links in selected manifest chain, including links whose targets remain inside the canonical anchor. This applies only to explicit selected manifests; default loader behavior remains unchanged.",
+      "actual_node": "scripts/sync_state.py:selected_manifest_file",
+      "actual_lines": "3112-3120; load_manifest3125-3133",
+      "cause": "Only path.resolve() and folder.resolve() containment comparisons are made. No non-following link refusal exists for the selected relative directory/file chain. An internal link resolves to a different but still contained regular target and passes both comparisons.",
+      "counterexamples_source_only": [
+        {
+          "setup_DATA": "canonical .cache/sync-router/link.json is a symlink to real.json in the SAME folder",
+          "trace": "folder.resolve()==anchor; link.json.resolve()==anchor/real.json; is_relative_to(anchor)==True; load_manifest then is_file/read_text on real.json",
+          "effect": "explicit symlink is accepted contrary to bounded selection policy; no external read/unsafe deployment was executed or claimed"
+        },
+        {
+          "setup_DATA": "canonical .cache/sync-router/linked is a directory symlink to real-dir under SAME anchor; selected linked/x.json",
+          "trace": "resolved candidate remains anchor/real-dir/x.json and passes; policy-required directory-link refusal is absent",
+          "effect": "same bounded policy mismatch"
+        }
+      ],
+      "current_control_gap": "test_selected_manifest_symlink_escape_is_not_read has only outside-target file/directory/cache-anchor examples. It cannot kill acceptance of in-anchor file/directory links.",
+      "minimal_repair": "Only selected_manifest_file: after unchanged lexical guard, reject actual link components in the explicit selection chain before reading JSON; retain resolved anchor containment check and selected=None early default path unchanged. Add two focused in-anchor file/directory no-read refusal controls. No new transport, factory, registry, host policy, lock override or default loader change.",
+      "root_disposition": "Root explicitly retained OPEN1_SOURCE_ONLY and assigned E11 same-PR new-helper+internal2-controls repair; review author makes no source edits."
+    }
+  ],
+  "bounded_closed_source_checks": [
+    {
+      "area": "lexical-before-manifest-filesystem",
+      "actual": "selected helper normalizes separators as DATA and refuses empty/traversal/bad Windows/ADS/unsafe prefix/non-json before creating/resolving candidate or calling manifest stat/read. None returns the original default path.",
+      "limits": "This statement does not promise no unrelated original make_context/lock filesystem work on CLI entry."
+    },
+    {
+      "area": "escape protection",
+      "actual": "Canonical cache folder must resolve to exact canonical anchor; resolved candidate must remain under anchor before JSON read. Escaping file/dir/cache-anchor links refuse on current code.",
+      "limits": "This containment rule does NOT satisfy all-link rejection; OPEN1 above remains."
+    },
+    {
+      "area": "selection lifetime/default fallback",
+      "actual": "manifest str|None is per frozen DeployOptions invocation. Explicit missing file returns deploy failure; JSON/header errors propagate original ManifestError; no alternate load/default fallback. Default manifest path is neither assigned nor mutated by selection. Original per-entry refusal/remaining-valid-entry behavior of parse_manifest/deploy_plan remains unchanged.",
+      "evidence": "default12/SHA31f9 record hash verified; reviewer did not read entry src/keys or rehash default file."
+    },
+    {
+      "area": "canonical linked cache",
+      "actual": "Unchanged make_context resolves git common .git owner back to original shared checkout before optional path resolution; relative selection from linked checkout therefore reads original cache. Canonical absolute selection accepted; generated checkout absolute cache is not authorized."
+    },
+    {
+      "area": "deploy pipeline and rollback",
+      "actual": "Original parse_manifest host/port/root validation and parse_entry/src_path/TestSpec retained. Same remote hash plan and local tests before copying; failed local test excludes that entry. Same scp/atomic install/after check/rollback before restart and sync outcome. No alternate transfer/host/tool/key-reader path introduced."
+    },
+    {
+      "area": "watch/inventory/lock",
+      "actual": "Only deploy parser accepts --manifest. locked_command forwards it after original held_lock. router_step/watch load_manifest(ctx) retain defaultNone; automatic watch DeployOptions(yes=True) also defaultNone. All original lock/token/acquisition and explicit break-lock semantics exact; new feature does not clear any live lock."
+    }
+  ],
+  "independent_invariants": {
+    "old_named_count": 378,
+    "old_ast_exact": 373,
+    "declared_five_inverses_exact": [
+      "load_manifest optionalarg+path selection",
+      "DeployOptions extra final defaultNone field",
+      "deploy selected load+missing-file errorpath",
+      "build_parser deploy-only option",
+      "locked_command forwarding"
+    ],
+    "old137_test_defs_and_raw_prefix_exact": true,
+    "new_test_functions": 9,
+    "new_helper_functions": 1,
+    "expanded_cases": 28,
+    "all28": "UNRUN",
+    "reserved_request_parametrize": false,
+    "all2487_git_metadata": "protected NAME absent at this source; no prior007 OID borrowed",
+    "only5changed_paths": "script/test+3docs"
+  },
+  "evidence_limits": {
+    "author_static2": "hash-verified existing fullconfigured Ruff/format/Mypy2 GREEN evidence only; not rerun by reviewer",
+    "default_manifest": "author before/held public record reused; unchanged12entries/SHA31f9a1d26ad9aeceaab1f04351b2f213017d6e0ccbde8626328946f531bf8f9c; no physical current identity claim added by reviewer",
+    "new_test_oracle_status": "all28 UNRUN; no literal assertions promoted to measured donor0/deploy outcomes",
+    "actual_transfer": "NOT EXECUTED/HOLD",
+    "full_gates_verified_merge_and_deploy": "HOLD",
+    "RouteB_image_KIT_tar_source_manifest_bindings_and_operator_authorization": "remain Root-owned before actual transfer; this selector does not grant them"
+  },
+  "reviewer_actions": {
+    "source_read_only_git_named_blobs": true,
+    "packet_hashes_verified": 12,
+    "cache_reports_only": true,
+    "source_hf_edits": false,
+    "project_imports_tests_pg_native_deploy_router": false,
+    "protected_name_or_credentials_stat_read_hash": false,
+    "inbox_poll_ack_loop": false
+  },
+  "next": "Close same-batch OPEN1 after immutable helper+two internal-link controls successor. Root owns current-source actual tests/default PG/integrated merge/transfer; no repeated passed comparison or default deployment implied."
+}

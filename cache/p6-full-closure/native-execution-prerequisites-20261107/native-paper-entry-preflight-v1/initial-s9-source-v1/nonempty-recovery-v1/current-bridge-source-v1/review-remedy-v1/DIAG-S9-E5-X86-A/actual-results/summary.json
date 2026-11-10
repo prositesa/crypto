@@ -1,0 +1,214 @@
+{
+ "label": "DIAG-S9-E5-X86-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[cut_kind]",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[cut_constructor]",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[observation_slot]",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[cut_hash]",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[prepare_code]",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[completion_copy]",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[completion_pair]",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[operations_field]",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[store_guard_alias]"
+ ],
+ "started_utc": "2026-11-10T16:53:49.485238+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 243168,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 35.1,
+   "tail": "{\"files\": 2567, \"directories\": 203, \"skipped\": 0}",
+   "files": 2567,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 103.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 9,
+     "passed": 29
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[cut_kind]",
+      "kind": "failed",
+      "fingerprint": "12a4719a22d031f292a62d561f25ec38d74d2eb9f599099676eba812f73189b2",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             checked()",
+       "E             ~~~~~~~^^",
+       "E           File \"<string>\", line N, in checked",
+       "E             issuer.check(current=False)",
+       "E             ^^^^^^^^^^^^",
+       "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[cut_constructor]",
+      "kind": "failed",
+      "fingerprint": "d5889f67b9c7b3ad5088e1895386e7208c35b7f695981924dccb90387b079816",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             checked()",
+       "E             ~~~~~~~^^",
+       "E           File \"<string>\", line N, in checked",
+       "E             issuer.check(current=False)",
+       "E             ^^^^^^^^^^^^",
+       "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[observation_slot]",
+      "kind": "failed",
+      "fingerprint": "c39693238f0b3e11855d112fd0c0601e95e24fec6e700da44b2b36d2da2f5092",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             checked()",
+       "E             ~~~~~~~^^",
+       "E           File \"<string>\", line N, in checked",
+       "E             issuer.check(current=False)",
+       "E             ^^^^^^^^^^^^",
+       "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[cut_hash]",
+      "kind": "failed",
+      "fingerprint": "0f455c9d3f376a24265d4eb1ea89db8a544cab14c8e0da81df47a4f4c0c69a49",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             checked()",
+       "E             ~~~~~~~^^",
+       "E           File \"<string>\", line N, in checked",
+       "E             issuer.check(current=False)",
+       "E             ^^^^^^^^^^^^",
+       "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[prepare_code]",
+      "kind": "failed",
+      "fingerprint": "986568ee7529ffb0a9897b06fe48c5946a0ad20bec79fdb591eaa2592febe198",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             checked()",
+       "E             ~~~~~~~^^",
+       "E           File \"<string>\", line N, in checked",
+       "E             issuer.check(current=False)",
+       "E             ^^^^^^^^^^^^",
+       "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[completion_copy]",
+      "kind": "failed",
+      "fingerprint": "48e5a2e57ea901c50962db196fbc735e8ba7681427d90cf28f6df4abd80d4c25",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             checked()",
+       "E             ~~~~~~~^^",
+       "E           File \"<string>\", line N, in checked",
+       "E             issuer.check(current=False)",
+       "E             ^^^^^^^^^^^^",
+       "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[completion_pair]",
+      "kind": "failed",
+      "fingerprint": "6722cd014e8cdc0813781962ca96d8635a32d26063cbb6feebd2c1fae9b68788",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             checked()",
+       "E             ~~~~~~~^^",
+       "E           File \"<string>\", line N, in checked",
+       "E             issuer.check(current=False)",
+       "E             ^^^^^^^^^^^^",
+       "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[operations_field]",
+      "kind": "failed",
+      "fingerprint": "2e582fd49eef1f49c05f9cbc5d761534c355f4e4be31fc37a7698f1781cd774b",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             checked()",
+       "E             ~~~~~~~^^",
+       "E           File \"<string>\", line N, in checked",
+       "E             issuer.check(current=False)",
+       "E             ^^^^^^^^^^^^",
+       "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[store_guard_alias]",
+      "kind": "failed",
+      "fingerprint": "f972b964abf4ed64729d2649295ceb589a8ebfe0bf2e72c557c71a3c5ec1d360",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             restored = checked()",
+       "E           File \"<string>\", line N, in checked",
+       "E             issuer.check(current=False)",
+       "E             ^^^^^^^^^^^^",
+       "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

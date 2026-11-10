@@ -1,0 +1,321 @@
+diff --git a/scripts/sync_state.py b/scripts/sync_state.py
+index a026abe06..a26f4a138 100644
+--- a/scripts/sync_state.py
++++ b/scripts/sync_state.py
+@@ -3081,9 +3081,48 @@ def manifest_file(ctx: Context) -> Path:
+     return ctx.repo / ".cache" / ROUTER_DIR / "manifest.json"
+ 
+ 
+-def load_manifest(ctx: Context) -> Manifest | None:
++def selected_manifest_file(ctx: Context, selected: str | None) -> Path:
++    """An explicit deploy JSON inside the canonical checkout's router cache only.
++
++    Unsafe spellings are rejected before filesystem inspection. The selection
++    belongs to one deploy invocation; it never replaces the default manifest.
++    """
++    if selected is None:
++        return manifest_file(ctx)
++    if type(selected) is not str:
++        raise ManifestError("deploy manifest must be a JSON path under .cache/sync-router")
++    raw = selected.replace("\\", "/")
++    prefix = f"{ctx.repo.as_posix().rstrip('/')}/.cache/{ROUTER_DIR}/"
++    compare, expected = (
++        (raw.casefold(), prefix.casefold()) if ctx.case_insensitive else (raw, prefix)
++    )
++    if compare.startswith(expected):
++        relative = raw[len(prefix) :]
++    elif raw.startswith(f".cache/{ROUTER_DIR}/"):
++        relative = raw.removeprefix(f".cache/{ROUTER_DIR}/")
++    else:
++        raise ManifestError("deploy manifest must be a JSON path under .cache/sync-router")
++    parts = relative.split("/")
++    if (
++        not relative.endswith(".json")
++        or any(part in {"", ".", ".."} for part in parts)
++        or windows_name_problem(relative)
++    ):
++        raise ManifestError("deploy manifest must be a JSON path under .cache/sync-router")
++    folder = ctx.repo / ".cache" / ROUTER_DIR
++    try:
++        anchor = ctx.repo.resolve() / ".cache" / ROUTER_DIR
++        path = folder.joinpath(*parts).resolve()
++        if folder.resolve() != anchor or not path.is_relative_to(anchor):
++            raise ManifestError("deploy manifest must stay inside canonical .cache/sync-router")
++    except OSError as exc:
++        raise ManifestError("deploy manifest path could not be verified") from exc
++    return path
++
++
++def load_manifest(ctx: Context, selected: str | None = None) -> Manifest | None:
+     """The manifest, or None when the file does not exist; an invalid file raises ManifestError."""
+-    path = manifest_file(ctx)
++    path = selected_manifest_file(ctx, selected)
+     if not path.is_file():
+         return None
+     try:
+@@ -3334,13 +3373,16 @@ class DeployOptions:
+     yes: bool = False
+     dry_run: bool = False
+     only: tuple[str, ...] = ()
++    manifest: str | None = None
+ 
+ 
+ def deploy(ctx: Context, options: DeployOptions, confirm: Confirm) -> tuple[int, list[str]]:
+     """The deploy command (inside the lock): plan, confirm, deploy each entry, then sync."""
+-    manifest = load_manifest(ctx)
++    manifest = load_manifest(ctx, options.manifest)
+     if manifest is None:
+-        return EXIT_FAILED, [f"deploy: no manifest at {manifest_file(ctx)}"]
++        return EXIT_FAILED, [
++            f"deploy: no manifest at {selected_manifest_file(ctx, options.manifest)}"
++        ]
+     plan = deploy_plan(ctx, manifest, options.only)
+     lines = [f"refused: {reason}" for reason in plan.refused]
+     lines += [
+@@ -3665,6 +3707,9 @@ def build_parser() -> argparse.ArgumentParser:
+     deploy_parser.add_argument("--yes", action="store_true")
+     deploy_parser.add_argument("--dry-run", action="store_true")
+     deploy_parser.add_argument("--only", nargs="+", default=[], metavar="NAME")
++    deploy_parser.add_argument(
++        "--manifest", help="deploy JSON under the canonical repository's .cache/sync-router"
++    )
+     router = commands.add_parser("router", parents=[common], help="router commands")
+     router.add_argument("action", choices=["inventory"])
+     watch_parser = commands.add_parser("watch", parents=[common], help="sync in a loop")
+@@ -3714,7 +3759,11 @@ def locked_command(ctx: Context, args: argparse.Namespace, host: Host) -> tuple[
+     if args.command == "status":
+         return EXIT_OK, status_lines(ctx)
+     if args.command == "deploy":
+-        return deploy(ctx, DeployOptions(args.yes, args.dry_run, tuple(args.only)), host.confirm)
++        return deploy(
++            ctx,
++            DeployOptions(args.yes, args.dry_run, tuple(args.only), args.manifest),
++            host.confirm,
++        )
+     if args.command == "router":
+         router = router_step(ctx, write=True)
+         line = Report(ctx.machine, router=router).router_line()
+diff --git a/tests/unit/scaffold/test_sync_state.py b/tests/unit/scaffold/test_sync_state.py
+index fa60f9015..9b527257c 100644
+--- a/tests/unit/scaffold/test_sync_state.py
++++ b/tests/unit/scaffold/test_sync_state.py
+@@ -2268,3 +2268,219 @@ def test_install_task_falls_back_to_the_startup_folder(world: World, tmp_path: P
+     code, text = laptop.run("uninstall-task", system="Windows")
+     assert code == EXIT_OK, text
+     assert not entry.exists()
++
++
++# Explicit test-deploy manifests: the original deploy pipeline, never a second transport.
++SELECTED_MANIFEST = ".cache/sync-router/si9-test.json"
++
++
++def _selected_manifest(laptop: Machine, entry: dict[str, object] | None = None) -> Path:
++    document = {**_manifest([entry or {**ENTRY, "name": "si9-test"}]), "host": "trader@172.31.0.3"}
++    return laptop.write(SELECTED_MANIFEST, json.dumps(document))
++
++
++@pytest.mark.parametrize("spelling", ["relative", "absolute", "windows_separators"])
++def test_selected_deploy_is_per_call_and_keeps_the_default_manifest(
++    world: World, spelling: str
++) -> None:
++    laptop = _router_machine(world, [ENTRY], Router())
++    selected = _selected_manifest(laptop)
++    default = laptop.cache("sync-router/manifest.json")
++    original_default = default.read_bytes()
++    argument = {
++        "relative": SELECTED_MANIFEST,
++        "absolute": selected.as_posix(),
++        "windows_separators": SELECTED_MANIFEST.replace("/", "\\"),
++    }[spelling]
++    code, text = laptop.run("deploy", "--yes", "--manifest", argument)
++    assert code == EXIT_OK, text
++    copies = laptop.runner.tool_calls("scp")
++    assert len(copies) == 1
++    assert copies[0][-1] == "trader@172.31.0.3:/home/trader/check.py.sync-new"
++    assert "si9-test: deployed" in text
++    assert default.read_bytes() == original_default
++    loaded = sync.load_manifest(_context(laptop.path))
++    assert loaded is not None
++    assert loaded.host == "trader@172.31.0.2"
++    code, text = laptop.run("deploy", "--dry-run")
++    assert code == EXIT_OK, text
++    assert "trader@172.31.0.2:/home/trader/check.py" in text
++    assert len(laptop.runner.tool_calls("scp")) == 1
++    assert default.read_bytes() == original_default
++
++
++@pytest.mark.parametrize(
++    "selection",
++    [
++        "",
++        "../outside.json",
++        ".cache/sync-router/../outside.json",
++        ".cache/sync-router//x.json",
++        ".cache/sync-router/./x.json",
++        ".cache/sync-router/x.txt",
++        ".cache/sync-router/x.json:stream",
++        ".cache/sync-router/CON.json",
++        ".cache/sync-router/x\x00.json",
++        "/elsewhere/x.json",
++        "C:/elsewhere/x.json",
++        "\\\\server\\share\\x.json",
++        "deploy/router/bootstrap.toml",
++    ],
++)
++def test_selected_manifest_lexical_refusal_precedes_filesystem(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, selection: str
++) -> None:
++    ctx = _context(tmp_path)
++    calls: list[Path] = []
++
++    def forbidden(path: Path, *_args: object, **_kwargs: object) -> None:
++        calls.append(path)
++        raise AssertionError("filesystem used before lexical manifest refusal")
++
++    with monkeypatch.context() as patch:
++        for name in ("resolve", "stat", "is_file", "read_text"):
++            patch.setattr(Path, name, forbidden)
++        with pytest.raises(sync.ManifestError, match=r"JSON path under \.cache/sync-router"):
++            sync.selected_manifest_file(ctx, selection)
++    assert calls == []
++
++
++@pytest.mark.parametrize("link_kind", ["file", "directory", "cache_anchor"])
++def test_selected_manifest_symlink_escape_is_not_read(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, link_kind: str
++) -> None:
++    repo, outside = tmp_path / "repo", tmp_path / "outside"
++    repo.mkdir()
++    outside.mkdir()
++    target = outside / "x.json"
++    target.write_text(json.dumps(_manifest([])), encoding="utf-8")
++    folder = repo / ".cache" / "sync-router"
++    folder.parent.mkdir()
++    if link_kind == "cache_anchor":
++        folder.symlink_to(outside, target_is_directory=True)
++        selected = ".cache/sync-router/x.json"
++    else:
++        folder.mkdir()
++        if link_kind == "directory":
++            (folder / "linked").symlink_to(outside, target_is_directory=True)
++            selected = ".cache/sync-router/linked/x.json"
++        else:
++            (folder / "x.json").symlink_to(target)
++            selected = ".cache/sync-router/x.json"
++    reads: list[Path] = []
++    original_read = Path.read_text
++
++    def read(path: Path, *args: Any, **kwargs: Any) -> str:
++        reads.append(path)
++        return original_read(path, *args, **kwargs)
++
++    with monkeypatch.context() as patch:
++        patch.setattr(Path, "read_text", read)
++        with pytest.raises(sync.ManifestError, match="stay inside canonical"):
++            sync.load_manifest(_context(repo), selected)
++    assert reads == []
++
++
++@pytest.mark.parametrize("body", [None, "{", '{"format": 2}'])
++def test_selected_missing_or_invalid_manifest_never_falls_back(
++    world: World, body: str | None
++) -> None:
++    laptop = _router_machine(world, [ENTRY], Router())
++    original_default = laptop.cache("sync-router/manifest.json").read_bytes()
++    if body is not None:
++        laptop.write(SELECTED_MANIFEST, body)
++    code, text = laptop.run("deploy", "--yes", "--manifest", SELECTED_MANIFEST)
++    assert code == EXIT_FAILED, text
++    assert laptop.runner.tool_calls("scp") == []
++    assert laptop.runner.tool_calls("ssh") == []
++    assert laptop.cache("sync-router/manifest.json").read_bytes() == original_default
++
++
++@pytest.mark.parametrize("failing", [False, True])
++def test_selected_deploy_still_tests_before_any_copy(world: World, failing: bool) -> None:
++    laptop = _router_machine(world, [ENTRY], Router())
++    code_text = "raise SystemExit(4)" if failing else "pass"
++    _selected_manifest(
++        laptop,
++        {
++            **ENTRY,
++            "name": "si9-test",
++            "test": {"cwd": "cache/okx-check", "argv": ["{python}", "-c", code_text]},
++        },
++    )
++    code, text = laptop.run("deploy", "--yes", "--manifest", SELECTED_MANIFEST)
++    local = next(i for i, call in enumerate(laptop.runner.calls) if call[1:] == ["-c", code_text])
++    copies = laptop.runner.tool_calls("scp")
++    if failing:
++        assert code == EXIT_FAILED, text
++        assert "si9-test:" in text
++        assert copies == []
++    else:
++        assert code == EXIT_OK, text
++        assert len(copies) == 1
++        assert local < laptop.runner.calls.index(copies[0])
++        assert copies[0][-1].startswith("trader@172.31.0.3:")
++
++
++def test_selected_deploy_selfcheck_failure_uses_original_rollback(world: World) -> None:
++    laptop = _router_machine(world, [ENTRY], Router(fail_after=True))
++    _selected_manifest(
++        laptop, {**ENTRY, "name": "si9-test", "restart": ["echo", "SI9_TEST_RESTART"]}
++    )
++    code, text = laptop.run("deploy", "--yes", "--manifest", SELECTED_MANIFEST)
++    assert code == EXIT_FAILED, text
++    assert "si9-test: check failed (selftest failed); rolled back" in text
++    assert laptop.runner.tool_calls("scp")[0][-1].startswith("trader@172.31.0.3:")
++    commands = [call[-1] for call in laptop.runner.tool_calls("ssh")]
++    check = "/data/recorder/venv/bin/python -I /home/trader/check.py '--self test;x'"
++    rollback = (
++        "if [ -e /home/trader/check.py.sync-prev ]; then mv /home/trader/check.py.sync-prev"
++        " /home/trader/check.py; else rm -f /home/trader/check.py; fi"
++    )
++    assert commands[commands.index(check) + 1] == rollback
++    assert "echo SI9_TEST_RESTART" not in commands
++
++
++def test_selected_deploy_from_linked_context_uses_only_the_original_cache(world: World) -> None:
++    laptop = _router_machine(world, [ENTRY], Router())
++    _selected_manifest(laptop)
++    linked = world.root / "linked"
++    laptop.git("worktree", "add", "-q", "--detach", str(linked))
++    foreign = linked / SELECTED_MANIFEST
++    foreign.parent.mkdir(parents=True)
++    foreign.write_text("not JSON: foreign worktree cache", encoding="utf-8")
++    out = io.StringIO()
++    with contextlib.redirect_stdout(out):
++        code = sync.main(
++            ["deploy", "--repo", str(linked), "--manifest", SELECTED_MANIFEST, "--dry-run"],
++            Host(runner=laptop.runner, environ=laptop.env, home=laptop.home, system="Linux"),
++        )
++    assert code == EXIT_OK, out.getvalue()
++    assert "trader@172.31.0.3:/home/trader/check.py" in out.getvalue()
++    assert foreign.read_text(encoding="utf-8") == "not JSON: foreign worktree cache"
++    assert laptop.runner.tool_calls("scp") == []
++
++
++def test_selected_deploy_does_not_bypass_the_existing_lock(
++    world: World, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    laptop = _router_machine(world, [ENTRY], Router())
++    _selected_manifest(laptop)
++    monkeypatch.setattr(sync, "LOCK_WAIT_S", 0.0)
++    ctx = _context(laptop.path)
++    with sync.held_lock(ctx, 0.0):
++        before = (laptop.state_dir / "lock").read_bytes()
++        code, text = laptop.run("deploy", "--yes", "--manifest", SELECTED_MANIFEST)
++        assert code == EXIT_FAILED
++        assert "the sync lock is held" in text
++        assert (laptop.state_dir / "lock").read_bytes() == before
++        assert laptop.runner.tool_calls("scp") == []
++        assert laptop.runner.tool_calls("ssh") == []
++
++
++def test_manifest_selection_is_not_a_watch_or_inventory_option(world: World) -> None:
++    laptop = world.clone("laptop")
++    for command in (("watch",), ("sync",), ("router", "inventory")):
++        code, _text = laptop.run(*command, "--manifest", SELECTED_MANIFEST)
++        assert code == EXIT_USAGE
++    assert laptop.runner.calls == []

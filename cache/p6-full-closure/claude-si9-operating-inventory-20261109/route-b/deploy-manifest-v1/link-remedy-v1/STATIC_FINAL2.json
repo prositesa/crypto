@@ -1,0 +1,55 @@
+{
+  "results": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "scripts/sync_state.py",
+        "tests/unit/scaffold/test_sync_state.py",
+        "--output-format",
+        "concise"
+      ],
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "scripts/sync_state.py",
+        "tests/unit/scaffold/test_sync_state.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "scripts/sync_state.py",
+        "tests/unit/scaffold/test_sync_state.py",
+        "--no-incremental"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "before": {
+    "scripts/sync_state.py": "dcc3856912c0690c37bf5688e61e87463cdc634d168387a175f603b35fefbd2e",
+    "tests/unit/scaffold/test_sync_state.py": "8c38330a9728eb6bc5d3f610cf309ad0c83cc4334f01ac6ef3c9b3c57d406e76"
+  },
+  "after": {
+    "scripts/sync_state.py": "dcc3856912c0690c37bf5688e61e87463cdc634d168387a175f603b35fefbd2e",
+    "tests/unit/scaffold/test_sync_state.py": "8c38330a9728eb6bc5d3f610cf309ad0c83cc4334f01ac6ef3c9b3c57d406e76"
+  },
+  "held": true
+}

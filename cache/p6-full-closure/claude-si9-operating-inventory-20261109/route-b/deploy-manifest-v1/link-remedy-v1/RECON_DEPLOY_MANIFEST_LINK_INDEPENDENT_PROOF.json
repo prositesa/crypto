@@ -1,0 +1,44 @@
+{
+  "format": "recon.deploy-manifest-link-fixed-delta-proof.v1",
+  "base": "7cd74fab47d02ff7dd44cdeeb00be3a639fa3a66",
+  "head": "00a4abfb1c3c7b30e33b4837926dfd71d75c10aa",
+  "tree": "07850068586859aec034918d0d0abef083951182",
+  "full_script_ast_inverse_exact": "remove only first component assignment and following for-link guard from selected_manifest_file try body",
+  "defaultNone_and_lexical_guards_and_all_other_nodes_exact": true,
+  "full_old28_test_raw_prefix_and_ast_exact": true,
+  "new_function": "test_selected_manifest_internal_links_are_refused_before_read_and_restore",
+  "new_internal_link_cases": [
+    "file",
+    "directory"
+  ],
+  "all30": "UNRUN",
+  "artifact_hashes_verified": [
+    "FROZEN_HEAD.json",
+    "STATIC_FINAL2.json",
+    "SOURCE_INVERSE.json",
+    "SOURCE.diff",
+    "INDEX_SOURCE_PROOF.json",
+    "DEFAULT_MANIFEST_HELD.json",
+    "CLAIM.json"
+  ],
+  "old_script_sha256": "f323be5b11dd4ef9dfb055e6a657e1c82fe739ac86132b8b4753a614c34c9cae",
+  "new_script_sha256": "dcc3856912c0690c37bf5688e61e87463cdc634d168387a175f603b35fefbd2e",
+  "old_test_sha256": "440d04e84d95c89cdcbe1f1fb9d9b30486d75c8a1801e8e1138a91d4aee1d47e",
+  "new_test_sha256": "8c38330a9728eb6bc5d3f610cf309ad0c83cc4334f01ac6ef3c9b3c57d406e76",
+  "stdlib_read_only_API_definitions": [
+    {
+      "path": "C:\\Python314\\Lib\\pathlib\\__init__.py",
+      "definition": "    def is_junction(self):\n        \"\"\"\n        Whether this path is a junction.\n        \"\"\"\n        return os.path.isjunction(self)"
+    },
+    {
+      "path": "C:\\Python314\\Lib\\ntpath.py",
+      "definition": "not text-defined here; inherited/imported implementation; no API execution"
+    },
+    {
+      "path": "C:\\Python314\\Lib\\posixpath.py",
+      "definition": "not text-defined here; inherited/imported implementation; no API execution"
+    }
+  ],
+  "all2487Git_metadata_only_protected_absent": true,
+  "reviewer_project_imports_tests_pg_native_deploy": "NONE"
+}

@@ -1,0 +1,6 @@
+{
+  "status": "proof assertion before commit; index/source preserved",
+  "cause": "incorrectly assumed protected NAME must be tracked on this different approved06add base; metadata query is actually empty",
+  "correction": "derive actual Git metadata membership; retain literal sparse exclusion either way; do not borrow oldOID/SHA or inspect protected filesystem",
+  "no_test_or_source_failure": true
+}

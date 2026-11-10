@@ -1,0 +1,395 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_operating_recovery.py
+.............FFFFFFFFF................                                   [100%]
+=================================== FAILURES ===================================
+___ test_operating_capture_defining_origin_before_source_consumer[cut_kind] ____
+
+mutation = 'cut_kind'
+
+    @pytest.mark.parametrize(
+        "mutation",
+        [
+            "cut_kind",
+            "cut_constructor",
+            "observation_slot",
+            "cut_hash",
+            "prepare_code",
+            "completion_copy",
+            "completion_pair",
+            "operations_field",
+            "store_guard_alias",
+        ],
+    )
+    def test_operating_capture_defining_origin_before_source_consumer(mutation: str) -> None:
+        project = Path(__file__).resolve().parents[3]
+        environment = dict(os.environ)
+        environment["PYTHONPATH"] = str(project / "src")
+        result = run_bounded(
+            [sys.executable, "-c", _COLD_OPERATING_CAPTURE, mutation],
+            cwd=project,
+            env=environment,
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 61, in <module>
+E             checked()
+E             ~~~~~~~^^
+E           File "<string>", line 29, in checked
+E             issuer.check(current=False)
+E             ^^^^^^^^^^^^
+E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', "\nimport sys\nfrom dataclasses import replace\nfrom trader.store.repos import paper as store\nfrom trader.sys.service import paper_recovery as recovery\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\nfrom trader.risk.memory_store import InvalidCommit\nfrom trader.store.repos.base import RepositoryError\n\nmode = sys.argv[1]\ncalls = []\noriginal_completion = recovery._NATIVE_OPERATING_RECOVERY_COMPLETION\noriginal_kind = recovery.NativePaperRecoveryCut\noriginal_init = vars(original_kind)['__init__']\noriginal_observation = vars(recovery.NativePaperRecoveryObservation)['history']\noriginal_hash = vars(original_kind).get('__hash__')\noriginal_prepare = recovery.prepare_operating_recovery\noriginal_prepare_code = original_prepare.__code__\noriginal_guard = store._NATIVE_OPERATING_RECOVERY_CANONICAL\noriginal_ops_prepare = original_completion.prepare\n\ndef donor(*args, **kwargs):\n    calls.append('executed')\n    raise AssertionError('donated operating capture executed')\n\ndef checked():\n    _economic_backend_originals()\n    issuer = _native_paper_issuer()\n    issuer.check(current=False)\n    operation = next(fn for name, fn, code, scope, bound in issuer.economic\n        if name == '_NATIVE_OPERATING_RECOVERY_CANONICAL' and not bound)\n    return operation(recovery._NATIVE_OPERATING_RECOVERY_COMPLETION)\n\ntry:\n    if mode == 'cut_kind':\n        class Foreign:\n            __init__ = donor\n        recovery.NativePaperRecoveryCut = Foreign\n    elif mode == 'cut_constructor':\n        original_kind.__init__ = donor\n    elif mode == 'observation_slot':\n        recovery.NativePaperRecoveryObservation.history = property(donor)\n    elif mode == 'cut_hash':\n        original_kind.__hash__ = donor\n    elif mode == 'prepare_code':\n        original_prepare.__code__ = donor.__code__\n    elif mode == 'completion_copy':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion)\n    elif mode == 'completion_pair':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion, check=donor)\n    elif mode == 'operations_field':\n        object.__setattr__(original_completion, 'prepare', donor)\n    elif mode == 'store_guard_alias':\n        store._NATIVE_OPERATING_RECOVERY_CANONICAL = donor\n    else:\n        raise AssertionError(mode)\n    # Source is a later consumer. Its import must not redefine the original\n    # module/ctor/Code/slot or turn paired counterfeit exports into an origin.\n    from trader.sys.service import paper_financial_source\n    try:\n        checked()\n    except InvalidCommit as error:\n        assert str(error) == 'native PAPER original economic operation changed', str(error)\n        assert mode == 'store_guard_alias'\n    except RepositoryError as error:\n        assert str(error) == 'PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED', str(error)\n        assert mode != 'store_guard_alias'\n    else:\n        raise AssertionError('donated operating capture was accepted')\n    assert calls == []\nfinally:\n    recovery.NativePaperRecoveryCut = original_kind\n    original_kind.__init__ = original_init\n    recovery.NativePaperRecoveryObservation.history = original_observation\n    if original_hash is None:\n        if '__hash__' in vars(original_kind):\n            del original_kind.__hash__\n    else:\n        original_kind.__hash__ = original_hash\n    original_prepare.__code__ = original_prepare_code\n    recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = original_completion\n    object.__setattr__(original_completion, 'prepare', original_ops_prepare)\n    store._NATIVE_OPERATING_RECOVERY_CANONICAL = original_guard\n\nrestored = checked()\nassert restored is original_completion\nassert restored.cut is original_kind\nassert restored.prepare is original_prepare\nassert calls == []\nprint('PAPER_OPERATING_CAPTURE_ORIGINAL_OK', mode)\n", 'cut_kind'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 61, in <module>\n    checked()\n    ~~~~~~~^^\n  File "<string>", line 29, in checked\n    issuer.check(current=False)\n    ^^^^^^^^^^^^\nAttributeError: \'_NativePaperIssuer\' object has no attribute \'check\'\n').returncode
+
+tests/unit/service/test_native_paper_operating_recovery.py:407: AssertionError
+_ test_operating_capture_defining_origin_before_source_consumer[cut_constructor] _
+
+mutation = 'cut_constructor'
+
+    @pytest.mark.parametrize(
+        "mutation",
+        [
+            "cut_kind",
+            "cut_constructor",
+            "observation_slot",
+            "cut_hash",
+            "prepare_code",
+            "completion_copy",
+            "completion_pair",
+            "operations_field",
+            "store_guard_alias",
+        ],
+    )
+    def test_operating_capture_defining_origin_before_source_consumer(mutation: str) -> None:
+        project = Path(__file__).resolve().parents[3]
+        environment = dict(os.environ)
+        environment["PYTHONPATH"] = str(project / "src")
+        result = run_bounded(
+            [sys.executable, "-c", _COLD_OPERATING_CAPTURE, mutation],
+            cwd=project,
+            env=environment,
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 61, in <module>
+E             checked()
+E             ~~~~~~~^^
+E           File "<string>", line 29, in checked
+E             issuer.check(current=False)
+E             ^^^^^^^^^^^^
+E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', "\nimport sys\nfrom dataclasses import replace\nfrom trader.store.repos import paper as store\nfrom trader.sys.service import paper_recovery as recovery\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\nfrom trader.risk.memory_store import InvalidCommit\nfrom trader.store.repos.base import RepositoryError\n\nmode = sys.argv[1]\ncalls = []\noriginal_completion = recovery._NATIVE_OPERATING_RECOVERY_COMPLETION\noriginal_kind = recovery.NativePaperRecoveryCut\noriginal_init = vars(original_kind)['__init__']\noriginal_observation = vars(recovery.NativePaperRecoveryObservation)['history']\noriginal_hash = vars(original_kind).get('__hash__')\noriginal_prepare = recovery.prepare_operating_recovery\noriginal_prepare_code = original_prepare.__code__\noriginal_guard = store._NATIVE_OPERATING_RECOVERY_CANONICAL\noriginal_ops_prepare = original_completion.prepare\n\ndef donor(*args, **kwargs):\n    calls.append('executed')\n    raise AssertionError('donated operating capture executed')\n\ndef checked():\n    _economic_backend_originals()\n    issuer = _native_paper_issuer()\n    issuer.check(current=False)\n    operation = next(fn for name, fn, code, scope, bound in issuer.economic\n        if name == '_NATIVE_OPERATING_RECOVERY_CANONICAL' and not bound)\n    return operation(recovery._NATIVE_OPERATING_RECOVERY_COMPLETION)\n\ntry:\n    if mode == 'cut_kind':\n        class Foreign:\n            __init__ = donor\n        recovery.NativePaperRecoveryCut = Foreign\n    elif mode == 'cut_constructor':\n        original_kind.__init__ = donor\n    elif mode == 'observation_slot':\n        recovery.NativePaperRecoveryObservation.history = property(donor)\n    elif mode == 'cut_hash':\n        original_kind.__hash__ = donor\n    elif mode == 'prepare_code':\n        original_prepare.__code__ = donor.__code__\n    elif mode == 'completion_copy':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion)\n    elif mode == 'completion_pair':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion, check=donor)\n    elif mode == 'operations_field':\n        object.__setattr__(original_completion, 'prepare', donor)\n    elif mode == 'store_guard_alias':\n        store._NATIVE_OPERATING_RECOVERY_CANONICAL = donor\n    else:\n        raise AssertionError(mode)\n    # Source is a later consumer. Its import must not redefine the original\n    # module/ctor/Code/slot or turn paired counterfeit exports into an origin.\n    from trader.sys.service import paper_financial_source\n    try:\n        checked()\n    except InvalidCommit as error:\n        assert str(error) == 'native PAPER original economic operation changed', str(error)\n        assert mode == 'store_guard_alias'\n    except RepositoryError as error:\n        assert str(error) == 'PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED', str(error)\n        assert mode != 'store_guard_alias'\n    else:\n        raise AssertionError('donated operating capture was accepted')\n    assert calls == []\nfinally:\n    recovery.NativePaperRecoveryCut = original_kind\n    original_kind.__init__ = original_init\n    recovery.NativePaperRecoveryObservation.history = original_observation\n    if original_hash is None:\n        if '__hash__' in vars(original_kind):\n            del original_kind.__hash__\n    else:\n        original_kind.__hash__ = original_hash\n    original_prepare.__code__ = original_prepare_code\n    recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = original_completion\n    object.__setattr__(original_completion, 'prepare', original_ops_prepare)\n    store._NATIVE_OPERATING_RECOVERY_CANONICAL = original_guard\n\nrestored = checked()\nassert restored is original_completion\nassert restored.cut is original_kind\nassert restored.prepare is original_prepare\nassert calls == []\nprint('PAPER_OPERATING_CAPTURE_ORIGINAL_OK', mode)\n", 'cut_constructor'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 61, in <module>\n    checked()\n    ~~~~~~~^^\n  File "<string>", line 29, in checked\n    issuer.check(current=False)\n    ^^^^^^^^^^^^\nAttributeError: \'_NativePaperIssuer\' object has no attribute \'check\'\n').returncode
+
+tests/unit/service/test_native_paper_operating_recovery.py:407: AssertionError
+_ test_operating_capture_defining_origin_before_source_consumer[observation_slot] _
+
+mutation = 'observation_slot'
+
+    @pytest.mark.parametrize(
+        "mutation",
+        [
+            "cut_kind",
+            "cut_constructor",
+            "observation_slot",
+            "cut_hash",
+            "prepare_code",
+            "completion_copy",
+            "completion_pair",
+            "operations_field",
+            "store_guard_alias",
+        ],
+    )
+    def test_operating_capture_defining_origin_before_source_consumer(mutation: str) -> None:
+        project = Path(__file__).resolve().parents[3]
+        environment = dict(os.environ)
+        environment["PYTHONPATH"] = str(project / "src")
+        result = run_bounded(
+            [sys.executable, "-c", _COLD_OPERATING_CAPTURE, mutation],
+            cwd=project,
+            env=environment,
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 61, in <module>
+E             checked()
+E             ~~~~~~~^^
+E           File "<string>", line 29, in checked
+E             issuer.check(current=False)
+E             ^^^^^^^^^^^^
+E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', "\nimport sys\nfrom dataclasses import replace\nfrom trader.store.repos import paper as store\nfrom trader.sys.service import paper_recovery as recovery\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\nfrom trader.risk.memory_store import InvalidCommit\nfrom trader.store.repos.base import RepositoryError\n\nmode = sys.argv[1]\ncalls = []\noriginal_completion = recovery._NATIVE_OPERATING_RECOVERY_COMPLETION\noriginal_kind = recovery.NativePaperRecoveryCut\noriginal_init = vars(original_kind)['__init__']\noriginal_observation = vars(recovery.NativePaperRecoveryObservation)['history']\noriginal_hash = vars(original_kind).get('__hash__')\noriginal_prepare = recovery.prepare_operating_recovery\noriginal_prepare_code = original_prepare.__code__\noriginal_guard = store._NATIVE_OPERATING_RECOVERY_CANONICAL\noriginal_ops_prepare = original_completion.prepare\n\ndef donor(*args, **kwargs):\n    calls.append('executed')\n    raise AssertionError('donated operating capture executed')\n\ndef checked():\n    _economic_backend_originals()\n    issuer = _native_paper_issuer()\n    issuer.check(current=False)\n    operation = next(fn for name, fn, code, scope, bound in issuer.economic\n        if name == '_NATIVE_OPERATING_RECOVERY_CANONICAL' and not bound)\n    return operation(recovery._NATIVE_OPERATING_RECOVERY_COMPLETION)\n\ntry:\n    if mode == 'cut_kind':\n        class Foreign:\n            __init__ = donor\n        recovery.NativePaperRecoveryCut = Foreign\n    elif mode == 'cut_constructor':\n        original_kind.__init__ = donor\n    elif mode == 'observation_slot':\n        recovery.NativePaperRecoveryObservation.history = property(donor)\n    elif mode == 'cut_hash':\n        original_kind.__hash__ = donor\n    elif mode == 'prepare_code':\n        original_prepare.__code__ = donor.__code__\n    elif mode == 'completion_copy':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion)\n    elif mode == 'completion_pair':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion, check=donor)\n    elif mode == 'operations_field':\n        object.__setattr__(original_completion, 'prepare', donor)\n    elif mode == 'store_guard_alias':\n        store._NATIVE_OPERATING_RECOVERY_CANONICAL = donor\n    else:\n        raise AssertionError(mode)\n    # Source is a later consumer. Its import must not redefine the original\n    # module/ctor/Code/slot or turn paired counterfeit exports into an origin.\n    from trader.sys.service import paper_financial_source\n    try:\n        checked()\n    except InvalidCommit as error:\n        assert str(error) == 'native PAPER original economic operation changed', str(error)\n        assert mode == 'store_guard_alias'\n    except RepositoryError as error:\n        assert str(error) == 'PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED', str(error)\n        assert mode != 'store_guard_alias'\n    else:\n        raise AssertionError('donated operating capture was accepted')\n    assert calls == []\nfinally:\n    recovery.NativePaperRecoveryCut = original_kind\n    original_kind.__init__ = original_init\n    recovery.NativePaperRecoveryObservation.history = original_observation\n    if original_hash is None:\n        if '__hash__' in vars(original_kind):\n            del original_kind.__hash__\n    else:\n        original_kind.__hash__ = original_hash\n    original_prepare.__code__ = original_prepare_code\n    recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = original_completion\n    object.__setattr__(original_completion, 'prepare', original_ops_prepare)\n    store._NATIVE_OPERATING_RECOVERY_CANONICAL = original_guard\n\nrestored = checked()\nassert restored is original_completion\nassert restored.cut is original_kind\nassert restored.prepare is original_prepare\nassert calls == []\nprint('PAPER_OPERATING_CAPTURE_ORIGINAL_OK', mode)\n", 'observation_slot'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 61, in <module>\n    checked()\n    ~~~~~~~^^\n  File "<string>", line 29, in checked\n    issuer.check(current=False)\n    ^^^^^^^^^^^^\nAttributeError: \'_NativePaperIssuer\' object has no attribute \'check\'\n').returncode
+
+tests/unit/service/test_native_paper_operating_recovery.py:407: AssertionError
+___ test_operating_capture_defining_origin_before_source_consumer[cut_hash] ____
+
+mutation = 'cut_hash'
+
+    @pytest.mark.parametrize(
+        "mutation",
+        [
+            "cut_kind",
+            "cut_constructor",
+            "observation_slot",
+            "cut_hash",
+            "prepare_code",
+            "completion_copy",
+            "completion_pair",
+            "operations_field",
+            "store_guard_alias",
+        ],
+    )
+    def test_operating_capture_defining_origin_before_source_consumer(mutation: str) -> None:
+        project = Path(__file__).resolve().parents[3]
+        environment = dict(os.environ)
+        environment["PYTHONPATH"] = str(project / "src")
+        result = run_bounded(
+            [sys.executable, "-c", _COLD_OPERATING_CAPTURE, mutation],
+            cwd=project,
+            env=environment,
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 61, in <module>
+E             checked()
+E             ~~~~~~~^^
+E           File "<string>", line 29, in checked
+E             issuer.check(current=False)
+E             ^^^^^^^^^^^^
+E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', "\nimport sys\nfrom dataclasses import replace\nfrom trader.store.repos import paper as store\nfrom trader.sys.service import paper_recovery as recovery\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\nfrom trader.risk.memory_store import InvalidCommit\nfrom trader.store.repos.base import RepositoryError\n\nmode = sys.argv[1]\ncalls = []\noriginal_completion = recovery._NATIVE_OPERATING_RECOVERY_COMPLETION\noriginal_kind = recovery.NativePaperRecoveryCut\noriginal_init = vars(original_kind)['__init__']\noriginal_observation = vars(recovery.NativePaperRecoveryObservation)['history']\noriginal_hash = vars(original_kind).get('__hash__')\noriginal_prepare = recovery.prepare_operating_recovery\noriginal_prepare_code = original_prepare.__code__\noriginal_guard = store._NATIVE_OPERATING_RECOVERY_CANONICAL\noriginal_ops_prepare = original_completion.prepare\n\ndef donor(*args, **kwargs):\n    calls.append('executed')\n    raise AssertionError('donated operating capture executed')\n\ndef checked():\n    _economic_backend_originals()\n    issuer = _native_paper_issuer()\n    issuer.check(current=False)\n    operation = next(fn for name, fn, code, scope, bound in issuer.economic\n        if name == '_NATIVE_OPERATING_RECOVERY_CANONICAL' and not bound)\n    return operation(recovery._NATIVE_OPERATING_RECOVERY_COMPLETION)\n\ntry:\n    if mode == 'cut_kind':\n        class Foreign:\n            __init__ = donor\n        recovery.NativePaperRecoveryCut = Foreign\n    elif mode == 'cut_constructor':\n        original_kind.__init__ = donor\n    elif mode == 'observation_slot':\n        recovery.NativePaperRecoveryObservation.history = property(donor)\n    elif mode == 'cut_hash':\n        original_kind.__hash__ = donor\n    elif mode == 'prepare_code':\n        original_prepare.__code__ = donor.__code__\n    elif mode == 'completion_copy':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion)\n    elif mode == 'completion_pair':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion, check=donor)\n    elif mode == 'operations_field':\n        object.__setattr__(original_completion, 'prepare', donor)\n    elif mode == 'store_guard_alias':\n        store._NATIVE_OPERATING_RECOVERY_CANONICAL = donor\n    else:\n        raise AssertionError(mode)\n    # Source is a later consumer. Its import must not redefine the original\n    # module/ctor/Code/slot or turn paired counterfeit exports into an origin.\n    from trader.sys.service import paper_financial_source\n    try:\n        checked()\n    except InvalidCommit as error:\n        assert str(error) == 'native PAPER original economic operation changed', str(error)\n        assert mode == 'store_guard_alias'\n    except RepositoryError as error:\n        assert str(error) == 'PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED', str(error)\n        assert mode != 'store_guard_alias'\n    else:\n        raise AssertionError('donated operating capture was accepted')\n    assert calls == []\nfinally:\n    recovery.NativePaperRecoveryCut = original_kind\n    original_kind.__init__ = original_init\n    recovery.NativePaperRecoveryObservation.history = original_observation\n    if original_hash is None:\n        if '__hash__' in vars(original_kind):\n            del original_kind.__hash__\n    else:\n        original_kind.__hash__ = original_hash\n    original_prepare.__code__ = original_prepare_code\n    recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = original_completion\n    object.__setattr__(original_completion, 'prepare', original_ops_prepare)\n    store._NATIVE_OPERATING_RECOVERY_CANONICAL = original_guard\n\nrestored = checked()\nassert restored is original_completion\nassert restored.cut is original_kind\nassert restored.prepare is original_prepare\nassert calls == []\nprint('PAPER_OPERATING_CAPTURE_ORIGINAL_OK', mode)\n", 'cut_hash'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 61, in <module>\n    checked()\n    ~~~~~~~^^\n  File "<string>", line 29, in checked\n    issuer.check(current=False)\n    ^^^^^^^^^^^^\nAttributeError: \'_NativePaperIssuer\' object has no attribute \'check\'\n').returncode
+
+tests/unit/service/test_native_paper_operating_recovery.py:407: AssertionError
+_ test_operating_capture_defining_origin_before_source_consumer[prepare_code] __
+
+mutation = 'prepare_code'
+
+    @pytest.mark.parametrize(
+        "mutation",
+        [
+            "cut_kind",
+            "cut_constructor",
+            "observation_slot",
+            "cut_hash",
+            "prepare_code",
+            "completion_copy",
+            "completion_pair",
+            "operations_field",
+            "store_guard_alias",
+        ],
+    )
+    def test_operating_capture_defining_origin_before_source_consumer(mutation: str) -> None:
+        project = Path(__file__).resolve().parents[3]
+        environment = dict(os.environ)
+        environment["PYTHONPATH"] = str(project / "src")
+        result = run_bounded(
+            [sys.executable, "-c", _COLD_OPERATING_CAPTURE, mutation],
+            cwd=project,
+            env=environment,
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 61, in <module>
+E             checked()
+E             ~~~~~~~^^
+E           File "<string>", line 29, in checked
+E             issuer.check(current=False)
+E             ^^^^^^^^^^^^
+E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', "\nimport sys\nfrom dataclasses import replace\nfrom trader.store.repos import paper as store\nfrom trader.sys.service import paper_recovery as recovery\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\nfrom trader.risk.memory_store import InvalidCommit\nfrom trader.store.repos.base import RepositoryError\n\nmode = sys.argv[1]\ncalls = []\noriginal_completion = recovery._NATIVE_OPERATING_RECOVERY_COMPLETION\noriginal_kind = recovery.NativePaperRecoveryCut\noriginal_init = vars(original_kind)['__init__']\noriginal_observation = vars(recovery.NativePaperRecoveryObservation)['history']\noriginal_hash = vars(original_kind).get('__hash__')\noriginal_prepare = recovery.prepare_operating_recovery\noriginal_prepare_code = original_prepare.__code__\noriginal_guard = store._NATIVE_OPERATING_RECOVERY_CANONICAL\noriginal_ops_prepare = original_completion.prepare\n\ndef donor(*args, **kwargs):\n    calls.append('executed')\n    raise AssertionError('donated operating capture executed')\n\ndef checked():\n    _economic_backend_originals()\n    issuer = _native_paper_issuer()\n    issuer.check(current=False)\n    operation = next(fn for name, fn, code, scope, bound in issuer.economic\n        if name == '_NATIVE_OPERATING_RECOVERY_CANONICAL' and not bound)\n    return operation(recovery._NATIVE_OPERATING_RECOVERY_COMPLETION)\n\ntry:\n    if mode == 'cut_kind':\n        class Foreign:\n            __init__ = donor\n        recovery.NativePaperRecoveryCut = Foreign\n    elif mode == 'cut_constructor':\n        original_kind.__init__ = donor\n    elif mode == 'observation_slot':\n        recovery.NativePaperRecoveryObservation.history = property(donor)\n    elif mode == 'cut_hash':\n        original_kind.__hash__ = donor\n    elif mode == 'prepare_code':\n        original_prepare.__code__ = donor.__code__\n    elif mode == 'completion_copy':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion)\n    elif mode == 'completion_pair':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion, check=donor)\n    elif mode == 'operations_field':\n        object.__setattr__(original_completion, 'prepare', donor)\n    elif mode == 'store_guard_alias':\n        store._NATIVE_OPERATING_RECOVERY_CANONICAL = donor\n    else:\n        raise AssertionError(mode)\n    # Source is a later consumer. Its import must not redefine the original\n    # module/ctor/Code/slot or turn paired counterfeit exports into an origin.\n    from trader.sys.service import paper_financial_source\n    try:\n        checked()\n    except InvalidCommit as error:\n        assert str(error) == 'native PAPER original economic operation changed', str(error)\n        assert mode == 'store_guard_alias'\n    except RepositoryError as error:\n        assert str(error) == 'PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED', str(error)\n        assert mode != 'store_guard_alias'\n    else:\n        raise AssertionError('donated operating capture was accepted')\n    assert calls == []\nfinally:\n    recovery.NativePaperRecoveryCut = original_kind\n    original_kind.__init__ = original_init\n    recovery.NativePaperRecoveryObservation.history = original_observation\n    if original_hash is None:\n        if '__hash__' in vars(original_kind):\n            del original_kind.__hash__\n    else:\n        original_kind.__hash__ = original_hash\n    original_prepare.__code__ = original_prepare_code\n    recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = original_completion\n    object.__setattr__(original_completion, 'prepare', original_ops_prepare)\n    store._NATIVE_OPERATING_RECOVERY_CANONICAL = original_guard\n\nrestored = checked()\nassert restored is original_completion\nassert restored.cut is original_kind\nassert restored.prepare is original_prepare\nassert calls == []\nprint('PAPER_OPERATING_CAPTURE_ORIGINAL_OK', mode)\n", 'prepare_code'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 61, in <module>\n    checked()\n    ~~~~~~~^^\n  File "<string>", line 29, in checked\n    issuer.check(current=False)\n    ^^^^^^^^^^^^\nAttributeError: \'_NativePaperIssuer\' object has no attribute \'check\'\n').returncode
+
+tests/unit/service/test_native_paper_operating_recovery.py:407: AssertionError
+_ test_operating_capture_defining_origin_before_source_consumer[completion_copy] _
+
+mutation = 'completion_copy'
+
+    @pytest.mark.parametrize(
+        "mutation",
+        [
+            "cut_kind",
+            "cut_constructor",
+            "observation_slot",
+            "cut_hash",
+            "prepare_code",
+            "completion_copy",
+            "completion_pair",
+            "operations_field",
+            "store_guard_alias",
+        ],
+    )
+    def test_operating_capture_defining_origin_before_source_consumer(mutation: str) -> None:
+        project = Path(__file__).resolve().parents[3]
+        environment = dict(os.environ)
+        environment["PYTHONPATH"] = str(project / "src")
+        result = run_bounded(
+            [sys.executable, "-c", _COLD_OPERATING_CAPTURE, mutation],
+            cwd=project,
+            env=environment,
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 61, in <module>
+E             checked()
+E             ~~~~~~~^^
+E           File "<string>", line 29, in checked
+E             issuer.check(current=False)
+E             ^^^^^^^^^^^^
+E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', "\nimport sys\nfrom dataclasses import replace\nfrom trader.store.repos import paper as store\nfrom trader.sys.service import paper_recovery as recovery\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\nfrom trader.risk.memory_store import InvalidCommit\nfrom trader.store.repos.base import RepositoryError\n\nmode = sys.argv[1]\ncalls = []\noriginal_completion = recovery._NATIVE_OPERATING_RECOVERY_COMPLETION\noriginal_kind = recovery.NativePaperRecoveryCut\noriginal_init = vars(original_kind)['__init__']\noriginal_observation = vars(recovery.NativePaperRecoveryObservation)['history']\noriginal_hash = vars(original_kind).get('__hash__')\noriginal_prepare = recovery.prepare_operating_recovery\noriginal_prepare_code = original_prepare.__code__\noriginal_guard = store._NATIVE_OPERATING_RECOVERY_CANONICAL\noriginal_ops_prepare = original_completion.prepare\n\ndef donor(*args, **kwargs):\n    calls.append('executed')\n    raise AssertionError('donated operating capture executed')\n\ndef checked():\n    _economic_backend_originals()\n    issuer = _native_paper_issuer()\n    issuer.check(current=False)\n    operation = next(fn for name, fn, code, scope, bound in issuer.economic\n        if name == '_NATIVE_OPERATING_RECOVERY_CANONICAL' and not bound)\n    return operation(recovery._NATIVE_OPERATING_RECOVERY_COMPLETION)\n\ntry:\n    if mode == 'cut_kind':\n        class Foreign:\n            __init__ = donor\n        recovery.NativePaperRecoveryCut = Foreign\n    elif mode == 'cut_constructor':\n        original_kind.__init__ = donor\n    elif mode == 'observation_slot':\n        recovery.NativePaperRecoveryObservation.history = property(donor)\n    elif mode == 'cut_hash':\n        original_kind.__hash__ = donor\n    elif mode == 'prepare_code':\n        original_prepare.__code__ = donor.__code__\n    elif mode == 'completion_copy':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion)\n    elif mode == 'completion_pair':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion, check=donor)\n    elif mode == 'operations_field':\n        object.__setattr__(original_completion, 'prepare', donor)\n    elif mode == 'store_guard_alias':\n        store._NATIVE_OPERATING_RECOVERY_CANONICAL = donor\n    else:\n        raise AssertionError(mode)\n    # Source is a later consumer. Its import must not redefine the original\n    # module/ctor/Code/slot or turn paired counterfeit exports into an origin.\n    from trader.sys.service import paper_financial_source\n    try:\n        checked()\n    except InvalidCommit as error:\n        assert str(error) == 'native PAPER original economic operation changed', str(error)\n        assert mode == 'store_guard_alias'\n    except RepositoryError as error:\n        assert str(error) == 'PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED', str(error)\n        assert mode != 'store_guard_alias'\n    else:\n        raise AssertionError('donated operating capture was accepted')\n    assert calls == []\nfinally:\n    recovery.NativePaperRecoveryCut = original_kind\n    original_kind.__init__ = original_init\n    recovery.NativePaperRecoveryObservation.history = original_observation\n    if original_hash is None:\n        if '__hash__' in vars(original_kind):\n            del original_kind.__hash__\n    else:\n        original_kind.__hash__ = original_hash\n    original_prepare.__code__ = original_prepare_code\n    recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = original_completion\n    object.__setattr__(original_completion, 'prepare', original_ops_prepare)\n    store._NATIVE_OPERATING_RECOVERY_CANONICAL = original_guard\n\nrestored = checked()\nassert restored is original_completion\nassert restored.cut is original_kind\nassert restored.prepare is original_prepare\nassert calls == []\nprint('PAPER_OPERATING_CAPTURE_ORIGINAL_OK', mode)\n", 'completion_copy'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 61, in <module>\n    checked()\n    ~~~~~~~^^\n  File "<string>", line 29, in checked\n    issuer.check(current=False)\n    ^^^^^^^^^^^^\nAttributeError: \'_NativePaperIssuer\' object has no attribute \'check\'\n').returncode
+
+tests/unit/service/test_native_paper_operating_recovery.py:407: AssertionError
+_ test_operating_capture_defining_origin_before_source_consumer[completion_pair] _
+
+mutation = 'completion_pair'
+
+    @pytest.mark.parametrize(
+        "mutation",
+        [
+            "cut_kind",
+            "cut_constructor",
+            "observation_slot",
+            "cut_hash",
+            "prepare_code",
+            "completion_copy",
+            "completion_pair",
+            "operations_field",
+            "store_guard_alias",
+        ],
+    )
+    def test_operating_capture_defining_origin_before_source_consumer(mutation: str) -> None:
+        project = Path(__file__).resolve().parents[3]
+        environment = dict(os.environ)
+        environment["PYTHONPATH"] = str(project / "src")
+        result = run_bounded(
+            [sys.executable, "-c", _COLD_OPERATING_CAPTURE, mutation],
+            cwd=project,
+            env=environment,
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 61, in <module>
+E             checked()
+E             ~~~~~~~^^
+E           File "<string>", line 29, in checked
+E             issuer.check(current=False)
+E             ^^^^^^^^^^^^
+E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', "\nimport sys\nfrom dataclasses import replace\nfrom trader.store.repos import paper as store\nfrom trader.sys.service import paper_recovery as recovery\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\nfrom trader.risk.memory_store import InvalidCommit\nfrom trader.store.repos.base import RepositoryError\n\nmode = sys.argv[1]\ncalls = []\noriginal_completion = recovery._NATIVE_OPERATING_RECOVERY_COMPLETION\noriginal_kind = recovery.NativePaperRecoveryCut\noriginal_init = vars(original_kind)['__init__']\noriginal_observation = vars(recovery.NativePaperRecoveryObservation)['history']\noriginal_hash = vars(original_kind).get('__hash__')\noriginal_prepare = recovery.prepare_operating_recovery\noriginal_prepare_code = original_prepare.__code__\noriginal_guard = store._NATIVE_OPERATING_RECOVERY_CANONICAL\noriginal_ops_prepare = original_completion.prepare\n\ndef donor(*args, **kwargs):\n    calls.append('executed')\n    raise AssertionError('donated operating capture executed')\n\ndef checked():\n    _economic_backend_originals()\n    issuer = _native_paper_issuer()\n    issuer.check(current=False)\n    operation = next(fn for name, fn, code, scope, bound in issuer.economic\n        if name == '_NATIVE_OPERATING_RECOVERY_CANONICAL' and not bound)\n    return operation(recovery._NATIVE_OPERATING_RECOVERY_COMPLETION)\n\ntry:\n    if mode == 'cut_kind':\n        class Foreign:\n            __init__ = donor\n        recovery.NativePaperRecoveryCut = Foreign\n    elif mode == 'cut_constructor':\n        original_kind.__init__ = donor\n    elif mode == 'observation_slot':\n        recovery.NativePaperRecoveryObservation.history = property(donor)\n    elif mode == 'cut_hash':\n        original_kind.__hash__ = donor\n    elif mode == 'prepare_code':\n        original_prepare.__code__ = donor.__code__\n    elif mode == 'completion_copy':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion)\n    elif mode == 'completion_pair':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion, check=donor)\n    elif mode == 'operations_field':\n        object.__setattr__(original_completion, 'prepare', donor)\n    elif mode == 'store_guard_alias':\n        store._NATIVE_OPERATING_RECOVERY_CANONICAL = donor\n    else:\n        raise AssertionError(mode)\n    # Source is a later consumer. Its import must not redefine the original\n    # module/ctor/Code/slot or turn paired counterfeit exports into an origin.\n    from trader.sys.service import paper_financial_source\n    try:\n        checked()\n    except InvalidCommit as error:\n        assert str(error) == 'native PAPER original economic operation changed', str(error)\n        assert mode == 'store_guard_alias'\n    except RepositoryError as error:\n        assert str(error) == 'PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED', str(error)\n        assert mode != 'store_guard_alias'\n    else:\n        raise AssertionError('donated operating capture was accepted')\n    assert calls == []\nfinally:\n    recovery.NativePaperRecoveryCut = original_kind\n    original_kind.__init__ = original_init\n    recovery.NativePaperRecoveryObservation.history = original_observation\n    if original_hash is None:\n        if '__hash__' in vars(original_kind):\n            del original_kind.__hash__\n    else:\n        original_kind.__hash__ = original_hash\n    original_prepare.__code__ = original_prepare_code\n    recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = original_completion\n    object.__setattr__(original_completion, 'prepare', original_ops_prepare)\n    store._NATIVE_OPERATING_RECOVERY_CANONICAL = original_guard\n\nrestored = checked()\nassert restored is original_completion\nassert restored.cut is original_kind\nassert restored.prepare is original_prepare\nassert calls == []\nprint('PAPER_OPERATING_CAPTURE_ORIGINAL_OK', mode)\n", 'completion_pair'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 61, in <module>\n    checked()\n    ~~~~~~~^^\n  File "<string>", line 29, in checked\n    issuer.check(current=False)\n    ^^^^^^^^^^^^\nAttributeError: \'_NativePaperIssuer\' object has no attribute \'check\'\n').returncode
+
+tests/unit/service/test_native_paper_operating_recovery.py:407: AssertionError
+_ test_operating_capture_defining_origin_before_source_consumer[operations_field] _
+
+mutation = 'operations_field'
+
+    @pytest.mark.parametrize(
+        "mutation",
+        [
+            "cut_kind",
+            "cut_constructor",
+            "observation_slot",
+            "cut_hash",
+            "prepare_code",
+            "completion_copy",
+            "completion_pair",
+            "operations_field",
+            "store_guard_alias",
+        ],
+    )
+    def test_operating_capture_defining_origin_before_source_consumer(mutation: str) -> None:
+        project = Path(__file__).resolve().parents[3]
+        environment = dict(os.environ)
+        environment["PYTHONPATH"] = str(project / "src")
+        result = run_bounded(
+            [sys.executable, "-c", _COLD_OPERATING_CAPTURE, mutation],
+            cwd=project,
+            env=environment,
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 61, in <module>
+E             checked()
+E             ~~~~~~~^^
+E           File "<string>", line 29, in checked
+E             issuer.check(current=False)
+E             ^^^^^^^^^^^^
+E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', "\nimport sys\nfrom dataclasses import replace\nfrom trader.store.repos import paper as store\nfrom trader.sys.service import paper_recovery as recovery\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\nfrom trader.risk.memory_store import InvalidCommit\nfrom trader.store.repos.base import RepositoryError\n\nmode = sys.argv[1]\ncalls = []\noriginal_completion = recovery._NATIVE_OPERATING_RECOVERY_COMPLETION\noriginal_kind = recovery.NativePaperRecoveryCut\noriginal_init = vars(original_kind)['__init__']\noriginal_observation = vars(recovery.NativePaperRecoveryObservation)['history']\noriginal_hash = vars(original_kind).get('__hash__')\noriginal_prepare = recovery.prepare_operating_recovery\noriginal_prepare_code = original_prepare.__code__\noriginal_guard = store._NATIVE_OPERATING_RECOVERY_CANONICAL\noriginal_ops_prepare = original_completion.prepare\n\ndef donor(*args, **kwargs):\n    calls.append('executed')\n    raise AssertionError('donated operating capture executed')\n\ndef checked():\n    _economic_backend_originals()\n    issuer = _native_paper_issuer()\n    issuer.check(current=False)\n    operation = next(fn for name, fn, code, scope, bound in issuer.economic\n        if name == '_NATIVE_OPERATING_RECOVERY_CANONICAL' and not bound)\n    return operation(recovery._NATIVE_OPERATING_RECOVERY_COMPLETION)\n\ntry:\n    if mode == 'cut_kind':\n        class Foreign:\n            __init__ = donor\n        recovery.NativePaperRecoveryCut = Foreign\n    elif mode == 'cut_constructor':\n        original_kind.__init__ = donor\n    elif mode == 'observation_slot':\n        recovery.NativePaperRecoveryObservation.history = property(donor)\n    elif mode == 'cut_hash':\n        original_kind.__hash__ = donor\n    elif mode == 'prepare_code':\n        original_prepare.__code__ = donor.__code__\n    elif mode == 'completion_copy':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion)\n    elif mode == 'completion_pair':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion, check=donor)\n    elif mode == 'operations_field':\n        object.__setattr__(original_completion, 'prepare', donor)\n    elif mode == 'store_guard_alias':\n        store._NATIVE_OPERATING_RECOVERY_CANONICAL = donor\n    else:\n        raise AssertionError(mode)\n    # Source is a later consumer. Its import must not redefine the original\n    # module/ctor/Code/slot or turn paired counterfeit exports into an origin.\n    from trader.sys.service import paper_financial_source\n    try:\n        checked()\n    except InvalidCommit as error:\n        assert str(error) == 'native PAPER original economic operation changed', str(error)\n        assert mode == 'store_guard_alias'\n    except RepositoryError as error:\n        assert str(error) == 'PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED', str(error)\n        assert mode != 'store_guard_alias'\n    else:\n        raise AssertionError('donated operating capture was accepted')\n    assert calls == []\nfinally:\n    recovery.NativePaperRecoveryCut = original_kind\n    original_kind.__init__ = original_init\n    recovery.NativePaperRecoveryObservation.history = original_observation\n    if original_hash is None:\n        if '__hash__' in vars(original_kind):\n            del original_kind.__hash__\n    else:\n        original_kind.__hash__ = original_hash\n    original_prepare.__code__ = original_prepare_code\n    recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = original_completion\n    object.__setattr__(original_completion, 'prepare', original_ops_prepare)\n    store._NATIVE_OPERATING_RECOVERY_CANONICAL = original_guard\n\nrestored = checked()\nassert restored is original_completion\nassert restored.cut is original_kind\nassert restored.prepare is original_prepare\nassert calls == []\nprint('PAPER_OPERATING_CAPTURE_ORIGINAL_OK', mode)\n", 'operations_field'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 61, in <module>\n    checked()\n    ~~~~~~~^^\n  File "<string>", line 29, in checked\n    issuer.check(current=False)\n    ^^^^^^^^^^^^\nAttributeError: \'_NativePaperIssuer\' object has no attribute \'check\'\n').returncode
+
+tests/unit/service/test_native_paper_operating_recovery.py:407: AssertionError
+_ test_operating_capture_defining_origin_before_source_consumer[store_guard_alias] _
+
+mutation = 'store_guard_alias'
+
+    @pytest.mark.parametrize(
+        "mutation",
+        [
+            "cut_kind",
+            "cut_constructor",
+            "observation_slot",
+            "cut_hash",
+            "prepare_code",
+            "completion_copy",
+            "completion_pair",
+            "operations_field",
+            "store_guard_alias",
+        ],
+    )
+    def test_operating_capture_defining_origin_before_source_consumer(mutation: str) -> None:
+        project = Path(__file__).resolve().parents[3]
+        environment = dict(os.environ)
+        environment["PYTHONPATH"] = str(project / "src")
+        result = run_bounded(
+            [sys.executable, "-c", _COLD_OPERATING_CAPTURE, mutation],
+            cwd=project,
+            env=environment,
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 85, in <module>
+E             restored = checked()
+E           File "<string>", line 29, in checked
+E             issuer.check(current=False)
+E             ^^^^^^^^^^^^
+E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', "\nimport sys\nfrom dataclasses import replace\nfrom trader.store.repos import paper as store\nfrom trader.sys.service import paper_recovery as recovery\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\nfrom trader.risk.memory_store import InvalidCommit\nfrom trader.store.repos.base import RepositoryError\n\nmode = sys.argv[1]\ncalls = []\noriginal_completion = recovery._NATIVE_OPERATING_RECOVERY_COMPLETION\noriginal_kind = recovery.NativePaperRecoveryCut\noriginal_init = vars(original_kind)['__init__']\noriginal_observation = vars(recovery.NativePaperRecoveryObservation)['history']\noriginal_hash = vars(original_kind).get('__hash__')\noriginal_prepare = recovery.prepare_operating_recovery\noriginal_prepare_code = original_prepare.__code__\noriginal_guard = store._NATIVE_OPERATING_RECOVERY_CANONICAL\noriginal_ops_prepare = original_completion.prepare\n\ndef donor(*args, **kwargs):\n    calls.append('executed')\n    raise AssertionError('donated operating capture executed')\n\ndef checked():\n    _economic_backend_originals()\n    issuer = _native_paper_issuer()\n    issuer.check(current=False)\n    operation = next(fn for name, fn, code, scope, bound in issuer.economic\n        if name == '_NATIVE_OPERATING_RECOVERY_CANONICAL' and not bound)\n    return operation(recovery._NATIVE_OPERATING_RECOVERY_COMPLETION)\n\ntry:\n    if mode == 'cut_kind':\n        class Foreign:\n            __init__ = donor\n        recovery.NativePaperRecoveryCut = Foreign\n    elif mode == 'cut_constructor':\n        original_kind.__init__ = donor\n    elif mode == 'observation_slot':\n        recovery.NativePaperRecoveryObservation.history = property(donor)\n    elif mode == 'cut_hash':\n        original_kind.__hash__ = donor\n    elif mode == 'prepare_code':\n        original_prepare.__code__ = donor.__code__\n    elif mode == 'completion_copy':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion)\n    elif mode == 'completion_pair':\n        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion, check=donor)\n    elif mode == 'operations_field':\n        object.__setattr__(original_completion, 'prepare', donor)\n    elif mode == 'store_guard_alias':\n        store._NATIVE_OPERATING_RECOVERY_CANONICAL = donor\n    else:\n        raise AssertionError(mode)\n    # Source is a later consumer. Its import must not redefine the original\n    # module/ctor/Code/slot or turn paired counterfeit exports into an origin.\n    from trader.sys.service import paper_financial_source\n    try:\n        checked()\n    except InvalidCommit as error:\n        assert str(error) == 'native PAPER original economic operation changed', str(error)\n        assert mode == 'store_guard_alias'\n    except RepositoryError as error:\n        assert str(error) == 'PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED', str(error)\n        assert mode != 'store_guard_alias'\n    else:\n        raise AssertionError('donated operating capture was accepted')\n    assert calls == []\nfinally:\n    recovery.NativePaperRecoveryCut = original_kind\n    original_kind.__init__ = original_init\n    recovery.NativePaperRecoveryObservation.history = original_observation\n    if original_hash is None:\n        if '__hash__' in vars(original_kind):\n            del original_kind.__hash__\n    else:\n        original_kind.__hash__ = original_hash\n    original_prepare.__code__ = original_prepare_code\n    recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = original_completion\n    object.__setattr__(original_completion, 'prepare', original_ops_prepare)\n    store._NATIVE_OPERATING_RECOVERY_CANONICAL = original_guard\n\nrestored = checked()\nassert restored is original_completion\nassert restored.cut is original_kind\nassert restored.prepare is original_prepare\nassert calls == []\nprint('PAPER_OPERATING_CAPTURE_ORIGINAL_OK', mode)\n", 'store_guard_alias'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 85, in <module>\n    restored = checked()\n  File "<string>", line 29, in checked\n    issuer.check(current=False)\n    ^^^^^^^^^^^^\nAttributeError: \'_NativePaperIssuer\' object has no attribute \'check\'\n').returncode
+
+tests/unit/service/test_native_paper_operating_recovery.py:407: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[cut_kind]
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[cut_constructor]
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[observation_slot]
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[cut_hash]
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[prepare_code]
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[completion_copy]
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[completion_pair]
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[operations_field]
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[store_guard_alias]
+9 failed, 29 passed in 100.62s (0:01:40)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-10T16:53:49.485238+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 243168, "steps": {"snapshot": {"exit": 0, "seconds": 35.1, "tail": "{\"files\": 2567, \"directories\": 203, \"skipped\": 0}", "files": 2567, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 103.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 9, "passed": 29}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[cut_kind]", "kind": "failed", "fingerprint": "12a4719a22d031f292a62d561f25ec38d74d2eb9f599099676eba812f73189b2", "lines": ["E       AssertionError: Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             checked()", "E             ~~~~~~~^^", "E           File \"<string>\", line N, in checked", "E             issuer.check(current=False)", "E             ^^^^^^^^^^^^", "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'", "E", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[cut_constructor]", "kind": "failed", "fingerprint": "d5889f67b9c7b3ad5088e1895386e7208c35b7f695981924dccb90387b079816", "lines": ["E       AssertionError: Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             checked()", "E             ~~~~~~~^^", "E           File \"<string>\", line N, in checked", "E             issuer.check(current=False)", "E             ^^^^^^^^^^^^", "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'", "E", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[observation_slot]", "kind": "failed", "fingerprint": "c39693238f0b3e11855d112fd0c0601e95e24fec6e700da44b2b36d2da2f5092", "lines": ["E       AssertionError: Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             checked()", "E             ~~~~~~~^^", "E           File \"<string>\", line N, in checked", "E             issuer.check(current=False)", "E             ^^^^^^^^^^^^", "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'", "E", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[cut_hash]", "kind": "failed", "fingerprint": "0f455c9d3f376a24265d4eb1ea89db8a544cab14c8e0da81df47a4f4c0c69a49", "lines": ["E       AssertionError: Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             checked()", "E             ~~~~~~~^^", "E           File \"<string>\", line N, in checked", "E             issuer.check(current=False)", "E             ^^^^^^^^^^^^", "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'", "E", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[prepare_code]", "kind": "failed", "fingerprint": "986568ee7529ffb0a9897b06fe48c5946a0ad20bec79fdb591eaa2592febe198", "lines": ["E       AssertionError: Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             checked()", "E             ~~~~~~~^^", "E           File \"<string>\", line N, in checked", "E             issuer.check(current=False)", "E             ^^^^^^^^^^^^", "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'", "E", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[completion_copy]", "kind": "failed", "fingerprint": "48e5a2e57ea901c50962db196fbc735e8ba7681427d90cf28f6df4abd80d4c25", "lines": ["E       AssertionError: Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             checked()", "E             ~~~~~~~^^", "E           File \"<string>\", line N, in checked", "E             issuer.check(current=False)", "E             ^^^^^^^^^^^^", "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'", "E", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[completion_pair]", "kind": "failed", "fingerprint": "6722cd014e8cdc0813781962ca96d8635a32d26063cbb6feebd2c1fae9b68788", "lines": ["E       AssertionError: Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             checked()", "E             ~~~~~~~^^", "E           File \"<string>\", line N, in checked", "E             issuer.check(current=False)", "E             ^^^^^^^^^^^^", "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'", "E", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[operations_field]", "kind": "failed", "fingerprint": "2e582fd49eef1f49c05f9cbc5d761534c355f4e4be31fc37a7698f1781cd774b", "lines": ["E       AssertionError: Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             checked()", "E             ~~~~~~~^^", "E           File \"<string>\", line N, in checked", "E             issuer.check(current=False)", "E             ^^^^^^^^^^^^", "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'", "E", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer[store_guard_alias]", "kind": "failed", "fingerprint": "f972b964abf4ed64729d2649295ceb589a8ebfe0bf2e72c557c71a3c5ec1d360", "lines": ["E       AssertionError: Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             restored = checked()", "E           File \"<string>\", line N, in checked", "E             issuer.check(current=False)", "E             ^^^^^^^^^^^^", "E         AttributeError: '_NativePaperIssuer' object has no attribute 'check'", "E", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', \"\\nimport sys\\nfrom dataclasses import replace\\nfrom trader.store.repos import paper as store\\nfrom trader.sys.service import paper_recovery as recovery\\nfrom trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer\\nfrom trader.risk.memory_store import InvalidCommit\\nfrom trader.store.repos.base im"]}], "skips": {}, "skip_ids": {}}}}}

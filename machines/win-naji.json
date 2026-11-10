@@ -286,7 +286,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "9c8296c3cdebf710189c4979f751e501eb7bce1c",
+ "commit": "cca026208ec103ad2bf37aa59b85f1c6c3470192",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -139560,6 +139560,21 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 9164,
+   "path": "cache/integration/receipts/DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A.native-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 117769,
+   "path": "cache/integration/receipts/DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A.raw.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 10319,
+   "path": "cache/integration/receipts/DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A.summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 100097,
    "path": "cache/integration/receipts/DIAG-PRE-PRIMARY18-BEFDC034-ARM-A.native-result.json",
    "reason": "possible secret (secret assignment)"
@@ -204245,6 +204260,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 5494,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/UID_QUALITY_RECORD_PHYSICAL.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 5507,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/initial-s9-source-v1/schema-6e1-union-v1/active-current155-v1/current-read-frontier-v1/ROOT_23D_MATCHED_MARKET_RESULT.json",
    "reason": "possible secret (secret assignment)"
@@ -204342,6 +204362,21 @@
   {
    "bytes": 2581,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/economic-operation-v1/system-leverage-producer-v1/primary-observed-v1/coherent-union-v1/first-primary-market-union-v1/cost-only-off-v1/owned-cleanup-v1/MATCHED_CONTROL_BOUNDARIES.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 117769,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/economic-operation-v1/system-leverage-producer-v1/primary-observed-v1/coherent-union-v1/first-primary-market-union-v1/cost-only-off-v1/owned-cleanup-v1/page-receipt-v1/native-one3de/router-pytest-A.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9164,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/economic-operation-v1/system-leverage-producer-v1/primary-observed-v1/coherent-union-v1/first-primary-market-union-v1/cost-only-off-v1/owned-cleanup-v1/page-receipt-v1/native-one3de/router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 10319,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/machine-journal-v1/economic-operation-v1/system-leverage-producer-v1/primary-observed-v1/coherent-union-v1/first-primary-market-union-v1/cost-only-off-v1/owned-cleanup-v1/page-receipt-v1/native-one3de/summary.json",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -280753,10 +280788,15 @@
    "bytes": 0,
    "path": "wf/claude-85437152/__pycache__/",
    "reason": "excluded directory"
+  },
+  {
+   "bytes": 57907,
+   "path": "wip/codex/p5-paper-operating-recovery/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/claude/p6-si9-init",
+  "sync-wip/win-naji/codex/p5-paper-operating-recovery",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -280765,7 +280805,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "9c8296c3cdebf710189c4979f751e501eb7bce1c",
+   "commit": "cca026208ec103ad2bf37aa59b85f1c6c3470192",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -281911,8 +281951,8 @@
   },
   {
    "branch": "codex/p5-paper-operating-recovery",
-   "commit": "e9d9614d138bbacc3a94fca7d0d10bf915d9fecd",
-   "dirty": false,
+   "commit": "67a9d1ba0c079aa78b56c342bc73d6c6e51e0971",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-operating-recovery"
   },
   {
@@ -281983,7 +282023,7 @@
   },
   {
    "branch": "codex/p5-quality-copy-baseline",
-   "commit": "d3120cea564bcec1680172ec71a8b336b6776a02",
+   "commit": "d52de093bb09f13ac868351c5dde47b539ca96e5",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-quality-copy-baseline"
   },
@@ -282121,8 +282161,8 @@
   },
   {
    "branch": "claude/p6-si9-init",
-   "commit": "6ea55ad96ef7510dcc60d78e3c1d7111ced07f73",
-   "dirty": true,
+   "commit": "6a24ad4ec53d908c5345bc4bbd90e0e052621267",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f"
   },
   {
@@ -282400,6 +282440,18 @@
    "commit": "1cf1227753b5e257951f1f6b42b13f15c16c5ee6",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-native-history-1cf-x86"
+  },
+  {
+   "branch": "",
+   "commit": "6a24ad4ec53d908c5345bc4bbd90e0e052621267",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-coherent-6a24-pg"
+  },
+  {
+   "branch": "",
+   "commit": "6a24ad4ec53d908c5345bc4bbd90e0e052621267",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-coherent-6a24-x86b"
   },
   {
    "branch": "",

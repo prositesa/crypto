@@ -1,0 +1,703 @@
+{
+  "format": "root.page3de.one_native.actual.v1",
+  "time_utc": "2026-11-10T12:02:49.879129+00:00",
+  "label": "DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A",
+  "head": "3deba0214e92b2cba11dc0805018d035a3f847c5",
+  "tree": "8e448dd96142040965ea0ef7a645bbd84596339f",
+  "selected_case": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+  "selected_cases": 1,
+  "outcomes": {
+    "error": 1,
+    "failed": 1
+  },
+  "outcome_note": "One failed selected case plus its teardown ERROR observation, zero passes; not two independent cases.",
+  "pytest_exit": 1,
+  "outer_exit": 1,
+  "native_phase_seconds": 105.0,
+  "machine": "aarch64",
+  "python": "3.14.8",
+  "complete": true,
+  "namespace_removed": true,
+  "router": {
+    "run": "/data/test-runs/DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A-20261110T082338Z",
+    "stale_lock": "",
+    "swept": [],
+    "host": "root@172.31.0.3",
+    "removed": true
+  },
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "wrapper_scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "source_before": {
+    "utc": "2026-11-10T08:23:36Z",
+    "head": "3deba0214e92b2cba11dc0805018d035a3f847c5",
+    "tree": "8e448dd96142040965ea0ef7a645bbd84596339f",
+    "status_porcelain": [],
+    "tracked_files": 2564,
+    "tracked_index_sha256": "b61bda62a4291fa660b76181c741be4d0bdf6acff7ba80da19e338b46aa84726"
+  },
+  "source_after": {
+    "utc": "2026-11-10T08:25:34Z",
+    "head": "3deba0214e92b2cba11dc0805018d035a3f847c5",
+    "tree": "8e448dd96142040965ea0ef7a645bbd84596339f",
+    "status_porcelain": [],
+    "tracked_files": 2564,
+    "tracked_index_sha256": "b61bda62a4291fa660b76181c741be4d0bdf6acff7ba80da19e338b46aa84726"
+  },
+  "included_source_RAW_qualification": "All2564 Git/index metadata and all2563 included physical RAW SHA256/Git header OID match before/after; sole protected bootstrap content UNREAD/UNQUALIFIED.",
+  "included_source_before_sha256": "315fbbe08abd027884e5291fbd6284c424c1791b70bfda205b77473bfccc6cfb",
+  "included_source_after_sha256": "315fbbe08abd027884e5291fbd6284c424c1791b70bfda205b77473bfccc6cfb",
+  "pack_source_proof_sha256": "01f7234b15823525dbcd37272cb4e11dc9286e272bdec751e1c822c77b9e0dc5",
+  "pack_evidence_limit": "The original runner uses a TemporaryDirectory and does not retain tar bytes/SHA or export native per-file hashes. Included identity is qualified through pinned original courier + physical manifest and actual extraction evidence, not a separately measured archive-byte SHA or native per-file digest. No tar reconstruction/replay/read of excluded content.",
+  "archive_sha256": "ee262a128a1c7d6d9f132b301cc7d48362788f6982be8f7f95ee542f8657143e",
+  "archive": {
+    "router-pytest-A.log": {
+      "bytes": 117769,
+      "sha256": "2344d1e0596b87a6f05bda0957175710afa175f5b568e41b8ca285609f308efe",
+      "canonical": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A.raw.log",
+      "native_one3de": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\coherent-union-v1\\first-primary-market-union-v1\\cost-only-off-v1\\owned-cleanup-v1\\page-receipt-v1\\native-one3de\\router-pytest-A.log"
+    },
+    "router-result.json": {
+      "bytes": 9164,
+      "sha256": "20aa4dd7884a97d6e311b0049f816b75ee761ae51667c2dd44eb2b7d29f2dcee",
+      "canonical": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A.native-result.json",
+      "native_one3de": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\coherent-union-v1\\first-primary-market-union-v1\\cost-only-off-v1\\owned-cleanup-v1\\page-receipt-v1\\native-one3de\\router-result.json"
+    },
+    "summary.json": {
+      "bytes": 10319,
+      "sha256": "02089fd42e7dd259f0d7c5670bd4490c91de42c93c071beb1d84a3fac4c40bf6",
+      "canonical": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A.summary.json",
+      "native_one3de": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\coherent-union-v1\\first-primary-market-union-v1\\cost-only-off-v1\\owned-cleanup-v1\\page-receipt-v1\\native-one3de\\summary.json"
+    },
+    "failures.json": {
+      "bytes": 8005,
+      "sha256": "19e2d2a0129a4d5c1542ee3c7cebd4b69853b8550eac4e4ecaaefd6a64bb3331",
+      "canonical": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A.failures.json",
+      "native_one3de": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\coherent-union-v1\\first-primary-market-union-v1\\cost-only-off-v1\\owned-cleanup-v1\\page-receipt-v1\\native-one3de\\failures.json"
+    },
+    "observed-results.json": {
+      "bytes": 8230,
+      "sha256": "7e466fe6670fe19f69b851be38679d0afe0a0a650d86aeaf0353310ff4e17103",
+      "canonical": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A.observed-results.json",
+      "native_one3de": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\coherent-union-v1\\first-primary-market-union-v1\\cost-only-off-v1\\owned-cleanup-v1\\page-receipt-v1\\native-one3de\\observed-results.json"
+    },
+    "OUTER.stdout.log": {
+      "bytes": 3114,
+      "sha256": "7fe3a28a8d948d67bd154e7715d4f6ed0abd468b8e6e7b445759364ff46c7a6b",
+      "canonical": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A.outer.stdout.log",
+      "native_one3de": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\coherent-union-v1\\first-primary-market-union-v1\\cost-only-off-v1\\owned-cleanup-v1\\page-receipt-v1\\native-one3de\\OUTER.stdout.log"
+    },
+    "OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "canonical": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A.outer.stderr.log",
+      "native_one3de": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\coherent-union-v1\\first-primary-market-union-v1\\cost-only-off-v1\\owned-cleanup-v1\\page-receipt-v1\\native-one3de\\OUTER.stderr.log"
+    },
+    "AFTER.json": {
+      "bytes": 1043086,
+      "sha256": "315fbbe08abd027884e5291fbd6284c424c1791b70bfda205b77473bfccc6cfb",
+      "canonical": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A.source-after.json",
+      "native_one3de": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\coherent-union-v1\\first-primary-market-union-v1\\cost-only-off-v1\\owned-cleanup-v1\\page-receipt-v1\\native-one3de\\AFTER.json"
+    },
+    "receipt.json": {
+      "bytes": 1776,
+      "sha256": "a192c3295057015e0ace9f9acc05ce85a35b0c61b52baec529bf270ce98ffe68",
+      "canonical": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A.json",
+      "native_one3de": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\coherent-union-v1\\first-primary-market-union-v1\\cost-only-off-v1\\owned-cleanup-v1\\page-receipt-v1\\native-one3de\\receipt.json"
+    }
+  },
+  "actual_page_data_sha256": "968b1e1b5d49adf3be952edfef6d1e36e9276adf5890dc789db362388c9360ed",
+  "strict_native_masks": {
+    "qualified": true,
+    "recorded_phase": "Before/active invocation prefix; no final native mask image is printed, do not infer final retirement from absence.",
+    "global_before": 0,
+    "global_active": 0,
+    "all14_before_zero": true,
+    "HTTP5": 5,
+    "COST3": 0,
+    "PAGE": {
+      "PAGE_FETCH": 37,
+      "PAGE_HTTP": 36,
+      "PAGE_FAULT": 32,
+      "PAGE_STORE": 5,
+      "PAGE_ADD": 37,
+      "PAGE_PUBLISH": 0
+    },
+    "shared_mask_open_at_failure_snapshot": false,
+    "cost_measurement": "UNMEASURED/null",
+    "HTTP_trace_overflow": true
+  },
+  "actual_PAGE": {
+    "grade": "UNKNOWN",
+    "rows": 14,
+    "overflow": false,
+    "unsupported_or_ambiguous": false,
+    "complete_client_page_Store_publication_slots": [
+      {
+        "slot": 1,
+        "task_ordinal": 6,
+        "actual_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "1m",
+          "limit": 499,
+          "end_ms": 1794299039999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794299090752,
+          "uncertainty_ms": 4
+        },
+        "http_receipt": {
+          "status": 200,
+          "body_bytes": 47905,
+          "elapsed_ms": 1497
+        },
+        "decoded_count": 499,
+        "KlinePage": {
+          "end_ms": 1794299039999,
+          "fetched_utc_ns": 1794299092252658958,
+          "forming_dropped": false,
+          "count": 499,
+          "first2_utc_ms": [
+            [
+              1794269100000,
+              1794269159999
+            ],
+            [
+              1794269160000,
+              1794269219999
+            ]
+          ],
+          "last2_utc_ms": [
+            [
+              1794298920000,
+              1794298979999
+            ],
+            [
+              1794298980000,
+              1794299039999
+            ]
+          ],
+          "min_open_ms": 1794269100000,
+          "max_close_ms": 1794299039999,
+          "ascending_violations": 0,
+          "gap_intervals": 0,
+          "alignment_violations": 0,
+          "close_after_requested_end": 0
+        },
+        "HistoryMerge": {
+          "added": 499,
+          "unchanged": 0,
+          "replaced": 0,
+          "refused": 0,
+          "trimmed": 0
+        },
+        "scoped_original_publication": "PUBLISHED",
+        "store_return": 499
+      },
+      {
+        "slot": 2,
+        "task_ordinal": 7,
+        "actual_request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "3m",
+          "limit": 499,
+          "end_ms": 1794299039999
+        },
+        "pre_request_exchange": {
+          "now_ms": 1794299090754,
+          "uncertainty_ms": 4
+        },
+        "http_receipt": {
+          "status": 200,
+          "body_bytes": 49402,
+          "elapsed_ms": 2002
+        },
+        "decoded_count": 499,
+        "KlinePage": {
+          "end_ms": 1794299039999,
+          "fetched_utc_ns": 1794299092760393869,
+          "forming_dropped": false,
+          "count": 499,
+          "first2_utc_ms": [
+            [
+              1794209220000,
+              1794209399999
+            ],
+            [
+              1794209400000,
+              1794209579999
+            ]
+          ],
+          "last2_utc_ms": [
+            [
+              1794298680000,
+              1794298859999
+            ],
+            [
+              1794298860000,
+              1794299039999
+            ]
+          ],
+          "min_open_ms": 1794209220000,
+          "max_close_ms": 1794299039999,
+          "ascending_violations": 0,
+          "gap_intervals": 0,
+          "alignment_violations": 0,
+          "close_after_requested_end": 0
+        },
+        "HistoryMerge": {
+          "added": 499,
+          "unchanged": 0,
+          "replaced": 0,
+          "refused": 0,
+          "trimmed": 0
+        },
+        "scoped_original_publication": "PUBLISHED",
+        "store_return": 499
+      }
+    ],
+    "fault_slots_3_to_10": [
+      {
+        "slot": 3,
+        "task_ordinal": 8,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "5m",
+          "limit": 499,
+          "end_ms": 1794298799999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 0
+        },
+        "HTTP_receipt": "NOT_OBSERVED"
+      },
+      {
+        "slot": 4,
+        "task_ordinal": 9,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "15m",
+          "limit": 499,
+          "end_ms": 1794298499999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 0
+        },
+        "HTTP_receipt": "NOT_OBSERVED"
+      },
+      {
+        "slot": 5,
+        "task_ordinal": 6,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "30m",
+          "limit": 499,
+          "end_ms": 1794297599999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 0
+        },
+        "HTTP_receipt": "NOT_OBSERVED"
+      },
+      {
+        "slot": 6,
+        "task_ordinal": 7,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "1h",
+          "limit": 499,
+          "end_ms": 1794297599999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 0
+        },
+        "HTTP_receipt": "NOT_OBSERVED"
+      },
+      {
+        "slot": 7,
+        "task_ordinal": 8,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "5m",
+          "limit": 499,
+          "end_ms": 1794298799999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 1
+        },
+        "HTTP_receipt": "NOT_OBSERVED"
+      },
+      {
+        "slot": 8,
+        "task_ordinal": 9,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "15m",
+          "limit": 499,
+          "end_ms": 1794298499999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 1
+        },
+        "HTTP_receipt": "NOT_OBSERVED"
+      },
+      {
+        "slot": 9,
+        "task_ordinal": 6,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "30m",
+          "limit": 499,
+          "end_ms": 1794297599999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 1
+        },
+        "HTTP_receipt": "NOT_OBSERVED"
+      },
+      {
+        "slot": 10,
+        "task_ordinal": 7,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "1h",
+          "limit": 499,
+          "end_ms": 1794297599999
+        },
+        "fault": {
+          "kind": "TIMEOUT",
+          "refusals": 0,
+          "attempts": 1
+        },
+        "HTTP_receipt": "NOT_OBSERVED"
+      }
+    ],
+    "partial_slots_11_to_14": [
+      {
+        "slot": 11,
+        "task_ordinal": 8,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "5m",
+          "limit": 499,
+          "end_ms": 1794298799999
+        },
+        "HTTP_receipt_and_terminal_fault": "NOT_OBSERVED_AT_SNAPSHOT; no inferred failure/no receipt assertion"
+      },
+      {
+        "slot": 12,
+        "task_ordinal": 9,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "15m",
+          "limit": 499,
+          "end_ms": 1794298499999
+        },
+        "HTTP_receipt_and_terminal_fault": "NOT_OBSERVED_AT_SNAPSHOT; no inferred failure/no receipt assertion"
+      },
+      {
+        "slot": 13,
+        "task_ordinal": 6,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "30m",
+          "limit": 499,
+          "end_ms": 1794297599999
+        },
+        "HTTP_receipt_and_terminal_fault": "NOT_OBSERVED_AT_SNAPSHOT; no inferred failure/no receipt assertion"
+      },
+      {
+        "slot": 14,
+        "task_ordinal": 7,
+        "request": {
+          "symbol": "BTCUSDT",
+          "timeframe": "1h",
+          "limit": 499,
+          "end_ms": 1794297599999
+        },
+        "HTTP_receipt_and_terminal_fault": "NOT_OBSERVED_AT_SNAPSHOT; no inferred failure/no receipt assertion"
+      }
+    ],
+    "HANDLER_GENERATED_separate": [
+      [
+        "1m",
+        1794269100000,
+        1794298980000
+      ],
+      [
+        "3m",
+        1794209220000,
+        1794298860000
+      ],
+      [
+        "1h",
+        1792501200000,
+        1794294000000
+      ]
+    ],
+    "handler_overflow": false,
+    "handler_limit": "Three generated handler pages do not prove three client receipts. The generated1h page has no corresponding client/Store receipt observed at this snapshot."
+  },
+  "actual_controlled_frontier": {
+    "failure_line": 1059,
+    "file": "tests/unit/service/test_native_paper_order_records.py",
+    "function": "_controlled_manual_chain",
+    "stage": "Original controlled history/quality readiness after initial_active_case yield, BEFORE actual P4/PRIMARY/MARKET subject",
+    "coverage_count": 0,
+    "boot_complete": 0,
+    "boot_pages_whole_task_counter": 0,
+    "clock_unusable": 0,
+    "book": [
+      [
+        "BUFFERING",
+        null,
+        92,
+        true
+      ]
+    ],
+    "snapshots_requested": 2,
+    "snapshots_loaded": 0,
+    "snapshot_faults": [
+      [
+        "TIMEOUT",
+        1
+      ]
+    ],
+    "paired_quality": {
+      "grade": "BOUNDED_SAME_PUBLISHED_PASS",
+      "same_stored_symbol": true,
+      "same_pass": true,
+      "global_state": "NO_TRADE",
+      "global_reasons": [
+        "MD-08.LOOP_LAG_FAIL",
+        "MD-52.BREADTH_FEED_FAULT",
+        "MD-05.LAG_ABOVE_WARN",
+        "MD-06.LAG_EXCESS_WARN",
+        "MD-07.REST_RTT_WARN"
+      ],
+      "global_codes": [
+        "NTC.STALE_MARKET_DATA",
+        "NTC.ABNORMAL_LATENCY"
+      ],
+      "global_inputs": [
+        [
+          "LATENCY",
+          "LAGGING",
+          "WARN",
+          [
+            "MD-05.LAG_ABOVE_WARN",
+            "MD-06.LAG_EXCESS_WARN"
+          ],
+          [
+            [
+              "samples",
+              264
+            ],
+            [
+              "lag_p95_ms",
+              2564
+            ],
+            [
+              "excess_ms",
+              1253
+            ],
+            [
+              "lag_plus_uncertainty_ms",
+              2568
+            ]
+          ]
+        ],
+        [
+          "REST_RTT",
+          "LAGGING",
+          "WARN",
+          [
+            "MD-07.REST_RTT_WARN"
+          ],
+          [
+            [
+              "rtt_fapi_ms",
+              1008
+            ]
+          ]
+        ],
+        [
+          "LOOP_LAG",
+          "STALE",
+          "FAIL",
+          [
+            "MD-08.LOOP_LAG_FAIL"
+          ],
+          [
+            [
+              "samples",
+              19
+            ],
+            [
+              "loop_p99_ms",
+              3564
+            ]
+          ]
+        ],
+        [
+          "RECONNECTS",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "reconnects",
+              0
+            ],
+            [
+              "storm_n",
+              5
+            ]
+          ]
+        ],
+        [
+          "RESUME",
+          "FRESH",
+          "PASS",
+          [],
+          []
+        ],
+        [
+          "BREADTH",
+          "STALE",
+          "FAIL",
+          [
+            "MD-52.BREADTH_FEED_FAULT"
+          ],
+          [
+            [
+              "scored",
+              61
+            ],
+            [
+              "counted",
+              61
+            ],
+            [
+              "bad",
+              61
+            ]
+          ]
+        ]
+      ],
+      "symbol_inputs": [
+        [
+          "CONNECTION",
+          "DISCONNECTED",
+          "FAIL",
+          [
+            "MD-01.CONNECTION_SILENT"
+          ],
+          [
+            [
+              "silence_ms",
+              3495
+            ],
+            [
+              "limit_ms",
+              3000
+            ]
+          ]
+        ],
+        [
+          "MARK",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "age_ms",
+              391
+            ],
+            [
+              "limit_ms",
+              4000
+            ]
+          ]
+        ],
+        [
+          "BOOK_TOP",
+          "DISCONNECTED",
+          "FAIL",
+          [
+            "MD-10.DEPENDENCY_DISCONNECTED"
+          ],
+          []
+        ],
+        [
+          "PRICE",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "deviation_cbps",
+              75
+            ]
+          ]
+        ],
+        [
+          "BOOK",
+          "UNKNOWN",
+          "UNKNOWN",
+          [
+            "MD-30.BOOK_SYNCING"
+          ],
+          [
+            [
+              "resyncs",
+              0
+            ],
+            [
+              "mismatch_streak",
+              0
+            ]
+          ]
+        ],
+        [
+          "CANDLES",
+          "UNKNOWN",
+          "UNKNOWN",
+          [
+            "MD-13.CANDLES_MISSING"
+          ],
+          [
+            [
+              "frames",
+              3
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "bounded_disposition": [
+    "Actual first1m and3m pages each reached original HTTP200, decoded499, KlinePage499, actual HistoryMerge added499 and scoped original PUBLISHED. UTC alignment/order/gap/end checks observedzero. These are public market-history receipts, not financial FULL/readiness/approval or test PASS.",
+    "boot_pages0 counts whole bootstrap completion; it is now concretely refuted as proof that no page reached Store. Two accepted pages coexist with incomplete history/readiness.",
+    "Slots3\u201310 report original MarketRestFault.TIMEOUT with no client HTTP receipt observed; slots11\u201314 are partial at snapshot. No malformed JSON/UTC/calendar cause is shown for the accepted pages, and no TCP/kernel/Clock/CPU sole cause is inferred for remaining calls.",
+    "PAGE diagnostics are UNKNOWN because the run is incomplete at snapshot, not because of cap/unsupported records; HTTP trace overflow remains. Observer overhead is unqualified, not performance acceptance.",
+    "Strict teardown ResourceWarnings remain actual errors. Original raw/error chain preserved, no filters/GC/source fix or retry."
+  ],
+  "first_PRIMARY": "NOT_DISPATCHED; substantive P4/PRIMARY/MARKET still unreached",
+  "preserved": "Prior18 actual4coldP14setupF+12teardownEvents, matchedCOSTOFF1F+1E, old3/19 held; no replay.",
+  "next_owner": "Root owns causal investigation/disposition and any exact source lease; no product repair lease/redispatch here.",
+  "inbox_user_override": "No future watch/poll/ACK; no such call after Root transmitted override. Existing pre-dispatch check historical only."
+}

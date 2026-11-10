@@ -1,0 +1,264 @@
+{
+  "AGENTS_latest_canonical_authoritative_old_baseline_fragment_history_only": true,
+  "HF_result_currentNow_taskRow_ArabicSummary_same_merge_commit": true,
+  "actual_PR": {
+    "headRefName": "claude/p6-si9-init",
+    "headRefOid": "6a24ad4ec53d908c5345bc4bbd90e0e052621267",
+    "isDraft": true,
+    "number": 166,
+    "state": "OPEN",
+    "url": "https://github.com/prositesa/crypto/pull/166"
+  },
+  "actual_changed_paths_vs_claim": [
+    "M\tAGENTS.md",
+    "M\tdocs/AI_PROVIDERS.md",
+    "M\tdocs/ARCHITECTURE.md",
+    "M\tdocs/DEPLOYMENT_DESKTOP.md",
+    "M\tdocs/GLOSSARY.md",
+    "M\tdocs/HANDOFF.md",
+    "M\tdocs/README.md",
+    "M\tdocs/spec/readme-answers.md"
+  ],
+  "actual_doc_changed_count": 8,
+  "actual_source_scope": {
+    "actual_merge_base": "d5187e9012b7a25860e3dc4b54da8b88e95365d0",
+    "all_nondoc_cohort60_paths_raw_mode_OID_exact8c": true,
+    "all_outside9_DOC_OIDs_modes_and_raw_bytes_exact8c": true,
+    "all_raw_GitOIDs_match_index": true,
+    "allowed_DOC_paths": [
+      "AGENTS.md",
+      "docs/AI_PROVIDERS.md",
+      "docs/ARCHITECTURE.md",
+      "docs/DEPLOYMENT_DESKTOP.md",
+      "docs/GLOSSARY.md",
+      "docs/HANDOFF.md",
+      "docs/README.md",
+      "docs/spec/mistakes-ledger.md",
+      "docs/spec/readme-answers.md"
+    ],
+    "baseline": "8c13362bbb7af8f33f0a16103cc9c5a1e84a4346",
+    "claim": "6ea55ad96ef7510dcc60d78e3c1d7111ced07f73",
+    "health_sha256": "785196a55078fed3bcfeb8c8fb8702661d24e9ef1236364945814f2c7cb3e321",
+    "incoming_main": "9c8296c3cdebf710189c4979f751e501eb7bce1c",
+    "kernel_sha256": "8aa667ea63997e556461d40c191d53646afc5cff0b50d46108b363f0d3a4db53",
+    "native_AST_sha256": "da70b272791527374912b3661323a2d2b118e1e801da5c1c1b6d73d0451660f5",
+    "native_asserts": 135,
+    "native_functions": 27,
+    "native_table14_probe_wire_MF329_byte_held_by_full_index_proof": true,
+    "no_project_test_imports_tests_PG_native_build_repin": true,
+    "no_source_test_helper_perf_config_lock_changes": true,
+    "six_auto_DOC_paths_byte_exact_main": [
+      "docs/AI_PROVIDERS.md",
+      "docs/ARCHITECTURE.md",
+      "docs/DEPLOYMENT_DESKTOP.md",
+      "docs/GLOSSARY.md",
+      "docs/README.md",
+      "docs/spec/readme-answers.md"
+    ],
+    "sixty_paths": [
+      "deploy/router/.dockerignore",
+      "deploy/router/Dockerfile",
+      "deploy/router/adv12_keyowner.py",
+      "deploy/router/adv12_pins.py",
+      "deploy/router/entrypoint.sh",
+      "deploy/router/health.sh",
+      "deploy/router/safebox_state.py",
+      "deploy/router/sbox_health.py",
+      "deploy/router/supervisor.py",
+      "deploy/router/supervisor_image.py",
+      "deploy/router/wrappers.sh",
+      "scripts/container_checks.py",
+      "scripts/deploy/build_image_context.py",
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "src/trader_safebox/approve/pairing.py",
+      "src/trader_safebox/bootstrap.py",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "src/trader_safebox/gate/conn.py",
+      "src/trader_safebox/gate/peerauth.py",
+      "src/trader_safebox/gate/rootsock.py",
+      "src/trader_safebox/gate/server.py",
+      "src/trader_safebox/ledger.py",
+      "src/trader_safebox/sbx.py",
+      "src/trader_safebox/vault/init_owner.py",
+      "src/trader_safebox/vault/state_binding.py",
+      "tests/safebox/approve/test_pairing.py",
+      "tests/safebox/approve/test_pairing_root_reference.py",
+      "tests/safebox/approve/test_sbx_si8.py",
+      "tests/safebox/consent/test_sbx_si7.py",
+      "tests/safebox/gate/test_held_pins.py",
+      "tests/safebox/gate/test_root_init_frame.py",
+      "tests/safebox/test_bound_start.py",
+      "tests/safebox/test_ledger_genesis.py",
+      "tests/safebox/test_root_initialization_transport.py",
+      "tests/safebox/test_unrestored_root_runtime.py",
+      "tests/safebox/vault/test_init_owner.py",
+      "tests/safebox/vault/test_state_binding.py",
+      "tests/safebox/vault/test_state_binding_custody.py",
+      "tests/unit/deploy/test_adv12_keyowner.py",
+      "tests/unit/deploy/test_adv12_pins.py",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "tests/unit/deploy/test_container_checks.py",
+      "tests/unit/deploy/test_entrypoint_static.py",
+      "tests/unit/deploy/test_image_context.py",
+      "tests/unit/deploy/test_image_supervisor.py",
+      "tests/unit/deploy/test_safebox_init_custody.py",
+      "tests/unit/deploy/test_safebox_init_root.py",
+      "tests/unit/deploy/test_safebox_pair_client.py",
+      "tests/unit/deploy/test_safebox_role.py",
+      "tests/unit/deploy/test_sbox_health.py",
+      "tests/unit/deploy/test_si9_native_controls.py",
+      "tests/unit/deploy/test_si9_route_b_controls.py",
+      "tests/unit/deploy/test_supervisor.py",
+      "tests/unit/deploy/test_wrappers_static.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "tests/unit/scaffold/test_linux_gate_retire.py",
+      "tests/unit/scaffold/test_linux_gate_retire_program.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py"
+    ],
+    "tracked_after": 2512,
+    "tracked_before": 2512,
+    "unchanged_outside_allowedDOC_count": 2503
+  },
+  "all23unique_branch_claim_snapshots_preserved_historical_below_current": true,
+  "all60pending_nondoc_cohort_paths_exact8c": true,
+  "all_final_tree_OIDs_modes_match_raw_working_manifest": true,
+  "all_original_actual_index_stage_bytes_retained": true,
+  "artifact_hashes": {
+    "ACTUAL_PR166_HEAD.json": {
+      "bytes": 189,
+      "sha256": "ee15fb9c70fd9499e13b89c56e3e46b0f6fe3a46bb42d1003091a989b1af99e1"
+    },
+    "BEFORE_CLAIM_HANDOFF.raw.md": {
+      "bytes": 1063233,
+      "sha256": "24c8fa7247a93d0ea9542827809f33888d270dde9afd8e81345a05a400bdccc3"
+    },
+    "CLAIM_BEFORE_MERGE.json": {
+      "bytes": 604,
+      "sha256": "4d22bebdc47b9323bef2d16542c0d0627acf23fd16d28a7899e4d7b036b3ac52"
+    },
+    "CLAIM_PUSH.stderr.log": {
+      "bytes": 95,
+      "sha256": "b2c82dbc6442df2ad1cfa28401893f465e07e1332f3822e60905e93ce8b6c35e"
+    },
+    "CLAIM_PUSH.stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "CLAIM_PUSHED.json": {
+      "bytes": 764,
+      "sha256": "21e19044bf550969da62992bd4fb236d6fa84558b77b3f058843d7354378646b"
+    },
+    "DOC_MERGE.diff": {
+      "bytes": 207337,
+      "sha256": "ff09f63c2108173cbe0f7c43cefd710e8565b19bbb15fb2652d0c8b888b091f8"
+    },
+    "DOC_MERGE.stat": {
+      "bytes": 471,
+      "sha256": "1670a9bf2cb2fa8c5dea46bb25024d169562541fe2194ef1ad2a31e75a9d2d16"
+    },
+    "DOC_RESOLUTION_PROOF.json": {
+      "bytes": 865,
+      "sha256": "1e30ab3cc0089185be279283dc7d5a36723c1580fe7784dc1474e7921c7a092c"
+    },
+    "FULL_SOURCE_MANIFEST.json": {
+      "bytes": 731471,
+      "sha256": "53b824844fd4b00d3ec0c42ed999896466e6d1550a2d868d81e113e96a80f7d3"
+    },
+    "HF_UNIQUE_BRANCH_CLAIMS.json": {
+      "bytes": 18377,
+      "sha256": "2e6c75f2e37c3793d1282388c3e42fff4257af0ac300e5cdda225b2170209ae4"
+    },
+    "MERGE.stderr.log": {
+      "bytes": 127,
+      "sha256": "292ceb2aca48ea7d635e42c101d958a56cb7f1ab2af11800d4880cb61901c48f"
+    },
+    "MERGE.stdout.log": {
+      "bytes": 329,
+      "sha256": "40e54aee67e8d8e927deb83dfeade2cc9554ec1b26d07fbe2113e6d730c6303a"
+    },
+    "MERGE_INDEX_ALL.stages.z": {
+      "bytes": 228488,
+      "sha256": "5ecafea50abd7178c836832dae2a1e46db55c23a571878cd98f807218dd0326a"
+    },
+    "MERGE_PRE_RESOLUTION.json": {
+      "bytes": 2866,
+      "sha256": "3a769737798313b95eb163f62e5c5ac6c1331e24222710e97acf13942bb10060"
+    },
+    "MERGE_PUSHED_HEAD.json": {
+      "bytes": 592,
+      "sha256": "4abd992854cafc63a0d53f5e16ee31bae366fc0739db902de837984bd8ce1df4"
+    },
+    "MERGE_UNMERGED.stages.z": {
+      "bytes": 536,
+      "sha256": "b1489214d984b81b3994ecda0ec252c6bcdde54d2e74b1f3361bee7e442df5a4"
+    },
+    "NORMAL_SYNC_61002_RESULT.json": {
+      "bytes": 269,
+      "sha256": "e7038998f736499de20a2c3f530af26545099e27dc2f28309e540d60e4ab8dda"
+    },
+    "PRE_COMMIT_SOURCE_PROOF.json": {
+      "bytes": 4346,
+      "sha256": "c7ee77746aa7ea76fa6a9e19a371accf525d2c657455a3955c1c3da8182e20cc"
+    },
+    "PUSH.stderr.log": {
+      "bytes": 95,
+      "sha256": "940150babc51b0dbf020b27c30d5a4f320ae0809b962db2d844dd72e13fd5054"
+    },
+    "PUSH.stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "baseline_source": "8c13362bbb7af8f33f0a16103cc9c5a1e84a4346",
+  "branch": "claude/p6-si9-init",
+  "claim_pushed_before_merge": "6ea55ad96ef7510dcc60d78e3c1d7111ced07f73",
+  "doc_resolution": {
+    "AGENTS_actual_additive_hunks": 2,
+    "AGENTS_all_unique_supplier_sourcefix_lines_retained_active": true,
+    "AGENTS_every_canonical_line_retained": true,
+    "AGENTS_superseded_baseline_lines_preserved_historical_only": [
+      "  sha256 pin of a changed file, the affected-test list, and (lesson 41) no async scope in any test file reaching asyncio.run/run_until_complete through its helpers. A full gate started without both is a process"
+    ],
+    "HF_all_other_canonical_rows_exact": true,
+    "HF_currentNow_row_summary_same_merge_commit": true,
+    "HF_unique_branch_lines_historical": 23,
+    "ledger_all_main_non_table_paragraphs_and_table_rows_preserved": true,
+    "ledger_all_original_branch_paragraphs_and_rows_preserved": true,
+    "ledger_main_table_rows_qualified": 204,
+    "no_source_edits": true,
+    "six_other_auto_docs_main_changes_held": true
+  },
+  "format": "crypto.pr166-main-doc-integration.v1",
+  "full_source_manifest_sha256": "53b824844fd4b00d3ec0c42ed999896466e6d1550a2d868d81e113e96a80f7d3",
+  "head": "6a24ad4ec53d908c5345bc4bbd90e0e052621267",
+  "ledger_no_delta_reason": "Qualified exact branch paragraph/table superset already retained every canonical main non-table paragraph and204table rows plusUID/supplier/nativeflag/proof lessons; keeping that actual superset is a proven union, not destructive ours selection.",
+  "main_incoming": "9c8296c3cdebf710189c4979f751e501eb7bce1c",
+  "no_tests_or_project_testimports_PG_native_build_R8_table_pin_KIT_operator_GitHub_merge": true,
+  "normal_sync": {
+    "cache_mirror_publication": "UNCONFIRMED",
+    "exit_code": 1,
+    "other_process_stopped": false,
+    "output": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "override": false,
+    "session": 61002,
+    "status": "LOCK_HELD"
+  },
+  "old52a_image": "Actual2COPY+3wheel-member inequality remains open, nativeAST/table equality does not establish installed-image equivalence",
+  "old_receipts": "Exactsource268116ARM/98+18x86/e2774x86+4ARM/currentSourceIR receipts remain bounded; no fresh currentcohort or wholephase acceptance",
+  "only_main_contributions_since_actual_commonbase": "same9Markdown paths;4e\u21929c HANDOFF-only verified",
+  "other_active_Root_UID_Recon_owner_rows_preserved_exact_main": true,
+  "parents": [
+    "6ea55ad96ef7510dcc60d78e3c1d7111ced07f73",
+    "9c8296c3cdebf710189c4979f751e501eb7bce1c"
+  ],
+  "remaining_owner_next": "Root owns exclusive authorW after handback for one current canonical defaultPG/affected architecture/required gates+integrated source review/newimage/context/R8/source-oracle/table/KIT/operator/deployment/full5/6 qualification. No product source change by this integration.",
+  "source_inputs_outside9allowed_DOCs": 2503,
+  "source_outside9_DOCs_exact8c": true,
+  "status": "FROZEN_CLEAN_PUSHED_SOURCE_ONLY_NO_GATE_OR_READY",
+  "time_utc": "2026-11-10T11:57:19.128132+00:00",
+  "tracked": 2512,
+  "tree": "3f95231d29de57c8915b076a8ff9f69ccb582a75",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f"
+}

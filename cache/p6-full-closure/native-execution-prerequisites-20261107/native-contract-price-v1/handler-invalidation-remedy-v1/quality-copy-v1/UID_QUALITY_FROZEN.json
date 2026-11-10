@@ -1,0 +1,171 @@
+{
+  "status": "SOURCE_STATIC_FROZEN_NOT_RUNTIME_READY",
+  "head": "253ba1f25b7f3add93dc19042cbdd169791c2f22",
+  "tree": "67e645908e9c69830c1a1abd87443d252448c41c",
+  "branch": "codex/p5-quality-copy-baseline",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-quality-copy-baseline",
+  "clean": true,
+  "pushed": true,
+  "baseline": "d3120cea564bcec1680172ec71a8b336b6776a02",
+  "current_supplier": "3deba0214e92b2cba11dc0805018d035a3f847c5",
+  "ordinary_supplier_union": "81a7112cd",
+  "claims": [
+    "3d026e19c",
+    "d52de093b"
+  ],
+  "lease_main": [
+    "ab01ec573",
+    "5d53fab09"
+  ],
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/risk/market_source.py",
+    "src/trader_domain/__init__.py",
+    "src/trader_domain/market_source.py",
+    "tests/unit/risk/test_market_source_quality_copy.py"
+  ],
+  "source_test": {
+    "src/trader_domain/__init__.py": {
+      "sha256": "0edb7a1f63780a07930d6964bdf193754fe1069e071994de79f55d4266aaf90b",
+      "old_functions": 0,
+      "new_functions": 8,
+      "new_names": [
+        "_complete_quality_copy_origin",
+        "_complete_quality_copy_origin.declare_quality",
+        "_complete_quality_copy_origin.require_quality",
+        "_quality_copy_check_role",
+        "_quality_copy_declare",
+        "_quality_copy_function_role",
+        "_quality_copy_parent_current",
+        "_quality_copy_require"
+      ]
+    },
+    "src/trader_domain/market_source.py": {
+      "sha256": "fe24cf813d6a56dd6b52f8847f6c809fe0856acc4f74e8b409af1ddae383e479",
+      "old_functions": 49,
+      "new_functions": 54,
+      "new_names": [
+        "_complete_quality_pass_update",
+        "_complete_quality_pass_update.copy",
+        "_complete_quality_pass_update.current",
+        "_complete_quality_pass_update.prepare",
+        "_complete_quality_pass_update.require"
+      ]
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "b976fba39e501e2f1d043363d7b28e75aca2946930a81e076eeff1f6278c8d3e",
+      "old_functions": 131,
+      "new_functions": 132,
+      "new_names": [
+        "_quality_operations"
+      ]
+    },
+    "src/trader/risk/market_source.py": {
+      "sha256": "bdfc91e032f763686a7f601ed3ad12db7c1cb351e3751e44f75c5a4153ca7da2",
+      "old_functions": 23,
+      "new_functions": 24,
+      "new_names": [
+        "_quality_operations"
+      ]
+    },
+    "tests/unit/risk/test_market_source_quality_copy.py": {
+      "sha256": "cc7058f1d945c0bd37cb48047fa99c3d91b7b36517ab9e273c610a12ca9ef6a2",
+      "old_functions": 12,
+      "new_functions": 24,
+      "new_names": [
+        "test_actual_store_invocation_winner_does_not_publish_the_displaced_candidate",
+        "test_actual_store_invocation_winner_does_not_publish_the_displaced_candidate.displace",
+        "test_cold_quality_child_origin_refuses_before_consumer_callback",
+        "test_cold_quality_declaration_rejects_early_foreign_and_duplicate_child",
+        "test_new_quality_record_foreign_payload_is_not_a_copy_or_publication_grant",
+        "test_new_quality_record_foreign_payload_is_not_a_copy_or_publication_grant.Donor.__getattribute__",
+        "test_new_quality_record_metadata_refuses_before_donor_and_restores",
+        "test_new_quality_record_metadata_refuses_before_donor_and_restores.donor",
+        "test_original_actual_quality_completion_cannot_be_replayed_or_restaged",
+        "test_original_actual_quality_completion_cannot_be_replayed_or_restaged.returned",
+        "test_original_terminal_quality_codec_still_refuses_damaged_store_data",
+        "test_original_terminal_quality_codec_still_refuses_damaged_store_data.corrupt"
+      ]
+    }
+  },
+  "physical_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\UID_QUALITY_PHYSICAL_MANIFEST.json",
+    "sha256": "89b4ae56c6070440972c82eb56af3eb50033fac89e5df15dfbe5d53fced5cea7",
+    "files": 2564,
+    "all_raw_git_oid_and_sha256_exact": true
+  },
+  "patch_sha256": "5f97ffd9ee3fba348a4fce2ce65c686f4a4ca63f2351824693ea240f3fdb5158",
+  "proofs": {
+    "UID_QUALITY_SOURCE_PROOF.json": "9102b1f1a29a64556dca4fb8ff7348db0848fddc51b525772547f17633b719e5",
+    "UID_QUALITY_NODE_INVERSES.json": "685d28e531ceaca18900a5b0abe7e10e88749846fb90be1dc00da0a09442152b",
+    "UID_QUALITY_FINAL_STATIC.json": "25f342cf428ded85972983e786bed6381cdaccb28f59cbdda8f96231010d8a5d",
+    "UID_QUALITY_PREPARATION_FAILURES.json": "f2b9c4c35e76220f6963ed7879584995b1ebbd3dd9af4c81dac8198163b9ad02"
+  },
+  "selectors": [
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_captured_quality_pass_has_two_full_copies_before_root_install",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_genuine_financial_winner_during_terminal_quality_copy_is_not_rebased",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_producer_and_two_public_captures_keep_independent_quality_graphs",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_foreign_quality_candidate_refuses_before_any_donated_getter",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_record_metadata_refuses_before_donor_and_restores",
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_record_foreign_payload_is_not_a_copy_or_publication_grant",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_terminal_quality_codec_still_refuses_damaged_store_data",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_store_invocation_winner_does_not_publish_the_displaced_candidate",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_cold_quality_child_origin_refuses_before_consumer_callback",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_actual_quality_completion_cannot_be_replayed_or_restaged",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_cold_quality_declaration_rejects_early_foreign_and_duplicate_child",
+      "cases": 1
+    }
+  ],
+  "whole_case_count": 20,
+  "runtime": "ALL20_UNRUN",
+  "prior_actual_evidence": "d3125PASS +whole1329PASS1H3FAIL retained; current H3 fix supplier3de; no baseline replay",
+  "scope": "Store first copy retained; remove ONLY Admin middle copy; original terminal full strict codec plus independent legacy/global; completion/finance winner/CAS/order held; old Domain40classes and alloldfunctions exact; only Admin quality_updates/Risk publish copy blocks changed; existing checked2kind exact",
+  "copy_count_expected": "end-to-end3to2; measured update-to-publish2to1 UNRUN after change",
+  "no_claims": [
+    "performance improvement",
+    "TCP timeout cause",
+    "whole gate",
+    "phase closure",
+    "PAPER ENTRY readiness"
+  ],
+  "open": [
+    "Root current parent import full affected architecture and default PG",
+    "integrated source review",
+    "actual20 controls"
+  ],
+  "no_author_tests_or_product_imports_PG_native_build": true
+}

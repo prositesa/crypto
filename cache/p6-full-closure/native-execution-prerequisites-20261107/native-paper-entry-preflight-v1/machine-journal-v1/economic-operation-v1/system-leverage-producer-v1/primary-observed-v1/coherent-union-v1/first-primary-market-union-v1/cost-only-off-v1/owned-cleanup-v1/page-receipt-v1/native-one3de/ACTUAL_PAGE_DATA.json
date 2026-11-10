@@ -1,0 +1,1935 @@
+{
+  "label": "DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A",
+  "failure_line": 1059,
+  "fields": {
+    "coverage_count": 0,
+    "coverage_incomplete": false,
+    "coverage_gaps": 0,
+    "required_days": 30,
+    "http_pages": 3,
+    "state": "UNKNOWN",
+    "HANDLER_GENERATED": [
+      [
+        "1m",
+        1794269100000,
+        1794298980000
+      ],
+      [
+        "3m",
+        1794209220000,
+        1794298860000
+      ],
+      [
+        "1h",
+        1792501200000,
+        1794294000000
+      ]
+    ],
+    "HANDLER_GENERATED_overflow": false,
+    "watch_added": 1,
+    "watch_already": 0,
+    "watch_unknown": 0,
+    "watch_not_trading": 0,
+    "watch_over_limit": 0,
+    "watched_count": 1,
+    "reasons": [
+      "MD-30.BOOK_SYNCING",
+      "MD-13.CANDLES_MISSING",
+      "MD-01.CONNECTION_SILENT",
+      "MD-10.DEPENDENCY_DISCONNECTED"
+    ],
+    "codes": [
+      "NTC.STALE_MARKET_DATA",
+      "NTC.MISSING_ORDER_BOOK",
+      "NTC.ABNORMAL_LATENCY"
+    ],
+    "paired_quality": {
+      "grade": "BOUNDED_SAME_PUBLISHED_PASS",
+      "same_stored_symbol": true,
+      "same_pass": true,
+      "global_state": "NO_TRADE",
+      "global_reasons": [
+        "MD-08.LOOP_LAG_FAIL",
+        "MD-52.BREADTH_FEED_FAULT",
+        "MD-05.LAG_ABOVE_WARN",
+        "MD-06.LAG_EXCESS_WARN",
+        "MD-07.REST_RTT_WARN"
+      ],
+      "global_codes": [
+        "NTC.STALE_MARKET_DATA",
+        "NTC.ABNORMAL_LATENCY"
+      ],
+      "global_inputs": [
+        [
+          "LATENCY",
+          "LAGGING",
+          "WARN",
+          [
+            "MD-05.LAG_ABOVE_WARN",
+            "MD-06.LAG_EXCESS_WARN"
+          ],
+          [
+            [
+              "samples",
+              264
+            ],
+            [
+              "lag_p95_ms",
+              2564
+            ],
+            [
+              "excess_ms",
+              1253
+            ],
+            [
+              "lag_plus_uncertainty_ms",
+              2568
+            ]
+          ]
+        ],
+        [
+          "REST_RTT",
+          "LAGGING",
+          "WARN",
+          [
+            "MD-07.REST_RTT_WARN"
+          ],
+          [
+            [
+              "rtt_fapi_ms",
+              1008
+            ]
+          ]
+        ],
+        [
+          "LOOP_LAG",
+          "STALE",
+          "FAIL",
+          [
+            "MD-08.LOOP_LAG_FAIL"
+          ],
+          [
+            [
+              "samples",
+              19
+            ],
+            [
+              "loop_p99_ms",
+              3564
+            ]
+          ]
+        ],
+        [
+          "RECONNECTS",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "reconnects",
+              0
+            ],
+            [
+              "storm_n",
+              5
+            ]
+          ]
+        ],
+        [
+          "RESUME",
+          "FRESH",
+          "PASS",
+          [],
+          []
+        ],
+        [
+          "BREADTH",
+          "STALE",
+          "FAIL",
+          [
+            "MD-52.BREADTH_FEED_FAULT"
+          ],
+          [
+            [
+              "scored",
+              61
+            ],
+            [
+              "counted",
+              61
+            ],
+            [
+              "bad",
+              61
+            ]
+          ]
+        ]
+      ],
+      "symbol_inputs": [
+        [
+          "CONNECTION",
+          "DISCONNECTED",
+          "FAIL",
+          [
+            "MD-01.CONNECTION_SILENT"
+          ],
+          [
+            [
+              "silence_ms",
+              3495
+            ],
+            [
+              "limit_ms",
+              3000
+            ]
+          ]
+        ],
+        [
+          "MARK",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "age_ms",
+              391
+            ],
+            [
+              "limit_ms",
+              4000
+            ]
+          ]
+        ],
+        [
+          "BOOK_TOP",
+          "DISCONNECTED",
+          "FAIL",
+          [
+            "MD-10.DEPENDENCY_DISCONNECTED"
+          ],
+          []
+        ],
+        [
+          "PRICE",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "deviation_cbps",
+              75
+            ]
+          ]
+        ],
+        [
+          "BOOK",
+          "UNKNOWN",
+          "UNKNOWN",
+          [
+            "MD-30.BOOK_SYNCING"
+          ],
+          [
+            [
+              "resyncs",
+              0
+            ],
+            [
+              "mismatch_streak",
+              0
+            ]
+          ]
+        ],
+        [
+          "CANDLES",
+          "UNKNOWN",
+          "UNKNOWN",
+          [
+            "MD-13.CANDLES_MISSING"
+          ],
+          [
+            [
+              "frames",
+              3
+            ]
+          ]
+        ]
+      ]
+    },
+    "boot_started": 1,
+    "boot_complete": 0,
+    "boot_partial": 0,
+    "boot_pages": 0,
+    "clock_unusable": 0,
+    "plan_refused": 0,
+    "keeper_crashes": 0,
+    "critical": [
+      [
+        "15m",
+        [
+          0,
+          false,
+          0
+        ]
+      ],
+      [
+        "1h",
+        [
+          0,
+          false,
+          0
+        ]
+      ],
+      [
+        "4h",
+        [
+          0,
+          false,
+          0
+        ]
+      ]
+    ],
+    "books": [
+      [
+        "BUFFERING",
+        null,
+        92,
+        true
+      ]
+    ],
+    "books_overflow": false,
+    "subscribed": {
+      "btcusdt@depth@100ms": 1,
+      "btcusdt@kline_1m": 1
+    },
+    "snapshots_requested": 2,
+    "snapshots_loaded": 0,
+    "snapshots_failed": 1,
+    "snapshot_faults": [
+      [
+        "TIMEOUT",
+        1
+      ]
+    ],
+    "history_pages": [
+      [
+        "15m",
+        0
+      ],
+      [
+        "1h",
+        1
+      ],
+      [
+        "4h",
+        0
+      ],
+      [
+        "1d",
+        0
+      ]
+    ],
+    "http_peers": [
+      "http://127.0.0.1:33767",
+      "http://127.0.0.1:38943"
+    ],
+    "http_owner_inflight_holders": [
+      "Httpx2Transport",
+      6,
+      0
+    ],
+    "original_http_trace": {
+      "events": [
+        [
+          1,
+          "GUARDED",
+          "START",
+          11860104
+        ],
+        [
+          1,
+          "EXCHANGE",
+          "START",
+          11943170
+        ],
+        [
+          1,
+          "SEND_ON",
+          "START",
+          12157902
+        ],
+        [
+          1,
+          "COLLECT",
+          "START",
+          15720290
+        ],
+        [
+          1,
+          "COLLECT",
+          "RETURN",
+          16684603
+        ],
+        [
+          1,
+          "SEND_ON",
+          "RETURN",
+          16704016
+        ],
+        [
+          1,
+          "EXCHANGE",
+          "RETURN",
+          16797282
+        ],
+        [
+          1,
+          "GUARDED",
+          "RETURN",
+          16842642
+        ],
+        [
+          2,
+          "GUARDED",
+          "START",
+          109515247
+        ],
+        [
+          2,
+          "EXCHANGE",
+          "START",
+          109565553
+        ],
+        [
+          2,
+          "SEND_ON",
+          "START",
+          109769125
+        ],
+        [
+          3,
+          "GUARDED",
+          "START",
+          113446646
+        ],
+        [
+          3,
+          "EXCHANGE",
+          "START",
+          113492659
+        ],
+        [
+          3,
+          "SEND_ON",
+          "START",
+          113663511
+        ],
+        [
+          1,
+          "GUARDED",
+          "START",
+          120061306
+        ],
+        [
+          1,
+          "EXCHANGE",
+          "START",
+          120107599
+        ],
+        [
+          1,
+          "SEND_ON",
+          "START",
+          120291198
+        ],
+        [
+          4,
+          "GUARDED",
+          "START",
+          160742888
+        ],
+        [
+          4,
+          "EXCHANGE",
+          "START",
+          160795781
+        ],
+        [
+          4,
+          "SEND_ON",
+          "START",
+          160991593
+        ],
+        [
+          2,
+          "COLLECT",
+          "START",
+          975134439
+        ],
+        [
+          3,
+          "COLLECT",
+          "START",
+          975923927
+        ],
+        [
+          1,
+          "COLLECT",
+          "START",
+          976623322
+        ],
+        [
+          2,
+          "COLLECT",
+          "RETURN",
+          977239798
+        ],
+        [
+          2,
+          "SEND_ON",
+          "RETURN",
+          977256038
+        ],
+        [
+          2,
+          "EXCHANGE",
+          "RETURN",
+          977354730
+        ],
+        [
+          2,
+          "GUARDED",
+          "RETURN",
+          977398557
+        ],
+        [
+          2,
+          "GUARDED",
+          "START",
+          1117005099
+        ],
+        [
+          2,
+          "EXCHANGE",
+          "START",
+          1117062859
+        ],
+        [
+          2,
+          "SEND_ON",
+          "START",
+          1117268511
+        ],
+        [
+          3,
+          "COLLECT",
+          "RETURN",
+          1118234291
+        ],
+        [
+          3,
+          "SEND_ON",
+          "RETURN",
+          1118251451
+        ],
+        [
+          3,
+          "EXCHANGE",
+          "RETURN",
+          1118347770
+        ],
+        [
+          3,
+          "GUARDED",
+          "RETURN",
+          1118386796
+        ],
+        [
+          1,
+          "COLLECT",
+          "RETURN",
+          1161825666
+        ],
+        [
+          1,
+          "SEND_ON",
+          "RETURN",
+          1161842585
+        ],
+        [
+          1,
+          "EXCHANGE",
+          "RETURN",
+          1161958505
+        ],
+        [
+          1,
+          "GUARDED",
+          "RETURN",
+          1161999304
+        ],
+        [
+          4,
+          "COLLECT",
+          "START",
+          1166068009
+        ],
+        [
+          4,
+          "COLLECT",
+          "RETURN",
+          1167240721
+        ],
+        [
+          4,
+          "SEND_ON",
+          "RETURN",
+          1167256441
+        ],
+        [
+          4,
+          "EXCHANGE",
+          "RETURN",
+          1167353507
+        ],
+        [
+          4,
+          "GUARDED",
+          "RETURN",
+          1167394293
+        ],
+        [
+          5,
+          "GUARDED",
+          "START",
+          1211187093
+        ],
+        [
+          5,
+          "EXCHANGE",
+          "START",
+          1211237493
+        ],
+        [
+          5,
+          "SEND_ON",
+          "START",
+          1211435105
+        ],
+        [
+          6,
+          "GUARDED",
+          "START",
+          1369362279
+        ],
+        [
+          6,
+          "EXCHANGE",
+          "START",
+          1369415052
+        ],
+        [
+          6,
+          "SEND_ON",
+          "START",
+          1369620144
+        ],
+        [
+          7,
+          "GUARDED",
+          "START",
+          1371934594
+        ],
+        [
+          7,
+          "EXCHANGE",
+          "START",
+          1371980634
+        ],
+        [
+          7,
+          "SEND_ON",
+          "START",
+          1372152353
+        ],
+        [
+          8,
+          "GUARDED",
+          "START",
+          1374256325
+        ],
+        [
+          9,
+          "GUARDED",
+          "START",
+          1375556729
+        ],
+        [
+          2,
+          "COLLECT",
+          "START",
+          2091752901
+        ],
+        [
+          2,
+          "COLLECT",
+          "RETURN",
+          2093196038
+        ],
+        [
+          2,
+          "SEND_ON",
+          "RETURN",
+          2093213518
+        ],
+        [
+          2,
+          "EXCHANGE",
+          "RETURN",
+          2093311050
+        ],
+        [
+          2,
+          "GUARDED",
+          "RETURN",
+          2093366410
+        ],
+        [
+          8,
+          "EXCHANGE",
+          "START",
+          2221237955
+        ],
+        [
+          8,
+          "SEND_ON",
+          "START",
+          2221443420
+        ],
+        [
+          5,
+          "COLLECT",
+          "START",
+          2226227520
+        ],
+        [
+          5,
+          "COLLECT",
+          "RETURN",
+          2227858868
+        ],
+        [
+          5,
+          "SEND_ON",
+          "RETURN",
+          2227876455
+        ],
+        [
+          5,
+          "EXCHANGE",
+          "RETURN",
+          2227972308
+        ],
+        [
+          5,
+          "GUARDED",
+          "RETURN",
+          2228026040
+        ],
+        [
+          5,
+          "GUARDED",
+          "START",
+          2323183188
+        ],
+        [
+          9,
+          "EXCHANGE",
+          "START",
+          2862742943
+        ],
+        [
+          9,
+          "SEND_ON",
+          "START",
+          2862963302
+        ],
+        [
+          6,
+          "COLLECT",
+          "START",
+          2864257453
+        ],
+        [
+          7,
+          "COLLECT",
+          "START",
+          2865107487
+        ],
+        [
+          6,
+          "COLLECT",
+          "RETURN",
+          2866952140
+        ],
+        [
+          6,
+          "SEND_ON",
+          "RETURN",
+          2866969887
+        ],
+        [
+          6,
+          "EXCHANGE",
+          "RETURN",
+          2867069420
+        ],
+        [
+          6,
+          "GUARDED",
+          "RETURN",
+          2867131446
+        ],
+        [
+          6,
+          "GUARDED",
+          "START",
+          3373680899
+        ],
+        [
+          7,
+          "COLLECT",
+          "RETURN",
+          3374665692
+        ],
+        [
+          7,
+          "SEND_ON",
+          "RETURN",
+          3374686532
+        ],
+        [
+          7,
+          "EXCHANGE",
+          "RETURN",
+          3374793971
+        ],
+        [
+          7,
+          "GUARDED",
+          "RETURN",
+          3374843104
+        ],
+        [
+          7,
+          "GUARDED",
+          "START",
+          3884735468
+        ],
+        [
+          5,
+          "EXCHANGE",
+          "START",
+          4504990472
+        ],
+        [
+          5,
+          "SEND_ON",
+          "START",
+          4505222137
+        ],
+        [
+          6,
+          "EXCHANGE",
+          "START",
+          4506053971
+        ],
+        [
+          6,
+          "SEND_ON",
+          "START",
+          4506196930
+        ],
+        [
+          10,
+          "GUARDED",
+          "START",
+          5257918587
+        ],
+        [
+          8,
+          "FAULT",
+          "START",
+          5553030747
+        ],
+        [
+          8,
+          "FAULT",
+          "RETURN",
+          5553327825
+        ],
+        [
+          11,
+          "GUARDED",
+          "START",
+          5874133765
+        ],
+        [
+          7,
+          "EXCHANGE",
+          "START",
+          6200389468
+        ],
+        [
+          7,
+          "SEND_ON",
+          "START",
+          6200608866
+        ],
+        [
+          9,
+          "FAULT",
+          "START",
+          6202493853
+        ],
+        [
+          9,
+          "FAULT",
+          "RETURN",
+          6202653452
+        ],
+        [
+          10,
+          "EXCHANGE",
+          "START",
+          6537487308
+        ],
+        [
+          10,
+          "SEND_ON",
+          "START",
+          6537696533
+        ],
+        [
+          5,
+          "FAULT",
+          "START",
+          6539517173
+        ],
+        [
+          5,
+          "FAULT",
+          "RETURN",
+          6539636586
+        ],
+        [
+          6,
+          "FAULT",
+          "START",
+          6540184195
+        ],
+        [
+          6,
+          "FAULT",
+          "RETURN",
+          6540286515
+        ],
+        [
+          11,
+          "EXCHANGE",
+          "START",
+          6917451714
+        ],
+        [
+          11,
+          "SEND_ON",
+          "START",
+          6917676139
+        ],
+        [
+          12,
+          "GUARDED",
+          "START",
+          7827413436
+        ],
+        [
+          12,
+          "EXCHANGE",
+          "START",
+          7827462236
+        ],
+        [
+          12,
+          "SEND_ON",
+          "START",
+          7827672874
+        ],
+        [
+          8,
+          "GUARDED",
+          "START",
+          8580869974
+        ],
+        [
+          10,
+          "FAULT",
+          "START",
+          8900745494
+        ],
+        [
+          10,
+          "FAULT",
+          "RETURN",
+          8900864920
+        ],
+        [
+          10,
+          "GUARDED",
+          "START",
+          8901394317
+        ],
+        [
+          9,
+          "GUARDED",
+          "START",
+          9739154064
+        ],
+        [
+          6,
+          "GUARDED",
+          "START",
+          10089003828
+        ],
+        [
+          8,
+          "EXCHANGE",
+          "START",
+          10089421679
+        ],
+        [
+          8,
+          "SEND_ON",
+          "START",
+          10089635050
+        ],
+        [
+          7,
+          "COLLECT",
+          "START",
+          10091048414
+        ],
+        [
+          11,
+          "FAULT",
+          "START",
+          10093780741
+        ],
+        [
+          11,
+          "FAULT",
+          "RETURN",
+          10093892141
+        ],
+        [
+          11,
+          "GUARDED",
+          "START",
+          10094447870
+        ],
+        [
+          7,
+          "FAULT",
+          "START",
+          10095147985
+        ],
+        [
+          7,
+          "FAULT",
+          "RETURN",
+          10095239438
+        ],
+        [
+          10,
+          "EXCHANGE",
+          "START",
+          11523424678
+        ],
+        [
+          10,
+          "SEND_ON",
+          "START",
+          11523653437
+        ],
+        [
+          9,
+          "EXCHANGE",
+          "START",
+          11524519471
+        ],
+        [
+          9,
+          "SEND_ON",
+          "START",
+          11524664363
+        ],
+        [
+          12,
+          "FAULT",
+          "START",
+          11527778301
+        ],
+        [
+          12,
+          "FAULT",
+          "RETURN",
+          11527891780
+        ],
+        [
+          12,
+          "GUARDED",
+          "START",
+          11528859320
+        ],
+        [
+          6,
+          "EXCHANGE",
+          "START",
+          13275888182
+        ],
+        [
+          6,
+          "SEND_ON",
+          "START",
+          13276114633
+        ],
+        [
+          13,
+          "GUARDED",
+          "START",
+          13277436464
+        ]
+      ],
+      "faults": [
+        [
+          8,
+          "CONNECT",
+          "TIMEOUT",
+          "deadline_expired",
+          5553327825
+        ],
+        [
+          9,
+          "CONNECT",
+          "TIMEOUT",
+          "deadline_expired",
+          6202653452
+        ],
+        [
+          5,
+          "CONNECT",
+          "TIMEOUT",
+          "deadline_expired",
+          6539636586
+        ],
+        [
+          6,
+          "CONNECT",
+          "TIMEOUT",
+          "deadline_expired",
+          6540286515
+        ],
+        [
+          10,
+          "CONNECT",
+          "TIMEOUT",
+          "deadline_expired",
+          8900864920
+        ],
+        [
+          11,
+          "CONNECT",
+          "TIMEOUT",
+          "deadline_expired",
+          10093892141
+        ],
+        [
+          7,
+          "READ",
+          "TIMEOUT",
+          "deadline_expired",
+          10095239438
+        ],
+        [
+          12,
+          "CONNECT",
+          "TIMEOUT",
+          "deadline_expired",
+          11527891780
+        ],
+        [
+          8,
+          "CONNECT",
+          "TIMEOUT",
+          "deadline_expired",
+          14971646549
+        ],
+        [
+          10,
+          "CONNECT",
+          "TIMEOUT",
+          "deadline_expired",
+          16819125907
+        ],
+        [
+          9,
+          "CONNECT",
+          "TIMEOUT",
+          "deadline_expired",
+          16819685490
+        ],
+        [
+          6,
+          "CONNECT",
+          "TIMEOUT",
+          "deadline_expired",
+          18791273059
+        ],
+        [
+          11,
+          "CONNECT",
+          "TIMEOUT",
+          "deadline_expired",
+          18791975401
+        ],
+        [
+          12,
+          "CONNECT",
+          "TIMEOUT",
+          "deadline_expired",
+          20532948638
+        ],
+        [
+          13,
+          "CONNECT",
+          "TIMEOUT",
+          "deadline_expired",
+          24763183886
+        ],
+        [
+          7,
+          "CONNECT",
+          "TIMEOUT",
+          "deadline_expired",
+          24763924161
+        ]
+      ],
+      "overflow": true,
+      "in_flight_at_entry": 0,
+      "max_concurrent": 4,
+      "cost_observer_enabled": false,
+      "cost_measurement": "UNMEASURED",
+      "cost_count_total_max_ns": null,
+      "cost_open": null,
+      "cost_overlap": null,
+      "monitoring_masks": {
+        "global_before": 0,
+        "local_before": [
+          [
+            "GUARDED",
+            0
+          ],
+          [
+            "EXCHANGE",
+            0
+          ],
+          [
+            "SEND_ON",
+            0
+          ],
+          [
+            "COLLECT",
+            0
+          ],
+          [
+            "FAULT",
+            0
+          ],
+          [
+            "COST_QUALITY_PASS",
+            0
+          ],
+          [
+            "COST_RISK_PUBLISH",
+            0
+          ],
+          [
+            "COST_TYPED_COPY",
+            0
+          ],
+          [
+            "PAGE_FETCH",
+            0
+          ],
+          [
+            "PAGE_HTTP",
+            0
+          ],
+          [
+            "PAGE_FAULT",
+            0
+          ],
+          [
+            "PAGE_STORE",
+            0
+          ],
+          [
+            "PAGE_ADD",
+            0
+          ],
+          [
+            "PAGE_PUBLISH",
+            0
+          ]
+        ],
+        "global_active": 0,
+        "local_active": [
+          [
+            "GUARDED",
+            5
+          ],
+          [
+            "EXCHANGE",
+            5
+          ],
+          [
+            "SEND_ON",
+            5
+          ],
+          [
+            "COLLECT",
+            5
+          ],
+          [
+            "FAULT",
+            5
+          ],
+          [
+            "COST_QUALITY_PASS",
+            0
+          ],
+          [
+            "COST_RISK_PUBLISH",
+            0
+          ],
+          [
+            "COST_TYPED_COPY",
+            0
+          ],
+          [
+            "PAGE_FETCH",
+            37
+          ],
+          [
+            "PAGE_HTTP",
+            36
+          ],
+          [
+            "PAGE_FAULT",
+            32
+          ],
+          [
+            "PAGE_STORE",
+            5
+          ],
+          [
+            "PAGE_ADD",
+            37
+          ],
+          [
+            "PAGE_PUBLISH",
+            0
+          ]
+        ],
+        "expected": {
+          "GUARDED": 5,
+          "EXCHANGE": 5,
+          "SEND_ON": 5,
+          "COLLECT": 5,
+          "FAULT": 5,
+          "COST_QUALITY_PASS": 0,
+          "COST_RISK_PUBLISH": 0,
+          "COST_TYPED_COPY": 0,
+          "PAGE_FETCH": 37,
+          "PAGE_HTTP": 36,
+          "PAGE_FAULT": 32,
+          "PAGE_STORE": 5,
+          "PAGE_ADD": 37,
+          "PAGE_PUBLISH": 0
+        },
+        "qualified": true
+      },
+      "page_observation": {
+        "enabled": true,
+        "grade": "UNKNOWN",
+        "overflow": false,
+        "unsupported_or_ambiguous": false,
+        "rows": [
+          {
+            "slot": 1,
+            "task_ordinal": 6,
+            "request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "1m",
+              "limit": 499,
+              "end_ms": 1794299039999
+            },
+            "pre_request_exchange": {
+              "now_ms": 1794299090752,
+              "uncertainty_ms": 4
+            },
+            "validated_request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "1m",
+              "limit": 499,
+              "end_ms": 1794299039999
+            },
+            "http_receipt": {
+              "status": 200,
+              "body_bytes": 47905,
+              "elapsed_ms": 1497
+            },
+            "decoded_json": {
+              "count": 499,
+              "first2_utc_ms": [
+                [
+                  1794269100000,
+                  1794269159999
+                ],
+                [
+                  1794269160000,
+                  1794269219999
+                ]
+              ],
+              "last2_utc_ms": [
+                [
+                  1794298920000,
+                  1794298979999
+                ],
+                [
+                  1794298980000,
+                  1794299039999
+                ]
+              ],
+              "min_open_ms": 1794269100000,
+              "max_close_ms": 1794299039999,
+              "ascending_violations": 0,
+              "gap_intervals": 0,
+              "alignment_violations": 0,
+              "close_after_requested_end": 0
+            },
+            "kline_page": {
+              "end_ms": 1794299039999,
+              "fetched_utc_ns": 1794299092252658958,
+              "forming_dropped": false,
+              "count": 499,
+              "first2_utc_ms": [
+                [
+                  1794269100000,
+                  1794269159999
+                ],
+                [
+                  1794269160000,
+                  1794269219999
+                ]
+              ],
+              "last2_utc_ms": [
+                [
+                  1794298920000,
+                  1794298979999
+                ],
+                [
+                  1794298980000,
+                  1794299039999
+                ]
+              ],
+              "min_open_ms": 1794269100000,
+              "max_close_ms": 1794299039999,
+              "ascending_violations": 0,
+              "gap_intervals": 0,
+              "alignment_violations": 0,
+              "close_after_requested_end": 0
+            },
+            "store_request": {
+              "symbol": "BTCUSDT",
+              "frame": "1m",
+              "end_ms": 1794299039999
+            },
+            "add_input": {
+              "count": 499,
+              "first2_utc_ms": [
+                [
+                  1794269100000,
+                  1794269159999
+                ],
+                [
+                  1794269160000,
+                  1794269219999
+                ]
+              ],
+              "last2_utc_ms": [
+                [
+                  1794298920000,
+                  1794298979999
+                ],
+                [
+                  1794298980000,
+                  1794299039999
+                ]
+              ],
+              "min_open_ms": 1794269100000,
+              "max_close_ms": 1794299039999,
+              "ascending_violations": 0,
+              "gap_intervals": 0,
+              "alignment_violations": 0,
+              "close_after_requested_end": 0
+            },
+            "publication": "PUBLISHED",
+            "history_merge": {
+              "added": 499,
+              "unchanged": 0,
+              "replaced": 0,
+              "refused": 0,
+              "trimmed": 0
+            },
+            "store_return": 499
+          },
+          {
+            "slot": 2,
+            "task_ordinal": 7,
+            "request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "3m",
+              "limit": 499,
+              "end_ms": 1794299039999
+            },
+            "pre_request_exchange": {
+              "now_ms": 1794299090754,
+              "uncertainty_ms": 4
+            },
+            "validated_request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "3m",
+              "limit": 499,
+              "end_ms": 1794299039999
+            },
+            "http_receipt": {
+              "status": 200,
+              "body_bytes": 49402,
+              "elapsed_ms": 2002
+            },
+            "decoded_json": {
+              "count": 499,
+              "first2_utc_ms": [
+                [
+                  1794209220000,
+                  1794209399999
+                ],
+                [
+                  1794209400000,
+                  1794209579999
+                ]
+              ],
+              "last2_utc_ms": [
+                [
+                  1794298680000,
+                  1794298859999
+                ],
+                [
+                  1794298860000,
+                  1794299039999
+                ]
+              ],
+              "min_open_ms": 1794209220000,
+              "max_close_ms": 1794299039999,
+              "ascending_violations": 0,
+              "gap_intervals": 0,
+              "alignment_violations": 0,
+              "close_after_requested_end": 0
+            },
+            "kline_page": {
+              "end_ms": 1794299039999,
+              "fetched_utc_ns": 1794299092760393869,
+              "forming_dropped": false,
+              "count": 499,
+              "first2_utc_ms": [
+                [
+                  1794209220000,
+                  1794209399999
+                ],
+                [
+                  1794209400000,
+                  1794209579999
+                ]
+              ],
+              "last2_utc_ms": [
+                [
+                  1794298680000,
+                  1794298859999
+                ],
+                [
+                  1794298860000,
+                  1794299039999
+                ]
+              ],
+              "min_open_ms": 1794209220000,
+              "max_close_ms": 1794299039999,
+              "ascending_violations": 0,
+              "gap_intervals": 0,
+              "alignment_violations": 0,
+              "close_after_requested_end": 0
+            },
+            "store_request": {
+              "symbol": "BTCUSDT",
+              "frame": "3m",
+              "end_ms": 1794299039999
+            },
+            "add_input": {
+              "count": 499,
+              "first2_utc_ms": [
+                [
+                  1794209220000,
+                  1794209399999
+                ],
+                [
+                  1794209400000,
+                  1794209579999
+                ]
+              ],
+              "last2_utc_ms": [
+                [
+                  1794298680000,
+                  1794298859999
+                ],
+                [
+                  1794298860000,
+                  1794299039999
+                ]
+              ],
+              "min_open_ms": 1794209220000,
+              "max_close_ms": 1794299039999,
+              "ascending_violations": 0,
+              "gap_intervals": 0,
+              "alignment_violations": 0,
+              "close_after_requested_end": 0
+            },
+            "publication": "PUBLISHED",
+            "history_merge": {
+              "added": 499,
+              "unchanged": 0,
+              "replaced": 0,
+              "refused": 0,
+              "trimmed": 0
+            },
+            "store_return": 499
+          },
+          {
+            "slot": 3,
+            "task_ordinal": 8,
+            "request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "5m",
+              "limit": 499,
+              "end_ms": 1794298799999
+            },
+            "pre_request_exchange": {
+              "now_ms": 1794299090757,
+              "uncertainty_ms": 4
+            },
+            "validated_request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "5m",
+              "limit": 499,
+              "end_ms": 1794298799999
+            },
+            "fault": {
+              "kind": "TIMEOUT",
+              "refusals": 0,
+              "attempts": 0
+            }
+          },
+          {
+            "slot": 4,
+            "task_ordinal": 9,
+            "request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "15m",
+              "limit": 499,
+              "end_ms": 1794298499999
+            },
+            "pre_request_exchange": {
+              "now_ms": 1794299090758,
+              "uncertainty_ms": 4
+            },
+            "validated_request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "15m",
+              "limit": 499,
+              "end_ms": 1794298499999
+            },
+            "fault": {
+              "kind": "TIMEOUT",
+              "refusals": 0,
+              "attempts": 0
+            }
+          },
+          {
+            "slot": 5,
+            "task_ordinal": 6,
+            "request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "30m",
+              "limit": 499,
+              "end_ms": 1794297599999
+            },
+            "pre_request_exchange": {
+              "now_ms": 1794299092756,
+              "uncertainty_ms": 5
+            },
+            "validated_request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "30m",
+              "limit": 499,
+              "end_ms": 1794297599999
+            },
+            "fault": {
+              "kind": "TIMEOUT",
+              "refusals": 0,
+              "attempts": 0
+            }
+          },
+          {
+            "slot": 6,
+            "task_ordinal": 7,
+            "request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "1h",
+              "limit": 499,
+              "end_ms": 1794297599999
+            },
+            "pre_request_exchange": {
+              "now_ms": 1794299093267,
+              "uncertainty_ms": 5
+            },
+            "validated_request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "1h",
+              "limit": 499,
+              "end_ms": 1794297599999
+            },
+            "fault": {
+              "kind": "TIMEOUT",
+              "refusals": 0,
+              "attempts": 0
+            }
+          },
+          {
+            "slot": 7,
+            "task_ordinal": 8,
+            "request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "5m",
+              "limit": 499,
+              "end_ms": 1794298799999
+            },
+            "pre_request_exchange": {
+              "now_ms": 1794299097963,
+              "uncertainty_ms": 5
+            },
+            "validated_request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "5m",
+              "limit": 499,
+              "end_ms": 1794298799999
+            },
+            "fault": {
+              "kind": "TIMEOUT",
+              "refusals": 0,
+              "attempts": 1
+            }
+          },
+          {
+            "slot": 8,
+            "task_ordinal": 9,
+            "request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "15m",
+              "limit": 499,
+              "end_ms": 1794298499999
+            },
+            "pre_request_exchange": {
+              "now_ms": 1794299099121,
+              "uncertainty_ms": 5
+            },
+            "validated_request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "15m",
+              "limit": 499,
+              "end_ms": 1794298499999
+            },
+            "fault": {
+              "kind": "TIMEOUT",
+              "refusals": 0,
+              "attempts": 1
+            }
+          },
+          {
+            "slot": 9,
+            "task_ordinal": 6,
+            "request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "30m",
+              "limit": 499,
+              "end_ms": 1794297599999
+            },
+            "pre_request_exchange": {
+              "now_ms": 1794299099471,
+              "uncertainty_ms": 5
+            },
+            "validated_request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "30m",
+              "limit": 499,
+              "end_ms": 1794297599999
+            },
+            "fault": {
+              "kind": "TIMEOUT",
+              "refusals": 0,
+              "attempts": 1
+            }
+          },
+          {
+            "slot": 10,
+            "task_ordinal": 7,
+            "request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "1h",
+              "limit": 499,
+              "end_ms": 1794297599999
+            },
+            "pre_request_exchange": {
+              "now_ms": 1794299104020,
+              "uncertainty_ms": 6
+            },
+            "validated_request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "1h",
+              "limit": 499,
+              "end_ms": 1794297599999
+            },
+            "fault": {
+              "kind": "TIMEOUT",
+              "refusals": 0,
+              "attempts": 1
+            }
+          },
+          {
+            "slot": 11,
+            "task_ordinal": 8,
+            "request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "5m",
+              "limit": 499,
+              "end_ms": 1794298799999
+            },
+            "pre_request_exchange": {
+              "now_ms": 1794299111449,
+              "uncertainty_ms": 6
+            },
+            "validated_request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "5m",
+              "limit": 499,
+              "end_ms": 1794298799999
+            }
+          },
+          {
+            "slot": 12,
+            "task_ordinal": 9,
+            "request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "15m",
+              "limit": 499,
+              "end_ms": 1794298499999
+            },
+            "pre_request_exchange": {
+              "now_ms": 1794299113575,
+              "uncertainty_ms": 7
+            },
+            "validated_request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "15m",
+              "limit": 499,
+              "end_ms": 1794298499999
+            }
+          },
+          {
+            "slot": 13,
+            "task_ordinal": 6,
+            "request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "30m",
+              "limit": 499,
+              "end_ms": 1794297599999
+            },
+            "pre_request_exchange": {
+              "now_ms": 1794299115958,
+              "uncertainty_ms": 7
+            },
+            "validated_request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "30m",
+              "limit": 499,
+              "end_ms": 1794297599999
+            }
+          },
+          {
+            "slot": 14,
+            "task_ordinal": 7,
+            "request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "1h",
+              "limit": 499,
+              "end_ms": 1794297599999
+            },
+            "pre_request_exchange": {
+              "now_ms": 1794299120209,
+              "uncertainty_ms": 7
+            },
+            "validated_request": {
+              "symbol": "BTCUSDT",
+              "timeframe": "1h",
+              "limit": 499,
+              "end_ms": 1794297599999
+            }
+          }
+        ],
+        "shared_mask_open_at_snapshot": false
+      }
+    },
+    "peer_ports": [
+      [
+        "127.0.0.1",
+        34017
+      ],
+      [
+        "127.0.0.1",
+        34017
+      ]
+    ],
+    "peer_overflow": false,
+    "control_overflow": false
+  },
+  "string_fields": [
+    "state"
+  ],
+  "limits": "Only original observed native scalar stages. HANDLER_GENERATED is separate server-generation data; missing RETURN is not a proven failure or no receipt. No performance/Clock/TCP/financial cause claim."
+}

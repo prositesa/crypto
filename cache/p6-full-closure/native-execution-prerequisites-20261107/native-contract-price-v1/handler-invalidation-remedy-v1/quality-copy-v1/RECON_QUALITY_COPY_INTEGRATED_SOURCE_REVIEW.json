@@ -1,0 +1,169 @@
+{
+  "schema": "recon.integrated-source-review.v1",
+  "status": "OPEN1_SOURCE_ONLY",
+  "reviewer": "Recon /root/recon_takeover; nonauthor of quality implementation",
+  "review_date": "2026-11-10",
+  "source": {
+    "head": "d90d905ccadb29e4e2ecef41e2a58600339ae28d",
+    "tree": "b537f12058e71d7f4b9fb3325804f833acdb6cb2",
+    "product_head": "253ba1f25b7f3add93dc19042cbdd169791c2f22",
+    "comparison_base": "81a7112cd",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-quality-copy-baseline",
+    "author_declared_clean_frozen": true,
+    "current_head_metadata": "d90d905ccadb29e4e2ecef41e2a58600339ae28d",
+    "source_test_sha256": {
+      "src/trader_domain/__init__.py": "0edb7a1f63780a07930d6964bdf193754fe1069e071994de79f55d4266aaf90b",
+      "src/trader_domain/market_source.py": "fe24cf813d6a56dd6b52f8847f6c809fe0856acc4f74e8b409af1ddae383e479",
+      "src/trader/admin/ctl/market_source.py": "b976fba39e501e2f1d043363d7b28e75aca2946930a81e076eeff1f6278c8d3e",
+      "src/trader/risk/market_source.py": "bdfc91e032f763686a7f601ed3ad12db7c1cb351e3751e44f75c5a4153ca7da2",
+      "tests/unit/risk/test_market_source_quality_copy.py": "cc7058f1d945c0bd37cb48047fa99c3d91b7b36517ab9e273c610a12ca9ef6a2"
+    }
+  },
+  "review_scope": {
+    "whole_new_product_delta_read": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/market_source.py",
+      "src/trader/admin/ctl/market_source.py",
+      "src/trader/risk/market_source.py"
+    ],
+    "whole_test_module_read": {
+      "path": "tests/unit/risk/test_market_source_quality_copy.py",
+      "lines": 583,
+      "literal_test_functions": 11,
+      "literal_cases": 20,
+      "runtime_status": "ALL20_UNRUN"
+    },
+    "old_source_chain_read": [
+      {
+        "path": "src/trader/marketdata/publisher.py",
+        "nodes": [
+          "VerdictPublisher.run_pass"
+        ]
+      },
+      {
+        "path": "src/trader/marketdata/state.py",
+        "nodes": [
+          "_QualityPassWriter.publish"
+        ]
+      },
+      {
+        "path": "src/trader/admin/ctl/market_source.py",
+        "nodes": [
+          "BinanceMarketSource._quality_updates",
+          "BinanceMarketSource._source_complete",
+          "BinanceMarketSource._consume"
+        ]
+      },
+      {
+        "path": "src/trader/risk/market_source.py",
+        "nodes": [
+          "_changed",
+          "OwnedMarketController._publish"
+        ]
+      },
+      {
+        "path": "src/trader_domain/market_source.py",
+        "nodes": [
+          "_typed",
+          "_clone",
+          "_copy_market_value",
+          "_SourceOperations",
+          "_checked_market_class_definition",
+          "_require_checked_market_class",
+          "_make_checked_market_copy"
+        ]
+      },
+      {
+        "path": "src/trader_domain/quality_publication.py",
+        "nodes": [
+          "copy_symbol_verdict",
+          "copy_global_verdict",
+          "QualityPassRow",
+          "QualityPassPublication",
+          "copy_quality_pass"
+        ]
+      }
+    ],
+    "method": "Read-only Git/source/AST/packet inspection; no product/test imports or executed hostile controls."
+  },
+  "findings": [
+    {
+      "id": "QUALITY-COPY-HELPER-01",
+      "grade": "SOURCE_BOUNDARY_OPEN",
+      "path": "src/trader_domain/market_source.py",
+      "line": 1248,
+      "title": "New quality metadata guard invokes an unqualified fields dependency",
+      "actual_call_chain": [
+        "Admin._quality_operations or Risk._quality_operations authenticates parent-issued child require",
+        "_require_quality_pass_update -> current at1349",
+        "current loops over captured function roles1248-1259, then invokes original require_class at1285-1286",
+        "_require_checked_market_class validates class surfaces and finally calls module-global fields(kind) at1154"
+      ],
+      "concrete_counterexample_source_only": [
+        "After genuine Domain child completion, replace only trader_domain.market_source.fields with a donor function; leave child require/completion, class surfaces, function Code/closure/defaults and all value data unchanged.",
+        "The new functions/roles tuple1248-1259 includes require_class but does not include fields. Function.__globals__ identity stays the same when this one global binding is replaced, so all new role checks pass.",
+        "The original require_class then invokes the donor at1154 during current(), before prepare constructs the carrier or copy reads its publication slot. A same-original-fields function Code replacement is likewise outside these new roles.",
+        "This is a new metadata-guard dependency edge, not an asserted native failure, financial permission bypass, or sole performance cause."
+      ],
+      "existing_narrow_precedent": {
+        "path": "src/trader_domain/market_source.py",
+        "line": 1177,
+        "detail": "Unchanged checked2kind copy already includes (fields, fields) in its finite original function roles before invoking the same require_class helper."
+      },
+      "minimal_correction": [
+        "Add only the existing fields binding/function witness to _complete_quality_pass_update.functions, using the existing _checked_market_function_role and current role validation. No new registry/checker/framework, no old helper body change.",
+        "Add bounded alias and same-function-Code donor controls at the actual quality-update boundary, asserting donor0, refusal, exact restoration, then genuine healthy completion. Preserve the existing20 payloads/oracles and source algorithm."
+      ],
+      "not_executed": true
+    }
+  ],
+  "independent_mechanical_checks": {
+    "whole_module_inverses_against_81a7112cd": {
+      "domain_parent_old_prefix_exact": true,
+      "domain_market_source_only_declared_imports_new_data_EOF_union_member": true,
+      "admin_only_imports_EOF_and_middle_copy_block": true,
+      "risk_only_imports_EOF_and_copy_selection_block": true
+    },
+    "domain_old_functions_ast_exact": 49,
+    "domain_old_classes_ast_exact": 40,
+    "checked2kind_old_helpers_ast_exact": true,
+    "only_changed_existing_functions": [
+      "BinanceMarketSource._quality_updates",
+      "OwnedMarketController._publish"
+    ],
+    "admin_original_candidate_invocation_and_invalidation_tail_exact": true,
+    "risk_original_owner_completion_CAS_fences_discard_order_exact": true,
+    "test_old12_functions_and_Copies_class_ast_exact": true,
+    "test_expected_window_copy_count_constant_2_to_1_explicit": true,
+    "reserved_request_absent": true,
+    "paths_only_4product_1test_3docs": true
+  },
+  "bounded_positive_source_disposition": [
+    "Original Store first full strict graph copy, independent Store legacy/global copies and predecessor/abort/end remain unchanged.",
+    "Admin retains exact candidate/source invocation identity and carries only the selected publication reference in the new frozen DATA record.",
+    "Terminal new copy calls original _copy_market_value for a complete strict QualityPassPublication and separately copies nonexcluded legacy SymbolVerdict/global outputs; private Root and producer/public captures remain detached by construction.",
+    "Original real owner/pending/claimed/current completion and update-tuple identity remain publication authority. The DATA carrier and operation query do not mint completion, Root, Clock, lease or permission.",
+    "Original off-lock work, financial winner Root CAS, no-rebase one-attempt discard and failure abort/end are preserved. The new record adds no cache or already-copied grant.",
+    "Parent stdlib origin is fixed to the Domain child, requires actual module EOF caller before issuing once, and authenticates child require/completion/class/Code before consumer invocation. Current cold jointalias/Code tests match that bounded edge; they do not prove arbitrary interpreter/global tamper resistance."
+  ],
+  "evidence_read_and_hash_verified": {
+    "UID_QUALITY_FROZEN_DOCS_SUCCESSOR.json": "da6065f900d0e285ec173993a7f66782141c79d0e0614ecb77f9057ce03c5d1d",
+    "UID_QUALITY_SOURCE_PROOF.json": "9102b1f1a29a64556dca4fb8ff7348db0848fddc51b525772547f17633b719e5",
+    "UID_QUALITY_NODE_INVERSES.json": "685d28e531ceaca18900a5b0abe7e10e88749846fb90be1dc00da0a09442152b",
+    "UID_QUALITY_FINAL_STATIC.json": "25f342cf428ded85972983e786bed6381cdaccb28f59cbdda8f96231010d8a5d"
+  },
+  "protected_name_boundary": {
+    "protected_name": "deploy/router/bootstrap.toml",
+    "opened_statted_hashed_or_read_by_reviewer": false,
+    "physical_proof_credit": "NONE added by this source review; selected source/test5 only were hashed",
+    "metadata_policy": "2564 Git/index entries versus2563 included physical files; protected content UNQUALIFIED",
+    "prior_recorder_claim": "Historical all2564 physical claim is rejected/superseded by d90/92bb; no historical protected SHA borrowed as current proof",
+    "current_physical_recorder_not_run": true
+  },
+  "limits": [
+    "All20 current runtime controls remain UNRUN. Source OPEN1 must be fixed or precisely refuted before source review closure.",
+    "Current Root DEFAULT PG is separate evidence owned by Root; no PG/test/native/Docker/build/router/secret or inbox mechanism was invoked by reviewer.",
+    "Prior d312 old5 actual passes and H1-H5 baseline stay historical bounded evidence; no new pass or whole gate credit created.",
+    "No claimed runtime speedup, TCP/socket/Clock cause, FIRST_PRIMARY success, PAPER readiness, phase closure, verified merge or deployment acceptance."
+  ]
+}

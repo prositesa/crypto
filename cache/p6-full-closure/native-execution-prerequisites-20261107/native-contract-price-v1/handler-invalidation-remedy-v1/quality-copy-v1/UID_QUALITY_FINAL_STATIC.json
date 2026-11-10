@@ -1,0 +1,67 @@
+{
+  "status": "STATIC5_GREEN",
+  "checks": [
+    {
+      "name": "ruff",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/__init__.py",
+        "src/trader_domain/market_source.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/risk/market_source.py",
+        "tests/unit/risk/test_market_source_quality_copy.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "format",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/__init__.py",
+        "src/trader_domain/market_source.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/risk/market_source.py",
+        "tests/unit/risk/test_market_source_quality_copy.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "src/trader_domain/__init__.py",
+        "src/trader_domain/market_source.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/risk/market_source.py",
+        "tests/unit/risk/test_market_source_quality_copy.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_sha256": {
+    "src/trader_domain/__init__.py": "0edb7a1f63780a07930d6964bdf193754fe1069e071994de79f55d4266aaf90b",
+    "src/trader_domain/market_source.py": "fe24cf813d6a56dd6b52f8847f6c809fe0856acc4f74e8b409af1ddae383e479",
+    "src/trader/admin/ctl/market_source.py": "b976fba39e501e2f1d043363d7b28e75aca2946930a81e076eeff1f6278c8d3e",
+    "src/trader/risk/market_source.py": "bdfc91e032f763686a7f601ed3ad12db7c1cb351e3751e44f75c5a4153ca7da2",
+    "tests/unit/risk/test_market_source_quality_copy.py": "cc7058f1d945c0bd37cb48047fa99c3d91b7b36517ab9e273c610a12ca9ef6a2"
+  },
+  "no_tests_imports_PG_native_build": true
+}

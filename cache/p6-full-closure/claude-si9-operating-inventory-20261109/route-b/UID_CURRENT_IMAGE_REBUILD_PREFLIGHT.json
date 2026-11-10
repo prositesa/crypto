@@ -1,0 +1,180 @@
+{
+  "actual_existing_paths": {
+    "corrected_reader_controls": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\si9b_census_s1_controls.py",
+    "corrected_static_reader": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\si9b_image_census_s1.py",
+    "old_builder": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\si9b_build.py",
+    "old_context": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\si9b-image-8e96edfe\\context",
+    "old_record": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\IMAGE_BUILD_RECORD.json",
+    "retained_wheels": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\si9-context-3a37\\wheels",
+    "source_bootstrap_tool": "scripts/deploy/build_sbox_bootstrap.py",
+    "source_context_tool": "scripts/deploy/build_image_context.py"
+  },
+  "cache_evidence_hashes": {
+    "IMAGE_BUILD_RECORD.json": "5ea58fd7f1aec8bc1bd3200b852727639d53c6425220dbb515e1e54fb4ffa720",
+    "IMAGE_BUILD_RUN1_NOTE.txt": "ec946db32b73c0017c1dc423cc2a6e09506d81faf400b2201d78d9ac86bfeecd",
+    "IMAGE_CENSUS_SIDECAR.json": "8fa1d2bf1439b9a0216be83502bba55fd96615b5db27da33da08658243eca62e",
+    "si9b_build.py": "5909a127bc847e55d8b50a462c5e585d9f34ef96a1b3bed3a8393f9866c91d60",
+    "si9b_census_s1_controls.py": "681d0f9c9af1d8959d10733894216ba8e8feba641acaa76ee37296ae2bf5f305",
+    "si9b_image_census.py": "79935cc2d7e84e12946c14f572d1384c607ba67cc9da107a128f16591120b235",
+    "si9b_image_census_s1.py": "0b9e89620cdd1bbfe81e949ae1f164ee8c8c4935e4dd370c03ac7409de86b385"
+  },
+  "current_source_hashes": {
+    "deploy/router/Dockerfile": "bbe6a7b02788d2352f4431cec57da8180d4e3477ff23b9efd743808156ce9123",
+    "deploy/router/README.md": "7de2b6cec493f8b73d7609bf159f5b8bf534996df896f1a5963c4c7ace3c1810",
+    "scripts/container_checks.py": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+    "scripts/router_test_image.py": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+    "tests/safebox/approve/test_pairing_root_reference.py": "26d72a6bb31edf2e8398587a0f90b2e3e99b7310b492adbd3f079f2d46a1b401",
+    "tests/unit/deploy/test_image_context.py": "16973347f809a9bd4a49d209ab7a85bc99360eec8806c401318c9418c3ce5014",
+    "tests/unit/deploy/test_image_release_coupling.py": "874217947bfbc4f22bd95aa3c87a3b8104900e14a4a10ca729a362658296d944",
+    "tests/unit/deploy/test_image_role_kernel_view.py": "7997e3f02006f27193afa1d871af604ba0fcffacc6812dd74f30754d11d517be",
+    "tests/unit/deploy/test_safebox_bootstrap_context.py": "280a15cc58d21ec70dbd164f9a9a5733f00b774d5eb8f3b3309910e9d72b6623",
+    "tests/unit/deploy/test_safebox_pair_client.py": "d166742074a5b3f7054af2ad88307cccdabe0b0cfb0ae688becbbe870d7bb694"
+  },
+  "existing_commands_not_executed": {
+    "build_template": "docker buildx build --platform linux/arm64 --provenance=false --sbom=false --load -t trader-vps:0.2.1-si9b-8c13362b <NEW_WORK>/context",
+    "candidate_not_created": true,
+    "context_template": "C:/Python314/python.exe -I <FROZEN_W>/scripts/deploy/build_image_context.py --source <NEW_WORK>/context-input --inventory <NEW_WORK>/context-inventory.json --wheelhouse <NEW_WORK>/wheels --output <NEW_WORK>/context --platform manylinux_2_41_aarch64",
+    "default_pg": [
+      "C:/Python314/python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9b-image-8c13362b"
+    ],
+    "export_template": "docker save trader-vps:0.2.1-si9b-8c13362b -o <NEW_CANDIDATE>/trader-vps-0.2.1-si9b-8c13362b-arm64.tar",
+    "freeze_candidate": [
+      "git",
+      "-c",
+      "core.fsmonitor=false",
+      "worktree",
+      "add",
+      "--detach",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9b-image-8c13362b",
+      "8c13362bbb7af8f33f0a16103cc9c5a1e84a4346"
+    ],
+    "inspect_template": "docker image inspect trader-vps:0.2.1-si9b-8c13362b",
+    "next_command_condition": "Root claim/final-source/defaultPG qualification first; these are existing-command candidates, NOT executed or released build instructions."
+  },
+  "finite_pin_boundaries": {
+    "KIT": "Measured new image/archive/census expected hashes, paths, source HEAD/tree/file table and stage manifests; old2adc/52a artifacts remain historical, no user macros/unreviewed final stage.",
+    "bootstrap": "new wheel, source.json and embedded MF/current package census; no active release/slot permission from bootstrap version0.",
+    "image_version": "Existing Dockerfile label0.2.1 and source-head suffixed tag recipe; official release/version disposition remains Root-owned.",
+    "kernel": "supervisor.py exact8aa667 unchanged; no automatic Kernel SHA change from IMAGE/wheel delta.",
+    "source": "Actual R8-linked opaque_root and hardcoded cleanup/transition paths in native table helpers plus DATA fixtures, actual tool hashes and native oracleAST require per-node source proof; oldda70 cannot be assumed if native literals change.",
+    "transport": "Use NEW unique host tar/upload directory, keep original trader-vps-si9b-arm64.tar basename only as governed transport ABI; preserve old52a bytes. Optional to_docker_archive fallback only after actual RouterOS refusal/Root disposition, hash/R8/review changes again."
+  },
+  "finite_sequence": [
+    "Root fixes one immutable coherent source identity (8c code or explicitly qualified doc-only successor), claims its own clean DETACHED build W, complete RAW Gitblob/SHA256 inventory before/after. Existing author W/doc union not a moving build input. GIT_OPTIONAL_LOCKS=0 avoids old own index refresh; never relabel the retained run1 UNQUALIFIED.",
+    "Run CURRENT canonical default pregate on that exact frozen W; consume actual affected paths including architecture and image/context/bootstrap/release/role contracts before costly build. Reuse exact prior qualified inputs only; no baseoverride or forced scope. This preflight runs none.",
+    "Use existing builder sequence: git archive exact HEAD -> complete frozen context-input and inventory; copy exactly retained four wheels only after current locked hashes/RECORD/platform checks. No downloads or credentials for pure context generation.",
+    "Invoke current frozen build_image_context.py CLI below; it independently rechecks source/wheels before+after, rejects symlinks/special/unlisted/private paths, publishes only new owned output. Regenerated32 payload entries plus manifest must be fully measured and linked to source inventory.",
+    "Root creates a bounded SUCCESSOR of existing hardcoded si9b_build.py with ONLY exact chosen HEAD/frozen W/new output/tag/record constants; preserve old driver/record/context/tars. Do NOT run old hardcoded8e driver as if current; do not overwrite stable old upload-copy. Same actual recipe, no new builder/framework.",
+    "Use existing buildx build command with linux/arm64 --provenance=false --sbom=false --load; base/cache/dependencies must match original. No --no-cache/no blind package refresh acceptance. If reviewed layer606 differs, STOP/quarantine built output before export/transport; never repin the layer to pass.",
+    "Inspect image config/layers/architecture/entrypoint/volumes, export NEW tar, stream actual SHA256/size/R8 and compare unique upload candidate byte-for-byte. Tag/paths include source head, tar-derived R8 is measured separately. No new tar SHA or size guessed.",
+    "Run governed successor of CORRECTED S1 static census, using actual new record/tar/context/readers/source, preserving existing checks and hostile return-code controls. Static archive/wheel/layer/MF/ownership/ABI/KAT-text census only; unchanged reader bytes may reuse mechanism evidence but new image output must be read.",
+    "Only after Root reviews measured image/census: release finite native-table/image-record/expected-imagehash/R8-prefix/probe-pin/oracleAST and KIT stage1/final rebind successor. Derive actual changed pins; not global52a substitution or metadata-only image acceptance. Qualify affected source/protocol controls first.",
+    "Actual U0 APIs/getters/log configuration/carrier and U1 IDs/modes remain measured prerequisites. Root-owned staged ACK follows those actual captures, never an already-approved initial ACK. No transport/role/user effects or protected .3 window are authorized by this recipe."
+  ],
+  "format": "uid.current-p6-image-rebuild-readonly-preflight.v1",
+  "held_source_inputs": {
+    "deploy/router/supervisor.py": "8aa667ea63997e556461d40c191d53646afc5cff0b50d46108b363f0d3a4db53",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+    "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d"
+  },
+  "holds": [
+    "No build/import/tests/gates/worktree/source edits/router/deploy/image/device acts by reviewer.",
+    "Old builder hardcodes record and stable upload outputs: preserve before any governed successor, no rerun-overwrite.",
+    "Reviewed base digest does not pin newly fetched apt packages; package-layer mismatch is STOP, not acceptance.",
+    "Image runtime/API/getters/modes/log/whole-container exit/carrier/current actual ACK size and protected window remain HOLD.",
+    "No full5/6 or performance/readiness claim."
+  ],
+  "input_closure": {
+    "base_manifest_digest": "sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604",
+    "bootstrap": "Regenerate deterministic trader_safebox_bootstrap-0-py3-none-any.whl +source.json from EVERY current src/trader_safebox byte, embedded census and RECORD. No old wheel/source.json reuse or candidate SHA invented.",
+    "context_manifest_additional_file": true,
+    "context_payload_files_excluding_manifest": 32,
+    "core_subset": "Original closed AST-only decoder over exact three venue trade_endpoints.py; no Core imports/evaluation.",
+    "lock_sha256": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "locked_wheels": {
+      "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+      "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+      "pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+      "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+    },
+    "reviewed_first_RUN_layer": "sha256:606321e1d77036d0a37a0405d7318a24e75403e6d2b93bb05fc756e977ad9c63",
+    "router_allowlist": [
+      ".dockerignore",
+      "Dockerfile",
+      "adv12_keyowner.py",
+      "adv12_pins.py",
+      "bootstrap.example.toml",
+      "brain_account_homes.py",
+      "brain_account_operations.py",
+      "brain_clock_probe.py",
+      "brain_release.py",
+      "brain_root_policy.py",
+      "brain_runtime_policy.py",
+      "brain_spawn_helper.py",
+      "brain_startup.py",
+      "brain_startup_coordinator.py",
+      "entrypoint.sh",
+      "health.sh",
+      "profile.sh",
+      "release_manifest.py",
+      "safebox_state.py",
+      "sbox_health.py",
+      "sshd_config",
+      "supervisor.py",
+      "supervisor_image.py",
+      "wrappers.sh"
+    ],
+    "router_allowlist_count": 24
+  },
+  "native_test_boundary": {
+    "actual_required": "Changed Python/runtime/FD/Root socket/UID/role/filesystem semantics require native Linux x86 development and official native aarch64 trader-test .3 run through canonical wrapper; actual RouterOS role/image/getter/mode/log requirements require governed user captures, not Docker or source inference. Reuse old passes only if actual inputs unchanged.",
+    "build_only": "Dockerfile RUN performs OS account/package provisioning and venv/pip --no-index --no-deps --no-compile installation. Cross-platform build utilities are BUILD, not product tests; no RUN pytest/trader selftest/role command exists. Prefer reviewed cached package layer; actual layer must hold.",
+    "current_reusable": "Exact e277exec4 local+ARM4 and SI8pair98/health18 receipts remain bounded component evidence; not automatically acceptance of new wheel/image or full cohort.",
+    "forbidden": "Never docker run --platform linux/arm64 pytest/smoke/product import/role selftest on laptop; no emulated ARM acceptance.",
+    "host_pure_data": "Context/wheel ZIP/RECORD/core subset assembly, full byte inventories, hash checks and S1 archive/layer census can run offline on development host; no project product imports or image entrypoint."
+  },
+  "old_image_not_reusable": {
+    "bytes": 168735744,
+    "direct": [
+      {
+        "current_sha256": "f558e661c3585fb6635c33949d5f3bdfa7cbade4cb8860b237e726b949f3d9ea",
+        "old_sha256": "0f75b3b87a778b52bd09232e7931d779d178e65aede2c04e1d1c44076af6fc7b",
+        "path": "deploy/router/safebox_state.py"
+      },
+      {
+        "current_sha256": "07216898455b7677f052bce5ac4d3e8cb9e623caeff43a60fb90b87ef8ca4905",
+        "old_sha256": "865e3eaf31e8f6b3932e2e34f312710f624069d16d507c8bca86c8aa29aba02b",
+        "path": "deploy/router/supervisor_image.py"
+      }
+    ],
+    "reason": "Measured current2directCOPY inputs and3bootstrap package members differ. Kernel equality is not image equality.",
+    "tar_sha256": "52a281349ff27fb80caa898f0ed18d1ca39f741785a111951dfa341e3ddea2e6",
+    "wheel_members": [
+      {
+        "current_sha256": "8e74191dd0210e86bb35bb8af0004d5901eeeecee783df1768b9c63b94e3cda5",
+        "member": "trader_safebox/approve/pairing.py",
+        "old_sha256": "c9ffccd1905ce9c6fa5f04699976d7deed4d8dc693a02e0f57ac0c33ae96fad4"
+      },
+      {
+        "current_sha256": "9912924d7104abcf5b865ad8d665d1ac080e425055a610117b6e44b272e3ee5b",
+        "member": "trader_safebox/sbx.py",
+        "old_sha256": "00d0f1fc786fdcdbf8199d7effac77f4124884cae66a152b80ca12f15a4954e6"
+      },
+      {
+        "current_sha256": "096eeb325010b5e4c99c5516a2afa4343eaf6568cc29d7c7b6a2aef5a4cdd94f",
+        "member": "trader_safebox/data/MANIFEST.toml",
+        "old_sha256": "9070eeb7997cc7e707fdd5f533ce6edb447cd129fb9b6f1850063cecc1010d7e"
+      }
+    ]
+  },
+  "source_head": "8c13362bbb7af8f33f0a16103cc9c5a1e84a4346",
+  "status": "READONLY_RECIPE_NO_BUILD_OR_RUN_NOT_READY",
+  "table_sha256": "0634f2f97e86cff522f62c92758641ccea612077b56358165777f4fc8a74dd67"
+}

@@ -1025,6 +1025,12 @@ class BinanceMarketSource:
         operations = function()
         keeper = self._hub_required()._schedule  # noqa: SLF001 - same original synchronous keeper
         schedule, mono = keeper._source_schedule, keeper._source_schedule_mono  # noqa: SLF001
+        if (
+            schedule is not None
+            and mono is not None
+            and OwnedSession is not operations.schedule_session_type()
+        ):
+            raise TypeError("the original schedule session constructor is required")
         sessions = () if schedule is None or mono is None else self._sessions()
         return (
             operations.prepare_schedule(

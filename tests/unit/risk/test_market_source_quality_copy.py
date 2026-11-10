@@ -1283,3 +1283,109 @@ def test_row_key_method_code_is_original_before_terminal_key_use(
     assert error is not None
     assert str(error) == "the defining row copy function is required"
     assert quality_parent._require_quality_copy_origin().copy_row(prepared).value is not None
+
+
+@contextmanager
+def _watch_original_session_constructor(
+    kind: type[quality_source.OwnedSession],
+) -> Iterator[list[int]]:
+    function = vars(kind)["__init__"]
+    assert type(function) is FunctionType
+    actual = function.__code__
+    owner = get_ident()
+    entries: list[int] = []
+    monitor = sys.monitoring
+    tool = next((i for i in range(5, -1, -1) if monitor.get_tool(i) is None), None)
+    assert tool is not None
+    monitor.use_tool_id(tool, "original-session-preinvoke-only")
+    previous_mask = monitor.get_local_events(tool, actual)
+    assert previous_mask == 0
+    assert monitor.get_events(tool) == 0
+
+    def entered(code: CodeType, _offset: int) -> None:
+        if code is actual and get_ident() == owner:
+            assert len(entries) < MAX_WINDOW_COPIES
+            entries.append(1)
+
+    previous = monitor.register_callback(tool, monitor.events.PY_START, entered)
+    try:
+        monitor.set_local_events(tool, actual, monitor.events.PY_START)
+        yield entries
+    finally:
+        monitor.set_local_events(tool, actual, previous_mask)
+        monitor.register_callback(tool, monitor.events.PY_START, previous)
+        monitor.free_tool_id(tool)
+
+
+@pytest.mark.parametrize(
+    "damage", ["domain-alias", "constructor-alias", "constructor-code", "consumer-alias"]
+)
+def test_primed_actual_schedule_session_constructor_is_checked_before_invocation_and_restores(
+    damage: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = _captured_world()
+    _drive_row(world, "schedule")
+    keeper = world.hub._schedule
+    assert keeper._source_schedule is not None
+    assert world.hub._store._source_sessions
+    finance = world.finance()
+    original = quality_source.OwnedSession
+    calls: list[object] = []
+
+    def donor(*args: object, **_kwargs: object) -> object:
+        calls.append(args)
+        raise AssertionError("preinvoke session constructor donor executed")
+
+    error: BaseException | None = None
+    with _watch_original_session_constructor(original) as entries, monkeypatch.context() as patch:
+        if damage == "domain-alias":
+            patch.setattr(quality_source, "OwnedSession", donor)
+        elif damage == "consumer-alias":
+            patch.setattr(bridge, "OwnedSession", donor)
+        elif damage == "constructor-alias":
+            patch.setattr(original, "__init__", donor)
+        else:
+            _taint_row_function_code(
+                patch, vars(original)["__init__"], _row_constructor_code_donor(None), calls
+            )
+        try:
+            _drive_row(world, "schedule")
+        except (TypeError, RuntimeError) as caught:
+            error = caught
+    assert calls == []
+    assert entries == []
+    assert error is not None
+    assert "original" in str(error) or "defining" in str(error)
+    assert quality_source.OwnedSession is original
+    assert vars(bridge)["OwnedSession"] is original
+    assert world.finance() == finance
+    assert keeper._source_operations._active == 0
+    assert all(slot.pending is None for slot in keeper._source_operations._slots.values())
+    with _watch_row_copies("schedule") as restored:
+        _drive_row(world, "schedule")
+    assert restored.windows == [(1, MarketSourcePublishStatus.PUBLISHED)]
+    assert not restored.active
+    assert not restored.unexpected
+    assert world.finance() == finance
+
+
+def test_issued_schedule_session_metadata_slot_rejects_callback_donation_before_return() -> None:
+    operations = quality_parent._require_quality_copy_origin()
+    original = operations.schedule_session_type
+    calls: list[object] = []
+
+    def donor() -> type[quality_source.OwnedSession]:
+        calls.append(())
+        raise AssertionError("session metadata callback donor executed")
+
+    try:
+        object.__setattr__(operations, "schedule_session_type", donor)
+        with pytest.raises(TypeError, match="original row pass operations"):
+            quality_parent._require_quality_copy_origin()
+    finally:
+        object.__setattr__(operations, "schedule_session_type", original)
+    assert calls == []
+    assert (
+        quality_parent._require_quality_copy_origin().schedule_session_type()
+        is quality_source.OwnedSession
+    )

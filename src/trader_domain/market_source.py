@@ -1262,6 +1262,7 @@ class _QualityPassOperations:
         _SchedulePassUpdate,
     ]
     copy_row: Callable[[object], _InstrumentUpdate | _ScheduleUpdate]
+    schedule_session_type: Callable[[], type[OwnedSession]]
 
 
 type _RowPassFunctions = tuple[
@@ -1274,6 +1275,7 @@ type _RowPassFunctions = tuple[
         _SchedulePassUpdate,
     ],
     Callable[[object], _InstrumentUpdate | _ScheduleUpdate],
+    Callable[[], type[OwnedSession]],
     Callable[[type[object]], None],
     Callable[[_QualityPassOperations], None],
 ]
@@ -1393,7 +1395,14 @@ def _complete_row_pass_copy(
     current = _make_row_pass_metadata()
     row_kinds = (_InstrumentPassUpdate, _SchedulePassUpdate)
     row_slots = tuple(tuple(vars(kind)[item.name] for item in fields(kind)) for kind in row_kinds)
-    holder_names = ("prepare", "copy", "prepare_instrument", "prepare_schedule", "copy_row")
+    holder_names = (
+        "prepare",
+        "copy",
+        "prepare_instrument",
+        "prepare_schedule",
+        "copy_row",
+        "schedule_session_type",
+    )
     holder_slots = tuple(vars(_QualityPassOperations)[name] for name in holder_names)
     slot_rows = tuple(
         (kind, item.name, descriptor)
@@ -1411,6 +1420,11 @@ def _complete_row_pass_copy(
     ):
         raise TypeError("the original row pass slot is required")
     time_basis = OriginalTimeBasis.HOST_UTC_UNMAPPED
+    original_session_type = OwnedSession
+
+    def schedule_session_type() -> type[OwnedSession]:
+        current(_SchedulePassUpdate)
+        return original_session_type
 
     def prepare_instrument(
         symbol: str,
@@ -1456,7 +1470,14 @@ def _complete_row_pass_copy(
         current(kind)
         return result
 
-    expected = (prepare, copy, prepare_instrument, prepare_schedule, copy_row)
+    expected = (
+        prepare,
+        copy,
+        prepare_instrument,
+        prepare_schedule,
+        copy_row,
+        schedule_session_type,
+    )
 
     def check_holder(operations: _QualityPassOperations) -> None:
         if any(
@@ -1465,7 +1486,14 @@ def _complete_row_pass_copy(
         ):
             raise TypeError("the original row pass operations are required")
 
-    return prepare_instrument, prepare_schedule, copy_row, current, check_holder
+    return (
+        prepare_instrument,
+        prepare_schedule,
+        copy_row,
+        schedule_session_type,
+        current,
+        check_holder,
+    )
 
 
 def _complete_quality_pass_update() -> tuple[object, Callable[[object], _QualityPassOperations]]:
@@ -1545,11 +1573,16 @@ def _complete_quality_pass_update() -> tuple[object, Callable[[object], _Quality
         return result
 
     current()
-    prepare_instrument, prepare_schedule, copy_row, row_current, check_holder = (
-        _complete_row_pass_copy(prepare, copy)
-    )
+    (
+        prepare_instrument,
+        prepare_schedule,
+        copy_row,
+        schedule_session_type,
+        row_current,
+        check_holder,
+    ) = _complete_row_pass_copy(prepare, copy)
     operations = _QualityPassOperations(
-        prepare, copy, prepare_instrument, prepare_schedule, copy_row
+        prepare, copy, prepare_instrument, prepare_schedule, copy_row, schedule_session_type
     )
     operation_roles = tuple(
         _checked_market_function_role(None, fn)
@@ -1560,6 +1593,7 @@ def _complete_quality_pass_update() -> tuple[object, Callable[[object], _Quality
             prepare_instrument,
             prepare_schedule,
             copy_row,
+            schedule_session_type,
             row_current,
             check_holder,
         )

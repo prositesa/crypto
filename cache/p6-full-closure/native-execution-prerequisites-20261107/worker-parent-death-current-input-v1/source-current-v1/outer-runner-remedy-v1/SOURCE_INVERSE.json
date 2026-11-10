@@ -1,0 +1,58 @@
+{
+  "status": "SOURCE_INVERSE_TRUE_RUNTIME_UNRUN",
+  "baseline_head": "0b1a013b15abcbab86fab934298e8e80628740ea",
+  "baseline_sha256": "f01cfeec06e2a39dcc689246ba311bcdaaa0856226d032e58c2edfbc2a285160",
+  "source_sha256": "e0b09203d512bcd536a0fb47b32abcf3b189471b4b10593c6598d2a476b05b1b",
+  "lines_before": 604,
+  "lines_after": 600,
+  "whole_module_raw_inverse": "Exact after restoring ONLY one original outer call and unused subprocess import",
+  "all_other_definitions_literal": [
+    "_helper",
+    "_read",
+    "_pidfds",
+    "_subreaper",
+    "_worker",
+    "_parent",
+    "_proc_point",
+    "_native_point",
+    "_origin_current",
+    "_adopted_current",
+    "_missing_children_list",
+    "_session_children",
+    "_retire_adopted",
+    "_scenario",
+    "_lost_birth_coordinator",
+    "_guard_coordinator",
+    "_control_result",
+    "test_unregistered_live_child_cleanup_keeps_original_failure",
+    "test_adopted_guard_refuses_changed_metadata_before_signal"
+  ],
+  "original_outer_function": "DECLARED_INVERSE_ONE_CALL_ONLY_NOT_LITERAL",
+  "assert_count": 90,
+  "all_assert_AST_order_held": true,
+  "all_original_case_payloads_and3_8_15_held": true,
+  "parametrize_names": [
+    "case",
+    "damage"
+  ],
+  "reserved_request": false,
+  "whole_cases": 10,
+  "old_cases": 4,
+  "new_cases": 6,
+  "shared_runner": {
+    "path": "tests\\unit\\scaffold\\test_hypothesis.py",
+    "sha256": "f3d243b2fe62b6e82bfbaa19b48ec6063568fd8dfa8dde8c78a3458fc296f427",
+    "function_sha256": "57c5bf2604daf247778511af813b6a4742d1c6b462b091d847753df588ccb75f",
+    "signature": "command: list[str], *, cwd: Path, env: dict[str, str], timeout_s: float",
+    "return_contract": "subprocess.CompletedProcess[str], original strict UTF-8, original process-session timeout+reap; no project imports executed"
+  },
+  "semantic_adapter": "Same original argv; cwd=Path.cwd() and env=dict(os.environ) make inherited values explicit. Original check=False result contract preserved: run_bounded returns nonzero, original assertions still judge it. Existing shared own-session runner retains start_new_session=True; outer timeout remains15.",
+  "pg_baseline": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\worker-parent-death-current-input-v1\\source-current-v1\\current-pregate\\RESULT.json",
+    "sha256": "17b11e094ffcd13218ca5549bb22740a9f4ee09d0f2aa4f34d564ff84722af88",
+    "status": "Root actual RED1/sourceheld2488/affected0; no retest by author"
+  },
+  "compile_only": true,
+  "scope": "Test1+AGENTS+branchHANDOFF only; production/helper/shared runner unchanged; no full-physical-tree claim",
+  "runtime": "ALL10 current cases UNRUN; original4 old native evidence not replayed or upgraded"
+}

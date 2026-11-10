@@ -1,0 +1,36 @@
+{
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "b8c031",
+        "wall_time_seconds": 0.7800611,
+        "exit_code": 0,
+        "original_token_count": 7,
+        "output": "1 file already formatted\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "c691cf",
+        "wall_time_seconds": 0.7106576,
+        "exit_code": 1,
+        "original_token_count": 82,
+        "output": "too-many-statements: Too many statements (51 > 50)\n   --> tests\\unit\\deploy\\test_brain_worker_parent_death.py:489:5\n    |\n489 | def _guard_coordinator(damage: str) -> dict[str, object]:\n    |     ^^^^^^^^^^^^^^^^^^\n490 |     assert damage in _DAMAGES\n491 |     assert os.getuid() == os.geteuid() == 1000\n    |\n\nFound 1 error.\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "bf266a",
+        "wall_time_seconds": 1.6793907,
+        "exit_code": 0,
+        "original_token_count": 11,
+        "output": "Success: no issues found in 1 source file\r\n"
+      }
+    }
+  ],
+  "source_sha256": "2c92c48beab81e2a40595e1a38a036f677c1e4f83264147484c834704b5885db",
+  "grade": "FORMAT_MYPY_GREEN_RUFF_NEWHELPER_STATEMENTS51_RED1"
+}

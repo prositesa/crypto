@@ -1,0 +1,170 @@
+diff --git a/src/trader_domain/market_source.py b/src/trader_domain/market_source.py
+index 8c3bfc20c..7fdb345b5 100644
+--- a/src/trader_domain/market_source.py
++++ b/src/trader_domain/market_source.py
+@@ -274,7 +274,7 @@ def _clone(value: object) -> object:  # noqa: C901, PLR0911, PLR0912 - closed na
+             _InvalidationUpdate,
+         ):
+             raise TypeError("unsupported original market dataclass")
+-        hints = get_type_hints(kind)
++        hints = dict(kind.__annotations__)
+         try:
+             raw = {
+                 item.name: _typed(getattr(value, item.name), hints[item.name])
+diff --git a/tests/unit/risk/test_market_source_quality_copy.py b/tests/unit/risk/test_market_source_quality_copy.py
+index 5b8b58aff..db44bf81a 100644
+--- a/tests/unit/risk/test_market_source_quality_copy.py
++++ b/tests/unit/risk/test_market_source_quality_copy.py
+@@ -14,7 +14,7 @@ from contextlib import contextmanager
+ from dataclasses import dataclass, field, fields
+ from pathlib import Path
+ from types import FunctionType
+-from typing import TYPE_CHECKING, Any, cast, get_type_hints
++from typing import TYPE_CHECKING, Any, TypeAliasType, cast, get_args, get_type_hints
+ 
+ import pytest
+ 
+@@ -1520,3 +1520,143 @@ def test_actual_owned_fresh_annotations_keep_strict_nested_fields_and_missing_sh
+     assert healthy is not original
+     field_name = "snapshot" if row == "instrument" else "schedule"
+     assert getattr(healthy, field_name) is not getattr(original, field_name)
++
++
++@pytest.mark.parametrize(
++    "kind_name",
++    [
++        "BookTop",
++        "MarkPriceTick",
++        "SessionState",
++        "SymbolSnapshot",
++        "TradingSchedule",
++        "ConnectionFacts",
++        "BookView",
++        "BookFacts",
++        "RestProof",
++        "Candle",
++        "CandleGap",
++        "SeriesFacts",
++        "InstrumentKey",
++        "OwnedListing",
++        "OwnedRiskListing",
++        "OwnedSchedule",
++        "OwnedSession",
++        "OwnedInstrument",
++        "OwnedConnection",
++        "OwnedBook",
++        "OwnedSeries",
++        "OwnedContractPrice",
++        "OwnedInvalidation",
++        "MarketSourceFrame",
++        "_ListingUpdate",
++        "_RiskListingUpdate",
++        "_ScheduleUpdate",
++        "_InstrumentUpdate",
++        "_ConnectionUpdate",
++        "_BookUpdate",
++        "_SeriesUpdate",
++        "_SeriesContractPriceUpdate",
++        "_WatchUpdate",
++        "_SeriesBindingUpdate",
++        "_QualityUpdate",
++        "_InvalidationUpdate",
++    ],
++)
++def test_all_original_clone_dataclasses_have_fresh_complete_resolved_own_hints(
++    kind_name: str,
++) -> None:
++    kind = cast("type[object]", vars(quality_source)[kind_name])
++    original = kind.__annotations__
++    fresh = dict(original)
++    complete = get_type_hints(kind)
++    assert fresh is not original
++    assert fresh == complete
++    assert set(fresh) == {item.name for item in fields(cast("Any", kind))}
++    assert all(not isinstance(value, str) for value in fresh.values())
++    for base in kind.__mro__[1:]:
++        assert not vars(base).get("__annotations__", {})
++    fresh.clear()
++    assert kind.__annotations__ is original
++    assert original == complete
++
++
++def test_original_book_level_alias_is_not_expanded_by_full_hint_resolution() -> None:
++    kind = cast("type[object]", vars(quality_source)["BookView"])
++    original = kind.__annotations__["bids"]
++    resolved = get_type_hints(kind)["bids"]
++    alias = get_args(original)[0]
++    assert type(alias) is TypeAliasType
++    assert alias.__name__ == "Level"
++    assert get_args(resolved)[0] is alias
++    assert resolved == original
++    assert get_args(alias.__value__) == (
++        vars(quality_source)["Decimal"],
++        vars(quality_source)["Decimal"],
++    )
++
++
++@pytest.mark.parametrize("row", ["instrument", "schedule"])
++def test_actual_nested_row_clone_avoids_hint_resolution_without_skipping_strict_copy(
++    row: str,
++) -> None:
++    world = _captured_world()
++    if row == "schedule":
++        _drive_row(world, row)
++        assert world.hub._store._source_sessions
++    kind = cast(
++        "type[object]",
++        vars(quality_source)["SymbolSnapshot" if row == "instrument" else "TradingSchedule"],
++    )
++    applied = world.hub._schedule._counters.applied
++    finance = world.finance()
++    with _watch_original_owned_hint_calls(kind) as hints:
++        assert get_type_hints(kind) == kind.__annotations__
++        with _watch_row_copies(row) as copies:
++            _drive_row(world, row)
++    assert hints == [kind]
++    assert copies.windows == [(1, MarketSourcePublishStatus.PUBLISHED)]
++    assert not copies.unexpected
++    assert not copies.active
++    assert world.hub._schedule._counters.applied == applied
++    _assert_row_detachment(world, row)
++    assert world.finance() == finance
++
++
++@pytest.mark.parametrize("row", ["instrument", "schedule"])
++@pytest.mark.parametrize("damage", ["annotations", "getter"])
++def test_actual_nested_clone_metadata_damage_refuses_before_getter_and_restores(
++    row: str, damage: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    world = _captured_world()
++    prepared = _prepared_row(world, row)
++    finance = world.finance()
++    operations = quality_parent._require_quality_copy_origin()
++    kind = cast(
++        "type[object]",
++        vars(quality_source)["SymbolSnapshot" if row == "instrument" else "TradingSchedule"],
++    )
++    calls: list[object] = []
++
++    def donor(*args: object, **_kwargs: object) -> object:
++        calls.append(args)
++        raise AssertionError("nested clone getter donor executed")
++
++    error: TypeError | None = None
++    with monkeypatch.context() as patch:
++        if damage == "annotations":
++            patch.setitem(kind.__annotations__, "extra", int)
++        else:
++            patch.setattr(kind, "__getattribute__", donor)
++        try:
++            operations.copy_row(prepared)
++        except TypeError as caught:
++            error = caught
++    assert calls == []
++    assert error is not None
++    assert "original" in str(error) or "defining" in str(error)
++    result = operations.copy_row(prepared)
++    assert result.value is not None
++    _drive_row(world, row)
++    _assert_row_detachment(world, row)
++    assert world.finance() == finance

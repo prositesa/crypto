@@ -1,0 +1,1814 @@
+unformatted: File would be reformatted
+   --> tests\contract\transport\test_lifecycle.py:1:93
+    |
+    - """Lifecycle and phase-fidelity tests of the two implementations (AR-D-06, AR-RV-06, EX-41).
+    -
+    - The contract suite proves what each implementation does with a server that misbehaves. This file
+    - proves what the contract suite cannot reach from outside: the bounds on concurrency, cancellation,
+    - the WRITE phase (a header-only request cannot fail on loopback, so the failure is injected below
+    - the seam), and that nothing is ever written after the caller has given up.
+    - """
+    -
+    - import asyncio
+    - import http.client
+    - import json
+    - import socket
+    - import sys
+    - import threading
+    - from asyncio.trsock import TransportSocket
+    - from collections.abc import Awaitable, Callable
+    - from dataclasses import dataclass, field
+    - from typing import cast
+    -
+    - import anyio
+    - import httpcore2
+    - import pytest
+    - from anyio._core._eventloop import get_async_backend
+    - from anyio.abc import SocketStream
+    -
+    - from tests.contract.transport.conftest import (
+    -     Harness,
+    -     deadlines,
+    -     get,
+    -     run,
+    -     settings_for,
+    - )
+    - from tests.contract.transport.fake_server import (
+    -     Conn,
+    -     LoopbackServer,
+    -     closed_port,
+    -     hold_until_peer_closes,
+    -     respond,
+    -     silence,
+    -     slow_respond,
+    - )
+    - from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+    - from trader.adapters.base.transport import (
+    -     FaultClass,
+    -     FaultPhase,
+    -     HttpResponse,
+    -     StdlibHttpTransport,
+    -     TransportFault,
+    -     TransportSettings,
+    - )
+    - from trader.adapters.base.transport.httpx2_transport import Httpx2Transport, PhaseTracker
+    - from trader.adapters.base.transport.stdlib_transport import _Job
+    - from trader.adapters.base.transport.wire import prepare_request
+    - from trader_domain.clock import SystemClock
+    -
+    - BOUNDED_WAIT_S = 5.0
+    -
+    -
+    - def test_concurrency_never_exceeds_the_configured_bound(harness: Harness) -> None:
+    -     server = harness.server(slow_respond(0.15))
+    -     bound = 2
+    -     settings = TransportSettings(
+    -         allowed_origins=frozenset({server.origin}),
+    -         max_response_bytes=1_024,
+    -         max_concurrent_requests=bound,
+    -         allow_plaintext_loopback=True,
+    -     )
+    -
+    -     async def go() -> list[HttpResponse]:
+    -         transport = harness.transport(settings)
+    -         try:
+    -             return list(
+    -                 await asyncio.gather(
+    -                     *(transport.send(get(server.origin), deadlines()) for _ in range(6))
+    -                 )
+    -             )
+    -         finally:
+    -             await transport.aclose()
+    -
+    -     responses = run(go())
+    -     assert [r.status for r in responses] == [200] * 6
+    -     assert server.connections == 6
+    -     assert 1 <= server.max_active_requests <= bound
+    -
+    -
+    - def test_cancelling_the_caller_closes_the_connection_and_raises_cancelled(
+    -     harness: Harness,
+    - ) -> None:
+    -     server = harness.server(hold_until_peer_closes())
+    -
+    -     async def go() -> bool:
+    -         transport = harness.transport(settings_for(server.origin))
+    -         try:
+    -             task = asyncio.ensure_future(
+    -                 transport.send(get(server.origin), deadlines(read_ms=5_000, total_ms=9_000))
+    -             )
+    -             assert await asyncio.to_thread(server.request_seen.wait, BOUNDED_WAIT_S)
+    -             task.cancel()
+    -             with pytest.raises(asyncio.CancelledError):
+    -                 await task
+    -             return await asyncio.to_thread(server.peer_closed.wait, BOUNDED_WAIT_S)
+    -         finally:
+    -             await transport.aclose()
+    -
+    -     assert run(go()) is True
+    -
+    -
+    - def test_close_while_a_request_is_in_flight_ends_it_with_a_response_or_a_fault(
+    -     harness: Harness,
+    - ) -> None:
+    -     server = harness.server(slow_respond(0.3))
+    -
+    -     async def go() -> object:
+    -         transport = harness.transport(settings_for(server.origin))
+    -         pending = asyncio.ensure_future(transport.send(get(server.origin), deadlines()))
+    -         assert await asyncio.to_thread(server.request_seen.wait, BOUNDED_WAIT_S)
+    -         await transport.aclose()
+    -         try:
+    -             return await pending
+    -         except TransportFault as fault:
+    -             return fault
+    -
+    -     outcome = run(go())
+    -     assert isinstance(outcome, HttpResponse | TransportFault)
+    -
+    -
+    - def test_total_deadline_in_the_read_phase_reports_read(harness: Harness) -> None:
+    -     server = harness.server(silence())
+    -
+    -     async def go() -> None:
+    -         transport = harness.transport(settings_for(server.origin))
+    -         try:
+    -             await transport.send(get(server.origin), deadlines(read_ms=9_000, total_ms=500))
+    -         finally:
+    -             await transport.aclose()
+    -
+    -     with pytest.raises(TransportFault) as caught:
+    -         run(go())
+    -     assert caught.value.phase is FaultPhase.READ
+    -     assert caught.value.fault_class is FaultClass.TIMEOUT
+    -
+    -
+    - # --- stdlib: phases by construction ----------------------------------------------------------
+    -
+    -
+    - def _stdlib(harness: Harness, server_origin: str) -> StdlibHttpTransport:
+    -     return StdlibHttpTransport(settings_for(server_origin), SystemClock(), harness.scrubber)
+    -
+    -
+    - def test_stdlib_write_failure_is_a_write_fault_and_the_server_sees_no_request(
+    -     stdlib_harness: Harness, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     server = stdlib_harness.server(respond())
+    -
+    -     def failing_endheaders(
+    -         _self: http.client.HTTPConnection, _message_body: object = None, **_kwargs: object
+    -     ) -> None:
+    -         raise ConnectionResetError
+    -
+    -     monkeypatch.setattr(http.client.HTTPConnection, "endheaders", failing_endheaders)
+    -
+    -     async def go() -> None:
+    -         transport = _stdlib(stdlib_harness, server.origin)
+    -         try:
+    -             await transport.send(get(server.origin), deadlines())
+    -         finally:
+    -             await transport.aclose()
+    -
+    -     with pytest.raises(TransportFault) as caught:
+    -         run(go())
+    -     assert caught.value.phase is FaultPhase.WRITE
+    -     assert caught.value.fault_class is FaultClass.RESET
+    -     assert caught.value.request_may_have_been_sent is True
+    -     assert server.requests == []
+    -
+    -
+    - def test_stdlib_a_write_that_hangs_until_the_total_deadline_is_a_write_timeout(
+    -     stdlib_harness: Harness, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     server = stdlib_harness.server(respond())
+    -     release = threading.Event()
+    -
+    -     def stuck_endheaders(
+    -         _self: http.client.HTTPConnection, _message_body: object = None, **_kwargs: object
+    -     ) -> None:
+    -         release.wait(BOUNDED_WAIT_S)  # the write never completes before the deadline
+    -
+    -     monkeypatch.setattr(http.client.HTTPConnection, "endheaders", stuck_endheaders)
+    -
+    -     async def go() -> TransportFault:
+    -         transport = _stdlib(stdlib_harness, server.origin)
+    -         try:
+    -             with pytest.raises(TransportFault) as caught:
+    -                 await transport.send(get(server.origin), deadlines(total_ms=300))
+    -             return caught.value
+    -         finally:
+    -             release.set()
+    -             await transport.aclose()
+    -
+    -     fault = run(go())
+    -     assert fault.phase is FaultPhase.WRITE
+    -     assert fault.fault_class is FaultClass.TIMEOUT
+    -     assert fault.request_may_have_been_sent is True
+    -
+    -
+    - def test_stdlib_never_writes_after_the_caller_gave_up_during_connect(
+    -     stdlib_harness: Harness, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     server = stdlib_harness.server(respond())
+    -     original_connect = http.client.HTTPConnection.connect
+    -     release = threading.Event()
+    -
+    -     def slow_connect(self: http.client.HTTPConnection) -> None:
+    -         original_connect(self)  # the TCP connection is up ...
+    -         release.wait(BOUNDED_WAIT_S)  # ... but the caller times out before we may write
+    -
+    -     monkeypatch.setattr(http.client.HTTPConnection, "connect", slow_connect)
+    -
+    -     async def go() -> TransportFault:
+    -         transport = _stdlib(stdlib_harness, server.origin)
+    -         try:
+    -             with pytest.raises(TransportFault) as caught:
+    -                 await transport.send(get(server.origin), deadlines(total_ms=200))
+    -             release.set()
+    -             return caught.value
+    -         finally:
+    -             release.set()
+    -             await transport.aclose()  # joins the worker thread
+    -
+    -     fault = run(go())
+    -     assert fault.phase is FaultPhase.CONNECT
+    -     assert fault.fault_class is FaultClass.TIMEOUT
+    -     assert server.requests == []
+    -
+    -
+    - def test_stdlib_an_abort_after_a_finished_connect_writes_not_one_byte(
+    -     stdlib_harness: Harness, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     """EX-41: the caller gives up in the gap between a finished connect and the first write.
+    -
+    -     The connect (and the deadline check that closes it) has succeeded, so ``_remaining_s`` has
+    -     nothing to refuse yet; the abort arrives after that. The worker must be turned away at
+    -     ``begin_write``: no byte reaches the server and the phase the caller reads is CONNECT (nothing
+    -     was sent), not WRITE (which would say "maybe sent").
+    -     """
+    -     received = bytearray()
+    -     finished = threading.Event()
+    -
+    -     def count_bytes(conn: Conn) -> None:
+    -         try:
+    -             while piece := conn.sock.recv(4096):
+    -                 received.extend(piece)
+    -         except OSError:
+    -             pass
+    -         finally:
+    -             conn.close()
+    -             finished.set()
+    -
+    -     server = stdlib_harness.server(count_bytes)
+    -     original_connect = StdlibHttpTransport._connect
+    -
+    -     def connect_then_abort(
+    -         self: StdlibHttpTransport, connection: http.client.HTTPConnection, job: _Job
+    -     ) -> None:
+    -         original_connect(self, connection, job)
+    -         job.abort()  # the caller's side gives up right now
+    -
+    -     monkeypatch.setattr(StdlibHttpTransport, "_connect", connect_then_abort)
+    -
+    -     async def go() -> TransportFault:
+    -         transport = _stdlib(stdlib_harness, server.origin)
+    -         try:
+    -             with pytest.raises(TransportFault) as caught:
+    -                 await transport.send(get(server.origin), deadlines())
+    -             return caught.value
+    -         finally:
+    -             await transport.aclose()
+    -
+    -     fault = run(go())
+    -     assert finished.wait(BOUNDED_WAIT_S), "the server never saw the connection end"
+    -     assert server.connections == 1  # the connect did happen: the guard was reached for real
+    -     assert bytes(received) == b""
+    -     assert fault.phase is FaultPhase.CONNECT
+    -     assert fault.fault_class is FaultClass.TIMEOUT
+    -     assert fault.request_may_have_been_sent is False
+    -
+    -
+    - def test_stdlib_connects_once_and_does_not_retry_a_failed_connect(
+    -     stdlib_harness: Harness, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     server = stdlib_harness.server(respond())
+    -     attempts: list[int] = []
+    -
+    -     def refusing_connect(_self: http.client.HTTPConnection) -> None:
+    -         attempts.append(1)
+    -         raise ConnectionRefusedError
+    -
+    -     monkeypatch.setattr(http.client.HTTPConnection, "connect", refusing_connect)
+    -
+    -     async def go() -> None:
+    -         transport = _stdlib(stdlib_harness, server.origin)
+    -         try:
+    -             await transport.send(get(server.origin), deadlines())
+    -         finally:
+    -             await transport.aclose()
+    -
+    -     with pytest.raises(TransportFault):
+    -         run(go())
+    -     assert attempts == [1]
+    -
+    -
+    - # --- httpx2: the phase comes from the trace, the exception only gives the class --------------
+    -
+    -
+    - def _httpx2(harness: Harness, server_origin: str) -> Httpx2Transport:
+    -     return Httpx2Transport(settings_for(server_origin), SystemClock(), harness.scrubber)
+    -
+    -
+    - def test_httpx2_a_swallowed_write_error_is_still_a_write_fault(
+    -     httpx2_harness: Harness, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     """httpcore2 swallows a write error and goes on to read; the trace says it happened."""
+    -     server = httpx2_harness.server(respond())
+    -
+    -     async def failing_send_event(_self: object, _event: object, **_kwargs: object) -> None:
+    -         raise httpcore2.WriteError("injected")
+    -
+    -     monkeypatch.setattr(
+    -         "httpcore2._async.http11.AsyncHTTP11Connection._send_event", failing_send_event
+    -     )
+    -
+    -     async def go() -> None:
+    -         transport = _httpx2(httpx2_harness, server.origin)
+    -         try:
+    -             await transport.send(get(server.origin), deadlines(read_ms=300))
+    -         finally:
+    -             await transport.aclose()
+    -
+    -     with pytest.raises(TransportFault) as caught:
+    -         run(go())
+    -     assert caught.value.phase is FaultPhase.WRITE
+    -     assert caught.value.request_may_have_been_sent is True
+    -     assert server.requests == []
+    -
+    -
+    - def test_httpx2_a_write_that_hangs_until_the_total_deadline_is_a_write_timeout(
+    -     httpx2_harness: Harness, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     server = httpx2_harness.server(respond())
+    -
+    -     async def stuck_send_event(_self: object, _event: object, **_kwargs: object) -> None:
+    -         await asyncio.Event().wait()  # the write never completes before the deadline
+    -
+    -     monkeypatch.setattr(
+    -         "httpcore2._async.http11.AsyncHTTP11Connection._send_event", stuck_send_event
+    -     )
+    -
+    -     async def go() -> None:
+    -         transport = _httpx2(httpx2_harness, server.origin)
+    -         try:
+    -             await transport.send(get(server.origin), deadlines(total_ms=300))
+    -         finally:
+    -             await transport.aclose()
+    -
+    -     with pytest.raises(TransportFault) as caught:
+    -         run(go())
+    -     assert caught.value.phase is FaultPhase.WRITE
+    -     assert caught.value.fault_class is FaultClass.TIMEOUT
+    -     assert server.requests == []
+    -
+    -
+    - def test_httpx2_a_failed_connect_is_attempted_exactly_once(httpx2_harness: Harness) -> None:
+    -     origin = f"http://127.0.0.1:{closed_port()}"
+    -     settings = settings_for(origin)
+    -     prepared = prepare_request(get(origin), settings)
+    -     tracker = PhaseTracker()
+    -
+    -     async def go() -> None:
+    -         transport = Httpx2Transport(settings, SystemClock(), httpx2_harness.scrubber)
+    -         try:
+    -             await transport._exchange(prepared, deadlines(), tracker, 0)
+    -         finally:
+    -             await transport.aclose()
+    -
+    -     with pytest.raises(Exception, match=r".*"):
+    -         run(go())
+    -     assert tracker.connect_attempts == 1
+    -     assert tracker.fault_phase() is FaultPhase.CONNECT
+    -
+    -
+    - def test_httpx2_tracker_moves_connect_write_read_in_order() -> None:
+    -     tracker = PhaseTracker()
+    -
+    -     async def feed(names: list[str]) -> None:
+    -         for name in names:
+    -             await tracker.on_event(name, {})
+    -
+    -     assert tracker.fault_phase() is FaultPhase.CONNECT
+    -     run(feed(["connection.connect_tcp.started", "connection.connect_tcp.complete"]))
+    -     assert tracker.fault_phase() is FaultPhase.CONNECT
+    -     run(feed(["http11.send_request_headers.started"]))
+    -     assert tracker.fault_phase() is FaultPhase.WRITE
+    -     run(feed(["http11.send_request_headers.complete", "http11.send_request_body.started"]))
+    -     assert tracker.fault_phase() is FaultPhase.WRITE
+    -     run(feed(["http11.send_request_body.complete"]))
+    -     assert tracker.fault_phase() is FaultPhase.READ
+    -
+    -
+    - def _cleanup_shutdown_race(
+    -     server: LoopbackServer,
+    -     workers: list[threading.Thread],
+    -     peer: socket.socket | None,
+    -     releases: tuple[threading.Event, threading.Event],
+    -     join: Callable[[threading.Thread, float | None], None],
+    - ) -> None:
+    -     for event in releases:
+    -         event.set()
+    -     server.stopping.set()
+    -     if peer is not None:
+    -         peer.close()
+    -     if server._threads:
+    -         join(server._threads[0], BOUNDED_WAIT_S)
+    -     for thread in workers:
+    -         join(thread, BOUNDED_WAIT_S)
+    -     if server._listener is not None:
+    -         server._listener.close()
+    -     assert not any(thread.is_alive() for thread in server._threads)
+    -
+    -
+    - def test_loopback_stop_joins_worker_published_during_acceptor_shutdown(
+    -     monkeypatch: pytest.MonkeyPatch,
+    - ) -> None:
+    -     """A worker started before stop must be joined even if its registration is late."""
+    -     original_start, original_join = threading.Thread.start, threading.Thread.join
+    -     publish_worker = threading.Event()
+    -     worker_started = threading.Event()
+    -     worker_ready = threading.Event()
+    -     release_worker = threading.Event()
+    -     worker_joined = threading.Event()
+    -     workers: list[threading.Thread] = []
+    -
+    -     def hold_worker(conn: Conn) -> None:
+    -         worker_ready.set()
+    -         try:
+    -             release_worker.wait()
+    -         finally:
+    -             conn.close()
+    -
+    -     server = LoopbackServer(hold_worker)
+    -
+    -     def start(thread: threading.Thread) -> None:
+    -         original_start(thread)
+    -         if thread.name == "fake-server-conn-1":
+    -             workers.append(thread)
+    -             worker_started.set()
+    -             assert publish_worker.wait(BOUNDED_WAIT_S), "acceptor was never joined"
+    -
+    -     def join(thread: threading.Thread, timeout: float | None = None) -> None:
+    -         if thread.name == "fake-server-accept" and not publish_worker.is_set():
+    -             assert server.stopping.is_set()
+    -             assert worker_started.is_set()
+    -             assert workers[0] not in server._threads
+    -             publish_worker.set()
+    -         if workers and thread is workers[0]:
+    -             assert thread.is_alive()
+    -             worker_joined.set()
+    -             release_worker.set()
+    -         original_join(thread, timeout)
+    -
+    -     monkeypatch.setattr(threading.Thread, "start", start)
+    -     monkeypatch.setattr(threading.Thread, "join", join)
+    -     peer: socket.socket | None = None
+    -     try:
+    -         server.start()
+    -         peer = socket.create_connection(("127.0.0.1", server.port), timeout=BOUNDED_WAIT_S)
+    -         assert worker_started.wait(BOUNDED_WAIT_S)
+    -         assert worker_ready.wait(BOUNDED_WAIT_S)
+    -         assert len(server._threads) == 1
+    -         assert workers[0].is_alive()
+    -         server.stop()
+    -         assert worker_joined.is_set()
+    -         assert not workers[0].is_alive()
+    -         assert server.connections == 1
+    -     finally:
+    -         # The old implementation fails before the worker join; always release it.
+    -         _cleanup_shutdown_race(
+    -             server, workers, peer, (publish_worker, release_worker), original_join
+    -         )
+    -
+    -
+    - async def _httpx2_retirement_outcome(
+    -     httpx2_harness: Harness,
+    -     monkeypatch: pytest.MonkeyPatch,
+    -     server: LoopbackServer,
+    -     peer_eof: threading.Event,
+    -     termination: str,
+    - ) -> tuple[bool, bool | None, int]:
+    -     loop = asyncio.get_running_loop()
+    -     original = cast(
+    -         "Callable[..., Awaitable[tuple[asyncio.Transport, asyncio.BaseProtocol]]]",
+    -         loop.create_connection,
+    -     )
+    -     connected: list[asyncio.Transport] = []
+    -     caller: asyncio.Task[HttpResponse] | None = None
+    -
+    -     async def connect(
+    -         *args: object, **kwargs: object
+    -     ) -> tuple[asyncio.Transport, asyncio.BaseProtocol]:
+    -         actual = await original(*args, **kwargs)
+    -         connected.append(actual[0])
+    -         if termination == "caller_cancel":
+    -             assert caller is not None
+    -             loop.call_soon(caller.cancel)
+    -         return actual
+    -
+    -     monkeypatch.setattr(loop, "create_connection", connect)
+    -     transport = _httpx2(httpx2_harness, server.origin)
+    -     try:
+    -         limits = (
+    -             deadlines(read_ms=9_000, total_ms=500)
+    -             if termination == "total_deadline"
+    -             else deadlines(
+    -                 connect_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    -                 read_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    -                 total_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    -             )
+    -         )
+    -         caller = asyncio.create_task(transport.send(get(server.origin), limits))
+    -         if termination == "caller_cancel":
+    -             with pytest.raises(asyncio.CancelledError):
+    -                 await caller
+    -         elif termination == "total_deadline":
+    -             with pytest.raises(TransportFault) as caught:
+    -                 await caller
+    -             assert caught.value.phase is FaultPhase.READ
+    -             assert caught.value.fault_class is FaultClass.TIMEOUT
+    -         else:
+    -             response = await caller
+    -             assert response.status == 200
+    -             assert response.body == b'{"ok":true}'
+    -         # Original close must retire the actual client, not just set idle/closed.
+    -         await transport.aclose()
+    -         eof = (
+    -             None
+    -             if termination == "response"
+    -             else await asyncio.to_thread(peer_eof.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+    -         )
+    -         closed = all(item.is_closing() for item in connected)
+    -         return closed, eof, len(connected)
+    -     finally:
+    -         if caller is not None and not caller.done():
+    -             caller.cancel()
+    -             with pytest.raises(asyncio.CancelledError):
+    -                 await caller
+    -         await transport.aclose()
+    -         for item in connected:
+    -             item.close()
+    -         # Complete only the exact transports owned by this local regression.
+    -         await asyncio.sleep(0)
+    -
+    -
+    - @pytest.mark.parametrize("termination", ["caller_cancel", "total_deadline", "response"])
+    - def test_httpx2_real_connection_is_retired_before_request_completion(
+    -     httpx2_harness: Harness, monkeypatch: pytest.MonkeyPatch, termination: str
+    - ) -> None:
+    -     """Actual socket handoff, body deadline and healthy completion retain no live socket.
+    -
+    -     Cancellation is scheduled only after the original loop returns its real transport.
+    -     It therefore tests the library's connect-task-group handoff, not a fake client close.
+    -     The recorded pre-cleanup result is the oracle; finally closes only our exact handles
+    -     on a failing baseline so the regression does not add unrelated teardown warnings.
+    -     """
+    -     peer_eof = threading.Event()
+    -
+    -     def await_eof(conn: Conn) -> None:
+    -         try:
+    -             conn.sock.settimeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+    -             while conn.sock.recv(4096):
+    -                 pass
+    -             peer_eof.set()
+    -         except TimeoutError:
+    -             pass
+    -         finally:
+    -             conn.close()
+    -
+    -     server = httpx2_harness.server(respond() if termination == "response" else await_eof)
+    -
+    -     closed, eof, count = run(
+    -         _httpx2_retirement_outcome(httpx2_harness, monkeypatch, server, peer_eof, termination)
+    -     )
+    -     assert count == 1
+    -     assert closed, "original request/client close left its real connection open"
+    -     if termination == "response":
+    -         assert eof is None  # The healthy server initiates close; no peer-EOF claim.
+    -     else:
+    -         assert eof is True, "original request/client close did not deliver EOF to its real peer"
+    -     assert server.connections == 1
+    -
+    -
+    - @dataclass
+    - class _Httpx2CancelPeer:
+    -     """One real accepted peer; only scalar observations leave this owned case."""
+    -
+    -     clock: SystemClock
+    -     eof: threading.Event = field(default_factory=threading.Event)
+    -     finished: threading.Event = field(default_factory=threading.Event)
+    -     lock: threading.Lock = field(default_factory=threading.Lock)
+    -     thread: threading.Thread | None = None
+    -     sock: socket.socket | None = None
+    -     state: dict[str, int | str | None] = field(default_factory=dict)
+    -
+    -     def __call__(self, conn: Conn) -> None:
+    -         with self.lock:
+    -             assert self.sock is None, "unexpected second accepted peer"
+    -             self.sock = conn.sock
+    -             self.thread = threading.current_thread()
+    -             self.state.update(
+    -                 entered_ns=self.clock.monotonic_ns(),
+    -                 terminal_ns=None,
+    -                 closed_ns=None,
+    -                 terminal="READING",
+    -                 recv_calls=0,
+    -                 received_bytes=0,
+    -                 errno=None,
+    -                 fd_before_close=None,
+    -                 fd_after_close=None,
+    -             )
+    -         try:
+    -             conn.sock.settimeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+    -             while True:
+    -                 with self.lock:
+    -                     calls = self.state["recv_calls"]
+    -                     assert type(calls) is int
+    -                     self.state["recv_calls"] = calls + 1
+    -                 piece = conn.sock.recv(4096)
+    -                 if not piece:
+    -                     self._terminal("EOF")
+    -                     self.eof.set()
+    -                     break
+    -                 with self.lock:
+    -                     count = self.state["received_bytes"]
+    -                     assert type(count) is int
+    -                     self.state["received_bytes"] = count + len(piece)
+    -         except TimeoutError:
+    -             # Same original peer timeout behaviour; record it rather than
+    -             # silently treating an unobserved EOF as a transport cause.
+    -             self._terminal("TIMEOUT")
+    -         except OSError as error:
+    -             self._terminal("RESET" if isinstance(error, ConnectionResetError) else "OS_ERROR")
+    -             with self.lock:
+    -                 self.state["errno"] = error.errno
+    -             raise
+    -         finally:
+    -             with self.lock:
+    -                 if self.state["terminal"] == "READING":
+    -                     self.state["terminal"] = "UNWIND_UNKNOWN"
+    -                     self.state["terminal_ns"] = self.clock.monotonic_ns()
+    -                 self.state["fd_before_close"] = conn.sock.fileno()
+    -             conn.close()
+    -             with self.lock:
+    -                 self.state["closed_ns"] = self.clock.monotonic_ns()
+    -                 self.state["fd_after_close"] = conn.sock.fileno()
+    -             self.finished.set()
+    -
+    -     def _terminal(self, reason: str) -> None:
+    -         with self.lock:
+    -             self.state["terminal"] = reason
+    -             self.state["terminal_ns"] = self.clock.monotonic_ns()
+    -
+    -     def snapshot(self, server: LoopbackServer) -> dict[str, object]:
+    -         with self.lock:
+    -             state = dict(self.state)
+    -             peer, thread = self.sock, self.thread
+    -         with server._lock:
+    -             registered = any(item is thread for item in server._threads)
+    -             workers = len(server._threads) - 1
+    -             active = server._current
+    -             connections = server.connections
+    -         return {
+    -             "state": state,
+    -             "peer_present": peer is not None,
+    -             "peer_fd_now": None if peer is None else peer.fileno(),
+    -             "thread_present": thread is not None,
+    -             "thread_registered": registered,
+    -             "thread_alive": None if thread is None else thread.is_alive(),
+    -             "handler_finished": self.finished.is_set(),
+    -             "actual_eof": self.eof.is_set(),
+    -             "registered_workers": workers,
+    -             "active_workers": active,
+    -             "server_connections": connections,
+    -             "server_stopping": server.stopping.is_set(),
+    -         }
+    -
+    -
+    - def _httpx2_real_transport_snapshot(transport: asyncio.Transport) -> dict[str, object]:
+    -     original_socket = transport.get_extra_info("socket")
+    -     native_socket = type(original_socket) in (socket.socket, TransportSocket)
+    -     return {
+    -         "is_closing": transport.is_closing(),
+    -         "write_buffer_bytes": transport.get_write_buffer_size(),
+    -         "native_socket_kind": native_socket,
+    -         "socket_fd": (
+    -             cast("socket.socket | TransportSocket", original_socket).fileno()
+    -             if native_socket
+    -             else None
+    -         ),
+    -     }
+    -
+    -
+    - async def _httpx2_cancel_handoff_observed(
+    -     harness: Harness,
+    -     monkeypatch: pytest.MonkeyPatch,
+    -     server: LoopbackServer,
+    -     peer: _Httpx2CancelPeer,
+    -     capsys: pytest.CaptureFixture[str],
+    - ) -> tuple[bool, bool, int]:
+    -     loop = asyncio.get_running_loop()
+    -     original = cast(
+    -         "Callable[..., Awaitable[tuple[asyncio.Transport, asyncio.BaseProtocol]]]",
+    -         loop.create_connection,
+    -     )
+    -     connected: list[asyncio.Transport] = []
+    -     caller: asyncio.Task[HttpResponse] | None = None
+    -     times: dict[str, int] = {"begin_ns": peer.clock.monotonic_ns()}
+    -     outcome = "NOT_SUBMITTED"
+    -     eof: bool | None = None
+    -
+    -     async def connect(
+    -         *args: object, **kwargs: object
+    -     ) -> tuple[asyncio.Transport, asyncio.BaseProtocol]:
+    -         actual = await original(*args, **kwargs)
+    -         connected.append(actual[0])
+    -         times["create_connection_return_ns"] = peer.clock.monotonic_ns()
+    -         assert caller is not None
+    -         times["cancel_scheduled_ns"] = peer.clock.monotonic_ns()
+    -         loop.call_soon(caller.cancel)
+    -         return actual
+    -
+    -     monkeypatch.setattr(loop, "create_connection", connect)
+    -     transport = _httpx2(harness, server.origin)
+    -     try:
+    -         caller = asyncio.create_task(
+    -             transport.send(
+    -                 get(server.origin),
+    -                 deadlines(
+    -                     connect_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    -                     read_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    -                     total_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    -                 ),
+    -             )
+    -         )
+    -         outcome = "PENDING"
+    -         with pytest.raises(asyncio.CancelledError):
+    -             await caller
+    -         outcome = "CANCELLED_OBSERVED"
+    -         times["caller_cancel_observed_ns"] = peer.clock.monotonic_ns()
+    -         times["client_aclose_begin_ns"] = peer.clock.monotonic_ns()
+    -         await transport.aclose()
+    -         times["client_aclose_end_ns"] = peer.clock.monotonic_ns()
+    -         times["peer_wait_begin_ns"] = peer.clock.monotonic_ns()
+    -         eof = await asyncio.to_thread(peer.eof.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+    -         times["peer_wait_return_ns"] = peer.clock.monotonic_ns()
+    -         return all(item.is_closing() for item in connected), eof, len(connected)
+    -     finally:
+    -         try:
+    -             # This is emitted before any corrective owned-handle cleanup below.
+    -             # The observer Clock never enters transport/runtime/deadline inputs.
+    -             times["before_owned_cleanup_ns"] = peer.clock.monotonic_ns()
+    -             observed = {
+    -                 "grade": "PRE_OWNED_CLEANUP_OBSERVATION_NOT_PERFORMANCE_ACCEPTANCE",
+    -                 "clock_units": "original_SystemClock_monotonic_ns",
+    -                 "caller_outcome": outcome,
+    -                 "caller_done": None if caller is None else caller.done(),
+    -                 "caller_cancelled": None if caller is None else caller.cancelled(),
+    -                 "peer_wait_result": eof,
+    -                 "loop_closed": loop.is_closed(),
+    -                 "connected_count": len(connected),
+    -                 "client_rows": [_httpx2_real_transport_snapshot(item) for item in connected[:2]],
+    -                 "client_rows_complete": len(connected) <= 2,
+    -                 "times": times,
+    -                 "peer": peer.snapshot(server),
+    -             }
+    -             with capsys.disabled():
+    -                 sys.stdout.write(
+    -                     "HTTPX2_CANCEL_HANDOFF_DIAG " + json.dumps(observed, sort_keys=True) + "\n"
+    -                 )
+    -         finally:
+    -             if caller is not None and not caller.done():
+    -                 caller.cancel()
+    -                 with pytest.raises(asyncio.CancelledError):
+    -                     await caller
+    -             await transport.aclose()
+    -             for item in connected:
+    -                 item.close()
+    -             await asyncio.sleep(0)
+    -             cleaned = {
+    -                 "grade": "OWNED_CLEANUP_COMPLETED_NOT_PRE_CLEANUP_EOF_PROOF",
+    -                 "cleanup_return_ns": peer.clock.monotonic_ns(),
+    -                 "client_rows": [_httpx2_real_transport_snapshot(item) for item in connected[:2]],
+    -                 "client_rows_complete": len(connected) <= 2,
+    -                 "peer": peer.snapshot(server),
+    -             }
+    -             with capsys.disabled():
+    -                 sys.stdout.write(
+    -                     "HTTPX2_CANCEL_HANDOFF_CLEANUP " + json.dumps(cleaned, sort_keys=True) + "\n"
+    -                 )
+    -
+    -
+    - def test_httpx2_cancel_handoff_records_real_peer_terminal_before_cleanup(
+    -     httpx2_harness: Harness,
+    -     monkeypatch: pytest.MonkeyPatch,
+    -     capsys: pytest.CaptureFixture[str],
+    - ) -> None:
+    -     """Local closing and actual peer EOF remain separate original observations."""
+    -     peer = _Httpx2CancelPeer(SystemClock())
+    -     server = httpx2_harness.server(peer)
+    -     closed, eof, count = run(
+    -         _httpx2_cancel_handoff_observed(httpx2_harness, monkeypatch, server, peer, capsys)
+    -     )
+    -     assert count == 1
+    -     assert closed, "original request/client close left its real connection open"
+    -     assert eof is True, "original request/client close did not deliver EOF to its real peer"
+    -     assert server.connections == 1
+    -
+    -
+    - async def _anyio_winning_connection_case(
+    -     harness: Harness, monkeypatch: pytest.MonkeyPatch, *, cancel_after_connect: bool
+    - ) -> None:
+    -     """Cancel only after the actual original TCP backend produced its winning socket."""
+    -     peer = _Httpx2CancelPeer(SystemClock())
+    -     server = harness.server(peer)
+    -     backend = get_async_backend()
+    -     original = cast("Callable[..., Awaitable[SocketStream]]", backend.connect_tcp)
+    -     connected: list[SocketStream] = []
+    -     scope = anyio.CancelScope()
+    -     returned: SocketStream | None = None
+    -     closed_before_cleanup = False
+    -
+    -     async def connect(*args: object, **kwargs: object) -> SocketStream:
+    -         stream = await original(*args, **kwargs)
+    -         connected.append(stream)
+    -         if cancel_after_connect:
+    -             scope.cancel()
+    -         return stream
+    -
+    -     try:
+    -         with monkeypatch.context() as patch:
+    -             patch.setattr(backend, "connect_tcp", connect)
+    -             with anyio.fail_after(FUNCTIONAL_JOURNAL_WAIT_MS / 1_000), scope:
+    -                 returned = await anyio.connect_tcp("127.0.0.1", server.port)
+    -         assert backend.connect_tcp == original
+    -         assert len(connected) == 1
+    -         assert scope.cancelled_caught is cancel_after_connect
+    -         if cancel_after_connect:
+    -             assert returned is None
+    -             # A live winner must not escape an outer cancellation before the
+    -             # internal connection task group has handed ownership to its caller.
+    -             try:
+    -                 await connected[0].send(b"x")
+    -             except anyio.ClosedResourceError:
+    -                 closed_before_cleanup = True
+    -         else:
+    -             assert returned is connected[0]
+    -             await returned.send(b"x")
+    -             await returned.aclose()
+    -         eof_before_cleanup = await asyncio.to_thread(
+    -             peer.eof.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000
+    -         )
+    -         if cancel_after_connect:
+    -             assert closed_before_cleanup, ("winning stream remained usable", eof_before_cleanup)
+    -         assert eof_before_cleanup, "winning stream did not deliver peer EOF before owned cleanup"
+    -         assert server.connections == 1
+    -     finally:
+    -         primary = sys.exception()
+    -         try:
+    -             # Retire exactly the handles returned by the original backend. This
+    -             # corrective cleanup never changes the pre-cleanup subject assertion.
+    -             await asyncio.wait_for(
+    -                 asyncio.gather(*(stream.aclose() for stream in connected)),
+    -                 FUNCTIONAL_JOURNAL_WAIT_MS / 1_000,
+    -             )
+    -             assert await asyncio.to_thread(peer.finished.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+    -             # A real peer TIMEOUT is not retroactively an EOF after fallback.
+    -             # finished is set only after its exact accepted socket was closed.
+    -             assert peer.sock is not None
+    -             assert peer.sock.fileno() == -1
+    -         except BaseException as cleanup:
+    -             if primary is not None:
+    -                 raise BaseExceptionGroup(
+    -                     "winning connection assertion and owned cleanup both failed", [primary, cleanup]
+    -                 ) from None
+    -             raise
+    -
+    -
+    - @pytest.mark.parametrize("cancel_after_connect", [False, True])
+    - def test_anyio_winning_connection_is_closed_if_outer_scope_cancels_before_handoff(
+    -     httpx2_harness: Harness, monkeypatch: pytest.MonkeyPatch, cancel_after_connect: bool
+    - ) -> None:
+    -     """A genuine noncancelled positive and the locked dependency's winner-cancel boundary."""
+    -     run(
+    -         _anyio_winning_connection_case(
+    -             httpx2_harness, monkeypatch, cancel_after_connect=cancel_after_connect
+    -         )
+    -     )
+1   + """Lifecycle and phase-fidelity tests of the two implementations (AR-D-06, AR-RV-06, EX-41).
+2   +
+3   + The contract suite proves what each implementation does with a server that misbehaves. This file
+4   + proves what the contract suite cannot reach from outside: the bounds on concurrency, cancellation,
+5   + the WRITE phase (a header-only request cannot fail on loopback, so the failure is injected below
+6   + the seam), and that nothing is ever written after the caller has given up.
+7   + """
+8   +
+9   + import asyncio
+10  + import http.client
+11  + import json
+12  + import socket
+13  + import sys
+14  + import threading
+15  + from asyncio.trsock import TransportSocket
+16  + from collections.abc import Awaitable, Callable
+17  + from dataclasses import dataclass, field
+18  + from typing import cast
+19  +
+20  + import anyio
+21  + import httpcore2
+22  + import pytest
+23  + from anyio._core._eventloop import get_async_backend
+24  + from anyio.abc import SocketStream
+25  +
+26  + from tests.contract.transport.conftest import (
+27  +     Harness,
+28  +     deadlines,
+29  +     get,
+30  +     run,
+31  +     settings_for,
+32  + )
+33  + from tests.contract.transport.fake_server import (
+34  +     Conn,
+35  +     LoopbackServer,
+36  +     closed_port,
+37  +     hold_until_peer_closes,
+38  +     respond,
+39  +     silence,
+40  +     slow_respond,
+41  + )
+42  + from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+43  + from trader.adapters.base.transport import (
+44  +     FaultClass,
+45  +     FaultPhase,
+46  +     HttpResponse,
+47  +     StdlibHttpTransport,
+48  +     TransportFault,
+49  +     TransportSettings,
+50  + )
+51  + from trader.adapters.base.transport.httpx2_transport import Httpx2Transport, PhaseTracker
+52  + from trader.adapters.base.transport.stdlib_transport import _Job
+53  + from trader.adapters.base.transport.wire import prepare_request
+54  + from trader_domain.clock import SystemClock
+55  +
+56  + BOUNDED_WAIT_S = 5.0
+57  +
+58  +
+59  + def test_concurrency_never_exceeds_the_configured_bound(harness: Harness) -> None:
+60  +     server = harness.server(slow_respond(0.15))
+61  +     bound = 2
+62  +     settings = TransportSettings(
+63  +         allowed_origins=frozenset({server.origin}),
+64  +         max_response_bytes=1_024,
+65  +         max_concurrent_requests=bound,
+66  +         allow_plaintext_loopback=True,
+67  +     )
+68  +
+69  +     async def go() -> list[HttpResponse]:
+70  +         transport = harness.transport(settings)
+71  +         try:
+72  +             return list(
+73  +                 await asyncio.gather(
+74  +                     *(transport.send(get(server.origin), deadlines()) for _ in range(6))
+75  +                 )
+76  +             )
+77  +         finally:
+78  +             await transport.aclose()
+79  +
+80  +     responses = run(go())
+81  +     assert [r.status for r in responses] == [200] * 6
+82  +     assert server.connections == 6
+83  +     assert 1 <= server.max_active_requests <= bound
+84  +
+85  +
+86  + def test_cancelling_the_caller_closes_the_connection_and_raises_cancelled(
+87  +     harness: Harness,
+88  + ) -> None:
+89  +     server = harness.server(hold_until_peer_closes())
+90  +
+91  +     async def go() -> bool:
+92  +         transport = harness.transport(settings_for(server.origin))
+93  +         try:
+94  +             task = asyncio.ensure_future(
+95  +                 transport.send(get(server.origin), deadlines(read_ms=5_000, total_ms=9_000))
+96  +             )
+97  +             assert await asyncio.to_thread(server.request_seen.wait, BOUNDED_WAIT_S)
+98  +             task.cancel()
+99  +             with pytest.raises(asyncio.CancelledError):
+100 +                 await task
+101 +             return await asyncio.to_thread(server.peer_closed.wait, BOUNDED_WAIT_S)
+102 +         finally:
+103 +             await transport.aclose()
+104 +
+105 +     assert run(go()) is True
+106 +
+107 +
+108 + def test_close_while_a_request_is_in_flight_ends_it_with_a_response_or_a_fault(
+109 +     harness: Harness,
+110 + ) -> None:
+111 +     server = harness.server(slow_respond(0.3))
+112 +
+113 +     async def go() -> object:
+114 +         transport = harness.transport(settings_for(server.origin))
+115 +         pending = asyncio.ensure_future(transport.send(get(server.origin), deadlines()))
+116 +         assert await asyncio.to_thread(server.request_seen.wait, BOUNDED_WAIT_S)
+117 +         await transport.aclose()
+118 +         try:
+119 +             return await pending
+120 +         except TransportFault as fault:
+121 +             return fault
+122 +
+123 +     outcome = run(go())
+124 +     assert isinstance(outcome, HttpResponse | TransportFault)
+125 +
+126 +
+127 + def test_total_deadline_in_the_read_phase_reports_read(harness: Harness) -> None:
+128 +     server = harness.server(silence())
+129 +
+130 +     async def go() -> None:
+131 +         transport = harness.transport(settings_for(server.origin))
+132 +         try:
+133 +             await transport.send(get(server.origin), deadlines(read_ms=9_000, total_ms=500))
+134 +         finally:
+135 +             await transport.aclose()
+136 +
+137 +     with pytest.raises(TransportFault) as caught:
+138 +         run(go())
+139 +     assert caught.value.phase is FaultPhase.READ
+140 +     assert caught.value.fault_class is FaultClass.TIMEOUT
+141 +
+142 +
+143 + # --- stdlib: phases by construction ----------------------------------------------------------
+144 +
+145 +
+146 + def _stdlib(harness: Harness, server_origin: str) -> StdlibHttpTransport:
+147 +     return StdlibHttpTransport(settings_for(server_origin), SystemClock(), harness.scrubber)
+148 +
+149 +
+150 + def test_stdlib_write_failure_is_a_write_fault_and_the_server_sees_no_request(
+151 +     stdlib_harness: Harness, monkeypatch: pytest.MonkeyPatch
+152 + ) -> None:
+153 +     server = stdlib_harness.server(respond())
+154 +
+155 +     def failing_endheaders(
+156 +         _self: http.client.HTTPConnection, _message_body: object = None, **_kwargs: object
+157 +     ) -> None:
+158 +         raise ConnectionResetError
+159 +
+160 +     monkeypatch.setattr(http.client.HTTPConnection, "endheaders", failing_endheaders)
+161 +
+162 +     async def go() -> None:
+163 +         transport = _stdlib(stdlib_harness, server.origin)
+164 +         try:
+165 +             await transport.send(get(server.origin), deadlines())
+166 +         finally:
+167 +             await transport.aclose()
+168 +
+169 +     with pytest.raises(TransportFault) as caught:
+170 +         run(go())
+171 +     assert caught.value.phase is FaultPhase.WRITE
+172 +     assert caught.value.fault_class is FaultClass.RESET
+173 +     assert caught.value.request_may_have_been_sent is True
+174 +     assert server.requests == []
+175 +
+176 +
+177 + def test_stdlib_a_write_that_hangs_until_the_total_deadline_is_a_write_timeout(
+178 +     stdlib_harness: Harness, monkeypatch: pytest.MonkeyPatch
+179 + ) -> None:
+180 +     server = stdlib_harness.server(respond())
+181 +     release = threading.Event()
+182 +
+183 +     def stuck_endheaders(
+184 +         _self: http.client.HTTPConnection, _message_body: object = None, **_kwargs: object
+185 +     ) -> None:
+186 +         release.wait(BOUNDED_WAIT_S)  # the write never completes before the deadline
+187 +
+188 +     monkeypatch.setattr(http.client.HTTPConnection, "endheaders", stuck_endheaders)
+189 +
+190 +     async def go() -> TransportFault:
+191 +         transport = _stdlib(stdlib_harness, server.origin)
+192 +         try:
+193 +             with pytest.raises(TransportFault) as caught:
+194 +                 await transport.send(get(server.origin), deadlines(total_ms=300))
+195 +             return caught.value
+196 +         finally:
+197 +             release.set()
+198 +             await transport.aclose()
+199 +
+200 +     fault = run(go())
+201 +     assert fault.phase is FaultPhase.WRITE
+202 +     assert fault.fault_class is FaultClass.TIMEOUT
+203 +     assert fault.request_may_have_been_sent is True
+204 +
+205 +
+206 + def test_stdlib_never_writes_after_the_caller_gave_up_during_connect(
+207 +     stdlib_harness: Harness, monkeypatch: pytest.MonkeyPatch
+208 + ) -> None:
+209 +     server = stdlib_harness.server(respond())
+210 +     original_connect = http.client.HTTPConnection.connect
+211 +     release = threading.Event()
+212 +
+213 +     def slow_connect(self: http.client.HTTPConnection) -> None:
+214 +         original_connect(self)  # the TCP connection is up ...
+215 +         release.wait(BOUNDED_WAIT_S)  # ... but the caller times out before we may write
+216 +
+217 +     monkeypatch.setattr(http.client.HTTPConnection, "connect", slow_connect)
+218 +
+219 +     async def go() -> TransportFault:
+220 +         transport = _stdlib(stdlib_harness, server.origin)
+221 +         try:
+222 +             with pytest.raises(TransportFault) as caught:
+223 +                 await transport.send(get(server.origin), deadlines(total_ms=200))
+224 +             release.set()
+225 +             return caught.value
+226 +         finally:
+227 +             release.set()
+228 +             await transport.aclose()  # joins the worker thread
+229 +
+230 +     fault = run(go())
+231 +     assert fault.phase is FaultPhase.CONNECT
+232 +     assert fault.fault_class is FaultClass.TIMEOUT
+233 +     assert server.requests == []
+234 +
+235 +
+236 + def test_stdlib_an_abort_after_a_finished_connect_writes_not_one_byte(
+237 +     stdlib_harness: Harness, monkeypatch: pytest.MonkeyPatch
+238 + ) -> None:
+239 +     """EX-41: the caller gives up in the gap between a finished connect and the first write.
+240 +
+241 +     The connect (and the deadline check that closes it) has succeeded, so ``_remaining_s`` has
+242 +     nothing to refuse yet; the abort arrives after that. The worker must be turned away at
+243 +     ``begin_write``: no byte reaches the server and the phase the caller reads is CONNECT (nothing
+244 +     was sent), not WRITE (which would say "maybe sent").
+245 +     """
+246 +     received = bytearray()
+247 +     finished = threading.Event()
+248 +
+249 +     def count_bytes(conn: Conn) -> None:
+250 +         try:
+251 +             while piece := conn.sock.recv(4096):
+252 +                 received.extend(piece)
+253 +         except OSError:
+254 +             pass
+255 +         finally:
+256 +             conn.close()
+257 +             finished.set()
+258 +
+259 +     server = stdlib_harness.server(count_bytes)
+260 +     original_connect = StdlibHttpTransport._connect
+261 +
+262 +     def connect_then_abort(
+263 +         self: StdlibHttpTransport, connection: http.client.HTTPConnection, job: _Job
+264 +     ) -> None:
+265 +         original_connect(self, connection, job)
+266 +         job.abort()  # the caller's side gives up right now
+267 +
+268 +     monkeypatch.setattr(StdlibHttpTransport, "_connect", connect_then_abort)
+269 +
+270 +     async def go() -> TransportFault:
+271 +         transport = _stdlib(stdlib_harness, server.origin)
+272 +         try:
+273 +             with pytest.raises(TransportFault) as caught:
+274 +                 await transport.send(get(server.origin), deadlines())
+275 +             return caught.value
+276 +         finally:
+277 +             await transport.aclose()
+278 +
+279 +     fault = run(go())
+280 +     assert finished.wait(BOUNDED_WAIT_S), "the server never saw the connection end"
+281 +     assert server.connections == 1  # the connect did happen: the guard was reached for real
+282 +     assert bytes(received) == b""
+283 +     assert fault.phase is FaultPhase.CONNECT
+284 +     assert fault.fault_class is FaultClass.TIMEOUT
+285 +     assert fault.request_may_have_been_sent is False
+286 +
+287 +
+288 + def test_stdlib_connects_once_and_does_not_retry_a_failed_connect(
+289 +     stdlib_harness: Harness, monkeypatch: pytest.MonkeyPatch
+290 + ) -> None:
+291 +     server = stdlib_harness.server(respond())
+292 +     attempts: list[int] = []
+293 +
+294 +     def refusing_connect(_self: http.client.HTTPConnection) -> None:
+295 +         attempts.append(1)
+296 +         raise ConnectionRefusedError
+297 +
+298 +     monkeypatch.setattr(http.client.HTTPConnection, "connect", refusing_connect)
+299 +
+300 +     async def go() -> None:
+301 +         transport = _stdlib(stdlib_harness, server.origin)
+302 +         try:
+303 +             await transport.send(get(server.origin), deadlines())
+304 +         finally:
+305 +             await transport.aclose()
+306 +
+307 +     with pytest.raises(TransportFault):
+308 +         run(go())
+309 +     assert attempts == [1]
+310 +
+311 +
+312 + # --- httpx2: the phase comes from the trace, the exception only gives the class --------------
+313 +
+314 +
+315 + def _httpx2(harness: Harness, server_origin: str) -> Httpx2Transport:
+316 +     return Httpx2Transport(settings_for(server_origin), SystemClock(), harness.scrubber)
+317 +
+318 +
+319 + def test_httpx2_a_swallowed_write_error_is_still_a_write_fault(
+320 +     httpx2_harness: Harness, monkeypatch: pytest.MonkeyPatch
+321 + ) -> None:
+322 +     """httpcore2 swallows a write error and goes on to read; the trace says it happened."""
+323 +     server = httpx2_harness.server(respond())
+324 +
+325 +     async def failing_send_event(_self: object, _event: object, **_kwargs: object) -> None:
+326 +         raise httpcore2.WriteError("injected")
+327 +
+328 +     monkeypatch.setattr(
+329 +         "httpcore2._async.http11.AsyncHTTP11Connection._send_event", failing_send_event
+330 +     )
+331 +
+332 +     async def go() -> None:
+333 +         transport = _httpx2(httpx2_harness, server.origin)
+334 +         try:
+335 +             await transport.send(get(server.origin), deadlines(read_ms=300))
+336 +         finally:
+337 +             await transport.aclose()
+338 +
+339 +     with pytest.raises(TransportFault) as caught:
+340 +         run(go())
+341 +     assert caught.value.phase is FaultPhase.WRITE
+342 +     assert caught.value.request_may_have_been_sent is True
+343 +     assert server.requests == []
+344 +
+345 +
+346 + def test_httpx2_a_write_that_hangs_until_the_total_deadline_is_a_write_timeout(
+347 +     httpx2_harness: Harness, monkeypatch: pytest.MonkeyPatch
+348 + ) -> None:
+349 +     server = httpx2_harness.server(respond())
+350 +
+351 +     async def stuck_send_event(_self: object, _event: object, **_kwargs: object) -> None:
+352 +         await asyncio.Event().wait()  # the write never completes before the deadline
+353 +
+354 +     monkeypatch.setattr(
+355 +         "httpcore2._async.http11.AsyncHTTP11Connection._send_event", stuck_send_event
+356 +     )
+357 +
+358 +     async def go() -> None:
+359 +         transport = _httpx2(httpx2_harness, server.origin)
+360 +         try:
+361 +             await transport.send(get(server.origin), deadlines(total_ms=300))
+362 +         finally:
+363 +             await transport.aclose()
+364 +
+365 +     with pytest.raises(TransportFault) as caught:
+366 +         run(go())
+367 +     assert caught.value.phase is FaultPhase.WRITE
+368 +     assert caught.value.fault_class is FaultClass.TIMEOUT
+369 +     assert server.requests == []
+370 +
+371 +
+372 + def test_httpx2_a_failed_connect_is_attempted_exactly_once(httpx2_harness: Harness) -> None:
+373 +     origin = f"http://127.0.0.1:{closed_port()}"
+374 +     settings = settings_for(origin)
+375 +     prepared = prepare_request(get(origin), settings)
+376 +     tracker = PhaseTracker()
+377 +
+378 +     async def go() -> None:
+379 +         transport = Httpx2Transport(settings, SystemClock(), httpx2_harness.scrubber)
+380 +         try:
+381 +             await transport._exchange(prepared, deadlines(), tracker, 0)
+382 +         finally:
+383 +             await transport.aclose()
+384 +
+385 +     with pytest.raises(Exception, match=r".*"):
+386 +         run(go())
+387 +     assert tracker.connect_attempts == 1
+388 +     assert tracker.fault_phase() is FaultPhase.CONNECT
+389 +
+390 +
+391 + def test_httpx2_tracker_moves_connect_write_read_in_order() -> None:
+392 +     tracker = PhaseTracker()
+393 +
+394 +     async def feed(names: list[str]) -> None:
+395 +         for name in names:
+396 +             await tracker.on_event(name, {})
+397 +
+398 +     assert tracker.fault_phase() is FaultPhase.CONNECT
+399 +     run(feed(["connection.connect_tcp.started", "connection.connect_tcp.complete"]))
+400 +     assert tracker.fault_phase() is FaultPhase.CONNECT
+401 +     run(feed(["http11.send_request_headers.started"]))
+402 +     assert tracker.fault_phase() is FaultPhase.WRITE
+403 +     run(feed(["http11.send_request_headers.complete", "http11.send_request_body.started"]))
+404 +     assert tracker.fault_phase() is FaultPhase.WRITE
+405 +     run(feed(["http11.send_request_body.complete"]))
+406 +     assert tracker.fault_phase() is FaultPhase.READ
+407 +
+408 +
+409 + def _cleanup_shutdown_race(
+410 +     server: LoopbackServer,
+411 +     workers: list[threading.Thread],
+412 +     peer: socket.socket | None,
+413 +     releases: tuple[threading.Event, threading.Event],
+414 +     join: Callable[[threading.Thread, float | None], None],
+415 + ) -> None:
+416 +     for event in releases:
+417 +         event.set()
+418 +     server.stopping.set()
+419 +     if peer is not None:
+420 +         peer.close()
+421 +     if server._threads:
+422 +         join(server._threads[0], BOUNDED_WAIT_S)
+423 +     for thread in workers:
+424 +         join(thread, BOUNDED_WAIT_S)
+425 +     if server._listener is not None:
+426 +         server._listener.close()
+427 +     assert not any(thread.is_alive() for thread in server._threads)
+428 +
+429 +
+430 + def test_loopback_stop_joins_worker_published_during_acceptor_shutdown(
+431 +     monkeypatch: pytest.MonkeyPatch,
+432 + ) -> None:
+433 +     """A worker started before stop must be joined even if its registration is late."""
+434 +     original_start, original_join = threading.Thread.start, threading.Thread.join
+435 +     publish_worker = threading.Event()
+436 +     worker_started = threading.Event()
+437 +     worker_ready = threading.Event()
+438 +     release_worker = threading.Event()
+439 +     worker_joined = threading.Event()
+440 +     workers: list[threading.Thread] = []
+441 +
+442 +     def hold_worker(conn: Conn) -> None:
+443 +         worker_ready.set()
+444 +         try:
+445 +             release_worker.wait()
+446 +         finally:
+447 +             conn.close()
+448 +
+449 +     server = LoopbackServer(hold_worker)
+450 +
+451 +     def start(thread: threading.Thread) -> None:
+452 +         original_start(thread)
+453 +         if thread.name == "fake-server-conn-1":
+454 +             workers.append(thread)
+455 +             worker_started.set()
+456 +             assert publish_worker.wait(BOUNDED_WAIT_S), "acceptor was never joined"
+457 +
+458 +     def join(thread: threading.Thread, timeout: float | None = None) -> None:
+459 +         if thread.name == "fake-server-accept" and not publish_worker.is_set():
+460 +             assert server.stopping.is_set()
+461 +             assert worker_started.is_set()
+462 +             assert workers[0] not in server._threads
+463 +             publish_worker.set()
+464 +         if workers and thread is workers[0]:
+465 +             assert thread.is_alive()
+466 +             worker_joined.set()
+467 +             release_worker.set()
+468 +         original_join(thread, timeout)
+469 +
+470 +     monkeypatch.setattr(threading.Thread, "start", start)
+471 +     monkeypatch.setattr(threading.Thread, "join", join)
+472 +     peer: socket.socket | None = None
+473 +     try:
+474 +         server.start()
+475 +         peer = socket.create_connection(("127.0.0.1", server.port), timeout=BOUNDED_WAIT_S)
+476 +         assert worker_started.wait(BOUNDED_WAIT_S)
+477 +         assert worker_ready.wait(BOUNDED_WAIT_S)
+478 +         assert len(server._threads) == 1
+479 +         assert workers[0].is_alive()
+480 +         server.stop()
+481 +         assert worker_joined.is_set()
+482 +         assert not workers[0].is_alive()
+483 +         assert server.connections == 1
+484 +     finally:
+485 +         # The old implementation fails before the worker join; always release it.
+486 +         _cleanup_shutdown_race(
+487 +             server, workers, peer, (publish_worker, release_worker), original_join
+488 +         )
+489 +
+490 +
+491 + async def _httpx2_retirement_outcome(
+492 +     httpx2_harness: Harness,
+493 +     monkeypatch: pytest.MonkeyPatch,
+494 +     server: LoopbackServer,
+495 +     peer_eof: threading.Event,
+496 +     termination: str,
+497 + ) -> tuple[bool, bool | None, int]:
+498 +     loop = asyncio.get_running_loop()
+499 +     original = cast(
+500 +         "Callable[..., Awaitable[tuple[asyncio.Transport, asyncio.BaseProtocol]]]",
+501 +         loop.create_connection,
+502 +     )
+503 +     connected: list[asyncio.Transport] = []
+504 +     caller: asyncio.Task[HttpResponse] | None = None
+505 +
+506 +     async def connect(
+507 +         *args: object, **kwargs: object
+508 +     ) -> tuple[asyncio.Transport, asyncio.BaseProtocol]:
+509 +         actual = await original(*args, **kwargs)
+510 +         connected.append(actual[0])
+511 +         if termination == "caller_cancel":
+512 +             assert caller is not None
+513 +             loop.call_soon(caller.cancel)
+514 +         return actual
+515 +
+516 +     monkeypatch.setattr(loop, "create_connection", connect)
+517 +     transport = _httpx2(httpx2_harness, server.origin)
+518 +     try:
+519 +         limits = (
+520 +             deadlines(read_ms=9_000, total_ms=500)
+521 +             if termination == "total_deadline"
+522 +             else deadlines(
+523 +                 connect_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+524 +                 read_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+525 +                 total_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+526 +             )
+527 +         )
+528 +         caller = asyncio.create_task(transport.send(get(server.origin), limits))
+529 +         if termination == "caller_cancel":
+530 +             with pytest.raises(asyncio.CancelledError):
+531 +                 await caller
+532 +         elif termination == "total_deadline":
+533 +             with pytest.raises(TransportFault) as caught:
+534 +                 await caller
+535 +             assert caught.value.phase is FaultPhase.READ
+536 +             assert caught.value.fault_class is FaultClass.TIMEOUT
+537 +         else:
+538 +             response = await caller
+539 +             assert response.status == 200
+540 +             assert response.body == b'{"ok":true}'
+541 +         # Original close must retire the actual client, not just set idle/closed.
+542 +         await transport.aclose()
+543 +         eof = (
+544 +             None
+545 +             if termination == "response"
+546 +             else await asyncio.to_thread(peer_eof.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+547 +         )
+548 +         closed = all(item.is_closing() for item in connected)
+549 +         return closed, eof, len(connected)
+550 +     finally:
+551 +         if caller is not None and not caller.done():
+552 +             caller.cancel()
+553 +             with pytest.raises(asyncio.CancelledError):
+554 +                 await caller
+555 +         await transport.aclose()
+556 +         for item in connected:
+557 +             item.close()
+558 +         # Complete only the exact transports owned by this local regression.
+559 +         await asyncio.sleep(0)
+560 +
+561 +
+562 + @pytest.mark.parametrize("termination", ["caller_cancel", "total_deadline", "response"])
+563 + def test_httpx2_real_connection_is_retired_before_request_completion(
+564 +     httpx2_harness: Harness, monkeypatch: pytest.MonkeyPatch, termination: str
+565 + ) -> None:
+566 +     """Actual socket handoff, body deadline and healthy completion retain no live socket.
+567 +
+568 +     Cancellation is scheduled only after the original loop returns its real transport.
+569 +     It therefore tests the library's connect-task-group handoff, not a fake client close.
+570 +     The recorded pre-cleanup result is the oracle; finally closes only our exact handles
+571 +     on a failing baseline so the regression does not add unrelated teardown warnings.
+572 +     """
+573 +     peer_eof = threading.Event()
+574 +
+575 +     def await_eof(conn: Conn) -> None:
+576 +         try:
+577 +             conn.sock.settimeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+578 +             while conn.sock.recv(4096):
+579 +                 pass
+580 +             peer_eof.set()
+581 +         except TimeoutError:
+582 +             pass
+583 +         finally:
+584 +             conn.close()
+585 +
+586 +     server = httpx2_harness.server(respond() if termination == "response" else await_eof)
+587 +
+588 +     closed, eof, count = run(
+589 +         _httpx2_retirement_outcome(httpx2_harness, monkeypatch, server, peer_eof, termination)
+590 +     )
+591 +     assert count == 1
+592 +     assert closed, "original request/client close left its real connection open"
+593 +     if termination == "response":
+594 +         assert eof is None  # The healthy server initiates close; no peer-EOF claim.
+595 +     else:
+596 +         assert eof is True, "original request/client close did not deliver EOF to its real peer"
+597 +     assert server.connections == 1
+598 +
+599 +
+600 + @dataclass
+601 + class _Httpx2CancelPeer:
+602 +     """One real accepted peer; only scalar observations leave this owned case."""
+603 +
+604 +     clock: SystemClock
+605 +     eof: threading.Event = field(default_factory=threading.Event)
+606 +     finished: threading.Event = field(default_factory=threading.Event)
+607 +     lock: threading.Lock = field(default_factory=threading.Lock)
+608 +     thread: threading.Thread | None = None
+609 +     sock: socket.socket | None = None
+610 +     state: dict[str, int | str | None] = field(default_factory=dict)
+611 +
+612 +     def __call__(self, conn: Conn) -> None:
+613 +         with self.lock:
+614 +             assert self.sock is None, "unexpected second accepted peer"
+615 +             self.sock = conn.sock
+616 +             self.thread = threading.current_thread()
+617 +             self.state.update(
+618 +                 entered_ns=self.clock.monotonic_ns(),
+619 +                 terminal_ns=None,
+620 +                 closed_ns=None,
+621 +                 terminal="READING",
+622 +                 recv_calls=0,
+623 +                 received_bytes=0,
+624 +                 errno=None,
+625 +                 fd_before_close=None,
+626 +                 fd_after_close=None,
+627 +             )
+628 +         try:
+629 +             conn.sock.settimeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+630 +             while True:
+631 +                 with self.lock:
+632 +                     calls = self.state["recv_calls"]
+633 +                     assert type(calls) is int
+634 +                     self.state["recv_calls"] = calls + 1
+635 +                 piece = conn.sock.recv(4096)
+636 +                 if not piece:
+637 +                     self._terminal("EOF")
+638 +                     self.eof.set()
+639 +                     break
+640 +                 with self.lock:
+641 +                     count = self.state["received_bytes"]
+642 +                     assert type(count) is int
+643 +                     self.state["received_bytes"] = count + len(piece)
+644 +         except TimeoutError:
+645 +             # Same original peer timeout behaviour; record it rather than
+646 +             # silently treating an unobserved EOF as a transport cause.
+647 +             self._terminal("TIMEOUT")
+648 +         except OSError as error:
+649 +             self._terminal("RESET" if isinstance(error, ConnectionResetError) else "OS_ERROR")
+650 +             with self.lock:
+651 +                 self.state["errno"] = error.errno
+652 +             raise
+653 +         finally:
+654 +             with self.lock:
+655 +                 if self.state["terminal"] == "READING":
+656 +                     self.state["terminal"] = "UNWIND_UNKNOWN"
+657 +                     self.state["terminal_ns"] = self.clock.monotonic_ns()
+658 +                 self.state["fd_before_close"] = conn.sock.fileno()
+659 +             conn.close()
+660 +             with self.lock:
+661 +                 self.state["closed_ns"] = self.clock.monotonic_ns()
+662 +                 self.state["fd_after_close"] = conn.sock.fileno()
+663 +             self.finished.set()
+664 +
+665 +     def _terminal(self, reason: str) -> None:
+666 +         with self.lock:
+667 +             self.state["terminal"] = reason
+668 +             self.state["terminal_ns"] = self.clock.monotonic_ns()
+669 +
+670 +     def snapshot(self, server: LoopbackServer) -> dict[str, object]:
+671 +         with self.lock:
+672 +             state = dict(self.state)
+673 +             peer, thread = self.sock, self.thread
+674 +         with server._lock:
+675 +             registered = any(item is thread for item in server._threads)
+676 +             workers = len(server._threads) - 1
+677 +             active = server._current
+678 +             connections = server.connections
+679 +         return {
+680 +             "state": state,
+681 +             "peer_present": peer is not None,
+682 +             "peer_fd_now": None if peer is None else peer.fileno(),
+683 +             "thread_present": thread is not None,
+684 +             "thread_registered": registered,
+685 +             "thread_alive": None if thread is None else thread.is_alive(),
+686 +             "handler_finished": self.finished.is_set(),
+687 +             "actual_eof": self.eof.is_set(),
+688 +             "registered_workers": workers,
+689 +             "active_workers": active,
+690 +             "server_connections": connections,
+691 +             "server_stopping": server.stopping.is_set(),
+692 +         }
+693 +
+694 +
+695 + def _httpx2_real_transport_snapshot(transport: asyncio.Transport) -> dict[str, object]:
+696 +     original_socket = transport.get_extra_info("socket")
+697 +     native_socket = type(original_socket) in (socket.socket, TransportSocket)
+698 +     return {
+699 +         "is_closing": transport.is_closing(),
+700 +         "write_buffer_bytes": transport.get_write_buffer_size(),
+701 +         "native_socket_kind": native_socket,
+702 +         "socket_fd": (
+703 +             cast("socket.socket | TransportSocket", original_socket).fileno()
+704 +             if native_socket
+705 +             else None
+706 +         ),
+707 +     }
+708 +
+709 +
+710 + async def _httpx2_cancel_handoff_observed(
+711 +     harness: Harness,
+712 +     monkeypatch: pytest.MonkeyPatch,
+713 +     server: LoopbackServer,
+714 +     peer: _Httpx2CancelPeer,
+715 +     capsys: pytest.CaptureFixture[str],
+716 + ) -> tuple[bool, bool, int]:
+717 +     loop = asyncio.get_running_loop()
+718 +     original = cast(
+719 +         "Callable[..., Awaitable[tuple[asyncio.Transport, asyncio.BaseProtocol]]]",
+720 +         loop.create_connection,
+721 +     )
+722 +     connected: list[asyncio.Transport] = []
+723 +     caller: asyncio.Task[HttpResponse] | None = None
+724 +     times: dict[str, int] = {"begin_ns": peer.clock.monotonic_ns()}
+725 +     outcome = "NOT_SUBMITTED"
+726 +     eof: bool | None = None
+727 +
+728 +     async def connect(
+729 +         *args: object, **kwargs: object
+730 +     ) -> tuple[asyncio.Transport, asyncio.BaseProtocol]:
+731 +         actual = await original(*args, **kwargs)
+732 +         connected.append(actual[0])
+733 +         times["create_connection_return_ns"] = peer.clock.monotonic_ns()
+734 +         assert caller is not None
+735 +         times["cancel_scheduled_ns"] = peer.clock.monotonic_ns()
+736 +         loop.call_soon(caller.cancel)
+737 +         return actual
+738 +
+739 +     monkeypatch.setattr(loop, "create_connection", connect)
+740 +     transport = _httpx2(harness, server.origin)
+741 +     try:
+742 +         caller = asyncio.create_task(
+743 +             transport.send(
+744 +                 get(server.origin),
+745 +                 deadlines(
+746 +                     connect_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+747 +                     read_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+748 +                     total_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+749 +                 ),
+750 +             )
+751 +         )
+752 +         outcome = "PENDING"
+753 +         with pytest.raises(asyncio.CancelledError):
+754 +             await caller
+755 +         outcome = "CANCELLED_OBSERVED"
+756 +         times["caller_cancel_observed_ns"] = peer.clock.monotonic_ns()
+757 +         times["client_aclose_begin_ns"] = peer.clock.monotonic_ns()
+758 +         await transport.aclose()
+759 +         times["client_aclose_end_ns"] = peer.clock.monotonic_ns()
+760 +         times["peer_wait_begin_ns"] = peer.clock.monotonic_ns()
+761 +         eof = await asyncio.to_thread(peer.eof.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+762 +         times["peer_wait_return_ns"] = peer.clock.monotonic_ns()
+763 +         return all(item.is_closing() for item in connected), eof, len(connected)
+764 +     finally:
+765 +         try:
+766 +             # This is emitted before any corrective owned-handle cleanup below.
+767 +             # The observer Clock never enters transport/runtime/deadline inputs.
+768 +             times["before_owned_cleanup_ns"] = peer.clock.monotonic_ns()
+769 +             observed = {
+770 +                 "grade": "PRE_OWNED_CLEANUP_OBSERVATION_NOT_PERFORMANCE_ACCEPTANCE",
+771 +                 "clock_units": "original_SystemClock_monotonic_ns",
+772 +                 "caller_outcome": outcome,
+773 +                 "caller_done": None if caller is None else caller.done(),
+774 +                 "caller_cancelled": None if caller is None else caller.cancelled(),
+775 +                 "peer_wait_result": eof,
+776 +                 "loop_closed": loop.is_closed(),
+777 +                 "connected_count": len(connected),
+778 +                 "client_rows": [_httpx2_real_transport_snapshot(item) for item in connected[:2]],
+779 +                 "client_rows_complete": len(connected) <= 2,
+780 +                 "times": times,
+781 +                 "peer": peer.snapshot(server),
+782 +             }
+783 +             with capsys.disabled():
+784 +                 sys.stdout.write(
+785 +                     "HTTPX2_CANCEL_HANDOFF_DIAG " + json.dumps(observed, sort_keys=True) + "\n"
+786 +                 )
+787 +         finally:
+788 +             if caller is not None and not caller.done():
+789 +                 caller.cancel()
+790 +                 with pytest.raises(asyncio.CancelledError):
+791 +                     await caller
+792 +             await transport.aclose()
+793 +             for item in connected:
+794 +                 item.close()
+795 +             await asyncio.sleep(0)
+796 +             cleaned = {
+797 +                 "grade": "OWNED_CLEANUP_COMPLETED_NOT_PRE_CLEANUP_EOF_PROOF",
+798 +                 "cleanup_return_ns": peer.clock.monotonic_ns(),
+799 +                 "client_rows": [_httpx2_real_transport_snapshot(item) for item in connected[:2]],
+800 +                 "client_rows_complete": len(connected) <= 2,
+801 +                 "peer": peer.snapshot(server),
+802 +             }
+803 +             with capsys.disabled():
+804 +                 sys.stdout.write(
+805 +                     "HTTPX2_CANCEL_HANDOFF_CLEANUP " + json.dumps(cleaned, sort_keys=True) + "\n"
+806 +                 )
+807 +
+808 +
+809 + def test_httpx2_cancel_handoff_records_real_peer_terminal_before_cleanup(
+810 +     httpx2_harness: Harness,
+811 +     monkeypatch: pytest.MonkeyPatch,
+812 +     capsys: pytest.CaptureFixture[str],
+813 + ) -> None:
+814 +     """Local closing and actual peer EOF remain separate original observations."""
+815 +     peer = _Httpx2CancelPeer(SystemClock())
+816 +     server = httpx2_harness.server(peer)
+817 +     closed, eof, count = run(
+818 +         _httpx2_cancel_handoff_observed(httpx2_harness, monkeypatch, server, peer, capsys)
+819 +     )
+820 +     assert count == 1
+821 +     assert closed, "original request/client close left its real connection open"
+822 +     assert eof is True, "original request/client close did not deliver EOF to its real peer"
+823 +     assert server.connections == 1
+824 +
+825 +
+826 + async def _anyio_winning_connection_case(
+827 +     harness: Harness, monkeypatch: pytest.MonkeyPatch, *, cancel_after_connect: bool
+828 + ) -> None:
+829 +     """Cancel only after the actual original TCP backend produced its winning socket."""
+830 +     peer = _Httpx2CancelPeer(SystemClock())
+831 +     server = harness.server(peer)
+832 +     backend = get_async_backend()
+833 +     original = cast("Callable[..., Awaitable[SocketStream]]", backend.connect_tcp)
+834 +     connected: list[SocketStream] = []
+835 +     scope = anyio.CancelScope()
+836 +     returned: SocketStream | None = None
+837 +     closed_before_cleanup = False
+838 +
+839 +     async def connect(*args: object, **kwargs: object) -> SocketStream:
+840 +         stream = await original(*args, **kwargs)
+841 +         connected.append(stream)
+842 +         if cancel_after_connect:
+843 +             scope.cancel()
+844 +         return stream
+845 +
+846 +     try:
+847 +         with monkeypatch.context() as patch:
+848 +             patch.setattr(backend, "connect_tcp", connect)
+849 +             with anyio.fail_after(FUNCTIONAL_JOURNAL_WAIT_MS / 1_000), scope:
+850 +                 returned = await anyio.connect_tcp("127.0.0.1", server.port)
+851 +         assert backend.connect_tcp == original
+852 +         assert len(connected) == 1
+853 +         assert scope.cancelled_caught is cancel_after_connect
+854 +         if cancel_after_connect:
+855 +             assert returned is None
+856 +             # A live winner must not escape an outer cancellation before the
+857 +             # internal connection task group has handed ownership to its caller.
+858 +             try:
+859 +                 await connected[0].send(b"x")
+860 +             except anyio.ClosedResourceError:
+861 +                 closed_before_cleanup = True
+862 +         else:
+863 +             assert returned is connected[0]
+864 +             await returned.send(b"x")
+865 +             await returned.aclose()
+866 +         eof_before_cleanup = await asyncio.to_thread(
+867 +             peer.eof.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000
+868 +         )
+869 +         if cancel_after_connect:
+870 +             assert closed_before_cleanup, ("winning stream remained usable", eof_before_cleanup)
+871 +         assert eof_before_cleanup, "winning stream did not deliver peer EOF before owned cleanup"
+872 +         assert server.connections == 1
+873 +     finally:
+874 +         primary = sys.exception()
+875 +         try:
+876 +             # Retire exactly the handles returned by the original backend. This
+877 +             # corrective cleanup never changes the pre-cleanup subject assertion.
+878 +             await asyncio.wait_for(
+879 +                 asyncio.gather(*(stream.aclose() for stream in connected)),
+880 +                 FUNCTIONAL_JOURNAL_WAIT_MS / 1_000,
+881 +             )
+882 +             assert await asyncio.to_thread(peer.finished.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+883 +             # A real peer TIMEOUT is not retroactively an EOF after fallback.
+884 +             # finished is set only after its exact accepted socket was closed.
+885 +             assert peer.sock is not None
+886 +             assert peer.sock.fileno() == -1
+887 +         except BaseException as cleanup:
+888 +             if primary is not None:
+889 +                 raise BaseExceptionGroup(
+890 +                     "winning connection assertion and owned cleanup both failed", [primary, cleanup]
+891 +                 ) from None
+892 +             raise
+893 +
+894 +
+895 + @pytest.mark.parametrize("cancel_after_connect", [False, True])
+896 + def test_anyio_winning_connection_is_closed_if_outer_scope_cancels_before_handoff(
+897 +     httpx2_harness: Harness, monkeypatch: pytest.MonkeyPatch, cancel_after_connect: bool
+898 + ) -> None:
+899 +     """A genuine noncancelled positive and the locked dependency's winner-cancel boundary."""
+900 +     run(
+901 +         _anyio_winning_connection_case(
+902 +             httpx2_harness, monkeypatch, cancel_after_connect=cancel_after_connect
+903 +         )
+904 +     )
+    |
+
+1 file would be reformatted

@@ -1,0 +1,99 @@
+{
+  "format": "e11.worker-parent-death.outer-runner-remedy.frozen.v1",
+  "status": "SOURCE_ONLY_FROZEN_STATIC_GREEN_RUNTIME_UNRUN",
+  "created_utc": "2026-11-10T21:49:46.736800+00:00",
+  "head": "d1b51a108fbb8ebe8db69961a63ce69531cfe8a0",
+  "tree": "38218512f8818dd95d940536fb2fd63c06f44cb6",
+  "branch": "codex/p6-parent-report-cleanup",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-parent-report-cleanup",
+  "PR": "https://github.com/prositesa/crypto/pull/172",
+  "claim_head": "883599d3ac7d00fdd81e5ca91e10384adf46468c",
+  "baseline_head": "0b1a013b15abcbab86fab934298e8e80628740ea",
+  "source_scope": [
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "08d87a2e85ba34839639d79485021be75229a662",
+      "qualification": "SCOPED_PHYSICAL_RAW_PLUS_GIT_METADATA",
+      "sha256": "d82380851af00d95f74bc74214741c330e641f0599573aa327d45d9222f91526",
+      "bytes": 95377
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "ecf5a442d6720a370dfb3a2db0ac3f304406bece",
+      "qualification": "SCOPED_PHYSICAL_RAW_PLUS_GIT_METADATA",
+      "sha256": "84153df64fe2376c14d43a0b23e0d0a3b69b52ab2de6a1677c4c91ebcabf4522",
+      "bytes": 1105223
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_worker_parent_death.py",
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "ada0af2b147ff498ea53dbb110ae35bae9d076c4",
+      "qualification": "SCOPED_PHYSICAL_RAW_PLUS_GIT_METADATA",
+      "sha256": "e0b09203d512bcd536a0fb47b32abcf3b189471b4b10593c6598d2a476b05b1b",
+      "bytes": 22235
+    }
+  ],
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "tests/unit/deploy/test_brain_worker_parent_death.py"
+  ],
+  "Git_metadata": {
+    "before_count": 2488,
+    "after_count": 2488,
+    "other_paths_modes_OIDs_held": 2485,
+    "object_format": "sha1",
+    "qualification": "All2488 Gitmetadata only. Physical raw proof for exactly3 allowed changed paths; NO all-tree physical assertion. Protected NAME never Path/stat/read/hash."
+  },
+  "artifacts": {
+    "SOURCE_INVERSE.json": {
+      "sha256": "bdd44433f03a6cad7cc3687b9401ac5654fbebb2def5af7d9d73a84f317fa709",
+      "bytes": 2798
+    },
+    "STATICS_FINAL.json": {
+      "sha256": "74c6e0155977602fb96b1ada3afd490ac7715315114aaf7666c202067e5d7fb4",
+      "bytes": 1974
+    },
+    "SOURCE_REMEDY_CLAIM.json": {
+      "sha256": "01f7d929e65ed2bdeff3dc73c91d4c1866b42de34fb60a3409f2c9eabe6f8c0d",
+      "bytes": 1212
+    },
+    "TRACKED_METADATA_MANIFEST.json": {
+      "sha256": "43ae5651fa19b17edf5a6efd654ab4b5f3e7510ab12bc0a18c22d671744828eb",
+      "bytes": 504995
+    },
+    "PATCH.diff": {
+      "sha256": "5d51d4eea011de3c5f6b29597bfc62c389eb166e33907885cf213c144d4aa0bf",
+      "bytes": 16950
+    }
+  },
+  "baseline_pregate": {
+    "status": "ACTUAL_RED1_SOURCEHELD2488_AFFECTED0",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\worker-parent-death-current-input-v1\\source-current-v1\\current-pregate\\RESULT.json",
+    "sha256": "17b11e094ffcd13218ca5549bb22740a9f4ee09d0f2aa4f34d564ff84722af88",
+    "finding": "Original432 subprocess.run captured-pipe timeout could hang a grandchild; oldsource/receipt retained. This successor has NOT run PG."
+  },
+  "authored_fix": "ONLY original outer invocation uses SAME existing run_bounded, same argv/strictUTF8/nonzero result/assertion contract; inheritedcwd/env explicit Path.cwd()/dict(os.environ);timeout_s15 and3/8/15 held. Unused subprocess import removed; no shared runner/helper/product changes.",
+  "inverse": "Whole old0b1 module raw exact restoring ONLY that call+unused import. All19other definitions literal and all90AssertAST/order held. Original4outerfunction explicitly one-call inverse, not literal-body claim. New6 control bodies unchanged.",
+  "source_lines": 600,
+  "whole_cases": 10,
+  "old_cases": 4,
+  "new_cases": 6,
+  "reserved_param_request": false,
+  "runtime": "ALL10CURRENT_UNRUN; no author tests/projectimports/PG/native/SSH/deploy. Historical old4x86/ARM acceptance not upgraded/replayed.",
+  "statics": "Configured Ruffformat/check and Mypy1 all actualGREEN on sourcee0b09203; no newwaiver.",
+  "remote_head_verified": "d1b51a108fbb8ebe8db69961a63ce69531cfe8a0",
+  "public_scoped_status": "",
+  "limits": [
+    "Original production/helper/sharedrunner unchanged; totalproc-afterforkloss/providersetsid/factory/Rootbirth/UIDdrop/P0/full6 remainHOLD.",
+    "Both previousStage1attempts LOCK_HELD/no copy; no transfer-rearm granted by this source.",
+    "No manual sync/networkoperation beyond authorized Gitpush/remotehead check; cache mirror currentstatus NOT claimed.",
+    "Root owns current integrated review, actual PG and affected10 runtime qualification."
+  ],
+  "Root_next": "Review frozen one-call amendment against PG17b11 then qualify currentsource; no author native/PG or transport."
+}

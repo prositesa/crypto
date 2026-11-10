@@ -1,0 +1,3 @@
+A failed birth report can leave an unregistered worker unreaped when the coordinator children-list is unavailable. Adopt the existing kernel controls and add a fallback tied to the original live coordinator session and process births, with pidfd checks, positive wait/ECHILD and preservation of the original subject failure.
+
+Configured Ruff, formatting and Mypy pass. The source inverse retains the original30 assertions and four-case outer test body. Six new physical controls are authored; all10 current cases are UNRUN. Production helper/shared runner stay unchanged. Total proc loss, provider setsid, factory/P0 and phase acceptance remain open; integrated review and current gates are pending.

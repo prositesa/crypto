@@ -1,0 +1,106 @@
+{
+  "format": "e11.si9b.same-hold-original-api-source-review.v1",
+  "created_utc": "2026-11-10T21:44:03.565960+00:00",
+  "status": "OPEN1_SOURCE_ONLY",
+  "finding_count": 1,
+  "inputs": {
+    "source": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\sync-deploy-mutex-lifecycle-v1\\original-api-adapter-draft-v1\\same_hold_original_api_DRAFT.py",
+      "sha256": "eeefda4a798f31210c0ebcd0b5d7178ef8186f16461ce9064110ec544f919824",
+      "bytes": 8987,
+      "lines": 185
+    },
+    "packet_sha256": "8ee6fb7fec832936e3658e83c07cc4943cf9578eb19b59c27a2787f6764764a3",
+    "original_cli_head": "6e9e65ac96637ad189193f027e26d4ebacaa9c4c",
+    "original_cli_git_oid": "1acb996e5fe45efab949f47655eee577b917ec02",
+    "named_public_inputs": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-affected-a\\scripts\\sync_state.py",
+        "sha256": "dcc3856912c0690c37bf5688e61e87463cdc634d168387a175f603b35fefbd2e",
+        "bytes": 155658
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\si9b-stage1-9d92eeda.json",
+        "sha256": "f04d3e6120721af1585f26e400e6c796c810954255062d7520d6c4226602f019",
+        "bytes": 9857
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\manifest.json",
+        "sha256": "31f9a1d26ad9aeceaab1f04351b2f213017d6e0ccbde8626328946f531bf8f9c",
+        "bytes": 6735
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\pre_transfer_readonly_DRAFT.py",
+        "sha256": "dcd917417194dc94dcb97363c05bea72e173a1affd26b111197f63d925cffe83",
+        "bytes": 4651
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\ROOT_ACTUAL_DIRECTORY_BOOTSTRAP.json",
+        "sha256": "9c9c67aab9fa8bfa39d365158bb7c0227e8981f85c8603f9a70b2d4dde9fa2d2",
+        "bytes": 1410
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\ASSET_INPUTS.json",
+        "sha256": "bc80a663b35b4401555ff4c92e97bb5d17b06b29dea42fbe7245cb872b935835",
+        "bytes": 2090
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\local_asset_check.py",
+        "sha256": "19dfbb084056365eb7fc7efd4883a6156c87be76ffe2df211cd796d1ac688c1f",
+        "bytes": 2959
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\after_tar_readonly.py",
+        "sha256": "41557ce0ee65fbb7597ace55bf800bb4e134a805a6ad635ad1beb6fe263af4b1",
+        "bytes": 3977
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\after_rsc_readonly.py",
+        "sha256": "1d7019519837a1d4bf1d6ba29a2a7f37e453338b546e630351d8fc7407c2f302",
+        "bytes": 4481
+      }
+    ],
+    "stub_source_sha256": "8d875341a1c98551e30e8a192254506896936dcae9fea84d261e5a1553eb3c25",
+    "stub_proof_sha256": "80ec5328986ea264686938be75cfb4ff1916276c79a9d0cfff544ae00a5265d4"
+  },
+  "findings": [
+    {
+      "id": "SAME-HOLD-ORIGINAL-DONE-01",
+      "classification": "DEFINITE_SOURCE_API_MISMATCH_BEFORE_DEPLOY",
+      "adapter_nodes": [
+        "_validate_noop:87-103, especially88/91",
+        "_fresh_noop:116-124"
+      ],
+      "original_nodes": [
+        "scripts/sync_state.py Done:390-413",
+        "Runner.__call__ and run_process return Done",
+        "locked_command:3762-3777"
+      ],
+      "evidence": "Actual original Done exposes code/out/err/ok/text/detail, not stdout/stderr. On a successful fresh NoOp, done.ok is true and the next done.stderr attribute access raises AttributeError. The decoded original-ID projection is never checked and locked_command is not reached. _fresh_noop attaches the original Done and rethrows; held_lock finally remains responsible for release. No transfer has been executed in this review.",
+      "stub_gap": "prove_stdlib_stub.py:116-117 returns SimpleNamespace(ok,stderr,stdout); its fake runner143-145 returns that surrogate. Therefore the retained83 DATA checks do not qualify compatibility with the actual original Done ABI.",
+      "minimal_remedy": "Use the original err/out bytes in _validate_noop and retain the original Done identity. Revise the standalone DATA harness to use the exact original Done AST/field contract, including a healthy original-layout result and malformed/refusal cases; preserve eeef/8ee/83 as historical. Root reviews frozen successor before any actual ACK/operation."
+    }
+  ],
+  "reviewed_source_constraints": [
+    "Whole185-line draft and whole standalone stub source read; no actual adapter or project CLI import/execution.",
+    "One original held_lock(ctx, wait_s, break_lock=False) encloses post-acquisition nine-pin check, fresh NoOp and exactly one original locked_command. No nested main/dispatch or direct manual copy/deploy producer.",
+    "Original Runner argv/env/stdin/timeout keyword contract matches _fresh_noop call; optional cwd defaultsNone.",
+    "Fixed new13-key ACK binds adapter/CLI/candidate/default/NoOp/bootstrap hashes, original IDs,target,single attempt and finite wait; JSON is DATA and cannot itself establish Root approval/exclusive window.",
+    "One-process _ATTEMPTED is consumed before module load/acquisition; cross-process single-use and quiet-window custody remain Root operational responsibilities.",
+    "Private temporary ModuleType uses pinned originalCLI bytes and a non-main name; direct draft __main__ exits DRAFT_ONLY before operational IO. Finally removes only its own module identity.",
+    "Source constants carry no secret value. Original child_environment scrubs repository overrides and passes original environment to the runner; adapter neither prints lock tokens nor reads private key contents.",
+    "NoOp body dcd917 and original3 directory IDs are held; source requires si9b absence and all6 target/sync-new/sync-prev absences. Original selected2 entries/local tests/after/rollback and default12 remain pinned.",
+    "Changed SSH envelope is source-reviewed as original load_manifest/quote_argv/openssh_tool/ssh_argv: same fixed.3:22, python3-I- compact originalIDs, pinnedstdin and120s. This is not byte-equivalence or runtime credit from the historical direct-SSH outer argv.",
+    "Original locked_command returns its tuple unchanged; exceptions are not translated to success. Successful original after stdout is dropped by inherited deployer, so post-copy original-ID metadata join remains a separate Root obligation."
+  ],
+  "limits": [
+    "Source-only independent review. No actual ACK consumed, lock acquired, NoOp/SSH/deploy/import/project tests/PG/native/network action.",
+    "Original acquire_lock elapsed-counter/tasklist/fairness defect remains OPEN. No exact elapsed/FIFO guarantee from wait_s.",
+    "Original held_lock finally calls release_lock; inherited release suppresses some IO failures. This review does not claim physical lock disappearance or completed cleanup.",
+    "Fixed public inputs and draft evidence only were read. No asset tar reread/hash, entry source read, private key access, protected bootstrap Path/stat/read/hash or whole-tree physical proof.",
+    "Original final run_sync can contact inherited sync endpoints; only selected transfer and NoOp are fixed.3, not all inherited CLI network traffic.",
+    "Runtime transport, target currentness, after-metadata join, Source/merge/finaltrain/RouteB/health/Root-role acceptance remain HOLD."
+  ],
+  "writes": "This one ignored-cache review JSON only; source, stub, existing proof, ACKs, main/HF and frozen author W unchanged.",
+  "next": "Recon owns narrow SAME-finding adapter/stub successor; Root owns its review and any fresh actual ACK/window/operation. No automatic transfer."
+}

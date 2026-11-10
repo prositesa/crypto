@@ -1,0 +1,25 @@
+{
+  "base": "c4603ed35745d91ce6e0518071108dc5cbd63fe0",
+  "old_whole_module_AST_inverse": true,
+  "old4_HTTP_control_nodes_literal_held": true,
+  "product_httpx2_whole_bytes_held": true,
+  "new_test_function": "test_anyio_winning_connection_is_closed_if_outer_scope_cancels_before_handoff",
+  "new_cases": 2,
+  "reserved_request": false,
+  "source_sha256": "72bdb31bf44e68a80ae2b15ee6953f69c1cf097f56215e26908e76f1acc9cc25",
+  "originalRootWIP_sha256": "eea90b93b4609b9692788a7fb9db173ec5b638fef8077faf39d8c92d0110722e",
+  "dependency_host_source": {
+    "version": "Version: 4.15.1",
+    "sockets_sha256": "0bc6fedf0e47f67d05a3883b5fc589be4d26e821a1e8d540005b627811872b78",
+    "group_try_line": 251,
+    "group_has_no_exception_handler": true,
+    "asyncio_backend_sha256": "56acbb3b5ca6984a714e23f37a14ae042553ce21802cd57e05bb0845a297b20e",
+    "limits": "HostSOURCE only; Linux lockedrun identity pendingRoot, no dependency import/probe executed"
+  },
+  "source_handoff": "Wrapped ORIGINAL backendconnect once; actualstream captured thenouterCancelScope.cancel before returning withoutnewawait. Originaltry_connect setsconnected_stream and internalTGcancel; parenthandoff exitsunderoutercancel with no winnerclosehandler in lockedsource. Noncancelpositive remains.",
+  "oracles": "scope.cancelled_caught exact; returnedNone vsoriginalwinner; count1; exactClosedResourceError probe and awaitedrealpeerEOF captured BEFOREcorrectivecleanup andassertedonlyafterboth observations. NoGC/filter/fakeclose.",
+  "cleanup": "Onlycaptured originalstreams aclose boundedsharedfunctional; awaitactualpeerfinished andexactacceptedfd-1. PostcleanupEOFnevercountedasprecleanupEOF; realTIMEOUT remainsdistinct. Primaryfailuregroupmember retainedifcleanupfails.",
+  "budget": "Connect+peerEOF+cleanup bounded existingFUNCTIONAL_JOURNAL_WAIT_MS30000; original500msdeadline-onlysubject andalloldbounds held.",
+  "changes_vs_RootWIP": "Capturestrictclosederror boolean andEOFbeforeasserts; removefakepostcleanupEOF requirement in favor actualsocketretirement; genuineconnectfunctionalbound; importget_async_backendfromactualdeclaringmodule forMypy, no librarychanges.",
+  "runtime": "NEW2UNRUN; oldnative92592failure/e0f5telemetrypass retained notrerun; no historicalPAPERcause/provenrepair claim"
+}

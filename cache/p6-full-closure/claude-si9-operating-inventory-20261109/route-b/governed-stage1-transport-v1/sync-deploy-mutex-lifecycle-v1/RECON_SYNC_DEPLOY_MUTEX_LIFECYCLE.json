@@ -1,0 +1,150 @@
+{
+  "schema": "recon.sync-deploy-mutex-lifecycle.source-only.v1",
+  "created_utc": "2026-11-10T21:20:14.217130+00:00",
+  "status": "SOURCE_DIAGNOSIS_AND_PROPOSAL_ONLY_NO_EXECUTION",
+  "owner": "/root/recon_takeover; Root owns source changes, active sync, HANDOFF and effects",
+  "sources": {
+    "claim_and_reviewed_public_source": {
+      "commit": "45359f911e4f45e1cf500d96d366c146861a63ee",
+      "path": "scripts/sync_state.py",
+      "sha256": "58d7b0e59f3f14091cb9e254d3c94dfb0aecd9c8d331778b0096569079bacd8e"
+    },
+    "selected_manifest_supplier": {
+      "commit": "00a4abfb1c3c7b30e33b4837926dfd71d75c10aa",
+      "path": "scripts/sync_state.py",
+      "sha256": "dcc3856912c0690c37bf5688e61e87463cdc634d168387a175f603b35fefbd2e",
+      "mutex_nodes_ast_exact_to_claim": {
+        "acquire_lock": true,
+        "dispatch": true,
+        "pid_alive": true,
+        "release_lock": true,
+        "held_lock": true,
+        "watch": true,
+        "holder_alive": true
+      }
+    }
+  },
+  "claim_read": {
+    "commit": "45359f911e4f45e1cf500d96d366c146861a63ee",
+    "path": "docs/HANDOFF.md",
+    "now_lines": [
+      49,
+      51
+    ],
+    "board_line": 1550
+  },
+  "bounded_existing_receipt_identities": [
+    {
+      "relative_to_existing_packet": "actual-file-transfer-v1/DEPLOY_OUTER_RESULT.json",
+      "sha256": "6fac23a9a912e6e03ba08612da49e926fb01753624111ffa1cff1c6baaf46229",
+      "identity_origin": "already read safe scalar receipt in this task; not current lock content"
+    },
+    {
+      "relative_to_existing_packet": "actual-file-transfer-v1/E11_ACTUAL_STAGE1_TRANSFER_RECEIPT.json",
+      "sha256": "b074d92d5d6404e10eb64e37a391ce1b07668cea8b5c0a41176147a2709340b5",
+      "identity_origin": "already read safe scalar receipt in this task; not current lock content"
+    },
+    {
+      "relative_to_existing_packet": "actual-file-transfer-v1/lock-readiness-v1/WAITER_RESULT.json",
+      "sha256": "9d2d6b39a476047f88368125f49024c625e2523525401c50cf26a6440ac0f443",
+      "identity_origin": "already read safe scalar receipt in this task; not current lock content"
+    },
+    {
+      "relative_to_existing_packet": "actual-file-transfer-v1/lock-readiness-v1/WAITER_OUTER_RESULT.json",
+      "sha256": "5225a31ebf4f6c804db1b3490ca9d4fde8a17b686af532ee4f34935d95599065",
+      "identity_origin": "already read safe scalar receipt in this task; not current lock content"
+    },
+    {
+      "relative_to_existing_packet": "actual-file-transfer-v1/rearm-0001/DEPLOY_OUTER_RESULT.json",
+      "sha256": "0a3e26694a35958aa639291c285f037c78c41807cef60a67e46d130c4b1bd7f7",
+      "identity_origin": "already read safe scalar receipt in this task; not current lock content"
+    },
+    {
+      "relative_to_existing_packet": "actual-file-transfer-v1/rearm-0001/E11_REARM1_TRANSFER_RECEIPT.json",
+      "sha256": "0d97737dbf3da027ba170637c0a1a039edfcb3db96f15012d21e0c31afd881c5",
+      "identity_origin": "already read safe scalar receipt in this task; not current lock content"
+    }
+  ],
+  "actual_retained_results": {
+    "first_attempt": "LOCK_HELD, exit 1, no transfer; b074 receipt retained",
+    "waiter": "Root claim records LOCK_ABSENT at 20:46:01Z; observation is not acquisition/reservation",
+    "rearm1": "LOCK_HELD, exit 1, no transfer; outer 0a3e retained",
+    "current_sync_exec85453": {
+      "state": "Root-reported INFLIGHT without stdout",
+      "actual_stage": "UNKNOWN",
+      "actual_lock_owner": "UNKNOWN",
+      "process_or_lock_observation_by_reviewer": false
+    }
+  },
+  "proven_source_findings": [
+    {
+      "id": "SYNC-LOCK-ELAPSED-01",
+      "anchors": [
+        "scripts/sync_state.py:838-874",
+        "scripts/sync_state.py:737-746",
+        "scripts/sync_state.py:416-456"
+      ],
+      "fact": "acquire_lock bounds poll count, not elapsed time. Each Windows holder_alive calls tasklist through runner without a timeout argument, inheriting the 120-second quick timeout. The 60 nominal one-second polls therefore do not impose a 60-second elapsed acquisition limit.",
+      "limit": "No claim that a particular active tasklist is blocked. make_context also performs bounded Git work before lock acquisition; several minutes with no stdout does not identify the active stage."
+    },
+    {
+      "id": "SYNC-LOCK-RESERVATION-02",
+      "anchors": [
+        "scripts/sync_state.py:3516-3530",
+        "scripts/sync_state.py:3690-3709",
+        "scripts/sync_state.py:796-805"
+      ],
+      "fact": "An external LOCK_ABSENT observation provides no reservation. Watch and foreground commands independently compete using atomic O_EXCL. Watch releases after an entire sync/optional auto-deploy and then waits its interval; there is no priority or FIFO queue.",
+      "limit": "This proves the rearm TOCTOU possibility and explains why absence cannot authorize later transfer; it does not prove which process acquired either contested interval."
+    },
+    {
+      "id": "SYNC-LOCK-NONNESTED-03",
+      "anchors": [
+        "scripts/sync_state.py:774-785",
+        "scripts/sync_state.py:897-905",
+        "scripts/sync_state.py:3712-3723"
+      ],
+      "fact": "held_lock is the existing lawful acquisition/release API, and locked_command/deploy run inside it. holder_alive treats the current PID as leftover ownership. A second dispatch/main/CLI acquisition inside an outer hold must therefore not be used as a reservation technique."
+    }
+  ],
+  "recommended_small_source_cofactor": {
+    "purpose": "Allow a governed foreground transfer to wait predictably for a lawful turn and revalidate freshness after that turn is actually acquired, without changing watcher ownership or lock safety.",
+    "part_a_real_elapsed_bound": {
+      "nodes": [
+        "acquire_lock",
+        "holder_alive",
+        "pid_alive"
+      ],
+      "shape": "Compute one deadline using the standard monotonic clock at acquisition entry. Recompute remaining before each blocking liveness query and wait. Bound tasklist by min(remaining, a finite liveness-poll slice); pass a timeout explicitly through the existing runner. Stop on exhausted remaining without another unbounded probe. Preserve the existing immediate atomic-create attempt and stale/corrupt safety policy.",
+      "fail_closed": "A timed-out, failed, or otherwise unknown liveness query continues to mean ALIVE. Never infer stale from elapsed age or timeout; never clear an unowned lock. Keep existing other callers/default ABI unless explicitly included in the repair lease.",
+      "scope_limit": "This is a lock-wait bound, not a hard bound for pre-lock make_context or the whole deployment, and it is not FIFO/fairness or an eventual-acquisition guarantee."
+    },
+    "part_b_same_hold_fresh_preflight": {
+      "existing_api": "One original held_lock -> source-owned fixed governed freshNoOp -> original locked_command/deploy -> original finally release_lock.",
+      "placement": "The fresh NoOp must run after actual acquisition and before the existing deploy remote_hashes stage, under the SAME process/lock hold. It must rejoin original source/ACK/window/data IDs and all governed destination/.syncnew/.syncprev absence facts. Failure stops before remote_hashes/tests/copy. No separate absence waiter/rearm may stand in for this.",
+      "canonical_cli_boundary": "Current CLI has no such preflight/callback seam. Root must approve a narrow source-owned continuation inside the canonical sync_state.py deploy path (or explicitly qualify the equivalent existing API composition). This report does not authorize bypassing that CLI, arbitrary executable callbacks, a second nested CLI, or calling private deployment code as an already approved workflow.",
+      "wait_policy": "Use an explicitly bounded functional operator wait at the original acquisition point; the present 60-second hardcoded dispatch budget may lawfully expire during a long watch hold. A chosen larger bound must be explicit and cannot promise fairness. Do not claim simply increasing the old poll count fixes the elapsed-time defect.",
+      "unchanged": "Selected manifest validation, original tests, inherited remote prehash, copy/after/rollback/restart rules, source pins and default manifest stay original. Existing tar/partial remnants remain HOLD; no retry/dry-run adoption."
+    },
+    "forbidden": "No new lock file/priority registry, deletion/break-lock, watch stop/kill/restart, allow-deletions, process-control, lock-age override, default-manifest mutation or router action."
+  },
+  "root_owned_future_checks_not_executed": [
+    "Fake-runner deterministic elapsed-budget test: repeated liveness timeout consumes at most remaining and still returns ALIVE; original atomic-create and original exception/release semantics preserved.",
+    "Meaningful two-owned-process/controlled Event contention test: natural release permits only one original O_EXCL owner, no nested acquisition, no overlap, only original owner releases.",
+    "Same-hold preflight refusal must prove zero remote_hashes/copies and original lock finally retirement; successful preflight must precede original deploy without a release/reacquire gap.",
+    "Current selected/default manifest, watch behavior and actual source/API inputs must be qualified before any governed deployment retry. No earlier LOCK_HELD receipt is upgraded."
+  ],
+  "review_boundaries": {
+    "no_current_pid_scan": true,
+    "no_actual_lock_file_read": true,
+    "no_lock_token_read_or_output": true,
+    "no_environment_or_argv_dump": true,
+    "no_credential_or_protected_path_access": true,
+    "no_source_or_handoff_edits": true,
+    "no_tests_pg_native_ssh_deploy_or_process_control": true,
+    "writes": "Only this own canonical cache evidence JSON/directory",
+    "running_watch_source_version": "UNKNOWN; immutable on-disk source is not a live stack observation",
+    "source_diagnosis_not_acceptance": true
+  },
+  "next_safe_action": "Root reviews this finite repair direction and assigns a precise source/API lease. Until then, let exec85453 complete naturally; report its stage UNKNOWN and preserve both LOCK_HELD attempts. Do not dispatch another absence/rearm loop or touch the lock."
+}

@@ -1,0 +1,70 @@
+{
+  "base": "71d38b496e9c40eaf6ee121247aee7cf42b95872",
+  "whole_Domain_AST_inverse_only_clone_hints_assignment": true,
+  "whole_old83test_AST_inverse": true,
+  "PAGE_whole_bytes_held": true,
+  "new43_cases": [
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_all_original_clone_dataclasses_have_fresh_complete_resolved_own_hints",
+      "cases": 36
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_book_level_alias_is_not_expanded_by_full_hint_resolution",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_nested_row_clone_avoids_hint_resolution_without_skipping_strict_copy",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_nested_clone_metadata_damage_refuses_before_getter_and_restores",
+      "cases": 4
+    }
+  ],
+  "total126_cases": true,
+  "actual36_type_names_match_original_allowlist": [
+    "BookTop",
+    "MarkPriceTick",
+    "SessionState",
+    "SymbolSnapshot",
+    "TradingSchedule",
+    "ConnectionFacts",
+    "BookView",
+    "BookFacts",
+    "RestProof",
+    "Candle",
+    "CandleGap",
+    "SeriesFacts",
+    "InstrumentKey",
+    "OwnedListing",
+    "OwnedRiskListing",
+    "OwnedSchedule",
+    "OwnedSession",
+    "OwnedInstrument",
+    "OwnedConnection",
+    "OwnedBook",
+    "OwnedSeries",
+    "OwnedContractPrice",
+    "OwnedInvalidation",
+    "MarketSourceFrame",
+    "_ListingUpdate",
+    "_RiskListingUpdate",
+    "_ScheduleUpdate",
+    "_InstrumentUpdate",
+    "_ConnectionUpdate",
+    "_BookUpdate",
+    "_SeriesUpdate",
+    "_SeriesContractPriceUpdate",
+    "_WatchUpdate",
+    "_SeriesBindingUpdate",
+    "_QualityUpdate",
+    "_InvalidationUpdate"
+  ],
+  "no_reserved_request": true,
+  "no_new_kind_cache_helper_worker_or_authority": true,
+  "source_sha256": {
+    "src/trader_domain/market_source.py": "c834f47e886243d5afa764324338f4e29a63391af76ca4d603a3b3cf0cefce65",
+    "tests/unit/risk/test_market_source_quality_copy.py": "adeb482d3f55f68a6ff8b1cf41cd150e2ce5dbff5d8886310e6c8bac8fb72a4a"
+  },
+  "runtime": "All43newcases and actual financialcaseUNRUN on successor; old83passes preserved not promoted"
+}

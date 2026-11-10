@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p56-snapshotf407-arm",
+ "label": "DIAG-P56-SNAPSHOTF407-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P56-SNAPSHOTF407-ARM-A",
+  "--",
+  "tests/unit/scaffold/test_linux_gate.py::test_local_snapshot_refuses_names_before_file_join_stat_or_read",
+  "tests/unit/scaffold/test_linux_gate.py::test_local_snapshot_prunes_secret_directories_before_scandir",
+  "tests/unit/scaffold/test_linux_gate.py::test_local_and_router_snapshots_agree_on_public_bytes_modes_and_modification_times"
+ ],
+ "before": {
+  "utc": "2026-11-10T21:15:09Z",
+  "head": "f40793de6c6c00f651ea9d349cb62be04cc7942d",
+  "tree": "de000b72a5bc58aa767cfd9afd17d4fc2d0a3a20",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "948b7bdef6aead6417db551500bdfb18aea3a4702178a997aae39987ad356db6"
+ },
+ "after": {
+  "utc": "2026-11-10T21:15:29Z",
+  "head": "f40793de6c6c00f651ea9d349cb62be04cc7942d",
+  "tree": "de000b72a5bc58aa767cfd9afd17d4fc2d0a3a20",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "948b7bdef6aead6417db551500bdfb18aea3a4702178a997aae39987ad356db6"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P56-SNAPSHOTF407-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 7}; .cache/linux-gate/DIAG-P56-SNAPSHOTF407-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

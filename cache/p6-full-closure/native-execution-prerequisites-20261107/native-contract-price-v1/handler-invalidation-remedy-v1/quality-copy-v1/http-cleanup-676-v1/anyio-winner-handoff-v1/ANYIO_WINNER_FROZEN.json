@@ -1,0 +1,52 @@
+{
+  "head": "e872efb497431c7f4799a969863b6d7f1c9c26ec",
+  "tree": "366c401fd52d610abb59170008fe9e17d0d8d0fc",
+  "branch": "codex/p5-http-cleanup-676",
+  "status": "FROZEN_TEST_ONLY_NEW2_BASELINE_UNRUN",
+  "claim_HF_only": "c984bda71",
+  "original_Root_WIP_preserved": "ROOT_UNCOMMITTED_TEST_LIFECYCLE.py eea90b93b4609b9692788a7fb9db173ec5b638fef8077faf39d8c92d0110722e",
+  "selector": "tests/contract/transport/test_lifecycle.py::test_anyio_winning_connection_is_closed_if_outer_scope_cancels_before_handoff",
+  "literal_parametrize": {
+    "cancel_after_connect": [
+      false,
+      true
+    ]
+  },
+  "cases": 2,
+  "proof": {
+    "base": "c4603ed35745d91ce6e0518071108dc5cbd63fe0",
+    "old_whole_module_AST_inverse": true,
+    "old4_HTTP_control_nodes_literal_held": true,
+    "product_httpx2_whole_bytes_held": true,
+    "new_test_function": "test_anyio_winning_connection_is_closed_if_outer_scope_cancels_before_handoff",
+    "new_cases": 2,
+    "reserved_request": false,
+    "source_sha256": "72bdb31bf44e68a80ae2b15ee6953f69c1cf097f56215e26908e76f1acc9cc25",
+    "originalRootWIP_sha256": "eea90b93b4609b9692788a7fb9db173ec5b638fef8077faf39d8c92d0110722e",
+    "dependency_host_source": {
+      "version": "Version: 4.15.1",
+      "sockets_sha256": "0bc6fedf0e47f67d05a3883b5fc589be4d26e821a1e8d540005b627811872b78",
+      "group_try_line": 251,
+      "group_has_no_exception_handler": true,
+      "asyncio_backend_sha256": "56acbb3b5ca6984a714e23f37a14ae042553ce21802cd57e05bb0845a297b20e",
+      "limits": "HostSOURCE only; Linux lockedrun identity pendingRoot, no dependency import/probe executed"
+    },
+    "source_handoff": "Wrapped ORIGINAL backendconnect once; actualstream captured thenouterCancelScope.cancel before returning withoutnewawait. Originaltry_connect setsconnected_stream and internalTGcancel; parenthandoff exitsunderoutercancel with no winnerclosehandler in lockedsource. Noncancelpositive remains.",
+    "oracles": "scope.cancelled_caught exact; returnedNone vsoriginalwinner; count1; exactClosedResourceError probe and awaitedrealpeerEOF captured BEFOREcorrectivecleanup andassertedonlyafterboth observations. NoGC/filter/fakeclose.",
+    "cleanup": "Onlycaptured originalstreams aclose boundedsharedfunctional; awaitactualpeerfinished andexactacceptedfd-1. PostcleanupEOFnevercountedasprecleanupEOF; realTIMEOUT remainsdistinct. Primaryfailuregroupmember retainedifcleanupfails.",
+    "budget": "Connect+peerEOF+cleanup bounded existingFUNCTIONAL_JOURNAL_WAIT_MS30000; original500msdeadline-onlysubject andalloldbounds held.",
+    "changes_vs_RootWIP": "Capturestrictclosederror boolean andEOFbeforeasserts; removefakepostcleanupEOF requirement in favor actualsocketretirement; genuineconnectfunctionalbound; importget_async_backendfromactualdeclaringmodule forMypy, no librarychanges.",
+    "runtime": "NEW2UNRUN; oldnative92592failure/e0f5telemetrypass retained notrerun; no historicalPAPERcause/provenrepair claim"
+  },
+  "evidence": {
+    "SOURCE_PROOF.json": "e36bf2829067848702f5004978611467b2d47bb1b57a5f8bb8436e4cc8aa113f",
+    "GREEN_STATIC.json": "01b31b782a0b7c774cb8d8ba4683614b534db6221b75320b5355c2e61adcf961",
+    "TAKEOVER.json": "558b23d6b16f614049c693ff94244383e24a711c072c88ff6d68a64255447f13",
+    "SOURCE.patch": "01467c366c09a10cd6bf9ebc78b0887915812d4acd1f57dd7019e5325c840ab8"
+  },
+  "upstream_reference": "Root supplied AnyIO PR1367/c7b992c; not independently re-fetched or used to modify library. Actual host locked4.15.1 source absence checked; actualLinux baseline pendingRoot.",
+  "preparation": "Mypy rejected lowlevel re-export; imported actualdeclaring_core._eventloop; Ruff importorder/format failures retained andcorrected, no waiver.",
+  "held": "WholeoldmoduleAST/allold4controlnodes/productHTTP unchangedc460; no lib/vendor/pin/venv/runtimeglobalchange. Original500msdeadline-onlysubject+alloldfunctionalbounds held.",
+  "limits": "No productimports/probes/tests/PG/native/GC/warningfilter/role/permission; newbaseline unrun, historicalPAPERcause UNKNOWN. ProtectedNAMEcontentUNREAD_UNQUALIFIED/nohashcredit.",
+  "public_scope_clean": true
+}

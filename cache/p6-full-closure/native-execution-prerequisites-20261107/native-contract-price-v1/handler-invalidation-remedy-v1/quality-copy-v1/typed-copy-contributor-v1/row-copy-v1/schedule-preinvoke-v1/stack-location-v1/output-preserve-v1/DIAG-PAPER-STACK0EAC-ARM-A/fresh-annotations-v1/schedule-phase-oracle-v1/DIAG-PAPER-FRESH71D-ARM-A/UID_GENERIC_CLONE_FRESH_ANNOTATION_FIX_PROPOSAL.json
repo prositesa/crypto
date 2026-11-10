@@ -1,0 +1,568 @@
+{
+  "status": "FINITE_PRODUCT_REPAIR_PROPOSAL_SOURCE_ONLY_NO_EDIT",
+  "head": "71d38b496e9c40eaf6ee121247aee7cf42b95872",
+  "actual_result_sha256": "f06b475b531f41cf879b07516a0cbf1745db4472c016c4d3ad4a246749d45149",
+  "actual_frontier": "Original costOFF financial PAPER1FAIL1teardownERROR94.5s/CLEAN/removed;2x4991m/3m PUBLISHED/coverage0;laterTIMEOUT/BUDGET_REFUSED;book snapshotrequested1loaded0;loopP995769ms/lagP954128ms. Existing2kind hint reduction observed but insufficient. Teardown ownership is Root disjoint task.",
+  "proposed_exact_change": {
+    "file": "src/trader_domain/market_source.py",
+    "node": "_clone dataclass branch existingline277 only",
+    "before": "hints = get_type_hints(kind)",
+    "after": "hints = dict(kind.__annotations__)",
+    "admission": "ONLY after original exact36-type allowlist branch already accepted kind. No type added, no general dataclass heuristic/newcache/worker/resolver/holder/registry.",
+    "preserved": "Original rawdict fields(value), every_typed(getattr(...),hints...), kind(**raw), _same_native/value equality and allexceptions/strictconstructors unchanged. Earlier special QualityPassPublication/SymbolVerdict/GlobalVerdict codecs and independent Store copies unchanged. Existing _checked_fields two-kind specialization unchanged."
+  },
+  "causal_link": "Actual0eac mainstack snapshot2 in_clone277/get_type_hints recursive_typed. Previous instrument schedule authenticated copy costs were partialinclusive, not exclusive proof. Proposedassignment eliminates THIS repeated general resolver while constructing fresh annotations every invocation; no promise14page readiness or solecause.",
+  "equivalence_scope": {
+    "actual_fixed_types": 36,
+    "rows": [
+      {
+        "kind": "BookTop",
+        "path": "src/trader_domain/market_models.py",
+        "line": 238,
+        "bases": [],
+        "annotations": [
+          "str",
+          "Decimal",
+          "Decimal",
+          "Decimal",
+          "Decimal",
+          "int",
+          "int",
+          "int",
+          "DataSource",
+          "int | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "MarkPriceTick",
+        "path": "src/trader_domain/market_models.py",
+        "line": 326,
+        "bases": [],
+        "annotations": [
+          "str",
+          "Decimal",
+          "Decimal",
+          "int",
+          "int",
+          "DataSource",
+          "Decimal | None",
+          "Decimal | None",
+          "int | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "SessionState",
+        "path": "src/trader_domain/market_models.py",
+        "line": 397,
+        "bases": [],
+        "annotations": [
+          "SessionGroup",
+          "SessionType",
+          "int",
+          "int",
+          "int | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "SymbolSnapshot",
+        "path": "src/trader_domain/market_models.py",
+        "line": 726,
+        "bases": [],
+        "annotations": [
+          "ContractRecord",
+          "BookTop | None",
+          "int | None",
+          "bool",
+          "MarkPriceTick | None",
+          "int | None",
+          "SessionState | None",
+          "int | None",
+          "BookState",
+          "int | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "TradingSchedule",
+        "path": "src/trader_domain/market_models.py",
+        "line": 452,
+        "bases": [],
+        "annotations": [
+          "tuple[SessionState, ...]",
+          "int",
+          "int | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "ConnectionFacts",
+        "path": "src/trader_domain/market_quality.py",
+        "line": 1249,
+        "bases": [],
+        "annotations": [
+          "LinkPhase",
+          "bool",
+          "int | None",
+          "int | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "BookView",
+        "path": "src/trader_domain/order_book.py",
+        "line": 399,
+        "bases": [],
+        "annotations": [
+          "str",
+          "int",
+          "int",
+          "BookState",
+          "tuple[Level, ...]",
+          "tuple[Level, ...]",
+          "Decimal | None",
+          "Decimal | None",
+          "float | None",
+          "float | None",
+          "bool",
+          "bool"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "BookFacts",
+        "path": "src/trader_domain/market_quality.py",
+        "line": 1764,
+        "bases": [],
+        "annotations": [
+          "BookState",
+          "int | None",
+          "int",
+          "int"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "RestProof",
+        "path": "src/trader_domain/market_quality.py",
+        "line": 1395,
+        "bases": [],
+        "annotations": [
+          "int",
+          "int",
+          "bool"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "Candle",
+        "path": "src/trader_domain/candles.py",
+        "line": 314,
+        "bases": [],
+        "annotations": [
+          "str",
+          "Timeframe",
+          "CandleKind",
+          "CandleSource",
+          "int",
+          "int",
+          "Decimal",
+          "Decimal",
+          "Decimal",
+          "Decimal",
+          "Decimal",
+          "Decimal",
+          "int",
+          "Decimal",
+          "Decimal",
+          "bool"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "CandleGap",
+        "path": "src/trader_domain/candles.py",
+        "line": 809,
+        "bases": [],
+        "annotations": [
+          "int",
+          "int",
+          "int"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "SeriesFacts",
+        "path": "src/trader_domain/market_quality.py",
+        "line": 1825,
+        "bases": [],
+        "annotations": [
+          "Timeframe",
+          "int | None",
+          "BarLookup",
+          "int | None",
+          "bool"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "InstrumentKey",
+        "path": "src/trader_domain/venues.py",
+        "line": 181,
+        "bases": [],
+        "annotations": [
+          "ContractVenue",
+          "str"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "OwnedListing",
+        "path": "src/trader_domain/market_source.py",
+        "line": 320,
+        "bases": [
+          "_CheckedValue"
+        ],
+        "annotations": [
+          "Listing",
+          "int",
+          "OriginalTimeBasis"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "OwnedRiskListing",
+        "path": "src/trader_domain/market_source.py",
+        "line": 327,
+        "bases": [
+          "_CheckedValue"
+        ],
+        "annotations": [
+          "InstrumentRiskListing",
+          "OriginalTimeBasis"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "OwnedSchedule",
+        "path": "src/trader_domain/market_source.py",
+        "line": 349,
+        "bases": [
+          "_CheckedValue"
+        ],
+        "annotations": [
+          "TradingSchedule",
+          "int",
+          "OriginalTimeBasis",
+          "tuple[OwnedSession, ...]"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "OwnedSession",
+        "path": "src/trader_domain/market_source.py",
+        "line": 341,
+        "bases": [
+          "_CheckedValue"
+        ],
+        "annotations": [
+          "SessionState",
+          "int",
+          "int",
+          "DataSource"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "OwnedInstrument",
+        "path": "src/trader_domain/market_source.py",
+        "line": 357,
+        "bases": [
+          "_CheckedValue"
+        ],
+        "annotations": [
+          "SymbolSnapshot",
+          "str | None",
+          "str | None",
+          "str | None",
+          "int",
+          "float",
+          "int"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "OwnedConnection",
+        "path": "src/trader_domain/market_source.py",
+        "line": 368,
+        "bases": [
+          "_CheckedValue"
+        ],
+        "annotations": [
+          "str",
+          "int | None",
+          "ConnectionFacts"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "OwnedBook",
+        "path": "src/trader_domain/market_source.py",
+        "line": 375,
+        "bases": [
+          "_CheckedValue"
+        ],
+        "annotations": [
+          "InstrumentKey",
+          "BookView | None",
+          "BookFacts | None",
+          "tuple[RestProof, ...]",
+          "str | None",
+          "int | None",
+          "int | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "OwnedSeries",
+        "path": "src/trader_domain/market_source.py",
+        "line": 425,
+        "bases": [
+          "_CheckedValue"
+        ],
+        "annotations": [
+          "InstrumentKey",
+          "Timeframe",
+          "tuple[Candle, ...]",
+          "int",
+          "int | None",
+          "int | None",
+          "tuple[CandleGap, ...]",
+          "bool",
+          "SeriesFacts",
+          "int | None",
+          "OwnedContractPrice | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "OwnedContractPrice",
+        "path": "src/trader_domain/market_source.py",
+        "line": 386,
+        "bases": [
+          "_CheckedValue"
+        ],
+        "annotations": [
+          "InstrumentKey",
+          "Decimal",
+          "int",
+          "int",
+          "int",
+          "int",
+          "bool",
+          "str | None",
+          "int | None",
+          "int | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "OwnedInvalidation",
+        "path": "src/trader_domain/market_source.py",
+        "line": 440,
+        "bases": [
+          "_CheckedValue"
+        ],
+        "annotations": [
+          "str",
+          "int",
+          "int",
+          "int"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "MarketSourceFrame",
+        "path": "src/trader_domain/market_source.py",
+        "line": 448,
+        "bases": [
+          "_CheckedValue"
+        ],
+        "annotations": [
+          "VenueId",
+          "QualityPolicy",
+          "BookPolicy",
+          "tuple[OwnedListing, ...]",
+          "OwnedSchedule | None",
+          "tuple[OwnedInstrument, ...]",
+          "tuple[OwnedConnection, ...]",
+          "tuple[OwnedBook, ...]",
+          "tuple[OwnedSeries, ...]",
+          "tuple[str, ...]",
+          "QualityPassPublication | None",
+          "tuple[tuple[str, SymbolVerdict], ...]",
+          "GlobalVerdict | None",
+          "OwnedInvalidation | None",
+          "int",
+          "MarketSeriesSource"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "_ListingUpdate",
+        "path": "src/trader_domain/market_source.py",
+        "line": 532,
+        "bases": [],
+        "annotations": [
+          "OwnedListing"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "_RiskListingUpdate",
+        "path": "src/trader_domain/market_source.py",
+        "line": 537,
+        "bases": [],
+        "annotations": [
+          "OwnedRiskListing"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "_ScheduleUpdate",
+        "path": "src/trader_domain/market_source.py",
+        "line": 542,
+        "bases": [],
+        "annotations": [
+          "OwnedSchedule | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "_InstrumentUpdate",
+        "path": "src/trader_domain/market_source.py",
+        "line": 547,
+        "bases": [],
+        "annotations": [
+          "InstrumentKey",
+          "OwnedInstrument | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "_ConnectionUpdate",
+        "path": "src/trader_domain/market_source.py",
+        "line": 553,
+        "bases": [],
+        "annotations": [
+          "str",
+          "OwnedConnection | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "_BookUpdate",
+        "path": "src/trader_domain/market_source.py",
+        "line": 559,
+        "bases": [],
+        "annotations": [
+          "InstrumentKey",
+          "OwnedBook | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "_SeriesUpdate",
+        "path": "src/trader_domain/market_source.py",
+        "line": 565,
+        "bases": [],
+        "annotations": [
+          "InstrumentKey",
+          "Timeframe",
+          "OwnedSeries | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "_SeriesContractPriceUpdate",
+        "path": "src/trader_domain/market_source.py",
+        "line": 572,
+        "bases": [],
+        "annotations": [
+          "InstrumentKey",
+          "OwnedContractPrice | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "_WatchUpdate",
+        "path": "src/trader_domain/market_source.py",
+        "line": 578,
+        "bases": [],
+        "annotations": [
+          "tuple[str, ...]"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "_SeriesBindingUpdate",
+        "path": "src/trader_domain/market_source.py",
+        "line": 583,
+        "bases": [],
+        "annotations": [
+          "MarketSeriesSource"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "_QualityUpdate",
+        "path": "src/trader_domain/market_source.py",
+        "line": 588,
+        "bases": [],
+        "annotations": [
+          "QualityPassPublication | None",
+          "tuple[tuple[str, SymbolVerdict], ...]",
+          "GlobalVerdict | None"
+        ],
+        "string_refs": []
+      },
+      {
+        "kind": "_InvalidationUpdate",
+        "path": "src/trader_domain/market_source.py",
+        "line": 631,
+        "bases": [],
+        "annotations": [
+          "OwnedInvalidation",
+          "int"
+        ],
+        "string_refs": []
+      }
+    ],
+    "proof": "All36 actualdefinitions have NO future annotations, own annotations contain no quotedForwardRefs and no Annotated/Required/NotRequired syntax; basesobject or original unannotated_CheckedValue. Operands are actual defined class/enum/builtin/Decimal types and union/tuple aliases. Fullruntime original get_type_hints equality must be asserted for all36 before acceptance; source AST alone is not runtime proof. BookView uses actual PEP695 type Level=tuple[Decimal,Decimal] at order_book76. This is a TypeAliasType object inside the evaluated tuple annotation; get_type_hints does not normally expand that alias, while original _typed does. Explicit runtime equality/non-expansion control is REQUIRED before implementation acceptance, not inferred merely from no strings.",
+    "damage_semantics": "Retain original exact-type allowlist and original producer metadata fences. Mutated annotations must not grant Source/Root/send authority; same current getter reads as original resolver. If actualmetadata equivalence control finds inheritance/string/typingextra mismatch, STOP rather than broadskip/strip/filter orcache.",
+    "why_not_worker": "Original synchronous Source completion/_publish calls have no await/deadline. ExistingRetainedJob is already-owned singleissuedPaperWork; cannot borrow for marketticks or force loop-bound currentTask operations into Writer/to_thread. Existingoffloopproposal remains rejected."
+  },
+  "lease_needed": [
+    "Domain_clone oneassignment explicitoldbodyexception; no Admin/Risk/Store/qualitycodecs changes",
+    "Existingqualitycopytest: fixed36 definingequivalence/real originalCode hint-count for nestedSymbolSnapshot+TradingSchedule and actualinstrument/schedule producers, no fencedhelper monkeypatch",
+    "Actualclass annotation/Field/alias damage donor0/restoration where existing producer fence applies; fallback rejection of foreigndataclass unchanged",
+    "Conditional PAGEliteral pins only measured compileguard movement, exactoriginal7helpers/old83payloads/oracles held"
+  ],
+  "acceptance_sequence": "Root reviews/releases preciseoneassignment, author static/inverse/compile only, Root changedcontrols then sameoriginalcostOFF financialcase; no repeatedold83 without affectedinput justification. No newobserver/newnative run proposed byauthor.",
+  "source_hashes": {
+    "src/trader_domain/market_source.py": "b66588ec7cd3ed13c407d98556e94e98178e8b1ea1993d51b209d7a767ae35ec",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/venues.py": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+    "src/trader_domain/order_book.py": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+  },
+  "performed": "FrozenGit source+one saved result read only, no product/test imports/execution/PG/native/SSH/source/HF changes/protectedNAMEread; W71d held",
+  "preparation_correction": {
+    "prior_unqualified_packet_sha256": "6fc214cc2c93f05abbd40132a3c3fc135de14effb196d72501568d63e4f8d3bc",
+    "incorrect_claim": "Level was called an original class before checking its declaration",
+    "measured_correction": "Actual order_book76 PEP695 typealias; original _typed has TypeAliasType expansion; prove hint-equivalence using stdlib alias control rather than removing/resolving alias differently"
+  }
+}

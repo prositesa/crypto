@@ -1,0 +1,65 @@
+{
+  "original_adoption_sha256": "4de565631c458797a850b980e2467a42e4624a72009bde5aa9a52460b5f1eba9",
+  "current_source_sha256": "f01cfeec06e2a39dcc689246ba311bcdaaa0856226d032e58c2edfbc2a285160",
+  "original_lines": 325,
+  "current_lines": 604,
+  "original_scenario_assert_count": 30,
+  "all_original_scenario_assert_AST_order_held": true,
+  "original_scenario_return_AST_held": true,
+  "whole_scenario_explicit_inverse": true,
+  "whole_module_explicit_inverse": true,
+  "all_other_original_definitions_literal": [
+    "_helper",
+    "_read",
+    "_pidfds",
+    "_subreaper",
+    "_worker",
+    "_parent",
+    "test_native_worker_parent_death_guard_in_isolated_coordinator"
+  ],
+  "original_outer_4test_function_literal": true,
+  "old_CASES_literal": [
+    "alive",
+    "before-guard",
+    "after-guard-before-pidfd",
+    "wrong-parent"
+  ],
+  "new_guard_damages": [
+    "parent",
+    "sid",
+    "birth",
+    "origin-sid",
+    "origin-birth"
+  ],
+  "selectors": [
+    {
+      "name": "test_native_worker_parent_death_guard_in_isolated_coordinator",
+      "cases": 4,
+      "parameters": [
+        "case"
+      ]
+    },
+    {
+      "name": "test_unregistered_live_child_cleanup_keeps_original_failure",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "name": "test_adopted_guard_refuses_changed_metadata_before_signal",
+      "cases": 5,
+      "parameters": [
+        "damage"
+      ]
+    }
+  ],
+  "new_cases": 6,
+  "whole_cases": 10,
+  "reserved_request": false,
+  "module_legacy_route_asserts_and_call_literal_AST_held": true,
+  "compile_only_no_execution": true,
+  "source_scope": "Exact325adoption + test-only lifecycle metadata/fault code; no helper production/sharedrunner edit",
+  "transitive_parent_import_inverse": true,
+  "parent_runner_import": "Only TYPE_CHECKING or non-__main__ module context; isolated coordinator never imports tests/project runner. No sys.path/env/argv changes.",
+  "prior_complete_inverse_sha256": "b636cf433aa0dbca7d514bc44fdedbb24869eb227ea80a58a4cd39939f6184ca",
+  "prior_complete_inverse_file": "SOURCE_INVERSE_BEFORE_CHILD_IMPORT.json"
+}

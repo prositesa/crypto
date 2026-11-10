@@ -1,0 +1,6 @@
+{
+  "finding": "UNQUALIFIED_NEW_PARENT_TEST_HELPER_IMPORT_IN_ISOLATED_SCRIPT",
+  "old_WIP_sha256": "e40c2742df3e9051aff08df61e08ef39af103356004f9cab83ca9cc07d20dc34",
+  "remedy": "Existingrun_bounded imported only in pytest parent/typechecking context, never isolated __main__ coordinator; no sys.path/argv/env/package/helper changes. Newscript main invokes only native local controls; parent alone invokes _control_result.",
+  "evidence": "Source/stdlib module-name semantics only; no actual import or native probe/cause claim"
+}

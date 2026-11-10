@@ -24,7 +24,7 @@ HEAD, TREE, count_text, evidence_rel, work_name = sys.argv[1:]
 assert re.fullmatch('[0-9a-f]{40}', HEAD) and re.fullmatch('[0-9a-f]{40}', TREE)
 assert re.fullmatch('[a-z0-9-]+', work_name)
 expected_count = int(count_text)
-assert expected_count in {2487, 2512, 2564, 2566}
+assert expected_count in {2487, 2488, 2512, 2564, 2566}
 N = extended_io(R / evidence_rel, R / '.cache/p6-full-closure')
 F = R / '.claude/worktrees' / work_name
 T = R / '_wf/claude-85437152/pregate.py'

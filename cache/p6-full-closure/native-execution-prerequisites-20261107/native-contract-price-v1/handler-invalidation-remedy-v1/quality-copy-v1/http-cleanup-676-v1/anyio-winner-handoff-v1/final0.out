@@ -1,0 +1,66 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\contract\transport\test_lifecycle.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / import asyncio
+10 | | import http.client
+11 | | import json
+12 | | import socket
+13 | | import sys
+14 | | import threading
+15 | | from asyncio.trsock import TransportSocket
+16 | | from collections.abc import Awaitable, Callable
+17 | | from dataclasses import dataclass, field
+18 | | from typing import cast
+19 | |
+20 | | import anyio
+21 | | import httpcore2
+22 | | import pytest
+23 | | from anyio.abc import SocketStream
+24 | | from anyio._core._eventloop import get_async_backend
+25 | |
+26 | | from tests.contract.transport.conftest import (
+27 | |     Harness,
+28 | |     deadlines,
+29 | |     get,
+30 | |     run,
+31 | |     settings_for,
+32 | | )
+33 | | from tests.contract.transport.fake_server import (
+34 | |     Conn,
+35 | |     LoopbackServer,
+36 | |     closed_port,
+37 | |     hold_until_peer_closes,
+38 | |     respond,
+39 | |     silence,
+40 | |     slow_respond,
+41 | | )
+42 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+43 | | from trader.adapters.base.transport import (
+44 | |     FaultClass,
+45 | |     FaultPhase,
+46 | |     HttpResponse,
+47 | |     StdlibHttpTransport,
+48 | |     TransportFault,
+49 | |     TransportSettings,
+50 | | )
+51 | | from trader.adapters.base.transport.httpx2_transport import Httpx2Transport, PhaseTracker
+52 | | from trader.adapters.base.transport.stdlib_transport import _Job
+53 | | from trader.adapters.base.transport.wire import prepare_request
+54 | | from trader_domain.clock import SystemClock
+   | |___________________________________________^
+55 |
+56 |   BOUNDED_WAIT_S = 5.0
+   |
+help: Organize imports
+   |
+22 | import pytest
+23 + from anyio._core._eventloop import get_async_backend
+24 | from anyio.abc import SocketStream
+   - from anyio._core._eventloop import get_async_backend
+25 |
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

@@ -1249,9 +1249,27 @@ def test_route_b_tables_equal_every_harness_pin_and_refuse_each_change() -> None
     assert tuple(control.ROUTE_B_SECONDS) == control.ROUTE_B_CASES
     assert control.ROUTE_B_LAYOUT == ("/data/si9b", "/data/si9b-xfer")
     assert control.ROUTE_B_DATA_PINS["w_bound"] == "KEY_MISSING"
-    assert {
-        control.ROUTE_B_DATA_PINS[name] for name in ("post_init_state", "post_serve_state")
-    } == {None}  # UNMEASURED until the step-4 Linux x86 qualification (Q11)
+    # Measured by the step-4 Linux x86 qualification (Root Q11), PRE-routeb-5451-A/B.
+    assert control.ROUTE_B_DATA_PINS["post_init_state"] == [
+        "backup",
+        "sbox.db",
+        "vault.lock",
+        "vault.tv1",
+        "vault.tv1.prev",
+    ]
+    assert control.ROUTE_B_DATA_PINS["post_serve_state"] == [
+        "backup",
+        "journal",
+        "sbox.db",
+        "sbox.db-shm",
+        "sbox.db-wal",
+        "stars.db",
+        "stars.db-shm",
+        "stars.db-wal",
+        "vault.lock",
+        "vault.tv1",
+        "vault.tv1.prev",
+    ]
     changed = [
         tables | {"tools": tables["tools"] | {"hc.sh": tables["tools"]["hc.sh"] + "id\n"}},
         tables | {"tool_sha256": tables["tool_sha256"] | {"hc.sh": "0" * 64}},

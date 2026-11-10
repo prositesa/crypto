@@ -3142,6 +3142,14 @@ def test_native_functions_are_plain_uncollected_pinned_names_without_an_entry() 
     laptop |= {"_si9b_sha_rows", "_si9b_ordered", "_si9b_census_paths", "_si9b_image"}
     laptop |= {"_si9b_transfer_findings", "_si9b_marker_findings", "_si9b_fresh_findings"}
     laptop |= {"_si9b_shell_findings", "_si9b_record_findings"}
+    laptop |= {
+        "_si9b_accepted_transition",
+        "_si9b_probe_result_findings",
+        "_si9b_q3_findings",
+        "_si9b_retire_acceptance",
+        "_si9b_u2_log_windows",
+        "_si9b_u6_stderr_findings",
+    }
     assert native - laptop == _NATIVE
     nodes = [
         node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in _NATIVE
@@ -4021,17 +4029,17 @@ _JUDGE_DAMAGE: Final[dict[str, tuple[Callable[[dict[str, Any]], object], str]]] 
     ),
     "kit-json-sha": (
         lambda e: _edit_json(e, "kit", lambda k: k["files"].update({"09-rollback.rsc": "e" * 64})),
-        _KIT_FINDING,
+        "Root acceptance names another final KIT",
     ),
     "kit-json-extra": (
         lambda e: _edit_json(e, "kit", lambda k: k["files"].update({"11-more.rsc": "e" * 64})),
-        "KIT.json does not list exactly the kit files",
+        "Root acceptance names another final KIT",
     ),
     "kit-json-image": (
         lambda e: _edit_json(e, "kit", lambda k: k.update(image_bytes=_TAR_BYTES + 1)),
-        "KIT.json names another image",
+        "Root acceptance names another final KIT",
     ),
-    "kit-unreadable": (lambda e: e.update(kit=b"[]"), "KIT.json unreadable"),
+    "kit-unreadable": (lambda e: e.update(kit=b"[]"), "Root acceptance names another final KIT"),
     "record-unbound": (
         lambda e: e.update(record=e["record"] + b" "),
         "image: the static census does not bind this build record",
@@ -4144,7 +4152,7 @@ _JUDGE_DAMAGE: Final[dict[str, tuple[Callable[[dict[str, Any]], object], str]]] 
     "u3-not-utf8": (lambda e: e["transcripts"].update(U3=b"\xff"), "U3: transcript is not UTF-8"),
     "owned-record-other": (
         lambda e: _edit_owned(e, lambda r: r["owned"]["si9b/tool"].__setitem__(1, 12345)),
-        "O0: si9b/tool is not prepare's recorded ownership",
+        "O0: si9b/owned.json is not prepare's recorded ownership",
     ),
     "o0-not-record": (
         lambda e: e["reports"]["O0"]["observation"]["census"]["si9b/ws-out"]["id"].__setitem__(
@@ -4213,7 +4221,7 @@ def test_pre_retire_judge_names_each_damaged_binding_census_or_shell(damage: str
 def test_retire_check_is_separate_from_the_pre_retire_verdict_and_requires_its_evidence() -> None:
     route = _route_evidence()
     pending = _si9b_retire_judge(route, _TEST_TABLES)
-    assert pending["missing"] == ["U9", "RETIRE"]
+    assert pending["missing"] == ["U9", "RETIRE", "ROOT_ACCEPTED_O6"]
     assert pending["verdict"] == "UNQUALIFIED"
     evidence = _retire_evidence()
     judged = _si9b_retire_judge(evidence, _TEST_TABLES)

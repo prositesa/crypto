@@ -95,3 +95,6 @@ Default PAPER composition (2026-11-09): public Hub readiness is DATA, not MD16 f
 
 
 Defining read origins (2026-11-10, same-fix prevention): validate original defining completion before a cold downstream import can adopt current exported functions. Keep marketdata provenance inside its lawful lower layer; never repair origin with a forbidden Store/Core backedge or a disguised sys.modules lookup. Check exact module kind before fields, and assert cold-module absence before importing it. Metadata gives no financial/readiness grant.
+
+
+Defining absence identity (2026-11-10, native collection failure): preserve one original missing-field marker across snapshot capture and comparison when extracting helpers. Different object() sentinels refuse unchanged genuine classes. Keep every surface/Code/closure check, and qualify a supported original healthy import before native collection. Old source review is historical/refuted when an actual execution exposes a missed cause; never relabel zero collected tests as passes.

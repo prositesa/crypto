@@ -117,7 +117,7 @@ def _paper_read_parent_current(context: tuple[_ReadAny, ...]) -> None:
 
 def _paper_read_declare(tag: str, context: tuple[_ReadAny, ...]) -> _NativePaperReadOrigin:
     _namespace, _module, kind, _kind_image, _completed, issued = context
-    absent = object()
+    absent = context[3][3]
     _paper_read_parent_current(context)
     if tag in issued:
         raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
@@ -192,7 +192,7 @@ def _paper_read_declare(tag: str, context: tuple[_ReadAny, ...]) -> _NativePaper
 
 def _paper_read_require(tag: str, context: tuple[_ReadAny, ...]) -> _NativePaperReadOrigin:
     _namespace, _module, kind, _kind_image, _completed, issued = context
-    absent = object()
+    absent = context[3][3]
     _paper_read_parent_current(context)
     record = issued.get(tag)
     if record is None or type(record) is not kind:

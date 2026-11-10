@@ -1043,15 +1043,115 @@ def _entry_loan_type() -> type[_EntryLoan]:
     return _EntryLoan
 
 
-# Operating STATE consumes this fixed defining completion; old entry code stays exact.
+# Authenticate earlier parent metadata before either native bridge function executes.
+_operating_parent = sys.modules.get("trader.risk")
+if type(_operating_parent) is not ModuleType:
+    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+_operating_home = vars(_operating_parent)
+_operating_metadata = _operating_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA")
+if type(_operating_metadata) is not tuple or len(_operating_metadata) != len(
+    ("module", "namespace", "kind", "mro", "image", "operations", "helpers")
+):
+    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+if (
+    _operating_metadata[0] is not _operating_parent
+    or _operating_metadata[1] is not _operating_home
+    or type(_operating_metadata[2]) is not type
+    or _operating_home.get("_NativeOperatingExecutionOrigin") is not _operating_metadata[2]
+    or _operating_metadata[2].__mro__ != _operating_metadata[3]
+    or len(vars(_operating_metadata[2])) != len(_operating_metadata[4])
+    or any(
+        vars(_operating_metadata[2]).get(name) is not value
+        for name, value in _operating_metadata[4]
+    )
+):
+    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+for _operating_name, _operating_role in _operating_metadata[5]:
+    if _operating_home.get(_operating_name) is not _operating_role[0]:
+        raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+_operating_function: object = None
+for _operating_role in (
+    *(_role for _name, _role in _operating_metadata[5]),
+    *_operating_metadata[6],
+):
+    _operating_function = _operating_role[0]
+    if (
+        type(_operating_function) is not FunctionType
+        or _operating_function.__code__ is not _operating_role[1]
+        or _operating_function.__globals__ is not _operating_role[2]
+        or _operating_function.__closure__ is not _operating_role[3]
+        or any(
+            cell.cell_contents is not value
+            for cell, value in zip(_operating_role[3] or (), _operating_role[4], strict=True)
+        )
+        or _operating_function.__defaults__ is not _operating_role[5]
+        or _operating_function.__kwdefaults__ is not _operating_role[6]
+        or len(_operating_function.__kwdefaults__ or {}) != len(_operating_role[7])
+        or any(
+            (_operating_function.__kwdefaults__ or {}).get(name) is not value
+            for name, value in _operating_role[7]
+        )
+    ):
+        raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
 _operating_native_module = _module("trader.risk.native_paper")
-_operating_native_require = vars(_operating_native_module).get(
-    "_require_native_paper_system_execution"
-)
-if type(_operating_native_require) is not FunctionType:
-    raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
-_NATIVE_OPERATING_PREPARATION_COMPLETION = _operating_native_require(
-    vars(_operating_native_module).get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION"),
-    "_declare_operating_preparation",
+if (
+    vars(_operating_native_module).get("_NATIVE_OPERATING_EXECUTION_PARENT_METADATA")
+    is not _operating_metadata
+    or type(_operating_metadata) is not tuple
+):
+    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+_operating_origin = _operating_metadata[5][1][1][0]()
+if (
+    vars(_operating_native_module).get("_NATIVE_OPERATING_EXECUTION_ORIGIN")
+    is not _operating_origin
+    or type(_operating_origin) is not _operating_metadata[2]
+    or not isinstance(_operating_origin, tuple)
+):
+    raise InvalidCommit("PAPER_OPERATING_EXECUTION_ISSUED_ORIGIN_REQUIRED")
+# Original parent require authenticates issuance before any witness field access.
+if (
+    _operating_origin[0] is not _operating_native_module
+    or _operating_origin[1] is not vars(_operating_native_module)
+    or _operating_origin[2]
+    is not vars(_operating_native_module).get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION")
+):
+    raise InvalidCommit("PAPER_OPERATING_EXECUTION_ISSUED_ORIGIN_REQUIRED")
+for _operating_name, _operating_role in zip(
+    ("_system_execution_originals", "_require_native_paper_system_execution"),
+    _operating_origin[3],
+    strict=True,
+):
+    _operating_function = _operating_role[0]
+    if (
+        vars(_operating_native_module).get(_operating_name) is not _operating_function
+        or type(_operating_function) is not FunctionType
+        or _operating_function.__code__ is not _operating_role[1]
+        or _operating_function.__globals__ is not _operating_role[2]
+        or _operating_function.__closure__ is not _operating_role[3]
+        or any(
+            cell.cell_contents is not value
+            for cell, value in zip(_operating_role[3] or (), _operating_role[4], strict=True)
+        )
+        or _operating_function.__defaults__ is not _operating_role[5]
+        or _operating_function.__kwdefaults__ is not _operating_role[6]
+        or len(_operating_function.__kwdefaults__ or {}) != len(_operating_role[7])
+        or any(
+            (_operating_function.__kwdefaults__ or {}).get(name) is not value
+            for name, value in _operating_role[7]
+        )
+    ):
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATIONS_REQUIRED")
+_operating_origin[3][0][0]()
+_NATIVE_OPERATING_PREPARATION_COMPLETION = _operating_origin[3][1][0](
+    _operating_origin[2], "_declare_operating_preparation"
 )()
-del _operating_native_module, _operating_native_require
+del (
+    _operating_parent,
+    _operating_home,
+    _operating_metadata,
+    _operating_name,
+    _operating_role,
+    _operating_function,
+    _operating_native_module,
+    _operating_origin,
+)

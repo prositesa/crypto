@@ -3319,8 +3319,6 @@ class NativePaperWork:
 
     def check(self, *, caller: bool) -> None:
         self._issued()
-        if self._capture.operating_state is not None and not caller:
-            self._operating_execution_current()
         if self._kind is NativePaperWorkKind.ENTRY:
             self.entry(caller=caller)
         if self._kind is NativePaperWorkKind.JOURNAL:
@@ -5423,3 +5421,65 @@ def _retire_native_paper_system(
     _require_native_paper_system_execution,
 ) = _make_system_execution_originals()
 del _make_system_execution_originals
+
+
+# Earlier parent origin is metadata only; authenticate it before actual native EOF issuance.
+_operating_parent = sys.modules.get("trader.risk")
+if type(_operating_parent) is not ModuleType:
+    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+_operating_home = vars(_operating_parent)
+_operating_metadata = _operating_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA")
+if type(_operating_metadata) is not tuple or len(_operating_metadata) != len(
+    ("module", "namespace", "kind", "mro", "image", "operations", "helpers")
+):
+    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+if (
+    _operating_metadata[0] is not _operating_parent
+    or _operating_metadata[1] is not _operating_home
+    or type(_operating_metadata[2]) is not type
+    or _operating_home.get("_NativeOperatingExecutionOrigin") is not _operating_metadata[2]
+    or _operating_metadata[2].__mro__ != _operating_metadata[3]
+    or len(vars(_operating_metadata[2])) != len(_operating_metadata[4])
+    or any(
+        vars(_operating_metadata[2]).get(name) is not value
+        for name, value in _operating_metadata[4]
+    )
+):
+    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+for _operating_name, _operating_role in _operating_metadata[5]:
+    if _operating_home.get(_operating_name) is not _operating_role[0]:
+        raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+_operating_function: object = None
+for _operating_role in (
+    *(_role for _name, _role in _operating_metadata[5]),
+    *_operating_metadata[6],
+):
+    _operating_function = _operating_role[0]
+    if (
+        type(_operating_function) is not FunctionType
+        or _operating_function.__code__ is not _operating_role[1]
+        or _operating_function.__globals__ is not _operating_role[2]
+        or _operating_function.__closure__ is not _operating_role[3]
+        or any(
+            cell.cell_contents is not value
+            for cell, value in zip(_operating_role[3] or (), _operating_role[4], strict=True)
+        )
+        or _operating_function.__defaults__ is not _operating_role[5]
+        or _operating_function.__kwdefaults__ is not _operating_role[6]
+        or len(_operating_function.__kwdefaults__ or {}) != len(_operating_role[7])
+        or any(
+            (_operating_function.__kwdefaults__ or {}).get(name) is not value
+            for name, value in _operating_role[7]
+        )
+    ):
+        raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+_NATIVE_OPERATING_EXECUTION_PARENT_METADATA = _operating_metadata
+_NATIVE_OPERATING_EXECUTION_ORIGIN = _operating_metadata[5][0][1][0]()
+del (
+    _operating_parent,
+    _operating_home,
+    _operating_metadata,
+    _operating_name,
+    _operating_role,
+    _operating_function,
+)

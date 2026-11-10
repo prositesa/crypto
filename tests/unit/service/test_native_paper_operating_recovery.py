@@ -171,6 +171,122 @@ def test_actual_genesis_census_cannot_stand_in_for_completed_order_recovery(
     asyncio.run(scenario())
 
 
+_COLD_OPERATING_EXECUTION_ORIGIN = r"""
+import sys
+from trader import risk
+from trader.risk.memory_store import InvalidCommit
+
+mode = sys.argv[1]
+assert 'trader.risk.native_paper' not in sys.modules
+assert 'trader.risk.paper_prepared' not in sys.modules
+
+if mode == 'early':
+    try:
+        risk._declare_native_operating_execution_origin()
+    except RuntimeError as error:
+        assert str(error) == 'PAPER_OPERATING_EXECUTION_DEFINING_EOF_REQUIRED', str(error)
+    else:
+        raise AssertionError('early native origin issued')
+
+from trader.risk import native_paper as native
+assert 'trader.risk.paper_prepared' not in sys.modules
+names = {
+    'check_alias': '_system_execution_originals',
+    'check_code': '_system_execution_originals',
+    'require_alias': '_require_native_paper_system_execution',
+    'require_code': '_require_native_paper_system_execution',
+}
+calls = []
+native._OPERATING_REQUIRE_DONOR_CALLS = calls
+
+def donor(*args, **kwargs):
+    _OPERATING_REQUIRE_DONOR_CALLS.append('executed')
+    raise AssertionError('donated native execution bridge executed')
+
+if mode in names:
+    name = names[mode]
+    original = vars(native)[name]
+    old_code = original.__code__
+    try:
+        if mode.endswith('_alias'):
+            setattr(native, name, donor)
+        else:
+            # Preserve the actual function and closure shape. Assignment must
+            # succeed; a Python Code/freevar mismatch is not a refusal oracle.
+            labels = old_code.co_freevars
+            source = ('def make():\n'
+                + ''.join('    ' + label + ' = None\n' for label in labels)
+                + '    def donated(*args, **kwargs):\n'
+                + '        (' + ', '.join(labels) + ',)\n'
+                + "        _OPERATING_REQUIRE_DONOR_CALLS.append('executed')\n"
+                + "        raise AssertionError('donated native execution Code executed')\n"
+                + '    return donated\n')
+            namespace = {}
+            exec(source, vars(native), namespace)
+            donated = namespace['make']()
+            assert donated.__code__.co_freevars == labels
+            original.__code__ = donated.__code__
+        try:
+            from trader.risk import paper_prepared
+        except InvalidCommit as error:
+            assert str(error) == 'PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATIONS_REQUIRED', str(error)
+        else:
+            raise AssertionError('cold donated bridge accepted')
+        assert calls == []
+        assert 'trader.risk.paper_prepared' not in sys.modules
+    finally:
+        original.__code__ = old_code
+        setattr(native, name, original)
+elif mode in {'foreign', 'duplicate'}:
+    try:
+        if mode == 'foreign':
+            risk._declare_native_operating_execution_origin()
+        else:
+            # A second real-module EOF-shaped call still cannot reissue origin.
+            exec(compile(
+                "sys.modules['trader.risk']._declare_native_operating_execution_origin()",
+                native.__file__, 'exec'), vars(native))
+    except RuntimeError as error:
+        assert str(error) == 'PAPER_OPERATING_EXECUTION_DEFINING_EOF_REQUIRED', str(error)
+    else:
+        raise AssertionError('native origin reissued')
+elif mode != 'early':
+    raise AssertionError(mode)
+
+del native._OPERATING_REQUIRE_DONOR_CALLS
+from trader.risk import paper_prepared as restored
+from trader.sys.service import paper_runtime as runtime
+kind, capture, storage, check = native._require_native_paper_system_execution(
+    native._NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, '_operating_runtime_operations'
+)()
+assert kind is restored._RuntimeMetadata
+assert capture is restored._runtime_capture
+assert storage is restored._runtime_storage
+assert check is vars(kind)['check']
+assert type(runtime._NATIVE_PAPER_PREPARATION_METADATA) is kind
+assert calls == []
+print('PAPER_OPERATING_EXECUTION_ORIGIN_OK', mode)
+"""
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    ["check_alias", "check_code", "require_alias", "require_code", "early", "foreign", "duplicate"],
+)
+def test_operating_execution_origin_before_first_preparation_import(mutation: str) -> None:
+    project = Path(__file__).resolve().parents[3]
+    environment = dict(os.environ)
+    environment["PYTHONPATH"] = str(project / "src")
+    result = run_bounded(
+        [sys.executable, "-c", _COLD_OPERATING_EXECUTION_ORIGIN, mutation],
+        cwd=project,
+        env=environment,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert f"PAPER_OPERATING_EXECUTION_ORIGIN_OK {mutation}" in result.stdout
+
+
 _COLD_OPERATING_CAPTURE = r"""
 import sys
 from dataclasses import replace

@@ -4097,6 +4097,10 @@ class NativePaperFinancialSource:
                 "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
             )
         work.check(caller=False)
+        _require_native_paper_system_execution(
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
+        )
+        work._operating_execution_current()
         for venue, inputs, saved in zip(
             captured.venues, captured.venue_inputs, captured.observation.history.latest, strict=True
         ):

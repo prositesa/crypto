@@ -43,11 +43,11 @@ __all__ = ["initial_inputs"]
 
 @asynccontextmanager
 async def _actual_primary(
-    inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, *, observe_cost: bool = True
 ) -> AsyncIterator[system_cases._ActualSettingChain]:
     async with (
         read_cases._active_case(inputs, monkeypatch) as active,
-        system_cases._actual_setting_chain(active, inputs) as actual,
+        system_cases._actual_setting_chain(active, inputs, observe_cost=observe_cost) as actual,
     ):
         original, case = actual.original, active.case
         assert original.intent.origin is IntentOrigin.MANUAL
@@ -133,7 +133,7 @@ def test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_deb
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
-        async with _actual_primary(initial_inputs, monkeypatch) as actual:
+        async with _actual_primary(initial_inputs, monkeypatch, observe_cost=False) as actual:
             active = actual.original.active
             case, venue = active.case, actual.original.plans._owned().venue
             before = venue._saved

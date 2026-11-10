@@ -508,8 +508,12 @@ class _ActualSettingChain:
 async def _actual_setting_chain(
     active: read_cases._Active,
     initial: InitialInputs,
+    *,
+    observe_cost: bool = True,
 ) -> AsyncIterator[_ActualSettingChain]:
-    async with actor_cases._controlled_manual_chain(active, initial) as original:
+    async with actor_cases._controlled_manual_chain(
+        active, initial, observe_cost=observe_cost
+    ) as original:
         case = active.case
         records = NativePaperOrderRecords(case.runtime, original.admission)
         unavailable = actor_cases._NoVenueAcknowledgement()

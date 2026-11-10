@@ -845,6 +845,8 @@ class _OriginalHttpObservation:
     costs: dict[str, tuple[int, int, int]] = field(default_factory=dict)
     cost_open: dict[CodeType, int] = field(default_factory=dict)
     cost_overlap: bool = False
+    observe_cost: bool = True
+    monitoring_masks: dict[str, object] = field(default_factory=dict)
 
     def record_cost(self, edge: str, code: CodeType) -> None:
         now = perf_counter_ns()
@@ -907,27 +909,45 @@ class _OriginalHttpObservation:
             "overflow": self.overflow,
             "in_flight_at_entry": self.in_flight_at_entry,
             "max_concurrent": self.max_concurrent,
-            "cost_count_total_max_ns": self.costs,
-            "cost_open": tuple(self.codes[code] for code in self.cost_open),
-            "cost_overlap": self.cost_overlap,
+            "cost_observer_enabled": self.observe_cost,
+            "cost_measurement": "INCLUSIVE_PREFIX_OVERHEAD_UNQUALIFIED"
+            if self.observe_cost
+            else "UNMEASURED",
+            "cost_count_total_max_ns": self.costs if self.observe_cost else None,
+            "cost_open": tuple(self.codes[code] for code in self.cost_open)
+            if self.observe_cost
+            else None,
+            "cost_overlap": self.cost_overlap if self.observe_cost else None,
+            "monitoring_masks": self.monitoring_masks,
         }
 
 
 @contextmanager
-def _observe_original_http(transport: Httpx2Transport) -> Iterator[_OriginalHttpObservation]:
-    """Fixed stage/fault data and one independent thread dump; original I/O stays intact."""
+def _observe_original_http(
+    transport: Httpx2Transport, *, observe_cost: bool = True
+) -> Iterator[_OriginalHttpObservation]:
+    """Fixed I/O data; cost observation is test DATA, never a runtime decision."""
     codes = {
         Httpx2Transport._guarded.__code__: "GUARDED",
         Httpx2Transport._exchange.__code__: "EXCHANGE",
         Httpx2Transport._send_on.__code__: "SEND_ON",
         Httpx2Transport._collect.__code__: "COLLECT",
         Httpx2Transport._to_fault.__code__: "FAULT",
+    }
+    cost_codes = {
         VerdictPublisher.run_pass.__code__: "COST_QUALITY_PASS",
         OwnedMarketController._publish.__code__: "COST_RISK_PUBLISH",
         _copy_market_value.__code__: "COST_TYPED_COPY",
     }
+    all_codes = {**codes, **cost_codes}
+    if observe_cost:
+        codes.update(cost_codes)
     observation = _OriginalHttpObservation(
-        codes, perf_counter_ns(), transport._in_flight, transport._settings.max_concurrent_requests
+        codes,
+        perf_counter_ns(),
+        transport._in_flight,
+        transport._settings.max_concurrent_requests,
+        observe_cost=observe_cost,
     )
     available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
     assert available
@@ -940,14 +960,38 @@ def _observe_original_http(transport: Httpx2Transport) -> Iterator[_OriginalHttp
     timer = threading.Timer(10, faulthandler.dump_traceback, kwargs={"all_threads": True})
     timer.daemon = True
     try:
+        global_before = sys.monitoring.get_events(tool)
+        local_before = tuple(
+            (name, sys.monitoring.get_local_events(tool, code)) for code, name in all_codes.items()
+        )
+        assert global_before == 0
+        assert all(mask == 0 for _name, mask in local_before)
         for event, callback in callbacks:
             sys.monitoring.register_callback(tool, event, callback)
         flags = sys.monitoring.events.PY_START | sys.monitoring.events.PY_RETURN
         for code in codes:
             sys.monitoring.set_local_events(tool, code, flags)
+        global_active = sys.monitoring.get_events(tool)
+        local_active = tuple(
+            (name, sys.monitoring.get_local_events(tool, code)) for code, name in all_codes.items()
+        )
+        expected = {name: flags if code in codes else 0 for code, name in all_codes.items()}
+        qualified = global_active == 0 and all(
+            mask == expected[name] for name, mask in local_active
+        )
+        observation.monitoring_masks = {
+            "global_before": global_before,
+            "local_before": local_before,
+            "global_active": global_active,
+            "local_active": local_active,
+            "expected": expected,
+            "qualified": qualified,
+        }
+        assert qualified, "COST_OBSERVER_MASKS_UNCONFIRMED"
         timer.start()
         yield observation
     finally:
+        active_error = sys.exception()
         timer.cancel()
         if timer.ident is not None:
             timer.join(timeout=1)
@@ -955,9 +999,15 @@ def _observe_original_http(transport: Httpx2Transport) -> Iterator[_OriginalHttp
             sys.monitoring.set_local_events(tool, code, 0)
         for event, _callback in callbacks:
             sys.monitoring.register_callback(tool, event, None)
+        retired = sys.monitoring.get_events(tool) == 0 and all(
+            sys.monitoring.get_local_events(tool, code) == 0 for code in all_codes
+        )
+        observation.monitoring_masks["retired"] = retired
         sys.monitoring.free_tool_id(tool)
         assert not timer.is_alive()
         assert sys.monitoring.get_tool(tool) is None
+        if not retired and active_error is None:
+            raise AssertionError("COST_OBSERVER_RETIREMENT_UNCONFIRMED")
 
 
 class _NativeHubReads(HubRiskInputs):
@@ -1105,7 +1155,7 @@ class _ControlledManualChain:
 
 @asynccontextmanager
 async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composition and its ownership remain in one test helper.
-    active: read_cases._Active, initial: InitialInputs
+    active: read_cases._Active, initial: InitialInputs, *, observe_cost: bool = True
 ) -> AsyncIterator[_ControlledManualChain]:
     case = active.case
     settings = case.runtime._settings
@@ -1131,7 +1181,7 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
     with (
         _declared_history_peer(initial) as pages,
         _declared_native_streams(active, initial),
-        _observe_original_http(http_owner) as http_trace,
+        _observe_original_http(http_owner, observe_cost=observe_cost) as http_trace,
     ):
         async with case.wiring.paper_runtime(case.clock) as market:
             source = market.hub._store._source_operations._sink

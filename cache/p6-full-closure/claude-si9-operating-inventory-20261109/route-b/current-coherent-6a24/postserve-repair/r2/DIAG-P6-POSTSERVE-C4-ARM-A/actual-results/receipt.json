@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-postserve-c4-diag-arm",
+ "label": "DIAG-P6-POSTSERVE-C4-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-POSTSERVE-C4-ARM-A",
+  "--",
+  "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+  "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure",
+  "tests/unit/scaffold/test_linux_gate_precondition.py::test_control_module_top_level_is_definitions_only",
+  "tests/unit/scaffold/test_linux_si9_root_control.py::test_route_b_oracle_pin_covers_the_complete_native_source_and_its_assertions",
+  "tests/unit/scaffold/test_linux_si9_root_control.py::test_route_b_oracle_loads_only_its_closed_namespace_builtins_and_pinned_names",
+  "tests/unit/scaffold/test_linux_si9_root_control.py::test_route_b_tables_equal_every_harness_pin_and_refuse_each_change"
+ ],
+ "before": {
+  "utc": "2026-11-10T13:40:46Z",
+  "head": "c4cfe1240b2c5b312c74fb33971c76d1290e5776",
+  "tree": "7deefb69097a09ec8c79a5ffb958519db9667591",
+  "status_porcelain": [],
+  "tracked_files": 2512,
+  "tracked_index_sha256": "594eb23c191fe2bceb94b1da1b2f740845851b8080f3aab68efea3a36c63f5f4"
+ },
+ "after": {
+  "utc": "2026-11-10T13:41:12Z",
+  "head": "c4cfe1240b2c5b312c74fb33971c76d1290e5776",
+  "tree": "7deefb69097a09ec8c79a5ffb958519db9667591",
+  "status_porcelain": [],
+  "tracked_files": 2512,
+  "tracked_index_sha256": "594eb23c191fe2bceb94b1da1b2f740845851b8080f3aab68efea3a36c63f5f4"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-POSTSERVE-C4-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 6}; .cache/linux-gate/DIAG-P6-POSTSERVE-C4-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

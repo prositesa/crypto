@@ -1,0 +1,24 @@
+CENSUS_GREEN {'PASS': 23, 'FAIL': 0, 'UNMEASURED': 0} C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\claude-si9-operating-inventory-20261109\route-b\current-coherent-6a24\postserve-repair\r2\image-build\IMAGE_STATIC_CENSUS.json sha256 56e6faf9e41356fd0e4d7d7ec73e80b8bc2e15c327dc0375149f82a3b99545ff (22.5 s)
+PASS       inputs_pinned: design, build record and KAT fixture bytes equal their pinned sha256
+PASS       tar_sha256_size: tar sha256 9d92eeda2cc27e9b... size 168741376; record 9d92eeda2cc27e9b... 168741376, R8 9d92eeda
+PASS       upload_copy_identical: si9b-upload copy sha256 9d92eeda2cc27e9b... size 168741376 equals the tar
+PASS       manifest_config_platform: index -> manifest 64914377bd71 -> config 8f5f7f7fc2aa bound by sha256 (read_blob); docker manifest.json agrees: True; config linux/arm64 variant None; record arm64/linux: True
+PASS       oci_binding_existing_reader: container_checks.scan_image_archive (strict index/manifest/config/layer binding, every blob and decoded layer byte scanned): {'complete': True, 'config_bound': True, 'no_key_in_image': True}
+PASS       config_entrypoint: Entrypoint ['/usr/local/sbin/trader-vps-entrypoint']; Cmd None
+PASS       config_env_names: Env names ['PATH', 'PYTHON_VERSION', 'PYTHON_SHA256', 'TZ', 'LANG', 'PYTHONUTF8']; TRADER_* names []; duplicates 0
+PASS       config_volumes: Volumes ['/data', '/etc/ssh/keys', '/home/ai', '/home/brn', '/home/trader']
+PASS       config_healthcheck: Healthcheck {'Test': ['CMD', '/usr/local/bin/trader-vps-health'], 'Interval': 10000000000, 'Timeout': 5000000000, 'Retries': 3}
+PASS       config_stopsignal: StopSignal SIGTERM
+PASS       config_labels: Labels equal the Dockerfile LABEL set (5 keys): True
+PASS       diff_ids: 31 layers: every gzip blob equals its descriptor sha256/size and every decoded tar equals its config diff_id (none differ); diff_ids[4] is the reviewed 606321e1: True; diff_ids equal the record's layers: True
+PASS       context_inputs: 33 context files read by container_checks._context_tree; each equals its context-manifest.json sha256/size (drift []); manifest sha256 equals the record; names equal the record: True; 4 wheels equal the record: True; Doc
+PASS       baked_paths_merged_view: 33 _context_baked paths; merged-view regular file bytes equal the context sha256 for 33; differing or missing []
+PASS       sbox_bootstrap_modes: /opt/sbox-bootstrap: 60 dirs all 0555, 419 regular files 0444 except venv/bin/python* 0555 (3); violations 0; symlinks (no mode rule) ['/opt/sbox-bootstrap/venv/lib64 -> lib']
+PASS       site_packages_wheel_records: installed bytes under /opt/sbox-bootstrap/venv/lib/python3.14/site-packages equal the RECORD sha256 and size of 4 wheel(s): cffi 30/30; cryptography 119/119; pycparser 12/12; websockets 61/61; problems []
+PASS       site_packages_bootstrap_wheel_record: installed bytes under /opt/sbox-bootstrap/venv/lib/python3.14/site-packages equal the RECORD sha256 and size of 1 wheel(s): trader_safebox_bootstrap 167/167; problems []
+PASS       no_ssh_host_keys: /etc/ssh/ssh_host_* in the merged view []; entries or whiteouts in any layer []; /etc/ssh holds ['authorized_keys', 'keys', 'moduli', 'ssh_config', 'ssh_config.d', 'sshd_config', 'sshd_config.d']
+PASS       no_setuid_setgid_files: setuid/setgid regular files in the merged view: []; (info) set-id directories ['0o2775 /var/mail']; (info) set-id entries inside layer tars, all shadowed unless listed above: 11; (info) security.capability xattrs: []
+PASS       no_kat_tvk1_text: exact tvk1.text (55 chars, sha256 a6ee1a57f57f9773...) of the KAT fixture: raw archive hits []; decoded layer hits []; container_checks.scan_image_archive no_key_in_image True. The KAT master is the public sequential 00.
+PASS       passwd_rows: /etc/passwd: the 20 rows of layer 4 (606321e1) byte-equal and in order, then exactly the 23 Dockerfile rows in command order, nothing else; AI rows from the Dockerfile loop equal the literal rows
+PASS       group_rows: /etc/group: the 40 rows of layer 4 (606321e1) byte-equal and in order, then exactly the 26 Dockerfile rows in command order, nothing else; AI rows from the Dockerfile loop equal the literal rows
+PASS       frozen_source_identity: frozen worktree head c4cfe1240 tree 7deefb69 clean True tracked 2512 index 09134bc9; unchanged during the census: True; equals the build record's w_after: True

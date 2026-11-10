@@ -1,0 +1,147 @@
+{
+ "label": "PRE-P6-COHERENT-6A24-X86-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure",
+  "failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_control_module_top_level_is_definitions_only"
+ ],
+ "started_utc": "2026-11-10T12:17:42.564615+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 517448,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 37.9,
+   "tail": "{\"files\": 2513, \"directories\": 203, \"skipped\": 0}",
+   "files": 2513,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2637.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 7386,
+     "skipped": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+      "kind": "failed",
+      "fingerprint": "2a0d4b1b89286ad96af66479ebc0d9b80c4add73a85d65a913ae6378b8fa4967",
+      "lines": [
+       "E       AssertionError: STEP4_PINS {\"post_init_state\": [\"backup\", \"sbox.db\", \"vault.lock\", \"vault.tv1\", \"vault.tv1.prev\"], \"post_serve_state\": [\"backup\", \"journal\", \"sbox.db\", \"stars.db\", \"stars.db-shm\", \"stars.db-wal\", \"vault.lock\", \"vault.tv1\", \"vault.tv1.prev\"]}",
+       "E       assert {'post_init_state': ['backup', 'sbox.db', 'vault.lock', 'vault.tv1', 'vault.tv1.prev'], 'post_serve_state': ['backup', 'journal', 'sbox.db', 'sbox.db-shm', 'sbox.db-wal', 'stars.db', 'stars.db-shm', 'stars.db-wal', 'vault.lock', 'vault.tv1', 'vault.tv1.prev']} == {'post_init_state': ['backup', 'sbox.db', 'vault.lock', 'vault.tv1', 'vault.tv1.prev'], 'post_serve_state': ['backup', 'j",
+       "E",
+       "E         Common items:",
+       "E         {'post_init_state': ['backup',",
+       "E                              'sbox.db',",
+       "E                              'vault.lock',",
+       "E                              'vault.tv1',",
+       "E                              'vault.tv1.prev']}",
+       "E         Differing items:",
+       "E         {'post_serve_state': ['backup', 'journal', 'sbox.db', 'sbox.db-shm', 'sbox.db-wal', 'stars.db', ...]} != {'post_serve_state': ['backup', 'journal', 'sbox.db', 'stars.db', 'stars.db-shm', 'stars.db-wal', ...]}",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               'post_init_state': [",
+       "E                   'backup',",
+       "E                   'sbox.db',",
+       "E                   'vault.lock',",
+       "E                   'vault.tv1',",
+       "E                   'vault.tv1.prev',",
+       "E               ],",
+       "E               'post_serve_state': [",
+       "E                   'backup',",
+       "E                   'journal',",
+       "E                   'sbox.db',",
+       "E         +         'sbox.db-shm',",
+       "E         +         'sbox.db-wal',",
+       "E                   'stars.db',",
+       "E                   'stars.db-shm',",
+       "E                   'stars.db-wal',",
+       "E                   'vault.lock',",
+       "E                   'vault.tv1',",
+       "E                   'vault.tv1.prev',",
+       "E               ],",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure",
+      "kind": "failed",
+      "fingerprint": "790fd078d03217b78c8b67f3318e92f678570d3aba50ba3d18446d574adda88a",
+      "lines": [
+       "E           AssertionError: assert {'post_init_state': ['backup', 'sbox.db', 'vault.lock', 'vault.tv1', 'vault.tv1.prev'], 'post_serve_state': ['backup', 'journal', 'sbox.db', 'stars.db', 'stars.db-shm', 'stars.db-wal', 'vault.lock', 'vault.tv1', 'vault.tv1.prev']} == {'post_init_state': ['backup', 'sbox.db', 'vault.lock', 'vault.tv1', 'vault.tv1.prev'], 'post_serve_state': ['backup', 'journal', '",
+       "E",
+       "E             Common items:",
+       "E             {'post_init_state': ['backup',",
+       "E                                  'sbox.db',",
+       "E                                  'vault.lock',",
+       "E                                  'vault.tv1',",
+       "E                                  'vault.tv1.prev']}",
+       "E             Differing items:",
+       "E             {'post_serve_state': ['backup', 'journal', 'sbox.db', 'stars.db', 'stars.db-shm', 'stars.db-wal', ...]} != {'post_serve_state': ['backup', 'journal', 'sbox.db', 'sbox.db-shm', 'sbox.db-wal', 'stars.db', ...]}",
+       "E",
+       "E             Full diff:",
+       "E               {",
+       "E                   'post_init_state': [",
+       "E                       'backup',",
+       "E                       'sbox.db',",
+       "E                       'vault.lock',",
+       "E                       'vault.tv1',",
+       "E                       'vault.tv1.prev',",
+       "E                   ],",
+       "E                   'post_serve_state': [",
+       "E                       'backup',",
+       "E                       'journal',",
+       "E                       'sbox.db',",
+       "E             -         'sbox.db-shm',",
+       "E             -         'sbox.db-wal',",
+       "E                       'stars.db',",
+       "E                       'stars.db-shm',",
+       "E                       'stars.db-wal',",
+       "E                       'vault.lock',",
+       "E                       'vault.tv1',",
+       "E                       'vault.tv1.prev',",
+       "E                   ],",
+       "E               }"
+      ]
+     },
+     {
+      "id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_control_module_top_level_is_definitions_only",
+      "kind": "failed",
+      "fingerprint": "1c4b8d4fa90ce65a9ad886076c7558a01776146b8c85e7fe918036985efb7e2f",
+      "lines": [
+       "E           AssertionError: ROUTE_B_DATA_PINS: dict[str, object] = {'w_bound': 'KEY_MISSING', 'import_line': 'entries: 0', 'sockets': {'link-attest': 'attest.sock', 'link-sbox': 'sbox.sock'}, 'post_init_state': ['backup', 'sbox.db', 'vault.lock', 'vault.tv1', 'vault.tv1.prev'], 'post_serve_state': ['backup', 'journal', 'sbox.db', 'sbox.db-shm', 'sbox.db-wal', 'stars.db', 'stars.db-shm', 'stars.db-",
+       "E           assert False",
+       "E            +  where False = isinstance(AnnAssign(target=Name(id='ROUTE_B_DATA_PINS', ctx=Store()), annotation=Subscript(value=Name(id='dict', ctx=Load(...)), slice=Tuple(elts=[Name(...), Name(...)], ctx=Load(...)), ctx=Load()), value=Dict(keys=[Constant(value='w_bound', kind=None), ..., Constant(value='post_serve_state', kind=None)], values=[Constant(value='KEY_MISSING', kind=None), ..., List(el"
+      ]
+     }
+    ],
+    "skips": {
+     "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+    },
+    "skip_ids": {
+     "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+      "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+     ]
+    }
+   }
+  }
+ }
+}

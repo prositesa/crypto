@@ -1,0 +1,44 @@
+{
+  "results": [
+    {
+      "name": "RUFF6",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/sys/service/paper_recovery.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/risk/native_paper.py",
+        "src/trader/risk/paper_prepared.py",
+        "tests/unit/service/test_native_paper_operating_recovery.py",
+        "--output-format",
+        "concise"
+      ],
+      "exit": 1,
+      "stdout_sha256": "59f39620f9728a50b0a60e406ab4cfe35e2fd36bbcfedd073c92e1ec194591ca",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_before": {
+    "src/trader/sys/service/paper_financial_source.py": "eefec8b35fdedd6372e1e26e257f9cc3f713f4bd31252e7317bbbd24920d2ce4",
+    "src/trader/sys/service/paper_recovery.py": "057874145b082f4d6d5aaa1ddf4d3515b6b10723bc5c6bbd55068472065bb02a",
+    "src/trader/sys/service/paper_runtime.py": "391ac12bd249fedb0d51e6df4a8e11a1db9a8ebb89e1c1ecd61e5c2225b35379",
+    "src/trader/store/repos/paper.py": "a23f072e788d6729172d686bd12013117f2ad0989b7436256e5e2650e236ca0f",
+    "src/trader/risk/native_paper.py": "3127835cf8907e9068aee821afe7cbd576b1282d3241cb028efeb0ee6a3fb332",
+    "src/trader/risk/paper_prepared.py": "4c61e65a02b662e29bf3c645adc31fb2a94a7062c81f39d83def3fab828b648e",
+    "tests/unit/service/test_native_paper_operating_recovery.py": "f34de11063e191d5f1da7b1882c570d19531af9a3979bf3c94e630166a41ae1b"
+  },
+  "source_after": {
+    "src/trader/sys/service/paper_financial_source.py": "eefec8b35fdedd6372e1e26e257f9cc3f713f4bd31252e7317bbbd24920d2ce4",
+    "src/trader/sys/service/paper_recovery.py": "057874145b082f4d6d5aaa1ddf4d3515b6b10723bc5c6bbd55068472065bb02a",
+    "src/trader/sys/service/paper_runtime.py": "391ac12bd249fedb0d51e6df4a8e11a1db9a8ebb89e1c1ecd61e5c2225b35379",
+    "src/trader/store/repos/paper.py": "a23f072e788d6729172d686bd12013117f2ad0989b7436256e5e2650e236ca0f",
+    "src/trader/risk/native_paper.py": "3127835cf8907e9068aee821afe7cbd576b1282d3241cb028efeb0ee6a3fb332",
+    "src/trader/risk/paper_prepared.py": "4c61e65a02b662e29bf3c645adc31fb2a94a7062c81f39d83def3fab828b648e",
+    "tests/unit/service/test_native_paper_operating_recovery.py": "f34de11063e191d5f1da7b1882c570d19531af9a3979bf3c94e630166a41ae1b"
+  },
+  "source_held": true
+}

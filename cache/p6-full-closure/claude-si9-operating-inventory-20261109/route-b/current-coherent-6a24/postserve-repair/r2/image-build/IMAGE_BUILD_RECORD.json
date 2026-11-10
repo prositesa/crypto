@@ -1,0 +1,141 @@
+{
+ "format": "root.si9-route-b-current-c4-image-build.v1",
+ "head": "c4cfe1240b2c5b312c74fb33971c76d1290e5776",
+ "historical_builder_run1": "Original8e attempt UNQUALIFIED; route-b/IMAGE_BUILD_RUN1_NOTE.txt retained unchanged",
+ "result": "BUILT (static only; no acceptance)",
+ "run": 1,
+ "scope": "BUILD ONLY (Root 2026-11-09 09:17 Q3 and 20:19): no image code run, no emulated test, no transport, no router act, no acceptance. Route B native controls remain OPEN and BLOCK full 5/6.",
+ "steps": {
+  "1_frozen_w": {
+   "before": {
+    "head": "c4cfe1240b2c5b312c74fb33971c76d1290e5776",
+    "index_content_equals_head": true,
+    "index_sha256": "09134bc9500fa493591fd261eb97b89b0199a35eb104a0244789d1bcec0273be",
+    "status": "",
+    "tracked": 2512,
+    "tree": "7deefb69097a09ec8c79a5ffb958519db9667591"
+   },
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9b-image-c4cfe124"
+  },
+  "2_source_census": {
+   "archive_files": 2512,
+   "inventory_sha256": "495d09c0ce5c4c92b35ce12f116d4bc00c24cbb78eef522838b8b2c0bf4d01c4",
+   "tracked": 2512,
+   "tracked_not_in_archive": []
+  },
+  "3_wheels": {
+   "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+   "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+   "pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+   "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+  },
+  "4_context": {
+   "context_files": [
+    ".dockerignore",
+    "Dockerfile",
+    "adv12_keyowner.py",
+    "adv12_pins.py",
+    "bootstrap.example.toml",
+    "brain_account_homes.py",
+    "brain_account_operations.py",
+    "brain_clock_probe.py",
+    "brain_release.py",
+    "brain_root_policy.py",
+    "brain_runtime_policy.py",
+    "brain_spawn_helper.py",
+    "brain_startup.py",
+    "brain_startup_coordinator.py",
+    "context-manifest.json",
+    "core-builder-subsets.json",
+    "entrypoint.sh",
+    "health.sh",
+    "profile.sh",
+    "release_manifest.py",
+    "safe-box-wheels",
+    "safebox_state.py",
+    "sbox-bootstrap",
+    "sbox_health.py",
+    "sshd_config",
+    "supervisor.py",
+    "supervisor_image.py",
+    "wrappers.sh"
+   ],
+   "context_manifest_sha256": "5738cbd6a94689c0ac1479aa10203dd6d35f9b3fc4ad9a67da9b0407497ff47c",
+   "stdout_tail": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\si9b-image-c4cfe124\\context\n",
+   "tool_sha256": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123"
+  },
+  "5_preconditions": {
+   "buildx_arm64": true,
+   "free_bytes": 361069277184
+  },
+  "6_build": {
+   "architecture": "arm64",
+   "entrypoint": [
+    "/usr/local/sbin/trader-vps-entrypoint"
+   ],
+   "exit": 0,
+   "image_id": "sha256:64914377bd71727b8593c6aa3ee42f81e2477600fdae20064e45ef163e94fbd4",
+   "layers": [
+    "sha256:258ba1f62b513e7bb7492d3cc8ce445e4ef176a14980f193f789b6d7270ae61c",
+    "sha256:0d28c26ef7cf7daacc169805bfd261c0d18106a4388ccc6b91f79fdc47c38828",
+    "sha256:54d103c61570dcb43cbb7f20991a504ec35d806ec1cbb544d0ba472e888a5775",
+    "sha256:c98323d9894a33597651071801dfd1f045981fece77bea5118e89efaa5ca6d2b",
+    "sha256:606321e1d77036d0a37a0405d7318a24e75403e6d2b93bb05fc756e977ad9c63",
+    "sha256:b897b04af8666d81f3d7a5771af51a817286a7c64df870a500c175a74ee59901",
+    "sha256:6219bb534660ea3c56efe5eb44c4ccf01398865140ec51518c0d96aea14ce681",
+    "sha256:1869f94097a9c5a765a1b8d050a00441e4f83605c61b1dbb2b991212756b2701",
+    "sha256:9e08329d5185de45eda85c2fba586447fbfa4cbfd4547cbce4f7acabcf82e654",
+    "sha256:568d2d0c276ad0c34c5aff22080744c6d1b67732e761f77e24099c39f8c12443",
+    "sha256:74aaed1478e3fe9bf95f95ddf852160189a37dccf0ac44536f7fe3628ebbb6af",
+    "sha256:ef340a7ce0ebacc00260ef97a37cd49f9ff21fd6db74d9166be4e418107fa5cc",
+    "sha256:6108034d334b3f36b8f39abefd6650c1df3c4d105de9f7a0b54d81b1e10aa7fe",
+    "sha256:ea79e0b0bd58ce6db522fe890d1ca02fae9dcb882a9a26169edd9718aaef82e1",
+    "sha256:596db014803959e1e87b6ee991f6b9ea64024e7ff8fd79c83bff7fc977d8d1de",
+    "sha256:f9cafbd6c1d1628fd8de720f478ad81981121626d26dba274e98418c06cb26e5",
+    "sha256:068cdf6b05d84de86a56eb85ca230ae7d6b4c9b51ec0fda80e0ca6fc7cc3bfc1",
+    "sha256:0f571299ab8092e867362573f71f37046dd09a38da422bfcf694826c8af3195e",
+    "sha256:9cb5c99b1db74eb6d6545515f712813a3450a960ac582d330430845b1c15d135",
+    "sha256:55f4d403c377933c4232f44cc609e3a0a77792a4c2c6e97dc522039b2de75793",
+    "sha256:945012790163bc56a9cc3c13a373781caa8d6c98b31440e8c160a0a9a60acaa6",
+    "sha256:ee9b659521275aad0296b8b6c3fa8b1371dac25304fd0ad3a88944bca4927330",
+    "sha256:586bb226560018483453900f2b2ea111052ca36824873c9f7efb8e120c3b1a9f",
+    "sha256:6a490b508859466b5aae17d645e3e2d702d6ae158546fc50a5db241e0490738e",
+    "sha256:9a51b9df5a14d2a59240ba48805bb849e59dd99570ad052ecf9bfad40ed56070",
+    "sha256:7fc60f05de208b9bf1585b5a355ac9b8260ef2ef48c24436da14d0dbf554f5a2",
+    "sha256:3bb0033633eb1cbd19db292cf8e437e174405da0af1d8e997635e725362fc4ba",
+    "sha256:6677501ce5410ad7819666552e96b7c17f163ca41354fe4504ea539c453f7aa8",
+    "sha256:e71adb27093e784f8f0e4e33460a6bd8495e4825078dcde426584f3ce65035b9",
+    "sha256:779d636a00ad6c4bd354d0dd7d8633d1e82077261aec2a8897b824647ab777df",
+    "sha256:b5e50b3f67f80bf6d750b19d9df4cf0a3172c76a6e58717acaf4bd5bccf7fb86"
+   ],
+   "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\si9b-image-c4cfe124\\build.log",
+   "log_sha256": "c50f1c0ce9ce86dde80e7c097e8f1d4e141ef8caec4b0561ae4b9d12443ec9cd",
+   "os": "linux",
+   "seconds": 69.7,
+   "volumes": [
+    "/data",
+    "/etc/ssh/keys",
+    "/home/ai",
+    "/home/brn",
+    "/home/trader"
+   ]
+  },
+  "7_export": {
+   "R8": "9d92eeda",
+   "bytes": 168741376,
+   "sha256": "9d92eeda2cc27e9b8a71f4134b575132e5557640fb9b5f7058418ee1ba6ccd9c",
+   "tar": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\router\\trader-vps-0.2.1-si9b-c4cfe124-arm64.tar",
+   "upload_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\router\\si9b-upload-c4cfe124\\trader-vps-si9b-arm64.tar"
+  }
+ },
+ "tag": "trader-vps:0.2.1-si9b-c4cfe124",
+ "w_after": {
+  "head": "c4cfe1240b2c5b312c74fb33971c76d1290e5776",
+  "index_content_equals_head": true,
+  "index_sha256": "09134bc9500fa493591fd261eb97b89b0199a35eb104a0244789d1bcec0273be",
+  "status": "",
+  "tracked": 2512,
+  "tree": "7deefb69097a09ec8c79a5ffb958519db9667591"
+ },
+ "w_unchanged": true
+}

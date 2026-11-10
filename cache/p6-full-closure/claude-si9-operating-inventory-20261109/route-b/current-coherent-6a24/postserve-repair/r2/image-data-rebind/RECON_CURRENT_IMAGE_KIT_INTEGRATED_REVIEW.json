@@ -1,0 +1,295 @@
+{
+  "format": "recon.current-image-kit.integrated-source-review.v1",
+  "status": "CLOSED0_SOURCE_ONLY_DRAFT_HOLD",
+  "reviewer": "Recon /root/recon_takeover, nonauthor",
+  "scope": "SAME RouteB/KIT integrated batch: exact finite image-DATA/control rebind and current governed cache KIT; prior whole RouteB/retirement and 2adc EACH_REMOVE review reused, not repeated.",
+  "source": {
+    "control_head": "1d1d08a8f9aa0c4bda2a0d2bba749451450e63ea",
+    "control_tree": "d6c0a47fe1359a09617b5c43b9a33e155cdbc46b",
+    "docs_only_carrier": "a1cadf7ad86d9b8080318a4dd740631380f772b1",
+    "docs_carrier_delta_exactly": [
+      "docs/HANDOFF.md"
+    ],
+    "built_image_head": "c4cfe1240b2c5b312c74fb33971c76d1290e5776",
+    "built_image_tree": "7deefb69097a09ec8c79a5ffb958519db9667591",
+    "image_head_distinct_from_control_head": true,
+    "reviewed_by_immutable_Git_objects": true,
+    "author_clean_frozen_declaration_reused": true,
+    "physical_whole_tree_scan_or_status_probe_not_done": true
+  },
+  "findings": [],
+  "independent_source_delta": {
+    "test_source": "tests/unit/deploy/test_si9_route_b_controls.py",
+    "constants_changed": 11,
+    "literal_map_exact_match": true,
+    "per_node_changes": [
+      {
+        "owner": "_si9b_tables",
+        "old": "si9b-52a28134",
+        "new": "si9b-9d92eeda",
+        "old_line": 137,
+        "new_line": 137
+      },
+      {
+        "owner": "_si9b_cleanup_binding",
+        "old": "nvme1/test/data/si9b-52a28134",
+        "new": "nvme1/test/data/si9b-9d92eeda",
+        "old_line": 953,
+        "new_line": 953
+      },
+      {
+        "owner": "_si9b_acceptance",
+        "old": "si9b-52a28134",
+        "new": "si9b-9d92eeda",
+        "old_line": 1018,
+        "new_line": 1018
+      },
+      {
+        "owner": "_si9b_o6_foreign",
+        "old": "si9b-52a28134",
+        "new": "si9b-9d92eeda",
+        "old_line": 1137,
+        "new_line": 1137
+      },
+      {
+        "owner": "<module>",
+        "old": "claude.si9-route-b-image-build.v1",
+        "new": "root.si9-route-b-current-c4-image-build.v1",
+        "old_line": 1796,
+        "new_line": 1796
+      },
+      {
+        "owner": "_si9b_accepted_transition",
+        "old": "si9b-52a28134",
+        "new": "si9b-9d92eeda",
+        "old_line": 2209,
+        "new_line": 2209
+      },
+      {
+        "owner": "<module>",
+        "old": "52a28134",
+        "new": "9d92eeda",
+        "old_line": 2835,
+        "new_line": 2836
+      },
+      {
+        "owner": "<module>",
+        "old": 168735744,
+        "new": 168741376,
+        "old_line": 2837,
+        "new_line": 2838
+      },
+      {
+        "owner": "_synthetic_census",
+        "old": 168735744,
+        "new": 168741376,
+        "old_line": 3119,
+        "new_line": 3120
+      },
+      {
+        "owner": "_data_acceptance",
+        "old": "nvme1/test/data/si9b-52a28134",
+        "new": "nvme1/test/data/si9b-9d92eeda",
+        "old_line": 3863,
+        "new_line": 3864
+      },
+      {
+        "owner": "test_extra_q3_capture_requires_original_previous_and_accepted_transfer",
+        "old": "si9b-52a28134",
+        "new": "si9b-9d92eeda",
+        "old_line": 5585,
+        "new_line": 5586
+      }
+    ],
+    "whole_module_inverse": "Exact after only the11 declared Constant value inverses; no generic string replacement was used to decide source code equivalence.",
+    "root_control": "scripts/linux_si9_root_control.py",
+    "root_control_delta": "Sole derived ROUTE_B_ORACLE_AST_SHA256 constant; whole module AST inverse exact",
+    "native": {
+      "functions": 27,
+      "assertions": 135,
+      "ast_sha256": "70b99d093c8a77e5de3b569a56967779d326575c9141ac0cc14b69b676c64257"
+    },
+    "native135assertions_budgets_stop9_cleanup_O6_order_held_by_whole_AST_inverse": true,
+    "scaffold_source_bytes_exact_c4": true,
+    "synthetic_fixture_full_tar_SHA": "Remains deliberate synthetic DATA, not actual image SHA or actual receipt; updated prefix/size do not promote it.",
+    "record_binding": "Original _si9b_image1906–1971 now names actual root.si9-route-b-current-c4-image-build.v1; original census raw record SHA/head equality and exported SHA/size/R8 validation remain unchanged. No equality to control HEAD is invented."
+  },
+  "actual_build_and_payload_inputs": {
+    "record_sha256": "e78fb4cacf235403b55eb6645b020740431cc687e5e744bae7bcbaf58b05d22c",
+    "record_format": "root.si9-route-b-current-c4-image-build.v1",
+    "census_sha256": "56e6faf9e41356fd0e4d7d7ec73e80b8bc2e15c327dc0375149f82a3b99545ff",
+    "retained_census_counts": {
+      "FAIL": 0,
+      "PASS": 23,
+      "UNMEASURED": 0
+    },
+    "image_sha256": "9d92eeda2cc27e9b8a71f4134b575132e5557640fb9b5f7058418ee1ba6ccd9c",
+    "bytes": 168741376,
+    "R8": "9d92eeda",
+    "payload_Git_metadata_closure_independently_equal_c4_to_1d": {
+      "inputs": 194,
+      "direct_router_files": 24,
+      "bootstrap_source_members": 164,
+      "builder_tools": 2,
+      "lock": 1,
+      "Core_original_trade_endpoint_sources": 3,
+      "mechanism": "Batched Git tree metadata OID/mode equality only for exact194 paths derived from retained build context source.json/closed router allowlist/Core subset sources; no protected path belongs to this set."
+    },
+    "context_source_head_stays_actual_c4": true,
+    "installed167_and_wheel_census": "Reused original S1 actual static evidence; no image program or image census rerun.",
+    "actual_tar_not_rehashed_or_executed_by_reviewer": true,
+    "no_rebuild_or_new_image_claim": true
+  },
+  "current_KIT": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\current-coherent-6a24\\postserve-repair\\r2\\image-data-rebind\\CURRENT_KIT_1d1d08a8.zip",
+    "archive_sha256": "261e79489f3b8e7b9264373f7d70306ccfe6d6329d766ef8ea65142bd4da7986",
+    "files": 25,
+    "all25_member_bytes_match_frozen_hashes": true,
+    "baseline_archive_sha256": "2adc3a19761014842e4f50b82b7586a798a9df8a9566a2d9242d861cbe403573",
+    "RSC14_byte_inverse_only_R8_and_size": {
+      "01-setup.rsc": true,
+      "02-probe.rsc": true,
+      "03-ws-first.rsc": true,
+      "04-ws-restart-ws3.rsc": true,
+      "05-wsx-fresh-sbun.rsc": true,
+      "06-sbox-neg.rsc": true,
+      "07-sbox-pos.rsc": true,
+      "08-sbox-restart.rsc": true,
+      "09-rollback.rsc": true,
+      "10-files.rsc": true,
+      "S-probe.rsc": true,
+      "S-sbox.rsc": true,
+      "S-ws.rsc": true,
+      "S-wsx.rsc": true
+    },
+    "old_baseline_extra_review_JSON_not_in_current_zip": "KIT_RENDER_AND_REVIEW.json was prior cached review evidence, not any of14 transported RSC scripts; old evidence retained, no role-file-set change.",
+    "renderer16_function_ASTs_exact_1379dfff": true,
+    "renderer_metadata_deltas_read": "Only unique output/source directories, current source/PINS/table/native checksum/report paths, and explicit image-vs-control-HEAD explanatory prose; no renderer function changed.",
+    "controls_AST_inverse": "Exact after only current absolute DESIGN path and3 R8 marker strings; f9e1ab6c controls behavior unchanged, not executed by reviewer.",
+    "driver_sha256": "910ae811780b0d8a1f2e5229e111abe198493d5f33a8a2dc260fcd53d097ce30",
+    "driver910ae_unchanged": true,
+    "table_sha256": "50319d8aa86dafdda44ed8608a8bdddd2b947d4c5f5d71c2acab346c0f79949b",
+    "native_tables_selected_direct_AST_literals_equal": [
+      "opaque_root",
+      "opaque_rows",
+      "kit_stage1",
+      "kit",
+      "w_bound",
+      "import_line",
+      "post_init_state",
+      "post_serve_state"
+    ],
+    "native_table_function_not_executed": true,
+    "stage1": {
+      "bytes": 8410,
+      "sha256": "d62773ed01dd0cb9f71985a6617581b0c60453dc1d18e3420971ec4a8bd14efb",
+      "transported_RSC": [
+        "01-setup.rsc"
+      ],
+      "manifest_files_exactly01": true,
+      "VERIFY_categories": 2
+    },
+    "final": {
+      "bytes": 24645,
+      "sha256": "8ac71ed6e35cbd3eae3eef488ae4e2d49ab51a6effabc6014a88e7f55ab5fce8",
+      "transported_RSC_count": 14,
+      "stage1_raw_SHA_bound_exact": true,
+      "every_declared_file_hash_matches_actual_ZIP_bytes": true,
+      "VERIFY_categories": 28
+    },
+    "all_current_manifest_input_pins_verified": {
+      "build_record": "e78fb4cacf235403b55eb6645b020740431cc687e5e744bae7bcbaf58b05d22c",
+      "design": "3c4372301d85c697b1ba679916eecf4c4557d27b058fef6510df2c1b9766f821",
+      "driver": "910ae811780b0d8a1f2e5229e111abe198493d5f33a8a2dc260fcd53d097ce30",
+      "kat_fixture": "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447",
+      "native_table_values": "50319d8aa86dafdda44ed8608a8bdddd2b947d4c5f5d71c2acab346c0f79949b",
+      "native_tables": "c788d88fc75de6063faf17bfefb5c4235469102e90af7b4389f37647f1d49e7b",
+      "recon_cleanup": "3d7f90db7394374099f8c56d2458dedb14f5f3d889d7510b445ec55ea964b2b2",
+      "root_control": "704ecd32e8e6448d74562569ef85637acbfdd445392ed04e1a6bd26a9722d114",
+      "root_q1_q15": "948ffcbc81986ce78829b8478f55a7b29cd8d28c1a27599a7ee5b3d790cfae52",
+      "static_census": "56e6faf9e41356fd0e4d7d7ec73e80b8bc2e15c327dc0375149f82a3b99545ff",
+      "uid_source_packet": "10d78de5ee2e1597d8d400eb4349e08e3e74965ba40fef6a48d77b954d35af3f",
+      "uid_source_successor": "0d64e69d31abc5ddeb42751fbf81bda66aa4fb997b8eb255193eb15ff175b760"
+    },
+    "draft_status_both_manifests": "RENDERED_FOR_ROOT_REVIEW_NOT_RUNNABLE_UNTIL_U0_VERIFY_FILLED_AND_ROOT_ACK; phase_closed false.",
+    "source_archive_boundary": "source-1d1d08a8 is exact four-Git-blob DATA materialization for rendering only, NOT a clean DETACHED Git driver authority.",
+    "actual_driver_boundary_read": {
+      "path": "route-b/si9b_judge.py",
+      "nodes": [
+        "identity135–155",
+        "run original manifest/source binding220–234",
+        "pre-retire and retire source/result joins293–319",
+        "final evidence reread/source and ready_claimedFalse output"
+      ],
+      "required": "Root-owned real clean DETACHED1d source, original physical Source/Git matching, same manifest source before and after; no source archive adoption. Actual record/tar/ACK inputs are checked by the unchanged driver at real invocation, not created by this review."
+    }
+  },
+  "retained_HOLD_conditions_not_source_findings": [
+    "Current ZIP remains DRAFT/HOLD: no transportable/operator kit, user act or protected window is released by source closure.",
+    "Actual U0 original carrier identity/root/image/mount row and supported RouterOS syntax/getters/modes/log configuration/capacity remain unmeasured. A4096 log floor is design, not measured output capacity.",
+    "Actual U1 original CIDs/root/layer/interface/image/config/mount/env/file IDs, created-stopped values and post-extract native dev/ino/owner/mode continuity remain required before final13 files or role effects. No same-shape adoption.",
+    "Exact carrier exception requires original U0 row identities and values in BOTH complete censuses, same strict-descendant original prepared root/accepted transitions; carrier itself is never removed. Every other ancestor/in-target/changed reference retains HOLD.",
+    "Unresolved VERIFY placeholders retain their original meanings; no guessed getters, automatic STOPPED values, fallback image identity or fake Root ACK.",
+    "Initial fully rendered STAGE1 ACK, real final rendering/raw-stage1 binding, PRE_U2_KIT and O6/RETIRE Root acceptance/current windows remain pending. Only original01/tar may exist at stage1; later transfer adds only13 newRSC files without recopy/adoption.",
+    "Actual accepted ACK byte size remains UNMEASURED_NO_ROOT_ACK_CREATED, with original65536 limit. Draft manifest sizes8410/24645 are not ACK-size qualification.",
+    "Partial01 before genuine original U1 identities remains HOLD/cleanup debt, no fabricated rollback authority. Original01 or earlier legitimate effect prefixes are retained honestly.",
+    "CHILD_WAIT_RESULT joins owned producer child only. Whole-container exit remains UNKNOWN/UNMEASURED, not inferred0. Root roles/INIT/serve/restart/continuity/rollback/retirement/native acceptance remain OPEN.",
+    "No protected.3 window is opened; ordinary current source tests or Root currentPG/local335 evidence are not role-window or fullPhase5/6 acceptance."
+  ],
+  "reviewed_docs_anchors": {
+    "KIT-SI9-ROUTE-B.md": [
+      4,
+      6,
+      24,
+      26,
+      68,
+      71,
+      73,
+      75,
+      126,
+      131,
+      144,
+      145,
+      146,
+      147,
+      152,
+      157,
+      272,
+      278,
+      280,
+      281,
+      282
+    ]
+  },
+  "evidence_sha256": {
+    "UID_IMAGE_DATA_FROZEN.json": "10d78de5ee2e1597d8d400eb4349e08e3e74965ba40fef6a48d77b954d35af3f",
+    "UID_IMAGE_DATA_SOURCE_PROOF.json": "0d64e69d31abc5ddeb42751fbf81bda66aa4fb997b8eb255193eb15ff175b760",
+    "UID_CURRENT_KIT_FROZEN.json": "e6cdfc2f6d9d58e4fc5afde6f3b01f942d9a2f51e16bf947b950d6e7cb6c92ff",
+    "UID_CURRENT_KIT_RENDER_SOURCE_PROOF.json": "e6ffe3f5c6d8b00d5dc7f4909af8d8261781626b6df017a0ca3dbe7c82f5e697",
+    "UID_IMAGE_KIT_DELIVERY_READY_SOURCE_ONLY.json": "f53f33b273f5f38211ec887175adafff1416e59e830b4902842c9392dd99a6ba"
+  },
+  "prior_reviews_reused": {
+    "EACH_REMOVE_source_only": "UID_KIT_EACH_REMOVE_FIXED_REVIEW.json24faa66cbffa4a8f272339c2261bbc17df0df9794be2fe6c49feff993e40f071",
+    "baseline_packet": "KIT_EACH_REMOVE_bcf_REVIEW_PACKET.json4208458ebadf67c6a5c21bc3c7afa21849bacf06e2880cb579108aef2616769a",
+    "prior_full_RouteB_retirement": "Existing same-batch Source reviews/Root current-source disposition retained; unchanged algorithms not retested or re-reviewed broadly."
+  },
+  "independent_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\current-coherent-6a24\\postserve-repair\\r2\\image-data-rebind\\RECON_CURRENT_IMAGE_KIT_INDEPENDENT_DATA_PROOF.json",
+    "sha256": "db6396336497cc5b04bc8a3f4f97e3a1ac485fe033ce624d0b3bfe81ad39d88f"
+  },
+  "reviewer_actions": {
+    "source_or_HF_edits": false,
+    "project_or_test_imports": false,
+    "test_or_control_execution": false,
+    "PG_native_Docker_image_build_or_program": false,
+    "transport_operator_router_network_action": false,
+    "Claude_inbox_poll_ack_loop": false,
+    "protected_bootstrap_file_stat_read_hash": false
+  },
+  "limits": [
+    "Source-only current finite binding closure; no testimony of actual installed RouteB behavior or Root/device image release acceptance.",
+    "Current Root PG0/local335 proof is retained separately, not rerun or expanded by reviewer. Root first native335 outcome is outside this report.",
+    "No253/247 or prior wholecheck replay; existing failures/debts remain preserved.",
+    "No all2512 physical proof is added by this review. Git metadata194 input closure and named public source/cache bytes only."
+  ]
+}

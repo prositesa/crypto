@@ -1,0 +1,69 @@
+{
+  "head": "67681bb8380c209ffbd70c0179a0f241ab149d23",
+  "tree": "be97a10fd68bab4f9c77116e41d5f00874cf1b93",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-quality-page676-paper1-arm",
+  "label": "DIAG-PAPER-PAGE676-ARM-A",
+  "command": [
+    "router-pytest",
+    "--leg",
+    "A",
+    "--label",
+    "DIAG-PAPER-PAGE676-ARM-A",
+    "--",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt"
+  ],
+  "selectors_literal_AST_validated": true,
+  "no_reserved_literal_request": true,
+  "page_source_pin_preflight": {
+    "mode": "FROZEN_COMPILE_ONLY_NO_PRODUCT_IMPORT_NO_RUNTIME_GRANT",
+    "checked": [
+      {
+        "label": "PAGE_FETCH",
+        "path": "src/trader/adapters/binance/market_client.py",
+        "qualname": "BinanceMarketClient.fetch_klines",
+        "line": 397
+      },
+      {
+        "label": "PAGE_HTTP",
+        "path": "src/trader/adapters/binance/client.py",
+        "qualname": "ReadClient.get",
+        "line": 239
+      },
+      {
+        "label": "PAGE_FAULT",
+        "path": "src/trader/marketdata/history.py",
+        "qualname": "PagingWorker._read_page",
+        "line": 549
+      },
+      {
+        "label": "PAGE_STORE",
+        "path": "src/trader/marketdata/history.py",
+        "qualname": "PagingWorker._store_page",
+        "line": 620
+      },
+      {
+        "label": "PAGE_ADD",
+        "path": "src/trader/marketdata/candle_store.py",
+        "qualname": "CandleStore.add_history",
+        "line": 816
+      },
+      {
+        "label": "PAGE_PUBLISH",
+        "path": "src/trader_domain/market_source.py",
+        "qualname": "_SourceOperations._complete",
+        "line": 772
+      },
+      {
+        "label": "PAGE_PRODUCER",
+        "path": "src/trader/marketdata/candle_store.py",
+        "qualname": "CandleStore._complete_source_series",
+        "line": 686
+      }
+    ],
+    "guard_sha256": "798210f253c58cf73624392ac7fb2188e439505712ee21fce392ad9d4c0e698d"
+  },
+  "pregate_result_sha256": "3b61507cb0813853ae7e9c72b94eb2c7dfad9ed92afb4c3f0eb91a1dbc87381a",
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "protected_physical": "UNREAD_UNQUALIFIED_NO_HASH_CREDIT"
+}

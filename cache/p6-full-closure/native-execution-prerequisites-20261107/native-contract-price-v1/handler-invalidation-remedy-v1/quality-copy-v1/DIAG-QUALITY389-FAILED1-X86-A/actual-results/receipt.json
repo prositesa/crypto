@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-quality-389-failed1-x86",
+ "label": "DIAG-QUALITY389-FAILED1-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-QUALITY389-FAILED1-X86-A",
+  "--",
+  "tests/unit/risk/test_market_source_quality_copy.py::test_actual_store_invocation_winner_does_not_publish_the_displaced_candidate"
+ ],
+ "before": {
+  "utc": "2026-11-10T13:57:15Z",
+  "head": "389bf2df265560e2e5320d663b875c0965ea8951",
+  "tree": "36c5c909a2ece894aefc9eb2c9cffd153655dff3",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "4b37dc4736ddbadc80c1cba2c5734e50170302e68aec156b01fd53c05201011d"
+ },
+ "after": {
+  "utc": "2026-11-10T13:58:26Z",
+  "head": "389bf2df265560e2e5320d663b875c0965ea8951",
+  "tree": "36c5c909a2ece894aefc9eb2c9cffd153655dff3",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "4b37dc4736ddbadc80c1cba2c5734e50170302e68aec156b01fd53c05201011d"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-QUALITY389-FAILED1-X86-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

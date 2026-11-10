@@ -1,0 +1,231 @@
+{
+  "head": "6a24ad4ec53d908c5345bc4bbd90e0e052621267",
+  "label": "PRE-P6-COHERENT-6A24-X86-B",
+  "leg": "B",
+  "scope": "CURRENT_NORMAL_FULL_TOOL_AFFECTED_63_PATHS; NOT whole final train or full phase",
+  "exit": 1,
+  "verdict": "RED",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "source_all2512_RAW_before_after_exact": true,
+  "actual_affected_paths": [
+    "tests/architecture",
+    "tests/hardening",
+    "tests/safebox/approve",
+    "tests/safebox/attestd/test_production_inputs.py",
+    "tests/safebox/consent",
+    "tests/safebox/frozen",
+    "tests/safebox/gate",
+    "tests/safebox/guard",
+    "tests/safebox/test_bound_start.py",
+    "tests/safebox/test_charter.py",
+    "tests/safebox/test_existing_state_startup.py",
+    "tests/safebox/test_ledger_genesis.py",
+    "tests/safebox/test_root_initialization_transport.py",
+    "tests/safebox/test_unrestored_root_runtime.py",
+    "tests/safebox/vault/test_init_owner.py",
+    "tests/safebox/vault/test_state_binding.py",
+    "tests/safebox/vault/test_state_binding_custody.py",
+    "tests/unit/adapters/binance/test_recon_reads.py",
+    "tests/unit/adapters/binance/test_user_stream.py",
+    "tests/unit/deploy/test_account_operation_policy_projection.py",
+    "tests/unit/deploy/test_adv12_keyowner.py",
+    "tests/unit/deploy/test_adv12_pins.py",
+    "tests/unit/deploy/test_brain_child_census.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_clock_observer.py",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+    "tests/unit/deploy/test_brain_helper_barrier.py",
+    "tests/unit/deploy/test_brain_image.py",
+    "tests/unit/deploy/test_brain_installation_owner.py",
+    "tests/unit/deploy/test_brain_native_census_diagnostic.py",
+    "tests/unit/deploy/test_brain_runner_release_access.py",
+    "tests/unit/deploy/test_brain_runtime_policy.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/deploy/test_brain_version_cold_start.py",
+    "tests/unit/deploy/test_brain_version_startup.py",
+    "tests/unit/deploy/test_container_checks.py",
+    "tests/unit/deploy/test_entrypoint_static.py",
+    "tests/unit/deploy/test_image_channel_profile.py",
+    "tests/unit/deploy/test_image_context.py",
+    "tests/unit/deploy/test_image_registry_metadata.py",
+    "tests/unit/deploy/test_image_release_coupling.py",
+    "tests/unit/deploy/test_image_role_kernel_view.py",
+    "tests/unit/deploy/test_image_supervisor.py",
+    "tests/unit/deploy/test_safebox_init_custody.py",
+    "tests/unit/deploy/test_safebox_init_root.py",
+    "tests/unit/deploy/test_safebox_initialization.py",
+    "tests/unit/deploy/test_safebox_pair_client.py",
+    "tests/unit/deploy/test_safebox_proc_metadata.py",
+    "tests/unit/deploy/test_safebox_role.py",
+    "tests/unit/deploy/test_sbox_health.py",
+    "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+    "tests/unit/deploy/test_si9_native_controls.py",
+    "tests/unit/deploy/test_si9_route_b_controls.py",
+    "tests/unit/deploy/test_supervisor.py",
+    "tests/unit/deploy/test_wrappers_static.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tests/unit/scaffold/test_linux_gate_retire.py",
+    "tests/unit/scaffold/test_linux_gate_retire_program.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_gate_serial.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/scaffold/test_root_namespace_view.py"
+  ],
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "outcomes": {
+    "failed": 3,
+    "passed": 7386,
+    "skipped": 1
+  },
+  "deselected": 0,
+  "skips": {
+    "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+  },
+  "skip_ids": {
+    "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+      "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+    ]
+  },
+  "failures": [
+    {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+      "kind": "failed",
+      "fingerprint": "2a0d4b1b89286ad96af66479ebc0d9b80c4add73a85d65a913ae6378b8fa4967",
+      "lines": [
+        "E       AssertionError: STEP4_PINS {\"post_init_state\": [\"backup\", \"sbox.db\", \"vault.lock\", \"vault.tv1\", \"vault.tv1.prev\"], \"post_serve_state\": [\"backup\", \"journal\", \"sbox.db\", \"stars.db\", \"stars.db-shm\", \"stars.db-wal\", \"vault.lock\", \"vault.tv1\", \"vault.tv1.prev\"]}",
+        "E       assert {'post_init_state': ['backup', 'sbox.db', 'vault.lock', 'vault.tv1', 'vault.tv1.prev'], 'post_serve_state': ['backup', 'journal', 'sbox.db', 'sbox.db-shm', 'sbox.db-wal', 'stars.db', 'stars.db-shm', 'stars.db-wal', 'vault.lock', 'vault.tv1', 'vault.tv1.prev']} == {'post_init_state': ['backup', 'sbox.db', 'vault.lock', 'vault.tv1', 'vault.tv1.prev'], 'post_serve_state': ['backup', 'j",
+        "E",
+        "E         Common items:",
+        "E         {'post_init_state': ['backup',",
+        "E                              'sbox.db',",
+        "E                              'vault.lock',",
+        "E                              'vault.tv1',",
+        "E                              'vault.tv1.prev']}",
+        "E         Differing items:",
+        "E         {'post_serve_state': ['backup', 'journal', 'sbox.db', 'sbox.db-shm', 'sbox.db-wal', 'stars.db', ...]} != {'post_serve_state': ['backup', 'journal', 'sbox.db', 'stars.db', 'stars.db-shm', 'stars.db-wal', ...]}",
+        "E",
+        "E         Full diff:",
+        "E           {",
+        "E               'post_init_state': [",
+        "E                   'backup',",
+        "E                   'sbox.db',",
+        "E                   'vault.lock',",
+        "E                   'vault.tv1',",
+        "E                   'vault.tv1.prev',",
+        "E               ],",
+        "E               'post_serve_state': [",
+        "E                   'backup',",
+        "E                   'journal',",
+        "E                   'sbox.db',",
+        "E         +         'sbox.db-shm',",
+        "E         +         'sbox.db-wal',",
+        "E                   'stars.db',",
+        "E                   'stars.db-shm',",
+        "E                   'stars.db-wal',",
+        "E                   'vault.lock',",
+        "E                   'vault.tv1',",
+        "E                   'vault.tv1.prev',",
+        "E               ],",
+        "E           }"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure",
+      "kind": "failed",
+      "fingerprint": "790fd078d03217b78c8b67f3318e92f678570d3aba50ba3d18446d574adda88a",
+      "lines": [
+        "E           AssertionError: assert {'post_init_state': ['backup', 'sbox.db', 'vault.lock', 'vault.tv1', 'vault.tv1.prev'], 'post_serve_state': ['backup', 'journal', 'sbox.db', 'stars.db', 'stars.db-shm', 'stars.db-wal', 'vault.lock', 'vault.tv1', 'vault.tv1.prev']} == {'post_init_state': ['backup', 'sbox.db', 'vault.lock', 'vault.tv1', 'vault.tv1.prev'], 'post_serve_state': ['backup', 'journal', '",
+        "E",
+        "E             Common items:",
+        "E             {'post_init_state': ['backup',",
+        "E                                  'sbox.db',",
+        "E                                  'vault.lock',",
+        "E                                  'vault.tv1',",
+        "E                                  'vault.tv1.prev']}",
+        "E             Differing items:",
+        "E             {'post_serve_state': ['backup', 'journal', 'sbox.db', 'stars.db', 'stars.db-shm', 'stars.db-wal', ...]} != {'post_serve_state': ['backup', 'journal', 'sbox.db', 'sbox.db-shm', 'sbox.db-wal', 'stars.db', ...]}",
+        "E",
+        "E             Full diff:",
+        "E               {",
+        "E                   'post_init_state': [",
+        "E                       'backup',",
+        "E                       'sbox.db',",
+        "E                       'vault.lock',",
+        "E                       'vault.tv1',",
+        "E                       'vault.tv1.prev',",
+        "E                   ],",
+        "E                   'post_serve_state': [",
+        "E                       'backup',",
+        "E                       'journal',",
+        "E                       'sbox.db',",
+        "E             -         'sbox.db-shm',",
+        "E             -         'sbox.db-wal',",
+        "E                       'stars.db',",
+        "E                       'stars.db-shm',",
+        "E                       'stars.db-wal',",
+        "E                       'vault.lock',",
+        "E                       'vault.tv1',",
+        "E                       'vault.tv1.prev',",
+        "E                   ],",
+        "E               }"
+      ]
+    },
+    {
+      "id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_control_module_top_level_is_definitions_only",
+      "kind": "failed",
+      "fingerprint": "1c4b8d4fa90ce65a9ad886076c7558a01776146b8c85e7fe918036985efb7e2f",
+      "lines": [
+        "E           AssertionError: ROUTE_B_DATA_PINS: dict[str, object] = {'w_bound': 'KEY_MISSING', 'import_line': 'entries: 0', 'sockets': {'link-attest': 'attest.sock', 'link-sbox': 'sbox.sock'}, 'post_init_state': ['backup', 'sbox.db', 'vault.lock', 'vault.tv1', 'vault.tv1.prev'], 'post_serve_state': ['backup', 'journal', 'sbox.db', 'sbox.db-shm', 'sbox.db-wal', 'stars.db', 'stars.db-shm', 'stars.db-",
+        "E           assert False",
+        "E            +  where False = isinstance(AnnAssign(target=Name(id='ROUTE_B_DATA_PINS', ctx=Store()), annotation=Subscript(value=Name(id='dict', ctx=Load(...)), slice=Tuple(elts=[Name(...), Name(...)], ctx=Load(...)), ctx=Load()), value=Dict(keys=[Constant(value='w_bound', kind=None), ..., Constant(value='post_serve_state', kind=None)], values=[Constant(value='KEY_MISSING', kind=None), ..., List(el"
+      ]
+    }
+  ],
+  "seconds": 2637.0,
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+    "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure",
+    "failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_control_module_top_level_is_definitions_only"
+  ],
+  "actual_artifacts": {
+    "pytest-B.log": {
+      "bytes": 26809,
+      "sha256": "6dbc63c4733607f48e7e81c0522ed958d4a3d6a411b14cbc8c19fbae6b636d78"
+    },
+    "summary.json": {
+      "bytes": 7701,
+      "sha256": "cb35f90276998f4f2c26a38cc006d8bd0ad6202a4c79fe8f008efcb17e738be1"
+    },
+    "receipt.json": {
+      "bytes": 7848,
+      "sha256": "a755a7fa2d990dd24ee7140445523287808e8214b96257a4c24da4b876c6ba6a"
+    },
+    "physical_BEFORE.json": {
+      "bytes": 824742,
+      "sha256": "e899502de0486532bb1adbc71f61d87b7462e2097c2c76b9eb778f216c7c8e6d"
+    },
+    "physical_AFTER.json": {
+      "bytes": 824742,
+      "sha256": "e899502de0486532bb1adbc71f61d87b7462e2097c2c76b9eb778f216c7c8e6d"
+    },
+    "OUTER_RESULT.json": {
+      "bytes": 421,
+      "sha256": "4bd90762e9d72e826865be08c9b1e2088dd647e766dd518faf320e14df3af8b7"
+    },
+    "OUTER.stdout.log": {
+      "bytes": 3080,
+      "sha256": "820c5fbe215008568acb937bfb8d41f6d86f4bc537d7890f97e5ae2695a38049"
+    },
+    "OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Image build/current wheel/native Root roles/device/RouterOS acceptance",
+    "ONE final current whole train/integrated review/verified merges/release/deploy/full5/6"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "status": "STATIC3_GREEN",
+  "checks": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "stdout_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "stdout_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "files": {
+    "scripts/linux_si9_root_control.py": "704ecd32e8e6448d74562569ef85637acbfdd445392ed04e1a6bd26a9722d114",
+    "tests/unit/deploy/test_si9_route_b_controls.py": "c788d88fc75de6063faf17bfefb5c4235469102e90af7b4389f37647f1d49e7b",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "3f0e58a5aac30d3f6edc80dc84a966aa5481e54537f9a18cad9c6554e5dc44eb"
+  },
+  "no_runtime_tests_imports_PG_native_build": true
+}

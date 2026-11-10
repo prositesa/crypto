@@ -1,0 +1,126 @@
+{
+  "status": "SOURCE_FIELDS_REPAIR_STATIC_FROZEN_REVIEW_PENDING",
+  "head": "517176914e170f23cebc50b986411b40bc36ed96",
+  "tree": "b2bb2681dbcc5ce79d731ff51d837f0585ba30c0",
+  "branch": "codex/p5-quality-copy-baseline",
+  "clean": true,
+  "pushed": true,
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-quality-copy-baseline",
+  "baseline": "d90d905ccadb29e4e2ecef41e2a58600339ae28d",
+  "source_product_baseline": "253ba1f25b7f3add93dc19042cbdd169791c2f22",
+  "lease_main": "b4183e04a",
+  "branch_claim": "4f0b60929",
+  "independent_IR_original": {
+    "sha256": "b1af9b3f43ba728d09e7daaf4dff5ab7f9dfd598799c4b715e12af04d34d3156",
+    "finding": "QUALITY-COPY-HELPER-01",
+    "status": "OPEN1 historical; remedy not self-reviewed closed"
+  },
+  "source_delta": "ONLY existing fields function/binding witness added to NEW _complete_quality_pass_update.functions; same role/current checks; all oldhelpers/4oldfunctions/Store/codec/CAS unchanged",
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader_domain/market_source.py",
+    "tests/unit/risk/test_market_source_quality_copy.py"
+  ],
+  "patch_sha256": "7712b29579fcd310c43c7068adf3cccb77317917f0149a58b370e94a8c71d699",
+  "static2": "Ruff/format/MypyGREEN",
+  "proofs": {
+    "UID_QUALITY_FIELDS_SOURCE_PROOF.json": "48c41065eae717c28be260596fdfac3fe82e194e84e362e2616496f2059590e8",
+    "UID_QUALITY_FIELDS_STATIC.json": "3a78beeb9839113fc70ff1c69448c0bb9b4ef4819c5eede60062d4a8391db204",
+    "UID_QUALITY_FIELDS_PREPARATION.json": "7e548bf1f9549c7798191e90c2943d94ec62b32e27fd718f5a0894decf2da2ff",
+    "UID_QUALITY_FIELDS_RECORDER_GUARD.json": "675ac63ab6afdc2a73f9542a97f8a5de80620e9b496a5f297228e6b65d6aa37a"
+  },
+  "all_old20_payloads_oracles_functions_AST_held": true,
+  "old_function_count_held": 24,
+  "literal_whole_cases": 22,
+  "all22_UNRUN": true,
+  "selectors": [
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_captured_quality_pass_has_two_full_copies_before_root_install",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_genuine_financial_winner_during_terminal_quality_copy_is_not_rebased",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_producer_and_two_public_captures_keep_independent_quality_graphs",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_foreign_quality_candidate_refuses_before_any_donated_getter",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_record_metadata_refuses_before_donor_and_restores",
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_record_foreign_payload_is_not_a_copy_or_publication_grant",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_terminal_quality_codec_still_refuses_damaged_store_data",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_store_invocation_winner_does_not_publish_the_displaced_candidate",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_cold_quality_child_origin_refuses_before_consumer_callback",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_actual_quality_completion_cannot_be_replayed_or_restaged",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_cold_quality_declaration_rejects_early_foreign_and_duplicate_child",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_fields_dependency_refuses_before_metadata_callback_and_restores",
+      "cases": 2
+    }
+  ],
+  "new_control_selectors": [
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_fields_dependency_refuses_before_metadata_callback_and_restores[alias]",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_fields_dependency_refuses_before_metadata_callback_and_restores[code]"
+  ],
+  "new_control_status": "NEW2_UNRUN not prior failing tests; oldproof property name failed_only is spelling only",
+  "donor0_claim_scope": "ONLY actual new metadata helper with realStorepub+carrier constructed beforetaint; no old shared codec while tainted; no donorhit resets; exactrestore then real producerpositive",
+  "public_scope": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\UID_QUALITY_FIELDS_PUBLIC_SCOPE.json",
+    "sha256": "b9f8c4a2b996b3d11ec691dcf6e46f0c30a2591a3341b4baa71bb73439163d98",
+    "public_physical": 2563,
+    "index_metadata": 2564,
+    "new_raw_reads": 5,
+    "inherited_unchanged_public_rows": 2558,
+    "protected": "PHYSICAL_UNQUALIFIED_METADATA_ONLY; historical read not relabelled; not reopened/statted/hashed/borrowed now"
+  },
+  "recorder": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\UID_QUALITY_RECORD_PHYSICAL.py",
+    "sha256": "8674ec1196ce066d9bf361f7f51a9b3c2565ee925c249c6b16109aae270e7e7d",
+    "GIT_OPTIONAL_LOCKS": "0 before all future git probes",
+    "extra_flag": "--no-optional-locks",
+    "guard_only": "PURE_SENTINEL_AST_PASS675ac63a; no FS/Git/fullphysicalrerun"
+  },
+  "Root_previous_PG": "d90actualEXIT0/207affected/public2563held93a8b3b6; unchanged inputs only; no currentPG claim",
+  "next": [
+    "Root current source/default affected qualification",
+    "same integrated review remedy",
+    "Root actual22 runtime controls"
+  ],
+  "author_did_not_run": [
+    "product/test imports",
+    "pytest",
+    "PG",
+    "native",
+    "Docker",
+    "build",
+    "protected physical proof rerun",
+    "Claude inbox polling"
+  ]
+}

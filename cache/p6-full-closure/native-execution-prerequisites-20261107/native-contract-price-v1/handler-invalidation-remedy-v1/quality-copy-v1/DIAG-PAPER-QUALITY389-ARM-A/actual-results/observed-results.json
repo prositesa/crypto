@@ -1,0 +1,31 @@
+{
+ "label": "DIAG-PAPER-QUALITY389-ARM-A",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "71d7a395c91723a2736c28f96b49237310196493c9965593dc98d966363f1c68",
+   "lines": [
+    "E               ValueError: PAGE_ORIGINAL_CODE_UNKNOWN"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "A": {}
+ },
+ "skip_ids": {
+  "A": {}
+ },
+ "step_exits": {
+  "install-A": 0,
+  "pytest-A": 1,
+  "router:snapshot": 0,
+  "tree-A": 0,
+  "venv": 0
+ }
+}

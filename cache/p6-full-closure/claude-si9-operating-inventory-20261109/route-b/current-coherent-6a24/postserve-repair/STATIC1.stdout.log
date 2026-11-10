@@ -1,0 +1,12 @@
+legacy-type-comment: Don't use type comments
+    --> scripts\linux_si9_root_control.py:2149:24
+     |
+2147 | }
+2148 | # Step-4 DATA pins (ROOT Q11), never READY; None is UNMEASURED and refuses every state needing it.
+2149 | ROUTE_B_DATA_PINS = {  # type: dict[str, object]
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+2150 |     "w_bound": "KEY_MISSING",
+2151 |     "import_line": "entries: 0",
+     |
+
+Found 1 error.

@@ -1,0 +1,118 @@
+{
+  "status": "TEST_ONLY_ACTUAL_RED_ORACLE_REPAIR_FROZEN",
+  "head": "389bf2df265560e2e5320d663b875c0965ea8951",
+  "tree": "36c5c909a2ece894aefc9eb2c9cffd153655dff3",
+  "branch": "codex/p5-quality-copy-baseline",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-quality-copy-baseline",
+  "clean": true,
+  "pushed": true,
+  "claim_before_edit": "f678393fb",
+  "baseline": "517176914e170f23cebc50b986411b40bc36ed96",
+  "all4product_bytes_exact517": true,
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "tests/unit/risk/test_market_source_quality_copy.py"
+  ],
+  "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_store_invocation_winner_does_not_publish_the_displaced_candidate",
+  "only_failed_changed_local_case_pending": true,
+  "first_native22": "ALLUNRUN; not replay",
+  "preserved_actual": "Root DIAG-QUALITY-FIELDS517-X86-A21PASS1FAIL/CLEAN/22collected; exactline408 wrongisPrevious; closedfence7; originalraw retained",
+  "all21passed_cases_wholemodule_AST_inverse_exact": true,
+  "whole_literal_cases": 22,
+  "selectors": [
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_captured_quality_pass_has_two_full_copies_before_root_install",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_genuine_financial_winner_during_terminal_quality_copy_is_not_rebased",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_producer_and_two_public_captures_keep_independent_quality_graphs",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_foreign_quality_candidate_refuses_before_any_donated_getter",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_record_metadata_refuses_before_donor_and_restores",
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_record_foreign_payload_is_not_a_copy_or_publication_grant",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_terminal_quality_codec_still_refuses_damaged_store_data",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_store_invocation_winner_does_not_publish_the_displaced_candidate",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_cold_quality_child_origin_refuses_before_consumer_callback",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_actual_quality_completion_cannot_be_replayed_or_restaged",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_cold_quality_declaration_rejects_early_foreign_and_duplicate_child",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_fields_dependency_refuses_before_metadata_callback_and_restores",
+      "cases": 2
+    }
+  ],
+  "source_review": "fieldsCLOSED0_SOURCE52e56 retained; no newproductreviewclaim",
+  "diagnosis": {
+    "original_begin": "MarketStateStore._begin_quality_pass QUALITY_CLOSED before callbacks",
+    "original_close": "Source._source_begin\u2192Controller._close clearsquality forPASS scope; NATIVE_PASS distinct",
+    "hostile_payload": "current Store invocation replaced by ended prior invocation; NOT genuinewinner",
+    "refusal": "_quality_updates returns empty; source_completeSTALE; originalcomplete aborts and closes",
+    "no_new_product_fix": "alloriginalcurrentness/CAS/finance/terminalcodec held"
+  },
+  "required_oracles": [
+    "actualclosedqualityNone/blockedBEFORE displacement",
+    "actual currentinvocation captured and aborted/ended",
+    "qualityNone+QUALITY_CLOSED+blocked after refusal",
+    "0terminalcopies/no controllerpublication",
+    "active0/allpendingNone/slotclosed",
+    "financeunchanged",
+    "real freshpass qualitynonNone/new/unblocked +1copy/PUBLISHED +actualnonabortedendedinvocation"
+  ],
+  "proofs": {
+    "UID_QUALITY_INVALIDATION_ORACLE_SOURCE_PROOF.json": "86c28351da87dfbc615a34793a5b62d593493d7839a136c8c200878c36f3eb52",
+    "UID_QUALITY_INVALIDATION_STATIC.json": "bc19f253eec442c2ebf06f8faebf78317b8e6ef9833c49cf8540ea1a584e5ae0"
+  },
+  "static1": "Ruff/format/MypyGREEN",
+  "patch_sha256": "ece10af5923e63a7d26f873742ceed309fceadac19bbe64c30391488db73bdd6",
+  "public_scope": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\UID_QUALITY_INVALIDATION_PUBLIC_SCOPE.json",
+    "sha256": "960f35673b04b4ff7bb3a33494eec442c9d6ca1270111be1240ba6b8ee121769",
+    "physical_public_credited": 2563,
+    "index_metadata": 2564,
+    "new_raw_reads": 4,
+    "inherited_unchanged_public_rows": 2559,
+    "protected": "UNQUALIFIED_METADATA_ONLY_NO_REOPEN_STAT_READ_HASH_OR_OLDSHA_BORROW"
+  },
+  "unused_recorder": "8674unchanged; pathspec refinement deferred perRoot; no regular/fullphysicalrun",
+  "author_did_not_run": [
+    "imports",
+    "pytest",
+    "PG",
+    "native",
+    "Docker",
+    "build",
+    "protectedbodyread",
+    "21passreplay"
+  ],
+  "next": "Root only same failedchanged literal local; afteractualqualification firstnative22, no Sourcepolicychange/phaseREADY"
+}

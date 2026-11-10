@@ -1,0 +1,120 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_financial_source.py",
+    "old_sha256": "f1a9f1c0ee51625eb3a01cc5bd2aee7d1810a5be7f2137f9c0ee38856d6ef113",
+    "current_sha256": "0db14ec9d588ec0cd9ba7e7eded3de1f406319932207333bc47815988b3ce0a1",
+    "old_nodes": 155,
+    "exact_nodes": 151,
+    "changed_old": [
+      "_RuntimeBinding",
+      "NativePaperFinancialSource",
+      "NativePaperFinancialSource.quiesce_economic",
+      "NativePaperFinancialSource.close"
+    ],
+    "removed": [],
+    "new": [
+      "_OperatingRecoveryPending",
+      "NativePaperFinancialSource._operating_definition",
+      "NativePaperFinancialSource._operating_pending_current",
+      "NativePaperFinancialSource._operating_pending_issued",
+      "NativePaperFinancialSource._operating_observed",
+      "NativePaperFinancialSource.restore_operating_state",
+      "NativePaperFinancialSource._restore_operating_owned",
+      "NativePaperFinancialSource.operating_state_unit"
+    ]
+  },
+  {
+    "path": "src/trader/sys/service/paper_recovery.py",
+    "old_sha256": "8bfed15f12e180497c0ae376822dc15b1d9826b4b7798b145a892c880db75dfd",
+    "current_sha256": "057874145b082f4d6d5aaa1ddf4d3515b6b10723bc5c6bbd55068472065bb02a",
+    "old_nodes": 10,
+    "exact_nodes": 9,
+    "changed_old": [
+      "NativePaperRecoveryCut"
+    ],
+    "removed": [],
+    "new": [
+      "NativePaperRecoveryOperations"
+    ]
+  },
+  {
+    "path": "src/trader/sys/service/paper_runtime.py",
+    "old_sha256": "f938061297f7fd14a31b75fc900f27078289cdfc12669aedb265b0e5f7b5d100",
+    "current_sha256": "3c76866e7576a6766e5f7c87976bee6f734d59cd5b08db79c836e2ac74091d1a",
+    "old_nodes": 27,
+    "exact_nodes": 25,
+    "changed_old": [
+      "NativePaperRuntime",
+      "NativePaperRuntime._observe"
+    ],
+    "removed": [],
+    "new": [
+      "NativePaperRuntime.restore_operating_risk",
+      "NativePaperRuntime._run_operating"
+    ]
+  },
+  {
+    "path": "src/trader/store/repos/paper.py",
+    "old_sha256": "cd2a17051ff979542ebb96b75880222038fa1dfc8b219ebbb175a0c3c2c55bb3",
+    "current_sha256": "29067adc6949da8f77595c592af66d8ed911446687d92e815783ff360cae67b8",
+    "old_nodes": 96,
+    "exact_nodes": 94,
+    "changed_old": [
+      "PaperRepository",
+      "PaperRepository._publish_native_decision"
+    ],
+    "removed": [],
+    "new": [
+      "_make_native_operating_recovery_completion",
+      "PaperRepository._read_native_operating_recovery",
+      "PaperRepository._check_native_operating_recovery"
+    ]
+  },
+  {
+    "path": "src/trader/risk/native_paper.py",
+    "old_sha256": "e2d3cb6c735286f96060d6621990da822e80e8398e387cf9182bdae2b00c04ad",
+    "current_sha256": "acd288f615d3cb7896787269f3b832adc433a86da52cfb3ba5226f00cfac2c15",
+    "old_nodes": 168,
+    "exact_nodes": 159,
+    "changed_old": [
+      "_WorkCapture",
+      "NativePaperWork",
+      "NativePaperWork.__init__",
+      "NativePaperWork._issued",
+      "NativePaperWork.check",
+      "NativePaperRiskRepository",
+      "_NativePaperIssuer",
+      "_NativePaperIssuer.canonical",
+      "_make_native_paper_issuer"
+    ],
+    "removed": [],
+    "new": [
+      "NativePaperWork._bind_operating_execution",
+      "NativePaperWork._operating_execution_current",
+      "NativePaperRiskRepository._restore_operating_async"
+    ]
+  },
+  {
+    "path": "src/trader/recon/recovery.py",
+    "old_sha256": "67335db65c4c774a7ecc016fd7199d98b8605c7c38ade0b246805347c1073274",
+    "current_sha256": "67335db65c4c774a7ecc016fd7199d98b8605c7c38ade0b246805347c1073274",
+    "old_nodes": 40,
+    "exact_nodes": 40,
+    "changed_old": [],
+    "removed": [],
+    "new": []
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_operating_recovery.py",
+    "old_sha256": "961f56dc407025cd282b6a99d86dcb9ab926431bc4a72470777afa0c819d39cb",
+    "current_sha256": "29708c4ff077855b93e47f15d839de7bc9eab14ce6f21a8389376f720f09eb2e",
+    "old_nodes": 4,
+    "exact_nodes": 4,
+    "changed_old": [],
+    "removed": [],
+    "new": [
+      "test_operating_capture_defining_origin_before_source_consumer",
+      "test_actual_operating_bridge_reads_genesis_without_inventing_completed_primary"
+    ]
+  }
+]

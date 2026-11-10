@@ -1,0 +1,86 @@
+{
+  "status": "TEST_ONLY_MEASURED_ORACLE_REPAIR_SOURCE_PROOF",
+  "base": "517176914e170f23cebc50b986411b40bc36ed96",
+  "whole_test_module_AST_inverse_only_same_failed_function": true,
+  "all21_passed_cases_payloads_oracles_imports_globals_helpers_exact": true,
+  "all4products_git_diff_empty": true,
+  "failed_literal": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_store_invocation_winner_does_not_publish_the_displaced_candidate",
+  "literal_cases": 22,
+  "selectors": [
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_captured_quality_pass_has_two_full_copies_before_root_install",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_genuine_financial_winner_during_terminal_quality_copy_is_not_rebased",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_producer_and_two_public_captures_keep_independent_quality_graphs",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_foreign_quality_candidate_refuses_before_any_donated_getter",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_record_metadata_refuses_before_donor_and_restores",
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_record_foreign_payload_is_not_a_copy_or_publication_grant",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_terminal_quality_codec_still_refuses_damaged_store_data",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_store_invocation_winner_does_not_publish_the_displaced_candidate",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_cold_quality_child_origin_refuses_before_consumer_callback",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_actual_quality_completion_cannot_be_replayed_or_restaged",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_cold_quality_declaration_rejects_early_foreign_and_duplicate_child",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_fields_dependency_refuses_before_metadata_callback_and_restores",
+      "cases": 2
+    }
+  ],
+  "reserved_request_absent": true,
+  "actual_prior": "Root DIAG-QUALITY-FIELDS517-X86-A21PASS1FAIL/CLEAN/22collected/public2563RAW+2564index",
+  "native_first22": "ALLUNRUN",
+  "no_author_tests_imports_PG_native": true,
+  "diagnosis": {
+    "original_begin": "MarketStateStore._begin_quality_pass QUALITY_CLOSED before callbacks",
+    "original_close": "Source._source_begin\u2192Controller._close clearsquality forPASS scope; NATIVE_PASS distinct",
+    "hostile_payload": "current Store invocation replaced by ended prior invocation; NOT genuinewinner",
+    "refusal": "_quality_updates returns empty; source_completeSTALE; originalcomplete aborts and closes",
+    "no_new_product_fix": "alloriginalcurrentness/CAS/finance/terminalcodec held"
+  },
+  "new_oracles": [
+    "actualclosedqualityNone/blockedBEFORE displacement",
+    "actual currentinvocation captured and aborted/ended",
+    "qualityNone+QUALITY_CLOSED+blocked after refusal",
+    "0terminalcopies/no controllerpublication",
+    "active0/allpendingNone/slotclosed",
+    "financeunchanged",
+    "real freshpass qualitynonNone/new/unblocked +1copy/PUBLISHED +actualnonabortedendedinvocation"
+  ],
+  "test_sha256": "4d179808fa3744b41972dad783dff5bb868909d4f8c641691b7eea63bec99694",
+  "source_anchors": {
+    "src/trader_domain/__init__.py": "0edb7a1f63780a07930d6964bdf193754fe1069e071994de79f55d4266aaf90b",
+    "src/trader_domain/market_source.py": "9866bb919b51fce78241cf5f8b95ec6f29d14349d5f364be7580591a15fa2381",
+    "src/trader/admin/ctl/market_source.py": "b976fba39e501e2f1d043363d7b28e75aca2946930a81e076eeff1f6278c8d3e",
+    "src/trader/risk/market_source.py": "bdfc91e032f763686a7f601ed3ad12db7c1cb351e3751e44f75c5a4153ca7da2"
+  }
+}

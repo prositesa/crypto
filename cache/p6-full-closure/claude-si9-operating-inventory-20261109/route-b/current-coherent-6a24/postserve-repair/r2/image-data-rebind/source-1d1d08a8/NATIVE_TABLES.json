@@ -1,0 +1,517 @@
+{
+  "census_limit": 512,
+  "custody": {
+    "base": [
+      0,
+      0,
+      493
+    ],
+    "bench_dir": [
+      0,
+      0,
+      448
+    ],
+    "bench_identity": [
+      0,
+      0,
+      256
+    ],
+    "bench_key": [
+      0,
+      0,
+      256,
+      32
+    ],
+    "bench_keys": [
+      0,
+      0,
+      448
+    ],
+    "control": [
+      0,
+      0,
+      448
+    ],
+    "export": [
+      0,
+      0,
+      292
+    ],
+    "legacy_dir": [
+      1001,
+      1001,
+      448
+    ],
+    "legacy_file": [
+      1001,
+      1001,
+      384
+    ],
+    "link": [
+      1010,
+      1010,
+      493
+    ],
+    "lock": [
+      0,
+      0,
+      384,
+      0
+    ],
+    "record": [
+      0,
+      0,
+      256
+    ],
+    "sbgk_dir": [
+      0,
+      1011,
+      488
+    ],
+    "sbgk_key": [
+      1011,
+      1011,
+      384,
+      32
+    ],
+    "sbgk_keys": [
+      0,
+      0,
+      457
+    ],
+    "socket": [
+      1010,
+      1010,
+      438
+    ],
+    "state": [
+      1010,
+      1010,
+      448
+    ],
+    "transfer": [
+      1000,
+      1000
+    ],
+    "trust": [
+      0,
+      0,
+      448
+    ]
+  },
+  "data": "/data",
+  "data_owner": [
+    1000,
+    488
+  ],
+  "free_extra": 4294967296,
+  "free_factor": 10,
+  "grow": {
+    "fresh": "ID5",
+    "link-attest": "ID5",
+    "link-sbox": "ID5",
+    "sb": "ID5",
+    "ws-out": "ID5",
+    "ws-si": "ID5",
+    "wsx-pos-out": "ID5",
+    "wsx-pos-si": "ID5"
+  },
+  "identity_format": "trader.adv12-identity.v1",
+  "import_line": "entries: 0",
+  "kat": [
+    "tests/fixtures/vault/linux_vault_v1.json",
+    "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447"
+  ],
+  "kat_vault_sha256": "63acc27d0efc16f034405a4e37ec0b10d35adf7510fff0d112c69b8c7c536903",
+  "kit": [
+    "01-setup.rsc",
+    "02-probe.rsc",
+    "03-ws-first.rsc",
+    "04-ws-restart-ws3.rsc",
+    "05-wsx-fresh-sbun.rsc",
+    "06-sbox-neg.rsc",
+    "07-sbox-pos.rsc",
+    "08-sbox-restart.rsc",
+    "09-rollback.rsc",
+    "10-files.rsc",
+    "S-probe.rsc",
+    "S-sbox.rsc",
+    "S-ws.rsc",
+    "S-wsx.rsc"
+  ],
+  "kit_limit": 1048576,
+  "kit_stage1": [
+    "01-setup.rsc"
+  ],
+  "layout": "si9b",
+  "o0": {
+    "fresh": "PRECREATED_UNSAFE",
+    "layout": "LAYOUT",
+    "link-attest": "EMPTY",
+    "link-sbox": "EMPTY",
+    "oldvault": "KAT_FIXTURE",
+    "opaque": "OPAQUE_DIRS_ONLY",
+    "sb": "EMPTY",
+    "tool": "TOOL",
+    "ws": "EMPTY",
+    "ws-si2": "EMPTY",
+    "wsx": "PREPARED_EMPTY",
+    "wsx-pos": "EMPTY",
+    "xfer": "TRANSFER_STAGE1"
+  },
+  "opaque_root": "si9b-9d92eeda",
+  "opaque_rows": [
+    "",
+    "ws",
+    "wsx",
+    "sbox",
+    "probe",
+    "layers"
+  ],
+  "owned": "owned.json",
+  "owned_format": "linux-gate.si9b-owned.v1",
+  "post_init_state": [
+    "backup",
+    "sbox.db",
+    "vault.lock",
+    "vault.tv1",
+    "vault.tv1.prev"
+  ],
+  "post_serve_state": [
+    "backup",
+    "journal",
+    "sbox.db",
+    "stars.db",
+    "stars.db-shm",
+    "stars.db-wal",
+    "vault.lock",
+    "vault.tv1",
+    "vault.tv1.prev"
+  ],
+  "private": [
+    "bench.key",
+    "sbgk.key",
+    "control.lock",
+    ".init.lock"
+  ],
+  "projection_bytes": 33554432,
+  "projection_ns": 240000000000,
+  "public": [
+    [
+      "si9b/tool/(census|hc|probe|ready)\\.sh",
+      "sha"
+    ],
+    [
+      "si9b/oldvault/vault\\.tv1",
+      "sha"
+    ],
+    [
+      "si9b/owned\\.json",
+      "text"
+    ],
+    [
+      "si9b/(ws|wsx-pos)-si/keys/bench\\.identity",
+      "text"
+    ],
+    [
+      "si9b/(ws|wsx-pos)-out/bench\\.identity",
+      "text"
+    ],
+    [
+      "si9b/sb/trust/(sbgk\\.identity|pins\\.json)",
+      "text"
+    ],
+    [
+      "si9b/sb/releases/(INIT_INTENT|INIT_RESULT)",
+      "text"
+    ],
+    [
+      "si9b/sb/releases/INIT_BASIS",
+      "sha"
+    ],
+    [
+      "si9b/sb/root-control/import-legacy/current\\.json",
+      "text"
+    ],
+    [
+      "si9b/sb/root-control/import-legacy/[0-9a-f]{32}/(intent|[0-9a-f]{32}\\.(attempt|result|refused|unknown))\\.json",
+      "text"
+    ]
+  ],
+  "public_limit": 65536,
+  "receipt_format": "linux-gate.si9b-receipt.v1",
+  "receipt_limit": 262144,
+  "rows": [
+    [
+      "tool",
+      "dir",
+      0,
+      0,
+      493
+    ],
+    [
+      "tool/census.sh",
+      "tool",
+      0,
+      0,
+      365
+    ],
+    [
+      "tool/hc.sh",
+      "tool",
+      0,
+      0,
+      365
+    ],
+    [
+      "tool/probe.sh",
+      "tool",
+      0,
+      0,
+      365
+    ],
+    [
+      "tool/ready.sh",
+      "tool",
+      0,
+      0,
+      365
+    ],
+    [
+      "ws-si",
+      "dir",
+      0,
+      0,
+      493
+    ],
+    [
+      "ws-si2",
+      "dir",
+      0,
+      0,
+      493
+    ],
+    [
+      "ws-out",
+      "dir",
+      0,
+      0,
+      493
+    ],
+    [
+      "wsx-pos-si",
+      "dir",
+      0,
+      0,
+      493
+    ],
+    [
+      "wsx-pos-out",
+      "dir",
+      0,
+      0,
+      493
+    ],
+    [
+      "wsx-si",
+      "dir",
+      0,
+      0,
+      493
+    ],
+    [
+      "wsx-si/nest",
+      "dir",
+      0,
+      0,
+      493
+    ],
+    [
+      "wsx-out",
+      "dir",
+      0,
+      0,
+      493
+    ],
+    [
+      "wsx-sb",
+      "dir",
+      0,
+      0,
+      493
+    ],
+    [
+      "fresh",
+      "dir",
+      0,
+      0,
+      493
+    ],
+    [
+      "fresh/si",
+      "dir",
+      0,
+      0,
+      511
+    ],
+    [
+      "fresh/out",
+      "dir",
+      0,
+      0,
+      511
+    ],
+    [
+      "sb",
+      "dir",
+      0,
+      0,
+      493
+    ],
+    [
+      "oldvault",
+      "dir",
+      1001,
+      1001,
+      448
+    ],
+    [
+      "oldvault/vault.tv1",
+      "kat",
+      1001,
+      1001,
+      384
+    ],
+    [
+      "oldvault/vault.lock",
+      "empty",
+      1001,
+      1001,
+      384
+    ],
+    [
+      "link-sbox",
+      "dir",
+      1010,
+      1010,
+      493
+    ],
+    [
+      "link-attest",
+      "dir",
+      1010,
+      1010,
+      493
+    ]
+  ],
+  "sockets": {
+    "link-attest": "attest.sock",
+    "link-sbox": "sbox.sock"
+  },
+  "state_dirs": {
+    "journal": "[0-9]{4}-[0-9]{2}-[0-9]{2}\\.jsonl"
+  },
+  "subtrees": {
+    "fresh": [
+      "fresh"
+    ],
+    "link-attest": [
+      "link-attest"
+    ],
+    "link-sbox": [
+      "link-sbox"
+    ],
+    "oldvault": [
+      "oldvault"
+    ],
+    "sb": [
+      "sb"
+    ],
+    "tool": [
+      "tool"
+    ],
+    "ws": [
+      "ws-si",
+      "ws-out"
+    ],
+    "ws-si2": [
+      "ws-si2"
+    ],
+    "wsx": [
+      "wsx-si",
+      "wsx-out",
+      "wsx-sb"
+    ],
+    "wsx-pos": [
+      "wsx-pos-si",
+      "wsx-pos-out"
+    ]
+  },
+  "tar": "trader-vps-si9b-arm64.tar",
+  "tar_limit": 1073741824,
+  "text_limit": 16384,
+  "tool_sha256": {
+    "census.sh": "87c6eabcd9e0528c2532abc065febb7adad69ad82677774faa77eb6ddc591ce5",
+    "hc.sh": "c9f8011cb803cdd17617b4c38c8375323e88ec8109ffa9d56a4be9dee5a09824",
+    "probe.sh": "0d9974cdb6d02127161a631f887f86fab353895fea27ad21787538372fbf462a",
+    "ready.sh": "4d8be7a6603c8144a6d10da81660eac23c4a5685b17ffd0fe6cc610873b8b71a"
+  },
+  "tools": {
+    "census.sh": "#!/bin/sh\necho \"SI9B-ID $(id)\"\nsed 's/^/SI9B-UIDMAP /' /proc/self/uid_map\nsed 's/^/SI9B-GIDMAP /' /proc/self/gid_map\ngrep -E '^(Uid|Gid|Groups|CapInh|CapPrm|CapEff|CapBnd|CapAmb|NoNewPrivs|NSpid):' /proc/self/status | sed 's/^/SI9B-STATUS /'\necho \"SI9B-NS $(readlink /proc/self/ns/pid) $(readlink /proc/1/ns/pid)\"\nsha256sum /usr/local/lib/trader-vps/*.py /usr/local/sbin/trader-vps-entrypoint /usr/local/sbin/trader-safebox /usr/local/sbin/trader-vault /usr/local/bin/trader-sbox-health /opt/sbox-bootstrap/source.json | sed 's/^/SI9B-SHA /'\n",
+    "hc.sh": "#!/bin/sh\necho \"SI9B-HC $(id -u):$(id -g) $(readlink /proc/self/ns/pid) $(readlink /proc/1/ns/pid)\"\nexit 0\n",
+    "probe.sh": "#!/bin/sh\n(\necho SI9B-PROBE-BEGIN\n/bin/sh /mnt/si9b-tool/census.sh\nsed 's/^/SI9B-MI /' /proc/self/mountinfo\nstat -c 'SI9B-ST %n:%f:%u:%g:%d:%i:%h' /data /data/si /data/si-out /data/sb /mnt/oldvault /mnt/si9b-tool /run /run/trader-sbox /run/trader-attest 2>&1 | sed 's/^stat: /SI9B-ST-ERR /'\necho SI9B-PROBE-END\nexec sleep 60\n) &\nprobe_pid=$!\nif wait \"$probe_pid\"; then probe_rc=0; else probe_rc=$?; fi\nprintf \"SI9B-PROBE-RESULT child %s\\n\" \"$probe_rc\"\nexit \"$probe_rc\"\n",
+    "ready.sh": "#!/bin/sh\nwant=$1\nsleep 35\nn=0\nwhile [ \"$n\" -lt 60 ]; do\n  if got=$(/usr/local/bin/trader-sbox-health); then\n    echo \"SI9B-READY $got $n\"\n    [ \"$got\" = \"$want\" ] && exit 0\n    exit 76\n  fi\n  n=$((n + 1))\n  sleep 2\ndone\necho \"SI9B-READY-TIMEOUT $want\"\nexit 75\n"
+  },
+  "w_bound": "KEY_MISSING",
+  "words": {
+    "fresh": [
+      "PREPARED_EMPTY",
+      "PRECREATED_UNSAFE"
+    ],
+    "layout": [
+      "LAYOUT"
+    ],
+    "link-attest": [
+      "EMPTY",
+      "SOCKET_LEFT"
+    ],
+    "link-sbox": [
+      "EMPTY",
+      "SOCKET_LEFT"
+    ],
+    "oldvault": [
+      "KAT_FIXTURE"
+    ],
+    "opaque": [
+      "OPAQUE_DIRS_ONLY"
+    ],
+    "sb": [
+      "EMPTY",
+      "SBGK_READY",
+      "INIT_BOUND",
+      "BOUND_SERVED"
+    ],
+    "tool": [
+      "TOOL"
+    ],
+    "ws": [
+      "EMPTY",
+      "EXPORTED"
+    ],
+    "ws-si2": [
+      "EMPTY"
+    ],
+    "wsx": [
+      "PREPARED_EMPTY"
+    ],
+    "wsx-pos": [
+      "EMPTY",
+      "EXPORTED"
+    ],
+    "xfer": [
+      "TRANSFER_STAGE1",
+      "TRANSFER"
+    ]
+  },
+  "xfer": "si9b-xfer"
+}

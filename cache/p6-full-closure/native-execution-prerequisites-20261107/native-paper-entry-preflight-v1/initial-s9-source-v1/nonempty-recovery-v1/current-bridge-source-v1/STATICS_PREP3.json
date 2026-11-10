@@ -1,0 +1,59 @@
+[
+  {
+    "name": "RUFF3",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/sys/service/paper_recovery.py",
+      "src/trader/sys/service/paper_runtime.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/risk/native_paper.py",
+      "tests/unit/service/test_native_paper_operating_recovery.py",
+      "--output-format",
+      "concise"
+    ],
+    "exit": 0,
+    "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "FORMAT3",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/sys/service/paper_recovery.py",
+      "src/trader/sys/service/paper_runtime.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/risk/native_paper.py",
+      "tests/unit/service/test_native_paper_operating_recovery.py"
+    ],
+    "exit": 0,
+    "stdout_sha256": "ef7d13d02214e98ca902b05257cdbe6a8e84f3b4714508efdc19766460b54209",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "MYPY3",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/sys/service/paper_recovery.py",
+      "src/trader/sys/service/paper_runtime.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/risk/native_paper.py",
+      "tests/unit/service/test_native_paper_operating_recovery.py",
+      "--no-incremental"
+    ],
+    "exit": 1,
+    "stdout_sha256": "4be43d02875d280215f9d57a192746e54ce3dbe22291ac0c0d11290bfae990c4",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

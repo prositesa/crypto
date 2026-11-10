@@ -1,0 +1,28 @@
+{
+  "status": "STATIC2_GREEN",
+  "rows": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_sha256": {
+    "src/trader_domain/market_source.py": "9866bb919b51fce78241cf5f8b95ec6f29d14349d5f364be7580591a15fa2381",
+    "tests/unit/risk/test_market_source_quality_copy.py": "83896466fa134cfc82bf638b08a954e8ab5bb30a79c783b1c99d280b5ff7acef"
+  },
+  "no_project_import_or_tests_PG_native_build": true
+}

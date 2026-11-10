@@ -1,0 +1,22 @@
+[
+  {
+    "name": "RUFF4",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/sys/service/paper_recovery.py",
+      "src/trader/sys/service/paper_runtime.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/risk/native_paper.py",
+      "tests/unit/service/test_native_paper_operating_recovery.py",
+      "--output-format",
+      "concise"
+    ],
+    "exit": 1,
+    "stdout_sha256": "425a6b972ca194b26b4cd1f5ccdf85bebbff95b46be1f142fe8c5e938d007f9b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

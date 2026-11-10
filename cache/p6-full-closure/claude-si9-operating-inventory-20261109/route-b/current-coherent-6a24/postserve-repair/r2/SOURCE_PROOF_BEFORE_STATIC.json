@@ -1,0 +1,48 @@
+{
+  "source_base": "6a24ad4ec53d908c5345bc4bbd90e0e052621267",
+  "old_native_AST": "da70b272791527374912b3661323a2d2b118e1e801da5c1c1b6d73d0451660f5",
+  "new_native_AST": "700b9c375d8e4dd44edf2c94af8ba8420cdeb8e082c7d9992caf84af1f75b2be",
+  "native_functions": 27,
+  "native_assertions": 135,
+  "other26_native_functions_exact": true,
+  "table_inverse_except_two_stopped_WAL_names_exact": true,
+  "all_control_functions_and_classes_AST_exact": true,
+  "definitions_only_oracle_source_unchanged": "62c6dff232ee3c7c8be74d24c735cd7edf1a685fc20a2a70816a55392ab7f3b0",
+  "sbx_source_unchanged": "9912924d7104abcf5b865ad8d665d1ac080e425055a610117b6e44b272e3ee5b",
+  "kernel_source_unchanged": "8aa667ea63997e556461d40c191d53646afc5cff0b50d46108b363f0d3a4db53",
+  "postserve_data": [
+    "backup",
+    "journal",
+    "sbox.db",
+    "stars.db",
+    "stars.db-shm",
+    "stars.db-wal",
+    "vault.lock",
+    "vault.tv1",
+    "vault.tv1.prev"
+  ],
+  "causal_phase": "actual post_serve after graceful SIGTERM/waitpid, matching stopped U8 S-sbox -> O6 contract; live serving names remain a separately reported observation, never a live readiness grant",
+  "changed_files": {
+    "scripts/linux_si9_root_control.py": {
+      "before": "7ce0b755f74085904a62fa86c42c5ddfa9f029bfa1d73814ad9c0111e7d1036d",
+      "after": "82ea0b9cd1827377ee08225f7a56f95cc861296618c6e549ec77840f4316dddb"
+    },
+    "tests/unit/deploy/test_si9_route_b_controls.py": {
+      "before": "56655dd45e783cd0588741da43354310e05f306c16266e3c274a8ca902c7714c",
+      "after": "d206bc37543f6b816157c029d55d5fd294f0bc6adbee7ec4712282ba01bb6383"
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "before": "67960f6f63780ed90f01c2a5b485e29a984d72a3709a70fa1f433a083f3c615f",
+      "after": "3f0e58a5aac30d3f6edc80dc84a966aa5481e54537f9a18cad9c6554e5dc44eb"
+    }
+  },
+  "runtime": "UNRUN; no current image/KIT/acceptance",
+  "declaration": "plain literal Assign; full strict Mypy must qualify inferred types; strict top-level oracle and Ruff rules unchanged",
+  "preserved_preparation_refusal": {
+    "original_static_exit": 1,
+    "rule": "legacy-type-comment",
+    "original_workflow_sha256": "713e4508f4f022a3f5eb7d3aed8755a237f5d0f16300223b0abd3a275cb977b2",
+    "raw_static1_sha256": "37939a73534c983010ade0cad3b97a20b44ac0ae67b67b51d858fe7bc3eab432",
+    "effect": "Stopped before commit or dependent gate; corrected declaration only, no type/style/oracle waiver"
+  }
+}

@@ -1,0 +1,1258 @@
+{
+  "head": "67681bb8380c209ffbd70c0179a0f241ab149d23",
+  "label": "DIAG-PAPER-PAGE676-ARM-A",
+  "status": "ACTUAL_1FAIL_1TEARDOWN_ERROR_BEFORE_READINESS_P4_PRIMARY_MARKET; NOT_COPY_OR_PERFORMANCE_ACCEPTANCE",
+  "raw_sha256": "1228ef7fde2cd68cc14adfc52c52e724bf34f060371aa72eeb8c28a1b4116c0b",
+  "actual_result_sha256": "c4feb4d849fd59ed679e320c549c636125ec2fb6ab7e99891163e55c341fffa6",
+  "source_and_cleanup": {
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "included_RAW_and_all_metadata_before_after_exact": true,
+    "router": {
+      "run": "/data/test-runs/DIAG-PAPER-PAGE676-ARM-A-20261110T142432Z",
+      "stale_lock": "",
+      "swept": [],
+      "host": "root@172.31.0.3",
+      "removed": true
+    },
+    "pack": {
+      "files": 2563,
+      "directories": 203,
+      "skipped": 0,
+      "refused": {
+        "secret name": 1
+      }
+    },
+    "protected_physical": "UNREAD_UNQUALIFIED_NO_HASH_CREDIT"
+  },
+  "paired_quality": {
+    "grade": "BOUNDED_SAME_PUBLISHED_PASS",
+    "same_stored_symbol": true,
+    "same_pass": true,
+    "global_state": "NO_TRADE",
+    "global_reasons": [
+      "MD-08.LOOP_LAG_FAIL",
+      "MD-52.BREADTH_FEED_FAULT",
+      "MD-05.LAG_ABOVE_WARN",
+      "MD-06.LAG_EXCESS_WARN"
+    ],
+    "global_codes": [
+      "NTC.STALE_MARKET_DATA",
+      "NTC.ABNORMAL_LATENCY"
+    ],
+    "global_inputs": [
+      [
+        "LATENCY",
+        "LAGGING",
+        "WARN",
+        [
+          "MD-05.LAG_ABOVE_WARN",
+          "MD-06.LAG_EXCESS_WARN"
+        ],
+        [
+          [
+            "samples",
+            267
+          ],
+          [
+            "lag_p95_ms",
+            2224
+          ],
+          [
+            "excess_ms",
+            1061
+          ],
+          [
+            "lag_plus_uncertainty_ms",
+            2229
+          ]
+        ]
+      ],
+      [
+        "REST_RTT",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "rtt_fapi_ms",
+            175
+          ]
+        ]
+      ],
+      [
+        "LOOP_LAG",
+        "STALE",
+        "FAIL",
+        [
+          "MD-08.LOOP_LAG_FAIL"
+        ],
+        [
+          [
+            "samples",
+            13
+          ],
+          [
+            "loop_p99_ms",
+            3966
+          ]
+        ]
+      ],
+      [
+        "RECONNECTS",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "reconnects",
+            0
+          ],
+          [
+            "storm_n",
+            5
+          ]
+        ]
+      ],
+      [
+        "RESUME",
+        "FRESH",
+        "PASS",
+        [],
+        []
+      ],
+      [
+        "BREADTH",
+        "STALE",
+        "FAIL",
+        [
+          "MD-52.BREADTH_FEED_FAULT"
+        ],
+        [
+          [
+            "scored",
+            61
+          ],
+          [
+            "counted",
+            61
+          ],
+          [
+            "bad",
+            61
+          ]
+        ]
+      ]
+    ],
+    "symbol_inputs": [
+      [
+        "CONNECTION",
+        "DISCONNECTED",
+        "FAIL",
+        [
+          "MD-01.CONNECTION_SILENT"
+        ],
+        [
+          [
+            "silence_ms",
+            3287
+          ],
+          [
+            "limit_ms",
+            3000
+          ]
+        ]
+      ],
+      [
+        "MARK",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "age_ms",
+            717
+          ],
+          [
+            "limit_ms",
+            4000
+          ]
+        ]
+      ],
+      [
+        "BOOK_TOP",
+        "DISCONNECTED",
+        "FAIL",
+        [
+          "MD-10.DEPENDENCY_DISCONNECTED"
+        ],
+        []
+      ],
+      [
+        "PRICE",
+        "FRESH",
+        "PASS",
+        [],
+        [
+          [
+            "deviation_cbps",
+            75
+          ]
+        ]
+      ],
+      [
+        "BOOK",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-30.BOOK_SYNCING"
+        ],
+        [
+          [
+            "resyncs",
+            0
+          ],
+          [
+            "mismatch_streak",
+            0
+          ]
+        ]
+      ],
+      [
+        "CANDLES",
+        "UNKNOWN",
+        "UNKNOWN",
+        [
+          "MD-13.CANDLES_MISSING"
+        ],
+        [
+          [
+            "frames",
+            3
+          ]
+        ]
+      ]
+    ]
+  },
+  "monitoring_masks": {
+    "global_before": 0,
+    "local_before": [
+      [
+        "GUARDED",
+        0
+      ],
+      [
+        "EXCHANGE",
+        0
+      ],
+      [
+        "SEND_ON",
+        0
+      ],
+      [
+        "COLLECT",
+        0
+      ],
+      [
+        "FAULT",
+        0
+      ],
+      [
+        "COST_QUALITY_PASS",
+        0
+      ],
+      [
+        "COST_RISK_PUBLISH",
+        0
+      ],
+      [
+        "COST_TYPED_COPY",
+        0
+      ],
+      [
+        "PAGE_FETCH",
+        0
+      ],
+      [
+        "PAGE_HTTP",
+        0
+      ],
+      [
+        "PAGE_FAULT",
+        0
+      ],
+      [
+        "PAGE_STORE",
+        0
+      ],
+      [
+        "PAGE_ADD",
+        0
+      ],
+      [
+        "PAGE_PUBLISH",
+        0
+      ]
+    ],
+    "global_active": 0,
+    "local_active": [
+      [
+        "GUARDED",
+        5
+      ],
+      [
+        "EXCHANGE",
+        5
+      ],
+      [
+        "SEND_ON",
+        5
+      ],
+      [
+        "COLLECT",
+        5
+      ],
+      [
+        "FAULT",
+        5
+      ],
+      [
+        "COST_QUALITY_PASS",
+        0
+      ],
+      [
+        "COST_RISK_PUBLISH",
+        0
+      ],
+      [
+        "COST_TYPED_COPY",
+        0
+      ],
+      [
+        "PAGE_FETCH",
+        37
+      ],
+      [
+        "PAGE_HTTP",
+        36
+      ],
+      [
+        "PAGE_FAULT",
+        32
+      ],
+      [
+        "PAGE_STORE",
+        5
+      ],
+      [
+        "PAGE_ADD",
+        37
+      ],
+      [
+        "PAGE_PUBLISH",
+        0
+      ]
+    ],
+    "expected": {
+      "GUARDED": 5,
+      "EXCHANGE": 5,
+      "SEND_ON": 5,
+      "COLLECT": 5,
+      "FAULT": 5,
+      "COST_QUALITY_PASS": 0,
+      "COST_RISK_PUBLISH": 0,
+      "COST_TYPED_COPY": 0,
+      "PAGE_FETCH": 37,
+      "PAGE_HTTP": 36,
+      "PAGE_FAULT": 32,
+      "PAGE_STORE": 5,
+      "PAGE_ADD": 37,
+      "PAGE_PUBLISH": 0
+    },
+    "qualified": true
+  },
+  "cost_measurement": "UNMEASURED",
+  "http_trace_overflow": true,
+  "page_grade": "UNKNOWN",
+  "page_overflow": false,
+  "unsupported_or_ambiguous": false,
+  "actual_published_pages": [
+    {
+      "slot": 1,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "1m",
+        "limit": 499,
+        "end_ms": 1794320699999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "1m",
+        "limit": 499,
+        "end_ms": 1794320699999
+      },
+      "http_receipt": {
+        "status": 200,
+        "body_bytes": 47905,
+        "elapsed_ms": 1173
+      },
+      "decoded_json": {
+        "count": 499,
+        "first2_utc_ms": [
+          [
+            1794290760000,
+            1794290819999
+          ],
+          [
+            1794290820000,
+            1794290879999
+          ]
+        ],
+        "last2_utc_ms": [
+          [
+            1794320580000,
+            1794320639999
+          ],
+          [
+            1794320640000,
+            1794320699999
+          ]
+        ],
+        "min_open_ms": 1794290760000,
+        "max_close_ms": 1794320699999,
+        "ascending_violations": 0,
+        "gap_intervals": 0,
+        "alignment_violations": 0,
+        "close_after_requested_end": 0
+      },
+      "kline_page": {
+        "end_ms": 1794320699999,
+        "fetched_utc_ns": 1794320741034384491,
+        "forming_dropped": false,
+        "count": 499,
+        "first2_utc_ms": [
+          [
+            1794290760000,
+            1794290819999
+          ],
+          [
+            1794290820000,
+            1794290879999
+          ]
+        ],
+        "last2_utc_ms": [
+          [
+            1794320580000,
+            1794320639999
+          ],
+          [
+            1794320640000,
+            1794320699999
+          ]
+        ],
+        "min_open_ms": 1794290760000,
+        "max_close_ms": 1794320699999,
+        "ascending_violations": 0,
+        "gap_intervals": 0,
+        "alignment_violations": 0,
+        "close_after_requested_end": 0
+      },
+      "publication": "PUBLISHED",
+      "history_merge": {
+        "added": 499,
+        "unchanged": 0,
+        "replaced": 0,
+        "refused": 0,
+        "trimmed": 0
+      },
+      "store_return": 499
+    },
+    {
+      "slot": 2,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "3m",
+        "limit": 499,
+        "end_ms": 1794320639999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "3m",
+        "limit": 499,
+        "end_ms": 1794320639999
+      },
+      "http_receipt": {
+        "status": 200,
+        "body_bytes": 49402,
+        "elapsed_ms": 1678
+      },
+      "decoded_json": {
+        "count": 499,
+        "first2_utc_ms": [
+          [
+            1794230820000,
+            1794230999999
+          ],
+          [
+            1794231000000,
+            1794231179999
+          ]
+        ],
+        "last2_utc_ms": [
+          [
+            1794320280000,
+            1794320459999
+          ],
+          [
+            1794320460000,
+            1794320639999
+          ]
+        ],
+        "min_open_ms": 1794230820000,
+        "max_close_ms": 1794320639999,
+        "ascending_violations": 0,
+        "gap_intervals": 0,
+        "alignment_violations": 0,
+        "close_after_requested_end": 0
+      },
+      "kline_page": {
+        "end_ms": 1794320639999,
+        "fetched_utc_ns": 1794320741541899191,
+        "forming_dropped": false,
+        "count": 499,
+        "first2_utc_ms": [
+          [
+            1794230820000,
+            1794230999999
+          ],
+          [
+            1794231000000,
+            1794231179999
+          ]
+        ],
+        "last2_utc_ms": [
+          [
+            1794320280000,
+            1794320459999
+          ],
+          [
+            1794320460000,
+            1794320639999
+          ]
+        ],
+        "min_open_ms": 1794230820000,
+        "max_close_ms": 1794320639999,
+        "ascending_violations": 0,
+        "gap_intervals": 0,
+        "alignment_violations": 0,
+        "close_after_requested_end": 0
+      },
+      "publication": "PUBLISHED",
+      "history_merge": {
+        "added": 499,
+        "unchanged": 0,
+        "replaced": 0,
+        "refused": 0,
+        "trimmed": 0
+      },
+      "store_return": 499
+    },
+    {
+      "slot": 3,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "5m",
+        "limit": 499,
+        "end_ms": 1794320699999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "5m",
+        "limit": 499,
+        "end_ms": 1794320699999
+      },
+      "http_receipt": {
+        "status": 200,
+        "body_bytes": 49402,
+        "elapsed_ms": 3350
+      },
+      "decoded_json": {
+        "count": 499,
+        "first2_utc_ms": [
+          [
+            1794171000000,
+            1794171299999
+          ],
+          [
+            1794171300000,
+            1794171599999
+          ]
+        ],
+        "last2_utc_ms": [
+          [
+            1794320100000,
+            1794320399999
+          ],
+          [
+            1794320400000,
+            1794320699999
+          ]
+        ],
+        "min_open_ms": 1794171000000,
+        "max_close_ms": 1794320699999,
+        "ascending_violations": 0,
+        "gap_intervals": 0,
+        "alignment_violations": 0,
+        "close_after_requested_end": 0
+      },
+      "kline_page": {
+        "end_ms": 1794320699999,
+        "fetched_utc_ns": 1794320743216170962,
+        "forming_dropped": false,
+        "count": 499,
+        "first2_utc_ms": [
+          [
+            1794171000000,
+            1794171299999
+          ],
+          [
+            1794171300000,
+            1794171599999
+          ]
+        ],
+        "last2_utc_ms": [
+          [
+            1794320100000,
+            1794320399999
+          ],
+          [
+            1794320400000,
+            1794320699999
+          ]
+        ],
+        "min_open_ms": 1794171000000,
+        "max_close_ms": 1794320699999,
+        "ascending_violations": 0,
+        "gap_intervals": 0,
+        "alignment_violations": 0,
+        "close_after_requested_end": 0
+      },
+      "publication": "PUBLISHED",
+      "history_merge": {
+        "added": 499,
+        "unchanged": 0,
+        "replaced": 0,
+        "refused": 0,
+        "trimmed": 0
+      },
+      "store_return": 499
+    }
+  ],
+  "all_page_rows": [
+    {
+      "slot": 1,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "1m",
+        "limit": 499,
+        "end_ms": 1794320699999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "1m",
+        "limit": 499,
+        "end_ms": 1794320699999
+      },
+      "http_receipt": {
+        "status": 200,
+        "body_bytes": 47905,
+        "elapsed_ms": 1173
+      },
+      "decoded_json": {
+        "count": 499,
+        "first2_utc_ms": [
+          [
+            1794290760000,
+            1794290819999
+          ],
+          [
+            1794290820000,
+            1794290879999
+          ]
+        ],
+        "last2_utc_ms": [
+          [
+            1794320580000,
+            1794320639999
+          ],
+          [
+            1794320640000,
+            1794320699999
+          ]
+        ],
+        "min_open_ms": 1794290760000,
+        "max_close_ms": 1794320699999,
+        "ascending_violations": 0,
+        "gap_intervals": 0,
+        "alignment_violations": 0,
+        "close_after_requested_end": 0
+      },
+      "kline_page": {
+        "end_ms": 1794320699999,
+        "fetched_utc_ns": 1794320741034384491,
+        "forming_dropped": false,
+        "count": 499,
+        "first2_utc_ms": [
+          [
+            1794290760000,
+            1794290819999
+          ],
+          [
+            1794290820000,
+            1794290879999
+          ]
+        ],
+        "last2_utc_ms": [
+          [
+            1794320580000,
+            1794320639999
+          ],
+          [
+            1794320640000,
+            1794320699999
+          ]
+        ],
+        "min_open_ms": 1794290760000,
+        "max_close_ms": 1794320699999,
+        "ascending_violations": 0,
+        "gap_intervals": 0,
+        "alignment_violations": 0,
+        "close_after_requested_end": 0
+      },
+      "publication": "PUBLISHED",
+      "history_merge": {
+        "added": 499,
+        "unchanged": 0,
+        "replaced": 0,
+        "refused": 0,
+        "trimmed": 0
+      },
+      "store_return": 499
+    },
+    {
+      "slot": 2,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "3m",
+        "limit": 499,
+        "end_ms": 1794320639999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "3m",
+        "limit": 499,
+        "end_ms": 1794320639999
+      },
+      "http_receipt": {
+        "status": 200,
+        "body_bytes": 49402,
+        "elapsed_ms": 1678
+      },
+      "decoded_json": {
+        "count": 499,
+        "first2_utc_ms": [
+          [
+            1794230820000,
+            1794230999999
+          ],
+          [
+            1794231000000,
+            1794231179999
+          ]
+        ],
+        "last2_utc_ms": [
+          [
+            1794320280000,
+            1794320459999
+          ],
+          [
+            1794320460000,
+            1794320639999
+          ]
+        ],
+        "min_open_ms": 1794230820000,
+        "max_close_ms": 1794320639999,
+        "ascending_violations": 0,
+        "gap_intervals": 0,
+        "alignment_violations": 0,
+        "close_after_requested_end": 0
+      },
+      "kline_page": {
+        "end_ms": 1794320639999,
+        "fetched_utc_ns": 1794320741541899191,
+        "forming_dropped": false,
+        "count": 499,
+        "first2_utc_ms": [
+          [
+            1794230820000,
+            1794230999999
+          ],
+          [
+            1794231000000,
+            1794231179999
+          ]
+        ],
+        "last2_utc_ms": [
+          [
+            1794320280000,
+            1794320459999
+          ],
+          [
+            1794320460000,
+            1794320639999
+          ]
+        ],
+        "min_open_ms": 1794230820000,
+        "max_close_ms": 1794320639999,
+        "ascending_violations": 0,
+        "gap_intervals": 0,
+        "alignment_violations": 0,
+        "close_after_requested_end": 0
+      },
+      "publication": "PUBLISHED",
+      "history_merge": {
+        "added": 499,
+        "unchanged": 0,
+        "replaced": 0,
+        "refused": 0,
+        "trimmed": 0
+      },
+      "store_return": 499
+    },
+    {
+      "slot": 3,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "5m",
+        "limit": 499,
+        "end_ms": 1794320699999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "5m",
+        "limit": 499,
+        "end_ms": 1794320699999
+      },
+      "http_receipt": {
+        "status": 200,
+        "body_bytes": 49402,
+        "elapsed_ms": 3350
+      },
+      "decoded_json": {
+        "count": 499,
+        "first2_utc_ms": [
+          [
+            1794171000000,
+            1794171299999
+          ],
+          [
+            1794171300000,
+            1794171599999
+          ]
+        ],
+        "last2_utc_ms": [
+          [
+            1794320100000,
+            1794320399999
+          ],
+          [
+            1794320400000,
+            1794320699999
+          ]
+        ],
+        "min_open_ms": 1794171000000,
+        "max_close_ms": 1794320699999,
+        "ascending_violations": 0,
+        "gap_intervals": 0,
+        "alignment_violations": 0,
+        "close_after_requested_end": 0
+      },
+      "kline_page": {
+        "end_ms": 1794320699999,
+        "fetched_utc_ns": 1794320743216170962,
+        "forming_dropped": false,
+        "count": 499,
+        "first2_utc_ms": [
+          [
+            1794171000000,
+            1794171299999
+          ],
+          [
+            1794171300000,
+            1794171599999
+          ]
+        ],
+        "last2_utc_ms": [
+          [
+            1794320100000,
+            1794320399999
+          ],
+          [
+            1794320400000,
+            1794320699999
+          ]
+        ],
+        "min_open_ms": 1794171000000,
+        "max_close_ms": 1794320699999,
+        "ascending_violations": 0,
+        "gap_intervals": 0,
+        "alignment_violations": 0,
+        "close_after_requested_end": 0
+      },
+      "publication": "PUBLISHED",
+      "history_merge": {
+        "added": 499,
+        "unchanged": 0,
+        "replaced": 0,
+        "refused": 0,
+        "trimmed": 0
+      },
+      "store_return": 499
+    },
+    {
+      "slot": 4,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "limit": 499,
+        "end_ms": 1794320099999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "limit": 499,
+        "end_ms": 1794320099999
+      },
+      "fault": {
+        "kind": "TIMEOUT",
+        "refusals": 0,
+        "attempts": 0
+      }
+    },
+    {
+      "slot": 5,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "30m",
+        "limit": 499,
+        "end_ms": 1794319199999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "30m",
+        "limit": 499,
+        "end_ms": 1794319199999
+      },
+      "fault": {
+        "kind": "TIMEOUT",
+        "refusals": 0,
+        "attempts": 0
+      }
+    },
+    {
+      "slot": 6,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "1h",
+        "limit": 499,
+        "end_ms": 1794319199999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "1h",
+        "limit": 499,
+        "end_ms": 1794319199999
+      },
+      "fault": {
+        "kind": "TIMEOUT",
+        "refusals": 0,
+        "attempts": 0
+      }
+    },
+    {
+      "slot": 7,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "4h",
+        "limit": 499,
+        "end_ms": 1794311999999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "4h",
+        "limit": 499,
+        "end_ms": 1794311999999
+      },
+      "fault": {
+        "kind": "TIMEOUT",
+        "refusals": 0,
+        "attempts": 0
+      }
+    },
+    {
+      "slot": 8,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "limit": 499,
+        "end_ms": 1794320099999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "limit": 499,
+        "end_ms": 1794320099999
+      },
+      "fault": {
+        "kind": "TIMEOUT",
+        "refusals": 0,
+        "attempts": 1
+      }
+    },
+    {
+      "slot": 9,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "30m",
+        "limit": 499,
+        "end_ms": 1794319199999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "30m",
+        "limit": 499,
+        "end_ms": 1794319199999
+      },
+      "fault": {
+        "kind": "TIMEOUT",
+        "refusals": 0,
+        "attempts": 1
+      }
+    },
+    {
+      "slot": 10,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "1h",
+        "limit": 499,
+        "end_ms": 1794319199999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "1h",
+        "limit": 499,
+        "end_ms": 1794319199999
+      },
+      "fault": {
+        "kind": "TIMEOUT",
+        "refusals": 0,
+        "attempts": 1
+      }
+    },
+    {
+      "slot": 11,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "4h",
+        "limit": 499,
+        "end_ms": 1794311999999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "4h",
+        "limit": 499,
+        "end_ms": 1794311999999
+      },
+      "fault": {
+        "kind": "TIMEOUT",
+        "refusals": 0,
+        "attempts": 1
+      }
+    },
+    {
+      "slot": 12,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "limit": 499,
+        "end_ms": 1794320099999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "limit": 499,
+        "end_ms": 1794320099999
+      },
+      "fault": {
+        "kind": "TIMEOUT",
+        "refusals": 0,
+        "attempts": 2
+      }
+    },
+    {
+      "slot": 13,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "30m",
+        "limit": 499,
+        "end_ms": 1794319199999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "30m",
+        "limit": 499,
+        "end_ms": 1794319199999
+      }
+    },
+    {
+      "slot": 14,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "1h",
+        "limit": 499,
+        "end_ms": 1794319199999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "1h",
+        "limit": 499,
+        "end_ms": 1794319199999
+      }
+    },
+    {
+      "slot": 15,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "1d",
+        "limit": 499,
+        "end_ms": 1794268799999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "1d",
+        "limit": 499,
+        "end_ms": 1794268799999
+      }
+    },
+    {
+      "slot": 16,
+      "request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "4h",
+        "limit": 499,
+        "end_ms": 1794311999999
+      },
+      "validated_request": {
+        "symbol": "BTCUSDT",
+        "timeframe": "4h",
+        "limit": 499,
+        "end_ms": 1794311999999
+      }
+    }
+  ],
+  "global_loop": [
+    "LOOP_LAG",
+    "STALE",
+    "FAIL",
+    [
+      "MD-08.LOOP_LAG_FAIL"
+    ],
+    [
+      [
+        "samples",
+        13
+      ],
+      [
+        "loop_p99_ms",
+        3966
+      ]
+    ]
+  ],
+  "global_breadth": [
+    "BREADTH",
+    "STALE",
+    "FAIL",
+    [
+      "MD-52.BREADTH_FEED_FAULT"
+    ],
+    [
+      [
+        "scored",
+        61
+      ],
+      [
+        "counted",
+        61
+      ],
+      [
+        "bad",
+        61
+      ]
+    ]
+  ],
+  "teardown_warnings": [
+    "| ResourceWarning: unclosed transport <_SelectorSocketTransport fd=32>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0xfffff569ec40>: None",
+    "| ResourceWarning: unclosed <socket.socket fd=58, family=2, type=1, proto=6, laddr=('127.0.0.1', 47344), raddr=('127.0.0.1', 36749)>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=58, family=2, type=1, proto=6, laddr=('127.0.0.1', 47344), raddr=('127.0.0.1', 36749)>: None",
+    "| ResourceWarning: unclosed <socket.socket fd=32, family=2, type=1, proto=6, laddr=('127.0.0.1', 47346), raddr=('127.0.0.1', 36749)>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=32, family=2, type=1, proto=6, laddr=('127.0.0.1', 47346), raddr=('127.0.0.1', 36749)>: None",
+    "| ResourceWarning: unclosed transport <_SelectorSocketTransport fd=58>",
+    "| ResourceWarning: unclosed <socket.socket fd=46, family=2, type=1, proto=6, laddr=('127.0.0.1', 48602), raddr=('127.0.0.1', 42417)>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=46, family=2, type=1, proto=6, laddr=('127.0.0.1', 48602), raddr=('127.0.0.1', 42417)>: None",
+    "| ResourceWarning: unclosed transport <_SelectorSocketTransport fd=46>",
+    "| ResourceWarning: unclosed transport <_SelectorSocketTransport fd=40>",
+    "| ResourceWarning: unclosed transport <_SelectorSocketTransport fd=38>",
+    "| ResourceWarning: unclosed transport <_SelectorSocketTransport fd=56>",
+    "| ResourceWarning: unclosed <socket.socket fd=40, family=2, type=1, proto=6, laddr=('127.0.0.1', 47326), raddr=('127.0.0.1', 36749)>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=40, family=2, type=1, proto=6, laddr=('127.0.0.1', 47326), raddr=('127.0.0.1', 36749)>: None",
+    "| ResourceWarning: unclosed <socket.socket fd=38, family=2, type=1, proto=6, laddr=('127.0.0.1', 47324), raddr=('127.0.0.1', 36749)>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=38, family=2, type=1, proto=6, laddr=('127.0.0.1', 47324), raddr=('127.0.0.1', 36749)>: None",
+    "| ResourceWarning: unclosed transport <_SelectorSocketTransport fd=33>",
+    "| ResourceWarning: unclosed <socket.socket fd=33, family=2, type=1, proto=6, laddr=('127.0.0.1', 47322), raddr=('127.0.0.1', 36749)>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=33, family=2, type=1, proto=6, laddr=('127.0.0.1', 47322), raddr=('127.0.0.1', 36749)>: None",
+    "| ResourceWarning: unclosed <socket.socket fd=54, family=2, type=1, proto=6, laddr=('127.0.0.1', 47318), raddr=('127.0.0.1', 36749)>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=54, family=2, type=1, proto=6, laddr=('127.0.0.1', 47318), raddr=('127.0.0.1', 36749)>: None",
+    "| ResourceWarning: unclosed <socket.socket fd=52, family=2, type=1, proto=6, laddr=('127.0.0.1', 48588), raddr=('127.0.0.1', 42417)>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=52, family=2, type=1, proto=6, laddr=('127.0.0.1', 48588), raddr=('127.0.0.1', 42417)>: None",
+    "| ResourceWarning: unclosed transport <_SelectorSocketTransport fd=48 read=idle write=<idle, bufsize=0>>",
+    "| ResourceWarning: unclosed transport <_SelectorSocketTransport fd=50 read=idle write=<idle, bufsize=0>>",
+    "| ResourceWarning: unclosed <socket.socket fd=50, family=2, type=1, proto=6, laddr=('127.0.0.1', 47314), raddr=('127.0.0.1', 36749)>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=50, family=2, type=1, proto=6, laddr=('127.0.0.1', 47314), raddr=('127.0.0.1', 36749)>: None",
+    "| ResourceWarning: unclosed <socket.socket fd=48, family=2, type=1, proto=6, laddr=('127.0.0.1', 47312), raddr=('127.0.0.1', 36749)>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=48, family=2, type=1, proto=6, laddr=('127.0.0.1', 47312), raddr=('127.0.0.1', 36749)>: None",
+    "| ResourceWarning: unclosed transport <_SelectorSocketTransport fd=46 read=idle write=<idle, bufsize=0>>",
+    "| ResourceWarning: unclosed transport <_SelectorSocketTransport fd=40 read=idle write=<idle, bufsize=0>>",
+    "| ResourceWarning: unclosed transport <_SelectorSocketTransport fd=44 read=idle write=<idle, bufsize=0>>",
+    "| ResourceWarning: unclosed <socket.socket fd=46, family=2, type=1, proto=6, laddr=('127.0.0.1', 47310), raddr=('127.0.0.1', 36749)>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=46, family=2, type=1, proto=6, laddr=('127.0.0.1', 47310), raddr=('127.0.0.1', 36749)>: None",
+    "| ResourceWarning: unclosed <socket.socket fd=40, family=2, type=1, proto=6, laddr=('127.0.0.1', 47308), raddr=('127.0.0.1', 36749)>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=40, family=2, type=1, proto=6, laddr=('127.0.0.1', 47308), raddr=('127.0.0.1', 36749)>: None",
+    "| ResourceWarning: unclosed transport <_SelectorSocketTransport fd=33 read=idle write=<idle, bufsize=0>>",
+    "| ResourceWarning: unclosed <socket.socket fd=33, family=2, type=1, proto=6, laddr=('127.0.0.1', 47306), raddr=('127.0.0.1', 36749)>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=33, family=2, type=1, proto=6, laddr=('127.0.0.1', 47306), raddr=('127.0.0.1', 36749)>: None",
+    "| ResourceWarning: unclosed <socket.socket fd=44, family=2, type=1, proto=6, laddr=('127.0.0.1', 47304), raddr=('127.0.0.1', 36749)>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=44, family=2, type=1, proto=6, laddr=('127.0.0.1', 47304), raddr=('127.0.0.1', 36749)>: None",
+    "| ResourceWarning: unclosed transport <_SelectorSocketTransport fd=36 read=idle write=<idle, bufsize=0>>",
+    "| ResourceWarning: unclosed <socket.socket fd=36, family=2, type=1, proto=6, laddr=('127.0.0.1', 47296), raddr=('127.0.0.1', 36749)>",
+    "| pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=36, family=2, type=1, proto=6, laddr=('127.0.0.1', 47296), raddr=('127.0.0.1', 36749)>: None",
+    "LINUX-GATE-RESULT {\"started_utc\": \"2026-11-10T14:24:37.798950+00:00\", \"machine\": \"aarch64\", \"python\": \"3.14.8\", \"max_rss_kib\": 252352, \"steps\": {\"snapshot\": {\"exit\": 0, \"tail\": \"unpacked 2563 files and 0 other entries; the pack has 2563 files\", \"files\": 2563, \"skipped\": 0}, \"venv\": {\"exit\": 0, \"key\": \"de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817\", \"reused\": true, \"tail\": \"reused /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817\"}, \"tree-A\": {\"ex"
+  ],
+  "boot_pages": 0,
+  "not_inferred": [
+    "No sole CPU/TCP/observer cause",
+    "No performance benefit from uncontrolled old/new comparisons",
+    "No current accepted order/P4/PRIMARY/financial/phase credit",
+    "No absence of accepted pages from boot_pages=0"
+  ],
+  "original_message": "E                           Failed: actual native history/quality unavailable; coverage_count=0; coverage_incomplete=False; coverage_gaps=0; required_days=30; http_pages=3; state=UNKNOWN; HANDLER_GENERATED=(('1m', 1794290760000, 1794320640000), ('3m', 1794230820000, 1794320460000), ('5m', 1794171000000, 1794320400000)); HANDLER_GENERATED_overflow=False; watch_added=1; watch_already=0; watch_unknown=0; watch_not_trading=0; watch_over_limit=0; watched_count=1; reasons=('MD-30.BOOK_SYNCING', 'MD-13.CANDLES_MISSING', 'MD-01.CONNECTION_SILENT', 'MD-10.DEPENDENCY_DISCONNECTED'); codes=('NTC.STALE_MARKET_DATA', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY'); paired_quality={\"grade\": \"BOUNDED_SAME_PUBLISHED_PASS\", \"same_stored_symbol\": true, \"same_pass\": true, \"global_state\": \"NO_TRADE\", \"global_reasons\": [\"MD-08.LOOP_LAG_FAIL\", \"MD-52.BREADTH_FEED_FAULT\", \"MD-05.LAG_ABOVE_WARN\", \"MD-06.LAG_EXCESS_WARN\"], \"global_codes\": [\"NTC.STALE_MARKET_DATA\", \"NTC.ABNORMAL_LATENCY\"], \"global_inputs\": [[\"LATENCY\", \"LAGGING\", \"WARN\", [\"MD-05.LAG_ABOVE_WARN\", \"MD-06.LAG_EXCESS_WARN\"], [[\"samples\", 267], [\"lag_p95_ms\", 2224], [\"excess_ms\", 1061], [\"lag_plus_uncertainty_ms\", 2229]]], [\"REST_RTT\", \"FRESH\", \"PASS\", [], [[\"rtt_fapi_ms\", 175]]], [\"LOOP_LAG\", \"STALE\", \"FAIL\", [\"MD-08.LOOP_LAG_FAIL\"], [[\"samples\", 13], [\"loop_p99_ms\", 3966]]], [\"RECONNECTS\", \"FRESH\", \"PASS\", [], [[\"reconnects\", 0], [\"storm_n\", 5]]], [\"RESUME\", \"FRESH\", \"PASS\", [], []], [\"BREADTH\", \"STALE\", \"FAIL\", [\"MD-52.BREADTH_FEED_FAULT\"], [[\"scored\", 61], [\"counted\", 61], [\"bad\", 61]]]], \"symbol_inputs\": [[\"CONNECTION\", \"DISCONNECTED\", \"FAIL\", [\"MD-01.CONNECTION_SILENT\"], [[\"silence_ms\", 3287], [\"limit_ms\", 3000]]], [\"MARK\", \"FRESH\", \"PASS\", [], [[\"age_ms\", 717], [\"limit_ms\", 4000]]], [\"BOOK_TOP\", \"DISCONNECTED\", \"FAIL\", [\"MD-10.DEPENDENCY_DISCONNECTED\"], []], [\"PRICE\", \"FRESH\", \"PASS\", [], [[\"deviation_cbps\", 75]]], [\"BOOK\", \"UNKNOWN\", \"UNKNOWN\", [\"MD-30.BOOK_SYNCING\"], [[\"resyncs\", 0], [\"mismatch_streak\", 0]]], [\"CANDLES\", \"UNKNOWN\", \"UNKNOWN\", [\"MD-13.CANDLES_MISSING\"], [[\"frames\", 3]]]]}; boot_started=1; boot_complete=0; boot_partial=0; boot_pages=0; clock_unusable=0; plan_refused=0; keeper_crashes=0; critical=(('15m', (0, False, 0)), ('1h', (0, False, 0)), ('4h', (0, False, 0))); books=(('BUFFERING', None, 82, True),); books_overflow=False; subscribed={'btcusdt@depth@100ms': 1, 'btcusdt@kline_1m': 1}; snapshots_requested=2; snapshots_loaded=0; snapshots_failed=1; snapshot_faults=(('TIMEOUT', 1),); history_pages=(('15m', 0), ('1h', 0), ('4h', 0), ('1d', 0)); http_peers=('http://127.0.0.1:36749', 'http://127.0.0.1:42417'); http_owner_inflight_holders=('Httpx2Transport', 6, 0); original_http_trace={\"events\": [[1, \"GUARDED\", \"START\", 10997469], [1, \"EXCHANGE\", \"START\", 11062349], [1, \"SEND_ON\", \"START\", 11265707], [1, \"COLLECT\", \"START\", 14975615], [1, \"COLLECT\", \"RETURN\", 15633357], [1, \"SEND_ON\", \"RETURN\", 15653397], [1, \"EXCHANGE\", \"RETURN\", 15747223], [1, \"GUARDED\", \"RETURN\", 15792249], [2, \"GUARDED\", \"START\", 111077715], [2, \"EXCHANGE\", \"START\", 111129835], [2, \"SEND_ON\", \"START\", 111328567], [3, \"GUARDED\", \"START\", 114820182], [3, \"EXCHANGE\", \"START\", 114862782], [3, \"SEND_ON\", \"START\", 115028168], [1, \"GUARDED\", \"START\", 125788692], [1, \"EXCHANGE\", \"START\", 125834865], [1, \"SEND_ON\", \"START\", 126015931], [4, \"GUARDED\", \"START\", 127864638], [4, \"EXCHANGE\", \"START\", 127906464], [4, \"SEND_ON\", \"START\", 128075209], [2, \"COLLECT\", \"START\", 136828548], [1, \"COLLECT\", \"START\", 138379831], [2, \"COLLECT\", \"RETURN\", 140378350], [2, \"SEND_ON\", \"RETURN\", 140396083], [2, \"EXCHANGE\", \"RETURN\", 140489909], [2, \"GUARDED\", \"RETURN\", 140531042], [2, \"GUARDED\", \"START\", 278310344], [2, \"EXCHANGE\", \"START\", 278370144], [2, \"SEND_ON\", \"START\", 278568222], [1, \"COLLECT\", \"RETURN\", 279621108], [1, \"SEND_ON\", \"RETURN\", 279637388], [1, \"EXCHANGE\", \"RETURN\", 279733081], [1, \"GUARDED\", \"RETURN\", 279772654], [3, \"COLLECT\", \"START\", 283873999], [3, \"COLLECT\", \"RETURN\", 285943224], [3, \"SEND_ON\", \"RETURN\", 285961744], [3, \"EXCHANGE\", \"RETURN\", 286055703], [3, \"GUARDED\", \"RETURN\", 286096063], [4, \"COLLECT\", \"START\", 331239654], [4, \"COLLECT\", \"RETURN\", 681395562], [4, \"SEND_ON\", \"RETURN\", 681413309], [4, \"EXCHANGE\", \"RETURN\", 681519868], [4, \"GUARDED\", \"RETURN\", 681562921], [5, \"GUARDED\", \"START\", 1155677895], [5, \"EXCHANGE\", \"START\", 1155727508], [5, \"SEND_ON\", \"START\", 1155927200], [6, \"GUARDED\", \"START\", 1284633338], [6, \"EXCHANGE\", \"START\", 1284681911], [6, \"SEND_ON\", \"START\", 1284876990], [7, \"GUARDED\", \"START\", 1287119068], [7, \"EXCHANGE\", \"START\", 1287162067], [7, \"SEND_ON\", \"START\", 1287325840], [8, \"GUARDED\", \"START\", 1289410012], [9, \"GUARDED\", \"START\", 1290682603], [2, \"COLLECT\", \"START\", 1539016411], [2, \"COLLECT\", \"RETURN\", 1539945204], [2, \"SEND_ON\", \"RETURN\", 1539962604], [2, \"EXCHANGE\", \"RETURN\", 1540058257], [2, \"GUARDED\", \"RETURN\", 1540114923], [8, \"EXCHANGE\", \"START\", 1704227827], [8, \"SEND_ON\", \"START\", 1704429999], [5, \"COLLECT\", \"START\", 2029417297], [5, \"COLLECT\", \"RETURN\", 2034442129], [5, \"SEND_ON\", \"RETURN\", 2034460515], [5, \"EXCHANGE\", \"RETURN\", 2034560034], [5, \"GUARDED\", \"RETURN\", 2034623274], [5, \"GUARDED\", \"START\", 2133088531], [9, \"EXCHANGE\", \"START\", 2175547967], [9, \"SEND_ON\", \"START\", 2175751019], [6, \"COLLECT\", \"START\", 2179041130], [7, \"COLLECT\", \"START\", 2179852431], [6, \"COLLECT\", \"RETURN\", 2457843604], [6, \"SEND_ON\", \"RETURN\", 2457863111], [6, \"EXCHANGE\", \"RETURN\", 2457965083], [6, \"GUARDED\", \"RETURN\", 2458016216], [6, \"GUARDED\", \"START\", 2965040813], [7, \"COLLECT\", \"RETURN\", 2965323838], [7, \"SEND_ON\", \"RETURN\", 2965343998], [7, \"EXCHANGE\", \"RETURN\", 2965453063], [7, \"GUARDED\", \"RETURN\", 2965502236], [7, \"GUARDED\", \"START\", 3467349483], [5, \"EXCHANGE\", \"START\", 3467952239], [5, \"SEND_ON\", \"START\", 3468158490], [6, \"EXCHANGE\", \"START\", 3468951045], [6, \"SEND_ON\", \"START\", 3469091697], [8, \"COLLECT\", \"START\", 4126307989], [10, \"GUARDED\", \"START\", 4407330128], [8, \"COLLECT\", \"RETURN\", 4639496809], [8, \"SEND_ON\", \"RETURN\", 4639515622], [8, \"EXCHANGE\", \"RETURN\", 4639621062], [8, \"GUARDED\", \"RETURN\", 4639670435], [8, \"GUARDED\", \"START\", 5145291761], [7, \"EXCHANGE\", \"START\", 5601665766], [7, \"SEND_ON\", \"START\", 5601876444], [9, \"FAULT\", \"START\", 5605840510], [9, \"FAULT\", \"RETURN\", 5606136761], [10, \"EXCHANGE\", \"START\", 6970560302], [10, \"SEND_ON\", \"START\", 6970783500], [11, \"GUARDED\", \"START\", 6972370129], [5, \"FAULT\", \"START\", 6975245295], [5, \"FAULT\", \"RETURN\", 6975383441], [6, \"FAULT\", \"START\", 6975963597], [6, \"FAULT\", \"RETURN\", 6976065183], [8, \"EXCHANGE\", \"START\", 8159396165], [8, \"SEND_ON\", \"START\", 8159598136], [11, \"EXCHANGE\", \"START\", 8160479837], [11, \"SEND_ON\", \"START\", 8160621796], [9, \"GUARDED\", \"START\", 9267613312], [7, \"FAULT\", \"START\", 9520618767], [7, \"FAULT\", \"RETURN\", 9520729873], [6, \"GUARDED\", \"START\", 10480383941], [9, \"EXCHANGE\", \"START\", 10480789271], [9, \"SEND_ON\", \"START\", 10481003963], [10, \"FAULT\", \"START\", 10484328966], [10, \"FAULT\", \"RETURN\", 10484420606], [10, \"GUARDED\", \"START\", 10484878149], [12, \"GUARDED\", \"START\", 11320636551], [6, \"EXCHANGE\", \"START\", 11855372847], [6, \"SEND_ON\", \"START\", 11855593779], [8, \"FAULT\", \"START\", 11873290882], [8, \"FAULT\", \"RETURN\", 11873396268], [11, \"FAULT\", \"START\", 11874008317], [11, \"FAULT\", \"RETURN\", 11874096863], [11, \"GUARDED\", \"START\", 11875461573], [7, \"GUARDED\", \"START\", 12991742504], [10, \"EXCHANGE\", \"START\", 12992051849], [10, \"SEND_ON\", \"START\", 12992249607], [12, \"EXCHANGE\", \"START\", 12993057108]], \"faults\": [[9, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 5606136761], [5, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 6975383441], [6, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 6976065183], [7, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 9520729873], [10, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 10484420606], [8, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 11873396268], [11, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 11874096863], [9, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 14427871609], [6, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 15612643820], [10, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 17335754996], [12, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 17336297285], [11, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 20570849825], [7, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 21888538839], [8, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 24054791726], [13, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 24055496561], [12, \"CONNECT\", \"TIMEOUT\", \"deadline_expired\", 25746577427]], \"overflow\": true, \"in_flight_at_entry\": 0, \"max_concurrent\": 4, \"cost_observer_enabled\": false, \"cost_measurement\": \"UNMEASURED\", \"cost_count_total_max_ns\": null, \"cost_open\": null, \"cost_overlap\": null, \"monitoring_masks\": {\"global_before\": 0, \"local_before\": [[\"GUARDED\", 0], [\"EXCHANGE\", 0], [\"SEND_ON\", 0], [\"COLLECT\", 0], [\"FAULT\", 0], [\"COST_QUALITY_PASS\", 0], [\"COST_RISK_PUBLISH\", 0], [\"COST_TYPED_COPY\", 0], [\"PAGE_FETCH\", 0], [\"PAGE_HTTP\", 0], [\"PAGE_FAULT\", 0], [\"PAGE_STORE\", 0], [\"PAGE_ADD\", 0], [\"PAGE_PUBLISH\", 0]], \"global_active\": 0, \"local_active\": [[\"GUARDED\", 5], [\"EXCHANGE\", 5], [\"SEND_ON\", 5], [\"COLLECT\", 5], [\"FAULT\", 5], [\"COST_QUALITY_PASS\", 0], [\"COST_RISK_PUBLISH\", 0], [\"COST_TYPED_COPY\", 0], [\"PAGE_FETCH\", 37], [\"PAGE_HTTP\", 36], [\"PAGE_FAULT\", 32], [\"PAGE_STORE\", 5], [\"PAGE_ADD\", 37], [\"PAGE_PUBLISH\", 0]], \"expected\": {\"GUARDED\": 5, \"EXCHANGE\": 5, \"SEND_ON\": 5, \"COLLECT\": 5, \"FAULT\": 5, \"COST_QUALITY_PASS\": 0, \"COST_RISK_PUBLISH\": 0, \"COST_TYPED_COPY\": 0, \"PAGE_FETCH\": 37, \"PAGE_HTTP\": 36, \"PAGE_FAULT\": 32, \"PAGE_STORE\": 5, \"PAGE_ADD\": 37, \"PAGE_PUBLISH\": 0}, \"qualified\": true}, \"page_observation\": {\"enabled\": true, \"grade\": \"UNKNOWN\", \"overflow\": false, \"unsupported_or_ambiguous\": false, \"rows\": [{\"slot\": 1, \"task_ordinal\": 6, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"1m\", \"limit\": 499, \"end_ms\": 1794320699999}, \"pre_request_exchange\": {\"now_ms\": 1794320739858, \"uncertainty_ms\": 4}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"1m\", \"limit\": 499, \"end_ms\": 1794320699999}, \"http_receipt\": {\"status\": 200, \"body_bytes\": 47905, \"elapsed_ms\": 1173}, \"decoded_json\": {\"count\": 499, \"first2_utc_ms\": [[1794290760000, 1794290819999], [1794290820000, 1794290879999]], \"last2_utc_ms\": [[1794320580000, 1794320639999], [1794320640000, 1794320699999]], \"min_open_ms\": 1794290760000, \"max_close_ms\": 1794320699999, \"ascending_violations\": 0, \"gap_intervals\": 0, \"alignment_violations\": 0, \"close_after_requested_end\": 0}, \"kline_page\": {\"end_ms\": 1794320699999, \"fetched_utc_ns\": 1794320741034384491, \"forming_dropped\": false, \"count\": 499, \"first2_utc_ms\": [[1794290760000, 1794290819999], [1794290820000, 1794290879999]], \"last2_utc_ms\": [[1794320580000, 1794320639999], [1794320640000, 1794320699999]], \"min_open_ms\": 1794290760000, \"max_close_ms\": 1794320699999, \"ascending_violations\": 0, \"gap_intervals\": 0, \"alignment_violations\": 0, \"close_after_requested_end\": 0}, \"store_request\": {\"symbol\": \"BTCUSDT\", \"frame\": \"1m\", \"end_ms\": 1794320699999}, \"add_input\": {\"count\": 499, \"first2_utc_ms\": [[1794290760000, 1794290819999], [1794290820000, 1794290879999]], \"last2_utc_ms\": [[1794320580000, 1794320639999], [1794320640000, 1794320699999]], \"min_open_ms\": 1794290760000, \"max_close_ms\": 1794320699999, \"ascending_violations\": 0, \"gap_intervals\": 0, \"alignment_violations\": 0, \"close_after_requested_end\": 0}, \"publication\": \"PUBLISHED\", \"history_merge\": {\"added\": 499, \"unchanged\": 0, \"replaced\": 0, \"refused\": 0, \"trimmed\": 0}, \"store_return\": 499}, {\"slot\": 2, \"task_ordinal\": 7, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"3m\", \"limit\": 499, \"end_ms\": 1794320639999}, \"pre_request_exchange\": {\"now_ms\": 1794320739860, \"uncertainty_ms\": 4}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"3m\", \"limit\": 499, \"end_ms\": 1794320639999}, \"http_receipt\": {\"status\": 200, \"body_bytes\": 49402, \"elapsed_ms\": 1678}, \"decoded_json\": {\"count\": 499, \"first2_utc_ms\": [[1794230820000, 1794230999999], [1794231000000, 1794231179999]], \"last2_utc_ms\": [[1794320280000, 1794320459999], [1794320460000, 1794320639999]], \"min_open_ms\": 1794230820000, \"max_close_ms\": 1794320639999, \"ascending_violations\": 0, \"gap_intervals\": 0, \"alignment_violations\": 0, \"close_after_requested_end\": 0}, \"kline_page\": {\"end_ms\": 1794320639999, \"fetched_utc_ns\": 1794320741541899191, \"forming_dropped\": false, \"count\": 499, \"first2_utc_ms\": [[1794230820000, 1794230999999], [1794231000000, 1794231179999]], \"last2_utc_ms\": [[1794320280000, 1794320459999], [1794320460000, 1794320639999]], \"min_open_ms\": 1794230820000, \"max_close_ms\": 1794320639999, \"ascending_violations\": 0, \"gap_intervals\": 0, \"alignment_violations\": 0, \"close_after_requested_end\": 0}, \"store_request\": {\"symbol\": \"BTCUSDT\", \"frame\": \"3m\", \"end_ms\": 1794320639999}, \"add_input\": {\"count\": 499, \"first2_utc_ms\": [[1794230820000, 1794230999999], [1794231000000, 1794231179999]], \"last2_utc_ms\": [[1794320280000, 1794320459999], [1794320460000, 1794320639999]], \"min_open_ms\": 1794230820000, \"max_close_ms\": 1794320639999, \"ascending_violations\": 0, \"gap_intervals\": 0, \"alignment_violations\": 0, \"close_after_requested_end\": 0}, \"publication\": \"PUBLISHED\", \"history_merge\": {\"added\": 499, \"unchanged\": 0, \"replaced\": 0, \"refused\": 0, \"trimmed\": 0}, \"store_return\": 499}, {\"slot\": 3, \"task_ordinal\": 8, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"5m\", \"limit\": 499, \"end_ms\": 1794320699999}, \"pre_request_exchange\": {\"now_ms\": 1794320739863, \"uncertainty_ms\": 4}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"5m\", \"limit\": 499, \"end_ms\": 1794320699999}, \"http_receipt\": {\"status\": 200, \"body_bytes\": 49402, \"elapsed_ms\": 3350}, \"decoded_json\": {\"count\": 499, \"first2_utc_ms\": [[1794171000000, 1794171299999], [1794171300000, 1794171599999]], \"last2_utc_ms\": [[1794320100000, 1794320399999], [1794320400000, 1794320699999]], \"min_open_ms\": 1794171000000, \"max_close_ms\": 1794320699999, \"ascending_violations\": 0, \"gap_intervals\": 0, \"alignment_violations\": 0, \"close_after_requested_end\": 0}, \"kline_page\": {\"end_ms\": 1794320699999, \"fetched_utc_ns\": 1794320743216170962, \"forming_dropped\": false, \"count\": 499, \"first2_utc_ms\": [[1794171000000, 1794171299999], [1794171300000, 1794171599999]], \"last2_utc_ms\": [[1794320100000, 1794320399999], [1794320400000, 1794320699999]], \"min_open_ms\": 1794171000000, \"max_close_ms\": 1794320699999, \"ascending_violations\": 0, \"gap_intervals\": 0, \"alignment_violations\": 0, \"close_after_requested_end\": 0}, \"store_request\": {\"symbol\": \"BTCUSDT\", \"frame\": \"5m\", \"end_ms\": 1794320699999}, \"add_input\": {\"count\": 499, \"first2_utc_ms\": [[1794171000000, 1794171299999], [1794171300000, 1794171599999]], \"last2_utc_ms\": [[1794320100000, 1794320399999], [1794320400000, 1794320699999]], \"min_open_ms\": 1794171000000, \"max_close_ms\": 1794320699999, \"ascending_violations\": 0, \"gap_intervals\": 0, \"alignment_violations\": 0, \"close_after_requested_end\": 0}, \"publication\": \"PUBLISHED\", \"history_merge\": {\"added\": 499, \"unchanged\": 0, \"replaced\": 0, \"refused\": 0, \"trimmed\": 0}, \"store_return\": 499}, {\"slot\": 4, \"task_ordinal\": 9, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"15m\", \"limit\": 499, \"end_ms\": 1794320099999}, \"pre_request_exchange\": {\"now_ms\": 1794320739864, \"uncertainty_ms\": 4}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"15m\", \"limit\": 499, \"end_ms\": 1794320099999}, \"fault\": {\"kind\": \"TIMEOUT\", \"refusals\": 0, \"attempts\": 0}}, {\"slot\": 5, \"task_ordinal\": 6, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"30m\", \"limit\": 499, \"end_ms\": 1794319199999}, \"pre_request_exchange\": {\"now_ms\": 1794320741538, \"uncertainty_ms\": 4}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"30m\", \"limit\": 499, \"end_ms\": 1794319199999}, \"fault\": {\"kind\": \"TIMEOUT\", \"refusals\": 0, \"attempts\": 0}}, {\"slot\": 6, \"task_ordinal\": 7, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"1h\", \"limit\": 499, \"end_ms\": 1794319199999}, \"pre_request_exchange\": {\"now_ms\": 1794320742041, \"uncertainty_ms\": 5}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"1h\", \"limit\": 499, \"end_ms\": 1794319199999}, \"fault\": {\"kind\": \"TIMEOUT\", \"refusals\": 0, \"attempts\": 0}}, {\"slot\": 7, \"task_ordinal\": 8, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"4h\", \"limit\": 499, \"end_ms\": 1794311999999}, \"pre_request_exchange\": {\"now_ms\": 1794320743718, \"uncertainty_ms\": 5}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"4h\", \"limit\": 499, \"end_ms\": 1794311999999}, \"fault\": {\"kind\": \"TIMEOUT\", \"refusals\": 0, \"attempts\": 0}}, {\"slot\": 8, \"task_ordinal\": 9, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"15m\", \"limit\": 499, \"end_ms\": 1794320099999}, \"pre_request_exchange\": {\"now_ms\": 1794320747841, \"uncertainty_ms\": 5}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"15m\", \"limit\": 499, \"end_ms\": 1794320099999}, \"fault\": {\"kind\": \"TIMEOUT\", \"refusals\": 0, \"attempts\": 1}}, {\"slot\": 9, \"task_ordinal\": 6, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"30m\", \"limit\": 499, \"end_ms\": 1794319199999}, \"pre_request_exchange\": {\"now_ms\": 1794320749054, \"uncertainty_ms\": 5}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"30m\", \"limit\": 499, \"end_ms\": 1794319199999}, \"fault\": {\"kind\": \"TIMEOUT\", \"refusals\": 0, \"attempts\": 1}}, {\"slot\": 10, \"task_ordinal\": 7, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"1h\", \"limit\": 499, \"end_ms\": 1794319199999}, \"pre_request_exchange\": {\"now_ms\": 1794320751565, \"uncertainty_ms\": 5}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"1h\", \"limit\": 499, \"end_ms\": 1794319199999}, \"fault\": {\"kind\": \"TIMEOUT\", \"refusals\": 0, \"attempts\": 1}}, {\"slot\": 11, \"task_ordinal\": 8, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"4h\", \"limit\": 499, \"end_ms\": 1794311999999}, \"pre_request_exchange\": {\"now_ms\": 1794320754181, \"uncertainty_ms\": 6}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"4h\", \"limit\": 499, \"end_ms\": 1794311999999}, \"fault\": {\"kind\": \"TIMEOUT\", \"refusals\": 0, \"attempts\": 1}}, {\"slot\": 12, \"task_ordinal\": 9, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"15m\", \"limit\": 499, \"end_ms\": 1794320099999}, \"pre_request_exchange\": {\"now_ms\": 1794320759142, \"uncertainty_ms\": 6}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"15m\", \"limit\": 499, \"end_ms\": 1794320099999}, \"fault\": {\"kind\": \"TIMEOUT\", \"refusals\": 0, \"attempts\": 2}}, {\"slot\": 13, \"task_ordinal\": 6, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"30m\", \"limit\": 499, \"end_ms\": 1794319199999}, \"pre_request_exchange\": {\"now_ms\": 1794320760457, \"uncertainty_ms\": 6}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"30m\", \"limit\": 499, \"end_ms\": 1794319199999}}, {\"slot\": 14, \"task_ordinal\": 7, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"1h\", \"limit\": 499, \"end_ms\": 1794319199999}, \"pre_request_exchange\": {\"now_ms\": 1794320768381, \"uncertainty_ms\": 7}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"1h\", \"limit\": 499, \"end_ms\": 1794319199999}}, {\"slot\": 15, \"task_ordinal\": 9, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"1d\", \"limit\": 499, \"end_ms\": 1794268799999}, \"pre_request_exchange\": {\"now_ms\": 1794320768387, \"uncertainty_ms\": 7}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"1d\", \"limit\": 499, \"end_ms\": 1794268799999}}, {\"slot\": 16, \"task_ordinal\": 8, \"request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"4h\", \"limit\": 499, \"end_ms\": 1794311999999}, \"pre_request_exchange\": {\"now_ms\": 1794320769793, \"uncertainty_ms\": 7}, \"validated_request\": {\"symbol\": \"BTCUSDT\", \"timeframe\": \"4h\", \"limit\": 499, \"end_ms\": 1794311999999}}], \"shared_mask_open_at_snapshot\": false}}; peer_ports=(('127.0.0.1', 37737), ('127.0.0.1', 37737)); peer_overflow=False; control_overflow=False"
+}

@@ -1,0 +1,149 @@
+{
+  "schema": "recon.integrated-source-review-closure.v1",
+  "status": "CLOSED0_SOURCE_ONLY",
+  "finding": "QUALITY-COPY-HELPER-01",
+  "reviewer": "Recon /root/recon_takeover, nonauthor",
+  "source": {
+    "head": "517176914e170f23cebc50b986411b40bc36ed96",
+    "tree": "b2bb2681dbcc5ce79d731ff51d837f0585ba30c0",
+    "baseline": "d90d905ccadb29e4e2ecef41e2a58600339ae28d",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-quality-copy-baseline",
+    "author_declared_frozen_clean": true,
+    "selected_source_test_physical_sha256": {
+      "src/trader_domain/__init__.py": "0edb7a1f63780a07930d6964bdf193754fe1069e071994de79f55d4266aaf90b",
+      "src/trader_domain/market_source.py": "9866bb919b51fce78241cf5f8b95ec6f29d14349d5f364be7580591a15fa2381",
+      "src/trader/admin/ctl/market_source.py": "b976fba39e501e2f1d043363d7b28e75aca2946930a81e076eeff1f6278c8d3e",
+      "src/trader/risk/market_source.py": "bdfc91e032f763686a7f601ed3ad12db7c1cb351e3751e44f75c5a4153ca7da2",
+      "tests/unit/risk/test_market_source_quality_copy.py": "83896466fa134cfc82bf638b08a954e8ab5bb30a79c783b1c99d280b5ff7acef"
+    }
+  },
+  "scope": "SAME b1af integrated source batch fixed-delta closure only; previous whole4-product and whole20-case review reused, not rerun.",
+  "actual_product_delta": {
+    "path": "src/trader_domain/market_source.py",
+    "line": 1250,
+    "statement": "(\"fields\", fields) added ONLY to NEW _complete_quality_pass_update.functions",
+    "whole_module_inverse_exact_after_removing_one_tuple": true,
+    "all_other_three_product_bytes_exact": {
+      "src/trader_domain/__init__.py": true,
+      "src/trader/admin/ctl/market_source.py": true,
+      "src/trader/risk/market_source.py": true
+    },
+    "old_helpers_and_role_checker_unchanged": true
+  },
+  "closure_reason": [
+    "current() validates every captured function role before entering its definitions loop and before require_class can call fields(kind).",
+    "The new fields role pins exact FunctionType, same Code/globals/closure/cells/defaults/kwdefaults plus original module fields binding using the already existing role logic.",
+    "Alias substitution fails the namespace binding check; same-original-function Code donation fails the Code check. Both fail before the original require_class or any donor fields callback is invoked.",
+    "No new checker, issuer, registry, cache, copied flag or permission is introduced; Store first copy, terminal strict codec, independent legacy/global copies, currentness/one-use/CAS and financial-winner semantics remain as reviewed."
+  ],
+  "new_controls_read": {
+    "function": "test_new_quality_fields_dependency_refuses_before_metadata_callback_and_restores",
+    "cases": [
+      "alias",
+      "code"
+    ],
+    "genuine_store_publication_and_carrier_before_taint": true,
+    "subject": "operations.copy(prepared) at the existing NEW guard, with no old shared codec invoked while fields Code is tainted",
+    "meaningful_oracles": [
+      "donor calls remain empty without clearing",
+      "exact TypeError message",
+      "same fields function and Code restored",
+      "same private Root and financial data held",
+      "detached strict copy succeeds after restoration",
+      "actual Store publisher returns PUBLISHED after restoration with original copy count and finance held"
+    ],
+    "no_whole_stdlib_shared_codec_donor0_claim": true,
+    "new_control_runtime_status": "NEW2_UNRUN"
+  },
+  "independent_delta_checks": {
+    "test_whole_module_inverse_exact_after_only_new_import_and_append_removal": true,
+    "removed_new_test_nodes": [
+      "FunctionType import",
+      "_QUALITY_FIELDS_DONOR_CALLS",
+      "_quality_fields_code_donor",
+      "test_new_quality_fields_dependency_refuses_before_metadata_callback_and_restores"
+    ],
+    "old24_test_function_ASTs_and_old20_payloads_oracles_held": true,
+    "literal_selectors": [
+      {
+        "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_captured_quality_pass_has_two_full_copies_before_root_install",
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_genuine_financial_winner_during_terminal_quality_copy_is_not_rebased",
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_producer_and_two_public_captures_keep_independent_quality_graphs",
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_foreign_quality_candidate_refuses_before_any_donated_getter",
+        "cases": 2
+      },
+      {
+        "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_record_metadata_refuses_before_donor_and_restores",
+        "cases": 5
+      },
+      {
+        "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_record_foreign_payload_is_not_a_copy_or_publication_grant",
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_terminal_quality_codec_still_refuses_damaged_store_data",
+        "cases": 2
+      },
+      {
+        "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_store_invocation_winner_does_not_publish_the_displaced_candidate",
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_cold_quality_child_origin_refuses_before_consumer_callback",
+        "cases": 4
+      },
+      {
+        "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_actual_quality_completion_cannot_be_replayed_or_restaged",
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_cold_quality_declaration_rejects_early_foreign_and_duplicate_child",
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_fields_dependency_refuses_before_metadata_callback_and_restores",
+        "cases": 2
+      }
+    ],
+    "literal_cases": 22,
+    "reserved_request_absent": true,
+    "declared_changed_paths": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "src/trader_domain/market_source.py",
+      "tests/unit/risk/test_market_source_quality_copy.py"
+    ]
+  },
+  "evidence_sha256": {
+    "UID_QUALITY_FIELDS_FROZEN.json": "c660be685d709ed5a7c3f3817f72c3c2aeed5bf3cb0a31c606151648d34a8679",
+    "UID_QUALITY_FIELDS_SOURCE_PROOF.json": "48c41065eae717c28be260596fdfac3fe82e194e84e362e2616496f2059590e8",
+    "UID_QUALITY_FIELDS_STATIC.json": "3a78beeb9839113fc70ff1c69448c0bb9b4ef4819c5eede60062d4a8391db204",
+    "RECON_QUALITY_COPY_INTEGRATED_SOURCE_REVIEW.json": "b1af9b3f43ba728d09e7daaf4dff5ab7f9dfd598799c4b715e12af04d34d3156"
+  },
+  "prior_open_report_preserved": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\RECON_QUALITY_COPY_INTEGRATED_SOURCE_REVIEW.json",
+    "sha256": "b1af9b3f43ba728d09e7daaf4dff5ab7f9dfd598799c4b715e12af04d34d3156",
+    "historical_status": "OPEN1_SOURCE_ONLY on d90; closed only by this exact successor source disposition"
+  },
+  "protected_name_boundary": {
+    "path": "deploy/router/bootstrap.toml",
+    "opened_statted_read_hashed": false,
+    "fulltree_physical_scan_performed": false,
+    "credit": "2564 Git/index metadata versus2563 public physical scope; protected physical content UNQUALIFIED. This review hashes ONLY five declared source/test paths and adds no fulltree physical acceptance."
+  },
+  "limits": [
+    "All22 current runtime cases remain UNRUN; source closure is not native acceptance.",
+    "Root current DEFAULT PG is independent and pending; no project/test imports, Host controls, pytest, PG, native, Docker, build, router or inbox actions were performed.",
+    "No runtime performance/TCP/Clock/socket cause, FIRST_PRIMARY success, PAPER readiness, whole gate, phase completion, merge or deployment claim."
+  ]
+}

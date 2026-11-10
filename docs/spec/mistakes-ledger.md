@@ -281,3 +281,7 @@ Codex UID generic final recorder read/hash all2564 tracked files including one p
 ### 2026-11-10 Root: raw native report versus host cleanup summary
 
 An archive-only helper required `router.removed` in raw `router-result.json`, borrowing the host-enriched summary schema, and stopped with KeyError before archiving. The native six-case run itself passed and was not repeated. Preserved R1 helper/failure under current P6 postserve r2. After reading actual linux_gate source and both reports, R2 requires host-summary removed=True, actual matching run basename/stale/swept, allsteps equality and inner complete=True; raw cleanup is never invented. Automated assertions now enforce the join.
+
+### 2026-11-10 Root: optional pytest diagnostic parameter rejected before tests
+
+The first call-cost probe added a default underscore keyword to an existing pytest function. Configured fixture/default-parameter rules PT019/PT028 refused it before any gate or test. Preserved R1 source and STATIC1 failure in call-only-cost-probe-v1. R2 positional boolean was also refused by FBT003 before any gate; R3 uses the actual MonkeyPatch.setitem value keyword and restores the exact original signature and uses only a scoped test DATA observation flag restored in finally; the original observer, financial scenario, limits and Source are unchanged. Ruff remains the automated guard, no suppression or fake fixture.

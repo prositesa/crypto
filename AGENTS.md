@@ -768,6 +768,10 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Before dispatching a special gate variant, validate its complete command against the frozen parser, including required flags retained from the ordinary command. `router-pytest --root-control` still requires `--leg A|B`; a parser exit before dispatch is UNRUN, never a native failure. Preserve that receipt and use a new label for the corrected command.
 
+(82) A diagnostic receipt, or a union of diagnostic passes across a repair, is not the required current scope-qualified affected leg. Preserve those facts, run the unchanged receipt tool without --diagnostic on the actual full affected set, and follow ONE-FINAL-TRAIN; do not start an intermediate whole gate to compensate for missing qualification. Explicitly qualify doc-carrier inputs before reusing any preflight.
+
+(83) After stopping an exactly identified owned Docker job, distinguish running state from retained stopped-container metadata. A successful stop does not prove removal; inspect running state, then join the original owner cleanup result before claiming retired. Never repeat a stop or touch another job because docker ps -a still lists a stopped container.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

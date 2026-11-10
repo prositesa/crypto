@@ -852,3 +852,89 @@ def slice_request(
         return _build_slice(request, quantity, spec, market=market)
     except (ValueError, TypeError, AttributeError, ArithmeticError):
         return Refusal(RiskCode.CALC_FAILURE)
+
+
+from collections.abc import Callable as _SettingCallable  # noqa: E402 - defining EOF only
+from types import FunctionType as _SettingFunctionType  # noqa: E402 - defining EOF only
+from typing import cast as _setting_cast  # noqa: E402 - defining EOF only
+
+
+# Defining completion precedes every native settings consumer import.
+def _complete_native_paper_setting_envelope() -> _SettingCallable[
+    [], _SettingCallable[[ApprovedOrderIntent], GateEnvelope]
+]:
+    namespace = globals()
+    supplied = namespace["_envelope"]
+    if type(supplied) is not _SettingFunctionType:
+        raise ValueError("PAPER_SETTINGS_ORIGINAL_ENVELOPE_REQUIRED")
+    original: _SettingFunctionType = supplied
+    code, original_globals = original.__code__, original.__globals__
+    closure = original.__closure__
+    contents = tuple(cell.cell_contents for cell in closure or ())
+
+    def definition() -> _SettingCallable[[ApprovedOrderIntent], GateEnvelope]:
+        if (
+            namespace.get("_envelope") is not original
+            or original.__code__ is not code
+            or original.__globals__ is not original_globals
+            or original.__closure__ is not closure
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), contents, strict=True)
+            )
+        ):
+            raise ValueError("PAPER_SETTINGS_ORIGINAL_ENVELOPE_REQUIRED")
+        return _setting_cast("_SettingCallable[[ApprovedOrderIntent], GateEnvelope]", original)
+
+    return definition
+
+
+_native_paper_setting_envelope = _complete_native_paper_setting_envelope()
+_NATIVE_PAPER_SETTING_ENVELOPE_ROLE = (
+    _native_paper_setting_envelope,
+    _native_paper_setting_envelope.__code__,
+    _native_paper_setting_envelope.__globals__,
+    _native_paper_setting_envelope.__closure__,
+    tuple(cell.cell_contents for cell in _native_paper_setting_envelope.__closure__ or ()),
+)
+del _complete_native_paper_setting_envelope
+
+
+# One defining issuance. No supplied getter, tuple, type or callback creates it.
+def _issue_native_paper_setting_envelope_completion() -> tuple[
+    object, _SettingCallable[[object], object]
+]:
+    namespace = globals()
+    original = _setting_cast("_SettingFunctionType", _native_paper_setting_envelope)
+    declaration = _NATIVE_PAPER_SETTING_ENVELOPE_ROLE
+    code, original_globals = original.__code__, original.__globals__
+    closure = original.__closure__
+    contents = tuple(cell.cell_contents for cell in closure or ())
+    issued = object()
+
+    def require(candidate: object) -> object:
+        # Identity is checked BEFORE even a getter or a declaration field is read.
+        if candidate is not issued:
+            raise ValueError("PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION")
+        if (
+            namespace.get("_NATIVE_PAPER_SETTING_ENVELOPE_COMPLETION") is not issued
+            or namespace.get("_native_paper_setting_envelope") is not original
+            or namespace.get("_NATIVE_PAPER_SETTING_ENVELOPE_ROLE") is not declaration
+            or original.__code__ is not code
+            or original.__globals__ is not original_globals
+            or original.__closure__ is not closure
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), contents, strict=True)
+            )
+        ):
+            raise ValueError("PAPER_SETTINGS_DEFINING_COMPLETION_CHANGED")
+        return original()
+
+    return issued, require
+
+
+_NATIVE_PAPER_SETTING_ENVELOPE_COMPLETION, _require_native_paper_setting_envelope = (
+    _issue_native_paper_setting_envelope_completion()
+)
+del _issue_native_paper_setting_envelope_completion

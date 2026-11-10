@@ -522,6 +522,10 @@
 "exec.gate.read_timeout_ms" = 6000
 # exec.gate.write_timeout_ms: class H, AI reach NEVER; P5 AMENDMENT 5 section 6: proposed default, to be calibrated by evidence
 "exec.gate.write_timeout_ms" = 6000
+# exec.recv_window_write_ms: class H, AI reach NEVER; P5 C-04/E3 section 13: write acceptance window, no longer than exec.recv_window_ms
+"exec.recv_window_write_ms" = 3000
+# exec.acceptance_margin_ms: class H, AI reach NEVER; P5 E3 section 6/13: proposed acceptance margin, to be calibrated by evidence
+"exec.acceptance_margin_ms" = 1000
 # exec.journal.db_timeout_ms: class H, AI reach NEVER; EXECUTION EX-16; P5 E5: caller wait, not SQLite busy timeout
 "exec.journal.db_timeout_ms" = 500
 # exec.journal.db_retry_s: class H, AI reach NEVER; EXECUTION EX-16; P5 E5: sticky degraded safety routing

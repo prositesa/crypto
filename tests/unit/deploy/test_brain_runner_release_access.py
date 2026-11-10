@@ -31,6 +31,7 @@ from scripts.deploy import build_bundle as build
 from tests.conftest import PROJECT_ROOT
 from tests.unit.deploy.test_bundle import bundle, inputs, wheel
 from tests.unit.deploy.test_release_tool import UnitBroker, UnitCommands, UnitFacts
+from tests.unit.scaffold.test_hypothesis import run_bounded
 
 
 @pytest.mark.parametrize("refuse", [False, True])
@@ -233,15 +234,17 @@ def _root_native_release_access() -> dict[str, object]:
         "print(json.dumps(_deploy_install(sys.argv[2],sys.argv[3])))"
     )
     # Actual receiver runs under deploy; only its Fact/Broker records are fixture DATA.
-    completed = subprocess.run(
+    completed = run_bounded(
         (sys.executable, "-I", "-B", "-c", install, source, str(root_path), str(archive)),
         user=1003,
         group=1003,
         extra_groups=[1004],
-        umask=0o022,
-        capture_output=True,
-        timeout=120,
+        umask=18,
+        timeout_s=120,
         check=True,
+        text=False,
+        cwd=None,
+        env=None,
     )
     result = json.loads(completed.stdout)
     assert result["state"] == "INSTALLED"
@@ -255,7 +258,7 @@ def _root_native_release_access() -> dict[str, object]:
         "assert os.getresuid()==(1133,1133,1133); "
         "assert os.getgroups()==[1110]; assert '/src' not in sys.path; print('ACCESS_OK')"
     )
-    observed = subprocess.run(
+    observed = subprocess.run(  # guard-ok: exec-only import and UID probe
         _runner_command(python, code),
         cwd=version,
         env={"PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C.UTF-8"},
@@ -268,7 +271,7 @@ def _root_native_release_access() -> dict[str, object]:
     assert stat.S_IMODE(version.stat().st_mode) == 0o751
     for path in (version / image.RECEIPT, version / rm.MANIFEST_NAME):
         assert stat.S_IMODE(path.stat().st_mode) == 0o640
-        denied = subprocess.run(
+        denied = subprocess.run(  # guard-ok: exec-only file-permission probe
             (
                 *_runner_command(
                     python, "import pathlib,sys; pathlib.Path(sys.argv[1]).read_bytes()"
@@ -284,8 +287,11 @@ def _root_native_release_access() -> dict[str, object]:
         assert b"PermissionError" in denied.stderr
     assert stat.S_IMODE((version / "packages").stat().st_mode) == 0o750
     for directory in (version, version / "packages"):
-        denied = subprocess.run(
-            (*_runner_command(python, "import os,sys; os.listdir(sys.argv[1])"), str(directory)),
+        denied = subprocess.run(  # guard-ok: exec-only directory-permission probe
+            (
+                *_runner_command(python, "import os,sys; os.listdir(sys.argv[1])"),
+                str(directory),
+            ),
             cwd=version,
             capture_output=True,
             timeout=30,

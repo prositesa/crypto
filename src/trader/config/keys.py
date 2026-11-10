@@ -2625,6 +2625,22 @@ PHASE_5_GATE_KEYS: Final[tuple[AnyKey, ...]] = (
     EXEC_GATE_WRITE_TIMEOUT_MS,
 )
 
+EXEC_RECV_WINDOW_WRITE_MS: Final = int_key(
+    "exec.recv_window_write_ms",
+    default=3000,
+    source="P5 C-04/E3 section 13: write acceptance window, no longer than exec.recv_window_ms",
+)
+EXEC_ACCEPTANCE_MARGIN_MS: Final = int_key(
+    "exec.acceptance_margin_ms",
+    default=1000,
+    ge=0,
+    source="P5 E3 section 6/13: proposed acceptance margin, to be calibrated by evidence",
+)
+PHASE_5_EXECUTION_TIMING_KEYS: Final[tuple[AnyKey, ...]] = (
+    EXEC_RECV_WINDOW_WRITE_MS,
+    EXEC_ACCEPTANCE_MARGIN_MS,
+)
+
 
 # E5 promotes existing EX-15/16/18 defaults; values remain H, AI reach NEVER.
 PHASE_5_JOURNAL_KEYS: Final[tuple[AnyKey, ...]] = (
@@ -2990,6 +3006,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_5_REPORT_KEYS,
     *PHASE_5_CONTROL_KEYS,
     *PHASE_5_GATE_KEYS,
+    *PHASE_5_EXECUTION_TIMING_KEYS,
     *PHASE_5_JOURNAL_KEYS,
     *PHASE_5_PROTECTION_KEYS,
     *PHASE_5_TOOL_KEYS,

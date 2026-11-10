@@ -19,8 +19,10 @@ from trader.risk.memory_store import InvalidCommit, _model
 from trader.risk.paper_prepared import (
     _ENGINE_METADATA_CHECK,
     NativePaperPreparedEntry,
+    _configuration_association,
     _prepared_capture,
     _runtime_capture,
+    _runtime_storage,
     _surface,
 )
 from trader.risk.prepared import EntryCommitted
@@ -31,6 +33,9 @@ from trader.sys.service.paper_entry_publication import (
     _PUBLICATION_SURFACE,
     NativePaperEntryPublication,
     _publication_owner_type,
+)
+from trader.sys.service.paper_entry_publication import (
+    _RUNTIME as _PUBLICATION_RUNTIME,
 )
 from trader.sys.service.paper_plans import _ENGINE, _PLAN_OWNED, _original
 from trader_domain.risk_codes import RiskCode
@@ -251,6 +256,41 @@ def _owner(admission: NativePaperEntryAdmission) -> _AdmissionOwner:
     return owner
 
 
+def _venue_handoff_owner(admission: NativePaperEntryAdmission) -> _AdmissionOwner:
+    """Thread-safe original identity/revocation DATA, never a Task or write grant."""
+    _ADMISSION_SURFACE.check()
+    if (
+        NativePaperEntryAdmission is not _ADMISSION_SURFACE.cls
+        or type(admission) is not NativePaperEntryAdmission
+    ):
+        raise InvalidCommit("PAPER_ADMISSION_UNISSUED_HANDOFF_OWNER")
+    kind = _owner_type()
+    owner = _OWNERS.get(admission)
+    if type(owner) is not kind or admission in _CLOSED:
+        raise InvalidCommit("PAPER_ADMISSION_UNISSUED_OR_CLOSED_HANDOFF_OWNER")
+    _ENGINE_METADATA_CHECK(_NATIVE_PAPER_ENTRY_PREPARATION, owner.risk)
+    storage = _runtime_storage(_PUBLICATION_RUNTIME, owner.runtime)
+    repository = _PUBLICATION_RUNTIME.started(owner.runtime)
+    store = _PUBLICATION_RUNTIME.store(owner.runtime)
+    _configuration_association(_PUBLICATION_RUNTIME, storage, repository, owner.runtime)
+    _PUBLICATION_SURFACE.check()
+    published_kind = _publication_owner_type()
+    published = _PUBLICATIONS.get(owner.publication)
+    if (
+        type(published) is not published_kind
+        or repository is not owner.repository
+        or published.runtime is not owner.runtime
+        or published.risk is not owner.risk
+        or published.repository is not repository
+        or owner.risk._repository is not repository
+        or store is not storage.get("_store")
+        or owner.loop is not storage.get("_loop")
+        or published.loop is not owner.loop
+    ):
+        raise InvalidCommit("PAPER_ADMISSION_ORIGINAL_HANDOFF_OWNER_CHANGED")
+    return owner
+
+
 def _lease(admitted: NativePaperAdmittedEntry) -> _AdmissionLease:
     _ADMITTED_SURFACE.check()
     if (
@@ -279,3 +319,10 @@ _ADMISSION_SURFACE = _surface(NativePaperEntryAdmission, ("__hash__", "__eq__"))
 _ADMITTED_SURFACE = _surface(NativePaperAdmittedEntry, ("__hash__", "__eq__"))
 _OWNER_SURFACE = _surface(_AdmissionOwner, ("__hash__", "__eq__"))
 _LEASE_SURFACE = _surface(_AdmissionLease, ("__hash__", "__eq__"))
+
+# Defining originals precede any consumer binding; this metadata grants nothing.
+_PAPER_VENUE_HANDOFF_ORIGINAL = (
+    _venue_handoff_owner,
+    _venue_handoff_owner.__code__,
+    _venue_handoff_owner.__globals__,
+)

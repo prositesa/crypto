@@ -6,10 +6,11 @@ No DispatchToken, PAPER risk-root restoration or LIVE permission is issued here.
 from __future__ import annotations
 
 import asyncio
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
 from hashlib import sha256
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from trader.adapters.paper.market import PaperMarket
 from trader.adapters.paper.settings import PaperSettings
@@ -20,6 +21,7 @@ from trader.adapters.paper.state import (
     restore_engine,
 )
 from trader.adapters.paper.wire import PaperWire, WirePlan
+from trader.risk.native_paper import _NATIVE_PAPER_ECONOMIC_ACCESS
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exchange_models import MarginType, PositionSide, WorkingType
 from trader_domain.exec_ids import Ownership
@@ -87,7 +89,8 @@ from trader_domain.venue_ports import DispatchToken
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Callable, Iterable
+    from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable
+    from types import FunctionType
 
     from pydantic import BaseModel
 
@@ -105,6 +108,30 @@ _NOT_FOUND = -2013
 _NOT_WORKING = -2011
 _INVALID = -2010
 type WriteRequest = OrderRequest | AlgoRequest | CancelRequest | AmendRequest | SettingRequest
+
+
+def _economic_access(store: object) -> tuple[object | None, dict[str, FunctionType]]:
+    original, code, namespace = _NATIVE_PAPER_ECONOMIC_ACCESS
+    if (
+        original.__code__ is not code
+        or original.__globals__ is not namespace
+        or namespace.get("_native_paper_economic_access") is not original
+    ):
+        raise ValueError("PAPER_ECONOMIC_DEFINING_STORE_ACCESS_REQUIRED")
+    return cast("tuple[object | None, dict[str, FunctionType]]", original(store))
+
+
+@asynccontextmanager
+async def _economic_lock(venue: PaperVenue) -> AsyncIterator[None]:
+    source, methods = _economic_access(venue.store)
+    if source is None:
+        async with venue._lock:  # noqa: SLF001 -- Original legacy lock; native branch borrows its actual retained owner.
+            yield
+    else:
+        # The retained Source Task already owns THIS actual lock. This context
+        # neither reacquires nor releases it; unresolved FULL debt keeps it held.
+        methods["check_economic_lock"](source, venue)
+        yield
 
 
 def _total(values: Iterable[Decimal]) -> Decimal:
@@ -191,6 +218,13 @@ class PaperVenue:
         raise KeyError("instrument not configured")
 
     def _clock(self) -> PaperOperationClock:
+        source, methods = _economic_access(self.store)
+        if source is not None:
+            captured = methods["market_operation_clock"](source, self)
+            if captured is not None:
+                if type(captured) is not PaperOperationClock:
+                    raise ValueError("PAPER_MARKET_ORIGINAL_CLOCK_REQUIRED")
+                return captured
         return self.market.capture_clock()
 
     def _install(self, saved: PaperSaved) -> None:
@@ -203,7 +237,11 @@ class PaperVenue:
         expected = sha256(_model_json(self.settings).encode("ascii")).hexdigest()
         if genesis is None or genesis.transition.input_digest != expected:
             raise ValueError("original complete Paper configuration changed across restart")
-        clock = self._clock()
+        source, methods = _economic_access(self.store)
+        captured = (
+            None if source is None else methods["economic_install_clock"](source, self, saved)
+        )
+        clock = self._clock() if captured is None else captured
         for record in state.engines:
             self._restore(record, clock)
         self._saved, self._state = saved, state
@@ -573,25 +611,30 @@ class PaperVenue:
             PaperDelivery(due_utc_ns=clock.now_utc_ns() + plan.event_delay_ns, event=event)
             for event in events
         )
-        saved = await self.store.commit(
-            PaperTransition(
-                format_version=1,
-                scope=self.scope,
-                operation_id=commit.operation_id,
-                operation=commit.operation,
-                input_digest=commit.input_digest,
-                expected_revision=0 if self._saved is None else self._saved.revision,
-                utc_ns=clock.now_utc_ns(),
-                state=state,
-                orders=orders,
-                fills=fills,
-                events=delivery,
-                wire_fault=plan.fault,
-                reply_kind=commit.reply_kind,
-                reply_json=commit.reply_json,
-            )
+        transition = PaperTransition(
+            format_version=1,
+            scope=self.scope,
+            operation_id=commit.operation_id,
+            operation=commit.operation,
+            input_digest=commit.input_digest,
+            expected_revision=0 if self._saved is None else self._saved.revision,
+            utc_ns=clock.now_utc_ns(),
+            state=state,
+            orders=orders,
+            fills=fills,
+            events=delivery,
+            wire_fault=plan.fault,
+            reply_kind=commit.reply_kind,
+            reply_json=commit.reply_json,
         )
-        self._install(saved)
+        source, methods = _economic_access(self.store)
+        if source is not None:
+            methods["enroll_economic"](source, self, transition)
+        saved = await self.store.commit(transition)
+        if source is None:
+            self._install(saved)
+        else:
+            methods["economic_installed"](source, self, saved)
         return saved
 
     def _prepare(
@@ -654,7 +697,7 @@ class PaperVenue:
         stays with the next committed operation. With a financial owner every refresh still
         commits: it is that owner's clock tick.
         """
-        async with self._lock:
+        async with _economic_lock(self):
             clock = self._clock()
             before = await self._genesis(clock)
             plan = self._plan(before, clock)
@@ -714,7 +757,9 @@ class PaperVenue:
 
     def _local_clock(self, deadline_ns: int) -> PaperOperationClock:
         try:
-            clock = self._clock()
+            source, methods = _economic_access(self.store)
+            captured = None if source is None else methods["setting_operation_clock"](source, self)
+            clock = self._clock() if captured is None else captured
         except ValueError as error:
             raise _LocalRefusalError("exchange_time_unavailable") from error
         if clock.monotonic_ns() >= deadline_ns:
@@ -823,19 +868,29 @@ class PaperVenue:
             isinstance(request, (OrderRequest, AlgoRequest, AmendRequest))
             and request.envelope is not None
         ):
-            raise ValueError("Paper cannot accept a LIVE envelope")
+            source, methods = _economic_access(self.store)
+            if source is None or operation != "SUBMIT_ORDER" or type(request) is not OrderRequest:
+                raise ValueError("Paper cannot accept a LIVE envelope")
+            methods["require_primary_envelope"](source, self, token, request, deadline_ns)
         request = type(request).model_validate(request, strict=True)
         self._profile(request.key)
         if type(deadline_ns) is not int or deadline_ns < 0:
             raise ValueError("native monotonic deadline required")
-        async with self._lock:
+        async with _economic_lock(self):
             try:
                 clock = self._local_clock(deadline_ns)
+                native, methods = _economic_access(self.store)
+                if native is not None:
+                    methods["capture_economic_clock"](native, self, clock)
                 identity = self._dispatch_id(request.dispatch_key)
                 digest = sha256(
                     canonical_json((operation, _model_json(request))).encode("ascii")
                 ).hexdigest()
-                prior = self.store.operation(self.scope, identity)
+                prior = (
+                    self.store.operation(self.scope, identity)
+                    if native is None
+                    else await methods["economic_operation"](native, self, identity)
+                )
                 if prior is not None:
                     if prior.transition.input_digest != digest:
                         # Paper's own durable dispatch identity, not a venue answer: a changed
@@ -925,6 +980,30 @@ class PaperVenue:
     async def submit_order(
         self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
     ) -> VenueResult[VenueOrder]:
+        source, methods = _economic_access(self.store)
+        if source is not None and not methods["economic_in_task"](
+            source, self, token, request, deadline_ns
+        ):
+            return cast(
+                "VenueResult[VenueOrder]",
+                await methods["submit_economic"](
+                    source, self, token, request, deadline_ns=deadline_ns
+                ),
+            )
+        if source is not None and type(request) is OrderRequest and request.envelope is not None:
+            return await self._write(
+                "SUBMIT_ORDER",
+                token,
+                request,
+                deadline_ns,
+                lambda core: self._order(
+                    core,
+                    core.accept(
+                        methods["primary_order_data"](source, self, token, request, deadline_ns)
+                    ),
+                ),
+                VenueOrder,
+            )
         return await self._write(
             "SUBMIT_ORDER",
             token,
@@ -1055,6 +1134,16 @@ class PaperVenue:
     async def set_leverage(
         self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int
     ) -> VenueResult[VenueConfig]:
+        source, methods = _economic_access(self.store)
+        if source is not None and not methods["economic_in_task"](
+            source, self, token, request, deadline_ns
+        ):
+            return cast(
+                "VenueResult[VenueConfig]",
+                await methods["submit_setting"](
+                    source, self, token, request, deadline_ns=deadline_ns
+                ),
+            )
         return await self._write(
             "LEVERAGE",
             token,
@@ -1435,8 +1524,76 @@ class PaperVenue:
             )
             return reply
 
+    async def _primary_events(
+        self, store: object, source: object, methods: dict[str, FunctionType]
+    ) -> AsyncGenerator[UserEvent]:
+        window = await methods["primary_event_window"](source, self)
+        current_source, methods = _economic_access(store)
+        if current_source is not source:
+            raise ValueError("PAPER_PRIMARY_EVENT_SOURCE_CHANGED")
+        previous, batches = methods["primary_event_window_parts"](source, self, window)
+        _sequence, revision = (0, None) if previous is None else previous
+        for saved in batches:
+            for ordinal, delivery in enumerate(saved.transition.events):
+                current_source, methods = _economic_access(store)
+                if current_source is not source:
+                    raise ValueError("PAPER_PRIMARY_EVENT_SOURCE_CHANGED")
+                methods["primary_delivery_owner"](source, store, self, caller=True)
+                clock = self._clock()
+                if clock.now_utc_ns() < delivery.due_utc_ns:
+                    await self.waiter.wait_until(
+                        clock.monotonic_ns() + delivery.due_utc_ns - clock.now_utc_ns()
+                    )
+                current_source, methods = _economic_access(store)
+                if current_source is not source:
+                    raise ValueError("PAPER_PRIMARY_EVENT_SOURCE_CHANGED")
+                methods["primary_delivery_owner"](source, store, self, caller=True)
+                current = self._clock()
+                event = delivery.event
+                stamp = EventStamp(
+                    scope=self.scope,
+                    received_mono_ns=current.monotonic_ns(),
+                    received_utc_ns=current.now_utc_ns(),
+                    event_time_ms=event.stamp.event_time_ms,
+                    transaction_time_ms=event.stamp.transaction_time_ms,
+                )
+                received = type(event).model_validate(
+                    {
+                        **{name: getattr(event, name) for name in type(event).model_fields},
+                        "stamp": stamp,
+                    },
+                    strict=True,
+                )
+                methods["primary_event_received"](source, self, window, saved, ordinal, received)
+                yield received
+            current_source, methods = _economic_access(store)
+            if current_source is not source:
+                raise ValueError("PAPER_PRIMARY_EVENT_SOURCE_CHANGED")
+            methods["primary_batch_completed"](source, self, window, saved)
+            await self.store.acknowledge(
+                self.scope, sequence=saved.sequence, expected_revision=revision
+            )
+            current_source, methods = _economic_access(store)
+            if current_source is not source:
+                raise ValueError("PAPER_PRIMARY_EVENT_SOURCE_CHANGED")
+            cursor = await methods["primary_event_cursor"](source, self)
+            if cursor is None:
+                raise RuntimeError("committed event cursor unavailable")
+            _sequence, revision = cursor
+
     async def events(self) -> AsyncIterator[UserEvent]:
         """At-least-once: actual committed batches, cursor ACK after their last yield."""
+        store = self.store
+        source, methods = _economic_access(store)
+        if source is not None:
+            methods["primary_delivery_owner"](source, store, self, caller=True)
+            native_events = self._primary_events(store, source, methods)
+            try:
+                async for event in native_events:
+                    yield event
+            finally:
+                await native_events.aclose()
+            return
         previous = self.store.cursor(self.scope)
         sequence, revision = (0, None) if previous is None else previous
         for saved in self.store.batches(self.scope, after=sequence, limit=256):
@@ -1486,4 +1643,19 @@ _NATIVE_FLAT_VENUE_DECLARATION = (
         for name in ("__getattribute__", "__getattr__", "__new__", "__setattr__", "__delattr__")
     ),
     _NATIVE_FLAT_VENUE_ABSENT,
+)
+
+# Defining function/code identities supplement the existing original class
+# declaration. Consumers never capture current business methods after import.
+_NATIVE_PAPER_ECONOMIC_VENUE_CODES = tuple(
+    (operation, operation.__code__, operation.__globals__)
+    for value in vars(PaperVenue).values()
+    for operation in (
+        value.fget
+        if isinstance(value, property)
+        else value.__func__
+        if isinstance(value, (classmethod, staticmethod))
+        else value,
+    )
+    if callable(operation) and hasattr(operation, "__code__")
 )

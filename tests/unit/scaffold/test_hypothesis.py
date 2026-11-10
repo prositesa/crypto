@@ -13,6 +13,7 @@ import signal
 import subprocess
 import sys
 from pathlib import Path
+from typing import Literal, overload
 
 import pytest
 from hypothesis import settings
@@ -145,9 +146,57 @@ def run_under_seed(
     return run_bounded(command, cwd=cwd, env=environment, timeout_s=SEEDED_RUN_TIMEOUT_S)
 
 
+@overload
 def run_bounded(
-    command: list[str], *, cwd: Path, env: dict[str, str], timeout_s: float
-) -> subprocess.CompletedProcess[str]:
+    command: list[str] | tuple[str, ...],
+    *,
+    cwd: Path | None,
+    env: dict[str, str] | None,
+    timeout_s: float,
+    text: Literal[False],
+    stdin: int | None = None,
+    pass_fds: tuple[int, ...] = (),
+    user: int | None = None,
+    group: int | None = None,
+    extra_groups: list[int] | None = None,
+    umask: int = -1,
+    check: bool = False,
+) -> subprocess.CompletedProcess[bytes]: ...
+
+
+@overload
+def run_bounded(
+    command: list[str] | tuple[str, ...],
+    *,
+    cwd: Path | None,
+    env: dict[str, str] | None,
+    timeout_s: float,
+    text: Literal[True] = True,
+    stdin: int | None = None,
+    pass_fds: tuple[int, ...] = (),
+    user: int | None = None,
+    group: int | None = None,
+    extra_groups: list[int] | None = None,
+    umask: int = -1,
+    check: bool = False,
+) -> subprocess.CompletedProcess[str]: ...
+
+
+def run_bounded(  # noqa: PLR0913 -- Explicit compatibility for four owned child harnesses.
+    command: list[str] | tuple[str, ...],
+    *,
+    cwd: Path | None,
+    env: dict[str, str] | None,
+    timeout_s: float,
+    text: bool = True,
+    stdin: int | None = None,
+    pass_fds: tuple[int, ...] = (),
+    user: int | None = None,
+    group: int | None = None,
+    extra_groups: list[int] | None = None,
+    umask: int = -1,
+    check: bool = False,
+) -> subprocess.CompletedProcess[str] | subprocess.CompletedProcess[bytes]:
     """Run ``command`` in its own session and, past ``timeout_s``, kill the whole session.
 
     ``subprocess.run(timeout=...)`` kills only the child and then waits for the output pipes to
@@ -160,11 +209,17 @@ def run_bounded(
         command,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        text=True,
-        encoding="utf-8",
+        text=text,
+        encoding="utf-8" if text else None,
         cwd=cwd,
         env=env,
         start_new_session=True,
+        stdin=stdin,
+        pass_fds=pass_fds,
+        user=user,
+        group=group,
+        extra_groups=extra_groups,
+        umask=umask,
     ) as process:
         try:
             stdout, stderr = process.communicate(timeout=timeout_s)
@@ -173,7 +228,19 @@ def run_bounded(
             with contextlib.suppress(subprocess.TimeoutExpired):
                 process.communicate(timeout=REAP_TIMEOUT_S)
             raise
-    return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
+    if text:
+        assert isinstance(stdout, str)
+        assert isinstance(stderr, str)
+        completed = subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
+        if check:
+            completed.check_returncode()
+        return completed
+    assert isinstance(stdout, bytes)
+    assert isinstance(stderr, bytes)
+    binary = subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
+    if check:
+        binary.check_returncode()
+    return binary
 
 
 @pytest.mark.parametrize("seed", SEEDS)

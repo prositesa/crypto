@@ -145,24 +145,30 @@ class SettingsWriter:
         """Make the symbol ISOLATED at the planned leverage, or say why the entry is NOT_SENT."""
         if type(target) is not SettingTarget:
             raise SettingsError("SETTINGS_TARGET_REFUSED")
+        _members = _require_native_paper_settings_writer(
+            _NATIVE_PAPER_SETTINGS_WRITER_COMPLETION, verdict=True
+        )
+        if type(_members) is not tuple or len(_members) != len(("READY", "NOT_SENT")):
+            raise SettingsError("PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED")
+        _ready, _not_sent = _members
         leverage = target.planned_leverage
         codes = self._check.check(target.key, leverage=leverage, margin_type=MarginType.ISOLATED)
         if codes:
-            return SettingsOutcome(SettingsVerdict.NOT_SENT, codes[0], None)
+            return SettingsOutcome(_not_sent, codes[0], None)
         modes = await self._modes_refused()
         if modes is not None:
-            return SettingsOutcome(SettingsVerdict.NOT_SENT, modes, None)
+            return SettingsOutcome(_not_sent, modes, None)
         config = await self._config(target.key)
         if config is None:
-            return SettingsOutcome(SettingsVerdict.NOT_SENT, RiskCode.STATE_NOT_RESTORED, None)
+            return SettingsOutcome(_not_sent, RiskCode.STATE_NOT_RESTORED, None)
         margin_ok = config.margin_type is MarginType.ISOLATED
         if margin_ok and config.leverage == leverage:
-            return SettingsOutcome(SettingsVerdict.READY, None, leverage)
+            return SettingsOutcome(_ready, None, leverage)
         quiet = await self._quiet(target.key)
         if quiet is not True:
             # A position or a working order of ours (or facts we cannot read): never written.
             code = RiskCode.STATE_NOT_RESTORED if quiet is None else RiskCode.POSITION_CONFLICT
-            return SettingsOutcome(SettingsVerdict.NOT_SENT, code, None)
+            return SettingsOutcome(_not_sent, code, None)
         writes: list[WriteOperation] = []
         if not margin_ok:
             writes.append(WriteOperation.MARGIN_TYPE)
@@ -266,23 +272,25 @@ class SettingsWriter:
     async def _read_back(
         self, target: SettingTarget, leverage: int, writes: tuple[WriteOperation, ...]
     ) -> SettingsOutcome:
+        _members = _require_native_paper_settings_writer(
+            _NATIVE_PAPER_SETTINGS_WRITER_COMPLETION, verdict=True
+        )
+        if type(_members) is not tuple or len(_members) != len(("READY", "NOT_SENT")):
+            raise SettingsError("PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED")
+        _ready, _not_sent = _members
         config = await self._config(target.key)
         if config is None:
-            return SettingsOutcome(
-                SettingsVerdict.NOT_SENT, RiskCode.STATE_NOT_RESTORED, None, writes
-            )
+            return SettingsOutcome(_not_sent, RiskCode.STATE_NOT_RESTORED, None, writes)
         if config.margin_type is not MarginType.ISOLATED:
             return SettingsOutcome(
-                SettingsVerdict.NOT_SENT,
+                _not_sent,
                 RiskCode.ACCOUNT_MODE_UNSUPPORTED,
                 config.leverage,
                 writes,
             )
         if config.leverage != leverage:
-            return SettingsOutcome(
-                SettingsVerdict.NOT_SENT, RiskCode.LIMIT_LEVERAGE, config.leverage, writes
-            )
-        return SettingsOutcome(SettingsVerdict.READY, None, leverage, writes)
+            return SettingsOutcome(_not_sent, RiskCode.LIMIT_LEVERAGE, config.leverage, writes)
+        return SettingsOutcome(_ready, None, leverage, writes)
 
 
 def _exchange_code(report: SystemReport) -> int | None:
@@ -304,3 +312,184 @@ __all__ = (
     "SettingsVerdict",
     "SettingsWriter",
 )
+
+
+import copyreg as _setting_copyreg  # noqa: E402 - stdlib cache before census
+from collections.abc import Callable as _SettingCallable  # noqa: E402 - defining EOF only
+from types import FunctionType as _SettingFunctionType  # noqa: E402 - defining EOF only
+
+
+# No settings algorithm changes: consumers obtain the originals from this completion.
+def _complete_native_paper_settings_writer() -> _SettingCallable[..., object]:
+    namespace = globals()
+    kinds = (SettingsWriter, SettingTarget, SettingsOutcome, SettingAuditEntry)
+    verdict_kind = SettingsVerdict
+    verdict_meta = type(verdict_kind)
+    verdict_meta_mro: tuple[type[object], ...] = type.__getattribute__(verdict_meta, "__mro__")
+    verdict_meta_lookups = tuple(
+        (base, name, vars(base).get(name))
+        for base in verdict_meta_mro
+        for name in ("__getattribute__", "__getattr__", "__eq__", "__hash__")
+    )
+    verdict_mro = verdict_kind.__mro__
+    verdict_layout = tuple(vars(verdict_kind).items())
+    verdict_lookups = tuple(
+        (base, name, vars(base).get(name))
+        for base in verdict_mro
+        for name in ("__getattribute__", "__getattr__", "__dict__", "__eq__", "__hash__")
+    )
+    verdict_operations = tuple(
+        (value, value.__code__, value.__globals__)
+        for _base, _name, value in (*verdict_meta_lookups, *verdict_lookups)
+        if type(value) is _SettingFunctionType
+    )
+    verdict_members = tuple(
+        (name, member, tuple(object.__getattribute__(member, "__dict__").items()))
+        for name, member in verdict_kind.__members__.items()
+    )
+    for kind in kinds:
+        vars(_setting_copyreg)["_slotnames"](kind)
+    classes = tuple(
+        (kind.__name__, kind, kind.__mro__, tuple(vars(kind).items())) for kind in kinds
+    )
+    functions = tuple(
+        (kind, name, value, operation, operation.__code__, operation.__globals__)
+        for kind in kinds
+        for name, value in vars(kind).items()
+        if isinstance(value, (_SettingFunctionType, property, classmethod, staticmethod))
+        for operation in (
+            value.fget
+            if isinstance(value, property)
+            else value.__func__
+            if isinstance(value, (classmethod, staticmethod))
+            else value,
+        )
+        if isinstance(operation, _SettingFunctionType)
+    )
+    exchange_code = _exchange_code
+    exchange_role = (exchange_code.__code__, exchange_code.__globals__)
+
+    def definition(*, verdict: object = False) -> object:
+        keywords = definition.__kwdefaults__
+        if (
+            type(verdict) is not bool
+            or definition.__defaults__ is not definition_defaults
+            or keywords is not definition_keywords
+            or type(keywords) is not dict
+            or len(keywords) != 1
+            or any(type(key) is not str or key != "verdict" for key in keywords)
+            or keywords.get("verdict") is not False
+        ):
+            raise SettingsError("PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED")
+        if (
+            namespace.get("SettingsVerdict") is not verdict_kind
+            or type(verdict_kind) is not verdict_meta
+            or type.__getattribute__(verdict_meta, "__mro__") != verdict_meta_mro
+            or any(vars(base).get(name) is not value for base, name, value in verdict_meta_lookups)
+            or any(
+                operation.__code__ is not code or operation.__globals__ is not original_globals
+                for operation, code, original_globals in verdict_operations
+            )
+            or verdict_kind.__mro__ != verdict_mro
+            or any(vars(verdict_kind).get(name) is not value for name, value in verdict_layout)
+            or any(vars(base).get(name) is not value for base, name, value in verdict_lookups)
+        ):
+            raise SettingsError("PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED")
+        for name, member, fields in verdict_members:
+            actual = object.__getattribute__(member, "__dict__")
+            if vars(verdict_kind).get(name) is not member or any(
+                actual.get(key) is not value for key, value in fields
+            ):
+                raise SettingsError("PAPER_SETTINGS_ORIGINAL_VERDICT_REQUIRED")
+        if verdict:
+            members = {name: member for name, member, _fields in verdict_members}
+            return members["READY"], members["NOT_SENT"]
+        if (
+            any(
+                namespace.get(name) is not kind
+                or kind.__mro__ != mro
+                or tuple(vars(kind)) != tuple(name for name, _value in layout)
+                or any(vars(kind).get(name) is not value for name, value in layout)
+                for name, kind, mro, layout in classes
+            )
+            or any(
+                vars(kind).get(name) is not value
+                or operation.__code__ is not code
+                or operation.__globals__ is not original_globals
+                for kind, name, value, operation, code, original_globals in functions
+            )
+            or namespace.get("_exchange_code") is not exchange_code
+            or exchange_code.__code__ is not exchange_role[0]
+            or exchange_code.__globals__ is not exchange_role[1]
+        ):
+            raise SettingsError("PAPER_SETTINGS_ORIGINAL_WRITER_REQUIRED")
+        return kinds
+
+    definition_defaults = definition.__defaults__
+    definition_keywords = definition.__kwdefaults__
+    return definition
+
+
+_native_paper_settings_writer = _complete_native_paper_settings_writer()
+_NATIVE_PAPER_SETTINGS_WRITER_ROLE = (
+    _native_paper_settings_writer,
+    _native_paper_settings_writer.__code__,
+    _native_paper_settings_writer.__globals__,
+    _native_paper_settings_writer.__closure__,
+    tuple(cell.cell_contents for cell in _native_paper_settings_writer.__closure__ or ()),
+)
+del _complete_native_paper_settings_writer
+
+
+from typing import cast as _setting_cast  # noqa: E402 - defining completion only
+
+
+# One defining issuance. No supplied getter, tuple, type or callback creates it.
+def _issue_native_paper_setting_writer_completion() -> tuple[object, _SettingCallable[..., object]]:
+    namespace = globals()
+    original = _setting_cast("_SettingFunctionType", _native_paper_settings_writer)
+    declaration = _NATIVE_PAPER_SETTINGS_WRITER_ROLE
+    code, original_globals = original.__code__, original.__globals__
+    closure = original.__closure__
+    contents = tuple(cell.cell_contents for cell in closure or ())
+    issued = object()
+
+    def require(candidate: object, *, verdict: object = False) -> object:
+        keywords = require.__kwdefaults__
+        if (
+            type(verdict) is not bool
+            or require.__defaults__ is not require_defaults
+            or keywords is not require_keywords
+            or type(keywords) is not dict
+            or len(keywords) != 1
+            or any(type(key) is not str or key != "verdict" for key in keywords)
+            or keywords.get("verdict") is not False
+        ):
+            raise ValueError("PAPER_SETTINGS_DEFINING_COMPLETION_CHANGED")
+        # Identity is checked BEFORE even a getter or a declaration field is read.
+        if candidate is not issued:
+            raise ValueError("PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION")
+        if (
+            namespace.get("_NATIVE_PAPER_SETTINGS_WRITER_COMPLETION") is not issued
+            or namespace.get("_native_paper_settings_writer") is not original
+            or namespace.get("_NATIVE_PAPER_SETTINGS_WRITER_ROLE") is not declaration
+            or original.__code__ is not code
+            or original.__globals__ is not original_globals
+            or original.__closure__ is not closure
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), contents, strict=True)
+            )
+        ):
+            raise ValueError("PAPER_SETTINGS_DEFINING_COMPLETION_CHANGED")
+        return original(verdict=verdict)
+
+    require_defaults = require.__defaults__
+    require_keywords = require.__kwdefaults__
+    return issued, require
+
+
+_NATIVE_PAPER_SETTINGS_WRITER_COMPLETION, _require_native_paper_settings_writer = (
+    _issue_native_paper_setting_writer_completion()
+)
+del _issue_native_paper_setting_writer_completion

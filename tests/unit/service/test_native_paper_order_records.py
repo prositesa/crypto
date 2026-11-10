@@ -3,21 +3,37 @@
 from __future__ import annotations
 
 import asyncio
+import faulthandler
+import json
 import sys
+import threading
 from contextlib import asynccontextmanager, contextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
+from decimal import Decimal
+from itertools import pairwise
+from time import perf_counter_ns
+from types import FunctionType, GetSetDescriptorType, MemberDescriptorType
 from typing import TYPE_CHECKING, cast
+from unittest.mock import patch
 
 import pytest
-from pydantic import TypeAdapter
+from pydantic import BaseModel, TypeAdapter
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_market.rest_support import raw_body
+from tests.unit.binance_market.support import load_mark_arrays
 from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
 from tests.unit.ctl import test_market_loopback_hub as controlled_peer
 from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
 from tests.unit.risk.engine_support import entry_case, on_book
 from tests.unit.service import test_native_paper_fresh_bootstrap as original_bootstrap
 from tests.unit.service import test_native_paper_read_data as read_cases
+from trader.adapters.base.transport import HttpResponse
+from trader.adapters.base.transport.faults import TransportFault
+from trader.adapters.base.transport.httpx2_transport import Httpx2Transport
+from trader.adapters.binance.client import ReadClient
+from trader.adapters.binance.market_client import BinanceMarketClient, ExchangeNow
+from trader.adapters.binance.parse_stream import BinanceStreamDecoder
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.adapters.paper.venue import PaperVenue
 from trader.admin.ctl import market_source as original_market_source
@@ -29,6 +45,9 @@ from trader.execution import dispatch as original_dispatch
 from trader.execution.dispatch import send_window
 from trader.execution.engine import ExecEngine, ExecStatus, ExecTiming
 from trader.execution.intake import IntentIntake, OccupiedInstruments
+from trader.marketdata.candle_store import CandleStore, HistoryMerge
+from trader.marketdata.history import PagingWorker, SeriesJob
+from trader.marketdata.publisher import VerdictPublisher
 from trader.risk import native_paper as native_module
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import (
@@ -40,6 +59,7 @@ from trader.risk.inputs import (
     SyntheticBrackets,
     VenueSources,
 )
+from trader.risk.market_source import OwnedMarketController
 from trader.risk.memory_store import EvaluationRequest, InvalidCommit
 from trader.risk.paper_leverage import PaperLeverageBound
 from trader.store.audit_db import AuditLog
@@ -52,12 +72,24 @@ from trader.sys.service.paper_entry_publication import NativePaperEntryPublicati
 from trader.sys.service.paper_funding import NativePaperFunding
 from trader.sys.service.paper_order_records import NativePaperOrderRecords
 from trader.sys.service.paper_plans import NativePaperPlans
-from trader_domain.candles import Timeframe, parse_timeframe
+from trader_domain.candles import Candle, Timeframe, parse_timeframe
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.clock import NS_PER_MS, NS_PER_S
+from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
+from trader_domain.market_models import KlineBar, KlinePage
+from trader_domain.market_ports import (
+    BookTopEvent,
+    MarketRestError,
+    MarketRestFault,
+    MarkPriceEvents,
+)
+from trader_domain.market_source import (
+    MarketSourcePublishStatus,
+    _copy_market_value,
+    _SourceOperations,
+)
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_inputs import (
     DEPTH_BAND_FRACTION,
@@ -78,9 +110,10 @@ from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable, Iterator, Mapping
-    from types import CodeType
+    from types import CodeType, FrameType
     from typing import NoReturn
 
+    from tests.contract.stream.scripted_server import ScriptedPeer
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.execution.engine import AdmittedEntry
     from trader.marketdata.session import MarketHub
@@ -159,7 +192,7 @@ def test_unissued_actor_refuses_before_donated_record_access(operation: str) -> 
             with pytest.raises(InvalidCommit, match="PAPER_RECORDS_UNISSUED_OWNER"):
                 await actor.claim_sent_async(record, deadline_ns=0)
         elif operation == "never_sent":
-            with pytest.raises(InvalidCommit, match="PAPER_RECORDS_UNISSUED_OWNER"):
+            with pytest.raises(InvalidCommit, match="PAPER_RECORDS_UNISSUED_RETIREMENT_OWNER"):
                 await actor.never_sent(record, 0)
         else:
             with pytest.raises(InvalidCommit, match="PAPER_RECORDS_UNISSUED_OWNER"):
@@ -458,6 +491,1048 @@ def _declared_history_peer(initial: InitialInputs) -> Iterator[list[tuple[str, i
         assert rig.futures.routes[path] is original
 
 
+def _declared_universe_payloads(
+    anchor_ms: int,
+) -> dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]]:
+    """NEW synthetic peer DATA, using each declared contract's captured mark/tick.
+
+    BTC's already proven wire/REST recipe is supplied by the existing peer. The
+    other sixty quotes use captured minimum-lot quote liquidity (no order-size
+    change) in a coherent synthetic market, not captured current
+    receipts, capital, order quantity, or financial/operating permission.
+    """
+    marks: dict[tuple[str, int], dict[str, object]] = {}
+    for wire in load_mark_arrays().values():
+        for mark in cast("list[dict[str, object]]", json.loads(wire)["data"]):
+            marks[cast("str", mark["s"]), cast("int", mark["st"])] = mark
+    result: dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]] = {}
+    active: set[tuple[str, int]] = set()
+    for label, tag in (("fapi", 1), ("dapi", 2)):
+        records = cast(
+            "list[dict[str, object]]",
+            json.loads(raw_body(f"exchange_info_{label}.json"))["symbols"],
+        )
+        for record in records:
+            if record.get("status", record.get("contractStatus")) != "TRADING":
+                continue
+            symbol = cast("str", record["symbol"])
+            active.add((symbol, tag))
+            if (symbol, tag) == ("BTCUSDT", 1):
+                continue
+            captured = marks[symbol, tag]
+            filters = cast("list[dict[str, object]]", record["filters"])
+            price_filter = next(row for row in filters if row["filterType"] == "PRICE_FILTER")
+            lot = next(row for row in filters if row["filterType"] == "LOT_SIZE")
+            tick = Decimal(cast("str", price_filter["tickSize"]))
+            price = Decimal(cast("str", captured["p"]))
+            bid, quantity = (price // tick) * tick, cast("str", lot["minQty"])
+            ask = bid + tick
+            assert Decimal(quantity) > 0
+            assert Decimal(cast("str", price_filter["minPrice"])) <= bid < ask
+            assert bid > 0
+            assert ask <= Decimal(cast("str", price_filter["maxPrice"]))
+            next_funding = cast("int", captured["T"])
+            captured_at = cast("int", captured["E"])
+            assert not next_funding or next_funding > captured_at
+            top: dict[str, object] = {
+                "e": "bookTicker",
+                "s": symbol,
+                "ps": record["pair"],
+                "st": tag,
+                "u": captured_at,
+                "b": format(bid, "f"),
+                "a": format(ask, "f"),
+                "B": quantity,
+                "A": quantity,
+                "E": anchor_ms,
+                "T": anchor_ms,
+            }
+            mark = {
+                **captured,
+                "E": anchor_ms,
+                "T": 0 if not next_funding else anchor_ms + next_funding - captured_at,
+            }
+            result[symbol, tag] = top, mark
+    assert len(active) == 61
+    assert len(result) == 60
+    return result
+
+
+def _expanded_universe_frames(
+    wires: list[str],
+    now_ms: int,
+    counter: int,
+    universe: dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]],
+    *,
+    now_mono_ns: int,
+    due: dict[str, int],
+) -> list[str]:
+    """Fresh peer DATA at each topic's real cadence; ``due`` belongs to one connection.
+
+    The peer's original 0.2 s control/depth/kline loop stays intact. Only these
+    named market topics are due-gated; no old payload is retained or restamped.
+    """
+    output: list[str] = []
+    for wire in wires:
+        document = cast("dict[str, object]", json.loads(wire))
+        name = cast("str", document["stream"])
+        interval = None
+        if name == "!bookTicker":
+            interval = 5 * NS_PER_S
+        elif name == "!markPrice@arr@1s" or name.endswith("@markPrice@1s"):
+            interval = NS_PER_S
+        elif name == "!markPrice@arr":
+            interval = 3 * NS_PER_S
+        if interval is not None:
+            previous = due.get(name)
+            if previous is not None and now_mono_ns < previous:
+                continue
+            due[name] = now_mono_ns + interval
+        output.append(wire)
+        if name == "!bookTicker":
+            output.extend(
+                json.dumps(
+                    {
+                        "stream": name,
+                        "data": {
+                            **top,
+                            "u": cast("int", top["u"]) + counter,
+                            "E": now_ms,
+                            "T": now_ms,
+                        },
+                    }
+                )
+                for top, _mark in universe.values()
+            )
+        elif name in ("!markPrice@arr@1s", "!markPrice@arr"):
+            original = cast("list[dict[str, object]]", document["data"])
+            assert {(row["s"], row["st"]) for row in original} == {("BTCUSDT", 1)}
+            document["data"] = [
+                *original,
+                *({**mark, "E": now_ms} for _top, mark in universe.values()),
+            ]
+            output[-1] = json.dumps(document)
+    return output
+
+
+def _declared_universe_rest_rows(
+    originals: list[dict[str, object]],
+    universe: dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]],
+    tag: int,
+    kind: str,
+    counter: int,
+    now_ms: int,
+) -> list[dict[str, object]]:
+    """Same synthetic prices/ids for actual existing REST proofs; BTC is untouched."""
+    assert kind in ("top", "mark")
+    replacements: dict[str, dict[str, object]] = {}
+    for (symbol, venue), (top, mark) in universe.items():
+        if venue != tag:
+            continue
+        replacements[symbol] = (
+            {
+                "symbol": symbol,
+                "pair": top["ps"],
+                "bidPrice": top["b"],
+                "bidQty": top["B"],
+                "askPrice": top["a"],
+                "askQty": top["A"],
+                "time": now_ms,
+                "lastUpdateId": cast("int", top["u"]) + counter,
+            }
+            if kind == "top"
+            else {
+                "symbol": symbol,
+                "pair": top["ps"],
+                "markPrice": mark["p"],
+                "indexPrice": mark["i"],
+                "estimatedSettlePrice": mark["P"],
+                "lastFundingRate": mark["r"],
+                "nextFundingTime": mark["T"],
+                "time": now_ms,
+            }
+        )
+    rows = [replacements.pop(cast("str", row["symbol"]), row) for row in originals]
+    rows.extend(replacements.values())
+    return rows
+
+
+def _declared_universe_bulk_route(
+    initial: InitialInputs,
+    label: str,
+    tag: int,
+    kind: str,
+    universe: dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]],
+    wire_counter: list[int],
+) -> Callable[[Recorded], Reply]:
+    rig = initial[0]
+    name = "book_tickers" if kind == "top" else "premium_index"
+    originals = cast("list[dict[str, object]]", json.loads(raw_body(f"{name}_{label}.json")))
+
+    def reply(message: Recorded) -> Reply:
+        assert message.method == "GET"
+        now_ms = rig.futures.server_time_ms()
+        return json_reply(
+            _declared_universe_rest_rows(originals, universe, tag, kind, wire_counter[0], now_ms)
+        )
+
+    return reply
+
+
+def _check_declared_universe_wire(
+    wires: list[str],
+    universe: dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]],
+) -> None:
+    decoded = [BinanceStreamDecoder().decode(wire) for wire in wires]
+    tops = [row for row in decoded if type(row) is BookTopEvent]
+    arrays = [row for row in decoded if type(row) is MarkPriceEvents]
+    expected = {("BTCUSDT", 1), *universe}
+    assert len(tops) == 61
+    assert len(arrays) == 1
+    assert {(row.top.symbol, row.top.venue_tag) for row in tops} == expected
+    assert {(row.symbol, row.venue_tag) for row in arrays[0].ticks} == expected
+    assert len(arrays[0].ticks) == 61
+
+
+@contextmanager
+def _declared_native_streams(active: read_cases._Active, initial: InitialInputs) -> Iterator[None]:
+    """All sixty-one declared contracts through the original socket/parser path."""
+    rig = initial[0]
+    path = "/fapi/v1/depth"
+    original_route = rig.futures.routes[path]
+    original_frame = controlled_peer.synthetic_frame
+    original_frames = controlled_peer.synthetic_frames
+    universe = _declared_universe_payloads(rig.futures.server_time_ms())
+    wire_counter = [0]
+    peer_state: tuple[SystemClock, dict[int, tuple[dict[str, int], dict[str, int]]]] = (
+        SystemClock(),
+        {},
+    )
+    bulk_routes = {
+        (label, kind): fake.routes[f"/{label}/v1/{endpoint}"]
+        for fake, label in ((rig.futures, "fapi"), (rig.coin_m, "dapi"))
+        for kind, endpoint in (("top", "ticker/bookTicker"), ("mark", "premiumIndex"))
+    }
+    captured = json.loads(raw_body("depth_btcusdt_l100.json"))
+    baseline = int(captured["lastUpdateId"])
+    depth_counter = [0]
+
+    def depth(message: Recorded) -> Reply:
+        assert message.method == "GET"
+        assert message.query["symbol"] == "BTCUSDT"
+        # Current declared snapshot of THIS synthetic stable book; these are
+        # not refreshed timestamps on any captured/native receipt.
+        now = rig.futures.server_time_ms()
+        return json_reply(
+            {
+                **captured,
+                "lastUpdateId": baseline + depth_counter[0],
+                "E": now,
+                "T": now,
+            }
+        )
+
+    def frame(name: str, now_ms: int, counter: int) -> str | None:
+        if name not in ("!bookTicker", "btcusdt@depth@100ms", "btcusdt@kline_1m"):
+            return original_frame(name, now_ms, counter)
+        if active.case.peer_quiet[0]:
+            return None
+        if name == "!bookTicker":
+            data: dict[str, object] = {
+                "e": "bookTicker",
+                "u": baseline + counter,
+                "s": "BTCUSDT",
+                "ps": "BTCUSDT",
+                "b": captured["bids"][0][0],
+                "B": captured["bids"][0][1],
+                "a": captured["asks"][0][0],
+                "A": captured["asks"][0][1],
+                "T": now_ms,
+                "E": now_ms,
+                "st": 1,
+            }
+        elif name == "btcusdt@depth@100ms":
+            depth_counter[0] = max(depth_counter[0], counter)
+            data = {
+                "e": "depthUpdate",
+                "E": now_ms,
+                "T": now_ms,
+                "s": "BTCUSDT",
+                "ps": "BTCUSDT",
+                "U": baseline + counter,
+                "u": baseline + counter,
+                "pu": baseline + counter - 1,
+                "b": [],
+                "a": [],
+                "st": 1,
+            }
+        else:
+            opened = (now_ms // 60_000 - 1) * 60_000
+            price = str(82750 + opened // 60_000 % 71)
+            data = {
+                "e": "kline",
+                "E": now_ms,
+                "s": "BTCUSDT",
+                "st": 1,
+                "k": {
+                    "t": opened,
+                    "T": opened + 60_000 - 1,
+                    "s": "BTCUSDT",
+                    "i": "1m",
+                    "f": 1,
+                    "L": 10,
+                    "o": price,
+                    "c": price,
+                    "h": "82830",
+                    "l": "82740",
+                    "v": "10",
+                    "n": 10,
+                    "x": True,
+                    "q": "827800",
+                    "V": "5",
+                    "Q": "413900",
+                    "B": "0",
+                },
+            }
+        return json.dumps({"stream": name, "data": data})
+
+    def frames(names: list[str], now_ms: int, counters: dict[str, int]) -> list[str]:
+        before = counters.get("!bookTicker", 0)
+        wires = original_frames(names, now_ms, counters)
+        wire_counter[0] += counters.get("!bookTicker", 0) - before
+        # serve_peer owns a separate sequence dictionary for each actual socket.
+        # Retain that dictionary identity until this fixture context ends, so a
+        # reconnect cannot borrow another connection's due times (or reuse its id).
+        return _expanded_universe_frames(
+            wires,
+            now_ms,
+            wire_counter[0],
+            universe,
+            now_mono_ns=peer_state[0].monotonic_ns(),
+            due=peer_state[1].setdefault(id(counters), (counters, {}))[1],
+        )
+
+    # Schema/data preflight only: these bytes are never installed in a Store or
+    # offered as a native reception. Actual delivery below remains real I/O.
+    now_ms = rig.futures.server_time_ms()
+    probe = [frame("!bookTicker", now_ms, 1), frame("!markPrice@arr@1s", now_ms, 1)]
+    assert all(wire is not None for wire in probe)
+    _check_declared_universe_wire(
+        _expanded_universe_frames(
+            cast("list[str]", probe), now_ms, 1, universe, now_mono_ns=0, due={}
+        ),
+        universe,
+    )
+    rig.futures.route(path, depth)
+    try:
+        for fake, label, tag in ((rig.futures, "fapi", 1), (rig.coin_m, "dapi", 2)):
+            for kind, endpoint in (("top", "ticker/bookTicker"), ("mark", "premiumIndex")):
+                fake.route(
+                    f"/{label}/v1/{endpoint}",
+                    _declared_universe_bulk_route(
+                        initial, label, tag, kind, universe, wire_counter
+                    ),
+                )
+        with (
+            patch.object(controlled_peer, "synthetic_frame", frame),
+            patch.object(controlled_peer, "synthetic_frames", frames),
+        ):
+            yield
+    finally:
+        rig.futures.route(path, original_route)
+        for fake, label in ((rig.futures, "fapi"), (rig.coin_m, "dapi")):
+            for kind, endpoint in (("top", "ticker/bookTicker"), ("mark", "premiumIndex")):
+                fake.route(f"/{label}/v1/{endpoint}", bulk_routes[label, kind])
+                assert fake.routes[f"/{label}/v1/{endpoint}"] is bulk_routes[label, kind]
+        assert rig.futures.routes[path] is original_route
+        assert controlled_peer.synthetic_frame is original_frame
+        assert controlled_peer.synthetic_frames is original_frames
+
+
+@dataclass(slots=True)
+class _OriginalHttpObservation:
+    codes: dict[CodeType, str]
+    started_ns: int
+    in_flight_at_entry: int
+    max_concurrent: int
+    events: list[tuple[int, str, str, int]] = field(default_factory=list)
+    faults: list[tuple[int, str, str, str, int]] = field(default_factory=list)
+    tasks: dict[int, int] = field(default_factory=dict)
+    overflow: bool = False
+    costs: dict[str, tuple[int, int, int]] = field(default_factory=dict)
+    cost_open: dict[CodeType, int] = field(default_factory=dict)
+    cost_overlap: bool = False
+    observe_cost: bool = True
+    monitoring_masks: dict[str, object] = field(default_factory=dict)
+    observe_pages: bool = False
+    page_codes: dict[CodeType, str] = field(default_factory=dict)
+    page_rows: list[dict[str, object]] = field(default_factory=list)
+    page_tasks: dict[int, int] = field(default_factory=dict)
+    page_fetch_frames: dict[int, int] = field(default_factory=dict)
+    page_ids: dict[int, int] = field(default_factory=dict)
+    page_tool: int | None = None
+    page_thread: int = 0
+    page_producer: CodeType | None = None
+    page_shared_owned: bool = False
+    page_bracket_slot: int | None = None
+    page_add_frame: int | None = None
+    page_unknown: bool = False
+    page_overflow: bool = False
+
+    @staticmethod
+    def _page_fields(value: object, kind: type, names: tuple[str, ...]) -> dict[str, object]:
+        """Read fixed native storage, never an instance/property/serializer callback."""
+        if type(value) is not kind:
+            raise ValueError("PAGE_DATA_KIND_UNKNOWN")
+        namespace = type.__getattribute__(kind, "__dict__")
+        if any(type(key) is not str for key in namespace):
+            raise ValueError("PAGE_DATA_FIELDS_UNKNOWN")
+        if (
+            namespace.get("__getattribute__") is not None
+            or namespace.get("__getattr__") is not None
+        ):
+            raise ValueError("PAGE_DATA_GETTER_UNKNOWN")
+        if kind in (HttpResponse, MarketRestError):
+            owner = BaseModel if kind is HttpResponse else BaseException
+            descriptor = type.__getattribute__(owner, "__dict__").get("__dict__")
+            if (
+                type(descriptor) is not GetSetDescriptorType
+                or descriptor.__objclass__ is not owner
+                or descriptor.__name__ != "__dict__"
+                or any(name in namespace for name in names)
+            ):
+                raise ValueError("PAGE_DATA_STORAGE_UNKNOWN")
+            raw = descriptor.__get__(value, kind)
+            if type(raw) is not dict or any(type(key) is not str for key in raw):
+                raise ValueError("PAGE_DATA_MAPPING_UNKNOWN")
+            return {name: raw[name] for name in names}
+        result: dict[str, object] = {}
+        for name in names:
+            descriptor = namespace.get(name)
+            if (
+                type(descriptor) is not MemberDescriptorType
+                or descriptor.__objclass__ is not kind
+                or descriptor.__name__ != name
+            ):
+                raise ValueError("PAGE_DATA_SLOT_UNKNOWN")
+            result[name] = descriptor.__get__(value, kind)
+        return result
+
+    @staticmethod
+    def _page_range(
+        values: object, kind: type | None, frame: object, end_ms: object
+    ) -> dict[str, object]:
+        widths = {
+            "1m": 60000,
+            "3m": 180000,
+            "5m": 300000,
+            "15m": 900000,
+            "30m": 1800000,
+            "1h": 3600000,
+            "4h": 14400000,
+            "1d": 86400000,
+        }
+        if type(frame) is not str or frame not in widths:
+            raise ValueError("PAGE_FRAME_UNKNOWN")
+        if type(values) is not tuple and type(values) is not list:
+            raise ValueError("PAGE_ROWS_UNKNOWN")
+        if len(values) > 1500:
+            raise ValueError("PAGE_ROWS_UNKNOWN")
+        pairs: list[tuple[int, int]] = []
+        for item in values:
+            if kind is None:
+                if type(item) is not list or len(item) != 12:
+                    raise ValueError("PAGE_JSON_ROW_UNKNOWN")
+                opened, closed = item[0], item[6]
+            else:
+                fields = _OriginalHttpObservation._page_fields(
+                    item, kind, ("open_time_ms", "close_time_ms")
+                )
+                opened, closed = fields["open_time_ms"], fields["close_time_ms"]
+            if (
+                type(opened) is not int
+                or type(closed) is not int
+                or not 0 <= opened <= 2**63 - 1
+                or not 0 <= closed <= 2**63 - 1
+            ):
+                raise ValueError("PAGE_UTC_UNKNOWN")
+            pairs.append((opened, closed))
+        width = widths[frame]
+        return {
+            "count": len(pairs),
+            "first2_utc_ms": tuple(pairs[:2]),
+            "last2_utc_ms": tuple(pairs[-2:]),
+            "min_open_ms": min((x[0] for x in pairs), default=None),
+            "max_close_ms": max((x[1] for x in pairs), default=None),
+            "ascending_violations": sum(b[0] <= a[0] for a, b in pairwise(pairs)),
+            "gap_intervals": sum(max(0, (b[0] - a[0]) // width - 1) for a, b in pairwise(pairs)),
+            "alignment_violations": sum(a % width != 0 or b != a + width - 1 for a, b in pairs),
+            "close_after_requested_end": sum(b > end_ms for _, b in pairs)
+            if type(end_ms) is int
+            else None,
+        }
+
+    def page_configuration(self, tool: int, all_codes: dict[CodeType, str]) -> dict[CodeType, int]:
+        if not self.observe_pages:
+            return {}
+        self.page_tool = tool
+        self.page_thread = threading.get_ident()
+        events = sys.monitoring.events
+        specs = (
+            (
+                BinanceMarketClient,
+                "fetch_klines",
+                397,
+                "PAGE_FETCH",
+                events.PY_START | events.PY_RETURN | events.LINE,
+            ),
+            (ReadClient, "get", 239, "PAGE_HTTP", events.PY_RETURN | events.LINE),
+            (PagingWorker, "_read_page", 549, "PAGE_FAULT", events.LINE),
+            (PagingWorker, "_store_page", 620, "PAGE_STORE", events.PY_START | events.PY_RETURN),
+            (
+                CandleStore,
+                "add_history",
+                816,
+                "PAGE_ADD",
+                events.PY_START | events.PY_RETURN | events.LINE,
+            ),
+            (_SourceOperations, "_complete", 762, "PAGE_PUBLISH", 0),
+        )
+        masks = {}
+        for kind, name, line, label, mask in specs:
+            function = type.__getattribute__(kind, "__dict__").get(name)
+            if type(function) is not FunctionType or function.__code__.co_firstlineno != line:
+                raise ValueError("PAGE_ORIGINAL_CODE_UNKNOWN")
+            self.page_codes[function.__code__] = label
+            if mask:
+                masks[function.__code__] = mask
+        producer = type.__getattribute__(CandleStore, "__dict__")["_complete_source_series"]
+        if type(producer) is not FunctionType or producer.__code__.co_firstlineno != 686:
+            raise ValueError("PAGE_ORIGINAL_PRODUCER_UNKNOWN")
+        self.page_producer = producer.__code__
+        all_codes.update(self.page_codes)
+        return masks
+
+    def _page_has_caller(self, frame: FrameType, label: str) -> bool:
+        parent = frame.f_back
+        for _ in range(8):
+            if parent is None:
+                return False
+            if self.page_codes.get(parent.f_code) == label:
+                return True
+            parent = parent.f_back
+        return False
+
+    def _page_fetch_matches(self, frame: FrameType) -> bool:
+        task = asyncio.current_task()
+        expected = self.page_fetch_frames.get(0 if task is None else id(task))
+        parent: FrameType | None = frame
+        for _ in range(8):
+            if parent is None:
+                return False
+            if self.page_codes.get(parent.f_code) == "PAGE_FETCH":
+                return id(parent) == expected
+            parent = parent.f_back
+        return False
+
+    def _page_current(self) -> tuple[int, dict[str, object]] | None:
+        if threading.get_ident() != self.page_thread:
+            self.page_unknown = True
+            return None
+        task = asyncio.current_task()
+        slot = self.page_tasks.get(0 if task is None else id(task))
+        if slot is None:
+            return None
+        row = self.page_rows[slot]
+        row["task_ordinal"] = self.tasks.get(0 if task is None else id(task))
+        return slot, row
+
+    def _page_new(self, frame: FrameType) -> None:
+        task = asyncio.current_task()
+        if task is None:
+            self.page_unknown = True
+            return
+        local = frame.f_locals
+        if not self._page_has_caller(frame, "PAGE_FAULT"):
+            return
+        if id(task) in self.page_fetch_frames:
+            self.page_unknown = True
+            return
+        if len(self.page_rows) == 32:
+            self.page_overflow = True
+            self.page_tasks.pop(id(task), None)
+            return
+        values = {name: local[name] for name in ("symbol", "timeframe", "limit", "end_ms")}
+        if (
+            type(values["symbol"]) is not str
+            or not 0 < len(values["symbol"]) <= 64
+            or not values["symbol"].isascii()
+            or not values["symbol"].isprintable()
+            or type(values["timeframe"]) is not str
+            or not 0 < len(values["timeframe"]) <= 4
+            or type(values["limit"]) is not int
+            or not 0 < values["limit"] <= 1500
+            or (
+                values["end_ms"] is not None
+                and (type(values["end_ms"]) is not int or not 0 <= values["end_ms"] <= 2**63 - 1)
+            )
+        ):
+            raise ValueError("PAGE_REQUEST_UNKNOWN")
+        self.page_tasks[id(task)] = len(self.page_rows)
+        self.page_fetch_frames[id(task)] = id(frame)
+        self.page_rows.append(
+            {
+                "slot": len(self.page_rows) + 1,
+                "task_ordinal": self.tasks.get(id(task)),
+                "request": values,
+            }
+        )
+        return
+
+    def _page_start(self, code: CodeType, frame: FrameType) -> None:
+        label, local = self.page_codes[code], frame.f_locals
+        if label == "PAGE_FETCH":
+            self._page_new(frame)
+            return
+        current = self._page_current()
+        if current is None:
+            return
+        slot, row = current
+        if label == "PAGE_STORE":
+            page = local["page"]
+            if type(page) is not KlinePage or self.page_ids.get(id(page)) != slot:
+                raise ValueError("PAGE_IDENTITY_JOIN_UNKNOWN")
+            job = self._page_fields(local["job"], SeriesJob, ("symbol", "timeframe"))
+            if type(job["symbol"]) is not str or type(job["timeframe"]) is not Timeframe:
+                raise ValueError("PAGE_JOB_UNKNOWN")
+            request = row["request"]
+            assert type(request) is dict
+            end = local["end_ms"]
+            if end is not None and type(end) is not int:
+                raise ValueError("PAGE_STORE_END_UNKNOWN")
+            if (
+                job["symbol"] != request["symbol"]
+                or str.__str__(job["timeframe"]) != request["timeframe"]
+                or end != request["end_ms"]
+            ):
+                raise ValueError("PAGE_STORE_COORDINATES_UNKNOWN")
+            row["store_request"] = {
+                "symbol": job["symbol"],
+                "frame": str.__str__(job["timeframe"]),
+                "end_ms": end,
+            }
+        elif label == "PAGE_ADD":
+            caller = frame.f_back
+            if caller is None or self.page_codes.get(caller.f_code) != "PAGE_STORE":
+                return
+            if self.page_add_frame is not None:
+                self.page_unknown = True
+                return
+            self.page_add_frame = id(frame)
+            request = row["request"]
+            assert type(request) is dict
+            row["add_input"] = self._page_range(
+                local["candles"], Candle, request["timeframe"], request["end_ms"]
+            )
+
+    def _page_return(self, code: CodeType, frame: FrameType, value: object) -> None:
+        current = self._page_current()
+        if current is None:
+            return
+        slot, row = current
+        label = self.page_codes[code]
+        request = row["request"]
+        assert type(request) is dict
+        if label == "PAGE_FETCH":
+            fields = self._page_fields(
+                value, KlinePage, ("bars", "end_ms", "fetched_utc_ns", "forming_dropped")
+            )
+            if (
+                type(fields["fetched_utc_ns"]) is not int
+                or not 0 <= fields["fetched_utc_ns"] <= 2**63 - 1
+                or type(fields["forming_dropped"]) is not bool
+                or (fields["end_ms"] is not None and type(fields["end_ms"]) is not int)
+            ):
+                raise ValueError("PAGE_RESULT_UNKNOWN")
+            row["kline_page"] = {
+                "end_ms": fields["end_ms"],
+                "fetched_utc_ns": fields["fetched_utc_ns"],
+                "forming_dropped": fields["forming_dropped"],
+                **self._page_range(
+                    fields["bars"], KlineBar, request["timeframe"], request["end_ms"]
+                ),
+            }
+            if id(value) in self.page_ids:
+                raise ValueError("PAGE_REUSED_ID_UNKNOWN")
+            self.page_ids[id(value)] = slot
+            task = asyncio.current_task()
+            self.page_fetch_frames.pop(0 if task is None else id(task), None)
+        elif label == "PAGE_HTTP":
+            row["decoded_json"] = self._page_range(
+                value, None, request["timeframe"], request["end_ms"]
+            )
+        elif label == "PAGE_STORE":
+            if value is not None and (type(value) is not int or not 0 <= value <= 1500):
+                raise ValueError("PAGE_STORE_RETURN_UNKNOWN")
+            row["store_return"] = value
+        elif label == "PAGE_ADD" and id(frame) == self.page_add_frame:
+            fields = self._page_fields(
+                value, HistoryMerge, ("added", "unchanged", "replaced", "refused", "trimmed")
+            )
+            if any(type(item) is not int or not 0 <= item <= 2**63 - 1 for item in fields.values()):
+                raise ValueError("PAGE_MERGE_UNKNOWN")
+            row["history_merge"] = fields
+            self.page_bracket(enable=False)
+            self.page_add_frame = None
+        elif label == "PAGE_PUBLISH":
+            caller = frame.f_back
+            if (
+                self.page_bracket_slot != slot
+                or caller is None
+                or caller.f_code is not self.page_producer
+                or caller.f_back is None
+                or id(caller.f_back) != self.page_add_frame
+                or type(value) is not MarketSourcePublishStatus
+            ):
+                self.page_unknown = True
+                return
+            row["publication"] = str.__str__(value)
+
+    def page_bracket(self, *, enable: bool) -> None:
+        assert self.page_tool is not None
+        code = next(code for code, label in self.page_codes.items() if label == "PAGE_PUBLISH")
+        if enable:
+            if self.page_shared_owned or sys.monitoring.get_local_events(self.page_tool, code):
+                self.page_unknown = True
+                return
+            current = self._page_current()
+            if current is None:
+                return
+            sys.monitoring.set_local_events(self.page_tool, code, sys.monitoring.events.PY_RETURN)
+            self.page_shared_owned = True
+            self.page_bracket_slot = current[0]
+        elif self.page_shared_owned:
+            sys.monitoring.set_local_events(self.page_tool, code, 0)
+            self.page_shared_owned = False
+            self.page_bracket_slot = None
+
+    def _page_fault(self, local: Mapping[str, object]) -> dict[str, object]:
+        fields = self._page_fields(local["error"], MarketRestError, ("fault",))
+        if type(fields["fault"]) is not MarketRestFault:
+            raise ValueError("PAGE_FAULT_KIND_UNKNOWN")
+        refusals, attempts = local["refusals"], local["attempts"]
+        if type(refusals) is not int or type(attempts) is not int:
+            raise ValueError("PAGE_ATTEMPT_UNKNOWN")
+        return {"kind": str.__str__(fields["fault"]), "refusals": refusals, "attempts": attempts}
+
+    def _page_line(self, code: CodeType, line: int, frame: FrameType) -> None:
+        current = self._page_current()
+        if current is None:
+            return
+        _slot, row = current
+        label, local = self.page_codes[code], frame.f_locals
+        if label == "PAGE_FETCH" and line == 411:
+            fields = self._page_fields(local["now"], ExchangeNow, ("now_ms", "uncertainty_ms"))
+            if any(
+                type(value) is not int or not 0 <= value <= 2**63 - 1 for value in fields.values()
+            ):
+                raise ValueError("PAGE_EXCHANGE_TIME_UNKNOWN")
+            row["pre_request_exchange"] = fields
+            name, interval, until = local["name"], local["frame"], local["until"]
+            limit = local["limit"]
+            request = row["request"]
+            assert type(request) is dict
+            validated = {"symbol": name, "timeframe": interval, "limit": limit, "end_ms": until}
+            if (
+                type(name) is not str
+                or type(interval) is not str
+                or type(limit) is not int
+                or (until is not None and type(until) is not int)
+                or validated != request
+            ):
+                raise ValueError("PAGE_VALIDATED_QUERY_UNKNOWN")
+            row["validated_request"] = validated
+        elif label == "PAGE_HTTP" and line == 263:
+            fields = self._page_fields(
+                local["response"], HttpResponse, ("status", "body", "elapsed_ms")
+            )
+            if (
+                type(fields["status"]) is not int
+                or not 100 <= fields["status"] <= 599
+                or type(fields["body"]) is not bytes
+                or type(fields["elapsed_ms"]) is not int
+                or not 0 <= fields["elapsed_ms"] <= 2**63 - 1
+            ):
+                raise ValueError("PAGE_HTTP_RECEIPT_UNKNOWN")
+            row["http_receipt"] = {
+                "status": fields["status"],
+                "body_bytes": len(fields["body"]),
+                "elapsed_ms": fields["elapsed_ms"],
+            }
+        elif label == "PAGE_FAULT" and line == 565:
+            row["fault"] = self._page_fault(local)
+            task = asyncio.current_task()
+            self.page_fetch_frames.pop(0 if task is None else id(task), None)
+        elif label == "PAGE_ADD" and id(frame) == self.page_add_frame:
+            if line == 854:
+                self.page_bracket(enable=True)
+            elif line in (855, 857):
+                self.page_bracket(enable=False)
+                if line == 857:
+                    self.page_add_frame = None
+
+    def page_event(self, edge: str, code: CodeType, frame: FrameType, value: object = None) -> None:
+        """Original Code first; only fixed scalar projections survive this callback."""
+        if (
+            code not in self.page_codes
+            or frame.f_code is not code
+            or threading.get_ident() != self.page_thread
+        ):
+            self.page_unknown = True
+            return
+        label = self.page_codes[code]
+        if (
+            label == "PAGE_HTTP" or (label == "PAGE_FETCH" and edge != "START")
+        ) and not self._page_fetch_matches(frame):
+            return
+        try:
+            if edge == "START":
+                self._page_start(code, frame)
+            elif edge == "RETURN":
+                self._page_return(code, frame, value)
+            elif edge == "LINE":
+                self._page_line(code, cast("int", value), frame)
+        except (KeyError, RuntimeError, TypeError, ValueError):
+            self.page_unknown = True
+            if self.page_shared_owned:
+                self.page_bracket(enable=False)
+
+    def page_line(self, code: CodeType, line: int) -> None:
+        if code in self.page_codes and line in (411, 263, 565, 854, 855, 857):
+            self.page_event("LINE", code, sys._getframe(1), line)
+
+    def page_retire(self) -> None:
+        if self.page_shared_owned:
+            self.page_bracket(enable=False)
+        self.page_add_frame = None
+        self.page_fetch_frames.clear()
+
+    def page_data(self) -> dict[str, object]:
+        complete = bool(self.page_rows) and all(
+            type(row.get("task_ordinal")) is int
+            and all(
+                name in row
+                for name in (
+                    "validated_request",
+                    "pre_request_exchange",
+                    "http_receipt",
+                    "decoded_json",
+                    "kline_page",
+                    "store_request",
+                    "add_input",
+                    "history_merge",
+                    "publication",
+                    "store_return",
+                )
+            )
+            for row in self.page_rows
+        )
+        return {
+            "enabled": self.observe_pages,
+            "grade": "UNMEASURED"
+            if not self.observe_pages
+            else "COMPLETE_TO_SNAPSHOT"
+            if complete and not self.page_unknown and not self.page_overflow
+            else "UNKNOWN",
+            "overflow": self.page_overflow,
+            "unsupported_or_ambiguous": self.page_unknown,
+            "rows": self.page_rows if self.observe_pages else None,
+            "shared_mask_open_at_snapshot": self.page_shared_owned,
+        }
+
+    def record_cost(self, edge: str, code: CodeType) -> None:
+        now = perf_counter_ns()
+        if edge == "START":
+            if code in self.cost_open:
+                self.cost_overlap = True
+            else:
+                self.cost_open[code] = now
+            return
+        started = self.cost_open.pop(code, None)
+        if started is None:
+            self.cost_overlap = True
+            return
+        elapsed = now - started
+        name = self.codes[code]
+        count, total, maximum = self.costs.get(name, (0, 0, 0))
+        self.costs[name] = count + 1, total + elapsed, max(maximum, elapsed)
+
+    def record(self, edge: str, code: CodeType, value: object = None) -> None:
+        if self.codes[code].startswith("COST_"):
+            self.record_cost(edge, code)
+            return
+        task = asyncio.current_task()
+        identity = 0 if task is None else id(task)
+        ordinal = self.tasks.get(identity)
+        if ordinal is None:
+            if len(self.tasks) == 32:
+                self.overflow = True
+                return
+            ordinal = self.tasks[identity] = len(self.tasks) + 1
+        elapsed = perf_counter_ns() - self.started_ns
+        if len(self.events) < 128:
+            self.events.append((ordinal, self.codes[code], edge, elapsed))
+        else:
+            self.overflow = True
+        if self.codes[code] == "FAULT" and type(value) is TransportFault:
+            if len(self.faults) < 16:
+                self.faults.append(
+                    (
+                        ordinal,
+                        value.phase.value,
+                        value.fault_class.value,
+                        value.reason.value,
+                        elapsed,
+                    )
+                )
+            else:
+                self.overflow = True
+
+    def begin(self, code: CodeType, _offset: int) -> None:
+        if code in self.page_codes:
+            self.page_event("START", code, sys._getframe(1))
+            return
+        self.record("START", code)
+
+    def returned(self, code: CodeType, _offset: int, value: object) -> None:
+        if code in self.page_codes:
+            self.page_event("RETURN", code, sys._getframe(1), value)
+            return
+        self.record("RETURN", code, value)
+
+    def data(self) -> dict[str, object]:
+        return {
+            "events": self.events,
+            "faults": self.faults,
+            "overflow": self.overflow,
+            "in_flight_at_entry": self.in_flight_at_entry,
+            "max_concurrent": self.max_concurrent,
+            "cost_observer_enabled": self.observe_cost,
+            "cost_measurement": "INCLUSIVE_PREFIX_OVERHEAD_UNQUALIFIED"
+            if self.observe_cost
+            else "UNMEASURED",
+            "cost_count_total_max_ns": self.costs if self.observe_cost else None,
+            "cost_open": tuple(self.codes[code] for code in self.cost_open)
+            if self.observe_cost
+            else None,
+            "cost_overlap": self.cost_overlap if self.observe_cost else None,
+            "monitoring_masks": self.monitoring_masks,
+            "page_observation": self.page_data(),
+        }
+
+
+@contextmanager
+def _observe_original_http(
+    transport: Httpx2Transport, *, observe_cost: bool = True, observe_pages: bool = False
+) -> Iterator[_OriginalHttpObservation]:
+    """Fixed I/O data; cost observation is test DATA, never a runtime decision."""
+    codes = {
+        Httpx2Transport._guarded.__code__: "GUARDED",
+        Httpx2Transport._exchange.__code__: "EXCHANGE",
+        Httpx2Transport._send_on.__code__: "SEND_ON",
+        Httpx2Transport._collect.__code__: "COLLECT",
+        Httpx2Transport._to_fault.__code__: "FAULT",
+    }
+    cost_codes = {
+        VerdictPublisher.run_pass.__code__: "COST_QUALITY_PASS",
+        OwnedMarketController._publish.__code__: "COST_RISK_PUBLISH",
+        _copy_market_value.__code__: "COST_TYPED_COPY",
+    }
+    all_codes = {**codes, **cost_codes}
+    if observe_cost:
+        codes.update(cost_codes)
+    observation = _OriginalHttpObservation(
+        codes,
+        perf_counter_ns(),
+        transport._in_flight,
+        transport._settings.max_concurrent_requests,
+        observe_cost=observe_cost,
+        observe_pages=observe_pages,
+    )
+    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+    assert available
+    tool = available[0]
+    page_masks = observation.page_configuration(tool, all_codes)
+    sys.monitoring.use_tool_id(tool, "original-http-native-diagnostic")
+    callbacks = (
+        (sys.monitoring.events.PY_START, observation.begin),
+        (sys.monitoring.events.PY_RETURN, observation.returned),
+        *(((sys.monitoring.events.LINE, observation.page_line),) if observe_pages else ()),
+    )
+    timer = threading.Timer(10, faulthandler.dump_traceback, kwargs={"all_threads": True})
+    timer.daemon = True
+    installed_codes: list[CodeType] = []
+    installed_callbacks: list[int] = []
+    try:
+        global_before = sys.monitoring.get_events(tool)
+        local_before = tuple(
+            (name, sys.monitoring.get_local_events(tool, code)) for code, name in all_codes.items()
+        )
+        assert global_before == 0
+        assert all(mask == 0 for _name, mask in local_before)
+        for event, callback in callbacks:
+            sys.monitoring.register_callback(tool, event, callback)
+            installed_callbacks.append(event)
+        flags = sys.monitoring.events.PY_START | sys.monitoring.events.PY_RETURN
+        for code, mask in (dict.fromkeys(codes, flags) | page_masks).items():
+            sys.monitoring.set_local_events(tool, code, mask)
+            installed_codes.append(code)
+        global_active, local_active = (
+            sys.monitoring.get_events(tool),
+            tuple(
+                (name, sys.monitoring.get_local_events(tool, code))
+                for code, name in all_codes.items()
+            ),
+        )
+        expected = {
+            name: page_masks.get(code, flags if code in codes else 0)
+            for code, name in all_codes.items()
+        }
+        qualified = global_active == 0 and all(
+            mask == expected[name] for name, mask in local_active
+        )
+        observation.monitoring_masks = {
+            "global_before": global_before,
+            "local_before": local_before,
+            "global_active": global_active,
+            "local_active": local_active,
+            "expected": expected,
+            "qualified": qualified,
+        }
+        assert qualified, "COST_OBSERVER_MASKS_UNCONFIRMED"
+        timer.start()
+        yield observation
+    finally:
+        active_error = sys.exception()
+        timer.cancel()
+        if timer.ident is not None:
+            timer.join(timeout=1)
+        observation.page_retire()
+        for code in installed_codes:
+            sys.monitoring.set_local_events(tool, code, 0)
+        for event in installed_callbacks:
+            sys.monitoring.register_callback(tool, event, None)
+        retired = sys.monitoring.get_events(tool) == 0 and all(
+            sys.monitoring.get_local_events(tool, code) == 0 for code in all_codes
+        )
+        observation.monitoring_masks["retired"] = retired
+        sys.monitoring.free_tool_id(tool)
+        assert not timer.is_alive()
+        assert sys.monitoring.get_tool(tool) is None
+        if not retired and active_error is None:
+            raise AssertionError("COST_OBSERVER_RETIREMENT_UNCONFIRMED")
+
+
 class _NativeHubReads(HubRiskInputs):
     """Test DATA port: inherit original projections without a legacy account alias."""
 
@@ -584,7 +1659,7 @@ def _registered_timing(active: read_cases._Active) -> ExecTiming:
         recv_window_write_ms=number("exec.recv_window_write_ms"),
         acceptance_margin_ms=number("exec.acceptance_margin_ms"),
         gate_write_timeout_ms=number("exec.gate.write_timeout_ms"),
-        max_clock_uncertainty_ms=number("time.max_uncertainty_ms"),
+        max_clock_uncertainty_ms=active.case.clock.service.policy.max_uncertainty_ms,
     )
 
 
@@ -603,7 +1678,11 @@ class _ControlledManualChain:
 
 @asynccontextmanager
 async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composition and its ownership remain in one test helper.
-    active: read_cases._Active, initial: InitialInputs
+    active: read_cases._Active,
+    initial: InitialInputs,
+    *,
+    observe_cost: bool = True,
+    observe_pages: bool = False,
 ) -> AsyncIterator[_ControlledManualChain]:
     case = active.case
     settings = case.runtime._settings
@@ -624,149 +1703,394 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
     assert audit_ok
     case.peer_quiet[0] = False
     case.peer_emitting[0] = True
-    with _declared_history_peer(initial) as pages:
+    http_owner = case.public_source._bundle._transport
+    assert type(http_owner) is Httpx2Transport
+    with (
+        _declared_history_peer(initial) as pages,
+        _declared_native_streams(active, initial),
+        _observe_original_http(
+            http_owner, observe_cost=observe_cost, observe_pages=observe_pages
+        ) as http_trace,
+    ):
         async with case.wiring.paper_runtime(case.clock) as market:
             source = market.hub._store._source_operations._sink
             assert type(source) is original_market_source.BinanceMarketSource
             assert source._controller is case.owner.market_source()
             await case.clock.market.fetch_instrument_risk(ContractVenue.USD_M)
+            streams = initial[1]
+            prior_peers = tuple(
+                peer
+                for server in (streams.fstream, streams.dstream)
+                if server is not None
+                for peer in server.peers
+            )
             await market.hub.start()
-            market.hub.watch((intent.symbol,))
-            await case.clock.metered_rest.fetch_server_time()
-            cutoff = market.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-            while True:
-                candles = market.hub.candles
-                coverage = (
-                    None if candles is None else candles.coverage(intent.symbol, Timeframe.D1)
-                )
-                if (
-                    coverage is not None
-                    and coverage.count >= case.wiring.market_settings().history.min_days
-                    and not coverage.incomplete
-                    and market.hub.view.verdict(intent.symbol).gate_open
-                ):
-                    break
-                assert market.clock.monotonic_ns() < cutoff, (
-                    "actual native history/quality unavailable"
-                )
-                await asyncio.sleep(0.002)
-            assert pages, "history must have crossed the real HTTP peer"
-            funding = NativePaperFunding(source, (intent.instrument_key,))
             try:
-                await funding.refresh(
-                    intent.instrument_key, deadline_ns=cutoff, max_age_ns=3 * NS_PER_S
-                )
-                reads = _NativeHubReads(active, market.hub, funding)
-                instruments = OwnedInstruments(case.owner.market_source())
-                brackets = SyntheticBrackets(instruments)
-                snapshot = market.hub.view.symbol(intent.symbol)
-                assert snapshot is not None
-                depth = await market.hub.depth_snapshot(intent.symbol, 1000)
-                reads.depths[intent.instrument_key] = depth_sample(
-                    intent.symbol,
-                    reads.moment(depth.taken_mono_ns),
-                    depth.snapshot.bids,
-                    depth.snapshot.asks,
-                    bids_whole=len(depth.snapshot.bids) < depth.limit,
-                    asks_whole=len(depth.snapshot.asks) < depth.limit,
-                    band_fraction=DEPTH_BAND_FRACTION,
-                    contract_size=snapshot.record.contract_size,
-                    contract_value=None,
-                )
-                # Stop only the declared test peer, then observe its actual
-                # native reception drain. No production Root/clock is frozen.
-                case.peer_quiet[0] = True
-                case.peer_emitting[0] = False
-                await asyncio.sleep(2 * controlled_peer.PUSH_EVERY_S)
-                received = original_bootstrap._actual_native_mark(source)
-                await asyncio.sleep(controlled_peer.PUSH_EVERY_S)
-                assert original_bootstrap._actual_native_mark(source) == received
-                current = case.owner.read(RiskBook.PAPER)
-                assert current is not None
-                source2 = await case.owner.capture_source_async(current.stamp)
-                ceilings = _ActualPolicyCeilings(source2)
-                bounds = PaperLeverageBound(
-                    RiskBook.PAPER,
-                    guard=ceilings,
-                    brackets=brackets,
-                    clock=RepositoryClock(case.owner),
-                )
-                collector = RiskCollector(
-                    case.owner,
-                    venues={
-                        VenueId.BINANCE: VenueSources(
-                            account=_NoLegacyAccount(),
-                            instruments=instruments,
-                            brackets=brackets,
-                            fees=active.configured,
-                            candles=reads,
-                            depth=reads,
-                            sessions=reads,
-                            quotes=reads,
-                            funding=reads,
-                            status=_ControlledVenueStatus(reads, source2),
-                        )
-                    },
-                    operating=_ScriptedOperatingPort(cycle, reads, db_ok, audit_ok),
-                    clock=RepositoryClock(case.owner),
-                    terms=policy_terms_from_settings(settings),
-                    offline_limits=RiskLimitSet.from_values(
-                        settings.values, status=LimitSetStatus.REGISTRY_DEFAULT
-                    ),
-                    guards=GuardSources(virtual_leverage={RiskBook.PAPER: bounds}),
-                    stage_a=source.collect_stage_a,
-                )
-                risk = RiskEngine(case.owner, collector, release_sha256=risk_release_sha256())
-                intake = IntentIntake(risk)
-                scope = VenueScope(
-                    book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=intent.venue
-                )
-                plans = NativePaperPlans(
-                    runtime=case.runtime,
-                    financial=case.financial,
-                    clock_bundle=case.clock,
-                    market=source,
-                    intake=intake,
-                    scope=scope,
-                )
-                publication = NativePaperEntryPublication(
-                    runtime=case.runtime, risk=risk, plans=plans
-                )
-                admission = NativePaperEntryAdmission(
-                    runtime=case.runtime, risk=risk, publication=publication
-                )
-                records = NativePaperOrderRecords(case.runtime, admission)
-                unavailable = _NoVenueAcknowledgement()
-                venue = plans._owned().venue
-                assert type(venue) is PaperVenue
-                engine = ExecEngine(
-                    clock=case.paper.owner.clock,
-                    journal=records,
-                    writes=venue,
-                    rows=WRITE_TABLE,
-                    admission=admission,
-                    plans=plans,
-                    uncertainty=_ActualUncertainty(case.clock),
-                    orders=records,
-                    oms=unavailable,
-                    outcomes=unavailable,
-                    occupancy=_ActualPaperOccupancy(records),
-                    intake=intake,
-                    timing=_registered_timing(active),
-                    boot_id=read_boot_id(),
-                    settlement=records,
-                )
-                engine.bind_order_machine(records)
-                records.bind_engine(engine)
-                try:
-                    yield _ControlledManualChain(
-                        active, risk, intake, plans, admission, records, engine, cycle, intent
+                await case.clock.metered_rest.fetch_server_time()
+                cutoff = market.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                while market.hub.view.symbol(intent.symbol) is None:
+                    assert market.clock.monotonic_ns() < cutoff, (
+                        "actual native listing unavailable before watch admission"
                     )
+                    await asyncio.sleep(0.002)
+                watch_result = market.hub.watch((intent.symbol,))
+                assert intent.symbol in (*watch_result.added, *watch_result.already)
+                assert not watch_result.unknown
+                assert not watch_result.not_trading
+                assert not watch_result.over_limit
+                while True:
+                    candles = market.hub.candles
+                    coverage = (
+                        None if candles is None else candles.coverage(intent.symbol, Timeframe.D1)
+                    )
+                    if (
+                        coverage is not None
+                        and coverage.count >= case.wiring.market_settings().history.min_days
+                        and not coverage.incomplete
+                        and market.hub.view.verdict(intent.symbol).gate_open
+                    ):
+                        break
+                    if market.clock.monotonic_ns() >= cutoff:
+                        verdict = market.hub.view.verdict(intent.symbol)
+                        quality_data: dict[str, object] = {"grade": "UNKNOWN"}
+                        try:
+                            paired_quality = market.hub._store._published_quality_values()
+                        except ValueError:
+                            paired_quality = None
+                        if paired_quality is not None:
+                            paired_symbols, paired_global = paired_quality
+                            evidence_keys = {
+                                "age_ms",
+                                "bad",
+                                "counted",
+                                "cover_age_ms",
+                                "deadline_ms",
+                                "deviation_cbps",
+                                "excess_ms",
+                                "frames",
+                                "lag_p95_ms",
+                                "lag_plus_uncertainty_ms",
+                                "limit_ms",
+                                "local_update_id",
+                                "loop_p99_ms",
+                                "minimum",
+                                "mismatch_streak",
+                                "proof_age_ms",
+                                "proof_pending",
+                                "rate_milli",
+                                "reconnects",
+                                "rest_update_id",
+                                "resyncs",
+                                "rtt_fapi_ms",
+                                "rtt_dapi_ms",
+                                "samples",
+                                "scored",
+                                "silence_ms",
+                                "storm_n",
+                                "verify_age_ms",
+                                "waited_ms",
+                            }
+                            quality_supported = (
+                                paired_symbols.get(intent.symbol) is verdict
+                                and paired_global.as_of_mono_ns == verdict.as_of_mono_ns
+                                and len(paired_global.inputs) == 6
+                                and len(verdict.inputs) <= 6
+                                and len(paired_global.reasons) <= 16
+                                and len(paired_global.ntc_codes) <= 6
+                                and all(
+                                    len(row.reasons) <= 16
+                                    and len(row.evidence) <= 16
+                                    and all(
+                                        type(name) is str
+                                        and name in evidence_keys
+                                        and type(number) is int
+                                        and -(1 << 63) <= number < (1 << 63)
+                                        for name, number in row.evidence
+                                    )
+                                    for row in (*paired_global.inputs, *verdict.inputs)
+                                )
+                            )
+                            if quality_supported:
+                                quality_data = {
+                                    "grade": "BOUNDED_SAME_PUBLISHED_PASS",
+                                    "same_stored_symbol": True,
+                                    "same_pass": True,
+                                    "global_state": paired_global.state.value,
+                                    "global_reasons": tuple(
+                                        reason.value for reason in paired_global.reasons
+                                    ),
+                                    "global_codes": tuple(
+                                        code.value for code in paired_global.ntc_codes
+                                    ),
+                                    "global_inputs": tuple(
+                                        (
+                                            row.kind.value,
+                                            row.state.value,
+                                            row.status.value,
+                                            tuple(reason.value for reason in row.reasons),
+                                            row.evidence,
+                                        )
+                                        for row in paired_global.inputs
+                                    ),
+                                    "symbol_inputs": tuple(
+                                        (
+                                            row.kind.value,
+                                            row.state.value,
+                                            row.status.value,
+                                            tuple(reason.value for reason in row.reasons),
+                                            row.evidence,
+                                        )
+                                        for row in verdict.inputs
+                                    ),
+                                }
+                        diagnostics = market.hub.diagnostics()
+                        keeper = diagnostics.keeper
+                        frame_coverage = tuple(
+                            (
+                                frame.value,
+                                None
+                                if candles is None
+                                or (covered := candles.coverage(intent.symbol, frame)) is None
+                                else (covered.count, covered.incomplete, len(covered.gaps)),
+                            )
+                            for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4)
+                        )
+                        books = tuple(
+                            (
+                                book.state.value,
+                                book.last_update_id,
+                                book.buffered_events,
+                                book.building,
+                            )
+                            for book in diagnostics.books
+                            if book.symbol == intent.symbol
+                        )
+                        peers = tuple(
+                            peer
+                            for server in (streams.fstream, streams.dstream)
+                            if server is not None
+                            for peer in server.peers
+                            if peer not in prior_peers
+                        )
+                        subscribed = {
+                            name: sum(
+                                name in json.loads(message).get("params", ())
+                                for peer in peers[:8]
+                                for message in peer.received[:100]
+                                if isinstance(message, str)
+                                and json.loads(message).get("method") == "SUBSCRIBE"
+                            )
+                            for name in ("btcusdt@depth@100ms", "btcusdt@kline_1m")
+                        }
+                        faults = tuple(sorted(diagnostics.sync.snapshot_faults.items()))
+                        page_counts = tuple(
+                            (frame.value, sum(page[0] == frame.value for page in pages))
+                            for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4, Timeframe.D1)
+                        )
+                        http_owner = case.public_source._bundle._transport
+                        http_fields = object.__getattribute__(http_owner, "__dict__")
+                        in_flight = http_fields.get("_in_flight")
+                        holders = http_fields.get("_holders")
+                        http_state = (
+                            type(http_owner).__name__,
+                            in_flight if type(in_flight) is int else None,
+                            len(holders) if type(holders) is set else None,
+                        )
+                        pytest.fail(
+                            "actual native history/quality unavailable; "
+                            f"coverage_count={None if coverage is None else coverage.count}; "
+                            "coverage_incomplete="
+                            f"{None if coverage is None else coverage.incomplete}; "
+                            f"coverage_gaps={None if coverage is None else len(coverage.gaps)}; "
+                            f"required_days={case.wiring.market_settings().history.min_days}; "
+                            f"http_pages={len(pages)}; state={verdict.state.value}; "
+                            f"HANDLER_GENERATED={tuple(pages[:32])}; "
+                            f"HANDLER_GENERATED_overflow={len(pages) > 32}; "
+                            f"watch_added={len(watch_result.added)}; "
+                            f"watch_already={len(watch_result.already)}; "
+                            f"watch_unknown={len(watch_result.unknown)}; "
+                            f"watch_not_trading={len(watch_result.not_trading)}; "
+                            f"watch_over_limit={len(watch_result.over_limit)}; "
+                            f"watched_count={len(market.hub.watched)}; "
+                            f"reasons={tuple(reason.value for reason in verdict.reasons)}; "
+                            f"codes={tuple(code.value for code in verdict.ntc_codes)}; "
+                            f"paired_quality={json.dumps(quality_data)}; "
+                            "boot_started="
+                            f"{None if keeper is None else keeper.bootstraps_started}; "
+                            "boot_complete="
+                            f"{None if keeper is None else keeper.bootstraps_complete}; "
+                            "boot_partial="
+                            f"{None if keeper is None else keeper.bootstraps_partial}; "
+                            f"boot_pages={None if keeper is None else keeper.bootstrap_pages}; "
+                            f"clock_unusable={None if keeper is None else keeper.clock_unusable}; "
+                            f"plan_refused={None if keeper is None else keeper.plan_refused}; "
+                            f"keeper_crashes={None if keeper is None else keeper.crashes}"
+                            f"; critical={frame_coverage}; books={books[:8]}; "
+                            f"books_overflow={len(books) > 8}; subscribed={subscribed}; "
+                            f"snapshots_requested={diagnostics.sync.snapshots_requested}; "
+                            f"snapshots_loaded={diagnostics.sync.snapshots_loaded}; "
+                            f"snapshots_failed={diagnostics.sync.snapshots_failed}; "
+                            f"snapshot_faults={faults}; history_pages={page_counts}; "
+                            f"http_peers={(initial[0].futures.origin, initial[0].coin_m.origin)}; "
+                            f"http_owner_inflight_holders={http_state}; "
+                            f"original_http_trace={json.dumps(http_trace.data())}; "
+                            f"peer_ports={tuple(p.connection.local_address for p in peers[:8])}; "
+                            f"peer_overflow={len(peers) > 8}; "
+                            f"control_overflow={any(len(p.received) > 100 for p in peers[:8])}"
+                        )
+                    await asyncio.sleep(0.002)
+                assert pages, "history must have crossed the real HTTP peer"
+                funding = NativePaperFunding(source, (intent.instrument_key,))
+                try:
+                    await funding.refresh(
+                        intent.instrument_key, deadline_ns=cutoff, max_age_ns=3 * NS_PER_S
+                    )
+                    reads = _NativeHubReads(active, market.hub, funding)
+                    instruments = OwnedInstruments(case.owner.market_source())
+                    brackets = SyntheticBrackets(instruments)
+                    snapshot = market.hub.view.symbol(intent.symbol)
+                    assert snapshot is not None
+                    depth = await market.hub.depth_snapshot(intent.symbol, 1000)
+                    reads.depths[intent.instrument_key] = depth_sample(
+                        intent.symbol,
+                        reads.moment(depth.taken_mono_ns),
+                        depth.snapshot.bids,
+                        depth.snapshot.asks,
+                        bids_whole=len(depth.snapshot.bids) < depth.limit,
+                        asks_whole=len(depth.snapshot.asks) < depth.limit,
+                        band_fraction=DEPTH_BAND_FRACTION,
+                        contract_size=snapshot.record.contract_size,
+                        contract_value=None,
+                    )
+                    # Stop only the declared test peer, then observe its actual
+                    # native reception drain. No production Root/clock is frozen.
+                    case.peer_quiet[0] = True
+                    case.peer_emitting[0] = False
+                    await asyncio.sleep(2 * controlled_peer.PUSH_EVERY_S)
+                    received = original_bootstrap._actual_native_mark(source)
+                    await asyncio.sleep(controlled_peer.PUSH_EVERY_S)
+                    assert original_bootstrap._actual_native_mark(source) == received
+                    current = case.owner.read(RiskBook.PAPER)
+                    assert current is not None
+                    source2 = await case.owner.capture_source_async(current.stamp)
+                    ceilings = _ActualPolicyCeilings(source2)
+                    bounds = PaperLeverageBound(
+                        RiskBook.PAPER,
+                        guard=ceilings,
+                        brackets=brackets,
+                        clock=RepositoryClock(case.owner),
+                    )
+                    collector = RiskCollector(
+                        case.owner,
+                        venues={
+                            VenueId.BINANCE: VenueSources(
+                                account=_NoLegacyAccount(),
+                                instruments=instruments,
+                                brackets=brackets,
+                                fees=active.configured,
+                                candles=reads,
+                                depth=reads,
+                                sessions=reads,
+                                quotes=reads,
+                                funding=reads,
+                                status=_ControlledVenueStatus(reads, source2),
+                            )
+                        },
+                        operating=_ScriptedOperatingPort(cycle, reads, db_ok, audit_ok),
+                        clock=RepositoryClock(case.owner),
+                        terms=policy_terms_from_settings(settings),
+                        offline_limits=RiskLimitSet.from_values(
+                            settings.values, status=LimitSetStatus.REGISTRY_DEFAULT
+                        ),
+                        guards=GuardSources(virtual_leverage={RiskBook.PAPER: bounds}),
+                        stage_a=source.collect_stage_a,
+                    )
+                    risk = RiskEngine(case.owner, collector, release_sha256=risk_release_sha256())
+                    intake = IntentIntake(risk)
+                    scope = VenueScope(
+                        book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=intent.venue
+                    )
+                    plans = NativePaperPlans(
+                        runtime=case.runtime,
+                        financial=case.financial,
+                        clock_bundle=case.clock,
+                        market=source,
+                        intake=intake,
+                        scope=scope,
+                    )
+                    publication = NativePaperEntryPublication(
+                        runtime=case.runtime, risk=risk, plans=plans
+                    )
+                    admission = NativePaperEntryAdmission(
+                        runtime=case.runtime, risk=risk, publication=publication
+                    )
+                    records = NativePaperOrderRecords(case.runtime, admission)
+                    unavailable = _NoVenueAcknowledgement()
+                    venue = plans._owned().venue
+                    assert type(venue) is PaperVenue
+                    engine = ExecEngine(
+                        clock=case.paper.owner.clock,
+                        journal=records,
+                        writes=venue,
+                        rows=WRITE_TABLE,
+                        admission=admission,
+                        plans=plans,
+                        uncertainty=_ActualUncertainty(case.clock),
+                        orders=records,
+                        oms=unavailable,
+                        outcomes=unavailable,
+                        occupancy=_ActualPaperOccupancy(records),
+                        intake=intake,
+                        timing=_registered_timing(active),
+                        boot_id=read_boot_id(),
+                        settlement=records,
+                    )
+                    engine.bind_order_machine(records)
+                    records.bind_engine(engine)
+                    try:
+                        yield _ControlledManualChain(
+                            active, risk, intake, plans, admission, records, engine, cycle, intent
+                        )
+                    finally:
+                        admission.close()
                 finally:
-                    admission.close()
+                    funding.close()
             finally:
-                funding.close()
+                try:
+                    await market.hub.stop()
+                    assert not market.hub.running
+                    assert market.hub.live_tasks == 0
+                finally:
+                    await _reap_new_market_peers(streams, prior_peers)
     cycle.finish()
+
+
+async def _reap_new_market_peers(
+    streams: controlled_peer.LoopbackStreams, prior: tuple[ScriptedPeer, ...]
+) -> None:
+    """Close only this helper's accepted peers on their actual original server loop."""
+    peers = tuple(
+        peer
+        for server in (streams.fstream, streams.dstream)
+        if server is not None
+        for peer in server.peers
+        if peer not in prior
+    )
+    loop = streams._loop
+    assert loop is not None
+
+    async def close_owned() -> None:
+        for peer in peers:
+            if not peer.finished.is_set():
+                peer.abort()
+        await asyncio.gather(*(peer.connection.wait_closed() for peer in peers))
+        await asyncio.gather(*(peer.finished.wait() for peer in peers))
+        assert all(peer.finished.is_set() for peer in peers)
+
+    physical = asyncio.run_coroutine_threadsafe(close_owned(), loop)
+    await asyncio.wait_for(
+        asyncio.shield(asyncio.wrap_future(physical)), FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    )
 
 
 @dataclass

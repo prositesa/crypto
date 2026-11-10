@@ -10,7 +10,8 @@ import asyncio
 import http.client
 import socket
 import threading
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
+from typing import cast
 
 import httpcore2
 import pytest
@@ -477,3 +478,97 @@ def test_loopback_stop_joins_worker_published_during_acceptor_shutdown(
         _cleanup_shutdown_race(
             server, workers, peer, (publish_worker, release_worker), original_join
         )
+
+
+async def _httpx2_retirement_outcome(
+    httpx2_harness: Harness,
+    monkeypatch: pytest.MonkeyPatch,
+    server: LoopbackServer,
+    peer_eof: threading.Event,
+    termination: str,
+) -> tuple[bool, bool, int]:
+    loop = asyncio.get_running_loop()
+    original = cast(
+        "Callable[..., Awaitable[tuple[asyncio.Transport, asyncio.BaseProtocol]]]",
+        loop.create_connection,
+    )
+    connected: list[asyncio.Transport] = []
+    caller: asyncio.Task[HttpResponse] | None = None
+
+    async def connect(
+        *args: object, **kwargs: object
+    ) -> tuple[asyncio.Transport, asyncio.BaseProtocol]:
+        actual = await original(*args, **kwargs)
+        connected.append(actual[0])
+        if termination == "caller_cancel":
+            assert caller is not None
+            loop.call_soon(caller.cancel)
+        return actual
+
+    monkeypatch.setattr(loop, "create_connection", connect)
+    transport = _httpx2(httpx2_harness, server.origin)
+    try:
+        caller = asyncio.create_task(
+            transport.send(get(server.origin), deadlines(read_ms=9_000, total_ms=500))
+        )
+        if termination == "caller_cancel":
+            with pytest.raises(asyncio.CancelledError):
+                await caller
+        elif termination == "total_deadline":
+            with pytest.raises(TransportFault) as caught:
+                await caller
+            assert caught.value.phase is FaultPhase.READ
+            assert caught.value.fault_class is FaultClass.TIMEOUT
+        else:
+            response = await caller
+            assert response.status == 200
+            assert response.body == b'{"ok":true}'
+        # Original close must retire the actual client, not just set idle/closed.
+        await transport.aclose()
+        closed = all(item.is_closing() for item in connected)
+        eof = termination == "response" or await asyncio.to_thread(peer_eof.wait, BOUNDED_WAIT_S)
+        return closed, eof, len(connected)
+    finally:
+        if caller is not None and not caller.done():
+            caller.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await caller
+        await transport.aclose()
+        for item in connected:
+            item.close()
+        # Complete only the exact transports owned by this local regression.
+        await asyncio.sleep(0)
+
+
+@pytest.mark.parametrize("termination", ["caller_cancel", "total_deadline", "response"])
+def test_httpx2_real_connection_is_retired_before_request_completion(
+    httpx2_harness: Harness, monkeypatch: pytest.MonkeyPatch, termination: str
+) -> None:
+    """Actual socket handoff, body deadline and healthy completion retain no live socket.
+
+    Cancellation is scheduled only after the original loop returns its real transport.
+    It therefore tests the library's connect-task-group handoff, not a fake client close.
+    The recorded pre-cleanup result is the oracle; finally closes only our exact handles
+    on a failing baseline so the regression does not add unrelated teardown warnings.
+    """
+    peer_eof = threading.Event()
+
+    def await_eof(conn: Conn) -> None:
+        try:
+            while conn.sock.recv(4096):
+                pass
+            peer_eof.set()
+        except TimeoutError:
+            pass
+        finally:
+            conn.close()
+
+    server = httpx2_harness.server(respond() if termination == "response" else await_eof)
+
+    closed, eof, count = run(
+        _httpx2_retirement_outcome(httpx2_harness, monkeypatch, server, peer_eof, termination)
+    )
+    assert count == 1
+    assert closed, "original request/client close left its real connection open"
+    assert eof, "original request/client close did not deliver EOF to its real peer"
+    assert server.connections == 1

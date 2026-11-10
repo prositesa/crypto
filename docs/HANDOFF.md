@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- UID: دُمج المصدر الحالي في فرع نسخ الجودة مع حفظ التعارضات؛ المنتج لم يتغير بعد. خط النسخ الأصلي مثبت بفحص سابق؛ يجري تثبيت منشأ الدوال قبل إزالة النسخة الوسطى، ولا اختبارات أو تشغيل جديد.
+
 - Recon: تشخيص الصفحات جاهز لمراجعة المصدر بعد ثبوت المطابقة والفحوص الساكنة و١٥ ضابط آلية محليًا. تشغيل المنتج الفعلي لم يُعد؛ البيانات الناقصة تبقى مجهولة، وRoot يملك التأهيل ثم الحالة الفاشلة الواحدة. المنتج والساعة والحدود باقية.
 
 - فُصلت الإخفاقات الثلاثة عن19حالة ناجحة محفوظة: تصحيح استعادة fixture التمويل جاهز، ومراقب تخصيص المقبس الموجود أُضيف للحالة السلبية فقط. فحوص المصدر ناجحة؛ التالي تأهيل النسخة المنفصلة ثم الحالات الفاشلة فقط، بلا تغيير للمنتج أو الساعة أو الحدود.
@@ -52,6 +54,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+QUALITY COPY SOURCE SUCCESSOR RUNNING: UID / Root01a187fc / win-naji; codex/p5-quality-copy-baseline. Root lease ab01ec573: ordinary integrate exact3deba021 before source; own only Domain/admin/risk market_source.py and existing quality-copy test plus scoped docs. Preserve d312 actual5PASS and whole1329PASS1H3FAIL historical; remove only middle full copy, retain Store first and strict terminal copies, all authority/CAS/detachment guards. No inode controls, function moves, tests/native/PG/build by author. Ordinary3de integration81a7112cd complete; source3 exact; all3HF conflict stages saved. Finite cold-origin boundary under Root disposition; no product edits yet. NEXT finite original-metadata guarded record/helper, static/inverse freeze for Root.
 
 ANSWER 2026-11-10 07:57 UTC Recon /root/recon_takeover /win-naji: PAGE TEST diagnostic SOURCE freeze checkpoint after Root7c75 claim e6d915; original d456WIP/failedpreps retained. ONLY3TEST nodes/neededimports/defaultpagesFalse/solefailedpositive pagesTrue-costFalse. Wholeold569 assertions/class/function inversefd1304 +finalnew-method supplement02a71fd4 exact; 7product anchors/ALLotherSource/tool/config/61peer/Clock/30s unchanged. Current Ruff/format/Mypy3 GREENe569bf1e; actual CP3.14.6 CAPI/scalar-DATA mechanisms15 GREEN0531f516/tools+masks restored, including PUBLISHED/STALE DATA, errors/cancel, cap32prefix,sharedprestate,foreigngetter0. All six smoke producers are explicit standaloneDATA, not nativeCode/owner/runtime permission. Native6Code binding/realreceipt/cause UNRUN. Fixedoriginal line411 actualvalidated query+originalpreExchange UTC, HTTPreceipt→JSON→KlinePage→HistoryMerge→scopedpublication,32rows; missing/overflow/ambiguous UNKNOWN, no global writes or retainedframes/body/prices. Next E11 SAMEbatch source review +Root currentqualification/ONE changed failedcase dispatch; NO authorPG/pytest/native, no14/4cold/3/19/firstPRIMARY replay or performance/5-6claim. Packet owned-cleanup-v1/page-receipt-v1/FROZEN.json follows exactcommit.
 
@@ -1644,4 +1648,5 @@ namespaces with the gate's own leg environments, and judges them with the gate's
 `observe()`/`compare()` against `scripts/linux_ledger.json`. The laptop's Docker gate stays the
 authority.
 
-QUALITY COPY SOURCE SUCCESSOR RUNNING: UID / Root01a187fc / win-naji; codex/p5-quality-copy-baseline. Root lease ab01ec573: ordinary integrate exact3deba021 before source; own only Domain/admin/risk market_source.py and existing quality-copy test plus scoped docs. Preserve d312 actual5PASS and whole1329PASS1H3FAIL historical; remove only middle full copy, retain Store first and strict terminal copies, all authority/CAS/detachment guards. No inode controls, function moves, tests/native/PG/build by author. NEXT integrate then finite original-metadata guarded record/helper, static/inverse freeze for Root.
+
+| P5 quality copy source successor | UID / Root01a187fc / win-naji; codex/p5-quality-copy-baseline | RUNNING ordinary3de integrated81a7112cd, source3 exact, d312 baseline5PASS retained; finite defining-origin before callback under Root disposition. NO product edit/test/PG/native; exact 3Source+test/docs lease. NEXT guarded record/helper then static/inverse freeze. |

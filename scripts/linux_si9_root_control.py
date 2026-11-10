@@ -2087,7 +2087,7 @@ ROUTE_B_ORACLE_NAMES = frozenset(
         "_root_si9b_retire",
     }
 )
-ROUTE_B_ORACLE_AST_SHA256 = "0f9fc39432a81f50f912658b98dc269ed3975732c50b6bd395d2ceb7c3ad8af2"
+ROUTE_B_ORACLE_AST_SHA256 = "da70b272791527374912b3661323a2d2b118e1e801da5c1c1b6d73d0451660f5"
 ROUTE_B_NATIVE_ASSERTIONS = 135
 ROUTE_B_LAYOUT = ("/data/si9b", "/data/si9b-xfer")
 # Each case its own literal timer (ROOT Q6), never enlarged without a measurement.

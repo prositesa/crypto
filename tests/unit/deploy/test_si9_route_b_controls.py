@@ -1481,10 +1481,12 @@ def _si9b_retire(  # noqa: C901, PLR0912, PLR0915 -- One fixed retirement.
     foreign = (
         ["ROOT_ACCEPTED_O6_REQUIRED"]
         if acceptance is None
-        else (
-            _si9b_owned(tables, before, acceptance)
-            + _si9b_o6_foreign(acceptance, before)
-            + _si9b_transfer_foreign(tables, acceptance, before)
+        else sorted(
+            set(
+                _si9b_owned(tables, before, acceptance)
+                + _si9b_o6_foreign(acceptance, before)
+                + _si9b_transfer_foreign(tables, acceptance, before)
+            )
         )
     )
     if any(

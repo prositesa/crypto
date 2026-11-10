@@ -1939,3 +1939,8 @@ The user said: «خفف اعتمادك على كلاودي شوي». Decision RE
 ## 2026-11-10 - Suspend Claude inbox polling during the solo continuation
 
 The user said: «مايحتاج تشغل رسايل التحقق مع كلاودي الان لان الكل وقف مافي غيرك يشتغل». Decision SOLO-NO-CLAUDE-POLL-20261110: suspend the Claude coordination inbox watcher, repeated --once polling and ACK work while the external assistants are stopped. Preserve the existing tools and unread state; no --seed or invented answer. Root continues all inherited Phase5/6 work without waiting for Claude. Resume live coordination when an external assistant actually returns. Existing Root helper ownership, gates and final acceptance remain unchanged. The exact-process inventory found no live Codex watcher, and former session53906 no longer exists; no unrelated process was stopped.
+
+
+## 2026-11-10 — SI9 log capacity after local preservation
+
+SI9-LOG-CAPACITY-20261110: المستخدم وافق: «نعم، احفظ النسخة وارفع السعة». النطاق المحدد: حفظ نسخة من سجل الراوتر الحالي على NVMe دون إرسال محتواه للمساعد، والتحقق من وجودها وحجمها غير الصفري، ثم رفع سعة إجراء memory الموجود من١٠٠٠ إلى٤٠٩٦ سطرًا والتحقق. ينفّذ المستخدم الأوامر واحدًا واحدًا. يتجاوز هذا فقط عبارة No log setting is changed في بروتوكول SI9، ولا يغيّر موضوعات السجل أو وجهاته أو حد٤٠٩٦ أو صلاحيات التشغيل والنشر. لا تصغير أو مسح تلقائي للسجل، ولا موافقة Root على الأدوار أو نقل الحزمة ضمن هذا القرار.

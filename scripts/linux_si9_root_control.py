@@ -2254,6 +2254,16 @@ def run_route_b(case: str) -> dict[str, Any]:
     pins = {name: protected_hash(root / name) for name in names}
     namespace, source, kat = _route_b_oracle(work)
     entry = namespace["_root_" + case.replace("-", "_")]
+    acceptance_raw = os.environ.get("SI9B_ACCEPTANCE_JSON", "")
+    acceptance = namespace["_si9b_acceptance"](
+        acceptance_raw,
+        case,
+        {
+            ROUTE_B_SOURCE: source,
+            "scripts/linux_si9_root_control.py": pins["linux_si9_root_control.py"],
+            "scripts/linux_gate.py": pins["linux_gate.py"],
+        },
+    )
     reader = writer = timer = -1
     pid = 0
     reaped = False
@@ -2280,7 +2290,7 @@ def run_route_b(case: str) -> dict[str, Any]:
             try:
                 os.close(timer)
                 os.close(reader)
-                entry(writer)
+                entry(writer, *(() if acceptance is None else (acceptance,)))
                 sys.stdout.flush()
                 sys.stderr.flush()
                 status = 0
@@ -2303,6 +2313,9 @@ def run_route_b(case: str) -> dict[str, Any]:
             "format": ROUTE_B_FORMAT,
             "case": case,
             "qualification": ROUTE_B_QUALIFICATION,
+            "acceptance_sha256": hashlib.sha256(acceptance_raw.encode("ascii")).hexdigest()
+            if acceptance_raw
+            else None,
             "source": pins,
             "oracle_source_sha256": source,
             "kat_sha256": kat,

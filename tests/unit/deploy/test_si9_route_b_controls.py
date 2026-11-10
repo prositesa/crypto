@@ -104,6 +104,16 @@ def _si9b_tables() -> dict[str, Any]:
             "exit 75\n"
         ),
     }
+    # One actual owned child runs the entire original producer, including its original sleep.
+    # Its wait result is not a claim about the later RouterOS container exit.
+    tools["probe.sh"] = (
+        "#!/bin/sh\n(\n"
+        + tools["probe.sh"].removeprefix("#!/bin/sh\n")
+        + ") &\nprobe_pid=$!\n"
+        + 'if wait "$probe_pid"; then probe_rc=0; else probe_rc=$?; fi\n'
+        + 'printf "SI9B-PROBE-RESULT child %s\\n" "$probe_rc"\n'
+        + 'exit "$probe_rc"\n'
+    )
     o0 = {
         "layout": "LAYOUT",
         "tool": "TOOL",
@@ -111,18 +121,22 @@ def _si9b_tables() -> dict[str, Any]:
         "ws-si2": "EMPTY",
         "wsx-pos": "EMPTY",
         "wsx": "PREPARED_EMPTY",
-        "fresh": "PREPARED_EMPTY",
+        "fresh": "PRECREATED_UNSAFE",
         "sb": "EMPTY",
         "oldvault": "KAT_FIXTURE",
         "link-sbox": "EMPTY",
         "link-attest": "EMPTY",
-        "xfer": "TRANSFER",
+        "xfer": "TRANSFER_STAGE1",
+        "opaque": "OPAQUE_DIRS_ONLY",
     }
     return {
         "data": "/data",
         "layout": "si9b",
         "xfer": "si9b-xfer",
         "tar": "trader-vps-si9b-arm64.tar",
+        "opaque_root": "si9b-52a28134",
+        "opaque_rows": ("", "ws", "wsx", "sbox", "probe", "layers"),
+        "kit_stage1": ("01-setup.rsc",),
         "kit": [
             "01-setup.rsc",
             "02-probe.rsc",
@@ -134,6 +148,7 @@ def _si9b_tables() -> dict[str, Any]:
             "08-sbox-restart.rsc",
             "09-rollback.rsc",
             "10-files.rsc",
+            "S-probe.rsc",
             "S-sbox.rsc",
             "S-ws.rsc",
             "S-wsx.rsc",
@@ -180,6 +195,8 @@ def _si9b_tables() -> dict[str, Any]:
             ["wsx-out", "dir", 0, 0, 0o755],
             ["wsx-sb", "dir", 0, 0, 0o755],
             ["fresh", "dir", 0, 0, 0o755],
+            ["fresh/si", "dir", 0, 0, 0o777],
+            ["fresh/out", "dir", 0, 0, 0o777],
             ["sb", "dir", 0, 0, 0o755],
             ["oldvault", "dir", 1001, 1001, 0o700],
             ["oldvault/vault.tv1", "kat", 1001, 1001, 0o600],
@@ -222,12 +239,13 @@ def _si9b_tables() -> dict[str, Any]:
             "ws-si2": ["EMPTY"],
             "wsx-pos": ["EMPTY", "EXPORTED"],
             "wsx": ["PREPARED_EMPTY"],
-            "fresh": ["PREPARED_EMPTY", "ROS_FRESH"],
+            "fresh": ["PREPARED_EMPTY", "PRECREATED_UNSAFE"],
             "sb": ["EMPTY", "SBGK_READY", "INIT_BOUND", "BOUND_SERVED"],
             "oldvault": ["KAT_FIXTURE"],
             "link-sbox": ["EMPTY", "SOCKET_LEFT"],
             "link-attest": ["EMPTY", "SOCKET_LEFT"],
-            "xfer": ["TRANSFER"],
+            "xfer": ["TRANSFER_STAGE1", "TRANSFER"],
+            "opaque": ["OPAQUE_DIRS_ONLY"],
         },
         "o0": o0,
         # [uid, gid, mode(, size)] of the producers' rows (adv12_keyowner, adv12_pins,
@@ -423,6 +441,26 @@ def _si9b_hash(
     return {"sha256": digest.hexdigest(), "size": count, "mib_per_s": rate}
 
 
+def _si9b_opaque_census(tables: dict[str, Any], data: int) -> dict[str, Any]:
+    """Only six literal directory identities; never image-root contents or private data."""
+    census: dict[str, Any] = {}
+    opaque = tables["opaque_root"]
+    try:
+        opaque_fd = _si9b_dir(data, opaque)
+    except FileNotFoundError:
+        return {opaque + ("/" + rel if rel else ""): None for rel in tables["opaque_rows"]}
+    try:
+        for rel in tables["opaque_rows"]:
+            path = opaque + ("/" + rel if rel else "")
+            try:
+                census[path] = {"id": _si9b_stat(opaque_fd if rel else data, rel or opaque)}
+            except FileNotFoundError:
+                census[path] = None
+    finally:
+        os.close(opaque_fd)
+    return census
+
+
 def _si9b_gather(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915 -- One fixed census.
     """The stage-free read-only observation (observe, prepare's final O0, retire's census).
 
@@ -482,6 +520,8 @@ def _si9b_gather(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915 -- 
                     walk(held, name)
                 finally:
                     os.close(held)
+        assert len(census) + len(tables["opaque_rows"]) <= tables["census_limit"]
+        census.update(_si9b_opaque_census(tables, data))
         root = _si9b_stat(None, tables["data"])
         info = os.fstat(data)
         assert root[:2] == [info.st_dev, info.st_ino]
@@ -724,10 +764,10 @@ def _si9b_classify(  # noqa: C901, PLR0912, PLR0915 -- One closed classifier of 
             node(fresh, stat.S_IFDIR, rows["base"][:2], None)
             and field(fresh, "entries") == ["out", "si"]
             and closed(fresh, {"out", "si"})
-            and folder(fresh + "/out", None, [])
-            and folder(fresh + "/si", None, [])
+            and folder(fresh + "/out", [0, 0, 0o777], [])
+            and folder(fresh + "/si", [0, 0, 0o777], [])
         ):
-            words["fresh"] = "ROS_FRESH"  # owners/modes of the RouterOS roots stay as measured
+            words["fresh"] = "PRECREATED_UNSAFE"  # actual native test DATA, never a safe role grant
         else:
             words["fresh"] = "UNCLASSIFIED"
         sb = base + "sb"
@@ -765,21 +805,335 @@ def _si9b_classify(  # noqa: C901, PLR0912, PLR0915 -- One closed classifier of 
             ["kit", tables["tar"]]
         )
         good = good and node(kit, stat.S_IFDIR, owner, None)
-        good = good and field(kit, "entries") == sorted(tables["kit"])
-        good = good and closed(box, {"kit", tables["tar"], *("kit/" + n for n in tables["kit"])})
+        active = (
+            tables["kit_stage1"]
+            if field(kit, "entries") == sorted(tables["kit_stage1"])
+            else tables["kit"]
+        )
+        good = good and field(kit, "entries") == sorted(active)
+        good = good and closed(box, {"kit", tables["tar"], *("kit/" + n for n in active)})
         for path, limit in (
             (tar, tables["tar_limit"]),
-            *((kit + "/" + name, tables["kit_limit"]) for name in tables["kit"]),
+            *((kit + "/" + name, tables["kit_limit"]) for name in active),
         ):
             found = row(path)
             good = good and found is not None and node(path, stat.S_IFREG, owner, None)
             good = good and found is not None and found["id"][5] == 1
             good = good and found is not None and 0 < found["id"][6] <= limit
-        words["xfer"] = "TRANSFER" if good else "UNCLASSIFIED"
+        words["xfer"] = (
+            ("TRANSFER_STAGE1" if active == tables["kit_stage1"] else "TRANSFER")
+            if good
+            else "UNCLASSIFIED"
+        )
+    opaque = [
+        census.get(tables["opaque_root"] + ("/" + rel if rel else ""))
+        for rel in tables["opaque_rows"]
+    ]
+    words["opaque"] = (
+        "ABSENT"
+        if all(row is None for row in opaque)
+        else (
+            "OPAQUE_DIRS_ONLY"
+            if all(
+                type(row) is dict
+                and stat.S_ISDIR(row["id"][2])
+                and [row["id"][3], row["id"][4], stat.S_IMODE(row["id"][2])] == [0, 0, 0o755]
+                for row in opaque
+            )
+            else "UNCLASSIFIED"
+        )
+    )
     return words
 
 
-def _si9b_owned(tables: dict[str, Any], observation: dict[str, Any]) -> list[str]:
+def _si9b_capture_ids(observation: dict[str, Any]) -> dict[str, Any]:
+    """Only original native identity DATA; never a freshly adopted deletion baseline."""
+    return {
+        "data": observation["data"],
+        "uidmap": observation["uidmap"],
+        "census": {
+            name: None if row is None else row["id"] for name, row in observation["census"].items()
+        },
+    }
+
+
+def _si9b_accepted_capture(capture: object) -> bool:
+    """Closed complete identity capture in Root's immutable acceptance."""
+    if type(capture) is not dict or set(capture) != {"receipt_sha256", "data", "uidmap", "census"}:
+        return False
+    if not (
+        type(capture["receipt_sha256"]) is str
+        and re.fullmatch("[0-9a-f]{64}", capture["receipt_sha256"])
+        and type(capture["uidmap"]) is str
+        and type(capture["census"]) is dict
+        and all(type(name) is str for name in capture["census"])
+    ):
+        return False
+    return all(
+        type(value) is list and len(value) == 9 and all(type(item) is int for item in value)
+        for value in [
+            capture["data"],
+            *(value for value in capture["census"].values() if value is not None),
+        ]
+    )
+
+
+def _si9b_cleanup_binding(raw: str, phase: str) -> dict[str, Any]:
+    body = json.loads(raw)
+    assert type(body) is dict
+    assert set(body) == {
+        "format",
+        "u0_sha256",
+        "u9_sha256",
+        "carrier",
+        "run_creation",
+    }
+    assert body["format"] == "root.si9b-cleanup-binding.v1"
+    assert type(body["u0_sha256"]) is str
+    assert re.fullmatch("[0-9a-f]{64}", body["u0_sha256"])
+    carrier = body["carrier"]
+    assert type(carrier) is dict
+    assert set(carrier) == {"container", "mount"}
+    assert type(carrier["container"]) is dict
+    assert set(carrier["container"]) == {
+        "id",
+        "name",
+        "root",
+        "image",
+        "mountlists",
+    }
+    assert carrier["container"]["name"] == "trader-test"
+    assert all(type(value) is str and bool(value) for value in carrier["container"].values())
+    mount = carrier["mount"]
+    assert type(mount) is dict
+    assert set(mount) == {"id", "list", "src", "dst", "mode"}
+    assert all(type(value) is str and bool(value) for value in mount.values())
+    assert mount["src"].removeprefix("/") == "nvme1/test/data"
+    assert mount["dst"] == "/data"
+    assert mount["mode"] in {"rw", "ro"}
+    created = body["run_creation"]
+    assert type(created) is dict
+    assert set(created) == {"ros_file_row", "native_ids", "u1_sha256"}
+    ros_row = created["ros_file_row"]
+    assert type(ros_row) is dict
+    assert set(ros_row) == {"id", "name", "type", "creation_time"}
+    assert all(type(value) is str and bool(value) for value in ros_row.values())
+    assert ros_row["name"].removeprefix("/") == "nvme1/test/data/si9b-52a28134"
+    assert type(created["native_ids"]) is dict
+    assert type(created["u1_sha256"]) is str
+    assert re.fullmatch("[0-9a-f]{64}", created["u1_sha256"])
+    if phase == "RETIRE_O6":
+        assert type(body["u9_sha256"]) is str
+        assert re.fullmatch("[0-9a-f]{64}", body["u9_sha256"])
+    else:
+        assert body["u9_sha256"] is None
+    return body
+
+
+def _si9b_acceptance(raw: str, case: str, source: dict[str, Any]) -> dict[str, Any] | None:
+    """Root-authored phase-specific DATA from the governed job, not a caller ready flag."""
+    if not raw:
+        assert case != "si9b-retire"
+        return None
+    assert type(raw) is str
+    assert len(raw.encode("ascii")) <= 65_536
+    body = json.loads(raw)
+    assert type(body) is dict
+    assert set(body) == {
+        "format",
+        "phase",
+        "source",
+        "prepare_sha256",
+        "owned_sha256",
+        "record_sha256",
+        "tar",
+        "stage1_kit_json",
+        "kit_json",
+        "u1_sha256",
+        "transfer",
+        "o6",
+        "pre_retire_json",
+        "cleanup_json",
+    }
+    assert json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) == raw
+    assert body["format"] == "linux-gate.si9b-acceptance.v1"
+    assert (case, body["phase"]) in {
+        ("si9b-observe", "PRE_U2_KIT"),
+        ("si9b-retire", "RETIRE_O6"),
+    }
+    assert type(body["source"]) is dict
+    assert set(body["source"]) == {"head", "tree", "files"}
+    assert all(
+        type(body["source"][name]) is str and re.fullmatch("[0-9a-f]{40}", body["source"][name])
+        for name in ("head", "tree")
+    )
+    assert body["source"]["files"] == source
+    assert all(
+        type(body[name]) is str and re.fullmatch("[0-9a-f]{64}", body[name])
+        for name in ("prepare_sha256", "owned_sha256", "record_sha256", "u1_sha256")
+    )
+    assert type(body["tar"]) is dict
+    assert set(body["tar"]) == {"sha256", "bytes"}
+    assert type(body["tar"]["sha256"]) is str
+    assert re.fullmatch("[0-9a-f]{64}", body["tar"]["sha256"])
+    assert type(body["tar"]["bytes"]) is int
+    assert body["tar"]["bytes"] > 0
+    assert type(body["stage1_kit_json"]) is str
+    assert type(body["kit_json"]) is str
+    stage1, final = json.loads(body["stage1_kit_json"]), json.loads(body["kit_json"])
+    assert stage1["stage"] == "STAGE1"
+    assert final["stage"] == "FINAL"
+    assert (
+        final["stage1_sha256"]
+        == hashlib.sha256(body["stage1_kit_json"].encode("utf-8")).hexdigest()
+    )
+    assert sorted(name for name in stage1["files"] if name.endswith(".rsc")) == ["01-setup.rsc"]
+    assert stage1["files"]["01-setup.rsc"] == final["files"]["01-setup.rsc"]
+    assert all(
+        kit["image_sha256"] == body["tar"]["sha256"] and kit["image_bytes"] == body["tar"]["bytes"]
+        for kit in (stage1, final)
+    )
+    assert _si9b_accepted_capture(body["transfer"])
+    assert type(body["cleanup_json"]) is str
+    cleanup = _si9b_cleanup_binding(body["cleanup_json"], body["phase"])
+    assert cleanup["run_creation"]["u1_sha256"] == body["u1_sha256"]
+    root = "si9b-52a28134"
+    names = {root, *(root + "/" + rel for rel in ("ws", "wsx", "sbox", "probe", "layers"))}
+    assert set(cleanup["run_creation"]["native_ids"]) == names
+    assert all(
+        cleanup["run_creation"]["native_ids"][name] == body["transfer"]["census"][name]
+        for name in names
+    )
+    if body["phase"] == "RETIRE_O6":
+        assert _si9b_accepted_capture(body["o6"])
+        assert type(body["pre_retire_json"]) is str
+        previous = json.loads(body["pre_retire_json"])
+        assert previous["source"] == body["source"]
+        assert previous["stage"] == "pre-retire"
+        verdict = previous["result"]
+        assert verdict["stage"] == "PRE_RETIRE"
+        assert verdict["verdict"] == "GREEN"
+        assert verdict["missing"] == []
+        assert verdict["findings"] == []
+        assert verdict["bound"]["O0"] == body["prepare_sha256"]
+        assert verdict["bound"]["O6"] == body["o6"]["receipt_sha256"]
+        assert verdict["bound"]["record"] == body["record_sha256"]
+        assert verdict["bound"]["U0"] == cleanup["u0_sha256"]
+        assert (
+            verdict["bound"]["kit"] == hashlib.sha256(body["kit_json"].encode("utf-8")).hexdigest()
+        )
+    else:
+        assert body["o6"] is None
+        assert body["pre_retire_json"] is None
+    return body
+
+
+def _si9b_transfer_foreign(
+    tables: dict[str, Any], acceptance: dict[str, Any], before: dict[str, Any]
+) -> list[str]:
+    """Compare only the Root-accepted original transfer; no current-shape ownership adoption."""
+    box = tables["xfer"]
+    expected = acceptance["transfer"]["census"]
+    census = before["census"]
+    names = {
+        box,
+        box + "/kit",
+        box + "/" + tables["tar"],
+        *(box + "/kit/" + name for name in tables["kit"]),
+    }
+    present = {
+        name
+        for name, row in census.items()
+        if row is not None and (name == box or name.startswith(box + "/"))
+    }
+    if (
+        present != names
+        or {
+            name
+            for name, row in expected.items()
+            if row is not None and (name == box or name.startswith(box + "/"))
+        }
+        != names
+    ):
+        return [box]
+    foreign = []
+    for name in sorted(names):
+        original, current = expected[name], census[name]["id"]
+        if (current[:5] if name in {box, box + "/kit"} else current) != (
+            original[:5] if name in {box, box + "/kit"} else original
+        ):
+            foreign.append(name)
+    final = json.loads(acceptance["kit_json"])
+    if sorted(name for name in final["files"] if name.endswith(".rsc")) != sorted(tables["kit"]):
+        return [box + "/kit"]
+    data = _si9b_dir(None, tables["data"])
+    xfer = kit = -1
+    try:
+        xfer = _si9b_dir(data, box)
+        kit = _si9b_dir(xfer, "kit")
+        for name in tables["kit"]:
+            path = box + "/kit/" + name
+            if _si9b_stat(kit, name) != census[path]["id"]:
+                foreign.append(path)
+                continue
+            found = _si9b_hash(kit, name, tables["kit_limit"], None)
+            if (
+                found["sha256"] != final["files"][name]
+                or _si9b_stat(kit, name) != census[path]["id"]
+            ):
+                foreign.append(path)
+    finally:
+        for fd in (kit, xfer, data):
+            if fd >= 0:
+                os.close(fd)
+    return sorted(set(foreign))
+
+
+def _si9b_pre_u2_foreign(
+    tables: dict[str, Any], acceptance: dict[str, Any], before: dict[str, Any]
+) -> list[str]:
+    expected = acceptance["transfer"]
+    current = _si9b_capture_ids(before)
+    foreign = _si9b_owned(tables, before, acceptance) + _si9b_transfer_foreign(
+        tables, acceptance, before
+    )
+    if current["data"][:5] != expected["data"][:5] or current["uidmap"] != expected["uidmap"]:
+        foreign.append("/data")
+    if current["census"] != expected["census"]:
+        foreign.append("PRE_U2_CAPTURE_CHANGED")
+    if before["words"] != {**tables["o0"], "xfer": "TRANSFER"}:
+        foreign.append("PRE_U2_PROTECTION_INVARIANT")
+    return sorted(set(foreign))
+
+
+def _si9b_o6_foreign(acceptance: dict[str, Any], before: dict[str, Any]) -> list[str]:
+    """Every late-created name joins Root's accepted actual O6 BEFORE the first unlink."""
+    expected = acceptance["o6"]
+    current = _si9b_capture_ids(before)
+    if current["data"][:5] != expected["data"][:5] or current["uidmap"] != expected["uidmap"]:
+        return ["/data"]
+    foreign = sorted(set(current["census"]) ^ set(expected["census"]))
+    for name in sorted(set(current["census"]) & set(expected["census"])):
+        actual, original = current["census"][name], expected["census"][name]
+        if actual is None or original is None:
+            opaque = "si9b-52a28134"
+            if actual is None and (
+                name == opaque
+                or name in {opaque + "/" + rel for rel in ("ws", "wsx", "sbox", "probe", "layers")}
+            ):
+                continue
+            if actual != original:
+                foreign.append(name)
+        elif (actual[:5] if stat.S_ISDIR(original[2]) else actual) != (
+            original[:5] if stat.S_ISDIR(original[2]) else original
+        ):
+            foreign.append(name)
+    return sorted(set(foreign))
+
+
+def _si9b_owned(
+    tables: dict[str, Any], observation: dict[str, Any], acceptance: dict[str, Any] | None = None
+) -> list[str]:
     """The ownership join of one gather to prepare's own creation record (pure DATA, no effect).
 
     The record (si9b/owned.json, written by si9b-prepare at creation) is authenticated first:
@@ -802,7 +1156,10 @@ def _si9b_owned(tables: dict[str, Any], observation: dict[str, Any]) -> list[str
         record = None
     names = {top, box, box + "/kit", box + "/" + tables["tar"]}
     names.update(top + "/" + rel for rel, *_ in tables["rows"])
-    names.update(box + "/kit/" + name for name in tables["kit"])
+    names.update(
+        tables["opaque_root"] + ("/" + rel if rel else "") for rel in tables["opaque_rows"]
+    )
+    names.update(box + "/kit/" + name for name in tables["kit_stage1"])
     custody = tables["custody"]["record"]
     if not (
         type(found) is dict
@@ -821,12 +1178,24 @@ def _si9b_owned(tables: dict[str, Any], observation: dict[str, Any]) -> list[str
         and [*found["id"][3:5], stat.S_IMODE(found["id"][2]), found["id"][5]] == [*custody, 1]
     ):
         return [path]
+    if (
+        acceptance is not None
+        and hashlib.sha256(text.encode("utf-8")).hexdigest() != acceptance["owned_sha256"]
+    ):
+        return [path]
     foreign = [] if observation["data"][:5] == record["data"][:5] else [tables["data"]]
     picks = {"ID5": [0, 1, 2, 3, 4], "FRESH": [0, 1, 3, 4], "ID9": list(range(9))}
     grow = {top + "/" + rel: kind for rel, kind in tables["grow"].items()}
     for rel, ident in sorted(record["owned"].items()):
         now = census.get(rel)
-        fields = picks[grow.get(rel, "ID9")]
+        opaque = rel == tables["opaque_root"] or rel.startswith(tables["opaque_root"] + "/")
+        if opaque and now is None and acceptance is not None and acceptance["phase"] == "RETIRE_O6":
+            continue  # only fixed opaque dirs after governed U9; no native recursive deletion
+        fields = picks[
+            "ID5"
+            if opaque or (acceptance is not None and rel in {box, box + "/kit"})
+            else grow.get(rel, "ID9")
+        ]
         if (
             type(now) is not dict
             or stat.S_IFMT(now["id"][2]) != stat.S_IFMT(ident[2])
@@ -837,7 +1206,12 @@ def _si9b_owned(tables: dict[str, Any], observation: dict[str, Any]) -> list[str
     for rel in sorted(census):
         if census[rel] is None or rel in record["owned"] or rel == path:
             continue
-        if not any(rel.startswith(root + "/") for root in joined):
+        final = box + "/kit/"
+        if acceptance is not None and rel.startswith(final) and rel[len(final) :] in tables["kit"]:
+            original = acceptance["transfer"]["census"].get(rel)
+            if type(census[rel]) is not dict or census[rel]["id"] != original:
+                foreign.append(rel)
+        elif not any(rel.startswith(root + "/") for root in joined):
             foreign.append(rel)
     return sorted(foreign)
 
@@ -913,17 +1287,18 @@ def _si9b_prepare(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR0
         info = os.fstat(data)
         assert [info.st_uid, stat.S_IMODE(info.st_mode)] == tables["data_owner"]
         assert top not in _si9b_entries(data)
+        assert tables["opaque_root"] not in _si9b_entries(data)
         xfer = _si9b_dir(data, box)
         held.append(xfer)
         kit = _si9b_dir(xfer, "kit")
         held.append(kit)
         assert _si9b_entries(xfer) == sorted(["kit", tar])
-        assert _si9b_entries(kit) == sorted(tables["kit"])
+        assert _si9b_entries(kit) == sorted(tables["kit_stage1"])
 
         def transfer() -> dict[str, list[int]]:
             found = {"": _si9b_stat(data, box), "kit": _si9b_stat(xfer, "kit")}
             found[tar] = _si9b_stat(xfer, tar)
-            found.update({"kit/" + name: _si9b_stat(kit, name) for name in tables["kit"]})
+            found.update({"kit/" + name: _si9b_stat(kit, name) for name in tables["kit_stage1"]})
             return found
 
         before = transfer()
@@ -952,7 +1327,7 @@ def _si9b_prepare(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR0
         assert not receipt["infra"]  # an over-budget projection refuses BEFORE any effect
         receipt["kit"] = {
             name: _si9b_hash(kit, name, tables["kit_limit"], None)["sha256"]
-            for name in tables["kit"]
+            for name in tables["kit_stage1"]
         }
         assert transfer() == before
         receipt["stage"] = "effects"
@@ -983,6 +1358,22 @@ def _si9b_prepare(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR0
             os.fchmod(fd, mode)
             os.fsync(fd)
             os.fsync(parent)
+        opaque = tables["opaque_root"]
+        opaque_fds = {}
+        for rel in tables["opaque_rows"]:
+            parent = data if not rel else opaque_fds[""]
+            name = rel if rel else opaque
+            os.mkdir(name, 0o700, dir_fd=parent)
+            plan.append((parent, name, _si9b_stat(parent, name)))
+            fd = _si9b_dir(parent, name)
+            held.append(fd)
+            opaque_fds[rel] = fd
+            os.fchown(fd, 0, 0)
+            os.fchmod(fd, 0o755)
+            os.fsync(fd)
+            os.fsync(parent)
+        assert _si9b_entries(opaque_fds[""]) == sorted(rel for rel in tables["opaque_rows"] if rel)
+        assert all(_si9b_entries(fd) == [] for rel, fd in opaque_fds.items() if rel)
         record = tables["owned"]
         flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC
         fd = os.open(record, flags, 0o600, dir_fd=layout)
@@ -995,6 +1386,14 @@ def _si9b_prepare(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR0
             parent_rel, _, name = rel.rpartition("/")
             owned[top + "/" + rel] = _si9b_stat(fds[parent_rel], name)
         owned.update({box + ("/" + rel if rel else ""): found for rel, found in before.items()})
+        owned.update(
+            {
+                opaque + ("/" + rel if rel else ""): _si9b_stat(
+                    opaque_fds[""] if rel else data, rel or opaque
+                )
+                for rel in tables["opaque_rows"]
+            }
+        )
         own = os.fstat(fd)
         written = json.dumps(
             {
@@ -1039,7 +1438,9 @@ def _si9b_prepare(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR0
     return receipt
 
 
-def _si9b_retire(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- One fixed retirement.
+def _si9b_retire(  # noqa: C901, PLR0912, PLR0915 -- One fixed retirement.
+    tables: dict[str, Any], acceptance: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """si9b-retire: join the gather to prepare's own creation record BEFORE any effect, then
     remove only joined names inside classified closed sets.
 
@@ -1057,7 +1458,20 @@ def _si9b_retire(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR09
     before = _si9b_gather(tables)
     census, words = before["census"], before["words"]
     present = sorted(rel for rel in census if census[rel] is not None)
-    foreign = _si9b_owned(tables, before) if present else []
+    foreign = (
+        ["ROOT_ACCEPTED_O6_REQUIRED"]
+        if acceptance is None
+        else (
+            _si9b_owned(tables, before, acceptance)
+            + _si9b_o6_foreign(acceptance, before)
+            + _si9b_transfer_foreign(tables, acceptance, before)
+        )
+    )
+    if any(
+        census.get(tables["opaque_root"] + ("/" + rel if rel else "")) is not None
+        for rel in tables["opaque_rows"]
+    ):
+        foreign.append("OPAQUE_ROOTFS_CLEANUP_HELD")
     if foreign:
         return {
             "outcome": "SI9B_RETIRE_REFUSED",
@@ -1141,7 +1555,7 @@ def _root_si9b_prepare(report_fd: int) -> None:
     _si9b_emit(report_fd, tables, "si9b-prepare", _si9b_prepare(tables))
 
 
-def _root_si9b_observe(report_fd: int) -> None:
+def _root_si9b_observe(report_fd: int, acceptance: dict[str, Any] | None = None) -> None:
     """Native entry si9b-observe: read only and stage free; UNCLASSIFIED refuses the outcome."""
     assert sys.platform == "linux"
     assert os.getresuid() == (0, 0, 0)
@@ -1154,18 +1568,20 @@ def _root_si9b_observe(report_fd: int) -> None:
         sys.stdout.flush()
         raise
     refused = "UNCLASSIFIED" in observation["words"].values()
+    if acceptance is not None:
+        refused = bool(_si9b_pre_u2_foreign(tables, acceptance, observation)) or refused
     outcome = "SI9B_STATE_UNCLASSIFIED" if refused else "OBSERVED"
     _si9b_emit(report_fd, tables, "si9b-observe", {"outcome": outcome, "observation": observation})
 
 
-def _root_si9b_retire(report_fd: int) -> None:
+def _root_si9b_retire(report_fd: int, acceptance: dict[str, Any] | None = None) -> None:
     """Native entry si9b-retire: after the user's 09-rollback only (transcript U9)."""
     assert sys.platform == "linux"
     assert os.getresuid() == (0, 0, 0)
     assert os.getresgid() == (0, 0, 0)
     tables = _si9b_tables()
     try:
-        body = _si9b_retire(tables)
+        body = _si9b_retire(tables, acceptance)
     except Exception as error:
         sys.stdout.write("SI9B-FAILED " + json.dumps(_si9b_failure(error)) + "\n")
         sys.stdout.flush()
@@ -1178,7 +1594,7 @@ def _root_si9b_retire(report_fd: int) -> None:
 _O0: Final[dict[str, tuple[str, ...]]] = {
     name: (word,) for name, word in _si9b_tables()["o0"].items()
 }
-_O1: Final = _O0 | {"ws": ("EXPORTED",), "fresh": ("ROS_FRESH",)}
+_O1: Final = _O0 | {"ws": ("EXPORTED",), "fresh": ("PRECREATED_UNSAFE",), "xfer": ("TRANSFER",)}
 _O3: Final = _O1 | {"wsx-pos": ("EXPORTED",)}
 _O4: Final = _O3 | {"sb": ("SBGK_READY",)}
 _O5: Final = _O4 | {"sb": ("INIT_BOUND",)}
@@ -1569,6 +1985,85 @@ def _si9b_marker_findings(act: str, text: str, r8: str | None) -> list[str]:
     return []
 
 
+def _si9b_u2_log_windows(text: str) -> tuple[dict[str, list[list[str]]], list[str]]:
+    """Complete per-probe original filtered messages, never a truncated final batch print."""
+    lines = text.splitlines()
+    windows: dict[str, list[list[str]]] = {}
+    findings: list[str] = []
+    at = 0
+    while at < len(lines):
+        begin = re.fullmatch(r"SI9B-LOG-WINDOW-BEGIN ([0-9a-f]{8}) U2 ([a-z0-9-]+)", lines[at])
+        if begin is None:
+            at += 1
+            continue
+        run, name = begin.groups()
+        start = at + 1
+        at = start
+        while at < len(lines) and not lines[at].startswith("SI9B-LOG-WINDOW-END "):
+            at += 1
+        if at == len(lines):
+            findings.append(f"{name}: incomplete original log window")
+            break
+        end = re.fullmatch(
+            r"SI9B-LOG-WINDOW-END ([0-9a-f]{8}) U2 ([a-z0-9-]+) lines ([0-9]+)", lines[at]
+        )
+        payload = lines[start:at]
+        key = "U2 " + name
+        marks = [
+            line[line.find("SI9B-MARK ") :].split(maxsplit=2)
+            for line in payload
+            if "SI9B-MARK " in line
+        ]
+        if (
+            end is None
+            or end.group(1) != run
+            or end.group(2) != name
+            or int(end.group(3)) != len(payload)
+        ):
+            findings.append(f"{name}: original log count/run differs")
+        elif name not in _SI9B_MOUNT_LISTS or key in windows or marks != [["SI9B-MARK", run, key]]:
+            findings.append(f"{name}: unknown/duplicate original log window or marker")
+        else:
+            windows[key] = _si9b_windows("\n".join(payload)).get(key, [])
+        at += 1
+    findings += [
+        f"{name}: no complete per-probe log window"
+        for name in _SI9B_MOUNT_LISTS
+        if "U2 " + name not in windows
+    ]
+    return windows, findings
+
+
+def _si9b_probe_result_findings(lines: list[str]) -> list[str]:
+    """Actual original producer child completion, never an inferred container exit code."""
+    begin = [i for i, line in enumerate(lines) if "SI9B-PROBE-BEGIN" in line]
+    end = [i for i, line in enumerate(lines) if "SI9B-PROBE-END" in line]
+    results = _si9b_tokens(lines, "SI9B-PROBE-RESULT ")
+    if len(begin) != 1 or len(end) != 1 or results != ["child 0"]:
+        return ["probe: missing, multiple or unsuccessful CHILD_WAIT_RESULT"]
+    result_at = next(i for i, line in enumerate(lines) if "SI9B-PROBE-RESULT " in line)
+    if not begin[0] < end[0] < result_at:
+        return ["probe: CHILD_WAIT_RESULT is not after complete original output"]
+    allowed = (
+        "SI9B-PROBE-BEGIN",
+        "SI9B-PROBE-END",
+        "SI9B-ID ",
+        "SI9B-UIDMAP ",
+        "SI9B-GIDMAP ",
+        "SI9B-STATUS ",
+        "SI9B-NS ",
+        "SI9B-SHA ",
+        "SI9B-MI ",
+        "SI9B-ST ",
+        "SI9B-ST-ERR ",
+        "SI9B-HC ",
+        "SI9B-HCSHOW ",
+    )
+    if any(not any(prefix in line for prefix in allowed) for line in lines[begin[0] : result_at]):
+        return ["probe: unexpected error/output before CHILD_WAIT_RESULT"]
+    return []
+
+
 def _si9b_table_findings(  # noqa: C901, PLR0912, PLR0915 -- One closed per-list table judge.
     u2: str, o0: dict[str, Any], shas: dict[str, str] | None
 ) -> list[str]:
@@ -1576,7 +2071,8 @@ def _si9b_table_findings(  # noqa: C901, PLR0912, PLR0915 -- One closed per-list
     SI9B-SHA lines against the build record's in-image sha256 (``None``: no qualified record)."""
     findings: list[str] = []
     census = o0["census"]
-    windows = _si9b_windows(u2)
+    windows, framed_findings = _si9b_u2_log_windows(u2)
+    findings += framed_findings
     uid_map = [" ".join(line.split()) for line in o0["uidmap"].splitlines()]
     for name, mounts in _SI9B_MOUNT_LISTS.items():
         found = windows.get("U2 " + name)
@@ -1584,6 +2080,7 @@ def _si9b_table_findings(  # noqa: C901, PLR0912, PLR0915 -- One closed per-list
             findings.append(f"{name}: no probe window")
             continue
         lines = found[-1]
+        findings.extend(f"{name}: {finding}" for finding in _si9b_probe_result_findings(lines))
         if not _si9b_tokens(lines, "SI9B-PROBE-BEGIN") or not _si9b_tokens(lines, "SI9B-PROBE-END"):
             findings.append(f"{name}: incomplete probe")
         table = _si9b_tokens(lines, "SI9B-MI ")
@@ -1735,10 +2232,36 @@ def _si9b_record_findings(
     return [f"O0: {rel} differs from prepare's creation record" for rel in changed]
 
 
+def _si9b_u6_stderr_findings(text: str) -> list[str]:
+    """Original init stderr is framed separately from stdout, commands and RouterOS logs."""
+    lines = text.splitlines()
+    markers = (
+        "SI9B-U6-STDOUT-BEGIN",
+        "SI9B-U6-STDOUT-END",
+        "SI9B-U6-STDERR-BEGIN",
+        "SI9B-U6-STDERR-END",
+    )
+    if any(lines.count(marker) != 1 for marker in markers):
+        return ["U6: exactly one stdout/stderr frame required"]
+    positions = [lines.index(marker) for marker in markers]
+    if positions != sorted(positions):
+        return ["U6: stdout/stderr frames out of order"]
+    out_start, out_end, err_start, err_end = positions
+    if lines[out_start + 1 : out_end] or lines[err_start + 1 : err_end] != [
+        "SBOX_INIT_PINS_HELD_BENCH_TRANSPORT_REFUSED",
+        "IMAGE operation refused",
+    ]:
+        return ["U6: original init stdout/stderr differs"]
+    if lines.count("SI9B-EXIT init 78") != 1 or lines.index("SI9B-EXIT init 78") <= err_end:
+        return ["U6: original init status is not after stderr"]
+    return []
+
+
 def _si9b_act_findings(act: str, text: str, tables: dict[str, Any]) -> list[str]:
     """One user act: the closed role words of its marker windows and its ordered shell lines."""
     findings: list[str] = []
     spec = _SI9B_ACTS[act]
+    findings.extend(_si9b_u6_stderr_findings(text) if act == "U6" else [])
     windows = _si9b_windows(text)
     for tag, expected in spec["windows"].items():
         if tag not in windows:
@@ -2790,8 +3313,19 @@ def _u2(o0: dict[str, Any], shas: dict[str, str]) -> str:
             row = f"{point}:{ident[2]:x}:{ident[3]}:{ident[4]}:{ident[0]}:{ident[1]}:2"
             out.append(" 12:00:01 container,info SI9B-ST " + row)
         out.append(" 12:00:01 container,info SI9B-PROBE-END")
+        out.append(" 12:01:01 container,info SI9B-PROBE-RESULT child 0")
         out.append(f"SI9B-HCSHOW {name} measured")
-    return "\n".join(out) + "\n"
+    original = _si9b_windows("\n".join(out))
+    framed = []
+    for name in _SI9B_MOUNT_LISTS:
+        key = "U2 " + name
+        payload = [f"SI9B-MARK {_R8} {key}", *original[key][0]]
+        framed += [
+            f"SI9B-LOG-WINDOW-BEGIN {_R8} {key}",
+            *payload,
+            f"SI9B-LOG-WINDOW-END {_R8} {key} lines {len(payload)}",
+        ]
+    return "\n".join(framed) + "\n"
 
 
 def test_table_judge_accepts_every_probed_list_and_refuses_each_one_property_change() -> None:
@@ -3042,8 +3576,12 @@ def _route_evidence() -> dict[str, Any]:
         *census_lines,
         "SI9B-READY UNRESTORED 3",
         "SI9B-EXIT ready 0",
+        "SI9B-U6-STDOUT-BEGIN",
+        "SI9B-U6-STDOUT-END",
+        "SI9B-U6-STDERR-BEGIN",
         "SBOX_INIT_PINS_HELD_BENCH_TRANSPORT_REFUSED",
         "IMAGE operation refused",
+        "SI9B-U6-STDERR-END",
         "SI9B-EXIT init 78",
     ]
     u8 = [*census_lines, f"SI9B-READY {tables['w_bound']} 0", "SI9B-EXIT ready 0"]
@@ -4131,3 +4669,44 @@ def test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup(
     restored = damaged.replace(extra + healthy, healthy, 1)
     assert restored == text
     assert _si9b_table_findings(restored, o0, shas) == []
+
+
+@pytest.mark.parametrize(
+    "damage", ["extra_stderr", "stdout", "duplicate", "missing", "reordered", "wrong_status"]
+)
+def test_u6_original_init_stderr_is_exact_and_restores(damage: str) -> None:
+    evidence = _route_evidence()
+    text = evidence["transcripts"]["U6"].decode("utf-8")
+    assert _si9b_u6_stderr_findings(text) == []
+    changes = {
+        "extra_stderr": ("IMAGE operation refused", "IMAGE operation refused\nUNEXPECTED FAILURE"),
+        "stdout": ("SI9B-U6-STDOUT-END", "UNEXPECTED STDOUT\nSI9B-U6-STDOUT-END"),
+        "duplicate": ("SI9B-U6-STDERR-BEGIN", "SI9B-U6-STDERR-BEGIN\nSI9B-U6-STDERR-BEGIN"),
+        "missing": ("SI9B-U6-STDERR-END", "SI9B-UNFRAMED"),
+        "reordered": ("SI9B-U6-STDERR-BEGIN", "SI9B-U6-STDOUT-BEGIN"),
+        "wrong_status": ("SI9B-EXIT init 78", "SI9B-EXIT init 0"),
+    }
+    before, after = changes[damage]
+    assert _si9b_u6_stderr_findings(text.replace(before, after))
+    assert _si9b_u6_stderr_findings(text) == []
+
+
+@pytest.mark.parametrize("damage", ["nonzero", "missing", "multiple", "early", "extra_error"])
+def test_probe_requires_original_child_wait_result_without_container_exit_claim(
+    damage: str,
+) -> None:
+    lines = ["SI9B-PROBE-BEGIN", "SI9B-ID uid=0", "SI9B-PROBE-END", "SI9B-PROBE-RESULT child 0"]
+    assert _si9b_probe_result_findings(lines) == []
+    changed = list(lines)
+    if damage == "nonzero":
+        changed[-1] = "SI9B-PROBE-RESULT child 143"
+    elif damage == "missing":
+        changed.pop()
+    elif damage == "multiple":
+        changed.append(changed[-1])
+    elif damage == "early":
+        changed[-2], changed[-1] = changed[-1], changed[-2]
+    else:
+        changed.insert(2, "unexpected producer error")
+    assert _si9b_probe_result_findings(changed)
+    assert _si9b_probe_result_findings(lines) == []

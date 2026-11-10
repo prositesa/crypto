@@ -1261,8 +1261,6 @@ def test_route_b_tables_equal_every_harness_pin_and_refuse_each_change() -> None
         "backup",
         "journal",
         "sbox.db",
-        "sbox.db-shm",
-        "sbox.db-wal",
         "stars.db",
         "stars.db-shm",
         "stars.db-wal",

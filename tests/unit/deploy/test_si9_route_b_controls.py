@@ -301,8 +301,6 @@ def _si9b_tables() -> dict[str, Any]:
             "backup",
             "journal",
             "sbox.db",
-            "sbox.db-shm",
-            "sbox.db-wal",
             "stars.db",
             "stars.db-shm",
             "stars.db-wal",
@@ -4829,6 +4827,17 @@ def test_step4_state_name_pins_equal_the_measured_original_sets(tmp_path: Path) 
     tables = _si9b_tables()
     world = _step4_world(tmp_path)
     served = _step4_exec_serve(world, tmp_path)
+    assert served["first_status"] is True
+    assert served["exit"] == 0
+    assert "killed" not in served
+    sys.stdout.write(
+        "SI9B-STEP4-CURRENT-STATE "
+        + json.dumps(
+            {"serving": served["state_serving"], "stopped": served["post_serve"]},
+            sort_keys=True,
+        )
+        + "\n"
+    )
     measured = {"post_init_state": world["post_init"], "post_serve_state": served["post_serve"]}
     assert {name: tables[name] for name in measured} == measured, "STEP4_PINS " + json.dumps(
         measured

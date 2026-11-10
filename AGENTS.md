@@ -815,3 +815,5 @@ The current canonical amendments above govern. These exact old baseline excerpts
 ```text
   sha256 pin of a changed file, the affected-test list, and (lesson 41) no async scope in any test file reaching asyncio.run/run_until_complete through its helpers. A full gate started without both is a process
 ```
+
+- A lifecycle dependency change can remove legitimate SQLite WAL sidecars at graceful close. Before repinning state-name DATA, join the exact current source owners and observation phase (live versus stopped), the real graceful exit and the operator census order; keep one exact measured set and unknown-name refusal, never optional-name widening. Change native-table AST companion pins only through the original algorithm with an inverse proving unrelated functions/assertions held. Keep test-only control modules definitions-only by using an existing plain literal assignment whose inferred types pass strict Mypy when the strict AST contract forbids annotated assignments; do not relax that oracle.

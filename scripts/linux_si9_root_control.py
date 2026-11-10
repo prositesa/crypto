@@ -2128,7 +2128,7 @@ ROUTE_B_ORACLE_NAMES = frozenset(
         "_root_si9b_retire",
     }
 )
-ROUTE_B_ORACLE_AST_SHA256 = "da70b272791527374912b3661323a2d2b118e1e801da5c1c1b6d73d0451660f5"
+ROUTE_B_ORACLE_AST_SHA256 = "700b9c375d8e4dd44edf2c94af8ba8420cdeb8e082c7d9992caf84af1f75b2be"
 ROUTE_B_NATIVE_ASSERTIONS = 135
 ROUTE_B_LAYOUT = ("/data/si9b", "/data/si9b-xfer")
 # Each case its own literal timer (ROOT Q6), never enlarged without a measurement.
@@ -2146,7 +2146,7 @@ ROUTE_B_TOOL_SHA256 = {
     "ready.sh": "4d8be7a6603c8144a6d10da81660eac23c4a5685b17ffd0fe6cc610873b8b71a",
 }
 # Step-4 DATA pins (ROOT Q11), never READY; None is UNMEASURED and refuses every state needing it.
-ROUTE_B_DATA_PINS: dict[str, object] = {
+ROUTE_B_DATA_PINS = {
     "w_bound": "KEY_MISSING",
     "import_line": "entries: 0",
     "sockets": {"link-attest": "attest.sock", "link-sbox": "sbox.sock"},
@@ -2155,8 +2155,6 @@ ROUTE_B_DATA_PINS: dict[str, object] = {
         "backup",
         "journal",
         "sbox.db",
-        "sbox.db-shm",
-        "sbox.db-wal",
         "stars.db",
         "stars.db-shm",
         "stars.db-wal",

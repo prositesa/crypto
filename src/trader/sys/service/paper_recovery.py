@@ -23,7 +23,11 @@ from trader.recon.recovery import (
     _PaperRecoveryMathOriginals,
 )
 from trader.risk.memory_store import PreparedStateEvents
-from trader.risk.native_paper import NativePaperMachineSnapshot
+from trader.risk.native_paper import (
+    NativePaperMachineSnapshot,
+    _economic_backend_originals,
+    _native_paper_issuer,
+)
 from trader.store.repos.paper import _NativeFlatHistory
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
@@ -40,6 +44,7 @@ if TYPE_CHECKING:
     import asyncio
     from collections.abc import Callable
 
+    from trader.adapters.paper.venue import PaperVenue
     from trader.recon.recovery import BookFacts
     from trader.risk.memory_store import AdmissionStamp
     from trader.risk.native_paper import NativePaperRiskRepository
@@ -139,7 +144,7 @@ class NativePaperRecoveryCut:
     controller: object
     clock: Clock
     configuration: object
-    venues: tuple[object, ...]
+    venues: tuple[PaperVenue, ...]
     venue_inputs: tuple[tuple[object, ...], ...]
     observation: NativePaperRecoveryObservation
     unit_json: bytes
@@ -414,3 +419,30 @@ def prepare_operating_recovery(cut: NativePaperRecoveryCut) -> PreparedStateEven
     return PreparedStateEvents(
         observed.expected, tuple(row.state for row in transitions), tuple(records)
     )
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class NativePaperRecoveryOperations:
+    """Only the Store defining completion authenticates these finite DATA operations."""
+
+    observation: type[NativePaperRecoveryObservation]
+    cut: type[NativePaperRecoveryCut]
+    prepare: Callable[[NativePaperRecoveryCut], PreparedStateEvents]
+    check: Callable[[object], None]
+    fields: tuple[str, ...]
+    observation_fields: tuple[str, ...]
+
+
+# Old pure-math controls reload their consumer after restoring its imports.
+# Reload never reissues operating provenance: changed class/function identities
+# remain held by the original Store declaration until a genuine fresh process.
+if "_NATIVE_OPERATING_RECOVERY_COMPLETION" not in globals():
+    _economic_backend_originals()
+    _recovery_declaration_issuer = _native_paper_issuer()
+    _recovery_declaration = next(
+        function
+        for name, function, _code, _globals, bound in _recovery_declaration_issuer.economic
+        if name == "_DECLARE_NATIVE_OPERATING_RECOVERY" and not bound
+    )
+    _NATIVE_OPERATING_RECOVERY_COMPLETION = _recovery_declaration()
+    del _recovery_declaration_issuer, _recovery_declaration

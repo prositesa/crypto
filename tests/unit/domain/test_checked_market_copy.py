@@ -5,6 +5,7 @@ These controls qualify copying and detachment, never currentness or ENTRY.
 """
 
 import json
+import os
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -121,8 +122,8 @@ def test_checked_copy_detaches_full_values_with_exact_original_constructor_count
         terminal = TradingSchedule
     with _count_original_constructor(terminal) as count:
         copied = _copy_market_value(offered, type(offered))
-    # Baseline-only checkpoint; the repair changes this to one/two on the same payloads.
-    assert count[0] == 2
+    # The original checked constructor alone validates and detaches the complete value.
+    assert count[0] == 1
     assert type(copied) is type(offered)
     assert copied == offered
     assert copied is not offered
@@ -181,3 +182,179 @@ def test_61_distinct_contract_values_keep_every_declared_original_without_sharin
         )
         assert copied.snapshot.record is not original.snapshot.record
         assert copied.snapshot.mark is not original.snapshot.mark
+
+
+_COLD_DEFINITION = r"""
+import sys
+from pathlib import Path
+sys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / 'src')]
+from tests.unit.domain.test_checked_market_copy import _instrument, _schedule
+from trader_domain import market_source as domain
+
+subject, damage = sys.argv[2:]
+value = _instrument() if subject == 'instrument' else _schedule()
+kind = type(value)
+field = 'snapshot' if subject == 'instrument' else 'schedule'
+calls = []
+assert '_COPY_CONTROL_CALLS' not in vars(domain)
+domain._COPY_CONTROL_CALLS = calls
+def donor(*args, **kwargs):
+    calls.append('foreign callback')
+    raise AssertionError('foreign callback executed')
+
+def donated_code(original):
+    # Preserve the actual generated frozen constructor's closure arity.
+    size = len(original.__closure__ or ())
+    assert size <= 32
+    assignments = ''.join('    cell%d = None\n' % i for i in range(size))
+    refs = ','.join('cell%d' % i for i in range(size))
+    source = ('def factory():\n' + assignments +
+        '    def donated(*args, **kwargs):\n'
+        '        _COPY_CONTROL_CALLS.append("foreign Code")\n'
+        '        held = (' + refs + ',)\n' if size else
+        'def factory():\n    def donated(*args, **kwargs):\n'
+        '        _COPY_CONTROL_CALLS.append("foreign Code")\n'
+        '        held = ()\n')
+    source += '        raise AssertionError("foreign Code executed")\n    return donated\n'
+    home = {}
+    exec(source, home)
+    return home['factory']().__code__
+
+before = None
+try:
+    if damage == 'ctor_alias':
+        before = vars(kind)['__init__']
+        kind.__init__ = donor
+    elif damage == 'ctor_code':
+        target = vars(kind)['__init__']
+        before = target.__code__
+        target.__code__ = donated_code(target)
+    elif damage == 'slot':
+        before = vars(kind)[field]
+        setattr(kind, field, property(donor))
+    elif damage == 'getattribute':
+        assert '__getattribute__' not in vars(kind)
+        kind.__getattribute__ = donor
+    elif damage == 'annotation':
+        before = kind.__annotations__[field]
+        kind.__annotations__[field] = object
+    elif damage == 'field_definition':
+        target = vars(kind)['__dataclass_fields__'][field]
+        before = target.name
+        target.name = 'foreign_field'
+    elif damage == 'helper_alias':
+        before = domain._checked_fields
+        domain._checked_fields = donor
+    elif damage == 'helper_code':
+        target = domain._checked_fields
+        before = target.__code__
+        target.__code__ = donated_code(target)
+    elif damage == 'copier_code':
+        target = domain._CHECKED_MARKET_COPY[0]
+        before = target.__code__
+        target.__code__ = donated_code(target)
+    else:
+        raise AssertionError('unknown control')
+    try:
+        domain._copy_market_value(value, kind)
+    except TypeError as error:
+        assert 'checked market' in str(error), str(error)
+    else:
+        raise AssertionError('changed definition adopted')
+    assert calls == []
+finally:
+    if damage == 'ctor_alias':
+        kind.__init__ = before
+    elif damage in ('ctor_code','helper_code','copier_code'):
+        target.__code__ = before
+    elif damage == 'slot':
+        setattr(kind, field, before)
+    elif damage == 'getattribute':
+        del kind.__getattribute__
+    elif damage == 'annotation':
+        kind.__annotations__[field] = before
+    elif damage == 'field_definition':
+        target.name = before
+    elif damage == 'helper_alias':
+        domain._checked_fields = before
+    del domain._COPY_CONTROL_CALLS
+copied = domain._copy_market_value(value, kind)
+assert copied == value
+assert copied is not value
+assert calls == []
+"""
+
+
+@pytest.mark.parametrize("subject", ["instrument", "schedule"])
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "ctor_alias",
+        "ctor_code",
+        "slot",
+        "getattribute",
+        "annotation",
+        "field_definition",
+        "helper_alias",
+        "helper_code",
+        "copier_code",
+    ],
+)
+def test_cold_definition_drift_refuses_before_first_value_copy_and_restores(
+    subject: str, damage: str
+) -> None:
+    from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: PLC0415 -- Shared functional bound belongs to the Linux child control.
+    from tests.unit.scaffold.test_hypothesis import run_bounded  # noqa: PLC0415 -- Original Linux child-session runner; pure DATA controls remain independently importable on the host.
+
+    result = run_bounded(
+        [
+            sys.executable,
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "-c",
+            _COLD_DEFINITION,
+            str(ROOT),
+            subject,
+            damage,
+        ],
+        cwd=ROOT,
+        env=dict(os.environ),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, (result.stdout, result.stderr)
+
+
+@pytest.mark.parametrize("subject", ["instrument", "schedule"])
+@pytest.mark.parametrize("damage", ["foreign_nested", "bool_as_int", "missing"])
+def test_original_strict_fields_refuse_foreign_getters_and_restore(
+    subject: str, damage: str
+) -> None:
+    value = _instrument() if subject == "instrument" else _schedule()
+    kind = type(value)
+    calls: list[str] = []
+
+    class Foreign:
+        def __getattribute__(self, name: str) -> object:
+            calls.append(name)
+            raise AssertionError("foreign field getter ran")
+
+    name = (
+        ("snapshot" if subject == "instrument" else "schedule")
+        if damage == "foreign_nested"
+        else ("tracked_since_mono_ns" if subject == "instrument" else "accepted_mono_ns")
+    )
+    original = getattr(value, name)
+    if damage == "missing":
+        object.__delattr__(value, name)
+    else:
+        object.__setattr__(value, name, Foreign() if damage == "foreign_nested" else True)
+    error = ValueError if damage == "missing" else TypeError
+    try:
+        with pytest.raises(error):
+            _copy_market_value(value, kind)
+        assert calls == []
+    finally:
+        object.__setattr__(value, name, original)
+    assert _copy_market_value(value, kind) == value

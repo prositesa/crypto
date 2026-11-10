@@ -915,3 +915,5 @@ from the registry under test. A key belongs in its existing glossary namespace;
 individual key documentation is not a new namespace rule.
 
 Finite native-owner architecture contracts (2026-11-09): when a later explicitly owned history adapter resides below Sys to avoid an actual cycle, retain the pure-loader checks and require its exact positive import/name/context plus failure-only loop-guard contract. Never replace a failing boundary assertion with a filename skip, blanket allowlist or relocation without H1-H5. Historical Settings are DATA, not current authority.
+
+Strict copy accounting: read the actual class MRO and constructor/post-init validators before setting a copy-count oracle. A plain update dataclass is not a checked-value subclass. Measure original Code on the full captured payload first. For a checked constructor that already validates and detaches every nested field, do not preclone that same graph again; original defining constructor/slots/annotations/helper Code must be qualified before getters, and strict detachment/error/currentness/CAS tests remain binding.

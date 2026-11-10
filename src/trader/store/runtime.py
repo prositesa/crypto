@@ -448,3 +448,326 @@ _PAPER_PROFILE_STARTUP_CALL = ExecutionStoreRuntime.startup_call
 _PAPER_PROFILE_CONFIGURATION_GENERATION = ExecutionStoreRuntime.configuration_generation
 _PAPER_PROFILE_OBSERVE_CONFIGURATION = ExecutionStoreRuntime.observe_configuration
 _NATIVE_FLAT_GENERATION_CURRENT = ExecutionStoreRuntime._generation_current  # noqa: SLF001
+
+
+class _PaperServiceProviderDeclaration(tuple[object, ...]):
+    """One of four fixed defining completions; no instance or permission."""
+
+    __slots__ = ()
+
+
+def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 -- Four fixed zero-argument defining completions share one private issued-origin boundary; no caller registration.
+    Callable[[], _PaperServiceProviderDeclaration],
+    Callable[[], _PaperServiceProviderDeclaration],
+    Callable[[], _PaperServiceProviderDeclaration],
+    Callable[[], _PaperServiceProviderDeclaration],
+    Callable[[_PaperServiceProviderDeclaration], None],
+]:
+    import sys  # noqa: PLC0415 -- Defining completion after every original Store definition.
+    from types import FunctionType, GetSetDescriptorType, ModuleType  # noqa: PLC0415
+    from typing import Any, cast  # noqa: PLC0415 -- Fixed metadata only, not input validation or a new grant.
+
+    declaration_kind = _PaperServiceProviderDeclaration
+    completed: dict[str, _PaperServiceProviderDeclaration] = {}
+
+    def function_role(operation: object) -> tuple[object, ...]:
+        if type(operation) is not FunctionType:
+            raise ValueError("PAPER_SERVICE_PROVIDER_OPERATION_CHANGED")
+        cells = operation.__closure__
+        return (
+            operation,
+            operation.__code__,
+            operation.__globals__,
+            cells,
+            tuple(cell.cell_contents for cell in cells or ()),
+        )
+
+    absent = object()
+
+    def class_image(owner_kind: type, fields: tuple[str, ...]) -> tuple[object, ...]:
+        names = (
+            "__dict__",
+            "__getattribute__",
+            "__getattr__",
+            "__new__",
+            "__setattr__",
+            "__delattr__",
+            *fields,
+        )
+        return (
+            owner_kind,
+            owner_kind.__mro__,
+            tuple((name, vars(owner_kind).get(name, absent)) for name in names),
+        )
+
+    def current_image(image: tuple[object, ...]) -> None:
+        owner_kind, mro, raw_slots = image
+        if type(owner_kind) is not type or owner_kind.__mro__ != mro:
+            raise ValueError("PAPER_SERVICE_PROVIDER_DEFINITION_CHANGED")
+        namespace = vars(owner_kind)
+        if type(raw_slots) is not tuple:
+            raise ValueError("PAPER_SERVICE_PROVIDER_DEFINITION_CHANGED")
+        slots = cast("tuple[tuple[str, object], ...]", raw_slots)
+        if any(namespace.get(name, absent) is not original for name, original in slots):
+            raise ValueError("PAPER_SERVICE_PROVIDER_DEFINITION_CHANGED")
+
+    def current_function(role: tuple[object, ...]) -> None:
+        operation, code, namespace, cells, raw_values = role
+        values = cast("tuple[object, ...]", raw_values)
+        if (
+            type(operation) is not FunctionType
+            or operation.__code__ is not code
+            or operation.__globals__ is not namespace
+            or operation.__closure__ is not cells
+            or len(operation.__closure__ or ()) != len(values)
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(operation.__closure__ or (), values, strict=True)
+            )
+        ):
+            raise ValueError("PAPER_SERVICE_PROVIDER_OPERATION_CHANGED")
+
+    def canonical(declaration: _PaperServiceProviderDeclaration) -> None:
+        width = len(
+            ("tag", "namespace", "exported", "image", "definitions", "operations", "checker")
+        )
+        if type(declaration) is not declaration_kind or tuple.__len__(declaration) != width:
+            raise ValueError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
+        tag, raw_namespace, exported, raw_image, raw_definitions, raw_operations, _checker = (
+            tuple.__getitem__(declaration, index) for index in range(width)
+        )
+        if (
+            type(tag) is not str
+            or completed.get(tag) is not declaration
+            or type(raw_namespace) is not dict
+            or raw_namespace.get(exported) is not declaration
+        ):
+            raise ValueError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
+        namespace = cast("dict[str, Any]", raw_namespace)
+        image = cast("tuple[Any, ...]", raw_image)
+        definitions = cast("tuple[tuple[object, ...], ...]", raw_definitions)
+        operations = cast("tuple[tuple[str, tuple[object, ...]], ...]", raw_operations)
+        current_image(image)
+        owner_kind = image[0]
+        if namespace.get(owner_kind.__name__) is not owner_kind:
+            raise ValueError("PAPER_SERVICE_PROVIDER_DEFINITION_CHANGED")
+        for role in (*definitions, *(role for _name, role in operations)):
+            current_function(role)
+
+    def complete(
+        tag: str,
+        namespace: dict[str, object],
+        exported: str,
+        image: tuple[object, ...],
+        definitions: tuple[tuple[object, ...], ...],
+        operations: tuple[tuple[str, tuple[object, ...]], ...],
+    ) -> _PaperServiceProviderDeclaration:
+        if tag in completed or exported in namespace:
+            raise ValueError("PAPER_SERVICE_PROVIDER_ALREADY_COMPLETED")
+        declaration = tuple.__new__(
+            declaration_kind,
+            (
+                tag,
+                namespace,
+                exported,
+                image,
+                (*definitions, function_role(current_image), function_role(current_function)),
+                operations,
+                function_role(canonical),
+            ),
+        )
+        completed[tag] = declaration
+        return declaration
+
+    def declare_open() -> _PaperServiceProviderDeclaration:
+        owner_kind = ExecutionStoreRuntime
+        image = class_image(owner_kind, ("open_paper", "clock"))
+        storage = vars(owner_kind).get("__dict__")
+        original = vars(owner_kind).get("open_paper")
+        if type(storage) is not GetSetDescriptorType or type(original) is not FunctionType:
+            raise ValueError("PAPER_SERVICE_ORIGINAL_STORE_DEFINITION_REQUIRED")
+
+        def fields(declaration: _PaperServiceProviderDeclaration, owner: object) -> object:
+            canonical(declaration)
+            if type(owner) is not owner_kind:
+                raise ValueError("PAPER_SERVICE_ORIGINAL_STORE_REQUIRED")
+            return storage.__get__(owner, owner_kind)
+
+        def open_paper(
+            declaration: _PaperServiceProviderDeclaration,
+            owner: object,
+            settings: DatabaseSettings,
+        ) -> object:
+            fields(declaration, owner)
+            return original(owner, settings)
+
+        return complete(
+            "STORE",
+            globals(),
+            "_PAPER_SERVICE_OPEN_ORIGINALS",
+            image,
+            (function_role(original),),
+            (("fields", function_role(fields)), ("open", function_role(open_paper))),
+        )
+
+    def declare_parts() -> _PaperServiceProviderDeclaration:
+        module = sys.modules.get("trader.admin.ctl.clock_service")
+        if type(module) is not ModuleType:
+            raise ValueError("PAPER_SERVICE_CLOCK_DEFINING_MODULE_REQUIRED")
+        namespace = vars(module)
+        owner_kind = namespace.get("BinanceNativeClockParts")
+        if type(owner_kind) is not type:
+            raise ValueError("PAPER_SERVICE_ORIGINAL_PARTS_DEFINITION_REQUIRED")
+        image = class_image(
+            owner_kind,
+            (
+                "__init__",
+                "clock_config",
+                "_settings",
+                "_clock",
+                "_transport",
+                "_budgets",
+                "_cell",
+                "_provider",
+                "_client",
+                "_handler",
+            ),
+        )
+        storage = vars(owner_kind).get("__dict__")
+        constructor, configuration = (
+            vars(owner_kind).get(name) for name in ("__init__", "clock_config")
+        )
+        if (
+            type(storage) is not GetSetDescriptorType
+            or type(constructor) is not FunctionType
+            or type(configuration) is not property
+            or type(configuration.fget) is not FunctionType
+        ):
+            raise ValueError("PAPER_SERVICE_ORIGINAL_PARTS_DEFINITION_REQUIRED")
+        getter = configuration.fget
+
+        def parts(declaration: _PaperServiceProviderDeclaration, owner: object) -> object:
+            canonical(declaration)
+            if type(owner) is not owner_kind:
+                raise ValueError("PAPER_SERVICE_ORIGINAL_PARTS_REQUIRED")
+            return getter(owner), storage.__get__(owner, owner_kind)
+
+        def construct(
+            declaration: _PaperServiceProviderDeclaration,
+            *,
+            settings: object,
+            transport: object,
+            clock: object,
+            budgets: object,
+        ) -> object:
+            canonical(declaration)
+            return owner_kind(settings=settings, transport=transport, clock=clock, budgets=budgets)
+
+        return complete(
+            "PARTS",
+            namespace,
+            "_PAPER_SERVICE_PARTS_ORIGINALS",
+            image,
+            (function_role(constructor), function_role(getter)),
+            (("parts", function_role(parts)), ("construct", function_role(construct))),
+        )
+
+    def declare_wiring() -> _PaperServiceProviderDeclaration:
+        module = sys.modules.get("trader.admin.ctl.market_real_wiring")
+        if type(module) is not ModuleType:
+            raise ValueError("PAPER_SERVICE_WIRING_DEFINING_MODULE_REQUIRED")
+        namespace = vars(module)
+        owner_kind = namespace.get("BinanceMarketWiring")
+        if type(owner_kind) is not type:
+            raise ValueError("PAPER_SERVICE_ORIGINAL_WIRING_DEFINITION_REQUIRED")
+        image = class_image(
+            owner_kind,
+            (
+                "paper_runtime",
+                "_read",
+                "_config",
+                "_stream_origins",
+                "_allow_plaintext_loopback",
+            ),
+        )
+        storage, original = (vars(owner_kind).get(name) for name in ("__dict__", "paper_runtime"))
+        if type(storage) is not GetSetDescriptorType or type(original) is not FunctionType:
+            raise ValueError("PAPER_SERVICE_ORIGINAL_WIRING_DEFINITION_REQUIRED")
+        generator = vars(original).get("__wrapped__")
+        if type(generator) is not FunctionType or not any(
+            cell.cell_contents is generator for cell in original.__closure__ or ()
+        ):
+            raise ValueError("PAPER_SERVICE_ORIGINAL_MARKET_GENERATOR_REQUIRED")
+
+        def fields(declaration: _PaperServiceProviderDeclaration, owner: object) -> object:
+            canonical(declaration)
+            if type(owner) is not owner_kind:
+                raise ValueError("PAPER_SERVICE_ORIGINAL_WIRING_REQUIRED")
+            return storage.__get__(owner, owner_kind)
+
+        def market(
+            declaration: _PaperServiceProviderDeclaration, owner: object, bundle: object
+        ) -> object:
+            fields(declaration, owner)
+            return original(owner, bundle)
+
+        return complete(
+            "WIRING",
+            namespace,
+            "_PAPER_SERVICE_WIRING_ORIGINALS",
+            image,
+            (function_role(original), function_role(generator)),
+            (("fields", function_role(fields)), ("market", function_role(market))),
+        )
+
+    def declare_service_bridge() -> _PaperServiceProviderDeclaration:
+        module = sys.modules.get("trader.admin.ctl.paper_clock_binding")
+        if type(module) is not ModuleType:
+            raise ValueError("PAPER_SERVICE_BRIDGE_DEFINING_MODULE_REQUIRED")
+        namespace = vars(module)
+        owner_kind = namespace.get("_PaperServiceCompletionBridge")
+        bridge = namespace.get("_require_paper_service_completion")
+        declaring = namespace.get("_DECLARE_NATIVE_PAPER_SERVICE_COMPLETION")
+        if (
+            type(owner_kind) is not type
+            or type(bridge) is not FunctionType
+            or type(declaring) is not FunctionType
+        ):
+            raise ValueError("PAPER_SERVICE_ORIGINAL_BRIDGE_REQUIRED")
+
+        def current(declaration: _PaperServiceProviderDeclaration) -> None:
+            canonical(declaration)
+            if (
+                namespace.get("_require_paper_service_completion") is not bridge
+                or namespace.get("_DECLARE_NATIVE_PAPER_SERVICE_COMPLETION") is not declaring
+            ):
+                raise ValueError("PAPER_SERVICE_ORIGINAL_BRIDGE_REQUIRED")
+
+        def require(declaration: _PaperServiceProviderDeclaration) -> object:
+            current(declaration)
+            return bridge()
+
+        def declare(declaration: _PaperServiceProviderDeclaration) -> None:
+            current(declaration)
+            declaring()
+
+        return complete(
+            "SERVICE_BRIDGE",
+            namespace,
+            "_PAPER_SERVICE_BRIDGE_ORIGINALS",
+            class_image(owner_kind, ()),
+            (function_role(bridge), function_role(declaring), function_role(current)),
+            (("require", function_role(require)), ("declare", function_role(declare))),
+        )
+
+    return declare_open, declare_parts, declare_wiring, declare_service_bridge, canonical
+
+
+(
+    _DECLARE_PAPER_SERVICE_OPEN,
+    _DECLARE_PAPER_SERVICE_PARTS,
+    _DECLARE_PAPER_SERVICE_WIRING,
+    _DECLARE_PAPER_SERVICE_BRIDGE,
+    _PAPER_SERVICE_PROVIDER_CANONICAL,
+) = _make_paper_service_provider_completions()
+_PAPER_SERVICE_OPEN_ORIGINALS = _DECLARE_PAPER_SERVICE_OPEN()

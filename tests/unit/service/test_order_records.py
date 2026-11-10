@@ -302,7 +302,9 @@ def test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_rese
             )
             try:
                 later.open_writer(
-                    core_database_settings(directory, busy_timeout_ms=500),
+                    core_database_settings(  # guard-ok: SQLite busy setting
+                        directory, busy_timeout_ms=500
+                    ),
                     wait_for_dead_holder=True,
                 )
                 financial = DurableRiskPublication(
@@ -375,7 +377,9 @@ def test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives
                         assert not task.done()
                         before = await asyncio.to_thread(snapshot, rig)
                         for _ in range(5):
-                            await asyncio.sleep(0)
+                            await asyncio.sleep(  # guard-ok: 5 turns; worker held
+                                0
+                            )
                         assert not task.done()
                         with pytest.raises(RuntimeError, match="ASYNC_OMS_EXCLUSIVE_STARTUP_HELD"):
                             await rig.engine.submit(risk.world.intents[0], deadline_ns=DEADLINE)

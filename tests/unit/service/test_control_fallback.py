@@ -41,7 +41,9 @@ def storage(tmp_path: Path) -> Iterator[Storage]:
         directory, "test-boot", clock(), owner_uid=os.geteuid(), prealloc_mb=1, spare_files=0
     )
     audit = RecordingAudit()
-    fallback = ControlFallback.provision(owner, audit, timeout_ms=500)
+    fallback = ControlFallback.provision(  # guard-ok: ManualClock fsync budget
+        owner, audit, timeout_ms=500
+    )
     try:
         yield owner, fallback, audit
     finally:
@@ -84,7 +86,9 @@ def test_real_fsync_order_detached_readback_and_restart_without_db(
     reopened = EmergencyJournal(
         directory, "test-boot", clock(), owner_uid=os.geteuid(), prealloc_mb=1, spare_files=0
     )
-    recovered = ControlFallback(reopened, timeout_ms=500)
+    recovered = ControlFallback(  # guard-ok: ManualClock fsync budget
+        reopened, timeout_ms=500
+    )
     try:
         assert recovered.control_rows()[0][0] == ACTION
         assert os.fstat(recovered.directory.fd).st_uid == os.geteuid()
@@ -105,7 +109,9 @@ def test_actual_authority_drops_before_fallback_and_never_restores_void(storage:
     assert not state.live_authorized
     assert state.lva is None
     fallback.close()
-    restarted = ControlFallback(owner, timeout_ms=500)
+    restarted = ControlFallback(  # guard-ok: ManualClock fsync budget
+        owner, timeout_ms=500
+    )
     try:
         audit.down = False
         restored = AuthorityState(audit=audit, fallback=restarted, clock=owner.clock)
@@ -147,9 +153,13 @@ def test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty(
     fallback.close()
     if fault_at < 5:
         with pytest.raises(SinkFailureError, match="CONTROL_FALLBACK_UNAVAILABLE"):
-            ControlFallback(owner, timeout_ms=500)
+            ControlFallback(  # guard-ok: ManualClock fsync budget
+                owner, timeout_ms=500
+            )
     else:
-        reopened = ControlFallback(owner, timeout_ms=500)
+        reopened = ControlFallback(  # guard-ok: ManualClock fsync budget
+            owner, timeout_ms=500
+        )
         try:
             assert reopened.control_rows()[0][0] == ACTION  # Already durable, no empty reset.
         finally:
@@ -184,7 +194,9 @@ def test_closed_reducing_data_and_bounds_never_persist_grants(
         fallback.control_rows()
     fallback.close()
     with pytest.raises(SinkFailureError):
-        ControlFallback(_owner, timeout_ms=500)
+        ControlFallback(  # guard-ok: ManualClock fsync budget
+            _owner, timeout_ms=500
+        )
 
 
 def test_fresh_provision_is_explicit_and_requires_readable_empty_audit(tmp_path: Path) -> None:
@@ -196,20 +208,30 @@ def test_fresh_provision_is_explicit_and_requires_readable_empty_audit(tmp_path:
     try:
         before = set(directory.iterdir())
         with pytest.raises(SinkFailureError):
-            ControlFallback(owner, timeout_ms=500)
+            ControlFallback(  # guard-ok: ManualClock fsync budget
+                owner, timeout_ms=500
+            )
         assert set(directory.iterdir()) == before
         with pytest.raises(AuditDownError, match=r"core\.db unreadable"):
-            ControlFallback.provision(owner, RecordingAudit(unreadable=True), timeout_ms=500)
+            ControlFallback.provision(  # guard-ok: ManualClock fsync budget
+                owner, RecordingAudit(unreadable=True), timeout_ms=500
+            )
         assert set(directory.iterdir()) == before
         audit = RecordingAudit()
         audit.append(ACTION, {"at_utc_ns": 0}, "HUMAN")
         with pytest.raises(SinkFailureError):
-            ControlFallback.provision(owner, audit, timeout_ms=500)
+            ControlFallback.provision(  # guard-ok: ManualClock fsync budget
+                owner, audit, timeout_ms=500
+            )
         assert set(directory.iterdir()) == before
-        fallback = ControlFallback.provision(owner, RecordingAudit(), timeout_ms=500)
+        fallback = ControlFallback.provision(  # guard-ok: ManualClock fsync budget
+            owner, RecordingAudit(), timeout_ms=500
+        )
         fallback.close()
         with pytest.raises(SinkFailureError):
-            ControlFallback.provision(owner, RecordingAudit(), timeout_ms=500)
+            ControlFallback.provision(  # guard-ok: ManualClock fsync budget
+                owner, RecordingAudit(), timeout_ms=500
+            )
     finally:
         owner.close()
 
@@ -226,7 +248,9 @@ def test_isolated_old_log_prefix_cannot_remove_later_committed_note(storage: Sto
         stream.flush()
         os.fsync(stream.fileno())
     with pytest.raises(SinkFailureError):
-        ControlFallback(owner, timeout_ms=500)
+        ControlFallback(  # guard-ok: ManualClock fsync budget
+            owner, timeout_ms=500
+        )
 
 
 def test_real_kill_after_log_fsync_leaves_required_anchor_pending(
@@ -252,7 +276,9 @@ def test_real_kill_after_log_fsync_leaves_required_anchor_pending(
     assert os.waitstatus_to_exitcode(status) == -int(signal.SIGKILL)
     fallback.close()
     with pytest.raises(SinkFailureError):
-        ControlFallback(owner, timeout_ms=500)
+        ControlFallback(  # guard-ok: ManualClock fsync budget
+            owner, timeout_ms=500
+        )
 
 
 def test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void(storage: Storage) -> None:
@@ -269,7 +295,9 @@ def test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void(storage: 
     assert (fallback.directory.path / LOG).stat().st_size == owner.capacity
     fallback.close()
     with pytest.raises(SinkFailureError):
-        ControlFallback(owner, timeout_ms=500)
+        ControlFallback(  # guard-ok: ManualClock fsync budget
+            owner, timeout_ms=500
+        )
 
 
 def test_first_temp_allocation_failure_cannot_revive_actual_voided_authority(
@@ -304,7 +332,9 @@ def test_first_temp_allocation_failure_cannot_revive_actual_voided_authority(
     fallback.close()
     audit.down = False
     try:
-        restarted_fallback = ControlFallback(owner, timeout_ms=500)
+        restarted_fallback = ControlFallback(  # guard-ok: ManualClock fsync budget
+            owner, timeout_ms=500
+        )
     except SinkFailureError:
         return  # Genuine startup history refusal cannot construct a restoring owner.
     try:

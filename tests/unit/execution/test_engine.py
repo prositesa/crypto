@@ -1061,7 +1061,9 @@ def test_native_machine_submit_retains_actual_read_and_financial_work_until_phys
                         assert not task.done()
                         progress = []
                         for tick in range(5):
-                            await asyncio.sleep(0)
+                            await asyncio.sleep(  # guard-ok: 5 turns; worker held
+                                0
+                            )
                             progress.append(tick)
                         assert progress == list(range(5))
                         assert not task.done()
@@ -1143,7 +1145,9 @@ def test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_of
                         assert await asyncio.to_thread(entered.wait, 3)
                         progress = []
                         for tick in range(5):
-                            await asyncio.sleep(0)
+                            await asyncio.sleep(  # guard-ok: 5 turns; worker held
+                                0
+                            )
                             progress.append(tick)
                         assert progress == list(range(5))
                         assert not task.done()

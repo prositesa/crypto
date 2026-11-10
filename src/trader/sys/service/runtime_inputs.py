@@ -1319,7 +1319,7 @@ class RuntimeInputs:
             recv_window_write_ms=_registered_int(self.settings, "exec.recv_window_write_ms"),
             acceptance_margin_ms=_registered_int(self.settings, "exec.acceptance_margin_ms"),
             gate_write_timeout_ms=_registered_int(self.settings, "exec.gate.write_timeout_ms"),
-            max_clock_uncertainty_ms=_registered_int(self.settings, "time.max_uncertainty_ms"),
+            max_clock_uncertainty_ms=self.bundle.service.policy.max_uncertainty_ms,
         )
         rows = records._face._rows
         if type(rows) is not tuple:

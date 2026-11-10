@@ -12,7 +12,7 @@ from decimal import Decimal
 from enum import Enum, StrEnum
 from math import isfinite
 from threading import Lock
-from types import FunctionType, UnionType
+from types import FunctionType, GetSetDescriptorType, UnionType
 from typing import (
     Annotated,
     Any,
@@ -177,6 +177,31 @@ def _same_native(left: object, right: object) -> bool:
 
 def _clone(value: object) -> object:  # noqa: C901, PLR0911, PLR0912 - closed native type dispatch
     kind = type(value)
+    if kind is OwnedInstrument or kind is OwnedSchedule:
+        operation, role = _CHECKED_MARKET_COPY
+        function, code, namespace, cells, contents, defaults, kwdefaults, kwitems = role
+        if (
+            operation is not function
+            or type(function) is not FunctionType
+            or function.__code__ is not code
+            or function.__globals__ is not namespace
+            or function.__closure__ is not cells
+            or len(function.__closure__ or ()) != len(contents)
+            or any(
+                cell.cell_contents is not original
+                for cell, original in zip(function.__closure__ or (), contents, strict=True)
+            )
+            or function.__defaults__ is not defaults
+            or function.__kwdefaults__ is not kwdefaults
+            or any(type(name) is not str for name in function.__kwdefaults__ or {})
+            or len(function.__kwdefaults__ or {}) != len(kwitems)
+            or any(
+                (function.__kwdefaults__ or {}).get(name) is not original
+                for name, original in kwitems
+            )
+        ):
+            raise TypeError("the defining checked market copier is required")
+        return operation(value, kind)
     if value is None or kind in (str, int, bool):
         return value
     if kind is Decimal:
@@ -949,3 +974,242 @@ _CONTRACT_NATIVE_SOURCE_READ_ROLE = (
     _READ_NATIVE_QUALITY_OPERATIONS.__code__,
     _READ_NATIVE_QUALITY_OPERATIONS.__globals__,
 )
+
+
+def _checked_market_function_role(binding: str | None, function: object) -> tuple[Any, ...]:
+    if type(function) is not FunctionType:
+        raise TypeError("an original checked market function is required")
+    return (
+        binding,
+        function,
+        function.__code__,
+        function.__globals__,
+        function.__closure__,
+        tuple(cell.cell_contents for cell in function.__closure__ or ()),
+        function.__defaults__,
+        function.__kwdefaults__,
+        tuple((function.__kwdefaults__ or {}).items()),
+    )
+
+
+def _checked_market_class_definition(
+    kind: type[OwnedInstrument] | type[OwnedSchedule],
+) -> tuple[Any, ...]:
+    mro = kind.__mro__
+    specs = vars(kind)["__dataclass_fields__"]
+    field_kinds = tuple(dict.fromkeys(type(spec) for spec in specs.values()))
+    owners = tuple(
+        dict.fromkeys((*mro, *(base for field_kind in field_kinds for base in field_kind.__mro__)))
+    )
+    surfaces = tuple(
+        (owner, owner.__mro__, tuple(vars(owner).items()))
+        for owner in owners
+        if owner is not object
+    )
+    annotations = []
+    annotate_descriptor = vars(type)["__annotate__"]
+    annotations_descriptor = vars(type)["__annotations__"]
+    for owner in mro:
+        if owner is object:
+            continue
+        annotate = annotate_descriptor.__get__(owner, type)
+        declared = annotations_descriptor.__get__(owner, type)
+        annotations.append(
+            (
+                owner,
+                annotate_descriptor,
+                annotations_descriptor,
+                annotate,
+                None if annotate is None else _checked_market_function_role(None, annotate),
+                declared,
+                tuple(declared.items()),
+            )
+        )
+    field_rows = tuple(
+        (
+            name,
+            spec,
+            type(spec),
+            tuple(
+                (attribute, getattr(spec, attribute))
+                for attribute in (
+                    "name",
+                    "type",
+                    "default",
+                    "default_factory",
+                    "init",
+                    "repr",
+                    "hash",
+                    "compare",
+                    "metadata",
+                    "kw_only",
+                )
+            ),
+        )
+        for name, spec in specs.items()
+    )
+    return kind, mro, surfaces, tuple(annotations), specs, field_rows, tuple(fields(kind))
+
+
+def _require_checked_market_class(definition: tuple[Any, ...]) -> None:
+    kind, mro, surfaces, annotations, specs, field_rows, declared_fields = definition
+    if (
+        type(kind) is not type
+        or len(kind.__mro__) != len(mro)
+        or any(current is not original for current, original in zip(kind.__mro__, mro, strict=True))
+    ):
+        raise TypeError("the original checked market class is required")
+    absent = object()
+    for owner, owner_mro, image in surfaces:
+        current = vars(owner)
+        if (
+            len(owner.__mro__) != len(owner_mro)
+            or any(
+                current_base is not original
+                for current_base, original in zip(owner.__mro__, owner_mro, strict=True)
+            )
+            or len(current) != len(image)
+            or any(current.get(name, absent) is not item for name, item in image)
+        ):
+            raise TypeError("the original checked market storage is required")
+    for (
+        owner,
+        annotate_descriptor,
+        annotations_descriptor,
+        annotate,
+        role,
+        declared,
+        items,
+    ) in annotations:
+        if any(
+            type(descriptor) is not GetSetDescriptorType
+            or vars(type).get(name) is not descriptor
+            or cast("GetSetDescriptorType", descriptor).__objclass__ is not type
+            or cast("GetSetDescriptorType", descriptor).__name__ != name
+            for descriptor, name in (
+                (annotate_descriptor, "__annotate__"),
+                (annotations_descriptor, "__annotations__"),
+            )
+        ):
+            raise TypeError("the original checked market annotation descriptor is required")
+        current_annotate = annotate_descriptor.__get__(owner, type)
+        if current_annotate is not annotate:
+            raise TypeError("the original checked market annotator is required")
+        if role is not None:
+            _, function, code, namespace, closure, cells, defaults, kwdefaults, kwitems = role
+            if (
+                type(current_annotate) is not FunctionType
+                or current_annotate is not function
+                or function.__code__ is not code
+                or function.__globals__ is not namespace
+                or function.__closure__ is not closure
+                or len(function.__closure__ or ()) != len(cells)
+                or any(
+                    cell.cell_contents is not item
+                    for cell, item in zip(function.__closure__ or (), cells, strict=True)
+                )
+                or function.__defaults__ is not defaults
+                or function.__kwdefaults__ is not kwdefaults
+                or any(type(name) is not str for name in function.__kwdefaults__ or {})
+                or len(function.__kwdefaults__ or {}) != len(kwitems)
+                or any(
+                    (function.__kwdefaults__ or {}).get(name) is not original
+                    for name, original in kwitems
+                )
+            ):
+                raise TypeError("the original checked market annotator code is required")
+        current = annotations_descriptor.__get__(owner, type)
+        if (
+            current is not declared
+            or type(current) is not dict
+            or len(current) != len(items)
+            or any(type(name) is not str for name in current)
+            or any(current.get(name, absent) is not item for name, item in items)
+        ):
+            raise TypeError("the original checked market annotations are required")
+    current_specs = vars(kind).get("__dataclass_fields__")
+    if (
+        current_specs is not specs
+        or type(current_specs) is not dict
+        or len(current_specs) != len(field_rows)
+        or any(type(name) is not str for name in current_specs)
+        or any(
+            current_specs.get(name, absent) is not spec
+            or type(spec) is not spec_kind
+            or any(getattr(spec, attribute) is not original for attribute, original in attributes)
+            for name, spec, spec_kind, attributes in field_rows
+        )
+    ):
+        raise TypeError("the original checked market fields are required")
+    current_fields = fields(kind)
+    if len(current_fields) != len(declared_fields) or any(
+        current is not original
+        for current, original in zip(current_fields, declared_fields, strict=True)
+    ):
+        raise TypeError("the original checked market fields are required")
+
+
+def _make_checked_market_copy() -> tuple[Callable[[object, type[object]], object], tuple[Any, ...]]:
+    kinds = (OwnedInstrument, OwnedSchedule)
+    # Evaluate normal lazy annotations at defining completion, not at the first
+    # borrowed value. The constructor still resolves/validates its own hints on
+    # EVERY copy; no hint/schema/value cache supplies the reconstruction.
+    for kind in kinds:
+        get_type_hints(kind)
+    definitions = tuple(_checked_market_class_definition(kind) for kind in kinds)
+    require_class = _require_checked_market_class
+    namespace = globals()
+    functions = (
+        ("_require_checked_market_class", require_class),
+        ("_clone", _clone),
+        ("_typed", _typed),
+        ("_checked_fields", _checked_fields),
+        ("fields", fields),
+        ("get_type_hints", get_type_hints),
+        (None, _CheckedValue.__post_init__),
+        *((None, vars(kind)["__init__"]) for kind in kinds),
+    )
+    roles = tuple(
+        _checked_market_function_role(binding, function) for binding, function in functions
+    )
+
+    def copy(value: object, kind: type[object]) -> object:
+        for binding, function, code, home, cells, contents, defaults, kwdefaults, kwitems in roles:
+            if (
+                type(function) is not FunctionType
+                or function.__code__ is not code
+                or function.__globals__ is not home
+                or function.__closure__ is not cells
+                or len(function.__closure__ or ()) != len(contents)
+                or any(
+                    cell.cell_contents is not original
+                    for cell, original in zip(function.__closure__ or (), contents, strict=True)
+                )
+                or function.__defaults__ is not defaults
+                or function.__kwdefaults__ is not kwdefaults
+                or any(type(name) is not str for name in function.__kwdefaults__ or {})
+                or len(function.__kwdefaults__ or {}) != len(kwitems)
+                or any(
+                    (function.__kwdefaults__ or {}).get(name) is not original
+                    for name, original in kwitems
+                )
+                or (binding is not None and namespace.get(binding) is not function)
+            ):
+                raise TypeError("the original checked market constructor is required")
+        definition = next((item for item in definitions if item[0] is kind), None)
+        if definition is None or type(value) is not kind:
+            raise TypeError("the exact original checked market value is required")
+        require_class(definition)
+        # These two original post-inits perform all strict nested _typed copies.
+        # Precloning their fields here would repeat that whole reconstruction.
+        try:
+            raw = {item.name: getattr(value, item.name) for item in fields(definition[0])}
+        except AttributeError as error:
+            raise ValueError("an original declared dataclass field is missing") from error
+        return cast("Callable[..., object]", kind)(**raw)
+
+    role = _checked_market_function_role(None, copy)[1:]
+    return copy, role
+
+
+_CHECKED_MARKET_COPY = _make_checked_market_copy()

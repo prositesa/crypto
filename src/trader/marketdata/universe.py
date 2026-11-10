@@ -520,3 +520,212 @@ class UniverseTracker:
     def reference_symbols(self) -> ReferenceSymbols:
         """The reference symbols of the listings read so far (see ``reference_symbols``)."""
         return reference_symbols(self._listings.values())
+
+
+def _paper_universe_origin(operation: str) -> tuple[object, ...]:
+    import sys  # noqa: PLC0415 -- Fixed own-package defining origin only.
+    from types import FunctionType, ModuleType  # noqa: PLC0415 -- Builtin types before module fields.
+    from typing import cast  # noqa: PLC0415 -- Typed fixed metadata after original guards.
+
+    from trader import marketdata as parent  # noqa: PLC0415 -- Same-package lower origin; no Core backedge.
+
+    if type(parent) is not ModuleType or sys.modules.get("trader.marketdata") is not parent:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    home = vars(parent)
+    rows = home.get("_NATIVE_PAPER_READ_ORIGIN_OPERATIONS")
+    definitions = home.get("_NATIVE_PAPER_READ_ORIGIN_DEFINITIONS")
+    if type(rows) is not tuple or type(definitions) is not tuple:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    expected = {
+        "_declare_native_paper_universe_read_origin",
+        "_declare_native_paper_hub_read_origin",
+        "_require_native_paper_universe_read_origin",
+        "_require_native_paper_hub_read_origin",
+    }
+    operations: dict[str, FunctionType] = {}
+    helpers = set()
+    absent = object()
+    for table, exported in ((rows, True), (definitions, False)):
+        for row in table:
+            if (
+                type(row) is not tuple
+                or len(row) != len(("name", "role"))
+                or type(row[0]) is not str
+            ):
+                raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+            name, role = row
+            if type(role) is not tuple or len(role) != len(
+                (
+                    "function",
+                    "code",
+                    "namespace",
+                    "cells",
+                    "values",
+                    "defaults",
+                    "kwdefaults",
+                    "kwitems",
+                )
+            ):
+                raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+            fn, code, namespace, cells, values, defaults, kwdefaults, kwitems = role
+            if (
+                type(fn) is not FunctionType
+                or fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                or namespace is not home
+                or fn.__closure__ is not cells
+                or type(values) is not tuple
+                or len(fn.__closure__ or ()) != len(values)
+                or any(
+                    c.cell_contents is not v
+                    for c, v in zip(fn.__closure__ or (), values, strict=True)
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or type(kwitems) is not tuple
+                or len(fn.__kwdefaults__ or {}) != len(kwitems)
+                or any((fn.__kwdefaults__ or {}).get(n, absent) is not v for n, v in kwitems)
+                or home.get(name) is not fn
+            ):
+                raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+            if exported:
+                if name in operations:
+                    raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+                operations[name] = cast("FunctionType", fn)
+            else:
+                if name in helpers:
+                    raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+                helpers.add(name)
+    if operations.keys() != expected or helpers != {
+        "_paper_read_function_role",
+        "_paper_read_check_role",
+        "_paper_read_parent_current",
+        "_paper_read_declare",
+        "_paper_read_require",
+    }:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    return cast("tuple[object, ...]", operations[operation]())
+
+
+# Defining-only, fixed MD16 read completion; it grants no financial permission.
+from collections.abc import Callable as _PaperReadCallable  # noqa: E402 -- Typed defining EOF cofactor preserves every original prefix byte.
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativePaperUniverseReads:
+    kind: type[UniverseTracker]
+    listing: object
+    admission: object
+    listing_age_ns: object
+    listing_max_age_ns: object
+
+
+def _complete_native_paper_universe_reads() -> tuple[
+    _NativePaperUniverseReads,
+    _PaperReadCallable[[object, UniverseTracker], _NativePaperUniverseReads],
+]:
+    from types import FunctionType, GetSetDescriptorType  # noqa: PLC0415 -- Defining EOF metadata preserves the original module prefix.
+
+    namespace = globals()
+    kind, holder = UniverseTracker, _NativePaperUniverseReads
+    absent = object()
+    shapes = tuple(
+        (
+            owner,
+            owner.__mro__,
+            tuple(vars(owner).items()),
+            tuple(
+                (base, name, vars(base).get(name, absent))
+                for base in owner.__mro__
+                for name in ("__getattribute__", "__getattr__", "__hash__", "__eq__")
+            ),
+        )
+        for owner in (kind, holder, MarketSettings, _SourceOperations)
+    )
+    storage = vars(kind)["__dict__"]
+    operation_storage = vars(_SourceOperations)["__dict__"]
+    names = ("listing", "admission", "listing_age_ns")
+    functions = tuple((name, vars(kind)[name]) for name in names)
+    age = vars(kind)["listing_max_age_ns"]
+    if (
+        type(age) is not property
+        or type(storage) is not GetSetDescriptorType
+        or type(operation_storage) is not GetSetDescriptorType
+    ):
+        raise RuntimeError("PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED")
+    methods = (*tuple(fn for _name, fn in functions), age.fget, evaluate_admission)
+    roles = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(c.cell_contents for c in fn.__closure__ or ()),
+        )
+        for fn in methods
+        if type(fn) is FunctionType
+    )
+    if len(roles) != len(methods):
+        raise RuntimeError("PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED")
+    bindings = (
+        ("UniverseTracker", kind),
+        ("_NativePaperUniverseReads", holder),
+        ("MarketSettings", MarketSettings),
+        ("_SourceOperations", _SourceOperations),
+        ("evaluate_admission", evaluate_admission),
+        ("LISTING_MAX_AGE_FACTOR", LISTING_MAX_AGE_FACTOR),
+    )
+    original = holder(kind, functions[0][1], functions[1][1], functions[2][1], age.fget)
+
+    def require(candidate: object, tracker: UniverseTracker) -> _NativePaperUniverseReads:
+        # Class/descriptor and completed-object identity precede fields/callbacks.
+        if any(namespace.get(name) is not value for name, value in bindings):
+            raise RuntimeError("PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED")
+        if any(
+            len(owner.__mro__) != len(mro)
+            or any(a is not b for a, b in zip(owner.__mro__, mro, strict=True))
+            or len(vars(owner)) != len(image)
+            or any(vars(owner).get(name, absent) is not value for name, value in image)
+            or any(vars(base).get(name, absent) is not value for base, name, value in access)
+            for owner, mro, image, access in shapes
+        ):
+            raise RuntimeError("PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED")
+        if candidate is not original or type(tracker) is not kind:
+            raise RuntimeError("PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED")
+        if any(
+            fn.__code__ is not code
+            or fn.__globals__ is not ns
+            or fn.__closure__ is not cells
+            or len(fn.__closure__ or ()) != len(values)
+            or any(
+                c.cell_contents is not value
+                for c, value in zip(fn.__closure__ or (), values, strict=True)
+            )
+            for fn, code, ns, cells, values in roles
+        ):
+            raise RuntimeError("PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED")
+        raw = storage.__get__(tracker, kind)
+        if (
+            type(raw) is not dict
+            or any(name in raw for name in (*names, "listing_max_age_ns"))
+            or type(raw.get("_settings")) is not MarketSettings
+            or type(raw.get("_listings")) is not dict
+            or type(raw.get("_fetched_mono")) is not dict
+        ):
+            raise RuntimeError("PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED")
+        operation = raw.get("_source_operations")
+        if type(operation) is not _SourceOperations:
+            raise RuntimeError("PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED")
+        operation_raw = operation_storage.__get__(operation, _SourceOperations)
+        if type(operation_raw) is not dict or operation_raw.get("_owner") is not tracker:
+            raise RuntimeError("PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED")
+        return original
+
+    return original, require
+
+
+_NATIVE_PAPER_UNIVERSE_READ_COMPLETION, _require_native_paper_universe_reads = (
+    _complete_native_paper_universe_reads()
+)
+
+_paper_universe_origin("_declare_native_paper_universe_read_origin")

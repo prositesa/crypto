@@ -42,7 +42,8 @@ from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.config.settings import Settings
 from trader.risk.clock_source import ClockSourceView
 from trader.risk.inputs import RepositoryClock
-from trader.risk.memory_store import InvalidCommit
+from trader.risk.market_source import OwnedMarketController, _OwnedMarket
+from trader.risk.memory_store import InvalidCommit, _Root
 from trader.risk.native_paper import NativePaperRiskRepository, decode_paper_root
 from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.store.audit_db import AuditLog
@@ -96,6 +97,32 @@ type InitialInputs = tuple[
 ]
 
 
+def _returned_root_flags(pair: list[object]) -> dict[str, bool]:
+    """Only identities from the two actual original capture returns; never recapture."""
+    before, after = pair
+    if type(before) is not _Root or type(after) is not _Root:
+        return {"root_delta_complete": False}
+    result = {
+        "root_delta_complete": True,
+        "same_root": before is after,
+        "same_head": before.head is after.head,
+        "same_books": before.books is after.books,
+        "same_receipts": before.receipts is after.receipts,
+        "same_contexts": before.contexts is after.contexts,
+        "same_records": before.records is after.records,
+        "same_clock": before.clock is after.clock,
+        "same_market": before.market is after.market,
+    }
+    if type(before.market) is _OwnedMarket and type(after.market) is _OwnedMarket:
+        result.update(
+            same_market_governing=before.market.governing is after.market.governing,
+            same_market_observations=before.market.observations is after.market.observations,
+            same_market_fences=before.market.fences is after.market.fences,
+            same_market_native_quality=before.market.native_quality is after.market.native_quality,
+        )
+    return result
+
+
 def _stored_point_flags(frame: FrameType) -> dict[str, object]:
     """Only immutable locals of the actual failed original frame; no recapture."""
     held = frame.f_locals.get("held")
@@ -143,6 +170,12 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
     }
     assert len(codes) == 9
     point_code = original_funding._point.__code__
+    validate_code = NativePaperFunding.validate.__code__
+    # Qualified against the frozen original final OR; observe its actual short circuit.
+    validate_clauses = tuple(validate_code.co_firstlineno + n for n in (22, 23, 24))
+    validate_refusal = validate_code.co_firstlineno + 30
+    root_code = OwnedMarketController._capture.__code__
+    assert vars(original_funding)["_NQ_CONTROLLER_CAPTURE"] is OwnedMarketController._capture
     # The reviewed import-only dependency shifts this exact original body by4lines.
     point_line = point_code.co_firstlineno
     clause_lines = tuple(range(point_line + 14, point_line + 24))
@@ -153,6 +186,9 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
     start_ns = perf_counter_ns()
     events: list[tuple[str, str, int, int]] = []
     point_calls: dict[int, tuple[int, int, list[int], bool]] = {}
+    root_pairs: dict[int, list[object]] = {}
+    root_pending: dict[int, tuple[int, int]] = {}
+    validate_calls: dict[int, tuple[int, list[int]]] = {}
     calls, overflow = 0, False
 
     def record(code: CodeType, phase: str) -> None:
@@ -165,6 +201,13 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
     def entered(code: CodeType, _offset: int) -> None:
         nonlocal calls, overflow
         record(code, "START")
+        if code is validate_code:
+            frame = sys._getframe(1)
+            assert frame.f_code is code
+            if len(validate_calls) >= 32:
+                overflow = True
+            else:
+                validate_calls[id(frame)] = (threading.get_ident(), [])
         if code is point_code:
             calls += 1
             if calls > 32:
@@ -173,20 +216,45 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
             frame = sys._getframe(1)
             assert frame.f_code is code
             point_calls[id(frame)] = (threading.get_ident(), calls, [], False)
+            root_pairs[id(frame)] = [None, None]
 
     def returned(code: CodeType, _offset: int, _value: object) -> None:
+        if code is root_code:
+            pending = root_pending.pop(threading.get_ident(), None)
+            if pending is not None and pending[0] in root_pairs:
+                root_pairs[pending[0]][pending[1]] = _value
+            return
         record(code, "RETURN")
+        if code is validate_code:
+            frame = sys._getframe(1)
+            assert frame.f_code is code
+            validate_calls.pop(id(frame), None)
         if code is point_code:
             frame = sys._getframe(1)
             assert frame.f_code is code
             row = point_calls.get(id(frame))
             if row is not None:
                 point_calls[id(frame)] = (*row[:3], True)
+                root_pairs.pop(id(frame), None)
+                root_pending.pop(row[0], None)
 
     def line_seen(code: CodeType, line: int) -> None:
         nonlocal overflow
+        if code is validate_code:
+            if line not in validate_clauses:
+                return
+            frame = sys._getframe(1)
+            assert frame.f_code is code
+            cut_row = validate_calls.get(id(frame))
+            if cut_row is None or cut_row[0] != threading.get_ident():
+                overflow = True
+                return
+            # The generator may revisit its clause line; only the three first reaches matter.
+            if line not in cut_row[1]:
+                cut_row[1].append(line)
+            return
         assert code is point_code
-        if line not in clause_lines:
+        if line not in clause_lines and line != point_line + 2:
             return
         frame = sys._getframe(1)
         assert frame.f_code is code
@@ -194,6 +262,11 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
         if row is None or row[0] != threading.get_ident() or len(row[2]) >= 10:
             overflow = True
             return
+        if line == point_line + 2:
+            root_pending[row[0]] = (id(frame), 0)
+            return
+        if line == clause_lines[-1]:
+            root_pending[row[0]] = (id(frame), 1)
         row[2].append(line)
 
     monitor.use_tool_id(tool, "initial-s9-bounded-setup-failure")
@@ -204,17 +277,39 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
         assert monitor.register_callback(tool, monitor.events.LINE, line_seen) is None
         for code in codes:
             mask = monitor.events.PY_START | monitor.events.PY_RETURN
-            if code is point_code:
+            if code is point_code or code is validate_code:
                 mask |= monitor.events.LINE
             monitor.set_local_events(tool, code, mask)
+        monitor.set_local_events(tool, root_code, monitor.events.PY_RETURN)
         try:
             yield
         except BaseException as error:
             caught_ns = perf_counter_ns() - start_ns
             point: dict[str, object] = {"grade": "UNKNOWN", "reason": "no exact failed point"}
+            cut: dict[str, object] = {"grade": "UNKNOWN", "reason": "no exact failed cut"}
             tb = error.__traceback__
             while tb is not None:
                 frame = tb.tb_frame
+                if (
+                    frame.f_code is validate_code
+                    and tb.tb_lineno == validate_refusal
+                    and type(error) is PaperFundingUnavailableError
+                    and error.args == ("PAPER_FUNDING_CUT_NO_LONGER_CURRENT",)
+                ):
+                    reached = validate_calls.get(id(frame))
+                    if (
+                        not overflow
+                        and reached is not None
+                        and reached[0] == threading.get_ident()
+                        and reached[1]
+                        and tuple(reached[1]) == validate_clauses[: len(reached[1])]
+                    ):
+                        cut = {
+                            "grade": "MATCHED_ORIGINAL_FAILED_FRAME",
+                            "clause_index": len(reached[1]) - 1,
+                            "clause": ("AGE", "CLOCK_SNAPSHOT", "FORECAST")[len(reached[1]) - 1],
+                            "clause_line": reached[1][-1],
+                        }
                 if (
                     frame.f_code is point_code
                     and tb.tb_lineno == refusal_line
@@ -236,6 +331,9 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
                             "clause_line": row[2][-1],
                             "clause_index": len(row[2]) - 1,
                             "stored": _stored_point_flags(frame),
+                            "actual_returned_root_delta": _returned_root_flags(
+                                root_pairs.get(id(frame), [None, None])
+                            ),
                         }
                 tb = tb.tb_next
             BaseException.add_note(
@@ -249,6 +347,7 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
                         "catch_ns": caught_ns,
                         "events": events,
                         "point": point,
+                        "cut": cut,
                         "limits": (
                             "observer overhead; absent RETURN start-to-catch is UPPER_BOUND, "
                             "not exact unwind; no guard recapture/performance acceptance"
@@ -261,9 +360,13 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
     finally:
         for code in codes:
             monitor.set_local_events(tool, code, 0)
+        monitor.set_local_events(tool, root_code, 0)
         for event in (monitor.events.PY_START, monitor.events.PY_RETURN, monitor.events.LINE):
             monitor.register_callback(tool, event, None)
         monitor.free_tool_id(tool)
+        root_pairs.clear()
+        root_pending.clear()
+        validate_calls.clear()
         assert tuple(monitor.get_tool(i) for i in range(6)) == before_tools
 
 

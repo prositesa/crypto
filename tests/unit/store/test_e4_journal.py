@@ -75,7 +75,12 @@ def test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplic
 ) -> None:
     """M5-07: native creation is part of this call-phase uniqueness witness."""
     try:
-        owner = WriterThread(core_database_settings(data_dir, busy_timeout_ms=500), clock)
+        owner = WriterThread(
+            core_database_settings(  # guard-ok: SQLite busy setting
+                data_dir, busy_timeout_ms=500
+            ),
+            clock,
+        )
     except (sqlite3.Error, MigrationError) as failure:
         pytest.fail(f"native dispatch schema admission failed: {type(failure).__name__}")
     try:

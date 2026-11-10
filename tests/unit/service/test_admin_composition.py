@@ -640,14 +640,18 @@ def test_native_metadata_pending_close_retains_same_job_and_store_until_reaped( 
         assert type(lifetime) is composition._AdminLifetime
         try:
             for _ in range(32):
-                await asyncio.sleep(0)
+                await asyncio.sleep(  # guard-ok: 32 turns; worker held
+                    0
+                )
             assert len(lifetime._jobs) == 1
             assert lifetime._jobs[0].pending
             assert isinstance(await lifetime.handle(1002, orders()), RefusedReply)
             assert not owner.closed
             close = asyncio.create_task(factory.reap())
             for _ in range(32):
-                await asyncio.sleep(0)
+                await asyncio.sleep(  # guard-ok: 32 turns; worker held
+                    0
+                )
             assert not close.done()
             close.cancel()
             with pytest.raises(asyncio.CancelledError):
@@ -823,7 +827,9 @@ def test_pending_native_safety_keeps_public_reads_and_retains_one_open_on_cancel
             assert isinstance(await lifetime.handle(1002, orders()), ReadReply)
             observer = asyncio.create_task(factory.require_execution_safety(bootstrap))
             for _ in range(32):
-                await asyncio.sleep(0)
+                await asyncio.sleep(  # guard-ok: 32 turns; worker held
+                    0
+                )
             assert not observer.done()
             observer.cancel()
             with pytest.raises(asyncio.CancelledError):
@@ -832,7 +838,9 @@ def test_pending_native_safety_keeps_public_reads_and_retains_one_open_on_cancel
             assert calls == 1
             close = asyncio.create_task(factory.reap())
             for _ in range(32):
-                await asyncio.sleep(0)
+                await asyncio.sleep(  # guard-ok: 32 turns; worker held
+                    0
+                )
             assert not close.done()
             assert not all(job.physical_reaped for job in lifetime._jobs)
             release.set()

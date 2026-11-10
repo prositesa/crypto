@@ -2484,3 +2484,48 @@ def test_manifest_selection_is_not_a_watch_or_inventory_option(world: World) -> 
         code, _text = laptop.run(*command, "--manifest", SELECTED_MANIFEST)
         assert code == EXIT_USAGE
     assert laptop.runner.calls == []
+
+
+@pytest.mark.parametrize("link_kind", ["file", "directory"])
+def test_selected_manifest_internal_links_are_refused_before_read_and_restore(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, link_kind: str
+) -> None:
+    repo = tmp_path / "repo"
+    folder = repo / ".cache" / "sync-router"
+    real = folder / "real"
+    real.mkdir(parents=True)
+    body = json.dumps(_manifest([]))
+    target = real / "x.json"
+    target.write_text(body, encoding="utf-8")
+    ctx = _context(repo)
+    healthy = sync.load_manifest(ctx, ".cache/sync-router/real/x.json")
+    assert healthy is not None
+    if link_kind == "file":
+        link = folder / "selected.json"
+        link.symlink_to(target)
+        selected = ".cache/sync-router/selected.json"
+    else:
+        link = folder / "selected"
+        link.symlink_to(real, target_is_directory=True)
+        selected = ".cache/sync-router/selected/x.json"
+    reads: list[Path] = []
+    original_read = Path.read_text
+
+    def read(path: Path, *args: Any, **kwargs: Any) -> str:
+        reads.append(path)
+        return original_read(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "read_text", read)
+        with pytest.raises(sync.ManifestError, match="stay inside canonical"):
+            sync.load_manifest(ctx, selected)
+    assert reads == []
+    # Replace only this test-owned alias with ordinary storage of the original
+    # JSON DATA. The same selected spelling must then load normally.
+    link.unlink()
+    if link_kind == "file":
+        link.write_text(body, encoding="utf-8")
+    else:
+        link.mkdir()
+        (link / "x.json").write_text(body, encoding="utf-8")
+    assert sync.load_manifest(ctx, selected) == healthy

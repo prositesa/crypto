@@ -3111,6 +3111,11 @@ def selected_manifest_file(ctx: Context, selected: str | None) -> Path:
         raise ManifestError("deploy manifest must be a JSON path under .cache/sync-router")
     folder = ctx.repo / ".cache" / ROUTER_DIR
     try:
+        component = ctx.repo
+        for name in (".cache", ROUTER_DIR, *parts):
+            component = component / name
+            if component.is_symlink() or component.is_junction():
+                raise ManifestError("deploy manifest must stay inside canonical .cache/sync-router")
         anchor = ctx.repo.resolve() / ".cache" / ROUTER_DIR
         path = folder.joinpath(*parts).resolve()
         if folder.resolve() != anchor or not path.is_relative_to(anchor):

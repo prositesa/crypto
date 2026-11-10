@@ -7,10 +7,12 @@
 ``_si9b_*`` functions and the three ``_root_si9b_*`` entries below (``ROUTE_B_ORACLE_AST_SHA256``)
 in its closed namespace, as Root on trader-test, over the fixed TEST-ONLY layout /data/si9b and the
 transport /data/si9b-xfer (Q3). Prepare measures its preconditions read-only, creates only the
-literal layout rows and ends with the O0 gather; observe is read only and stage free; retire
-removes only names inside classified closed sets. No case reads a private byte, starts a role,
-mounts anything or acts on RouterOS: the real containers, mounts and words are the user's acts and
-transcripts (Q9), judged here on the laptop (``_si9b_judge``) together with the archived reports.
+literal layout rows and its creation record (owned.json) and ends with the O0 gather; observe
+is read only and stage free; retire joins its gather to that record under the accepted
+transitions BEFORE any effect (a foreign or replaced name refuses the whole run with no effect)
+and then removes only names inside classified closed sets. No case reads a private byte, starts
+a role, mounts anything or acts on RouterOS: the real containers, mounts and words are the user's
+acts and transcripts (Q9), judged here on the laptop (``_si9b_judge``) with the archived reports.
 
 ``None`` step-4 pins are UNMEASURED: the post-init and post-serve sb/state name sets come only from
 the step-4 x86 DATA qualification at the end of this file (Q11), which runs on the Linux legs; until
@@ -21,7 +23,9 @@ phase acceptance, READY, a production custody step or a RouterOS act.
 from __future__ import annotations
 
 import ast
+import errno
 import hashlib
+import io
 import json
 import os
 import re
@@ -32,7 +36,7 @@ import sys
 import time
 import tomllib
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Final
+from typing import TYPE_CHECKING, Any, Final, NamedTuple
 
 import pytest
 from deploy.router import adv12_keyowner, adv12_pins, sbox_health
@@ -195,6 +199,22 @@ def _si9b_tables() -> dict[str, Any]:
             "link-sbox": ["link-sbox"],
             "link-attest": ["link-attest"],
         },
+        # The accepted transitions of the recorded rows, cumulative O0->O6 (_SI9B_TRANSITIONS):
+        # ID5 directories may gain new names, FRESH keeps (dev, ino, uid, gid); every other name
+        # prepare recorded stays ID9. Retire joins its census to prepare's record under these only.
+        "grow": {
+            "ws-si": "ID5",
+            "ws-out": "ID5",
+            "fresh": "FRESH",
+            "wsx-pos-si": "ID5",
+            "wsx-pos-out": "ID5",
+            "sb": "ID5",
+            "link-sbox": "ID5",
+            "link-attest": "ID5",
+        },
+        # Prepare's creation record in the layout root (root:root 0400, written once at creation).
+        "owned": "owned.json",
+        "owned_format": "linux-gate.si9b-owned.v1",
         "words": {
             "layout": ["LAYOUT"],
             "tool": ["TOOL"],
@@ -238,6 +258,7 @@ def _si9b_tables() -> dict[str, Any]:
         "public": [
             ["si9b/tool/(census|hc|probe|ready)\\.sh", "sha"],
             ["si9b/oldvault/vault\\.tv1", "sha"],
+            ["si9b/owned\\.json", "text"],
             ["si9b/(ws|wsx-pos)-si/keys/bench\\.identity", "text"],
             ["si9b/(ws|wsx-pos)-out/bench\\.identity", "text"],
             ["si9b/sb/trust/(sbgk\\.identity|pins\\.json)", "text"],
@@ -671,8 +692,11 @@ def _si9b_classify(  # noqa: C901, PLR0912, PLR0915 -- One closed classifier of 
     if census.get(top) is None:
         words.update(dict.fromkeys(["layout", *tables["subtrees"]], "ABSENT"))
     else:
-        names = sorted(rel for rel, *_ in tables["rows"] if "/" not in rel)
-        words["layout"] = "LAYOUT" if folder(top, rows["base"], names) else "UNCLASSIFIED"
+        names = sorted([*(rel for rel, *_ in tables["rows"] if "/" not in rel), tables["owned"]])
+        own = base + tables["owned"]
+        good = folder(top, rows["base"], names) and leaf(own, rows["record"])
+        good = good and type(field(own, "text")) is str
+        words["layout"] = "LAYOUT" if good else "UNCLASSIFIED"
         tool = base + "tool"
         tools = sorted(tables["tools"])
         good = folder(tool, rows["base"], tools) and closed(tool, set(tools))
@@ -755,6 +779,69 @@ def _si9b_classify(  # noqa: C901, PLR0912, PLR0915 -- One closed classifier of 
     return words
 
 
+def _si9b_owned(tables: dict[str, Any], observation: dict[str, Any]) -> list[str]:
+    """The ownership join of one gather to prepare's own creation record (pure DATA, no effect).
+
+    The record (si9b/owned.json, written by si9b-prepare at creation) is authenticated first:
+    a root:root 0400 single-link regular file read whole, canonical, the closed format, naming
+    its own (dev, ino), /data and exactly the layout rows plus the transfer prepare measured.
+    Then /data keeps its recorded ID5, every recorded name is present with its recorded identity
+    under the accepted transitions (``grow``: ID5 or FRESH's (dev, ino, uid, gid), else ID9) and
+    every other present name is new inside a joined ``grow`` directory. The record is never the
+    caller's own census and a fresh shape is never adopted. Returns the foreign names, [] only
+    when everything joined.
+    """
+    top, box = tables["layout"], tables["xfer"]
+    census = observation["census"]
+    path = top + "/" + tables["owned"]
+    found = census.get(path)
+    text = found.get("text") if type(found) is dict else None
+    try:
+        record = json.loads(text) if type(text) is str else None
+    except ValueError:
+        record = None
+    names = {top, box, box + "/kit", box + "/" + tables["tar"]}
+    names.update(top + "/" + rel for rel, *_ in tables["rows"])
+    names.update(box + "/kit/" + name for name in tables["kit"])
+    custody = tables["custody"]["record"]
+    if not (
+        type(found) is dict
+        and type(record) is dict
+        and set(record) == {"data", "format", "owned", "self"}
+        and record["format"] == tables["owned_format"]
+        and json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=True) == text
+        and type(record["owned"]) is dict
+        and set(record["owned"]) == names
+        and all(
+            type(ident) is list and len(ident) == 9 and all(type(value) is int for value in ident)
+            for ident in [record["data"], *record["owned"].values()]
+        )
+        and found["id"][:2] == record["self"]
+        and stat.S_ISREG(found["id"][2])
+        and [*found["id"][3:5], stat.S_IMODE(found["id"][2]), found["id"][5]] == [*custody, 1]
+    ):
+        return [path]
+    foreign = [] if observation["data"][:5] == record["data"][:5] else [tables["data"]]
+    picks = {"ID5": [0, 1, 2, 3, 4], "FRESH": [0, 1, 3, 4], "ID9": list(range(9))}
+    grow = {top + "/" + rel: kind for rel, kind in tables["grow"].items()}
+    for rel, ident in sorted(record["owned"].items()):
+        now = census.get(rel)
+        fields = picks[grow.get(rel, "ID9")]
+        if (
+            type(now) is not dict
+            or stat.S_IFMT(now["id"][2]) != stat.S_IFMT(ident[2])
+            or [now["id"][i] for i in fields] != [ident[i] for i in fields]
+        ):
+            foreign.append(rel)
+    joined = [root for root in grow if root in record["owned"] and root not in foreign]
+    for rel in sorted(census):
+        if census[rel] is None or rel in record["owned"] or rel == path:
+            continue
+        if not any(rel.startswith(root + "/") for root in joined):
+            foreign.append(rel)
+    return sorted(foreign)
+
+
 def _si9b_remove(parent: int, name: str, expected: list[int], *, whole: bool) -> None:
     """Remove one named entry only while it is still the expected inode (never a walk or read).
 
@@ -797,9 +884,11 @@ def _si9b_emit(report_fd: int, tables: dict[str, Any], case: str, body: dict[str
         view = view[os.write(report_fd, view) :]
 
 
-def _si9b_prepare(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915 -- One fixed effect lifetime with its own unwind.
+def _si9b_prepare(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- One fixed effect lifetime with its own unwind.
     """si9b-prepare: read-only preconditions BEFORE any effect, then only the layout rows (O_EXCL,
-    explicit fchown/fchmod, fsync), then the O0 gather.
+    explicit fchown/fchmod, fsync), the creation record (owned.json: the ID9 of /data, the layout
+    root, every row and the measured transfer, and its own (dev, ino)), then the O0 gather, which
+    must join to the record and equal it.
 
     A refusal unwinds exactly its own recorded names, newest first, by (dev, ino, type); the first
     unwind refusal keeps the rest retained. The projection guard refuses as INFRA (no effect).
@@ -894,11 +983,44 @@ def _si9b_prepare(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915 --
             os.fchmod(fd, mode)
             os.fsync(fd)
             os.fsync(parent)
+        record = tables["owned"]
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC
+        fd = os.open(record, flags, 0o600, dir_fd=layout)
+        held.append(fd)
+        plan.append((layout, record, _si9b_stat(layout, record)))
+        # The creation identities once the last layout name exists (nothing below changes them).
+        assert transfer() == before
+        owned = {top: _si9b_stat(data, top)}
+        for rel, *_ in tables["rows"]:
+            parent_rel, _, name = rel.rpartition("/")
+            owned[top + "/" + rel] = _si9b_stat(fds[parent_rel], name)
+        owned.update({box + ("/" + rel if rel else ""): found for rel, found in before.items()})
+        own = os.fstat(fd)
+        written = json.dumps(
+            {
+                "data": _si9b_stat(None, tables["data"]),
+                "format": tables["owned_format"],
+                "owned": owned,
+                "self": [own.st_dev, own.st_ino],
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=True,
+        )
+        assert len(written) <= tables["text_limit"]
+        view = memoryview(written.encode("ascii"))
+        while view:
+            view = view[os.write(fd, view) :]
+        os.fchown(fd, *tables["custody"]["record"][:2])
+        os.fchmod(fd, tables["custody"]["record"][2])
+        os.fsync(fd)
         os.fsync(layout)
         os.fsync(data)
         receipt["stage"] = "gather"
         observation = _si9b_gather(tables)
         assert observation["words"] == tables["o0"]
+        assert _si9b_owned(tables, observation) == []
+        assert all(observation["census"][rel]["id"] == found for rel, found in owned.items())
         receipt.update(outcome="PREPARED", observation=observation)
     except BaseException as error:
         receipt["failure"] = [receipt["stage"], *_si9b_failure(error)]
@@ -917,49 +1039,78 @@ def _si9b_prepare(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915 --
     return receipt
 
 
-def _si9b_retire(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR0912 -- One fixed retirement.
-    """si9b-retire: classify like observe, then remove only names inside classified closed sets.
+def _si9b_retire(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- One fixed retirement.
+    """si9b-retire: join the gather to prepare's own creation record BEFORE any effect, then
+    remove only joined names inside classified closed sets.
 
-    Bottom-up through no-follow descriptors whose (dev, ino) equal the census, each identity
-    rechecked right before its unlink (ID9 for leaves, ID5 for directories); never a private
-    read. Unclassified or changed entries are RETAINED (uncertainty kept, never forced);
-    success requires /data/si9b and /data/si9b-xfer absent.
+    The gather is classified like observe and joined (_si9b_owned) to the identities prepare
+    recorded at creation under the accepted transitions; one foreign, replaced or unrecorded name
+    refuses the whole run (SI9B_RETIRE_REFUSED) before the first unlink, every name kept exactly
+    as found, no fresh shape adopted. Joined: bottom-up through no-follow descriptors whose
+    (dev, ino) equal the joined census, each identity rechecked right before its unlink (ID9 for
+    leaves, ID5 for directories); never a private read. The record and then the layout root go
+    last, only when nothing else is retained. Unclassified or changed entries are RETAINED
+    (uncertainty kept, never forced); success requires /data/si9b and /data/si9b-xfer absent.
     """
     top, box = tables["layout"], tables["xfer"]
+    record = top + "/" + tables["owned"]
     before = _si9b_gather(tables)
     census, words = before["census"], before["words"]
+    present = sorted(rel for rel in census if census[rel] is not None)
+    foreign = _si9b_owned(tables, before) if present else []
+    if foreign:
+        return {
+            "outcome": "SI9B_RETIRE_REFUSED",
+            "before": before,
+            "removed": 0,
+            "retained": present,
+            "foreign": foreign,
+            "absent": [census[top] is None, census[box] is None],
+        }
     removable: set[str] = set()
     for subtree, roots in tables["subtrees"].items():
         if words[subtree] not in {"UNCLASSIFIED", "ABSENT"}:
             for root in roots:
                 base = top + "/" + root
                 removable.update(rel for rel in census if rel == base or rel.startswith(base + "/"))
-    if words["layout"] == "LAYOUT":
-        removable.add(top)
     if words["xfer"] == "TRANSFER":
         removable.update(rel for rel in census if rel == box or rel.startswith(box + "/"))
-    retained = [rel for rel in census if census[rel] is not None and rel not in removable]
+    retained = [rel for rel in present if rel not in removable and rel not in {top, record}]
     removed = 0
     data = _si9b_dir(None, tables["data"])
+
+    def remove(rel: str) -> bool:
+        parts = rel.split("/")
+        chain: list[int] = []
+        try:
+            parent = data
+            for depth, part in enumerate(parts[:-1]):
+                parent = _si9b_dir(parent, part)
+                chain.append(parent)
+                info = os.fstat(parent)
+                expected = census["/".join(parts[: depth + 1])]["id"]
+                assert [info.st_dev, info.st_ino] == expected[:2]
+            _si9b_remove(parent, parts[-1], census[rel]["id"], whole=True)
+        except (OSError, AssertionError):
+            return False
+        finally:
+            for fd in reversed(chain):
+                os.close(fd)
+        return True
+
     try:
         for rel in sorted(removable, key=lambda item: (-item.count("/"), item)):
-            parts = rel.split("/")
-            chain: list[int] = []
-            try:
-                parent = data
-                for depth, part in enumerate(parts[:-1]):
-                    parent = _si9b_dir(parent, part)
-                    chain.append(parent)
-                    info = os.fstat(parent)
-                    expected = census["/".join(parts[: depth + 1])]["id"]
-                    assert [info.st_dev, info.st_ino] == expected[:2]
-                _si9b_remove(parent, parts[-1], census[rel]["id"], whole=True)
+            if remove(rel):
                 removed += 1
-            except (OSError, AssertionError):
+            else:
                 retained.append(rel)
-            finally:
-                for fd in reversed(chain):
-                    os.close(fd)
+        for rel in (record, top):
+            if census.get(rel) is None:
+                continue
+            if words["layout"] == "LAYOUT" and not retained and remove(rel):
+                removed += 1
+            else:
+                retained.append(rel)
     finally:
         os.close(data)
     absent: list[bool] = []
@@ -976,6 +1127,7 @@ def _si9b_retire(tables: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR09
         "before": before,
         "removed": removed,
         "retained": sorted(retained),
+        "foreign": [],
         "absent": absent,
     }
 
@@ -1436,9 +1588,15 @@ def _si9b_table_findings(  # noqa: C901, PLR0912, PLR0915 -- One closed per-list
             findings.append(f"{name}: incomplete probe")
         table = _si9b_tokens(lines, "SI9B-MI ")
         expected = mounts | {"/mnt/si9b-tool": _TOOL}
-        points = {_si9b_mount_path(fields[4]): fields for fields in (row.split() for row in table)}
+        rows = [row.split() for row in table]
+        paths = [_si9b_mount_path(fields[4]) for fields in rows]
+        # A destination mounted twice refuses before any mapping or lookup: a table keyed by
+        # destination keeps only the later row and hides a stacked foreign or wrong-mode mount.
+        twice = sorted({point for point in paths if paths.count(point) > 1})
+        findings += [f"{name}: {point} is mounted more than once" for point in twice]
+        points: dict[str, list[str]] = {} if twice else dict(zip(paths, rows, strict=True))
         roots = [fields for path, fields in points.items() if path == "/"]
-        if len(roots) != 1:
+        if not twice and len(roots) != 1:
             findings.append(f"{name}: root mount count {len(roots)}")
             continue
         for point, fields in points.items():
@@ -1452,7 +1610,7 @@ def _si9b_table_findings(  # noqa: C901, PLR0912, PLR0915 -- One closed per-list
                 "/run/trader-"
             ):
                 findings.append(f"{name}: unexpected mount {point}")
-        findings += [f"{name}: {point} not mounted" for point in expected if point not in points]
+        findings += [f"{name}: {point} not mounted" for point in expected if point not in paths]
         if _si9b_mount_verdicts(table) != _SI9B_VERDICTS[name]:
             findings.append(f"{name}: mount census answers differ")
         stats: dict[str, list[str]] = {}
@@ -1560,6 +1718,21 @@ def _si9b_transition_findings(  # noqa: C901, PLR0912 -- One closed continuity r
         elif kind == "ID5_MTIME" and one[7] == two[7]:
             findings.append(f"{rel} mtime unchanged (no socket was bound)")
     return findings
+
+
+def _si9b_record_findings(
+    label: str, observation: dict[str, Any], tables: dict[str, Any]
+) -> list[str]:
+    """Every observation joins prepare's creation record (the native retire join); O0, gathered
+    right after the record was written, equals it on /data and every recorded name (ID9)."""
+    foreign = _si9b_owned(tables, observation)
+    if foreign or label != "O0":
+        return [f"{label}: {rel} is not prepare's recorded ownership" for rel in foreign]
+    census = observation["census"]
+    record = json.loads(census[tables["layout"] + "/" + tables["owned"]]["text"])
+    changed = [rel for rel, ident in sorted(record["owned"].items()) if census[rel]["id"] != ident]
+    changed += [tables["data"]] if observation["data"] != record["data"] else []
+    return [f"O0: {rel} differs from prepare's creation record" for rel in changed]
 
 
 def _si9b_act_findings(act: str, text: str, tables: dict[str, Any]) -> list[str]:
@@ -1777,6 +1950,7 @@ def _si9b_judge(  # noqa: C901, PLR0912, PLR0915 -- One closed step-26 verdict.
             for name, allowed in words.items()
             if observed.get(name) not in allowed
         ]
+        findings += _si9b_record_findings(label, observation, tables)
         if transition and previous:
             changed = _si9b_transition_findings(observations[previous], observation, transition)
             findings += [f"{transition}: {finding}" for finding in changed]
@@ -1824,13 +1998,15 @@ def _si9b_judge(  # noqa: C901, PLR0912, PLR0915 -- One closed step-26 verdict.
     }
 
 
-def _si9b_retire_judge(
+def _si9b_retire_judge(  # noqa: C901, PLR0912 -- One closed retire check.
     evidence: dict[str, Any], tables: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     """Steps 29-30, the separate retire check after Root's disposition, U9 and si9b-retire (Q15):
     U9 printed both removal lines of this run in order; the native retire census is classified
-    like the laptop does and ID9-continuous from O6 (U9 touches no data-side name); the layout is
-    absent with nothing retained. A missing U9, RETIRE, O6 or build record is UNQUALIFIED."""
+    like the laptop does, joined to prepare's creation record before any removal (no foreign
+    name, natively and here) and ID9-continuous from O6 (U9 touches no data-side name); the
+    layout is absent with nothing retained. A missing U9, RETIRE, O6 or build record is
+    UNQUALIFIED."""
     tables = _si9b_tables() if tables is None else tables
     reports = evidence.get("reports", {})
     label, case, transition = ROUTE_B_RETIRE
@@ -1865,6 +2041,15 @@ def _si9b_retire_judge(
             findings += [f"{transition}: {finding}" for finding in changed]
         elif isinstance(o6, dict):
             findings.append("O6: no observation")
+        if retire.get("foreign") != []:
+            findings.append(f"{label}: foreign names refused before any removal")
+        if (
+            isinstance(before, dict)
+            and isinstance(before.get("census"), dict)
+            and isinstance(before.get("data"), list)
+            and _si9b_owned(tables, before)
+        ):
+            findings.append(f"{label}: the census before the removal is not prepare's ownership")
     if "U9" in texts:
         findings += _si9b_marker_findings("U9", texts["U9"], r8)
         removed = [
@@ -1899,6 +2084,7 @@ _NATIVE: Final = frozenset(
         "_si9b_hash",
         "_si9b_gather",
         "_si9b_classify",
+        "_si9b_owned",
         "_si9b_remove",
         "_si9b_failure",
         "_si9b_emit",
@@ -1928,6 +2114,7 @@ _TAR_SHA256: Final = _R8 + "9" * 56
 _TAR_BYTES: Final = 168735744
 _HEAD: Final = "4" * 40
 _NS: Final = "pid:[4026532001]"
+_DATA_ID: Final = (_DEV, 2, stat.S_IFDIR | 0o750, 1000, 1000, 9, 4096, 7, 7)
 
 
 def _tree() -> ast.Module:
@@ -1957,6 +2144,10 @@ def _identity(peer: str, key: str) -> str:
     return adv12_keyowner.encode_identity(adv12_keyowner.owner(peer), key).decode("ascii")
 
 
+def _ino(rel: str) -> int:
+    return int(hashlib.sha256(rel.encode("ascii")).hexdigest()[:8], 16)
+
+
 class _Census:
     """A producer-shaped synthetic census: stable inodes, mtime = the stage that last changed it."""
 
@@ -1974,7 +2165,7 @@ class _Census:
         size: int = 0,
         **extra: object,
     ) -> None:
-        ino = int(hashlib.sha256(rel.encode("ascii")).hexdigest()[:8], 16)
+        ino = _ino(rel)
         mode = kind | custody[2]
         stamp = 1_700_000_000_000_000_000 + since
         row: dict[str, Any] = {
@@ -2060,8 +2251,37 @@ def _init_texts(bench: str) -> dict[str, str]:
     }
 
 
-def _synthetic(stage: int, *, socket_left: bool = False) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- One synthetic route.
-    """A producer-shaped observation of O<stage> (DATA, never a native or RouterOS fact)."""
+def _synthetic(stage: int, *, socket_left: bool = False) -> dict[str, Any]:
+    """A producer-shaped observation of O<stage> with prepare's creation record over the O0
+    identities, as si9b-prepare writes it (DATA, never a native or RouterOS fact)."""
+    tables = _TEST_TABLES
+    census = _synthetic_census(stage, socket_left=socket_left)
+    zero = census if stage == 0 else _synthetic_census(0)
+    box = tables["xfer"]
+    names = ["si9b", *("si9b/" + rel for rel, *_ in tables["rows"]), box, box + "/kit"]
+    names += [box + "/" + tables["tar"], *(box + "/kit/" + name for name in tables["kit"])]
+    owned = "si9b/" + tables["owned"]
+    record = {
+        "data": list(_DATA_ID),
+        "format": tables["owned_format"],
+        "owned": {rel: zero.rows[rel]["id"] for rel in names},
+        "self": [_DEV, _ino(owned)],
+    }
+    body = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    census.text(owned, tables["custody"]["record"], 0, body)
+    census.rows["si9b"]["entries"] = sorted([*census.rows["si9b"]["entries"], tables["owned"]])
+    return {
+        "data": list(_DATA_ID),
+        "uid": [0, 0, 0],
+        "uidmap": "         0      32768 1878523903\n",
+        "mem_available_kb": 9_000_000,
+        "census": census.rows,
+        "words": _si9b_classify(tables, census.rows),
+    }
+
+
+def _synthetic_census(stage: int, *, socket_left: bool = False) -> _Census:  # noqa: C901, PLR0912, PLR0915 -- One synthetic route.
+    """The producer-shaped names of O<stage> without the creation record (DATA)."""
     tables = _TEST_TABLES
     rows = tables["custody"]
     census = _Census()
@@ -2177,14 +2397,7 @@ def _synthetic(stage: int, *, socket_left: bool = False) -> dict[str, Any]:  # n
     census.folder(box + "/kit", owner, 0, tables["kit"])
     for name in tables["kit"]:
         census.put(box + "/kit/" + name, stat.S_IFREG, [*rows["transfer"], 0o644], 0, size=900)
-    return {
-        "data": [_DEV, 2, stat.S_IFDIR | 0o750, 1000, 1000, 9, 4096, 7, 7],
-        "uid": [0, 0, 0],
-        "uidmap": "         0      32768 1878523903\n",
-        "mem_available_kb": 9_000_000,
-        "census": census.rows,
-        "words": _si9b_classify(tables, census.rows),
-    }
+    return census
 
 
 def test_native_functions_are_plain_uncollected_pinned_names_without_an_entry() -> None:
@@ -2200,7 +2413,7 @@ def test_native_functions_are_plain_uncollected_pinned_names_without_an_entry() 
     laptop |= {"_si9b_judge", "_si9b_retire_judge", "_si9b_texts", "_si9b_bound"}
     laptop |= {"_si9b_sha_rows", "_si9b_ordered", "_si9b_census_paths", "_si9b_image"}
     laptop |= {"_si9b_transfer_findings", "_si9b_marker_findings", "_si9b_fresh_findings"}
-    laptop |= {"_si9b_shell_findings"}
+    laptop |= {"_si9b_shell_findings", "_si9b_record_findings"}
     assert native - laptop == _NATIVE
     nodes = [
         node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in _NATIVE
@@ -2706,6 +2919,7 @@ def test_receipts_of_the_whole_route_fit_their_canonical_bound() -> None:
         "before": _synthetic(6),
         "removed": 90,
         "retained": [],
+        "foreign": [],
         "absent": [True, True],
     }
     assert (
@@ -2863,6 +3077,7 @@ def _retire_evidence() -> dict[str, Any]:
         "before": _synthetic(6),
         "removed": 90,
         "retained": [],
+        "foreign": [],
         "absent": [True, True],
     }
     u9 = (
@@ -2891,6 +3106,16 @@ def _edit_json(evidence: dict[str, Any], name: str, edit: Callable[[Any], object
     value = json.loads(evidence[name])
     edit(value)
     evidence[name] = json.dumps(value, indent=1).encode("ascii") + b"\n"
+
+
+def _edit_owned(evidence: dict[str, Any], edit: Callable[[Any], object]) -> None:
+    """Rewrite O0's creation record canonically, with its sha256 and size (DATA damage)."""
+    row = evidence["reports"]["O0"]["observation"]["census"]["si9b/owned.json"]
+    record = json.loads(row["text"])
+    edit(record)
+    body = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    row.update(text=body, sha256=hashlib.sha256(body.encode("ascii")).hexdigest())
+    row["id"][6] = len(body)
 
 
 def _sha_line(path: str, sha: str | None = None) -> str:
@@ -3053,6 +3278,16 @@ _JUDGE_DAMAGE: Final[dict[str, tuple[Callable[[dict[str, Any]], object], str]]] 
         "si9b-fresh: /data/si-out is not O1's fresh/out (dev, ino)",
     ),
     "u3-not-utf8": (lambda e: e["transcripts"].update(U3=b"\xff"), "U3: transcript is not UTF-8"),
+    "owned-record-other": (
+        lambda e: _edit_owned(e, lambda r: r["owned"]["si9b/tool"].__setitem__(1, 12345)),
+        "O0: si9b/tool is not prepare's recorded ownership",
+    ),
+    "o0-not-record": (
+        lambda e: e["reports"]["O0"]["observation"]["census"]["si9b/ws-out"]["id"].__setitem__(
+            7, 1
+        ),
+        "O0: si9b/ws-out differs from prepare's creation record",
+    ),
 }
 # The design's step-26 inputs (Q6), written out: never derived from the judge's own constants.
 _ACTS: Final = ("U0", "U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8")
@@ -3149,6 +3384,16 @@ _RETIRE_DAMAGE: Final[dict[str, tuple[Callable[[dict[str, Any]], object], str]]]
     "words": (
         lambda e: e["reports"]["RETIRE"]["before"].update(words={}),
         "RETIRE: native words differ from the laptop classification",
+    ),
+    "foreign-refused": (
+        lambda e: e["reports"]["RETIRE"].update(
+            outcome="SI9B_RETIRE_REFUSED", removed=0, foreign=["si9b/ws-out"]
+        ),
+        "RETIRE: foreign names refused before any removal",
+    ),
+    "before-replaced": (
+        lambda e: e["reports"]["RETIRE"]["before"]["census"]["si9b/ws-out"]["id"].__setitem__(1, 7),
+        "RETIRE: the census before the removal is not prepare's ownership",
     ),
     "changed-after-o6": (
         lambda e: e["reports"]["RETIRE"]["before"].update(uidmap="0 0 4294967295\n"),
@@ -3477,3 +3722,412 @@ def test_step4_state_name_pins_equal_the_measured_original_sets(tmp_path: Path) 
         measured
     )
     assert measured["post_init_state"] != measured["post_serve_state"]
+
+
+# --- DATA: the pinned prepare/retire over an in-memory tree (RB-SOURCE-1; never a kernel fact) ---
+
+
+class _Stat(NamedTuple):
+    st_dev: int
+    st_ino: int
+    st_mode: int
+    st_uid: int
+    st_gid: int
+    st_nlink: int
+    st_size: int
+    st_mtime_ns: int
+    st_ctime_ns: int
+
+
+class _Vfs(NamedTuple):
+    f_bavail: int
+    f_frsize: int
+
+
+class _Node:
+    """One in-memory inode (DATA)."""
+
+    def __init__(self, ino: int, mode: int, owner: tuple[int, int], stamp: int) -> None:
+        self.ino = ino
+        self.mode = mode
+        self.uid, self.gid = owner
+        self.mtime = stamp
+        self.ctime = stamp
+        self.data = bytearray()
+        self.children: dict[str, _Node] = {}
+
+
+class _FakeOs:
+    """An in-memory no-follow tree serving exactly the calls the pinned native functions make
+    (DATA only: never a kernel, a native filesystem fact or Root authority). A name change
+    touches its parent's mtime/ctime like the kernel; every native state change is logged."""
+
+    O_RDONLY = 0
+    O_WRONLY = 1
+    O_CREAT = 0o100
+    O_EXCL = 0o200
+    O_NONBLOCK = 0o4000
+    O_DIRECTORY = 0o200000
+    O_NOFOLLOW = 0o400000
+    O_CLOEXEC = 0o2000000
+    TFD_CLOEXEC = 0o2000000
+    TFD_NONBLOCK = 0o4000
+
+    def __init__(self) -> None:
+        self.stamp = 1_700_000_000_000_000_000
+        self.inodes = 100
+        self.next_fd = 2
+        self.root = self.node(stat.S_IFDIR | 0o755, (0, 0))
+        self.files: dict[int, tuple[_Node, list[int]]] = {}
+        self.timers: dict[int, int] = {}
+        self.effects: list[str] = []
+
+    def tick(self) -> int:
+        self.stamp += 1_000_003
+        return self.stamp
+
+    def node(self, mode: int, owner: tuple[int, int]) -> _Node:
+        self.inodes += 1
+        return _Node(self.inodes, mode, owner, self.tick())
+
+    def parent(self, path: str, dir_fd: int | None) -> tuple[_Node, str]:
+        if path.startswith("/"):
+            here, parts = self.root, path[1:].split("/")
+        elif dir_fd is None:
+            raise FileNotFoundError(errno.ENOENT, path)
+        else:
+            here, parts = self.files[dir_fd][0], path.split("/")
+        for part in parts[:-1]:
+            if part not in here.children:
+                raise FileNotFoundError(errno.ENOENT, path)
+            here = here.children[part]
+            if not stat.S_ISDIR(here.mode):
+                raise NotADirectoryError(errno.ENOTDIR, path)
+        return here, parts[-1]
+
+    def lookup(self, path: str, dir_fd: int | None = None) -> _Node:
+        parent, name = self.parent(path, dir_fd)
+        if name not in parent.children:
+            raise FileNotFoundError(errno.ENOENT, path)
+        return parent.children[name]
+
+    def result(self, found: _Node) -> _Stat:
+        folder = stat.S_ISDIR(found.mode)
+        links = 2 + sum(stat.S_ISDIR(c.mode) for c in found.children.values()) if folder else 1
+        size = 4096 if folder else len(found.data)
+        return _Stat(
+            _DEV, found.ino, found.mode, found.uid, found.gid, links, size, found.mtime, found.ctime
+        )
+
+    def hold(self, found: _Node) -> int:
+        self.next_fd += 1
+        self.files[self.next_fd] = (found, [0])
+        return self.next_fd
+
+    # The native calls.
+    def stat(self, path: str, *, dir_fd: int | None = None, follow_symlinks: bool = True) -> _Stat:
+        assert follow_symlinks is False
+        return self.result(self.lookup(path, dir_fd))
+
+    def fstat(self, fd: int) -> _Stat:
+        return self.result(self.files[fd][0])
+
+    def open(self, path: str, flags: int, mode: int = 0o777, *, dir_fd: int | None = None) -> int:
+        parent, name = self.parent(path, dir_fd)
+        found = parent.children.get(name)
+        if flags & self.O_CREAT:
+            if found is not None:
+                raise FileExistsError(errno.EEXIST, path)
+            found = self.add(parent, name, stat.S_IFREG | mode, (0, 0))
+            self.effects.append("create " + name)
+        elif found is None:
+            raise FileNotFoundError(errno.ENOENT, path)
+        if flags & self.O_DIRECTORY and not stat.S_ISDIR(found.mode):
+            raise NotADirectoryError(errno.ENOTDIR, path)
+        return self.hold(found)
+
+    def close(self, fd: int) -> None:
+        if self.files.pop(fd, None) is None and self.timers.pop(fd, None) is None:
+            raise OSError(errno.EBADF, "not open")
+
+    def listdir(self, fd: int) -> list[str]:
+        return list(self.files[fd][0].children)
+
+    def read(self, fd: int, size: int) -> bytes:
+        found, offset = self.files[fd]
+        block = bytes(found.data[offset[0] : offset[0] + size])
+        offset[0] += len(block)
+        return block
+
+    def write(self, fd: int, data: memoryview) -> int:
+        found = self.files[fd][0]
+        found.data.extend(bytes(data))
+        found.mtime = found.ctime = self.tick()
+        self.effects.append(f"write {found.ino}")
+        return len(data)
+
+    def mkdir(self, path: str, mode: int = 0o777, *, dir_fd: int | None = None) -> None:
+        parent, name = self.parent(path, dir_fd)
+        if name in parent.children:
+            raise FileExistsError(errno.EEXIST, path)
+        self.add(parent, name, stat.S_IFDIR | mode, (0, 0))
+        self.effects.append("mkdir " + name)
+
+    def fchown(self, fd: int, uid: int, gid: int) -> None:
+        found = self.files[fd][0]
+        found.uid, found.gid, found.ctime = uid, gid, self.tick()
+        self.effects.append(f"chown {found.ino}")
+
+    def fchmod(self, fd: int, mode: int) -> None:
+        found = self.files[fd][0]
+        found.mode, found.ctime = stat.S_IFMT(found.mode) | mode, self.tick()
+        self.effects.append(f"chmod {found.ino}")
+
+    def fsync(self, fd: int) -> None:
+        self.effects.append(f"fsync {self.files[fd][0].ino}")
+
+    def unlink(self, path: str, *, dir_fd: int | None = None) -> None:
+        parent, name = self.parent(path, dir_fd)
+        if stat.S_ISDIR(self.lookup(path, dir_fd).mode):
+            raise IsADirectoryError(errno.EISDIR, path)
+        self.drop(parent, name)
+        self.effects.append("unlink " + name)
+
+    def rmdir(self, path: str, *, dir_fd: int | None = None) -> None:
+        parent, name = self.parent(path, dir_fd)
+        found = self.lookup(path, dir_fd)
+        if not stat.S_ISDIR(found.mode):
+            raise NotADirectoryError(errno.ENOTDIR, path)
+        if found.children:
+            raise OSError(errno.ENOTEMPTY, path)
+        self.drop(parent, name)
+        self.effects.append("rmdir " + name)
+
+    def statvfs(self, _path: str) -> _Vfs:
+        return _Vfs(1 << 40, 4096)
+
+    @staticmethod
+    def getresuid() -> tuple[int, int, int]:
+        return (0, 0, 0)
+
+    def timerfd_create(self, _clock: int, *, flags: int = 0) -> int:
+        assert flags == self.TFD_CLOEXEC | self.TFD_NONBLOCK
+        self.next_fd += 1
+        self.timers[self.next_fd] = 0
+        return self.next_fd
+
+    def timerfd_settime_ns(self, fd: int, *, initial: int, interval: int) -> None:
+        assert interval == 0
+        self.timers[fd] = initial
+
+    def timerfd_gettime_ns(self, fd: int) -> tuple[int, int]:
+        return (max(0, self.timers[fd] - 1_000_000), 0)
+
+    # The user's and the roles' acts (never native effects).
+    def add(self, parent: _Node, name: str, mode: int, owner: tuple[int, int]) -> _Node:
+        child = self.node(mode, owner)
+        parent.children[name] = child
+        parent.mtime = parent.ctime = self.tick()
+        return child
+
+    def drop(self, parent: _Node, name: str) -> _Node:
+        child = parent.children.pop(name)
+        parent.mtime = parent.ctime = self.tick()
+        return child
+
+    def put(self, path: str, mode: int, owner: tuple[int, int], data: bytes = b"") -> _Node:
+        parent, name = self.parent(path, None)
+        assert name not in parent.children
+        child = self.add(parent, name, mode, owner)
+        child.data.extend(data)
+        return child
+
+    def snapshot(self) -> dict[str, tuple[int, int, int, int, int, int, bytes]]:
+        found: dict[str, tuple[int, int, int, int, int, int, bytes]] = {}
+
+        def walk(here: _Node, rel: str) -> None:
+            for name, child in here.children.items():
+                key = rel + "/" + name
+                found[key] = (
+                    child.ino,
+                    child.mode,
+                    child.uid,
+                    child.gid,
+                    child.mtime,
+                    child.ctime,
+                    bytes(child.data),
+                )
+                walk(child, key)
+
+        walk(self.root, "")
+        return found
+
+
+class _FakeProc:
+    """The gather's two /proc reads (DATA): trader-test's uid map and MemAvailable."""
+
+    def __init__(self, raw: str) -> None:
+        self.raw = raw
+
+    def open(self, mode: str) -> io.BytesIO:
+        assert (self.raw, mode) == ("/proc/self/uid_map", "rb")
+        return io.BytesIO(b"         0      32768 1878523903\n")
+
+    def read_bytes(self) -> bytes:
+        assert self.raw == "/proc/meminfo"
+        return b"MemTotal:       16000000 kB\nMemAvailable:    9000000 kB\n"
+
+
+class _FakeTime:
+    CLOCK_MONOTONIC = 1
+
+
+def _fake_native(fs: _FakeOs) -> dict[str, Any]:
+    """The pinned native functions compiled like the harness (the same nodes, compile flag and
+    closed names) over the in-memory tree instead of the kernel: DATA, never native evidence."""
+    nodes = [
+        node for node in _tree().body if isinstance(node, ast.FunctionDef) and node.name in _NATIVE
+    ]
+    assert len(nodes) == len(_NATIVE)
+    flags = __import__("__future__").annotations.compiler_flag
+    code = compile(
+        ast.Module(body=list[ast.stmt](nodes), type_ignores=[]), __file__, "exec", flags=flags
+    )
+    namespace: dict[str, Any] = {
+        "__builtins__": __import__("builtins"),
+        "ROOT": ROOT,
+        "Path": _FakeProc,
+        "os": fs,
+        "stat": stat,
+        "json": json,
+        "hashlib": hashlib,
+        "sys": sys,
+        "time": _FakeTime,
+        "re": re,
+    }
+    assert set(namespace) == _NAMESPACE
+    exec(code, namespace)  # noqa: S102 -- The exact pinned native functions over DATA only.
+    return namespace
+
+
+def _fake_route() -> tuple[_FakeOs, dict[str, Any]]:
+    """trader-test /data with the user's transfer, the pinned si9b-prepare's own run (PREPARED,
+    its creation record written by the original owner) and the accepted transitions to O6 as
+    the roles and RouterOS leave them (producer-shaped names, FRESH's measured mode)."""
+    tables = _TEST_TABLES
+    fs = _FakeOs()
+    transfer = (1000, 1000)
+    box = "/data/" + tables["xfer"]
+    fs.put("/data", stat.S_IFDIR | 0o750, transfer)
+    fs.put(box, stat.S_IFDIR | 0o755, transfer)
+    fs.put(box + "/" + tables["tar"], stat.S_IFREG | 0o644, transfer, b"tar" * 64)
+    fs.put(box + "/kit", stat.S_IFDIR | 0o755, transfer)
+    for name in tables["kit"]:
+        fs.put(box + "/kit/" + name, stat.S_IFREG | 0o644, transfer, b"# " + name.encode() + b"\n")
+    native = _fake_native(fs)
+    prepared = native["_si9b_prepare"](tables)
+    assert prepared["outcome"] == "PREPARED", prepared["failure"]
+    six = _synthetic(6, socket_left=True)["census"]
+    for rel in sorted(six, key=lambda item: (item.count("/"), item)):
+        row = six[rel]
+        try:
+            fs.lookup("/data/" + rel)
+        except FileNotFoundError:
+            ident = row["id"]
+            body = row["text"].encode("ascii") if "text" in row else bytes(ident[6])
+            fs.put("/data/" + rel, ident[2], (ident[3], ident[4]), body * stat.S_ISREG(ident[2]))
+    fresh = fs.lookup("/data/si9b/fresh")
+    fresh.mode, fresh.ctime = six["si9b/fresh"]["id"][2], fs.tick()  # RouterOS /file/add (FRESH)
+    observed = native["_si9b_gather"](tables)
+    assert observed["words"] == {name: allowed[-1] for name, allowed in _O6.items()}
+    assert native["_si9b_owned"](tables, observed) == []
+    fs.effects.clear()
+    return fs, native
+
+
+def test_retire_removes_the_genuine_owned_route_after_joining_prepares_record() -> None:
+    """Positive control: prepare's own tree with every accepted transition to O6 retires."""
+    fs, native = _fake_route()
+    before = native["_si9b_gather"](_TEST_TABLES)
+    present = sorted(rel for rel, row in before["census"].items() if row is not None)
+    body = native["_si9b_retire"](_TEST_TABLES)
+    assert (body["outcome"], body["foreign"], body["retained"]) == ("RETIRED", [], [])
+    assert body["absent"] == [True, True]
+    assert body["before"] == before
+    assert body["removed"] == len(present)
+    assert fs.lookup("/data").children == {}
+    removals = [effect for effect in fs.effects if effect.startswith(("unlink ", "rmdir "))]
+    assert len(removals) == len(present)
+    assert removals[-3:] == ["rmdir si9b-xfer", "unlink owned.json", "rmdir si9b"]
+
+
+def test_retire_refuses_a_same_shape_replacement_before_any_effect_and_keeps_it() -> None:
+    """Hostile control (RB-SOURCE-1): ws-out replaced by a same-shape tree before retire."""
+    fs, native = _fake_route()
+    shape = native["_si9b_gather"](_TEST_TABLES)
+    layout, data = fs.lookup("/data/si9b"), fs.lookup("/data")
+    original = fs.drop(layout, "ws-out")
+    data.children["aside"] = original  # the original kept, renamed out of the layout
+    data.mtime = data.ctime = fs.tick()
+    fs.put("/data/si9b/ws-out", original.mode, (original.uid, original.gid))
+    for name, child in original.children.items():
+        fs.put("/data/si9b/ws-out/" + name, child.mode, (child.uid, child.gid), bytes(child.data))
+    replaced = native["_si9b_gather"](_TEST_TABLES)
+    assert replaced["words"] == shape["words"]  # the same shape: a classifier alone adopts it
+    assert replaced["census"]["si9b/ws-out"]["id"][1] != shape["census"]["si9b/ws-out"]["id"][1]
+    kept = fs.snapshot()
+    body = native["_si9b_retire"](_TEST_TABLES)
+    assert body["outcome"] == "SI9B_RETIRE_REFUSED"
+    assert body["foreign"] == ["si9b", "si9b/ws-out", "si9b/ws-out/bench.identity"]
+    assert body["removed"] == 0
+    assert body["retained"] == sorted(r for r, row in replaced["census"].items() if row is not None)
+    assert body["absent"] == [False, False]
+    assert body["before"] == replaced
+    assert fs.effects == []  # no unlink, rmdir, create, write, chown, chmod or fsync
+    assert fs.snapshot() == kept  # the foreign tree and the original aside exactly as found
+
+
+def test_grow_rows_are_the_cumulative_accepted_transitions_of_the_recorded_rows() -> None:
+    tables = _si9b_tables()
+    kinds = {"ID5_NEW": "ID5", "ID5_FREE": "ID5", "ID5_MTIME": "ID5", "FRESH": "FRESH"}
+    rows = {rel for rel, *_ in tables["rows"]}
+    cumulative: dict[str, str] = {}
+    for rules in _SI9B_TRANSITIONS.values():
+        for key, kind in rules.items():
+            rel = key.removeprefix("si9b/")
+            if rel in rows:
+                cumulative[rel] = kinds[kind]
+            else:  # a name born after prepare: inside a recorded growth row
+                assert any(rel.startswith(root + "/") for root in tables["grow"]), key
+    assert tables["grow"] == cumulative
+    assert tables["custody"]["record"] == [0, 0, 0o400]
+    assert ["si9b/owned\\.json", "text"] in tables["public"]
+
+
+@pytest.mark.parametrize("name", ["si9b-sbun", "si9b-sbrw", "si9b-sb"])
+@pytest.mark.parametrize("change", ["mode", "source"])
+def test_table_judge_refuses_a_stacked_duplicate_destination_before_any_lookup(
+    name: str, change: str
+) -> None:
+    """RB-SOURCE-2: a foreign /data/si-out row stacked before the expected one."""
+    o0 = _synthetic(0)
+    shas = _image_shas()
+    text = _u2(o0, shas)
+    source, mode = _SI9B_MOUNT_LISTS[name]["/data/si-out"]
+    other = (source, "ro" if mode == "rw" else "rw") if change == "mode" else ("ws-si", mode)
+    line = next(row for row in _list_table(name) if " /data/si-out " in row)
+    stacked = _mount(39, 24, "259:3", "/test/data/si9b/" + other[0], "/data/si-out", other[1])
+    head, marker, tail = text.partition(f"U2 {name}\n")
+    window, mark, rest = tail.partition("SI9B-MARK")
+    healthy = "SI9B-MI " + line + "\n"
+    assert window.count(healthy) == 1
+    extra = "SI9B-MI " + stacked + "\n 12:00:01 container,info "
+    damaged = head + marker + window.replace(healthy, extra + healthy) + mark + rest
+    table = _si9b_tokens(_si9b_windows(damaged)["U2 " + name][-1], "SI9B-MI ")
+    assert _si9b_mount_verdicts(table) == _SI9B_VERDICTS[name]  # the whole-table answers hide it
+    assert _si9b_table_findings(damaged, o0, shas) == [
+        f"{name}: /data/si-out is mounted more than once"
+    ]
+    restored = damaged.replace(extra + healthy, healthy, 1)
+    assert restored == text
+    assert _si9b_table_findings(restored, o0, shas) == []

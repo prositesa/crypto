@@ -2949,6 +2949,7 @@ def _route_b_result(case: str) -> dict[str, Any]:
             "before": _route_b_observation(),
             "removed": 64,
             "retained": [],
+            "foreign": [],
             "absent": [True, True],
         },
     }

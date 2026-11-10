@@ -2066,6 +2066,7 @@ ROUTE_B_ORACLE_NAMES = frozenset(
         "_si9b_hash",
         "_si9b_gather",
         "_si9b_classify",
+        "_si9b_owned",
         "_si9b_remove",
         "_si9b_failure",
         "_si9b_emit",
@@ -2076,8 +2077,8 @@ ROUTE_B_ORACLE_NAMES = frozenset(
         "_root_si9b_retire",
     }
 )
-ROUTE_B_ORACLE_AST_SHA256 = "58d8395dd1b043ef9673775fba8f9588b3ac7d4dc531aae812d57addd72259cf"
-ROUTE_B_NATIVE_ASSERTIONS = 49
+ROUTE_B_ORACLE_AST_SHA256 = "d8a6a15cafb9437dfac8e4c3f90389859a51b276350ffae360ff0581b52fe151"
+ROUTE_B_NATIVE_ASSERTIONS = 53
 ROUTE_B_LAYOUT = ("/data/si9b", "/data/si9b-xfer")
 # Each case its own literal timer (ROOT Q6), never enlarged without a measurement.
 ROUTE_B_SECONDS = {"si9b-prepare": 600, "si9b-observe": 90, "si9b-retire": 180}
@@ -2119,7 +2120,8 @@ ROUTE_B_NAMESPACE = frozenset(
 ROUTE_B_OUTCOMES = {
     "si9b-prepare": frozenset({"PREPARED", "SI9B_PREPARE_REFUSED"}),
     "si9b-observe": frozenset({"OBSERVED", "SI9B_STATE_UNCLASSIFIED"}),
-    "si9b-retire": frozenset({"RETIRED", "SI9B_RETIRE_RETAINED"}),
+    # SI9B_RETIRE_REFUSED: the census did not join prepare's creation record; no effect at all.
+    "si9b-retire": frozenset({"RETIRED", "SI9B_RETIRE_RETAINED", "SI9B_RETIRE_REFUSED"}),
 }
 ROUTE_B_RECEIPT_KEYS = {
     "si9b-prepare": frozenset(
@@ -2139,7 +2141,7 @@ ROUTE_B_RECEIPT_KEYS = {
     ),
     "si9b-observe": frozenset({"format", "case", "outcome", "observation"}),
     "si9b-retire": frozenset(
-        {"format", "case", "outcome", "before", "removed", "retained", "absent"}
+        {"format", "case", "outcome", "before", "removed", "retained", "foreign", "absent"}
     ),
 }
 

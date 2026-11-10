@@ -1,0 +1,72 @@
+{
+  "grade": "FROZEN_ORDINARY_SOURCE_UNION_ONLY_NO_NEW_CHECK_NATIVE",
+  "head": "dcacaa67596290319002348604fec75e22b4c4ef",
+  "tree": "aef22b8b0756891687cc5e9d78e20e360f6e7bff",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-current-integration",
+  "branch": "codex/p5-paper-current-integration",
+  "clean": true,
+  "base": "af50e073157568b591c24071ecbd3a2de5e5087d",
+  "incoming": "cacb77ff495b8a15095a317db8fb0e429a8dc3b4",
+  "claim": "4a102320a",
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/dev-error-protection.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader_domain/market_source.py",
+    "tests/unit/domain/test_checked_market_copy.py"
+  ],
+  "full_manifest_file": "ANNOTATION_UNION_MANIFEST.json",
+  "manifest_sha256": "834661e9922621a319c847299d6e1b4b6ce594481efa82eb1527563a55e1d56d",
+  "tracked_count": 2563,
+  "copy2_exactcacb": true,
+  "other2557_non_docs_exactaf50": true,
+  "default4_test_and_allconfig_Funding_H3_unchanged": true,
+  "docconflicts": {
+    "files": 2,
+    "stages": 6,
+    "artifact": "ANNOTATION_UNION_CONFLICT_STAGES.json",
+    "sha256": "2858ce866d6648424aa8206a893d83215d82f999530ea5b9bec88b40bf797d90"
+  },
+  "selectors": [
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation-instrument]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation-schedule]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotator_alias-instrument]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotator_alias-schedule]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotator_code-instrument]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotator_code-schedule]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation_cache_clear-instrument]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation_cache_clear-schedule]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation_key-instrument]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation_key-schedule]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[field_map_key-instrument]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[field_map_key-schedule]",
+    "tests/unit/domain/test_checked_market_copy.py::test_checked_copy_detaches_full_values_with_exact_original_constructor_count",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[start_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[close_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[hub_wait_code]"
+  ],
+  "cases": {
+    "Domain": 16,
+    "Rootdefault": 4,
+    "E11pending_notincluded": 3
+  },
+  "selector_proof_sha256": "a6ec7e16f4a52a167a59e53d01daf67a64949929ad8b20b3f0f319187abc5f42",
+  "source_hashes": {
+    "tests/unit/domain/test_checked_market_copy.py": "e34ba3ca152cdbd957e6984ffde8ff07ac49b5f0d0537817e1a42958d93e5fe7",
+    "src/trader_domain/market_source.py": "64608b45dc8252b1c916355d78465c6c36233ccc72f63aa442c4a6b7de5b2326"
+  },
+  "supplier_reuse": {
+    "static": "ANN_STATIC.json a326f939 current2GREEN",
+    "review": "RECON_COPY_ANNOTATION_FIXED_REVIEW.json d8d499106ea392b3776660fd200d74a3d80049d8f6a8dd45526e2c2d7d5761a0",
+    "old_source_inverse": "50othernodes+wholeoldtest/coldexact; retainedsupplierprooff08024d3"
+  },
+  "retained_failures": "cohort69f9 84PASS9FAIL/CLEAN; Domain35PASS2FAIL; no93/35replay",
+  "checks_this_union": "NONE static/PG/native; only AST/manifest/sourceidentity",
+  "untouched_receipt_worktrees": [
+    "run-default4-af50e073-arm",
+    "run-coherent-paper-69f9e1f2-arm"
+  ],
+  "limitations": "Source-only union, no wholephase/default/E2E acceptance. E11fixtures2/clock1 await exactsourcepacket."
+}

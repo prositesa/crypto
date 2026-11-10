@@ -1,0 +1,337 @@
+PASS [B2-CLEAN2/3] healthy exact rows (incl. leading-slash src) are all removed :: error=None removed={'/container': 4, '/container/envs': 5, '/container/mounts': 41, '/interface/veth': 4} foreign_kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-ws /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-ws /data/si kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-ws /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-ws /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-ws /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-ws /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-ws3 /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-ws3 /data/si kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-ws3 /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-ws3 /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-ws3 /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-ws3 /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-wsxpos /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-wsxpos /data/si kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-wsxpos /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-wsxpos /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-wsxpos /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-wsxpos /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-v2a /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2a /data/si kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-v2a /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2a /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-v2b /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2b /data/si kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-v2b /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2b /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-v2b /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2b /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-v2c /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2c /data/si kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-v2c /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2c /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-v2c /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2c /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-v2d /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2d /data/si kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-v2d /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2d /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-v2d /data/sb is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2d /data/sb kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-v2d /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2d /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-fresh /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-fresh /data/si kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-fresh /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-fresh /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-fresh /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-fresh /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sbun /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbun /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sbun /mnt/oldvault is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbun /mnt/oldvault kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sbun /run/trader-sbox is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbun /run/trader-sbox kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sbun /run/trader-attest is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbun /run/trader-attest kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sbun /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbun /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sbrw /data/sb is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbrw /data/sb kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sbrw /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbrw /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sbrw /mnt/oldvault is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbrw /mnt/oldvault kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sbrw /run/trader-sbox is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbrw /run/trader-sbox kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sbrw /run/trader-attest is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbrw /run/trader-attest kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sbrw /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbrw /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sb /data/sb is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sb /data/sb kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sb /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sb /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sb /mnt/oldvault is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sb /mnt/oldvault kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sb /run/trader-sbox is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sb /run/trader-sbox kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sb /run/trader-attest is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sb /run/trader-attest kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sb /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sb /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode missing si9b-sb /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sb /data/si-out kept=True
+PASS [B2-CLEAN3] src changed si9b-sb /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT si9b-sb /data/si-out kept=True
+PASS [B2-CLEAN2] value changed si9b-ws ROLE is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-ws ROLE kept=True value_printed=False
+PASS [B2-CLEAN2] value missing si9b-ws ROLE is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-ws ROLE kept=True value_printed=False
+PASS [B2-CLEAN2] value changed si9b-wsk ROLE is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-wsk ROLE kept=True value_printed=False
+PASS [B2-CLEAN2] value missing si9b-wsk ROLE is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-wsk ROLE kept=True value_printed=False
+PASS [B2-CLEAN2] value changed si9b-wsk TRADER_VAULT_KEY is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-wsk TRADER_VAULT_KEY kept=True value_printed=False
+PASS [B2-CLEAN2] value missing si9b-wsk TRADER_VAULT_KEY is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-wsk TRADER_VAULT_KEY kept=True value_printed=False
+PASS [B2-CLEAN2] value changed si9b-sbox ROLE is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-sbox ROLE kept=True value_printed=False
+PASS [B2-CLEAN2] value missing si9b-sbox ROLE is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-sbox ROLE kept=True value_printed=False
+PASS [B2-CLEAN2] value changed si9b-sbox TRADER_VAULT_KEY is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-sbox TRADER_VAULT_KEY kept=True value_printed=False
+PASS [B2-CLEAN2] value missing si9b-sbox TRADER_VAULT_KEY is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-sbox TRADER_VAULT_KEY kept=True value_printed=False
+PASS [ENV-REF] foreign container still referencing own envlist retains env rows :: error=SI9B_ENV_STILL_REFERENCED kept=True
+PASS [B2-CLEAN1] healthy: tar and run dir removed, siblings and foreign files kept :: error=None run_dir_gone=True siblings_kept=True
+PASS [B2-CLEAN1] healthy leading-slash paths with exact original carrier unchanged :: error=None run_dir_gone=True siblings_kept=True
+PASS [B2-CLEAN1] prefix-confusable sibling root-dir/src (si9b-R8x, si9b-R80) is NOT a reference :: error=None run_dir_gone=True siblings_kept=True
+PASS [B2-CLEAN1] foreign non-si9b container root-dir EQUAL to the run dir :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] foreign container root-dir UNDER the run tree (leading slash) :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] foreign container layer-dir = the run tree's layers :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] foreign mount src under the run tree :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] foreign container root-dir ABOVE the run dir (nvme1/test) :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] foreign mount src ABOVE the run dir (/nvme1) :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] non-canonical double slash path naming the run tree :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] non-canonical dot component naming the run tree :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] empty layer-dir of a foreign container is an unknown reference :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] foreign entry inside the run dir :: error=SI9B_RUN_DIR_FOREIGN_ENTRY_HELD run_dir_kept=True
+PASS [B2-CLEAN1] object at the run-dir name is not a directory :: error=SI9B_RUN_DIR_NOT_DIRECTORY_HELD run_dir_kept=True
+PASS [B2-CLEAN1] two run-dir entries (both slash forms) :: error=SI9B_RUN_DIR_NOT_UNIQUE_HELD run_dir_kept=True
+PASS [B2-CLEAN1] run dir replaced between the two census passes :: error=SI9B_RUN_DIR_CHANGED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] a reference appears between the two census passes (recheck before the effect) :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] a trader-si9b container still present: nothing removed :: error=SI9B_CONTAINERS_STILL_PRESENT kept=True
+PASS [B2-CLEAN1] tar of another size: tar and run dir kept :: error=SI9B_FOREIGN_TAR kept=True
+PASS [CARRIER] exact original carrier permits owned strict-descendant cleanup without touching carrier :: error=None carrier_unchanged=True
+PASS [CARRIER] /container changed .id :: error=SI9B_CARRIER_CHANGED_HELD removes=0
+PASS [CARRIER] /container changed root-dir :: error=SI9B_CARRIER_CHANGED_HELD removes=0
+PASS [CARRIER] /container changed tag :: error=SI9B_CARRIER_CHANGED_HELD removes=0
+PASS [CARRIER] /container changed mountlists :: error=SI9B_CARRIER_CHANGED_HELD removes=0
+PASS [CARRIER] /container/mounts changed .id :: error=SI9B_CARRIER_CHANGED_HELD removes=0
+PASS [CARRIER] /container/mounts changed list :: error=SI9B_CARRIER_CHANGED_HELD removes=0
+PASS [CARRIER] /container/mounts changed src :: error=SI9B_CARRIER_CHANGED_HELD removes=0
+PASS [CARRIER] /container/mounts changed dst :: error=SI9B_CARRIER_CHANGED_HELD removes=0
+PASS [CARRIER] /container/mounts changed mode :: error=SI9B_CARRIER_CHANGED_HELD removes=0
+PASS [CARRIER] carrier image changes between two complete censuses :: error=SI9B_CARRIER_CHANGED_HELD
+PASS [CARRIER] unissued extra mount nvme1/test/data :: error=SI9B_RUN_DIR_REFERENCED_HELD
+PASS [CARRIER] unissued extra mount nvme1/test/data/si9b-52a28134 :: error=SI9B_RUN_DIR_REFERENCED_HELD
+PASS [CARRIER] unissued extra mount nvme1/test/data/si9b-52a28134/ws :: error=SI9B_RUN_DIR_REFERENCED_HELD
+PASS [SETUP-PREFIX] healthy original prepared paths pass guards with no effects :: error=None removes=0
+PASS [SETUP-PREFIX] SI9B_NAME_COLLISION :: error=SI9B_NAME_COLLISION trader-si9b-ws removes=0
+PASS [SETUP-PREFIX] SI9B_IFACE_COLLISION :: error=SI9B_IFACE_COLLISION veth-si9b-ws removes=0
+PASS [SETUP-PREFIX] SI9B_SUBNET_COLLISION :: error=SI9B_SUBNET_COLLISION removes=0
+PASS [SETUP-PREFIX] SI9B_MOUNT_COLLISION :: error=SI9B_MOUNT_COLLISION removes=0
+PASS [SETUP-PREFIX] SI9B_ENV_COLLISION :: error=SI9B_ENV_COLLISION removes=0
+PASS [SETUP-PREFIX] SI9B_RUN_DIR_EXISTS_PRESERVE_IT :: error=SI9B_RUN_DIR_EXISTS_PRESERVE_IT removes=0
+PASS [SETUP-PREFIX] prepared name is not a directory :: error=SI9B_PREPARED_RUN_DIR_REQUIRED removes=0
+PASS [SETUP-PREFIX] missing original tar :: error=SI9B_COPY_EXACT_IMAGE_FIRST removes=0
+PASS [SETUP-PREFIX] wrong original size :: error=SI9B_IMAGE_SIZE_REFUSED removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b-52a28134 :: error=SI9B_PREPARED_RUN_DIR_REQUIRED removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b-52a28134/layers :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b-52a28134/layers removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b-52a28134/probe :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b-52a28134/probe removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b-52a28134/sbox :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b-52a28134/sbox removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b-52a28134/ws :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b-52a28134/ws removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b-52a28134/wsx :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b-52a28134/wsx removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/fresh :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/fresh removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/fresh/out :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/fresh/out removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/fresh/si :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/fresh/si removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/link-attest :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/link-attest removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/link-sbox :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/link-sbox removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/oldvault :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/oldvault removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/sb :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/sb removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/tool :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/tool removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/ws-out :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/ws-out removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/ws-si :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/ws-si removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/ws-si2 :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/ws-si2 removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/wsx-out :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/wsx-out removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/wsx-pos-out :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/wsx-pos-out removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/wsx-pos-si :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/wsx-pos-si removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/wsx-sb :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/wsx-sb removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/wsx-si :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/wsx-si removes=0
+PASS [SETUP-PREFIX] missing actual source nvme1/test/data/si9b/wsx-si/nest :: error=SI9B_LAYOUT_ABSENT nvme1/test/data/si9b/wsx-si/nest removes=0
+PASS [Q13] all four actually stopped :: error=None
+PASS [Q13] trader-si9b-ws running :: error=SI9B_ONE_AT_A_TIME_REFUSED trader-si9b-ws
+PASS [Q13] trader-si9b-ws error :: error=SI9B_ONE_AT_A_TIME_REFUSED trader-si9b-ws
+PASS [Q13] trader-si9b-ws extracting :: error=SI9B_ONE_AT_A_TIME_REFUSED trader-si9b-ws
+PASS [Q13] trader-si9b-wsx running :: error=SI9B_ONE_AT_A_TIME_REFUSED trader-si9b-wsx
+PASS [Q13] trader-si9b-wsx error :: error=SI9B_ONE_AT_A_TIME_REFUSED trader-si9b-wsx
+PASS [Q13] trader-si9b-wsx extracting :: error=SI9B_ONE_AT_A_TIME_REFUSED trader-si9b-wsx
+PASS [Q13] trader-si9b-sbox running :: error=SI9B_ONE_AT_A_TIME_REFUSED trader-si9b-sbox
+PASS [Q13] trader-si9b-sbox error :: error=SI9B_ONE_AT_A_TIME_REFUSED trader-si9b-sbox
+PASS [Q13] trader-si9b-sbox extracting :: error=SI9B_ONE_AT_A_TIME_REFUSED trader-si9b-sbox
+PASS [Q13] trader-si9b-probe running :: error=SI9B_ONE_AT_A_TIME_REFUSED trader-si9b-probe
+PASS [Q13] trader-si9b-probe error :: error=SI9B_ONE_AT_A_TIME_REFUSED trader-si9b-probe
+PASS [Q13] trader-si9b-probe extracting :: error=SI9B_ONE_AT_A_TIME_REFUSED trader-si9b-probe
+PASS [PROBE-WINDOW] complete current window excludes old/unrelated lines :: error=None puts=6
+PASS [PROBE-WINDOW] missing original marker :: error=SI9B_LOG_WINDOW_INCOMPLETE puts=0
+PASS [PROBE-WINDOW] duplicate marker :: error=SI9B_LOG_WINDOW_INCOMPLETE puts=0
+PASS [PROBE-WINDOW] missing child completion :: error=SI9B_PROBE_CHILD_WAIT_REQUIRED puts=5
+PASS [PROBE-WINDOW] actual child nonzero :: error=SI9B_PROBE_CHILD_WAIT_REQUIRED puts=6
+PASS [PROBE-WINDOW] duplicate actual child completion :: error=SI9B_PROBE_CHILD_WAIT_REQUIRED puts=7
+PASS [PRESENCE-WAIT] nvme1/trader-vps-si9b-52a28134-arm64.tar deferred deletion completes=True; one remove only :: error=None ticks=2 removes=1
+PASS [PRESENCE-WAIT] nvme1/trader-vps-si9b-52a28134-arm64.tar deferred deletion completes=False; one remove only :: error=SI9B_TAR_STILL_PRESENT_HELD ticks=12 removes=1
+PASS [PRESENCE-WAIT] nvme1/test/data/si9b-52a28134 deferred deletion completes=True; one remove only :: error=None ticks=2 removes=1
+PASS [PRESENCE-WAIT] nvme1/test/data/si9b-52a28134 deferred deletion completes=False; one remove only :: error=SI9B_RUN_DIR_STILL_PRESENT_HELD ticks=12 removes=1
+PASS [MARKER-POLL] poll 0 new matching row after marker despite older matching row eviction :: error=None puts=['true']
+PASS [MARKER-POLL] poll 0 only old matching row before marker :: error=None puts=['false']
+PASS [MARKER-POLL] poll 0 marker evicted :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U3 ws-first puts=[]
+PASS [MARKER-POLL] poll 0 duplicate marker :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U3 ws-first puts=[]
+PASS [MARKER-POLL] poll 0 new matching row after marker despite older matching row eviction :: error=None puts=['true']
+PASS [MARKER-POLL] poll 0 only old matching row before marker :: error=None puts=['false']
+PASS [MARKER-POLL] poll 0 marker evicted :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U4 ws-restart puts=[]
+PASS [MARKER-POLL] poll 0 duplicate marker :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U4 ws-restart puts=[]
+PASS [MARKER-POLL] poll 1 new matching row after marker despite older matching row eviction :: error=None puts=['true']
+PASS [MARKER-POLL] poll 1 only old matching row before marker :: error=None puts=['false']
+PASS [MARKER-POLL] poll 1 marker evicted :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U4 ws3 puts=[]
+PASS [MARKER-POLL] poll 1 duplicate marker :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U4 ws3 puts=[]
+PASS [MARKER-POLL] poll 0 new matching row after marker despite older matching row eviction :: error=None puts=['true']
+PASS [MARKER-POLL] poll 0 only old matching row before marker :: error=None puts=['false']
+PASS [MARKER-POLL] poll 0 marker evicted :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 wsx-baseline puts=[]
+PASS [MARKER-POLL] poll 0 duplicate marker :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 wsx-baseline puts=[]
+PASS [MARKER-POLL] poll 1 new matching row after marker despite older matching row eviction :: error=None puts=['true']
+PASS [MARKER-POLL] poll 1 only old matching row before marker :: error=None puts=['false']
+PASS [MARKER-POLL] poll 1 marker evicted :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 wsx-placeholder puts=[]
+PASS [MARKER-POLL] poll 1 duplicate marker :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 wsx-placeholder puts=[]
+PASS [MARKER-POLL] poll 2 new matching row after marker despite older matching row eviction :: error=None puts=['true']
+PASS [MARKER-POLL] poll 2 only old matching row before marker :: error=None puts=['false']
+PASS [MARKER-POLL] poll 2 marker evicted :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 v2a puts=[]
+PASS [MARKER-POLL] poll 2 duplicate marker :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 v2a puts=[]
+PASS [MARKER-POLL] poll 3 new matching row after marker despite older matching row eviction :: error=None puts=['true']
+PASS [MARKER-POLL] poll 3 only old matching row before marker :: error=None puts=['false']
+PASS [MARKER-POLL] poll 3 marker evicted :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 v2b puts=[]
+PASS [MARKER-POLL] poll 3 duplicate marker :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 v2b puts=[]
+PASS [MARKER-POLL] poll 4 new matching row after marker despite older matching row eviction :: error=None puts=['true']
+PASS [MARKER-POLL] poll 4 only old matching row before marker :: error=None puts=['false']
+PASS [MARKER-POLL] poll 4 marker evicted :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 v2c puts=[]
+PASS [MARKER-POLL] poll 4 duplicate marker :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 v2c puts=[]
+PASS [MARKER-POLL] poll 5 new matching row after marker despite older matching row eviction :: error=None puts=['true']
+PASS [MARKER-POLL] poll 5 only old matching row before marker :: error=None puts=['false']
+PASS [MARKER-POLL] poll 5 marker evicted :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 v2d puts=[]
+PASS [MARKER-POLL] poll 5 duplicate marker :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 v2d puts=[]
+PASS [MARKER-POLL] poll 6 new matching row after marker despite older matching row eviction :: error=None puts=['true']
+PASS [MARKER-POLL] poll 6 only old matching row before marker :: error=None puts=['false']
+PASS [MARKER-POLL] poll 6 marker evicted :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 fresh puts=[]
+PASS [MARKER-POLL] poll 6 duplicate marker :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 fresh puts=[]
+PASS [MARKER-POLL] poll 7 new matching row after marker despite older matching row eviction :: error=None puts=['true']
+PASS [MARKER-POLL] poll 7 only old matching row before marker :: error=None puts=['false']
+PASS [MARKER-POLL] poll 7 marker evicted :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 sbun puts=[]
+PASS [MARKER-POLL] poll 7 duplicate marker :: error=SI9B_LOG_MARKER_LOST_OR_DUPLICATE U5 sbun puts=[]
+PASS [NATIVE-PIN] actual exact native source bytes parse :: names=13
+PASS [NATIVE-PIN] wrong native source hash refuses before AST use :: refusal=NATIVE_TABLE_SOURCE_HASH_MISMATCH
+PASS [STATIC] the public KAT tvk1 text occurs only in 01-setup.rsc and 09-rollback.rsc :: files=['01-setup.rsc', '09-rollback.rsc']
+PASS [STATIC] the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc :: files=['01-setup.rsc', '09-rollback.rsc']
+PASS [STATIC] KIT.json binds the sha256 of every kit file :: differing=[]
+PASS [STATIC] every VERIFY placeholder in the kit is listed in KIT.json and every listed one occurs :: found=['CARRIER_CONTAINER_ID', 'CARRIER_IMAGE', 'CARRIER_IMAGE_GET', 'CARRIER_LIST', 'CARRIER_LISTS', 'CARRIER_MODE', 'CARRIER_MOUNT_ID', 'CARRIER_ROOT', 'CARRIER_SRC', 'DIR_TYPE', 'RUN_DIR_ID', 'V_HC_PROPS', 'V_HC_SHOW', 'V_RUNNING', 'V_SHELL', 'V_STOPPED'] listed=['CARRIER_CONTAINER_ID', 'CARRIER_IMAGE', 'CARRIER_IMAGE_GET', 'CARRIER_LIST', 'CARRIER_LISTS', 'CARRIER_MODE', 'CARRIER_MOUNT_ID', 'CARRIER_ROOT', 'CARRIER_SRC', 'DIR_TYPE', 'RUN_DIR_ID', 'V_HC_PROPS', 'V_HC_SHOW', 'V_RUNNING', 'V_SHELL', 'V_STOPPED']
+PASS [STATIC] 09 removes exactly the 41 mount and 5 env rows 01 creates, with mode and value :: mount_blocks=41/41 env_blocks=5/5
+FAIL [STATIC] the .rsc set equals the hash-pinned native table :: kit=14 native=13
+PASS [STATIC] 01 never creates directories through RouterOS :: original native prepare owns exact directory creation
+PASS [STATIC] old outside-data root remains refused :: old and new roots cannot coexist
+PASS [STATIC] 01 pre-effect SI9B_NAME_COLLISION :: guard=418 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_IFACE_COLLISION :: guard=601 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_SUBNET_COLLISION :: guard=721 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_MOUNT_COLLISION :: guard=822 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_ENV_COLLISION :: guard=920 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_RUN_DIR_EXISTS_PRESERVE_IT :: guard=1062 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_PREPARED_RUN_DIR_REQUIRED :: guard=1253 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_COPY_EXACT_IMAGE_FIRST :: guard=1558 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_IMAGE_SIZE_REFUSED :: guard=1643 first_effect=5895
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b-52a28134 :: position=1800
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b-52a28134/layers :: position=1996
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b-52a28134/probe :: position=2197
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b-52a28134/sbox :: position=2395
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b-52a28134/ws :: position=2588
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b-52a28134/wsx :: position=2781
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/fresh :: position=2961
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/fresh/out :: position=3142
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/fresh/si :: position=3325
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/link-attest :: position=3513
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/link-sbox :: position=3700
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/oldvault :: position=3883
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/sb :: position=4053
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/tool :: position=4221
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/ws-out :: position=4395
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/ws-si :: position=4569
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/ws-si2 :: position=4744
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-out :: position=4922
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-pos-out :: position=5109
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-pos-si :: position=5298
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-sb :: position=5478
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-si :: position=5654
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-si/nest :: position=5840
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/fresh/out :: position=6873
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/fresh/si :: position=7056
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/link-attest :: position=7244
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/link-sbox :: position=7431
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/oldvault :: position=7614
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/sb :: position=7784
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/tool :: position=7952
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/ws-out :: position=8126
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/ws-si :: position=8300
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/ws-si2 :: position=8475
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-out :: position=8653
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-pos-out :: position=8840
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-pos-si :: position=9029
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-sb :: position=9209
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-si :: position=9385
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-si/nest :: position=9571
+PASS [STATIC] 02-probe.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 03-ws-first.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 04-ws-restart-ws3.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 05-wsx-fresh-sbun.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 06-sbox-neg.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 07-sbox-pos.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 08-sbox-restart.rsc four-name Q13 guard precedes first start :: actual rendered guard
+KILLED [B2-CLEAN3] mutant: design-v2 09 template (no mode, no value compare) :: 43 control(s) RED, e.g. ['mode flip rw->ro si9b-ws /data/si is retained and refused', 'mode flip rw->ro si9b-ws /data/si-out is retained and refused']
+KILLED [B2-CLEAN2] mutant: design-v2 09 template (no mode, no value compare) :: 11 control(s) RED, e.g. ['healthy exact rows (incl. leading-slash src) are all removed', 'value changed si9b-ws ROLE is retained, refused, value not printed']
+KILLED [B2-CLEAN3] mutant: 09 without the 41 mode comparisons :: 42 control(s) RED, e.g. ['mode flip rw->ro si9b-ws /data/si is retained and refused', 'mode flip rw->ro si9b-ws /data/si-out is retained and refused']
+KILLED [B2-CLEAN2] mutant: 09 without the 5 value comparisons :: 10 control(s) RED, e.g. ['value changed si9b-ws ROLE is retained, refused, value not printed', 'value missing si9b-ws ROLE is retained, refused, value not printed']
+KILLED [B2-CLEAN1] mutant: design-v2 10 template (name absence then remove) :: 17 control(s) RED, e.g. ['healthy: tar and run dir removed, siblings and foreign files kept', 'healthy leading-slash paths with exact original carrier unchanged']
+SURVIVED [B2-CLEAN1] mutant: 10 without the pass-2 identity recheck :: 0 control(s) RED, e.g. []
+KILLED [B2-CLEAN1] mutant: 10 with a raw prefix instead of whole components :: 1 control(s) RED, e.g. ['prefix-confusable sibling root-dir/src (si9b-R8x, si9b-R80) is NOT a reference']
+KILLED [B2-CLEAN1] mutant: 10 without the ancestor test :: 2 control(s) RED, e.g. ['foreign container root-dir ABOVE the run dir (nvme1/test)', 'foreign mount src ABOVE the run dir (/nvme1)']
+KILLED [B2-CLEAN1] mutant: 10 without the non-canonical path tests :: 3 control(s) RED, e.g. ['non-canonical double slash path naming the run tree', 'non-canonical dot component naming the run tree']
+KILLED [B2-CLEAN1] mutant: 10 without the layer-dir census :: 2 control(s) RED, e.g. ["foreign container layer-dir = the run tree's layers", 'empty layer-dir of a foreign container is an unknown reference']
+KILLED [B2-CLEAN1] mutant: 10 without the mount-src census :: 3 control(s) RED, e.g. ['foreign mount src under the run tree', 'foreign mount src ABOVE the run dir (/nvme1)']
+KILLED [B2-CLEAN1] mutant: 10 without the owned-entry census :: 1 control(s) RED, e.g. ['foreign entry inside the run dir']
+KILLED [B2-CLEAN1] mutant: 10 without the directory type test :: 1 control(s) RED, e.g. ['object at the run-dir name is not a directory']
+KILLED [ENV-REF] mutant: 09 without env-still-referenced guard :: 1 control(s) RED, e.g. ['foreign container still referencing own envlist retains env rows']
+KILLED [PRESENCE-WAIT] mutant: 10 without readonly asynchronous presence waits :: 4 control(s) RED, e.g. ['nvme1/trader-vps-si9b-52a28134-arm64.tar deferred deletion completes=True; one remove only', 'nvme1/trader-vps-si9b-52a28134-arm64.tar deferred deletion completes=False; one remove only']
+KILLED [MARKER-POLL] mutant: 03-ws-first.rsc replaced marker-relative poll with old count mechanism :: 1 control(s) RED, e.g. ['poll 0 new matching row after marker despite older matching row eviction']
+KILLED [MARKER-POLL] mutant: 04-ws-restart-ws3.rsc replaced marker-relative poll with old count mechanism :: 2 control(s) RED, e.g. ['poll 0 new matching row after marker despite older matching row eviction', 'poll 1 new matching row after marker despite older matching row eviction']
+KILLED [MARKER-POLL] mutant: 05-wsx-fresh-sbun.rsc replaced marker-relative poll with old count mechanism :: 8 control(s) RED, e.g. ['poll 0 new matching row after marker despite older matching row eviction', 'poll 1 new matching row after marker despite older matching row eviction']
+KILLED [CARRIER] mutant: 10 without exact original carrier checks :: 10 control(s) RED, e.g. ['/container changed .id', '/container changed root-dir']
+KILLED [PROBE-WINDOW] mutant: U2 without unique original marker guard :: 2 control(s) RED, e.g. ['missing original marker', 'duplicate marker']
+KILLED [PROBE-WINDOW] mutant: U2 without original log-message filter :: 1 control(s) RED, e.g. ['complete current window excludes old/unrelated lines']
+KILLED [NATIVE-PIN] mutant: native table reader without actual hash guard :: 1 control(s) RED, e.g. ['wrong native source hash refuses before AST use']
+KILLED [STATIC] mutant: KAT text injected into the operator text :: 1 control(s) RED, e.g. ['the public KAT tvk1 text occurs only in 01-setup.rsc and 09-rollback.rsc']
+KILLED [STATIC] mutant: one kit file changed after KIT.json :: 1 control(s) RED, e.g. ['KIT.json binds the sha256 of every kit file']
+KILLED [STATIC] mutant: an unlisted VERIFY placeholder :: 1 control(s) RED, e.g. ['every VERIFY placeholder in the kit is listed in KIT.json and every listed one occurs']
+KILLED [STATIC] mutant: one 09 mount block dropped :: 1 control(s) RED, e.g. ['09 removes exactly the 41 mount and 5 env rows 01 creates, with mode and value']
+KILLED [STATIC] mutant: an extra .rsc name in KIT.json through actual static_rows :: 1 control(s) RED, e.g. ['the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 0 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 pre-effect SI9B_NAME_COLLISION', 'SI9B_NAME_COLLISION']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 1 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 pre-effect SI9B_IFACE_COLLISION', 'SI9B_IFACE_COLLISION']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 2 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 pre-effect SI9B_SUBNET_COLLISION', 'SI9B_SUBNET_COLLISION']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 3 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 pre-effect SI9B_MOUNT_COLLISION', 'SI9B_MOUNT_COLLISION']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 4 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 pre-effect SI9B_ENV_COLLISION', 'SI9B_ENV_COLLISION']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 5 in 01-setup.rsc :: 3 control(s) RED, e.g. ['old outside-data root remains refused', '01 pre-effect SI9B_RUN_DIR_EXISTS_PRESERVE_IT']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 6 in 01-setup.rsc :: 1 control(s) RED, e.g. ['missing actual source nvme1/test/data/si9b-52a28134']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 7 in 01-setup.rsc :: 1 control(s) RED, e.g. ['prepared name is not a directory']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 8 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 pre-effect SI9B_COPY_EXACT_IMAGE_FIRST', 'missing original tar']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 9 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 pre-effect SI9B_IMAGE_SIZE_REFUSED', 'wrong original size']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 10 in 01-setup.rsc :: 1 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b-52a28134']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 11 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b-52a28134/layers', 'missing actual source nvme1/test/data/si9b-52a28134/layers']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 12 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b-52a28134/probe', 'missing actual source nvme1/test/data/si9b-52a28134/probe']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 13 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b-52a28134/sbox', 'missing actual source nvme1/test/data/si9b-52a28134/sbox']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 14 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b-52a28134/ws', 'missing actual source nvme1/test/data/si9b-52a28134/ws']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 15 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b-52a28134/wsx', 'missing actual source nvme1/test/data/si9b-52a28134/wsx']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 16 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/fresh', 'missing actual source nvme1/test/data/si9b/fresh']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 17 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/fresh/out', 'missing actual source nvme1/test/data/si9b/fresh/out']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 18 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/fresh/si', 'missing actual source nvme1/test/data/si9b/fresh/si']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 19 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/link-attest', 'missing actual source nvme1/test/data/si9b/link-attest']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 20 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/link-sbox', 'missing actual source nvme1/test/data/si9b/link-sbox']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 21 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/oldvault', 'missing actual source nvme1/test/data/si9b/oldvault']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 22 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/sb', 'missing actual source nvme1/test/data/si9b/sb']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 23 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/tool', 'missing actual source nvme1/test/data/si9b/tool']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 24 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/ws-out', 'missing actual source nvme1/test/data/si9b/ws-out']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 25 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/ws-si', 'missing actual source nvme1/test/data/si9b/ws-si']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 26 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/ws-si2', 'missing actual source nvme1/test/data/si9b/ws-si2']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 27 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/wsx-out', 'missing actual source nvme1/test/data/si9b/wsx-out']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 28 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/wsx-pos-out', 'missing actual source nvme1/test/data/si9b/wsx-pos-out']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 29 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/wsx-pos-si', 'missing actual source nvme1/test/data/si9b/wsx-pos-si']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 30 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/wsx-sb', 'missing actual source nvme1/test/data/si9b/wsx-sb']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 31 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/wsx-si', 'missing actual source nvme1/test/data/si9b/wsx-si']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 32 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/wsx-si/nest', 'missing actual source nvme1/test/data/si9b/wsx-si/nest']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 33 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/fresh/out', 'missing actual source nvme1/test/data/si9b/fresh/out']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 34 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/fresh/si', 'missing actual source nvme1/test/data/si9b/fresh/si']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 35 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/link-attest', 'missing actual source nvme1/test/data/si9b/link-attest']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 36 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/link-sbox', 'missing actual source nvme1/test/data/si9b/link-sbox']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 37 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/oldvault', 'missing actual source nvme1/test/data/si9b/oldvault']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 38 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/sb', 'missing actual source nvme1/test/data/si9b/sb']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 39 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/tool', 'missing actual source nvme1/test/data/si9b/tool']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 40 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/ws-out', 'missing actual source nvme1/test/data/si9b/ws-out']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 41 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/ws-si', 'missing actual source nvme1/test/data/si9b/ws-si']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 42 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/ws-si2', 'missing actual source nvme1/test/data/si9b/ws-si2']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 43 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/wsx-out', 'missing actual source nvme1/test/data/si9b/wsx-out']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 44 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/wsx-pos-out', 'missing actual source nvme1/test/data/si9b/wsx-pos-out']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 45 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/wsx-pos-si', 'missing actual source nvme1/test/data/si9b/wsx-pos-si']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 46 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/wsx-sb', 'missing actual source nvme1/test/data/si9b/wsx-sb']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 47 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/wsx-si', 'missing actual source nvme1/test/data/si9b/wsx-si']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 48 in 01-setup.rsc :: 2 control(s) RED, e.g. ['01 existing source before effects nvme1/test/data/si9b/wsx-si/nest', 'missing actual source nvme1/test/data/si9b/wsx-si/nest']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 49 in 02-probe.rsc :: 2 control(s) RED, e.g. ['02-probe.rsc four-name Q13 guard precedes first start', 'actual four-name guard required']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 50 in 03-ws-first.rsc :: 2 control(s) RED, e.g. ['03-ws-first.rsc four-name Q13 guard precedes first start', 'actual four-name guard required']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 51 in 04-ws-restart-ws3.rsc :: 2 control(s) RED, e.g. ['04-ws-restart-ws3.rsc four-name Q13 guard precedes first start', 'actual four-name guard required']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 52 in 05-wsx-fresh-sbun.rsc :: 2 control(s) RED, e.g. ['05-wsx-fresh-sbun.rsc four-name Q13 guard precedes first start', 'actual four-name guard required']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 53 in 06-sbox-neg.rsc :: 2 control(s) RED, e.g. ['06-sbox-neg.rsc four-name Q13 guard precedes first start', 'actual four-name guard required']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 54 in 07-sbox-pos.rsc :: 2 control(s) RED, e.g. ['07-sbox-pos.rsc four-name Q13 guard precedes first start', 'actual four-name guard required']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 55 in 08-sbox-restart.rsc :: 2 control(s) RED, e.g. ['08-sbox-restart.rsc four-name Q13 guard precedes first start', 'actual four-name guard required']
+KIT-CONTROLS RED {"controls": 253, "controls_failed": 1, "mutants": 83, "mutants_survived": 1, "per_family_pass_fail": {"B2-CLEAN1": [19, 0], "B2-CLEAN2": [10, 0], "B2-CLEAN2/3": [1, 0], "B2-CLEAN3": [43, 0], "CARRIER": [14, 0], "ENV-REF": [1, 0], "MARKER-POLL": [44, 0], "NATIVE-PIN": [2, 0], "PRESENCE-WAIT": [4, 0], "PROBE-WINDOW": [6, 0], "Q13": [13, 0], "SETUP-PREFIX": [33, 0], "STATIC": [62, 1]}}

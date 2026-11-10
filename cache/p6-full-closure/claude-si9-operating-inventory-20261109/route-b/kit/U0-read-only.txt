@@ -1,0 +1,40 @@
+/system/resource/print
+/disk/print detail
+/system/script/print detail where name=start-trader-vps
+/system/scheduler/print detail
+/container/print detail where name=trader-test
+/container/mounts/print detail where dst="/data"
+:put [/container/config/get layer-dir]
+:put [/container/config/get tmpdir]
+/interface/veth/print detail
+/ip/address/print where address~"172.31.8."
+/ip/route/print where dst-address~"172.31.8."
+/container/print where name~"si9b"
+/container/mounts/print where list~"si9b"
+/container/envs/print count-only where list~"si9b"
+/file/print where name~"si9b"
+/console/inspect request=syntax path=container,add
+/console/inspect request=syntax path=container,set
+/console/inspect request=syntax path=container,mounts,add
+/console/inspect request=syntax path=container,shell
+/console/inspect request=syntax path=file,copy
+/console/inspect request=syntax path=file,add
+/system/logging/action/print detail where target=memory
+/system/logging/print
+:put [:len [/log/find]]
+/console/inspect request=completion input="/container/mounts/add mode="
+/console/inspect request=syntax path=container,stop
+/console/inspect request=syntax path=file,remove
+/console/inspect request=syntax path=container,envs,remove
+/console/inspect request=syntax path=container,mounts,get
+/container/print detail
+/container/mounts/print detail
+/file/print detail where (name="nvme1/test" or name="/nvme1/test")
+:put [/file/find where (name="nvme1/test" or name="/nvme1/test")]
+:put [/file/find where (name="nvme1/test" or name="/nvme1/test")]
+:put [:typeof [:find "/a//b/" "//" -1]]
+:put [:typeof [:find "/a/b/" "//" -1]]
+:put [:find "//a/" "//" -1]
+:put [:pick "/nvme1/test/" 0 6]
+:put [:pick "ab" 0 9]
+:put [:len [:tostr [:nothing]]]

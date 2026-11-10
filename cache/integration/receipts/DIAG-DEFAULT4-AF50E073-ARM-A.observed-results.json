@@ -1,0 +1,32 @@
+{
+ "label": "DIAG-DEFAULT4-AF50E073-ARM-A",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "9c6905c9da508af95ef67208263658fbc066eb135fe4602d8d31ca5737c0c409",
+   "lines": [
+    "E       asyncio.exceptions.CancelledError",
+    "E                       AssertionError: DEFAULT_PAPER_RETIREMENT_OBSERVATION {\"disposal_ready\": false, \"paper_close\": \"SUCCEEDED\", \"paper_public_read\": \"SUCCEEDED\", \"paper_startup\": \"CANCELLED\", \"profile_release_ready\": false, \"read_release_ready\": false, \"reaping\": \"CANCELLED\", \"service_original\": true, \"stream_release_ready\": false, \"workers_retired\": false}"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "A": {}
+ },
+ "skip_ids": {
+  "A": {}
+ },
+ "step_exits": {
+  "install-A": 0,
+  "pytest-A": 1,
+  "router:snapshot": 0,
+  "tree-A": 0,
+  "venv": 0
+ }
+}

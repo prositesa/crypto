@@ -1,0 +1,137 @@
+{
+  "format": "recon.native-precondition3814-source-review.v1",
+  "time_utc": "2026-11-10T02:27:40.290552+00:00",
+  "reviewer": "Recon /root/recon_takeover independent same Source/tool batch",
+  "disposition": "CLOSED0_SOURCE_ONLY_S2_S3_RECORD_ONLY; NO_NATIVE_CENSUS_ENFORCEMENT_OR_ROUTE_B_ACCEPTANCE",
+  "findings": [],
+  "source": {
+    "head": "38148d4c0f1b03c2e1d2ceb2c009791c0e9354da",
+    "base": "8e96edfe40701ad4d4504073d46d5d563a830023",
+    "tree": "5ed9be02276e4a6ebf8b6065ba3baa1233da9bd8",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-precond-3814",
+    "file_sha256": {
+      "scripts/linux_gate.py": "03b8f08ec5ca07e51b351854c463c099f06bbd78489501170be6b78d2fd85187",
+      "scripts/linux_si9_root_control.py": "a1e7a464651463970a17fca1b750cc56b099b768f6a1f9704a987c96c4851edb",
+      "tests/unit/scaffold/test_linux_gate_precondition.py": "62c6dff232ee3c7c8be74d24c735cd7edf1a685fc20a2a70816a55392ab7f3b0",
+      "tests/unit/scaffold/test_linux_gate_retire.py": "68bc006a74fb17da9bd4e33eb7a8fde58f8d6d778fb29f9db4d22fe526fe47fe"
+    },
+    "changed_paths": [
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "tests/unit/scaffold/test_linux_gate_retire.py"
+    ],
+    "census_program_sha256": "9a3f02a58549170ca09efbc31aa434b984d52d4dca9f57df60456716a3b632ed"
+  },
+  "packets": {
+    "CLAUDE_PRECONDITION_S2S3_IMPL_AND_REVIEW.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\CLAUDE_PRECONDITION_S2S3_IMPL_AND_REVIEW.json",
+      "sha256": "eeb15081e37c3f4c163c284f75f9c89c2f791c6f30ef2aae4b1a6427bad14425",
+      "bytes": 19711
+    },
+    "CLAUDE_NATIVE_PRECONDITION_CENSUS_V2_R1R2.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\CLAUDE_NATIVE_PRECONDITION_CENSUS_V2_R1R2.json",
+      "sha256": "743e7b8706ec9eec27236479dc21da757a97e25d653284cded1feb34fe15f6c6",
+      "bytes": 12716
+    },
+    "RECON_PRECONDITION_V2_REVIEW.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\RECON_PRECONDITION_V2_REVIEW.json",
+      "sha256": "6fba9d9c019b96da7367274130d142aaa084b719465f2df4ea9ac7717873b9a0",
+      "bytes": 14701
+    },
+    "ROOT_PRECONDITION_V2_Q1_Q8_DISPOSITION.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\ROOT_PRECONDITION_V2_Q1_Q8_DISPOSITION.json",
+      "sha256": "ddd2131765d1d2cb1ceaf1c919415d338d06af43b622e9d49d86b1e7d206545b",
+      "bytes": 3100
+    }
+  },
+  "packet_currentness": "Initial named implementation packet/addendum still describes historical5036 and its first2blocking peer findings. Review reads exact3814 git plus a1a9 fixed deltas and3814 testfixture correction; it does not treat originalpacket hashes/status as currentreadiness.",
+  "independent_scope_proofs": {
+    "only_old_gate_nodes_changed": [
+      "_InstalledRoleControl",
+      "_router_role_run",
+      "router_role_inner_main",
+      "router_role_main"
+    ],
+    "other_old_gate_nodes_ast_exact": true,
+    "control_whole_module_ast_inverse_exact_after_only_ROLE_PRECONDITIONS_addition": true,
+    "S1_courier_target_root_role_clean_start_retire_fence_scope_original_control_readers_unchanged": true,
+    "root_findings_unchanged": true,
+    "enforced_triples_empty": true
+  },
+  "source_disposition_details": [
+    "S2 _router_role_run7232 invokes readonly census after originaltargetcheck and exactpackedsource, before mkrun and outside effecttry/CLEAN. Declaration is literalAST from packedcontrol bytes; binding records actualpack/tree/source hashes. Only literal root@172.31.0.3/int22 receives probe; other targets hardrefuse before contact/mkrun. S1/ordinarypytest UID1000 path andsi9-fd3 get no newcensus/capability requirement.",
+    "S3 loads definitions-only originalcontrol, reads table and only declared originalreaders after originalRouterLock and before _RootRoleFence/globalprefixes. Every old postfence control reader remains unchanged; refusal still originalretirementfinally releaseslock/scope. No newRoot product/grant path.",
+    "Prior blocking crosscase reader issue fixed: _root_role_native_words6905-6937 accepts declaredfields; undeclared UID/production/prefix readers are never invoked and exposeUNSAMPLED, notABSENT. A declaredUID OSError is unmeasured and hardrefuses beforefence, notrecordedonly.",
+    "Prior blocking S3bindingclose issue fixed: _precondition_source_sha2566984 explicitly owns onefd and closes in finally; closeerror becomes PreconditionRefusedError FD_RETIREMENT with originalcause, while only open/read errors retain optionalBINDING. New bothsource/read-close controls retainoneclose andnofence/prefix.",
+    "Embeddedcensus uses CensusUnretired outside all errno-folding types. Early/proc/child/base closes remove ownedfd before singleclose, recordfailure, finalfinally closes allremaining descriptors and givesFD_RETIREMENT priority without ambiguousfd retry. Namespaceobserver exactretirementword mapped separately. Bound2s timer/4KiBcanonicalcensus/8KiBrecord kept; publicmetadataonly, no data/privatebyte reads.",
+    "ABSENT only FileNotFoundError; EACCES/UNSAMPLED/invalid/probe errors remainunknown. Metadata/owner/ACL/searchcap/capability-purpose split preserved. Literalancestor/symlink rules andmarker-free nonce residue recorded, never upgradedabsence. Rootmandatoryreader/declaration/fdretirement exceptions remain explicit hardlist.",
+    "_PRECONDITION_ENFORCED remains empty. New census field/binding/optionaloutputtimer failures stay recorded/admitted; comparison is UNQUALIFIED or CONSISTENT_FOR_ROOT_REVIEW DATAonly. root_role_findings/verdict unchanged, no post-effect promotion or newfieldenforcement. Per-site actualrecord filecreatedO_EXCL beforeeffects; finalsummary additions do not make diagnostics acceptance."
+  ],
+  "tests_read_and_reused": {
+    "source_control_focus": "Read actualnewtest declarations, preeffectorder/packedAST guards, fakeLinux read-only/ACL/mount/UID/cap/nonce cases, everyFDfailure+readercombination, exactS2target/recordonly andS3declaredreader/bindingclose/lockfinally control paths, summarycomparison/invariance. These are DATAmechanism controls, not realRoot/native evidence.",
+    "mutation_evidence": "Existing authorpeer mutation evidence retained: CensusUnretired/childclose, optionalrecord-only andhardFD/TARGET changes killed; not rerun here. Earlier5036 two blocking peer findings explicitly preserved and fixed under a1a9.",
+    "current_receipts": [
+      {
+        "label": "PRE-precond-3814-A",
+        "wrapper": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-precond-3814-A.json",
+          "sha256": "7f3d7a4a276d86a7065af156a1f981af65076695259dbe2ee9076405585971d4",
+          "bytes": 2101
+        },
+        "raw": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-precond-3814\\.cache\\linux-gate\\PRE-precond-3814-A\\run-0001\\pytest-A.log",
+          "sha256": "3017e5b4b1d1d942fca8b1d646a636ee9cf025504a77ab7dc8e67fe2212abdf1",
+          "bytes": 4588
+        },
+        "summary": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-precond-3814\\.cache\\linux-gate\\PRE-precond-3814-A\\run-0001\\summary.json",
+          "sha256": "520666963e777a772704a2b1eb92e852714020e45209729d5c92d5ba13ce14db",
+          "bytes": 1170
+        },
+        "head": "38148d4c0f1b03c2e1d2ceb2c009791c0e9354da",
+        "tree": "5ed9be02276e4a6ebf8b6065ba3baa1233da9bd8",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "outcomes": {
+          "passed": 2278,
+          "skipped": 1
+        },
+        "identity_fields_held": true
+      },
+      {
+        "label": "PRE-precond-3814-B",
+        "wrapper": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-precond-3814-B.json",
+          "sha256": "b1d93d6057eabfebdd780e0947a64841239754e9d848d1640a6f48f87e06e699",
+          "bytes": 2101
+        },
+        "raw": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-precond-3814\\.cache\\linux-gate\\PRE-precond-3814-B\\run-0001\\pytest-B.log",
+          "sha256": "e95a3aedd11dd3f0553f918ac7f51b712f659a915b60c6d5e7be86643331a325",
+          "bytes": 4588
+        },
+        "summary": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-precond-3814\\.cache\\linux-gate\\PRE-precond-3814-B\\run-0001\\summary.json",
+          "sha256": "77cc38c5401f786d20c06c470b11093199ef43056d065f89e430ada2c0cc3a39",
+          "bytes": 1170
+        },
+        "head": "38148d4c0f1b03c2e1d2ceb2c009791c0e9354da",
+        "tree": "5ed9be02276e4a6ebf8b6065ba3baa1233da9bd8",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "outcomes": {
+          "passed": 2278,
+          "skipped": 1
+        },
+        "identity_fields_held": true
+      }
+    ],
+    "scope_limit": "A/B2278PASS+oneapprovedSI5routertarget skip each are affectedx86 component checks. Nativeinstalledcontrol precondition records and extraSSH latency are still unmeasured; no repetition byreviewer."
+  },
+  "residual_limits_not_new_blockers": [
+    "Original _role_uid_preabsence uses pathlib: a closeOSError on a declaredreader hardrefuses as UNMEASURED:field, but distinctFD_RETIREMENT/cause canbe lost. This oldreader body stayedexact and addendum explicitlyretainslimit; no silentclose acceptance remains via anundeclarednewcall.",
+    "CPython listdir/scandir closedir-error invisibility remains inheritedstdliblimit, not a newpermission or claimeduniversalFDproof.",
+    "Currentcensus RECORD_ONLY is notpromoted; no S1/.4/.5/fd3 extension, no automaticenforcement fromhealthyrecord, no RouteB/image/init/phase5/6 closure. Nativewiredcases must use freshsource-bound packets andsamehead forretirebinding.",
+    "linux_gate.py overlaps RouteB disjointnodes. Root must ordinaryintegrate and qualify joint source/tool/declaration/retire digests/currentaffectedinputs before anytargetdispatch; old8e96 native receipts do not become receipts for this changedharness."
+  ],
+  "actions": "Immutablegit/staticAST andactualarchivedreceipts only; no source/HF/plan/tool edits, project/testimports, PG/gates/native/router/image/useracts or passed replay."
+}

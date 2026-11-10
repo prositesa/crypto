@@ -1,0 +1,49 @@
+{
+  "before_test_sha256": "dd2f2bf04ef0512071cbcb141607d0abe0eb9ee9fdc1fe2223e11be058e6e4f1",
+  "after_test_sha256": "dd2f2bf04ef0512071cbcb141607d0abe0eb9ee9fdc1fe2223e11be058e6e4f1",
+  "source_unchanged": true,
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/service/test_paper_funding_cut_currentness.py"
+      ],
+      "exit_code": 1,
+      "stdout_sha256": "7813a6ba7fc506a7ee840daf62340738bf316affecafdf9f155d11ad8b2a2a4a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.\n   --> tests\\unit\\service\\test_paper_funding_cut_currentness.py:785:25\n    |\n783 |                             {\"__module__\": __name__, \"__dict__\": property(donated)},\n784 |                         )\n785 |                         setattr(ContractRecord, \"__bases__\", (nearer,))\n    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n786 |                         assert ContractRecord.__mro__[1] is nearer\n787 |                     else:\n    |\nhelp: Replace `setattr` with assignment\n    |\n784 |                         )\n    -                         setattr(ContractRecord, \"__bases__\", (nearer,))\n785 +                         ContractRecord.__bases__ = nearer,\n786 |                         assert ContractRecord.__mro__[1] is nearer\n    |\n\nset-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.\n   --> tests\\unit\\service\\test_paper_funding_cut_currentness.py:799:25\n    |\n797 |                         # __bases__ belongs to type, not vars(ContractRecord).\n798 |                         # MonkeyPatch would try deleting the inherited slot.\n799 |                         setattr(ContractRecord, \"__bases__\", bases)\n    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n800 |             assert ContractRecord.__bases__ is bases\n801 |             assert ContractRecord.__mro__ == mro\n    |\nhelp: Replace `setattr` with assignment\n    |\n798 |                         # MonkeyPatch would try deleting the inherited slot.\n    -                         setattr(ContractRecord, \"__bases__\", bases)\n799 +                         ContractRecord.__bases__ = bases\n800 |             assert ContractRecord.__bases__ is bases\n    |\n\nFound 2 errors.\n[*] 2 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/service/test_paper_funding_cut_currentness.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "tests/unit/service/test_paper_funding_cut_currentness.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  }
+}

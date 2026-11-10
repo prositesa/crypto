@@ -1,0 +1,59 @@
+diff --git a/tests/unit/service/test_paper_funding_cut_currentness.py b/tests/unit/service/test_paper_funding_cut_currentness.py
+index 57517b47e..375bf4fd9 100644
+--- a/tests/unit/service/test_paper_funding_cut_currentness.py
++++ b/tests/unit/service/test_paper_funding_cut_currentness.py
+@@ -770,26 +770,35 @@ def test_nearer_native_record_storage_property_refuses_before_getter_then_restor
+                 calls.append(True)
+                 raise AssertionError("shadowed native storage getter executed")
+ 
++            bases = ContractRecord.__bases__
++            mro = ContractRecord.__mro__
+             with monkeypatch.context() as patch:
+-                if slot == "__dict__":
+-                    # type.__dict__ cannot be reassigned. Insert the same
+-                    # donated property in a nearer real model base instead.
+-                    bases = ContractRecord.__bases__
+-                    nearer = type(
+-                        "FundingNearerNativeDictionary",
+-                        (bases[0],),
+-                        {"__module__": __name__, "__dict__": property(donated)},
+-                    )
+-                    patch.setattr(ContractRecord, "__bases__", (nearer,))
+-                    assert ContractRecord.__mro__[1] is nearer
+-                else:
+-                    patch.setattr(ContractRecord, slot, property(donated), raising=False)
+-                with pytest.raises(
+-                    PaperFundingUnavailableError,
+-                    match=r"^PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED$",
+-                ):
+-                    case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+-                assert calls == []
++                try:
++                    if slot == "__dict__":
++                        # type.__dict__ cannot be reassigned. Insert the same
++                        # donated property in a nearer real model base instead.
++                        nearer = type(
++                            "FundingNearerNativeDictionary",
++                            (bases[0],),
++                            {"__module__": __name__, "__dict__": property(donated)},
++                        )
++                        ContractRecord.__bases__ = (nearer,)
++                        assert ContractRecord.__mro__[1] is nearer
++                    else:
++                        patch.setattr(ContractRecord, slot, property(donated), raising=False)
++                    with pytest.raises(
++                        PaperFundingUnavailableError,
++                        match=r"^PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED$",
++                    ):
++                        case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
++                    assert calls == []
++                finally:
++                    if slot == "__dict__":
++                        # __bases__ belongs to type, not vars(ContractRecord).
++                        # MonkeyPatch would try deleting the inherited slot.
++                        ContractRecord.__bases__ = bases
++            assert ContractRecord.__bases__ is bases
++            assert ContractRecord.__mro__ == mro
+             case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+             assert calls == []
+ 

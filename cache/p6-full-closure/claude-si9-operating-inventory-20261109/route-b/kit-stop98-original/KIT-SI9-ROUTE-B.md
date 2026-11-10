@@ -1,0 +1,238 @@
+# SI9 Route B: USER RouterOS kit, run 52a28134
+
+Status: RENDERED FOR ROOT REVIEW. NOT RUNNABLE YET. Nothing in this kit has been run, transported or given to the user.
+
+- Every `<<VERIFY:...>>` placeholder below is filled only from the user's U0 transcript; then the kit is rendered again, KIT.json is rewritten with the new sha256 values and Root ACKs that final render before any transport or user act (design steps 6-8). A file that still holds a placeholder does not parse in RouterOS, so none of its lines runs.
+- Claude has no RouterOS access. Every RouterOS line is the user's act; Root and Claude only judge transcripts and run the governed native cases on trader-test.
+
+## Bindings
+
+- Image: `trader-vps:0.2.1-si9b-8e96edfe`, tar sha256 `52a281349ff27fb80caa898f0ed18d1ca39f741785a111951dfa341e3ddea2e6`, 168735744 bytes, R8 `52a28134` (IMAGE_BUILD_RECORD.json `5ea58fd7`, IMAGE_STATIC_CENSUS.json `d67d2678`: 23 PASS, static only, no acceptance).
+- Design: CLAUDE_SI9_ROUTE_B_DESIGN_V2.json `3c437230` (routeros_kit templates, token substitution and macro expansion only, plus the corrections named below).
+- Root Q1-Q15: ROOT_ROUTE_B_Q1_Q15_DISPOSITION.json `948ffcbc`; Recon cleanup review RECON_ROUTE_B_CLEANUP_REVIEW.json `3d7f90db` with Root's HANDOFF answer 2026-11-09 22:32 UTC (B2-CLEAN1/2/3).
+- Frozen route B source `c85-routeb-4e83` (`tests/unit/deploy/test_si9_route_b_controls.py` `f830904c`): the 13 kit file names prepare and the judge accept, W_BOUND `KEY_MISSING`, import line `entries: 0`.
+- Public KAT: tvk1 text of `tests/fixtures/vault/linux_vault_v1.json` (`e96062b0`, PUBLIC_SYNTHETIC_TEST_VECTORS_ONLY, Root Q8). It appears only in 01-setup.rsc (env value) and 09-rollback.rsc (the B2-CLEAN2 comparison); this text never quotes it.
+
+## Rules for every step
+
+1. TEST ONLY. Only the containers trader-si9b-ws, trader-si9b-wsx, trader-si9b-sbox and trader-si9b-probe, the veths veth-si9b-* on 172.31.8.0/24 (not bridged, no router-side address, no firewall change), the mount lists si9b-*, the env lists si9b-*, the RouterOS tar copy `nvme1/trader-vps-si9b-52a28134-arm64.tar` and the run directory `nvme1/test/si9b-52a28134`. Every container has restart-policy=no, start-on-boot=no, privileged=no.
+2. Never touch trader-vps (its container, image, files or /data), the trader-test, trader-test2 and trader-test3 containers, br-vps, the firewall, the scheduler or the scripts. Only read-only prints look at them.
+3. At most ONE trader-si9b container runs at any time (Q13). Every start file 02-08 refuses with SI9B_ONE_AT_A_TIME_REFUSED unless all four are stopped.
+4. Imports: 01-setup.rsc and 09-rollback.rsc WITHOUT `verbose=yes` (they hold the public test env values and an echo would print them); every other .rsc WITH `verbose=yes`. No step prints an env value; U0 counts env rows only.
+5. Type shell lines ONE AT A TIME and respect every GATE. Send the WHOLE terminal output of each step. Claude or Root saves it verbatim (UTF-8, LF) as `route-b/ros/U<n>.txt` and records its sha256 in `route-b/ros/INDEX.json` before judging (Q9).
+6. Window (Q3, Q13, Recon condition 3): the HANDOFF line `TRADER-TEST .3 HELD BY ROUTE B` opens before the transport and stays open through O6; it is held again (or a fresh ownership/reference census is taken) for U9 and si9b-retire. Between the observe before a user act and the observe after it, no other native job of any uid runs on .3, and no .4/.5 native job runs during role runs or protected windows.
+7. Failure rule: any unexpected word, state, identity, exit or `:error`: stop typing; if a trader-si9b container runs, stop it with its S-*.rsc (never remove it first); send every transcript; Root runs one si9b-observe; the RED or INFRA stays recorded and its cause is measured before any change or rerun. No retry, no budget change, no relaxed guard. Route B stays OPEN and keeps blocking full phases 5/6.
+8. Rollback: 09-rollback.rsc at any point once the failed step's evidence is saved; it removes only the kit's own RouterOS config by identity and refuses anything changed. 10-files.rsc only after Root's written disposition (Q15). The data side (/data/si9b, /data/si9b-xfer) is removed only by Root's native si9b-retire.
+
+## VERIFY placeholders (filled from U0 only)
+
+| Name | Occurrences | What fills it |
+|---|---|---|
+| `V_STOPPED` | 02-probe.rsc x3, 03-ws-first.rsc x2, 04-ws-restart-ws3.rsc x4, 05-wsx-fresh-sbun.rsc x12, 06-sbox-neg.rsc x2, 07-sbox-pos.rsc x2, 08-sbox-restart.rsc x2, S-ws.rsc x1, S-wsx.rsc x1, S-sbox.rsc x1, 09-rollback.rsc x1 | Boolean RouterOS expression that is true only for a STOPPED container, rendered against the variable named after the colon ($c, $s or $o), with its own parentheses; e.g. ([/container/get $c status] = "stopped"). From U0 '/container/print detail where name=trader-test' (status field name and word). Design token {V_STOPPED}; P-ROS8. |
+| `V_HC_PROPS` | 01-setup.rsc x1 | The healthcheck properties on the probe's /container/add: healthcheck-cmd="/mnt/si9b-tool/hc.sh", interval 10s, timeout 5s, retries 3, start-period 0s, stop-on-unhealthy=no, in the exact 7.25 property names from U0 '/console/inspect request=syntax path=container,add'. Design token {V_HC_PROPS}; P-ROS2. |
+| `V_HC_SHOW` | 02-probe.rsc x1 | RouterOS getter that returns the probe container's healthcheck status/output (e.g. /container/get $c <field>), from U0 '/container/print detail where name=trader-test'; if no such field exists the U26 healthcheck half stays OPEN (never RED). Design token {V_HC_SHOW}; P-ROS8. |
+| `V_SHELL` | U3-shell.txt x1, U6-shell.txt x1, U7-shell.txt x1, U8-shell.txt x1 | The exact 7.25 command that opens a shell in the container named after the colon, from U0 '/console/inspect request=syntax path=container,shell'. Design token {V_SHELL}; P-ROS2. |
+| `DIR_TYPE` | 10-files.rsc x1 | The quoted /file 'type' word RouterOS 7.25 reports for a directory (e.g. "directory"), from U0 '/file/print detail where (name="nvme1/test" or name="/nvme1/test")'. New for B2-CLEAN1; P-ROS11. |
+
+## Preconditions measured from U0 (any miss: STOP before the final render)
+
+- P-ROS1 trader-test's /data mount src is nvme1/test/data (with or without a leading '/'); nvme1/test/data/si9b, nvme1/test/data/si9b-xfer, nvme1/test/si9b-*, nvme1/trader-vps-si9b-* absent
+- P-ROS2 7.25 syntax: container add has entrypoint, cmd, envlists, mountlists, root-dir, layer-dir, logging, start-on-boot, restart-policy (value no), privileged, memory-high, memory-max and the healthcheck-* names; container set accepts mountlists and envlists; mounts add has mode with rw and ro; the container shell form; file copy and file add forms
+- P-ROS3 172.31.8.0/24 and the veth-si9b-* names unused
+- P-ROS4 start-trader-vps and every scheduler start only named containers (never [find] all), so start-on-boot=no trader-si9b-* stay untouched
+- P-ROS7 trader-test's print detail shows whether RouterOS adopts an image HEALTHCHECK for a container created without healthcheck-cmd; if it does, STOP and ask Root (the workshop health dispatcher prints the same role words, supervisor_image.py:3636-3662)
+- P-ROS8 the stopped-state test and the healthcheck output field exist ({V_STOPPED}, {V_HC_SHOW})
+- (v1 P-ROS5 moved to prepare's statvfs bound; v1 P-ROS6 log attribution is measured on the first U2 probe lines, one si9b container runs at a time and every run is bracketed by SI9B-MARK lines)
+- P-ROS9 (new, B2-CLEAN1) the six read-only expression prints at the end of U0 answer exactly, in order: `num`, `nil`, `0`, `/nvme1`, `ab`, `0`. They measure the :find/:pick/:typeof/:tostr behaviour 10-files.rsc relies on.
+- P-ROS10 (new, B2-CLEAN1) in `/container/print detail` and `/container/mounts/print detail` every container shows a non-empty root-dir and layer-dir and every mount row a src, and none equals, lies under or lies above `nvme1/test/si9b-52a28134` by whole components (one leading slash allowed). A miss is reported to Root before U1: 10-files.rsc would keep the run directory as cleanup debt.
+- P-ROS11 (new, B2-CLEAN1/3) `/container/mounts/print detail` shows the mode property with the words rw and ro used by 01-setup.rsc and 09-rollback.rsc, and the /file print of nvme1/test shows the directory type word (DIR_TYPE).
+
+## Steps
+
+### U0: read-only prints (user)
+
+- Precondition: Root releases U0. Nothing else; U0 changes nothing.
+- Type each line of `U0-read-only.txt` at the RouterOS prompt, in order:
+
+  1. `/system/resource/print`
+  2. `/disk/print detail`
+  3. `/system/script/print detail where name=start-trader-vps`
+  4. `/system/scheduler/print detail`
+  5. `/container/print detail where name=trader-test`
+  6. `/container/mounts/print detail where dst="/data"`
+  7. `/container/config/print`
+  8. `/interface/veth/print detail`
+  9. `/ip/address/print where address~"172.31.8."`
+  10. `/ip/route/print where dst-address~"172.31.8."`
+  11. `/container/print where name~"si9b"`
+  12. `/container/mounts/print where list~"si9b"`
+  13. `/container/envs/print count-only where list~"si9b"`
+  14. `/file/print where name~"si9b"`
+  15. `/console/inspect request=syntax path=container,add`
+  16. `/console/inspect request=syntax path=container,set`
+  17. `/console/inspect request=syntax path=container,mounts,add`
+  18. `/console/inspect request=syntax path=container,shell`
+  19. `/console/inspect request=syntax path=file,copy`
+  20. `/console/inspect request=syntax path=file,add`
+  21. `/container/print detail`
+  22. `/container/mounts/print detail`
+  23. `/file/print detail where (name="nvme1/test" or name="/nvme1/test")`
+  24. `:put [:typeof [:find "/a//b/" "//" -1]]`
+  25. `:put [:typeof [:find "/a/b/" "//" -1]]`
+  26. `:put [:find "//a/" "//" -1]`
+  27. `:put [:pick "/nvme1/test/" 0 6]`
+  28. `:put [:pick "ab" 0 9]`
+  29. `:put [:len [:tostr [:nothing]]]`
+
+- Paste back: the whole output, saved as `route-b/ros/U0.txt`.
+- Then Claude/Root: check P-ROS1..P-ROS11 (any miss: STOP), fill every VERIFY, render again, new KIT.json, Root ACK.
+- Rollback: none needed.
+
+### Transport and O0 (Claude/Root, not the user)
+
+- After Root's ACK of the final render: the P0 transport (design step 9) puts the tar into `/data/si9b-xfer/` and exactly the 13 .rsc files into `/data/si9b-xfer/kit/` (no .md, .txt, .json or .py). The window line opens.
+- Root runs native si9b-prepare; its final gather is O0. Required: PREPARED, the tar sha256/size equal the build record, every kit sha256 equal KIT.json, all layout rows as designed. An unreadable or different tar is a STOP.
+
+### U1: copy the image, then create (user)
+
+- Precondition: O0 PREPARED and judged GREEN; window held.
+- Lines:
+  1. `/file/copy [find where (name="nvme1/test/data/si9b-xfer/trader-vps-si9b-arm64.tar" or name="/nvme1/test/data/si9b-xfer/trader-vps-si9b-arm64.tar")] name="nvme1/trader-vps-si9b-52a28134-arm64.tar"`
+  2. `:put [/file/get [/file/find where (name="nvme1/trader-vps-si9b-52a28134-arm64.tar" or name="/nvme1/trader-vps-si9b-52a28134-arm64.tar")] size]` and repeat it until it prints exactly 168735744 (read only).
+  3. `/import file-name=nvme1/test/data/si9b-xfer/kit/01-setup.rsc` (no verbose).
+  4. `/container/print where name~"^trader-si9b-"` and repeat until all four show stopped (image extracted).
+- Expect: `SI9B_CREATED_NOT_STARTED run 52a28134: ...`; no `:error`.
+- Paste back: the whole output as `route-b/ros/U1.txt`.
+- Refusals: SI9B_NAME_COLLISION, SI9B_IFACE_COLLISION, SI9B_SUBNET_COLLISION, SI9B_MOUNT_COLLISION, SI9B_ENV_COLLISION, SI9B_RUN_DIR_EXISTS_PRESERVE_IT, SI9B_FRESH_EXISTS_PRESERVE_IT, SI9B_COPY_EXACT_IMAGE_FIRST, SI9B_IMAGE_SIZE_REFUSED: nothing after the error ran; save the transcript; failure rule.
+- If RouterOS refuses the tar: STOP; the to_docker_archive fallback (image procedure 8) is Root's decision.
+- Rollback: 09-rollback.rsc (no verbose).
+
+### U2: probe every mount list (user, about 25-35 min)
+
+- Precondition: U1 judged; all four stopped.
+- Lines: `/import file-name=nvme1/test/data/si9b-xfer/kit/02-probe.rsc verbose=yes`, then `/log/print where message~"SI9B-|WORKSHOP_|SBOX_|SELFTEST_|CONSENT_|IMAGE |trader-si9b-"`.
+- Expect: 11 `SI9B-HCSHOW <list> ...` lines, `SI9B_U2_DONE: ...`; the log shows for each of the 11 lists a `SI9B-MARK 52a28134 U2 <list>` line followed by SI9B-PROBE-BEGIN ... SI9B-PROBE-END.
+- Paste back: the whole output as `route-b/ros/U2.txt`. Claude/Root run the U2 table judge (U2_TABLES.json); it must be GREEN before any role container starts (design step 13).
+- Rollback: 09-rollback.rsc.
+
+### U3: first workshop start and census (user)
+
+- Precondition: U2_TABLES GREEN; all four stopped; window held.
+- Lines: `/import file-name=nvme1/test/data/si9b-xfer/kit/03-ws-first.rsc verbose=yes`, then the lines of `U3-shell.txt`:
+
+  1. (RouterOS prompt, opens the container shell) `<<VERIFY:V_SHELL:trader-si9b-ws>>`
+  2. (container shell) `sh /mnt/si9b-tool/census.sh`
+  3. (container shell, leaves it) `exit`
+  4. (RouterOS prompt) `/import file-name=nvme1/test/data/si9b-xfer/kit/S-ws.rsc verbose=yes`
+  5. (RouterOS prompt) `/log/print where message~"SI9B-|WORKSHOP_|SBOX_|SELFTEST_|CONSENT_|IMAGE |trader-si9b-"`
+
+- Expect in the log, per marker window (`SI9B-MARK 52a28134 <tag>` up to the next marker), exactly these role words:
+  - `U3 ws-first`: WORKSHOP_BENCH_EXPORTED
+- Paste back: the whole output as `route-b/ros/U3.txt`. Then Root: native si9b-observe O1; its transition judge must be GREEN before the next user act.
+- Rollback: stop a running container with its S-*.rsc, then 09-rollback.rsc once the evidence is saved.
+
+### U4: workshop restart and ws3 (user)
+
+- Precondition: O1 judged GREEN; all four stopped.
+- Lines: `/import file-name=nvme1/test/data/si9b-xfer/kit/04-ws-restart-ws3.rsc verbose=yes`, then `/log/print where message~"SI9B-|WORKSHOP_|SBOX_|SELFTEST_|CONSENT_|IMAGE |trader-si9b-"`.
+- Expect in the log, per marker window (`SI9B-MARK 52a28134 <tag>` up to the next marker), exactly these role words:
+  - `U4 ws-restart`: WORKSHOP_BENCH_EXPORTED
+  - `U4 ws3`: WORKSHOP_BENCH_FROZEN_KEY_MISSING
+- Paste back: the whole output as `route-b/ros/U4.txt`. Then Root: native si9b-observe O2; its transition judge must be GREEN before the next user act.
+- Rollback: stop a running container with its S-*.rsc, then 09-rollback.rsc once the evidence is saved.
+
+### U5: wsx baseline, placeholder, v2a-v2d, fresh, unmounted sbox (user)
+
+- Precondition: O2 judged GREEN; all four stopped.
+- Lines: `/import file-name=nvme1/test/data/si9b-xfer/kit/05-wsx-fresh-sbun.rsc verbose=yes`, then `/log/print where message~"SI9B-|WORKSHOP_|SBOX_|SELFTEST_|CONSENT_|IMAGE |trader-si9b-"`.
+- Expect in the log, per marker window (`SI9B-MARK 52a28134 <tag>` up to the next marker), exactly these role words:
+  - `U5 wsx-baseline`: WORKSHOP_BENCH_EXPORTED
+  - `U5 wsx-placeholder`: WORKSHOP_VAULT_KEY_REFUSED
+  - `U5 v2a`: WORKSHOP_UNRESTORED_MOUNT
+  - `U5 v2b`: WORKSHOP_UNRESTORED_MOUNT
+  - `U5 v2c`: WORKSHOP_UNRESTORED_MOUNT
+  - `U5 v2d`: WORKSHOP_UNRESTORED_MOUNT
+  - `U5 fresh`: WORKSHOP_BENCH_HELD_EXPORT_TRANSPORT_REFUSED
+  - `U5 sbun`: SBOX_UNRESTORED_MOUNT
+- Paste back: the whole output as `route-b/ros/U5.txt`. Then Root: native si9b-observe O3; its transition judge must be GREEN before the next user act.
+- Rollback: stop a running container with its S-*.rsc, then 09-rollback.rsc once the evidence is saved.
+
+### U6: sbox on si9b-sbrw (negative init) (user)
+
+- Precondition: O3 judged GREEN; all four stopped.
+- Lines: `/import file-name=nvme1/test/data/si9b-xfer/kit/06-sbox-neg.rsc verbose=yes`, then the lines of `U6-shell.txt`:
+
+  1. (RouterOS prompt, opens the container shell) `<<VERIFY:V_SHELL:trader-si9b-sbox>>`
+  2. (container shell) `sh /mnt/si9b-tool/census.sh`
+  3. (container shell) `sh /mnt/si9b-tool/ready.sh UNRESTORED; echo "SI9B-EXIT ready $?"`
+     - GATE: continue ONLY after SI9B-EXIT ready 0. If not, type `exit` now, skip to the stop line and follow the failure rule.
+  4. (container shell) `/usr/local/sbin/trader-safebox init; echo "SI9B-EXIT init $?"`
+  5. (container shell, leaves it) `exit`
+  6. (RouterOS prompt) `/import file-name=nvme1/test/data/si9b-xfer/kit/S-sbox.rsc verbose=yes`
+  7. (RouterOS prompt) `/log/print where message~"SI9B-|WORKSHOP_|SBOX_|SELFTEST_|CONSENT_|IMAGE |trader-si9b-"`
+
+- Expect in the shell, in this order (full lines): `SI9B-READY UNRESTORED <n>`; `SI9B-EXIT ready 0`; `SBOX_INIT_PINS_HELD_BENCH_TRANSPORT_REFUSED`; `IMAGE operation refused`; `SI9B-EXIT init 78`.
+- Paste back: the whole output as `route-b/ros/U6.txt`. Then Root: native si9b-observe O4; its transition judge must be GREEN before the next user act.
+- Rollback: stop a running container with its S-*.rsc, then 09-rollback.rsc once the evidence is saved.
+
+### U7: sbox on si9b-sb (import and init) (user)
+
+- Precondition: O4 judged GREEN; all four stopped.
+- Lines: `/import file-name=nvme1/test/data/si9b-xfer/kit/07-sbox-pos.rsc verbose=yes`, then the lines of `U7-shell.txt`:
+
+  1. (RouterOS prompt, opens the container shell) `<<VERIFY:V_SHELL:trader-si9b-sbox>>`
+  2. (container shell) `sh /mnt/si9b-tool/census.sh`
+  3. (container shell) `sh /mnt/si9b-tool/ready.sh UNRESTORED; echo "SI9B-EXIT ready $?"`
+     - GATE: continue ONLY after SI9B-EXIT ready 0. If not, type `exit` now, skip to the stop line and follow the failure rule.
+  4. (container shell) `/usr/local/sbin/trader-vault import-legacy /mnt/oldvault; echo "SI9B-EXIT import $?"`
+     - GATE: continue ONLY after the line entries: 0 and SI9B-EXIT import 0. If not, type `exit` now, skip to the stop line and follow the failure rule.
+  5. (container shell) `/usr/local/sbin/trader-safebox init; echo "SI9B-EXIT init $?"`
+     - GATE: continue ONLY after BOUND and SI9B-EXIT init 0. If not, type `exit` now, skip to the stop line and follow the failure rule.
+  6. (container shell) `/usr/local/sbin/trader-safebox init; echo "SI9B-EXIT init2 $?"`
+  7. (container shell, leaves it) `exit`
+  8. (RouterOS prompt) `/import file-name=nvme1/test/data/si9b-xfer/kit/S-sbox.rsc verbose=yes`
+  9. (RouterOS prompt) `/log/print where message~"SI9B-|WORKSHOP_|SBOX_|SELFTEST_|CONSENT_|IMAGE |trader-si9b-"`
+
+- Expect in the shell, in this order (full lines): `SI9B-READY UNRESTORED <n>`; `SI9B-EXIT ready 0`; `entries: 0`; `SI9B-EXIT import 0`; `BOUND`; `SI9B-EXIT init 0`; `FINALIZED`; `SI9B-EXIT init2 78`.
+- Paste back: the whole output as `route-b/ros/U7.txt`. Then Root: native si9b-observe O5; its transition judge must be GREEN before the next user act.
+- Rollback: stop a running container with its S-*.rsc, then 09-rollback.rsc once the evidence is saved.
+
+### U8: sbox restart on si9b-sb (user)
+
+- Precondition: O5 judged GREEN; all four stopped.
+- Lines: `/import file-name=nvme1/test/data/si9b-xfer/kit/08-sbox-restart.rsc verbose=yes`, then the lines of `U8-shell.txt`:
+
+  1. (RouterOS prompt, opens the container shell) `<<VERIFY:V_SHELL:trader-si9b-sbox>>`
+  2. (container shell) `sh /mnt/si9b-tool/census.sh`
+  3. (container shell) `sh /mnt/si9b-tool/ready.sh KEY_MISSING; echo "SI9B-EXIT ready $?"`
+  4. (container shell, leaves it) `exit`
+  5. (RouterOS prompt) `/log/print where message~"SI9B-|WORKSHOP_|SBOX_|SELFTEST_|CONSENT_|IMAGE |trader-si9b-"`
+  6. (RouterOS prompt) `/import file-name=nvme1/test/data/si9b-xfer/kit/S-sbox.rsc verbose=yes`
+
+- Expect in the shell, in this order (full lines): `SI9B-READY KEY_MISSING <n>`; `SI9B-EXIT ready 0`.
+- Paste back: the whole output as `route-b/ros/U8.txt`. Then Root: native si9b-observe O6 (then the main window closes); its transition judge must be GREEN before the next user act.
+- Rollback: stop a running container with its S-*.rsc, then 09-rollback.rsc once the evidence is saved.
+
+### U9: remove the kit's own RouterOS config, then its RouterOS files (user)
+
+- Precondition: Root's native acceptance disposition of ROUTE_B_RESULT (ROOT_ROUTE_B_NATIVE_ACCEPTANCE.json), or a written Root failure disposition that names U9 (Q15); all four trader-si9b stopped; the .3 window held again or a fresh ownership/reference census taken (Recon condition 3); U1.txt shows `SI9B_CREATED_NOT_STARTED run 52a28134` (01-setup.rsc refuses an existing run directory, so the directory was created by this run).
+- Lines:
+  1. `/import file-name=nvme1/test/data/si9b-xfer/kit/09-rollback.rsc` (no verbose). Expect `SI9B_OWN_CONFIG_REMOVED run 52a28134`.
+  2. Only after line 1 printed that: `/import file-name=nvme1/test/data/si9b-xfer/kit/10-files.rsc verbose=yes`. Expect `SI9B_TAR_ABSENT run 52a28134`, two `SI9B-RUNDIR-CENSUS pass 1|2 ... refs 0 foreign 0 entries ...` lines and `SI9B_FILES_REMOVED run 52a28134: ...`.
+- Refusals of 09 (the object stays exactly as it is): SI9B_NOT_UNIQUE, SI9B_FOREIGN_ROOT, SI9B_NOT_STOPPED, SI9B_WAIT_FOR_OWN_CONTAINER_REMOVAL_THEN_REPEAT, SI9B_MOUNT_STILL_REFERENCED, SI9B_IFACE_NOT_UNIQUE, SI9B_FOREIGN_INTERFACE, SI9B_MOUNT_NOT_UNIQUE, SI9B_FOREIGN_MOUNT, SI9B_FOREIGN_MOUNT_MODE (B2-CLEAN3), SI9B_UNEXPECTED_MOUNT_LEFT_PRESERVED, SI9B_ENV_NOT_UNIQUE, SI9B_FOREIGN_ENV (B2-CLEAN2), SI9B_UNEXPECTED_ENV_LEFT_PRESERVED. 09 is idempotent: rows it already removed are skipped on a repeat.
+- Refusals of 10 (B2-CLEAN1; everything named stays, recorded as explicit cleanup debt): SI9B_CONTAINERS_STILL_PRESENT, SI9B_TAR_NOT_UNIQUE, SI9B_FOREIGN_TAR, SI9B_TAR_STILL_PRESENT_HELD, SI9B_RUN_DIR_NOT_UNIQUE_HELD, SI9B_RUN_DIR_NOT_DIRECTORY_HELD, SI9B_RUN_DIR_REFERENCED_HELD (with the SI9B-RUNDIR-REF lines naming each reference), SI9B_RUN_DIR_FOREIGN_ENTRY_HELD (with SI9B-RUNDIR-FOREIGN lines), SI9B_RUN_DIR_CHANGED_HELD, SI9B_RUN_DIR_STILL_PRESENT_HELD. No forced, regex or repeated removal follows a refusal.
+- Paste back: the whole output as `route-b/ros/U9.txt`. Then Root: native si9b-retire (data side).
+
+## LOGPRINT
+
+`/log/print where message~"SI9B-|WORKSHOP_|SBOX_|SELFTEST_|CONSENT_|IMAGE |trader-si9b-"` (role words, tool lines and run markers only; no other container's lines).
+
+## The three cleanup corrections (Recon B2-CLEAN1/2/3, Root 22:32)
+
+- B2-CLEAN3 (09-rollback.rsc): each of the 41 mount blocks keeps the design's list+dst find, uniqueness test and src test (either slash form) and adds `[/container/mounts/get $m mode] != "rw|ro"` with the mode 01-setup.rsc created; a flip is retained and refused with SI9B_FOREIGN_MOUNT_MODE <list> <dst>.
+- B2-CLEAN2 (09-rollback.rsc): the packed five-row loop is replaced by five explicit blocks, each selecting list+key, refusing a duplicate and comparing `[/container/envs/get $e value]` with the created value before the remove; a changed or missing value is retained and refused with SI9B_FOREIGN_ENV <list> <key>; no line prints a value and the file is imported without verbose.
+- B2-CLEAN1 (10-files.rsc): the tar copy is removed only at its exact name and size. The run directory is removed only after two complete census passes over EVERY container's root-dir and layer-dir and EVERY mount row's src: a path that equals, lies under or lies above the run directory by whole components (after removing at most one leading slash) is a reference, and an empty or non-canonical path (double slash, `.` or `..` component, trailing slash) counts as one; the entry must be one directory (DIR_TYPE), its direct entries only ws, wsx, sbox, probe and layers, and the same entry with the same entries in both passes; the removal happens inside pass 2 right after its recheck. Anything else keeps the directory with a *_HELD word. RouterOS exposes no inode or creation identity for a directory; the owned identity used here is the exact name, the type, the owned entry set, the unchanged entry between the passes and the U1 transcript (01-setup.rsc refuses an existing run directory). Root decides whether that suffices (open item).
+
+## Controls
+
+`kit_controls.py` (run `C:/Python314/python.exe -I kit_controls.py` in this folder) runs the rendered 09-rollback.rsc and 10-files.rsc through a closed RouterOS-subset interpreter over RouterOS-print-shaped DATA built from 01-setup.rsc's own add lines plus synthetic trader-vps/trader-test/2/3 rows, and checks the actual error word, put lines and removals; mutants of each subject (the design-v2 text and single-guard deletions) must turn the controls RED. It measures nothing on RouterOS.

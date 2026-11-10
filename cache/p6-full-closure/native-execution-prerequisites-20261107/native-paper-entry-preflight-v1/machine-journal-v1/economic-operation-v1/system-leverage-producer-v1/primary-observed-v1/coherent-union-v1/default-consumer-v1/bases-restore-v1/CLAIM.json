@@ -1,0 +1,21 @@
+{
+  "format": "recon.fixture.claim.v1",
+  "owner": "Recon /root/recon_takeover /win-naji",
+  "time_utc": "2026-11-10T03:19:55.351159+00:00",
+  "base_head": "aeeb7adab514ffed9dcac964f52ef16a20250e2f",
+  "author_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-current-integration",
+  "source_scope": [
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores"
+  ],
+  "allowed_docs": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "original_test_sha256": "769d4f803cc5604e56da2d40585c5290bb5b7ab5c28234e919212794fd89e139",
+  "cause": "Actual current22 __dict__ fixture monkeypatch records absent __bases__ in class dict and attempts delattr during undo; native TypeError prevents healthy restore.",
+  "repair": "Use explicit original-bases try/finally restoration for __dict__ branch; preserve all three parameters and old refusal/donor0/healthy assertions. No product/Clock/payload/time changes.",
+  "evidence": "DIAG-CURRENT22-AEEB7ADA-ARM-A.RESULT.json f3be121c1dabaca3f63061171df8e8eb54dc40dca4a7e806f917540094d7ed30",
+  "existing_rule": "AGENTS.md lines1220-1222; no duplicate rule",
+  "qualification": "Author Ruff/format/mypy and AST/static only. Failed native scope later Root dispatch; no passed19 replay.",
+  "sync": "Root session2230 pending; no duplicate or lock override."
+}

@@ -1,0 +1,221 @@
+{
+ "format": "claude.si9-route-b-kit.v1",
+ "status": "RENDERED_FOR_ROOT_REVIEW_NOT_RUNNABLE_UNTIL_U0_VERIFY_FILLED_AND_ROOT_ACK",
+ "run": "52a28134",
+ "image_sha256": "52a281349ff27fb80caa898f0ed18d1ca39f741785a111951dfa341e3ddea2e6",
+ "image_bytes": 168735744,
+ "image_tag": "trader-vps:0.2.1-si9b-8e96edfe",
+ "image_tar": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\router\\trader-vps-0.2.1-si9b-8e96edfe-arm64.tar",
+ "image_upload_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\router\\si9b-upload\\trader-vps-si9b-arm64.tar",
+ "files": {
+  "01-setup.rsc": "5f28359b76ff232b5208e22ec3469e8bc072557eafcb90004a835eb5868eb9ee",
+  "02-probe.rsc": "c9e0ddfb72b7e1d5b65f76bb18e69e1f5b0d170281f24d8c4ff8dfe6c651a6d5",
+  "03-ws-first.rsc": "cc520c1e2b30108a0770db4dd57c2d2e8c582cb062c33740ac72d4b1487aabd3",
+  "04-ws-restart-ws3.rsc": "12164b39d6fa1bed3f231585117187d4dca46cbc959f69f3fa3027b2278ab381",
+  "05-wsx-fresh-sbun.rsc": "1c630e94cfa37093a540d72e4fdee7330f867370093a1470151a15877962192e",
+  "06-sbox-neg.rsc": "f77e107c60b81860f550530c479149c60413214c1a4b3e452b6a4e24b6739351",
+  "07-sbox-pos.rsc": "f662217260268a8e40dea47034e80c8e65a3d53f7fc0e20961b30a1580f587f3",
+  "08-sbox-restart.rsc": "3073122a9bc06a1a400e282a064bdf665780a76a77d97f3265c429babffdaedc",
+  "09-rollback.rsc": "3356c676666b719cc823558a16953aa1d0330849fd860f9edf77f7c32aa3ddd5",
+  "10-files.rsc": "0b4e4d8370f81e4b944baf842e2963a428195e8149482ed79ad856ac8d5dacf8",
+  "KIT-SI9-ROUTE-B.md": "e704b6aebd3884590b392499467e42aeb80ab7fc40b4e217ee0d8786480fca77",
+  "S-sbox.rsc": "1470a0685b08a33b29b968287a302337a09837bc81aa906e22efb0f3ffbfef80",
+  "S-ws.rsc": "4c3498501a284c77c9ca96767f164330e676c83027fdebd0fda8bb2d6193cbbd",
+  "S-wsx.rsc": "3d2c3224af4a187f0c11e767a3c37b3be1aaf858c1a30a7eacf846374011570a",
+  "U0-read-only.txt": "45552bc3f8059eb29a7be4ae249d9fd1b8e47fde238520517b5d0c6e37764d90",
+  "U3-shell.txt": "041492e26e9a5ac2fa94af256dba89859404c5c504371be3d874dbb53a98ba89",
+  "U6-shell.txt": "9842e40c4f04270af78271842152b1024567d994f1b9fe55eb9e5d6ff6552f8d",
+  "U7-shell.txt": "47c0a77edcf2560ffa083e14377a69ad0533ff91920539e2c475e932ed656b8b",
+  "U8-shell.txt": "ea69946520fe0e038c3240b2e6c9218b017f7a2c78104c3c7d179c1bc2ec75e8",
+  "kit_controls.py": "8ecc7c067e5949f83e37319daef9f27cbc21cc347e740a17c5c0359129cfa108"
+ },
+ "transported_rsc": [
+  "01-setup.rsc",
+  "02-probe.rsc",
+  "03-ws-first.rsc",
+  "04-ws-restart-ws3.rsc",
+  "05-wsx-fresh-sbun.rsc",
+  "06-sbox-neg.rsc",
+  "07-sbox-pos.rsc",
+  "08-sbox-restart.rsc",
+  "09-rollback.rsc",
+  "10-files.rsc",
+  "S-sbox.rsc",
+  "S-ws.rsc",
+  "S-wsx.rsc"
+ ],
+ "verify": [
+  {
+   "name": "V_STOPPED",
+   "placeholder": [
+    "<<VERIFY:V_STOPPED:$c>>",
+    "<<VERIFY:V_STOPPED:$o>>",
+    "<<VERIFY:V_STOPPED:$s>>"
+   ],
+   "meaning": "Boolean RouterOS expression that is true only for a STOPPED container, rendered against the variable named after the colon ($c, $s or $o), with its own parentheses; e.g. ([/container/get $c status] = \"stopped\"). From U0 '/container/print detail where name=trader-test' (status field name and word). Design token {V_STOPPED}; P-ROS8.",
+   "occurrences": {
+    "02-probe.rsc": 3,
+    "03-ws-first.rsc": 2,
+    "04-ws-restart-ws3.rsc": 4,
+    "05-wsx-fresh-sbun.rsc": 12,
+    "06-sbox-neg.rsc": 2,
+    "07-sbox-pos.rsc": 2,
+    "08-sbox-restart.rsc": 2,
+    "S-ws.rsc": 1,
+    "S-wsx.rsc": 1,
+    "S-sbox.rsc": 1,
+    "09-rollback.rsc": 1
+   },
+   "source": "U0 transcript only"
+  },
+  {
+   "name": "V_HC_PROPS",
+   "placeholder": "<<VERIFY:V_HC_PROPS>>",
+   "meaning": "The healthcheck properties on the probe's /container/add: healthcheck-cmd=\"/mnt/si9b-tool/hc.sh\", interval 10s, timeout 5s, retries 3, start-period 0s, stop-on-unhealthy=no, in the exact 7.25 property names from U0 '/console/inspect request=syntax path=container,add'. Design token {V_HC_PROPS}; P-ROS2.",
+   "occurrences": {
+    "01-setup.rsc": 1
+   },
+   "source": "U0 transcript only"
+  },
+  {
+   "name": "V_HC_SHOW",
+   "placeholder": [
+    "<<VERIFY:V_HC_SHOW:$c>>"
+   ],
+   "meaning": "RouterOS getter that returns the probe container's healthcheck status/output (e.g. /container/get $c <field>), from U0 '/container/print detail where name=trader-test'; if no such field exists the U26 healthcheck half stays OPEN (never RED). Design token {V_HC_SHOW}; P-ROS8.",
+   "occurrences": {
+    "02-probe.rsc": 1
+   },
+   "source": "U0 transcript only"
+  },
+  {
+   "name": "V_SHELL",
+   "placeholder": [
+    "<<VERIFY:V_SHELL:trader-si9b-sbox>>",
+    "<<VERIFY:V_SHELL:trader-si9b-ws>>"
+   ],
+   "meaning": "The exact 7.25 command that opens a shell in the container named after the colon, from U0 '/console/inspect request=syntax path=container,shell'. Design token {V_SHELL}; P-ROS2.",
+   "occurrences": {
+    "U3-shell.txt": 1,
+    "U6-shell.txt": 1,
+    "U7-shell.txt": 1,
+    "U8-shell.txt": 1
+   },
+   "source": "U0 transcript only"
+  },
+  {
+   "name": "DIR_TYPE",
+   "placeholder": "<<VERIFY:DIR_TYPE>>",
+   "meaning": "The quoted /file 'type' word RouterOS 7.25 reports for a directory (e.g. \"directory\"), from U0 '/file/print detail where (name=\"nvme1/test\" or name=\"/nvme1/test\")'. New for B2-CLEAN1; P-ROS11.",
+   "occurrences": {
+    "10-files.rsc": 1
+   },
+   "source": "U0 transcript only"
+  }
+ ],
+ "inputs": {
+  "design": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\CLAUDE_SI9_ROUTE_B_DESIGN_V2.json",
+   "sha256": "3c4372301d85c697b1ba679916eecf4c4557d27b058fef6510df2c1b9766f821"
+  },
+  "root_q1_q15": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\ROOT_ROUTE_B_Q1_Q15_DISPOSITION.json",
+   "sha256": "948ffcbc81986ce78829b8478f55a7b29cd8d28c1a27599a7ee5b3d790cfae52"
+  },
+  "recon_cleanup": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\RECON_ROUTE_B_CLEANUP_REVIEW.json",
+   "sha256": "3d7f90db7394374099f8c56d2458dedb14f5f3d889d7510b445ec55ea964b2b2"
+  },
+  "build_record": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\IMAGE_BUILD_RECORD.json",
+   "sha256": "5ea58fd7f1aec8bc1bd3200b852727639d53c6425220dbb515e1e54fb4ffa720"
+  },
+  "static_census": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\IMAGE_STATIC_CENSUS.json",
+   "sha256": "d67d2678d2eceafc0830675104d2206b129e7d71a20ddc2d74d7acb034f59387"
+  },
+  "kat_fixture": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-routeb-4e83\\tests\\fixtures\\vault\\linux_vault_v1.json",
+   "sha256": "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447"
+  },
+  "root_answer_handoff": "origin/main docs/HANDOFF.md 'ANSWER 2026-11-09 22:32 UTC TO CLAUDE: ALL15 designanswers' (B2-CLEAN1/2/3)",
+  "native_tables": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-routeb-4e83\\tests\\unit\\deploy\\test_si9_route_b_controls.py",
+   "sha256": "f830904c03a1a8dd91c59d786d3e47f7701f4ba2ae3ce2d807b72493e02448dc",
+   "kit": [
+    "01-setup.rsc",
+    "02-probe.rsc",
+    "03-ws-first.rsc",
+    "04-ws-restart-ws3.rsc",
+    "05-wsx-fresh-sbun.rsc",
+    "06-sbox-neg.rsc",
+    "07-sbox-pos.rsc",
+    "08-sbox-restart.rsc",
+    "09-rollback.rsc",
+    "10-files.rsc",
+    "S-sbox.rsc",
+    "S-ws.rsc",
+    "S-wsx.rsc"
+   ],
+   "w_bound": "KEY_MISSING",
+   "import_line": "entries: 0"
+  },
+  "root_control": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-routeb-4e83\\scripts\\linux_si9_root_control.py",
+   "sha256": "136cb67ebbd39d1d378cad2b98a84921f84453692f456f1fba107067c07711b9"
+  }
+ },
+ "steps": {
+  "U0": [
+   "U0-read-only.txt"
+  ],
+  "U1": [
+   "01-setup.rsc"
+  ],
+  "U2": [
+   "02-probe.rsc"
+  ],
+  "U3": [
+   "03-ws-first.rsc",
+   "U3-shell.txt",
+   "S-ws.rsc"
+  ],
+  "U4": [
+   "04-ws-restart-ws3.rsc"
+  ],
+  "U5": [
+   "05-wsx-fresh-sbun.rsc"
+  ],
+  "U6": [
+   "06-sbox-neg.rsc",
+   "U6-shell.txt",
+   "S-sbox.rsc"
+  ],
+  "U7": [
+   "07-sbox-pos.rsc",
+   "U7-shell.txt",
+   "S-sbox.rsc"
+  ],
+  "U8": [
+   "08-sbox-restart.rsc",
+   "U8-shell.txt",
+   "S-sbox.rsc"
+  ],
+  "U9": [
+   "09-rollback.rsc",
+   "10-files.rsc"
+  ]
+ },
+ "imports_without_verbose": [
+  "01-setup.rsc",
+  "09-rollback.rsc"
+ ],
+ "corrections": [
+  "B2-CLEAN1 10-files.rsc",
+  "B2-CLEAN2 09-rollback.rsc",
+  "B2-CLEAN3 09-rollback.rsc",
+  "Q13 one-at-a-time guard in 02-08"
+ ],
+ "execution_authority": "HUMAN-only RouterOS acts after Root's ACK of the final rendered kit",
+ "phase_closed": false
+}

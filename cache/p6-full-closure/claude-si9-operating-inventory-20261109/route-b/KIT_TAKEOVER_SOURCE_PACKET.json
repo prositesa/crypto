@@ -1,0 +1,306 @@
+{
+  "format": "E11_SI9B_KIT_TAKEOVER_SOURCE_PACKET_V1",
+  "time_utc": "2026-11-10T03:01:39.052315+00:00",
+  "status": "FROZEN_CODE_CHECKPOINT_PENDING_UID_NATIVE_TABLE_SUCCESSOR_AND_ROOT_REVIEW_NOT_RUNNABLE",
+  "owner": "Root/E11 inherited exact STOP98 KIT; UID exclusive native/source/external driver",
+  "original": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\kit-stop98-original",
+    "manifest_sha256": "00ae2d87f59228f2b912492ab5425d05d5aacc43b445e54b07e0b7feb37bbfc8",
+    "files": 23,
+    "KIT_sha256": "d87003ac163d7dff9f5ba2b120aba5b789cc174327e9a1b502c88e17b5217e96",
+    "review_sha256": "bdfc51036d4fe04a79d95d00bd0caa328aae1ee6db0fd56715073395d3738963"
+  },
+  "pre_data_root_zip": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\KIT_PRE_DATA_ROOT.zip",
+    "sha256": "3bc48afa6457ce6227012a16d20a180542a69ceed6f31be2bd0012ca0f041b40"
+  },
+  "kit": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\kit",
+    "KIT_sha256": "79755c2d17305018bcbcd9b3f5496265fab3201025a26a22fb296888555d6f1d",
+    "stage1_sha256": "1e38e39f4161ea34943520dad4c8e0f616330f04747141e3f9d31102f2ba3b15",
+    "source_head": "fb91585cf8644076610c1002ae37b4adc5198f01",
+    "file_count_actual": 25,
+    "changed_files": [
+      "01-setup.rsc",
+      "02-probe.rsc",
+      "03-ws-first.rsc",
+      "04-ws-restart-ws3.rsc",
+      "05-wsx-fresh-sbun.rsc",
+      "09-rollback.rsc",
+      "10-files.rsc",
+      "KIT-SI9-ROUTE-B.md",
+      "KIT.json",
+      "kit_controls.py",
+      "render_kit.py",
+      "U0-read-only.txt",
+      "U6-shell.txt"
+    ],
+    "new_files": [
+      "KIT-STAGE1.json",
+      "S-probe.rsc"
+    ]
+  },
+  "checks": {
+    "all_manifest_files_match": true,
+    "renderer_matches": true,
+    "stage1_only01": true,
+    "final_stage1_raw_bound": true,
+    "no_routeros_directory_creation": true,
+    "final14": true,
+    "fb91_source_files_exact": true,
+    "no_execution_or_phase_authority": true
+  },
+  "local_controls": {
+    "scope": "HOST Python stdlib RouterOS-subset DATA interpreter and static subjects, not real RouterOS syntax/execution",
+    "exit": 1,
+    "summary": {
+      "controls": 254,
+      "controls_failed": 1,
+      "mutants": 83,
+      "mutants_survived": 0,
+      "per_family_pass_fail": {
+        "B2-CLEAN1": [
+          20,
+          0
+        ],
+        "B2-CLEAN2": [
+          10,
+          0
+        ],
+        "B2-CLEAN2/3": [
+          1,
+          0
+        ],
+        "B2-CLEAN3": [
+          43,
+          0
+        ],
+        "CARRIER": [
+          14,
+          0
+        ],
+        "ENV-REF": [
+          1,
+          0
+        ],
+        "MARKER-POLL": [
+          44,
+          0
+        ],
+        "NATIVE-PIN": [
+          2,
+          0
+        ],
+        "PRESENCE-WAIT": [
+          4,
+          0
+        ],
+        "PROBE-WINDOW": [
+          6,
+          0
+        ],
+        "Q13": [
+          13,
+          0
+        ],
+        "SETUP-PREFIX": [
+          33,
+          0
+        ],
+        "STATIC": [
+          62,
+          1
+        ]
+      }
+    },
+    "remaining_failures": [
+      "FAIL [STATIC] the .rsc set equals the hash-pinned native table :: kit=14 native=13"
+    ],
+    "stdout_sha256": "2a7da969e6b38e1c499342c9d23a405b3cb676c184d665c16c9af6573cbaf4b7",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "measurement_contract": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\KIT_ROOT_NAMESPACE_AND_LOG_MEASUREMENT_CONTRACT.json",
+    "sha256": "39905e97007b71f2ec3cc61dcec92fab7ba6ac860147fe03d66e4b6d2c2f3eb8"
+  },
+  "all_current_files": [
+    {
+      "path": "01-setup.rsc",
+      "bytes": 15129,
+      "sha256": "c7d953c98f3b34f0bc8e190e7472a45d0fb94fe6b18083acc3de5bba58d4ab0b",
+      "original_sha256": "5f28359b76ff232b5208e22ec3469e8bc072557eafcb90004a835eb5868eb9ee",
+      "changed": true
+    },
+    {
+      "path": "02-probe.rsc",
+      "bytes": 2218,
+      "sha256": "ae55747ed28e8c315eaf38142ed2302f458973597abae437f70f4b04b8cd845f",
+      "original_sha256": "c9e0ddfb72b7e1d5b65f76bb18e69e1f5b0d170281f24d8c4ff8dfe6c651a6d5",
+      "changed": true
+    },
+    {
+      "path": "03-ws-first.rsc",
+      "bytes": 1443,
+      "sha256": "72ecb7879ee5a4fc0a20128cd1e8aa87c241d56b45a2c27d8c45afaaebac0616",
+      "original_sha256": "cc520c1e2b30108a0770db4dd57c2d2e8c582cb062c33740ac72d4b1487aabd3",
+      "changed": true
+    },
+    {
+      "path": "04-ws-restart-ws3.rsc",
+      "bytes": 2500,
+      "sha256": "b8c3154d539b3077f7513c8106612003f99a2cb94114ec349b11262ab01dc01f",
+      "original_sha256": "12164b39d6fa1bed3f231585117187d4dca46cbc959f69f3fa3027b2278ab381",
+      "changed": true
+    },
+    {
+      "path": "05-wsx-fresh-sbun.rsc",
+      "bytes": 7846,
+      "sha256": "803188e5aef8a1a2277f21e4029d91983f80f356db5d23e70ce77c5c6408fcda",
+      "original_sha256": "1c630e94cfa37093a540d72e4fdee7330f867370093a1470151a15877962192e",
+      "changed": true
+    },
+    {
+      "path": "06-sbox-neg.rsc",
+      "bytes": 905,
+      "sha256": "f77e107c60b81860f550530c479149c60413214c1a4b3e452b6a4e24b6739351",
+      "original_sha256": "f77e107c60b81860f550530c479149c60413214c1a4b3e452b6a4e24b6739351",
+      "changed": false
+    },
+    {
+      "path": "07-sbox-pos.rsc",
+      "bytes": 899,
+      "sha256": "f662217260268a8e40dea47034e80c8e65a3d53f7fc0e20961b30a1580f587f3",
+      "original_sha256": "f662217260268a8e40dea47034e80c8e65a3d53f7fc0e20961b30a1580f587f3",
+      "changed": false
+    },
+    {
+      "path": "08-sbox-restart.rsc",
+      "bytes": 903,
+      "sha256": "3073122a9bc06a1a400e282a064bdf665780a76a77d97f3265c429babffdaedc",
+      "original_sha256": "3073122a9bc06a1a400e282a064bdf665780a76a77d97f3265c429babffdaedc",
+      "changed": false
+    },
+    {
+      "path": "09-rollback.rsc",
+      "bytes": 25209,
+      "sha256": "9bbd6d5a17e91890431c68b6eff43e2df557d1db535c0cca1a580fe537b96162",
+      "original_sha256": "3356c676666b719cc823558a16953aa1d0330849fd860f9edf77f7c32aa3ddd5",
+      "changed": true
+    },
+    {
+      "path": "10-files.rsc",
+      "bytes": 9160,
+      "sha256": "e84da574fecf8f12679dcbae546b180d68d3e2d4208e14943dcbb606d20fc836",
+      "original_sha256": "0b4e4d8370f81e4b944baf842e2963a428195e8149482ed79ad856ac8d5dacf8",
+      "changed": true
+    },
+    {
+      "path": "KIT-SI9-ROUTE-B.md",
+      "bytes": 30775,
+      "sha256": "3141356f27f64f879a216abe9f61fff2132d826735faefee76c9caa8ce96794c",
+      "original_sha256": "e704b6aebd3884590b392499467e42aeb80ab7fc40b4e217ee0d8786480fca77",
+      "changed": true
+    },
+    {
+      "path": "KIT-STAGE1.json",
+      "bytes": 7323,
+      "sha256": "1e38e39f4161ea34943520dad4c8e0f616330f04747141e3f9d31102f2ba3b15"
+    },
+    {
+      "path": "KIT.json",
+      "bytes": 15925,
+      "sha256": "79755c2d17305018bcbcd9b3f5496265fab3201025a26a22fb296888555d6f1d",
+      "original_sha256": "d87003ac163d7dff9f5ba2b120aba5b789cc174327e9a1b502c88e17b5217e96",
+      "changed": true
+    },
+    {
+      "path": "kit_controls.py",
+      "bytes": 74048,
+      "sha256": "642af309ddb0823aeb0cb5848c18e02a9d5523187903e6355318dcc859afbdd8",
+      "original_sha256": "8ecc7c067e5949f83e37319daef9f27cbc21cc347e740a17c5c0359129cfa108",
+      "changed": true
+    },
+    {
+      "path": "KIT_RENDER_AND_REVIEW.json",
+      "bytes": 29786,
+      "sha256": "bdfc51036d4fe04a79d95d00bd0caa328aae1ee6db0fd56715073395d3738963",
+      "original_sha256": "bdfc51036d4fe04a79d95d00bd0caa328aae1ee6db0fd56715073395d3738963",
+      "changed": false
+    },
+    {
+      "path": "render_kit.py",
+      "bytes": 56763,
+      "sha256": "30eee5bd9da706239c829a51998d669eb0dfb86588ab72487e94d2a19f86ffb5",
+      "original_sha256": "34afce8ab89cf37362381e9cf76100bf8f6052593240e7ce93f985f8c5427e76",
+      "changed": true
+    },
+    {
+      "path": "S-probe.rsc",
+      "bytes": 570,
+      "sha256": "9dac856e147859463880e210021fa1183e2f03ca8c69954b0a1d286ded220073"
+    },
+    {
+      "path": "S-sbox.rsc",
+      "bytes": 564,
+      "sha256": "1470a0685b08a33b29b968287a302337a09837bc81aa906e22efb0f3ffbfef80",
+      "original_sha256": "1470a0685b08a33b29b968287a302337a09837bc81aa906e22efb0f3ffbfef80",
+      "changed": false
+    },
+    {
+      "path": "S-ws.rsc",
+      "bytes": 552,
+      "sha256": "4c3498501a284c77c9ca96767f164330e676c83027fdebd0fda8bb2d6193cbbd",
+      "original_sha256": "4c3498501a284c77c9ca96767f164330e676c83027fdebd0fda8bb2d6193cbbd",
+      "changed": false
+    },
+    {
+      "path": "S-wsx.rsc",
+      "bytes": 558,
+      "sha256": "3d2c3224af4a187f0c11e767a3c37b3be1aaf858c1a30a7eacf846374011570a",
+      "original_sha256": "3d2c3224af4a187f0c11e767a3c37b3be1aaf858c1a30a7eacf846374011570a",
+      "changed": false
+    },
+    {
+      "path": "U0-read-only.txt",
+      "bytes": 1722,
+      "sha256": "c84aa46a236d0759b4a1cba09cab50d37cd8843e51c55db3e5df09a8bf4ddb46",
+      "original_sha256": "45552bc3f8059eb29a7be4ae249d9fd1b8e47fde238520517b5d0c6e37764d90",
+      "changed": true
+    },
+    {
+      "path": "U3-shell.txt",
+      "bytes": 224,
+      "sha256": "041492e26e9a5ac2fa94af256dba89859404c5c504371be3d874dbb53a98ba89",
+      "original_sha256": "041492e26e9a5ac2fa94af256dba89859404c5c504371be3d874dbb53a98ba89",
+      "changed": false
+    },
+    {
+      "path": "U6-shell.txt",
+      "bytes": 796,
+      "sha256": "593a12fce450542d87e42977c7c2dc02c548d4d1d201b992493bced1051debe4",
+      "original_sha256": "9842e40c4f04270af78271842152b1024567d994f1b9fe55eb9e5d6ff6552f8d",
+      "changed": true
+    },
+    {
+      "path": "U7-shell.txt",
+      "bytes": 503,
+      "sha256": "47c0a77edcf2560ffa083e14377a69ad0533ff91920539e2c475e932ed656b8b",
+      "original_sha256": "47c0a77edcf2560ffa083e14377a69ad0533ff91920539e2c475e932ed656b8b",
+      "changed": false
+    },
+    {
+      "path": "U8-shell.txt",
+      "bytes": 294,
+      "sha256": "ea69946520fe0e038c3240b2e6c9218b017f7a2c78104c3c7d179c1bc2ec75e8",
+      "original_sha256": "ea69946520fe0e038c3240b2e6c9218b017f7a2c78104c3c7d179c1bc2ec75e8",
+      "changed": false
+    }
+  ],
+  "historical_failures": "original BLOCK3 review retained; run1..run10 raw streams retained incl generation escape/assertion corrections, run6/7 carrier ancestor RED; no historical GREEN promotion",
+  "sync": {
+    "session": 50069,
+    "result": "LOCK_HELD exit1; no override",
+    "ignored_cache_mirror": "UNCONFIRMED"
+  },
+  "next": "UID freezes source/table/child/judge supplier; E11 pins exact successor and rerenders/rechecks affected local controls; Root independently reviews complete rendered kit and owns all actual native/user/transport acts. No author PG/native."
+}

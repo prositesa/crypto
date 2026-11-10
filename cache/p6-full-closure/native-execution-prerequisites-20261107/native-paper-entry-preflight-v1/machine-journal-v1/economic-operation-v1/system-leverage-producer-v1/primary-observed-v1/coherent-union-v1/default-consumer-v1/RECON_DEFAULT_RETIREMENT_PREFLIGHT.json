@@ -1,0 +1,170 @@
+{
+  "format": "recon.default-paper-retirement.preflight.v1",
+  "time_utc": "2026-11-10T02:04:27.250152+00:00",
+  "grade": "MEASURED_CAUSE_CONFIRMED_NARROW_REAP_REMEDY_SUPPORTED_WITH_ACTIVE_CANCEL_GUARD; SOURCE_NOT_EDITED",
+  "reviewer": "Recon /root/recon_takeover nonauthor",
+  "sources": {
+    "base": "69f9e1f2a48f0024ddc973b78375779b1b14aca0",
+    "diagnostic_test_only_head": "af50e073157568b591c24071ecbd3a2de5e5087d",
+    "product_hashes": {
+      "src/trader/sys/service/execution_bootstrap.py": "c1e8cc33179d5f8a0192ce4073c0ea9249bdde445d5a3641cfdfb2966c0fa4d9",
+      "src/trader/sys/service/paper_service.py": "da46f67079ca80be0ec58f98002c0eb23f1fbdb3daf0c2b1a14b83fa10ef3d55"
+    },
+    "diagnostic_product_bytes_exact_base": true,
+    "frozen": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\coherent-union-v1\\default-consumer-v1\\ROOT_DEFAULT4_DIAG_FROZEN.json",
+      "sha256": "9c0a8ef02915e33a64d6860facb97726c24fcd011f7b20e3569eadc375ecce02",
+      "bytes": 1394
+    }
+  },
+  "actual": {
+    "receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-DEFAULT4-AF50E073-ARM-A.json",
+      "sha256": "e216686d485bdcd7c7d88e7192f52468708dd96deea8eba464d66885348f7814",
+      "bytes": 1974
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-default4-af50e073-arm\\.cache\\linux-gate\\DIAG-DEFAULT4-AF50E073-ARM-A\\run-0001\\router-pytest-A.log",
+      "sha256": "fac659b69b1a64aeb2dade52120c75495653cb4b88458ffd906c5788a554afb2",
+      "bytes": 12886
+    },
+    "outcomes": "3PASS1FAIL, complete, CLEAN, original3Code fixture controls passed; bounded beforeGR1/ENTRY only",
+    "retained_tasks_and_release": {
+      "disposal_ready": false,
+      "paper_close": "SUCCEEDED",
+      "paper_public_read": "SUCCEEDED",
+      "paper_startup": "CANCELLED",
+      "profile_release_ready": false,
+      "read_release_ready": false,
+      "reaping": "CANCELLED",
+      "service_original": true,
+      "stream_release_ready": false,
+      "workers_retired": false
+    }
+  },
+  "causal_trace": [
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "lines": [
+        317,
+        323,
+        325,
+        371,
+        412,
+        420
+      ],
+      "finding": "OriginalBootstrap.start_paper retains startupTask before await. Actualmonitor cancels at first originalService.start before its body; outer startup physically cancels, genuineService remains captured, no financialRuntime was started."
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "lines": [
+        430,
+        435,
+        437,
+        441
+      ],
+      "finding": "_retire_paper creates and shields originaloperations.close(service), waits for actual success, then shield-awaits the already-cancelled startup. Only RuntimeInputsPendingError is handled; the retained startup CancelledError leaves before public-read join and propagates."
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "lines": [
+        795,
+        797,
+        799,
+        804,
+        805,
+        810,
+        816,
+        819,
+        826
+      ],
+      "finding": "_reap awaits _retire_paper outside failures aggregator. Thus actual close success/read success/startup cancelled still stops before metadata registries, independentread/openers/profile andretainedjobs can retire."
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "lines": [
+        669,
+        673,
+        675,
+        679,
+        684,
+        689,
+        835,
+        855,
+        863
+      ],
+      "finding": "Runtime.finally correctly refuses borrowedHub/HTTP/Stream disposal while workers_retired=False. Three release flags remainfalse, so originalcancel escapes before independentchannel cleanup, matching native metadata. This guard must stay unchanged."
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "lines": [
+        665,
+        674,
+        679,
+        683,
+        687,
+        699,
+        709,
+        715,
+        724,
+        726
+      ],
+      "finding": "ActualService.close is shielded retained physical _close: joins preparation/economics/context/Clock/runtime before returning. Its normal completion is physical evidence; startup.done alone or an observed exception is insufficient. Do not rewrite service close or its error semantics."
+    }
+  ],
+  "minimal_product_proposal": {
+    "node": "ProductionExecutionBootstrap._reap only, around existing await self._retire_paper()",
+    "catch": "Only asyncio.CancelledError as original_error; no blanketBaseException handling and no new helper/framework/readinessflag.",
+    "required_facts_before_appending": [
+      "Current actual reaping Task has cancelling()==0. If the reaper itself has an active cancel request, re-raise immediately; do not misclassify that current request as the retained startup cancellation.",
+      "The same original retained _paper_close Task exists, is done, is not cancelled, and exception() is None (order checks to avoid exception() oncancelled/pendingTask).",
+      "The same retained _paper_startup Task exists and is done+cancelled. No exception() read fromcancelled startup; no refreshing/replacing/resetting it.",
+      "The same retained _paper_public_read Task exists, done, notcancelled, exception() is None. A failed/pending/unknownread is not broadened into this exception."
+    ],
+    "then": "Append original caught CancelledError instance to existing failures. Preserve every remaining original _reap operation/order/await and final existing BaseExceptionGroup, without moving/splitting functions or mutating/resetting Task fields.",
+    "all_other_paths": "Pending, cancelled or failedpaperclose, noncancelled/unknownstartup error, pending/failedpublicread, activecurrentreaper cancellation and any other exception re-raise before unrelatedchannel/borrowedgraph disposal.",
+    "reason_for_active_cancel_guard": "Even when the three retained tasks already show the accepted terminal facts, cancellation of the current reaper during a shield is a distinct current request. State conjunction alone cannot establish that the caught CancelledError came from retainedstartup. Actualreaper Task.cancelling distinguishes a currentcancelrequest without a newownerregistry or authority."
+  },
+  "control_recommendations": {
+    "first": "Re-run only current failed genuine default constructor/firststart-cancel case after qualifiedsource. Preserve same first originalctor/start monitor, no financialRuntime/Store.paper, publicreadsuccess, originalstartupcancel, unchangedcorecensus; assert error is retained as CancelledError inside finalBaseExceptionGroup AND all original channel/worker/market disposal flags physically true. No READY or startupsuccess interpretation.",
+    "existing_affected": [
+      {
+        "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cancelled_public_observer_keeps_same_original_readiness_until_physical_retirement",
+        "lines": [
+          174,
+          193,
+          195,
+          199,
+          203,
+          205,
+          208,
+          212,
+          229
+        ],
+        "purpose": "Already genuine owner/Hub pending-readiness observer cancellation, same retainedstartup, pendingclosing and still-open borrowedtransport until actual retirement; protects against treating an observercancel as completedproducer."
+      },
+      {
+        "selector": "tests/unit/service/test_native_paper_service.py::test_cancelled_observer_retains_actual_core_wait_and_close_joins_before_borrower_release",
+        "lines": [
+          319,
+          341,
+          348,
+          352,
+          355,
+          357,
+          363,
+          375,
+          376
+        ],
+        "purpose": "Already actualWriterThread block+originalService preparation, observercancel, realclose pending, originaltypedconfiguration failure after physicaljoin and borrowedtransport stillopen. Reuse current-source evidence when inputs unchanged; do not fake a replacementserviceclose."
+      }
+    ],
+    "small_meaningful_new_functional_negative_if_needed": "Use the same genuine failed-start owner, and observe ORIGINAL _retire_paper Code PY_START only to signal an asyncio.Event (no replacement callback/body/owner). Start an external observer of owner.reap, wait for that signal while actual originalService.close is pending, cancel ONLY observer, assert original retained _reaping is neither replaced nor cancelled. Await SAME owner.reap again: it must physically drain and retain originalstartupCancel in finalGroup. Finally exit originalruntime context and verify actualrelease/unchangedcore. This exercises public observercancellation safely with originalTasks and recoverablecleanup; signal tool retired in finally.",
+    "negative_limit": "No existing in-process original owner fixture provides a genuine failed _paper_close plus supported public retry that clears that stickydebt. Do not manufacture failedTasks/ownerfields, monkeypatchclose/auth methods, reset _paper_close/_reaping or assertfake disposal. A directfailedclose test needs its own exact bounded genuineproducer/cleanup design; until then preserve the sourcefail-fast predicate and existing realworker negative rather than inventing an unrecoverable leakedfixture."
+  },
+  "limits": [
+    "Read immutable69f9/af50 git objects and actualterminal raw only; no source/test/HANDOFF edit, no import, gate, native or replay.",
+    "No verdictfix or readiness claimed; Rootowns minimalproduct/testlease,currentstatic/sourcequalification/queue and allnative.",
+    "Preserve original69 andaf50 failures, actual3Code passes and actor/full-dain/Service defining code boundaries."
+  ]
+}

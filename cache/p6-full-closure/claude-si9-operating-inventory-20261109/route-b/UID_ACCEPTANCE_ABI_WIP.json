@@ -1,0 +1,40 @@
+{
+  "format": "uid.si9b.acceptance-contract.v1",
+  "source_claim": "385a4bdc8",
+  "field": "RouterJob.si9b_acceptance_json",
+  "cli": "router-pytest --si9b-acceptance <Root-authored immutable localfile>",
+  "fixed_env": "SI9B_ACCEPTANCE_JSON",
+  "format_value": "linux-gate.si9b-acceptance.v1",
+  "limit_ascii_bytes": 65536,
+  "closed_phases": {
+    "PRE_U2_KIT": "si9b-observe only",
+    "RETIRE_O6": "si9b-retire required"
+  },
+  "closed_keys": [
+    "format",
+    "phase",
+    "source",
+    "prepare_sha256",
+    "owned_sha256",
+    "record_sha256",
+    "tar",
+    "stage1_kit_json",
+    "kit_json",
+    "u1_sha256",
+    "transfer",
+    "o6",
+    "pre_retire_json"
+  ],
+  "source": "actual head/tree/files map matching driver source and actual3frozen sourcefiles",
+  "capture_schema": {
+    "receipt_sha256": "actual canonical originalreceipt SHA",
+    "data": "actual9native ints",
+    "uidmap": "originalnative mappingtext",
+    "census": "COMPLETE original samecapture path->ID9 orNone; no payload/privatebytes"
+  },
+  "transfer": "actual original final readonlycapture (Rootreviewed); stage1 actual01/tarID9 +dirID5 continuity; exact reviewedfinal filehash/ID table",
+  "o6": "None inPRE_U2; complete actualoriginalO6 ID census inRETIRE",
+  "pre_retire_json": "None inPRE_U2; exact original driver GREEN pre-retire output rawcanonicalJSON, same source/O0/O6/KIT/record bound inRETIRE",
+  "kits": "raw UTF8 STAGE1/FINAL KIT.json text preserves exactbytes SHA; stage1RSC only01; final14 includesS-probe; finalstage1_sha256 binds rawstage1",
+  "Root_writes_only": "Driver never authors acceptance; its outputs DATA. Missing/wrong/foreign/changed/copyofothercapture refuses beforeeffect. No boolREADY authority."
+}

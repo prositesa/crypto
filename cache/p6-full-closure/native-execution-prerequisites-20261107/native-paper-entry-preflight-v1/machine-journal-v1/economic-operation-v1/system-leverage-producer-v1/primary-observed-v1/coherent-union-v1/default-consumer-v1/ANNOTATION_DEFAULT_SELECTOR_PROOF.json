@@ -1,0 +1,49 @@
+{
+  "domain_cases": 16,
+  "default_cases": 4,
+  "selectors": [
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation-instrument]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation-schedule]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotator_alias-instrument]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotator_alias-schedule]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotator_code-instrument]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotator_code-schedule]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation_cache_clear-instrument]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation_cache_clear-schedule]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation_key-instrument]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation_key-schedule]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[field_map_key-instrument]",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[field_map_key-schedule]",
+    "tests/unit/domain/test_checked_market_copy.py::test_checked_copy_detaches_full_values_with_exact_original_constructor_count",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[start_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[close_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[hub_wait_code]"
+  ],
+  "rows": [
+    {
+      "path": "tests/unit/domain/test_checked_market_copy.py",
+      "sha256": "e34ba3ca152cdbd957e6984ffde8ff07ac49b5f0d0537817e1a42958d93e5fe7",
+      "cold_compiles": [
+        "_COLD_DEFINITION"
+      ],
+      "literal_functions_checked": true,
+      "reserved_request": false
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_bootstrap.py",
+      "sha256": "7d8ca5daa0a3433eee0e75027f50c3f3227da78998a42cc1b003b4211aba8c30",
+      "cold_compiles": [
+        "_COLD_CONSUMER",
+        "_COLD_READ_ORIGIN"
+      ],
+      "literal_functions_checked": true,
+      "reserved_request": false
+    }
+  ],
+  "parameter_ids": "literal payloads/parametrize names AST checked; pytest remains collection authority",
+  "E11_pending": "fixtures2/clock1 excluded until immutable sourcepacket/release",
+  "no_checks": "AST/source identity only; no imports/pytest/PG/native",
+  "original_default_packet_sha256": "9c0a8ef02915e33a64d6860facb97726c24fcd011f7b20e3569eadc375ecce02",
+  "annotation_packet_sha256": "d2a1ce142f9b17917b10bc22f69460e3300092897ade11f50e449075fb394234"
+}

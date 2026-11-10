@@ -1,0 +1,47 @@
+{
+ "label": "PRE-routeb-fb91-B",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-10T02:12:44.046421+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 344520,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 35.8,
+   "tail": "{\"files\": 2508, \"directories\": 203, \"skipped\": 0}",
+   "files": 2508,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 411.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2377,
+     "skipped": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {
+     "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+    },
+    "skip_ids": {
+     "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+      "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+     ]
+    }
+   }
+  }
+ }
+}

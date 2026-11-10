@@ -1,0 +1,21 @@
+{
+  "format": "recon.si9b.fb91-review-correction.v1",
+  "time_utc": "2026-11-10T02:23:19.422142+00:00",
+  "original_report": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\RECON_ROUTE_B_FB91_SOURCE_REVIEW.json",
+    "sha256": "e5c0d1a8f25d48286f0ea1eedef6c1e9c55781c233e97cf0b2da9202738505de",
+    "preserved_unchanged": true
+  },
+  "disposition": "WITHDRAW_UNPROVEN_WHOLE_OLD_COHORT_RENAME_COUNTEREXAMPLE; KEEP_KNOWN_LATE_CREATED_NAMES_OPEN; DUPLICATE_U2_CLOSED_SOURCE",
+  "correction": "The prior report record_cohort_binding paragraph overlooked that layout top and transfer roots themselves are recorded ID9, not ID5 growth rows. Ordinary rename of these directories changes inode ctime; it cannot preserve the same full recordedID9 merely by retaining descendants and owned.json. Therefore the stated dataowner move-whole-old-cohort example does not establish the claimed bypass. No new external-root-record-pinning cofactor is requested solely from this example. Root was notified immediately before further implementation.",
+  "source_checks": [
+    "fb91 _si9b_owned827-835 uses grow.get(rel,ID9): si9b and si9b-xfer are not in grow. Both roots therefore require the full recordedID9 including ctime.",
+    "root0400/O_EXCL/selfID/canonicalclosedrecord must remain. This is not a statement that arbitrary privilegedRoot forgery is solved; trustedRoot/nativeexclusive assumptions are unchanged.",
+    "The separate confirmedlatecreatednames issue is unchanged: descendants born after prepare inside known growparent are not initiallyrecorded and accepted by ancestry+shape. Root/UID already own that bounded successor."
+  ],
+  "primary_reference": {
+    "url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/stable/linux/+/refs/tags/v6.12.38/fs/ext4/namei.c",
+    "fact": "ext4_rename updates old.inode ctime (inode_set_ctime_current) while moving the entry. This supports refutation of the ordinary-directory-rename example; no router/native measurement was executed."
+  },
+  "limits": "No source/HF/native/test edits or execution. Originalfb91 report retained, this explicit correction supersedes only its unproven record_cohort_binding example and associated externalpin demand; all other evidence/status preserved."
+}

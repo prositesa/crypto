@@ -1,0 +1,38 @@
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+   --> tests\unit\service\test_paper_funding_cut_currentness.py:785:25
+    |
+783 |                             {"__module__": __name__, "__dict__": property(donated)},
+784 |                         )
+785 |                         setattr(ContractRecord, "__bases__", (nearer,))
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+786 |                         assert ContractRecord.__mro__[1] is nearer
+787 |                     else:
+    |
+help: Replace `setattr` with assignment
+    |
+784 |                         )
+    -                         setattr(ContractRecord, "__bases__", (nearer,))
+785 +                         ContractRecord.__bases__ = nearer,
+786 |                         assert ContractRecord.__mro__[1] is nearer
+    |
+
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+   --> tests\unit\service\test_paper_funding_cut_currentness.py:799:25
+    |
+797 |                         # __bases__ belongs to type, not vars(ContractRecord).
+798 |                         # MonkeyPatch would try deleting the inherited slot.
+799 |                         setattr(ContractRecord, "__bases__", bases)
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+800 |             assert ContractRecord.__bases__ is bases
+801 |             assert ContractRecord.__mro__ == mro
+    |
+help: Replace `setattr` with assignment
+    |
+798 |                         # MonkeyPatch would try deleting the inherited slot.
+    -                         setattr(ContractRecord, "__bases__", bases)
+799 +                         ContractRecord.__bases__ = bases
+800 |             assert ContractRecord.__bases__ is bases
+    |
+
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.

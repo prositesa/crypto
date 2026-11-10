@@ -1,0 +1,197 @@
+PASS [B2-CLEAN2/3] healthy exact rows (incl. leading-slash src) are all removed :: error=None removed={'/container': 4, '/container/envs': 5, '/container/mounts': 41, '/interface/veth': 4} foreign_kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-ws /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-ws /data/si kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-ws /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-ws /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-ws /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-ws /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-ws3 /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-ws3 /data/si kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-ws3 /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-ws3 /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-ws3 /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-ws3 /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-wsxpos /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-wsxpos /data/si kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-wsxpos /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-wsxpos /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-wsxpos /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-wsxpos /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-v2a /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2a /data/si kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-v2a /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2a /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-v2b /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2b /data/si kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-v2b /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2b /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-v2b /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2b /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-v2c /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2c /data/si kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-v2c /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2c /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-v2c /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2c /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-v2d /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2d /data/si kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-v2d /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2d /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-v2d /data/sb is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2d /data/sb kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-v2d /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-v2d /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-fresh /data/si is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-fresh /data/si kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-fresh /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-fresh /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-fresh /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-fresh /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sbun /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbun /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sbun /mnt/oldvault is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbun /mnt/oldvault kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sbun /run/trader-sbox is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbun /run/trader-sbox kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sbun /run/trader-attest is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbun /run/trader-attest kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sbun /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbun /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sbrw /data/sb is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbrw /data/sb kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sbrw /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbrw /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sbrw /mnt/oldvault is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbrw /mnt/oldvault kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sbrw /run/trader-sbox is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbrw /run/trader-sbox kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sbrw /run/trader-attest is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbrw /run/trader-attest kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sbrw /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sbrw /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sb /data/sb is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sb /data/sb kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sb /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sb /data/si-out kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sb /mnt/oldvault is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sb /mnt/oldvault kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sb /run/trader-sbox is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sb /run/trader-sbox kept=True
+PASS [B2-CLEAN3] mode flip rw->ro si9b-sb /run/trader-attest is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sb /run/trader-attest kept=True
+PASS [B2-CLEAN3] mode flip ro->rw si9b-sb /mnt/si9b-tool is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sb /mnt/si9b-tool kept=True
+PASS [B2-CLEAN3] mode missing si9b-sb /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT_MODE si9b-sb /data/si-out kept=True
+PASS [B2-CLEAN3] src changed si9b-sb /data/si-out is retained and refused :: error=SI9B_FOREIGN_MOUNT si9b-sb /data/si-out kept=True
+PASS [B2-CLEAN2] value changed si9b-ws ROLE is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-ws ROLE kept=True value_printed=False
+PASS [B2-CLEAN2] value missing si9b-ws ROLE is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-ws ROLE kept=True value_printed=False
+PASS [B2-CLEAN2] value changed si9b-wsk ROLE is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-wsk ROLE kept=True value_printed=False
+PASS [B2-CLEAN2] value missing si9b-wsk ROLE is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-wsk ROLE kept=True value_printed=False
+PASS [B2-CLEAN2] value changed si9b-wsk TRADER_VAULT_KEY is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-wsk TRADER_VAULT_KEY kept=True value_printed=False
+PASS [B2-CLEAN2] value missing si9b-wsk TRADER_VAULT_KEY is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-wsk TRADER_VAULT_KEY kept=True value_printed=False
+PASS [B2-CLEAN2] value changed si9b-sbox ROLE is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-sbox ROLE kept=True value_printed=False
+PASS [B2-CLEAN2] value missing si9b-sbox ROLE is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-sbox ROLE kept=True value_printed=False
+PASS [B2-CLEAN2] value changed si9b-sbox TRADER_VAULT_KEY is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-sbox TRADER_VAULT_KEY kept=True value_printed=False
+PASS [B2-CLEAN2] value missing si9b-sbox TRADER_VAULT_KEY is retained, refused, value not printed :: error=SI9B_FOREIGN_ENV si9b-sbox TRADER_VAULT_KEY kept=True value_printed=False
+PASS [B2-CLEAN1] healthy: tar and run dir removed, siblings and foreign files kept :: error=None run_dir_gone=True siblings_kept=True
+PASS [B2-CLEAN1] healthy with every path in the leading-slash form :: error=None run_dir_gone=True siblings_kept=True
+PASS [B2-CLEAN1] prefix-confusable sibling root-dir/src (si9b-R8x, si9b-R80) is NOT a reference :: error=None run_dir_gone=True siblings_kept=True
+PASS [B2-CLEAN1] foreign non-si9b container root-dir EQUAL to the run dir :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] foreign container root-dir UNDER the run tree (leading slash) :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] foreign container layer-dir = the run tree's layers :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] foreign mount src under the run tree :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] foreign container root-dir ABOVE the run dir (nvme1/test) :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] foreign mount src ABOVE the run dir (/nvme1) :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] non-canonical double slash path naming the run tree :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] non-canonical dot component naming the run tree :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] empty layer-dir of a foreign container is an unknown reference :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] foreign entry inside the run dir :: error=SI9B_RUN_DIR_FOREIGN_ENTRY_HELD run_dir_kept=True
+PASS [B2-CLEAN1] object at the run-dir name is not a directory :: error=SI9B_RUN_DIR_NOT_DIRECTORY_HELD run_dir_kept=True
+PASS [B2-CLEAN1] two run-dir entries (both slash forms) :: error=SI9B_RUN_DIR_NOT_UNIQUE_HELD run_dir_kept=True
+PASS [B2-CLEAN1] run dir replaced between the two census passes :: error=SI9B_RUN_DIR_CHANGED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] a reference appears between the two census passes (recheck before the effect) :: error=SI9B_RUN_DIR_REFERENCED_HELD run_dir_kept=True
+PASS [B2-CLEAN1] a trader-si9b container still present: nothing removed :: error=SI9B_CONTAINERS_STILL_PRESENT kept=True
+PASS [B2-CLEAN1] tar of another size: tar and run dir kept :: error=SI9B_FOREIGN_TAR kept=True
+PASS [STATIC] the public KAT tvk1 text occurs only in 01-setup.rsc and 09-rollback.rsc :: files=['01-setup.rsc', '09-rollback.rsc']
+FAIL [STATIC] the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc :: files=['01-setup.rsc', '09-rollback.rsc', 'render_kit.py']
+PASS [STATIC] KIT.json binds the sha256 of every kit file :: differing=[]
+PASS [STATIC] every VERIFY placeholder in the kit is listed in KIT.json and every listed one occurs :: found=['DIR_TYPE', 'V_HC_PROPS', 'V_HC_SHOW', 'V_RUNNING', 'V_SHELL', 'V_STOPPED'] listed=['DIR_TYPE', 'V_HC_PROPS', 'V_HC_SHOW', 'V_RUNNING', 'V_SHELL', 'V_STOPPED']
+PASS [STATIC] 09 removes exactly the 41 mount and 5 env rows 01 creates, with mode and value :: mount_blocks=41/41 env_blocks=5/5
+FAIL [STATIC] the .rsc set equals the hash-pinned native table :: kit=14 native=13
+PASS [STATIC] 01 pre-effect SI9B_NAME_COLLISION :: guard=418 first_effect=4275
+PASS [STATIC] 01 pre-effect SI9B_IFACE_COLLISION :: guard=601 first_effect=4275
+PASS [STATIC] 01 pre-effect SI9B_SUBNET_COLLISION :: guard=721 first_effect=4275
+PASS [STATIC] 01 pre-effect SI9B_MOUNT_COLLISION :: guard=822 first_effect=4275
+PASS [STATIC] 01 pre-effect SI9B_ENV_COLLISION :: guard=920 first_effect=4275
+PASS [STATIC] 01 pre-effect SI9B_RUN_DIR_EXISTS_PRESERVE_IT :: guard=1062 first_effect=4275
+PASS [STATIC] 01 pre-effect SI9B_FRESH_EXISTS_PRESERVE_IT :: guard=1269 first_effect=4275
+PASS [STATIC] 01 pre-effect SI9B_COPY_EXACT_IMAGE_FIRST :: guard=1472 first_effect=4275
+PASS [STATIC] 01 pre-effect SI9B_IMAGE_SIZE_REFUSED :: guard=1557 first_effect=4275
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/fresh :: position=1708
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/link-attest :: position=1893
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/link-sbox :: position=2080
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/oldvault :: position=2263
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/sb :: position=2433
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/tool :: position=2601
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/ws-out :: position=2775
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/ws-si :: position=2949
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/ws-si2 :: position=3124
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-out :: position=3302
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-pos-out :: position=3489
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-pos-si :: position=3678
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-sb :: position=3858
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-si :: position=4034
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-si/nest :: position=4220
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/fresh/out :: position=5435
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/fresh/si :: position=5618
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/link-attest :: position=5806
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/link-sbox :: position=5993
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/oldvault :: position=6176
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/sb :: position=6346
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/tool :: position=6514
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/ws-out :: position=6688
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/ws-si :: position=6862
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/ws-si2 :: position=7037
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-out :: position=7215
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-pos-out :: position=7402
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-pos-si :: position=7591
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-sb :: position=7771
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-si :: position=7947
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-si/nest :: position=8133
+PASS [STATIC] 02-probe.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 03-ws-first.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 04-ws-restart-ws3.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 05-wsx-fresh-sbun.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 06-sbox-neg.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 07-sbox-pos.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 08-sbox-restart.rsc four-name Q13 guard precedes first start :: actual rendered guard
+KILLED [B2-CLEAN3] mutant: design-v2 09 template (no mode, no value compare) :: 42 control(s) RED, e.g. ['mode flip rw->ro si9b-ws /data/si is retained and refused', 'mode flip rw->ro si9b-ws /data/si-out is retained and refused']
+KILLED [B2-CLEAN2] mutant: design-v2 09 template (no mode, no value compare) :: 10 control(s) RED, e.g. ['value changed si9b-ws ROLE is retained, refused, value not printed', 'value missing si9b-ws ROLE is retained, refused, value not printed']
+KILLED [B2-CLEAN3] mutant: 09 without the 41 mode comparisons :: 42 control(s) RED, e.g. ['mode flip rw->ro si9b-ws /data/si is retained and refused', 'mode flip rw->ro si9b-ws /data/si-out is retained and refused']
+KILLED [B2-CLEAN2] mutant: 09 without the 5 value comparisons :: 10 control(s) RED, e.g. ['value changed si9b-ws ROLE is retained, refused, value not printed', 'value missing si9b-ws ROLE is retained, refused, value not printed']
+KILLED [B2-CLEAN1] mutant: design-v2 10 template (name absence then remove) :: 14 control(s) RED, e.g. ['foreign non-si9b container root-dir EQUAL to the run dir', 'foreign container root-dir UNDER the run tree (leading slash)']
+KILLED [B2-CLEAN1] mutant: 10 without the pass-2 identity recheck :: 1 control(s) RED, e.g. ['run dir replaced between the two census passes']
+KILLED [B2-CLEAN1] mutant: 10 with a raw prefix instead of whole components :: 1 control(s) RED, e.g. ['prefix-confusable sibling root-dir/src (si9b-R8x, si9b-R80) is NOT a reference']
+KILLED [B2-CLEAN1] mutant: 10 without the ancestor test :: 2 control(s) RED, e.g. ['foreign container root-dir ABOVE the run dir (nvme1/test)', 'foreign mount src ABOVE the run dir (/nvme1)']
+KILLED [B2-CLEAN1] mutant: 10 without the non-canonical path tests :: 3 control(s) RED, e.g. ['non-canonical double slash path naming the run tree', 'non-canonical dot component naming the run tree']
+KILLED [B2-CLEAN1] mutant: 10 without the layer-dir census :: 2 control(s) RED, e.g. ["foreign container layer-dir = the run tree's layers", 'empty layer-dir of a foreign container is an unknown reference']
+KILLED [B2-CLEAN1] mutant: 10 without the mount-src census :: 3 control(s) RED, e.g. ['foreign mount src under the run tree', 'foreign mount src ABOVE the run dir (/nvme1)']
+KILLED [B2-CLEAN1] mutant: 10 without the owned-entry census :: 1 control(s) RED, e.g. ['foreign entry inside the run dir']
+KILLED [B2-CLEAN1] mutant: 10 without the directory type test :: 1 control(s) RED, e.g. ['object at the run-dir name is not a directory']
+KILLED [STATIC] mutant: KAT text injected into the operator text :: 3 control(s) RED, e.g. ['the public KAT tvk1 text occurs only in 01-setup.rsc and 09-rollback.rsc', 'the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc']
+KILLED [STATIC] mutant: one kit file changed after KIT.json :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'KIT.json binds the sha256 of every kit file']
+KILLED [STATIC] mutant: an unlisted VERIFY placeholder :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'every VERIFY placeholder in the kit is listed in KIT.json and every listed one occurs']
+KILLED [STATIC] mutant: one 09 mount block dropped :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', '09 removes exactly the 41 mount and 5 env rows 01 creates, with mode and value']
+KILLED [STATIC] mutant: an extra .rsc name in KIT.json through actual static_rows :: 2 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 0 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 1 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 2 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 3 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 4 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 5 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 6 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 7 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 8 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 9 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 10 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 11 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 12 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 13 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 14 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 15 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 16 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 17 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 18 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 19 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 20 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 21 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 22 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 23 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 24 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 25 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 26 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 27 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 28 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 29 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 30 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 31 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 32 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 33 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 34 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 35 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 36 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 37 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 38 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 39 in 01-setup.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 40 in 02-probe.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 41 in 03-ws-first.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 42 in 04-ws-restart-ws3.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 43 in 05-wsx-fresh-sbun.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 44 in 06-sbox-neg.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 45 in 07-sbox-pos.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 46 in 08-sbox-restart.rsc :: 3 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 47 in KIT-SI9-ROUTE-B.md :: 2 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 48 in kit_controls.py :: 2 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 49 in kit_controls.py :: 2 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 50 in render_kit.py :: 2 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KILLED [STATIC] mutant: pre-effect/Q13 guard deletion 51 in render_kit.py :: 2 control(s) RED, e.g. ['the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc', 'the .rsc set equals the hash-pinned native table']
+KIT-CONTROLS RED {"controls": 126, "controls_failed": 2, "mutants": 70, "mutants_survived": 0, "per_family_pass_fail": {"B2-CLEAN1": [19, 0], "B2-CLEAN2": [10, 0], "B2-CLEAN2/3": [1, 0], "B2-CLEAN3": [43, 0], "STATIC": [51, 2]}}

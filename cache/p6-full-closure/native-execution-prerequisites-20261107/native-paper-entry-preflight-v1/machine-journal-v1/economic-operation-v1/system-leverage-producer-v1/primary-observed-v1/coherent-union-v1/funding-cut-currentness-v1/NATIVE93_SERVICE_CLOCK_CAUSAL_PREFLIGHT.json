@@ -1,0 +1,39 @@
+{
+  "status": "ACTUAL_69_FAILURE_BOUNDARY_PROVEN_CLAUSE_UNKNOWN_TEST_DIAGNOSTIC_AUTHORED",
+  "source": "69f9e1f2a48f0024ddc973b78375779b1b14aca0",
+  "raw_sha256": "8c873640bd73af6bcac6003a71e93442a4ed4125d43e40e8883291c156c7c9c3",
+  "actual_chain": [
+    "NativePaperService.start\u2192Runtime.start/_run.restore",
+    "Source.bootstrap2418\u2192Venue._genesis330\u2192PaperRepo.commit3143",
+    "WriterThread._work\u2192PaperRepo.apply3063 Source.before_full2973",
+    "Funding.validate712\u2192_point452 PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE"
+  ],
+  "physical_boundary": "Exact failing before_full call is before writer.transaction3070; do not call this after-FULL or erase independent oldC703 after-FULL truth.",
+  "cleanup": "service.close rethrows same stored Runtime failure twice as ExceptionGroup, not a second observed clock cause.",
+  "actual_clause": "UNKNOWN: raw has source if/exception but no held/projected/stored8bool/ages or root-return flags. No age/offset/clock-round/publisher inference.",
+  "qualified_existing_observer": {
+    "helper": "tests.unit.service.test_native_paper_initial_state.observe_original_setup_failure",
+    "unchanged_source_sha256": "b3761b281a1a352d5ea4a4e3c19c0dfda7002ec93980b4b34c653a439c1ee3e3",
+    "fixed_codes": 9,
+    "event_cap": 256,
+    "point_calls_cap": 32,
+    "validate_calls_cap": 32,
+    "point_lines": [
+      441,
+      442,
+      443,
+      444,
+      445,
+      446,
+      447,
+      448,
+      449,
+      450
+    ],
+    "point_raise": 452,
+    "output": "Only actual original failed frame stored8bool/2sample ages +identity flags from two actual Root returns. No recapture/project/newclock/readfreshening. Same exception note+bare raise; original tool inventory restored before service.close.",
+    "qualification": "Point mapper only. Existing validate/cut relative offsets stale after newseal; cut output UNQUALIFIED, do not interpret it as cause.",
+    "native": "NOT_RUN_BY_AUTHOR; CP3.14.8 must measure; no HOST timing/role spoof."
+  },
+  "next": "Root only failed2+changed meaningful genuine1 diagnostic. Keep all product Source/point/Clock/4s/NOW12 unchanged; only after matched actual predicate propose finite producer fix."
+}

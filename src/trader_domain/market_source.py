@@ -13,7 +13,7 @@ from decimal import Decimal
 from enum import Enum, StrEnum
 from math import isfinite
 from threading import Lock
-from types import FunctionType, GetSetDescriptorType, ModuleType, UnionType
+from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, ModuleType, UnionType
 from typing import (
     Annotated,
     Any,
@@ -585,6 +585,28 @@ class _QualityUpdate:
 
 
 @dataclass(frozen=True, slots=True)
+class _InstrumentPassUpdate:
+    """Same synchronous producer inputs; the final Owned constructor detaches them."""
+
+    symbol: str
+    snapshot: SymbolSnapshot
+    top_connection: str | None
+    mark_connection: str | None
+    book_connection: str | None
+    tracked_since_mono_ns: int
+    activity_rate_per_s: float
+    activity_evaluated_mono_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class _SchedulePassUpdate:
+    schedule: TradingSchedule | None
+    accepted_mono_ns: int | None
+    read_time_basis: OriginalTimeBasis
+    selected_sessions: tuple[OwnedSession, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class _QualityPassUpdate:
     """Store-prepared DATA; producer completion supplies all publication authority."""
 
@@ -617,6 +639,8 @@ type _MarketUpdate = (
     | _SeriesBindingUpdate
     | _QualityUpdate
     | _QualityPassUpdate
+    | _InstrumentPassUpdate
+    | _SchedulePassUpdate
     | _NativeQualityUpdate
     | _InvalidationUpdate
 )
@@ -1229,6 +1253,219 @@ _CHECKED_MARKET_COPY = _make_checked_market_copy()
 class _QualityPassOperations:
     prepare: Callable[[QualityPassPublication], _QualityPassUpdate]
     copy: Callable[[object], _QualityUpdate]
+    prepare_instrument: Callable[
+        [str, SymbolSnapshot, tuple[str | None, str | None, str | None], tuple[int, float, int]],
+        _InstrumentPassUpdate,
+    ]
+    prepare_schedule: Callable[
+        [TradingSchedule | None, int | None, OriginalTimeBasis, tuple[OwnedSession, ...]],
+        _SchedulePassUpdate,
+    ]
+    copy_row: Callable[[object], _InstrumentUpdate | _ScheduleUpdate]
+
+
+type _RowPassFunctions = tuple[
+    Callable[
+        [str, SymbolSnapshot, tuple[str | None, str | None, str | None], tuple[int, float, int]],
+        _InstrumentPassUpdate,
+    ],
+    Callable[
+        [TradingSchedule | None, int | None, OriginalTimeBasis, tuple[OwnedSession, ...]],
+        _SchedulePassUpdate,
+    ],
+    Callable[[object], _InstrumentUpdate | _ScheduleUpdate],
+    Callable[[type[object]], None],
+    Callable[[_QualityPassOperations], None],
+]
+
+
+def _copy_instrument_pass(
+    value: object, slots: tuple[MemberDescriptorType, ...]
+) -> _InstrumentUpdate:
+    symbol, snapshot, top, mark, book, tracked, rate, evaluated = (
+        descriptor.__get__(value, _InstrumentPassUpdate) for descriptor in slots
+    )
+    if type(symbol) is not str:
+        raise TypeError("an exact original source symbol is required")
+    point = OwnedInstrument(snapshot, top, mark, book, tracked, rate, evaluated)
+    return _InstrumentUpdate(InstrumentKey(point.snapshot.record.venue, symbol), point)
+
+
+def _copy_schedule_pass(
+    value: object, slots: tuple[MemberDescriptorType, ...], time_basis: OriginalTimeBasis
+) -> _ScheduleUpdate:
+    schedule, mono, basis, sessions = (
+        descriptor.__get__(value, _SchedulePassUpdate) for descriptor in slots
+    )
+    if basis is not time_basis:
+        raise TypeError("the original unmapped schedule time basis is required")
+    if schedule is None:
+        if mono is not None or type(sessions) is not tuple or len(sessions) != 0:
+            raise TypeError("an exact original empty schedule is required")
+        return _ScheduleUpdate(None)
+    return _ScheduleUpdate(OwnedSchedule(schedule, mono, basis, sessions))
+
+
+def _make_row_pass_metadata() -> Callable[[type[object]], None]:
+    groups = (
+        (_InstrumentPassUpdate, _InstrumentUpdate, OwnedInstrument, InstrumentKey, SymbolSnapshot),
+        (_SchedulePassUpdate, _ScheduleUpdate, OwnedSchedule, OwnedSession, TradingSchedule),
+    )
+    tuple(get_type_hints(kind) for group in groups for kind in group)
+    definitions = tuple(
+        tuple(_checked_market_class_definition(cast("Any", kind)) for kind in group)
+        for group in groups
+    )
+    shared = (
+        ("_require_checked_market_class", _require_checked_market_class),
+        ("fields", fields),
+        ("get_type_hints", get_type_hints),
+        ("_checked_fields", _checked_fields),
+        ("_typed", _typed),
+        ("_clone", _clone),
+        (None, _CheckedValue.__post_init__),
+    )
+    functions = (
+        (
+            ("_copy_instrument_pass", _copy_instrument_pass),
+            (None, vars(InstrumentKey)["__hash__"]),
+            (None, vars(InstrumentKey)["__eq__"]),
+        ),
+        (("_copy_schedule_pass", _copy_schedule_pass),),
+    )
+    roles = tuple(
+        tuple(
+            _checked_market_function_role(binding, fn)
+            for binding, fn in (
+                *shared,
+                *selected,
+                *((None, vars(kind)["__init__"]) for kind in group),
+                *(
+                    (None, vars(kind)["__post_init__"])
+                    for kind in group
+                    if "__post_init__" in vars(kind)
+                ),
+            )
+        )
+        for group, selected in zip(groups, functions, strict=True)
+    )
+    bindings = tuple(tuple((kind.__name__, kind) for kind in group) for group in groups)
+    namespace = globals()
+    require_class = _require_checked_market_class
+
+    def current(kind: type[object]) -> None:
+        if kind is groups[0][0]:
+            index = 0
+        elif kind is groups[1][0]:
+            index = 1
+        else:
+            raise TypeError("an exact original instrument or schedule pass is required")
+        for binding, fn, code, home, cells, contents, defaults, kwdefaults, kwitems in roles[index]:
+            if (
+                type(fn) is not FunctionType
+                or fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or len(fn.__closure__ or ()) != len(contents)
+                or any(
+                    c.cell_contents is not v
+                    for c, v in zip(fn.__closure__ or (), contents, strict=True)
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or any(type(n) is not str for n in fn.__kwdefaults__ or {})
+                or len(fn.__kwdefaults__ or {}) != len(kwitems)
+                or any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems)
+                or (binding is not None and namespace.get(binding) is not fn)
+                or any(namespace.get(name) is not original for name, original in bindings[index])
+            ):
+                raise TypeError("the defining row copy function is required")
+        for definition in definitions[index]:
+            require_class(definition)
+
+    return current
+
+
+def _complete_row_pass_copy(
+    prepare: Callable[[QualityPassPublication], _QualityPassUpdate],
+    copy: Callable[[object], _QualityUpdate],
+) -> _RowPassFunctions:
+    current = _make_row_pass_metadata()
+    row_kinds = (_InstrumentPassUpdate, _SchedulePassUpdate)
+    row_slots = tuple(tuple(vars(kind)[item.name] for item in fields(kind)) for kind in row_kinds)
+    holder_names = ("prepare", "copy", "prepare_instrument", "prepare_schedule", "copy_row")
+    holder_slots = tuple(vars(_QualityPassOperations)[name] for name in holder_names)
+    slot_rows = tuple(
+        (kind, item.name, descriptor)
+        for kind, slots in zip(row_kinds, row_slots, strict=True)
+        for item, descriptor in zip(fields(kind), slots, strict=True)
+    ) + tuple(
+        (_QualityPassOperations, name, descriptor)
+        for name, descriptor in zip(holder_names, holder_slots, strict=True)
+    )
+    if any(
+        type(descriptor) is not MemberDescriptorType
+        or descriptor.__objclass__ is not kind
+        or descriptor.__name__ != name
+        for kind, name, descriptor in slot_rows
+    ):
+        raise TypeError("the original row pass slot is required")
+    time_basis = OriginalTimeBasis.HOST_UTC_UNMAPPED
+
+    def prepare_instrument(
+        symbol: str,
+        snapshot: SymbolSnapshot,
+        connections: tuple[str | None, str | None, str | None],
+        activity: tuple[int, float, int],
+    ) -> _InstrumentPassUpdate:
+        current(_InstrumentPassUpdate)
+        if type(connections) is not tuple or type(activity) is not tuple:
+            raise TypeError("exact original connection and activity tuples are required")
+        top, mark, book = connections
+        tracked, rate, evaluated = activity
+        result = _InstrumentPassUpdate(symbol, snapshot, top, mark, book, tracked, rate, evaluated)
+        current(_InstrumentPassUpdate)
+        return result
+
+    def prepare_schedule(
+        schedule: TradingSchedule | None,
+        accepted_mono_ns: int | None,
+        basis: OriginalTimeBasis,
+        sessions: tuple[OwnedSession, ...],
+    ) -> _SchedulePassUpdate:
+        current(_SchedulePassUpdate)
+        if basis is not time_basis:
+            raise TypeError("the original unmapped schedule time basis is required")
+        result = (
+            _SchedulePassUpdate(None, None, basis, ())
+            if schedule is None or accepted_mono_ns is None
+            else _SchedulePassUpdate(schedule, accepted_mono_ns, basis, sessions)
+        )
+        current(_SchedulePassUpdate)
+        return result
+
+    def copy_row(value: object) -> _InstrumentUpdate | _ScheduleUpdate:
+        kind = type(value)
+        current(kind)
+        if type(value) is _InstrumentPassUpdate:
+            result: _InstrumentUpdate | _ScheduleUpdate = _copy_instrument_pass(value, row_slots[0])
+        elif type(value) is _SchedulePassUpdate:
+            result = _copy_schedule_pass(value, row_slots[1], time_basis)
+        else:
+            raise TypeError("an exact original instrument or schedule pass is required")
+        current(kind)
+        return result
+
+    expected = (prepare, copy, prepare_instrument, prepare_schedule, copy_row)
+
+    def check_holder(operations: _QualityPassOperations) -> None:
+        if any(
+            descriptor.__get__(operations, _QualityPassOperations) is not original
+            for descriptor, original in zip(holder_slots, expected, strict=True)
+        ):
+            raise TypeError("the original row pass operations are required")
+
+    return prepare_instrument, prepare_schedule, copy_row, current, check_holder
 
 
 def _complete_quality_pass_update() -> tuple[object, Callable[[object], _QualityPassOperations]]:
@@ -1308,9 +1545,24 @@ def _complete_quality_pass_update() -> tuple[object, Callable[[object], _Quality
         return result
 
     current()
-    operations = _QualityPassOperations(prepare, copy)
+    prepare_instrument, prepare_schedule, copy_row, row_current, check_holder = (
+        _complete_row_pass_copy(prepare, copy)
+    )
+    operations = _QualityPassOperations(
+        prepare, copy, prepare_instrument, prepare_schedule, copy_row
+    )
     operation_roles = tuple(
-        _checked_market_function_role(None, fn) for fn in (current, prepare, copy)
+        _checked_market_function_role(None, fn)
+        for fn in (
+            current,
+            prepare,
+            copy,
+            prepare_instrument,
+            prepare_schedule,
+            copy_row,
+            row_current,
+            check_holder,
+        )
     )
 
     def require(candidate: object) -> _QualityPassOperations:
@@ -1348,6 +1600,8 @@ def _complete_quality_pass_update() -> tuple[object, Callable[[object], _Quality
                     else "the defining quality copy operation is required"
                 )
         current()
+        # The fixed final role is checked above, preserving the existing four-cell require ABI.
+        cast("Callable[[_QualityPassOperations], None]", operation_roles[-1][1])(operations)
         return operations
 
     return completion, require

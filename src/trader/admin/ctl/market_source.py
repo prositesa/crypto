@@ -190,7 +190,6 @@ from trader_domain.market_source import (
     _ProducerSlot,
     _QualityPassOperations,
     _RiskListingUpdate,
-    _ScheduleUpdate,
     _SeriesBindingUpdate,
     _SeriesContractPriceUpdate,
     _SeriesUpdate,
@@ -983,15 +982,55 @@ class BinanceMarketSource:
         return tuple(rows)
 
     def _instrument_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
-        point = self._instrument(invocation.key[0])
-        if point is None:
+        function, code, home = _QUALITY_OPERATIONS_ROLE
+        if (
+            type(function) is not FunctionType
+            or function is not _quality_operations
+            or function.__code__ is not code
+            or function.__globals__ is not home
+            or function.__closure__ is not None
+            or function.__defaults__ is not None
+            or function.__kwdefaults__ is not None
+        ):
+            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+        operations = function()
+        symbol = invocation.key[0]
+        store = self._store()
+        snapshot, links = store.snapshot(symbol), store.links(symbol)
+        tracked = store.tracked_since_mono_ns(symbol)
+        if snapshot is None or links is None or tracked is None:
             return ()
+        observed = store._source_points.get(symbol, tracked)  # noqa: SLF001 - same original synchronous Store input
         return (
-            _InstrumentUpdate(InstrumentKey(point.snapshot.record.venue, invocation.key[0]), point),
+            operations.prepare_instrument(
+                symbol,
+                snapshot,
+                (links.top, links.mark, links.book),
+                (tracked, store.activity_rate(symbol, observed), observed),
+            ),
         )
 
     def _schedule_updates(self, _invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
-        return (_ScheduleUpdate(self._schedule()),)
+        function, code, home = _QUALITY_OPERATIONS_ROLE
+        if (
+            type(function) is not FunctionType
+            or function is not _quality_operations
+            or function.__code__ is not code
+            or function.__globals__ is not home
+            or function.__closure__ is not None
+            or function.__defaults__ is not None
+            or function.__kwdefaults__ is not None
+        ):
+            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+        operations = function()
+        keeper = self._hub_required()._schedule  # noqa: SLF001 - same original synchronous keeper
+        schedule, mono = keeper._source_schedule, keeper._source_schedule_mono  # noqa: SLF001
+        sessions = () if schedule is None or mono is None else self._sessions()
+        return (
+            operations.prepare_schedule(
+                schedule, mono, OriginalTimeBasis.HOST_UTC_UNMAPPED, sessions
+            ),
+        )
 
     def _connection_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
         supervisor = self._hub_required()._supervisor  # noqa: SLF001 - fixed native producer/controller private protocol

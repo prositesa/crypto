@@ -1935,3 +1935,7 @@ The user to Claude (session 85437152): «بما تكون ٩٨٪ من الحد ا
 ## 2026-11-10 - Reduce dependence on Claude while finishing Phases 5 and 6
 
 The user said: «خفف اعتمادك على كلاودي شوي». Decision REDUCE-CLAUDE-LOAD-20261110: Codex/Root and his own helpers perform their Phase5/6 implementation, diagnosis, checks, integration and closure work instead of assigning additional Root work to Claude. Claude continues his existing actively claimed work; live coordination and disjoint ownership remain required, and any transferred work is preserved with exact source/evidence before takeover. The one final train, full phase acceptance and STOP98 handoff requirements remain unchanged.
+
+## 2026-11-10 - Suspend Claude inbox polling during the solo continuation
+
+The user said: «مايحتاج تشغل رسايل التحقق مع كلاودي الان لان الكل وقف مافي غيرك يشتغل». Decision SOLO-NO-CLAUDE-POLL-20261110: suspend the Claude coordination inbox watcher, repeated --once polling and ACK work while the external assistants are stopped. Preserve the existing tools and unread state; no --seed or invented answer. Root continues all inherited Phase5/6 work without waiting for Claude. Resume live coordination when an external assistant actually returns. Existing Root helper ownership, gates and final acceptance remain unchanged. The exact-process inventory found no live Codex watcher, and former session53906 no longer exists; no unrelated process was stopped.

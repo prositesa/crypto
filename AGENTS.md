@@ -682,6 +682,7 @@ they stay where Claude Code keeps them and on claude.ai.
   CENSUS-S1 controls set 'healthy_dirty_is_1_not_infra' = 'ok' without running diff-index 0/1 (Root found it). The
   pre-gate now flags a literal pass word assigned to a subscript in ADDED test lines outside a try success path, and
   `pregate.py --check-controls FILE...` checks untracked producers/controls the same way.
+- User exception SOLO-NO-CLAUDE-POLL-20261110: while Claude and the other external coding assistants are stopped and Root is continuing alone, suspend Claude inbox watcher/poll/ACK work. Preserve its pending state and implementation; never seed or mark unread requests handled. Root continues all inherited work without waiting for a message. Resume live coordination when another assistant actually returns. Internal disjoint helpers may continue the already-authorized Root tasks.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

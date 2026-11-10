@@ -8,9 +8,13 @@ the seam), and that nothing is ever written after the caller has given up.
 
 import asyncio
 import http.client
+import json
 import socket
+import sys
 import threading
+from asyncio.trsock import TransportSocket
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
 from typing import cast
 
 import httpcore2
@@ -587,4 +591,230 @@ def test_httpx2_real_connection_is_retired_before_request_completion(
         assert eof is None  # The healthy server initiates close; no peer-EOF claim.
     else:
         assert eof is True, "original request/client close did not deliver EOF to its real peer"
+    assert server.connections == 1
+
+
+@dataclass
+class _Httpx2CancelPeer:
+    """One real accepted peer; only scalar observations leave this owned case."""
+
+    clock: SystemClock
+    eof: threading.Event = field(default_factory=threading.Event)
+    finished: threading.Event = field(default_factory=threading.Event)
+    lock: threading.Lock = field(default_factory=threading.Lock)
+    thread: threading.Thread | None = None
+    sock: socket.socket | None = None
+    state: dict[str, int | str | None] = field(default_factory=dict)
+
+    def __call__(self, conn: Conn) -> None:
+        with self.lock:
+            assert self.sock is None, "unexpected second accepted peer"
+            self.sock = conn.sock
+            self.thread = threading.current_thread()
+            self.state.update(
+                entered_ns=self.clock.monotonic_ns(),
+                terminal_ns=None,
+                closed_ns=None,
+                terminal="READING",
+                recv_calls=0,
+                received_bytes=0,
+                errno=None,
+                fd_before_close=None,
+                fd_after_close=None,
+            )
+        try:
+            conn.sock.settimeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+            while True:
+                with self.lock:
+                    calls = self.state["recv_calls"]
+                    assert type(calls) is int
+                    self.state["recv_calls"] = calls + 1
+                piece = conn.sock.recv(4096)
+                if not piece:
+                    self._terminal("EOF")
+                    self.eof.set()
+                    break
+                with self.lock:
+                    count = self.state["received_bytes"]
+                    assert type(count) is int
+                    self.state["received_bytes"] = count + len(piece)
+        except TimeoutError:
+            # Same original peer timeout behaviour; record it rather than
+            # silently treating an unobserved EOF as a transport cause.
+            self._terminal("TIMEOUT")
+        except OSError as error:
+            self._terminal("RESET" if isinstance(error, ConnectionResetError) else "OS_ERROR")
+            with self.lock:
+                self.state["errno"] = error.errno
+            raise
+        finally:
+            with self.lock:
+                if self.state["terminal"] == "READING":
+                    self.state["terminal"] = "UNWIND_UNKNOWN"
+                    self.state["terminal_ns"] = self.clock.monotonic_ns()
+                self.state["fd_before_close"] = conn.sock.fileno()
+            conn.close()
+            with self.lock:
+                self.state["closed_ns"] = self.clock.monotonic_ns()
+                self.state["fd_after_close"] = conn.sock.fileno()
+            self.finished.set()
+
+    def _terminal(self, reason: str) -> None:
+        with self.lock:
+            self.state["terminal"] = reason
+            self.state["terminal_ns"] = self.clock.monotonic_ns()
+
+    def snapshot(self, server: LoopbackServer) -> dict[str, object]:
+        with self.lock:
+            state = dict(self.state)
+            peer, thread = self.sock, self.thread
+        with server._lock:
+            registered = any(item is thread for item in server._threads)
+            workers = len(server._threads) - 1
+            active = server._current
+            connections = server.connections
+        return {
+            "state": state,
+            "peer_present": peer is not None,
+            "peer_fd_now": None if peer is None else peer.fileno(),
+            "thread_present": thread is not None,
+            "thread_registered": registered,
+            "thread_alive": None if thread is None else thread.is_alive(),
+            "handler_finished": self.finished.is_set(),
+            "actual_eof": self.eof.is_set(),
+            "registered_workers": workers,
+            "active_workers": active,
+            "server_connections": connections,
+            "server_stopping": server.stopping.is_set(),
+        }
+
+
+def _httpx2_real_transport_snapshot(transport: asyncio.Transport) -> dict[str, object]:
+    original_socket = transport.get_extra_info("socket")
+    native_socket = type(original_socket) in (socket.socket, TransportSocket)
+    return {
+        "is_closing": transport.is_closing(),
+        "write_buffer_bytes": transport.get_write_buffer_size(),
+        "native_socket_kind": native_socket,
+        "socket_fd": (
+            cast("socket.socket | TransportSocket", original_socket).fileno()
+            if native_socket
+            else None
+        ),
+    }
+
+
+async def _httpx2_cancel_handoff_observed(
+    harness: Harness,
+    monkeypatch: pytest.MonkeyPatch,
+    server: LoopbackServer,
+    peer: _Httpx2CancelPeer,
+    capsys: pytest.CaptureFixture[str],
+) -> tuple[bool, bool, int]:
+    loop = asyncio.get_running_loop()
+    original = cast(
+        "Callable[..., Awaitable[tuple[asyncio.Transport, asyncio.BaseProtocol]]]",
+        loop.create_connection,
+    )
+    connected: list[asyncio.Transport] = []
+    caller: asyncio.Task[HttpResponse] | None = None
+    times: dict[str, int] = {"begin_ns": peer.clock.monotonic_ns()}
+    outcome = "NOT_SUBMITTED"
+    eof: bool | None = None
+
+    async def connect(
+        *args: object, **kwargs: object
+    ) -> tuple[asyncio.Transport, asyncio.BaseProtocol]:
+        actual = await original(*args, **kwargs)
+        connected.append(actual[0])
+        times["create_connection_return_ns"] = peer.clock.monotonic_ns()
+        assert caller is not None
+        times["cancel_scheduled_ns"] = peer.clock.monotonic_ns()
+        loop.call_soon(caller.cancel)
+        return actual
+
+    monkeypatch.setattr(loop, "create_connection", connect)
+    transport = _httpx2(harness, server.origin)
+    try:
+        caller = asyncio.create_task(
+            transport.send(
+                get(server.origin),
+                deadlines(
+                    connect_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                    read_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                    total_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                ),
+            )
+        )
+        outcome = "PENDING"
+        with pytest.raises(asyncio.CancelledError):
+            await caller
+        outcome = "CANCELLED_OBSERVED"
+        times["caller_cancel_observed_ns"] = peer.clock.monotonic_ns()
+        times["client_aclose_begin_ns"] = peer.clock.monotonic_ns()
+        await transport.aclose()
+        times["client_aclose_end_ns"] = peer.clock.monotonic_ns()
+        times["peer_wait_begin_ns"] = peer.clock.monotonic_ns()
+        eof = await asyncio.to_thread(peer.eof.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+        times["peer_wait_return_ns"] = peer.clock.monotonic_ns()
+        return all(item.is_closing() for item in connected), eof, len(connected)
+    finally:
+        try:
+            # This is emitted before any corrective owned-handle cleanup below.
+            # The observer Clock never enters transport/runtime/deadline inputs.
+            times["before_owned_cleanup_ns"] = peer.clock.monotonic_ns()
+            observed = {
+                "grade": "PRE_OWNED_CLEANUP_OBSERVATION_NOT_PERFORMANCE_ACCEPTANCE",
+                "clock_units": "original_SystemClock_monotonic_ns",
+                "caller_outcome": outcome,
+                "caller_done": None if caller is None else caller.done(),
+                "caller_cancelled": None if caller is None else caller.cancelled(),
+                "peer_wait_result": eof,
+                "loop_closed": loop.is_closed(),
+                "connected_count": len(connected),
+                "client_rows": [_httpx2_real_transport_snapshot(item) for item in connected[:2]],
+                "client_rows_complete": len(connected) <= 2,
+                "times": times,
+                "peer": peer.snapshot(server),
+            }
+            with capsys.disabled():
+                sys.stdout.write(
+                    "HTTPX2_CANCEL_HANDOFF_DIAG " + json.dumps(observed, sort_keys=True) + "\n"
+                )
+        finally:
+            if caller is not None and not caller.done():
+                caller.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await caller
+            await transport.aclose()
+            for item in connected:
+                item.close()
+            await asyncio.sleep(0)
+            cleaned = {
+                "grade": "OWNED_CLEANUP_COMPLETED_NOT_PRE_CLEANUP_EOF_PROOF",
+                "cleanup_return_ns": peer.clock.monotonic_ns(),
+                "client_rows": [_httpx2_real_transport_snapshot(item) for item in connected[:2]],
+                "client_rows_complete": len(connected) <= 2,
+                "peer": peer.snapshot(server),
+            }
+            with capsys.disabled():
+                sys.stdout.write(
+                    "HTTPX2_CANCEL_HANDOFF_CLEANUP " + json.dumps(cleaned, sort_keys=True) + "\n"
+                )
+
+
+def test_httpx2_cancel_handoff_records_real_peer_terminal_before_cleanup(
+    httpx2_harness: Harness,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Local closing and actual peer EOF remain separate original observations."""
+    peer = _Httpx2CancelPeer(SystemClock())
+    server = httpx2_harness.server(peer)
+    closed, eof, count = run(
+        _httpx2_cancel_handoff_observed(httpx2_harness, monkeypatch, server, peer, capsys)
+    )
+    assert count == 1
+    assert closed, "original request/client close left its real connection open"
+    assert eof is True, "original request/client close did not deliver EOF to its real peer"
     assert server.connections == 1

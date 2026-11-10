@@ -774,6 +774,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 (84) A source snapshot applies the existing secret-name refusal to relative NAME strings BEFORE constructing, statting or reading any file Path, and prunes protected directories before descending. Keep the same policy in Docker and native packing, with a synthetic no-filesystem sentinel and healthy public-file controls. A run lacking that exclusion retains its real outcomes but gains no private-input qualification.
 
+(85) A diagnostic reporter preserves an already active subject exception even if fallback output fails. Capture the active exception before reporting; reporting failure without a subject still fails, and best-effort fallback suppression applies only while the original exception is active. Exercise closed-output ValueError and restored output using actual stdlib streams; never replace or hide the original failure.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

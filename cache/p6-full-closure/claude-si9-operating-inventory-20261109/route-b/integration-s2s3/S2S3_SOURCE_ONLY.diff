@@ -1,0 +1,3325 @@
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index 6a334e80f..b18a51b82 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -123,7 +123,9 @@ pytest loads it as a plugin (``-p scripts.linux_gate``) that records every outco
+ """
+ 
+ import argparse
++import ast
+ import builtins
++import errno
+ import fnmatch
+ import gzip
+ import hashlib
+@@ -4802,10 +4804,24 @@ def _router_run(
+ 
+ 
+ class _InstalledRoleControl(Protocol):
++    # The loaded control's own declaration and read-only readers (the S3 precondition census).
++    ROLE_PRECONDITIONS: Mapping[str, object]
++    ROLE_UID: int
++    ADV12_UIDS: frozenset[int]
++    ControlError: type[Exception]
++
+     def run_installed_role(
+         self, *, metadata: bool = False, adv12: bool = False
+     ) -> dict[str, Any]: ...
+ 
++    def _role_parent(self, path: Path) -> int: ...
++
++    def _role_close(self, fds: tuple[int, ...]) -> None: ...
++
++    def _role_uid_preabsence(self, uids: frozenset[int] = ...) -> None: ...
++
++    def _adv12_production_words(self) -> list[str]: ...
++
+ 
+ def _root_role_cache() -> Path:
+     common = Path(
+@@ -6091,6 +6107,1106 @@ def router_role_retire_main(phase: str, run: str, evidence: Path, census_sha256:
+     )
+ 
+ 
++# --- Native precondition census of the installed-role controls (AGENTS.md lesson 75) -----------
++# Root's narrow lease (ROOT_PRECONDITION_V2_Q1_Q8_DISPOSITION Q8, R1, R2): S2 is one read-only ssh
++# census of the literal Root .3 after the unchanged check_target and the exact pack, before the
++# remote mkrun; S3 is the same census in the control process after RouterLock and before
++# _RootRoleFence. The ordinary router run (S1) and si9-fd3 are not part of this lease.
++PRECONDITION_CENSUS_FORMAT: Final = "linux-gate.precondition-census.v1"
++PRECONDITION_RECORD_FORMAT: Final = "linux-gate.precondition-record.v1"
++PRECONDITION_MARKER: Final = "LINUX-GATE-CENSUS "
++PRECONDITION_RECORD_LINE: Final = "LINUX-GATE-PRECONDITION-RECORD "
++PRECONDITION_CENSUS_LIMIT: Final = 4096  # one canonical census line
++PRECONDITION_RECORD_LIMIT: Final = 8192  # census + binding + declaration + native + refusals
++PRECONDITION_EVIDENCE: Final = "precondition-census.json"
++_PRECONDITION_HOST_LIMIT: Final = 128  # the recorded manifest host, bounded DATA
++# The separate reviewed promotion switch (Root Q5): (purpose, case, field) triples whose census
++# word refuses before the effect. EMPTY: every census word is recorded only; a triple is added
++# only by its own reviewed change with its hostile controls, never from one healthy record. The
++# control's own readers, its declaration and FD retirement are mandatory and never listed here.
++_PRECONDITION_ENFORCED: Final[frozenset[tuple[str, str, str]]] = frozenset()
++# The fields S3 reads with the control module's OWN readers (enforced from the start: the same
++# functions run_installed_role calls after the fence; Root Q1).
++_PRECONDITION_NATIVE_FIELDS: Final = frozenset(
++    {"adv12_production", "prefix_parents", "uids_adv12", "uids_role"}
++)
++_ROOT_ROLE_CASES: Final = frozenset(
++    {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
++)
++_PRECONDITION_ROLE_FIELDS: Final = frozenset(
++    {
++        "adv12_mounts", "adv12_production", "caps_drop", "caps_required", "container",
++        "credentials", "data_acl", "data_search_capped", "groups", "prefix_metadata",
++        "prefix_parents", "prefixes", "uids_adv12", "uids_role",
++    }
++)  # fmt: skip
++# Each purpose's closed field set: role (S2, before mkrun) adds the markers of every nonce;
++# control (S3) runs under the lock with its own nonce present, so it has none.
++PRECONDITION_FIELDS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(
++    {"role": _PRECONDITION_ROLE_FIELDS | {"markers"}, "control": _PRECONDITION_ROLE_FIELDS}
++)
++# The MEASURED vocabulary of each field. Any other word (an errno name such as EACCES or ESRCH,
++# REFUSED, UNSAFE where not listed, UNSAMPLED) is UNMEASURED: it never satisfies a declaration
++# and is never read as ABSENT.
++PRECONDITION_WORDS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(
++    {
++        "adv12_mounts": frozenset({"ABSENT", "PRESENT"}),
++        "adv12_production": frozenset({"ABSENT", "PRESENT"}),
++        "caps_drop": frozenset({"PRESENT", "ABSENT"}),
++        "caps_required": frozenset({"PRESENT", "ABSENT"}),
++        "container": frozenset({"TRADER_TEST", "OTHER"}),
++        "credentials": frozenset({"ROOT", "NOT_ROOT"}),
++        "data_acl": frozenset({"ABSENT", "PRESENT", "UNSUPPORTED", "NO_PATH"}),
++        "data_search_capped": frozenset(
++            {"GRANTED", "DENIED", "NOT_DIR", "ABSENT", "ACL_UNMODELED"}
++        ),
++        "groups": frozenset({"ROOT_ONLY", "OTHER"}),
++        "markers": frozenset({"ABSENT", "PRESENT"}),
++        "prefix_metadata": frozenset({"ABSENT", "PRESENT"}),
++        "prefix_parents": frozenset({"ROOT_SAFE", "UNSAFE"}),
++        "prefixes": frozenset({"ABSENT", "PRESENT"}),
++        # LIVE_OR_MALFORMED: the native _role_uid_preabsence refused (one ControlError for both).
++        "uids_adv12": frozenset({"ABSENT", "PRESENT", "LIVE_OR_MALFORMED"}),
++        "uids_role": frozenset({"ABSENT", "PRESENT", "LIVE_OR_MALFORMED"}),
++    }
++)
++# A measured word outside the declaration refuses with the existing retire vocabulary.
++_PRECONDITION_REFUSAL: Final[Mapping[str, str]] = MappingProxyType(
++    {
++        "adv12_mounts": "DATA_METADATA",
++        "adv12_production": "DATA_METADATA",
++        "caps_drop": "MISMATCH",
++        "caps_required": "MISMATCH",
++        "container": "TARGET",
++        "credentials": "CREDENTIALS",
++        "data_acl": "DATA_METADATA",
++        "data_search_capped": "DATA_METADATA",
++        "groups": "MISMATCH",
++        "markers": "MARKER",
++        "prefix_metadata": "PREFIX_PRESENT",
++        "prefix_parents": "ANCESTOR",
++        "prefixes": "PREFIX_PRESENT",
++        "uids_adv12": "UID_LIVE",
++        "uids_role": "UID_LIVE",
++    }
++)
++_PRECONDITION_PROGRAM_WORDS: Final = frozenset(
++    {"ARGUMENTS", "TIMER", "SIZE", "FD_RETIREMENT", "REFUSED"}
++)
++_PRECONDITION_CENSUS_SOURCE: Final = r'''
++class CensusExpired(Exception):
++    """The two-second bound of the census program passed (word TIMER)."""
++
++
++class CensusUnretired(Exception):
++    """A census descriptor was not proven closed (word FD_RETIREMENT). It is no OSError or
++    ValueError, so no errno-folding handler can turn it into an observation word."""
++
++
++def _precondition_census(purpose):
++    """Read-only public metadata of closed literal paths and of this process (AGENTS lesson 75).
++
++    lstat, listxattr NAMES of /data and directory names only; the only bytes read are fixed
++    /proc records. Every failure is a closed word (ABSENT only for FileNotFoundError), never
++    absence. A close failure anywhere is recorded in retired, keeps its original error as the
++    cause and ends the census as CensusUnretired after every other known descriptor is closed.
++    """
++    import errno
++    import os
++    import re
++    import select
++    import stat
++    import time
++
++    role_fields = ("adv12_mounts", "adv12_production", "caps_drop", "caps_required", "container",
++                   "credentials", "data_acl", "data_search_capped", "groups", "prefix_metadata",
++                   "prefix_parents", "prefixes", "uids_adv12", "uids_role")
++    fields = {"role": (*role_fields, "markers"), "control": role_fields}
++    if purpose not in fields:
++        raise ValueError("ARGUMENTS")
++    # Every component _role_parent walks, in walk order; then the closed role paths.
++    walk = ("/", "/usr", "/usr/local", "/usr/local/lib", "/opt", "/run")
++    role_runs = "/scratch/linux-gate-installed-role"
++    paths = (*walk, "/data", "/scratch", role_runs) if purpose == "role" else (*walk, "/data")
++    prefixes = ("/usr/local/lib/trader-vps", "/opt/wheels", "/opt/bootstrap",
++                "/opt/sbox-bootstrap", "/run/sbox-local", "/run/trader-image-control")
++    metadata_prefix = "/run/trader-sbox-channel"
++    production = ("/data/sb", "/data/si", "/data/si-out")
++    role_uids = frozenset({1010})
++    adv12_uids = frozenset({1010, 1011, 1012, 1013, 1201, 1202, 1203, 1204, 1205, 1206, 1210,
++                            1221, 1222, 1223, 1224, 1225, 1226})
++    required_bits = (0, 5)  # CAP_CHOWN, CAP_KILL: the fchown and kill sites of the control
++    drop_bits = (6, 7, 8)  # CAP_SETGID, CAP_SETUID, CAP_SETPCAP: the uid and bounding drops
++    nonce = re.compile("[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}")
++    escapes = {b"040": b" ", b"011": b"\t", b"012": b"\n", b"134": b"\\"}
++    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
++    owned = []
++    retired = []
++    rows = {}
++
++    def active():
++        if select.select([timer], [], [], 0)[0]:
++            raise CensusExpired()
++
++    def word(error):
++        if isinstance(error, FileNotFoundError):
++            return "ABSENT"
++        if isinstance(error, OSError):
++            return errno.errorcode.get(error.errno or 0, "UNKNOWN")
++        return "REFUSED"
++
++    def close_owned(fd):
++        # Removed BEFORE the close: a failed close leaves an ambiguous number that is never
++        # closed again. The failure is retired, never folded into an errno word.
++        owned.remove(fd)
++        try:
++            os.close(fd)
++        except OSError as error:
++            retired.append(error)
++            raise CensusUnretired("FD_RETIREMENT") from error
++
++    def lstat(name, parent=None):
++        try:
++            info = os.stat(name, dir_fd=parent, follow_symlinks=False)
++        except (OSError, ValueError) as error:
++            return word(error)
++        mode = info.st_mode
++        kind = ("d" if stat.S_ISDIR(mode) else "l" if stat.S_ISLNK(mode)
++                else "f" if stat.S_ISREG(mode) else "o")
++        return [kind, info.st_uid, info.st_gid, stat.S_IMODE(mode)]
++
++    def safe(row, private=False):
++        # _role_parent and _RootRoleScope.check_directory: a root:root directory without
++        # group/other write, and exactly 0700 where the fence requires a private one.
++        return (type(row) is list and row[0] == "d" and row[1:3] == [0, 0]
++                and not row[3] & 0o022 and (not private or row[3] == 0o700))
++
++    def unsafe(row):
++        # A measured unsafe row or a missing walked component; any other word stays itself.
++        return "UNSAFE" if type(row) is list or row == "ABSENT" else row
++
++    def present(row):
++        return "PRESENT" if type(row) is list else row
++
++    def combined(values):
++        for value in values:
++            if value not in ("ABSENT", "PRESENT"):
++                return value  # The first unmeasured word wins; it is never absence.
++        return "PRESENT" if "PRESENT" in values else "ABSENT"
++
++    def sampled(path):
++        # Root Q4: a closed absolute literal is sampled only below measured ancestors. Every
++        # proper ancestor but the parent is a root:root directory without group/other write and
++        # the parent is a measured directory, so no lstat resolves through an unmeasured or
++        # replaceable link. Otherwise UNSAMPLED: unmeasured, never absence.
++        if path == "/":
++            return lstat(path)
++        parts = path.split("/")[1:]
++        chain = ["/" + "/".join(parts[:index]) for index in range(len(parts))]
++        if not all(safe(rows.get(ancestor)) for ancestor in chain[:-1]):
++            return "UNSAMPLED"
++        parent = rows.get(chain[-1])
++        if type(parent) is not list or parent[0] != "d":
++            return "UNSAMPLED"
++        return lstat(path)
++
++    def proc(path, limit):
++        # Only the fixed /proc records named below; never a file under /data or /scratch. The
++        # descriptor is closed on every path, a reader failure included.
++        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
++        owned.append(fd)
++        try:
++            data = bytearray()
++            while chunk := os.read(fd, min(65536, limit + 1 - len(data))):
++                active()
++                data.extend(chunk)
++                if len(data) > limit:
++                    raise ValueError("SIZE")
++        finally:
++            close_owned(fd)
++        return bytes(data)
++
++    def scan(counts):
++        # Each nonce-named entry must be a root:root 0700 directory; its fence marker is
++        # measured by lstat only. Unsafe or unreadable state is never absence. A nonce without
++        # a marker is a recorded residue, never a refusal (Root Q4).
++        try:
++            base = os.open(role_runs, directory_flags)
++        except FileNotFoundError:
++            return None  # Removed meanwhile: genuine absence under measured ancestors.
++        owned.append(base)
++        try:
++            problem = None
++            for name in sorted(os.listdir(base)):
++                active()
++                if not nonce.fullmatch(name):
++                    counts["foreign"] += 1
++                    continue
++                counts["nonces"] += 1
++                row = lstat(name, base)
++                if row == "ABSENT":
++                    continue  # Removed meanwhile; never inferred.
++                if not safe(row, private=True):
++                    problem = problem or unsafe(row)
++                    continue
++                try:
++                    child = os.open(name, directory_flags, dir_fd=base)
++                except FileNotFoundError:
++                    continue
++                owned.append(child)
++                try:
++                    fence = lstat("uncertainty.json", child)
++                finally:
++                    close_owned(child)
++                if type(fence) is list:
++                    counts["marked"] += 1
++                elif fence == "ABSENT":
++                    counts["residue"] += 1
++                else:
++                    problem = problem or fence
++            return problem
++        finally:
++            close_owned(base)
++
++    timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
++    owned.append(timer)
++    try:
++        os.timerfd_settime_ns(timer, initial=2000000000, interval=0)
++        words = {}
++        raw = {}
++        uid, gid = os.getresuid(), os.getresgid()
++        groups = sorted(set(os.getgroups()))
++        raw["credentials"] = {"uid": list(uid), "gid": list(gid), "groups": groups[:32],
++                              "group_count": len(groups)}
++        words["credentials"] = "ROOT" if uid == (0, 0, 0) and gid == (0, 0, 0) else "NOT_ROOT"
++        words["groups"] = "ROOT_ONLY" if set(groups) <= {0} else "OTHER"
++        node = os.uname()
++        container = {"nodename": node.nodename[:64], "machine": node.machine[:32]}
++        try:
++            boot = proc("/proc/sys/kernel/random/boot_id", 128).decode("ascii").strip()
++            container["boot_id"] = boot if re.fullmatch("[0-9a-f-]{36}", boot) else "REFUSED"
++        except (OSError, ValueError) as error:
++            container["boot_id"] = word(error)
++        try:
++            container["namespaces"] = _native_namespace_view()
++        except ValueError as error:
++            if error.args == ("NATIVE_NAMESPACE_FD_RETIREMENT_UNCONFIRMED",):
++                # The shared observer could not prove its own descriptors closed: never REFUSED.
++                retired.append(error)
++                raise CensusUnretired("FD_RETIREMENT") from error
++            container["namespaces"] = word(error)
++        except OSError as error:
++            container["namespaces"] = word(error)
++        raw["container"] = container
++        if type(container["namespaces"]) is not dict:
++            words["container"] = container["namespaces"]
++        elif len(container["boot_id"]) != 36:
++            words["container"] = container["boot_id"]
++        elif (container["nodename"], container["machine"]) == ("trader-test", "aarch64"):
++            words["container"] = "TRADER_TEST"
++        else:
++            words["container"] = "OTHER"
++        for path in paths:
++            active()
++            rows[path] = sampled(path)
++        if type(rows["/data"]) is list:
++            try:
++                names = set(os.listxattr("/data", follow_symlinks=False))
++            except OSError as error:
++                acl = "UNSUPPORTED" if error.errno == errno.EOPNOTSUPP else word(error)
++            else:
++                found = names & {"system.posix_acl_access", "system.posix_acl_default"}
++                acl = "PRESENT" if found else "ABSENT"
++            rows["/data"].append(acl)
++        raw["paths"] = rows
++        if purpose == "role":
++            # The _root_role_uncertain view of every nonce, not only the lock holder.
++            counts = {"nonces": 0, "marked": 0, "residue": 0, "foreign": 0}
++            problem = None
++            for path in ("/", "/scratch"):
++                if not safe(rows[path]):
++                    problem = problem or unsafe(rows[path])
++            if problem is None and rows[role_runs] != "ABSENT":
++                if not safe(rows[role_runs], private=True):
++                    problem = unsafe(rows[role_runs])
++                else:
++                    try:
++                        problem = scan(counts)
++                    except (OSError, ValueError) as error:
++                        problem = word(error)
++            raw["role_runs"] = counts
++            words["markers"] = problem or ("PRESENT" if counts["marked"] else "ABSENT")
++        words["prefix_parents"] = "ROOT_SAFE"
++        for path in walk:
++            if not safe(rows[path]):
++                words["prefix_parents"] = unsafe(rows[path])  # The first non-safe decides.
++                break
++        data = rows["/data"]
++        if type(data) is not list:
++            words["data_acl"] = "NO_PATH" if data == "ABSENT" else data
++            words["data_search_capped"] = data
++        else:
++            words["data_acl"] = data[4]
++            if data[0] != "d":
++                words["data_search_capped"] = "NOT_DIR"
++            elif data[4] == "PRESENT":
++                words["data_search_capped"] = "ACL_UNMODELED"
++            elif data[4] not in ("ABSENT", "UNSUPPORTED"):
++                words["data_search_capped"] = data[4]
++            else:
++                # The kernel DAC order without DAC capabilities: owner, group, other.
++                if data[1] == os.geteuid():
++                    bit = 0o100
++                elif data[2] == os.getegid() or data[2] in groups:
++                    bit = 0o010
++                else:
++                    bit = 0o001
++                words["data_search_capped"] = "GRANTED" if data[3] & bit else "DENIED"
++        found = {path: present(sampled(path)) for path in (*prefixes, metadata_prefix)}
++        raw["prefixes"] = found
++        words["prefixes"] = combined([found[path] for path in prefixes])
++        words["prefix_metadata"] = combined([found[metadata_prefix]])
++        try:
++            caps = {}
++            status = proc("/proc/self/status", 65536).decode("ascii")
++            for line in status.splitlines():
++                key, _, value = line.partition(":")
++                if key in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb", "NoNewPrivs"):
++                    if key in caps:
++                        raise ValueError("REFUSED")
++                    caps[key] = int(value.strip(), 16)
++            if len(caps) != 6:
++                raise ValueError("REFUSED")
++        except (OSError, ValueError) as error:
++            raw["caps"] = words["caps_required"] = words["caps_drop"] = word(error)
++        else:
++            raw["caps"] = caps
++            held = caps["CapEff"]
++            words["caps_required"] = (
++                "PRESENT" if all(held >> bit & 1 for bit in required_bits) else "ABSENT")
++            words["caps_drop"] = (
++                "PRESENT" if all(held >> bit & 1 for bit in drop_bits) else "ABSENT")
++        live = set()
++        try:
++            for name in os.listdir("/proc"):
++                active()
++                if not name.isdecimal():
++                    continue
++                try:
++                    record = proc("/proc/" + name + "/status", 65536)
++                except FileNotFoundError:
++                    continue  # The _role_uid_preabsence rule: ONLY an exited process.
++                lines = [line.split()[1:] for line in record.decode("ascii").splitlines()
++                         if line.startswith("Uid:")]
++                if (len(lines) != 1 or len(lines[0]) != 4
++                        or not all(part.isdecimal() for part in lines[0])):
++                    raise ValueError("REFUSED")
++                live |= {int(part) for part in lines[0]} & adv12_uids
++        except (OSError, ValueError) as error:
++            raw["uids"] = words["uids_role"] = words["uids_adv12"] = word(error)
++        else:
++            raw["uids"] = sorted(live)
++            words["uids_role"] = "PRESENT" if live & role_uids else "ABSENT"
++            words["uids_adv12"] = "PRESENT" if live & adv12_uids else "ABSENT"
++        values = [present(sampled(path)) for path in production]
++        words["adv12_production"] = combined(values)
++        try:
++            table = proc("/proc/self/mountinfo", 1048576)
++            mounted = set()
++            for line in table.split(b"\n"):
++                if not line:
++                    continue
++                parts = line.split(b" ")
++                if len(parts) < 10 or b"-" not in parts[6:]:
++                    raise ValueError("REFUSED")
++                # The supervisor _proc_mount_path decoding: four escapes, else REFUSED.
++                pieces = parts[4].split(b"\\")
++                point = pieces[0]
++                for piece in pieces[1:]:
++                    if piece[:3] not in escapes:
++                        raise ValueError("REFUSED")
++                    point += escapes[piece[:3]] + piece[3:]
++                if point in (b"/data/sb", b"/data/si", b"/data/si-out"):
++                    mounted.add(point.decode("ascii"))
++        except (OSError, ValueError) as error:
++            words["adv12_mounts"] = word(error)
++            raw["adv12"] = {"production": values, "mounted": word(error)}
++        else:
++            words["adv12_mounts"] = "PRESENT" if mounted else "ABSENT"
++            raw["adv12"] = {"production": values, "mounted": sorted(mounted)}
++        active()
++        return {"format": "linux-gate.precondition-census.v1", "purpose": purpose,
++                "words": {name: words[name] for name in fields[purpose]}, "raw": raw}
++    finally:
++        # Every other known descriptor is closed (each removed before its close, so none is
++        # ever closed twice); any retired failure wins over every other outcome.
++        for fd in reversed(list(owned)):
++            owned.remove(fd)
++            try:
++                os.close(fd)
++            except OSError as error:
++                retired.append(error)
++        if retired:
++            raise CensusUnretired("FD_RETIREMENT") from retired[0]
++'''
++# The in-memory text that is sent (S2) and executed (S3): one program_sha256, never a file read.
++_PRECONDITION_CENSUS_TEXT: Final = _ROOT_NATIVE_NAMESPACE_SOURCE + _PRECONDITION_CENSUS_SOURCE
++_PRECONDITION_CENSUS_PROGRAM: Final = (
++    _PRECONDITION_CENSUS_TEXT
++    + r"""
++import json, sys
++arguments = sys.argv[1:]
++if len(arguments) != 1 or arguments[0] != "role":
++    raise SystemExit("LINUX_GATE_CENSUS_REFUSED:ARGUMENTS")
++try:
++    census = _precondition_census(arguments[0])
++except CensusUnretired:
++    raise SystemExit("LINUX_GATE_CENSUS_REFUSED:FD_RETIREMENT") from None
++except CensusExpired:
++    raise SystemExit("LINUX_GATE_CENSUS_REFUSED:TIMER") from None
++except (OSError, ValueError, LookupError, TypeError, AttributeError):
++    raise SystemExit("LINUX_GATE_CENSUS_REFUSED:REFUSED") from None
++encoded = json.dumps(census, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
++if len(encoded) > 4096:
++    raise SystemExit("LINUX_GATE_CENSUS_REFUSED:SIZE")
++print("LINUX-GATE-CENSUS " + encoded, flush=True)
++"""
++)
++PRECONDITION_CENSUS_SHA256: Final = hashlib.sha256(
++    _PRECONDITION_CENSUS_TEXT.encode("utf-8")
++).hexdigest()
++
++
++class PreconditionRefusedError(InfraError):
++    """A closed census refusal BEFORE the installed-role effect (S2: mkrun, S3: the fence)."""
++
++    def __init__(self, words: tuple[str, ...], where: str = "") -> None:
++        self.words = words
++        super().__init__(f"precondition census refused {where}: {', '.join(words)}")
++
++
++def target_census_command(purpose: str) -> str:
++    """The fixed system Python runs the closed read-only census; only the role purpose is sent
++    (control runs in-process, S3; the ordinary run purpose is not part of this lease)."""
++    if purpose != "role":
++        raise UsageError("invalid precondition census purpose")
++    return shlex.join(
++        ("exec", ROUTER_PYTHON, "-I", "-S", "-B", "-c", _PRECONDITION_CENSUS_PROGRAM, purpose)
++    )
++
++
++def _precondition_census_document(purpose: str, raw: bytes) -> dict[str, Any]:
++    if not 0 < len(raw) <= PRECONDITION_CENSUS_LIMIT:
++        raise ValueError("size")
++    census = json.loads(raw, object_pairs_hook=_retire_pairs)
++    if (
++        type(census) is not dict
++        or set(census) != {"format", "purpose", "words", "raw"}
++        or census["format"] != PRECONDITION_CENSUS_FORMAT
++        or census["purpose"] != purpose
++        or type(census["words"]) is not dict
++        or set(census["words"]) != PRECONDITION_FIELDS[purpose]
++        or any(
++            type(value) is not str or re.fullmatch(r"[A-Z0-9_]{1,32}", value) is None
++            for value in census["words"].values()
++        )
++        or type(census["raw"]) is not dict
++        or raw != _role_canonical(census)
++    ):
++        raise ValueError("grammar")
++    return census
++
++
++def precondition_census_problems(purpose: str, raw: bytes) -> dict[str, Any]:
++    """The closed DATA grammar of one census; any deviation is the word OUTPUT."""
++    try:
++        return _precondition_census_document(purpose, raw)
++    except (ValueError, KeyError, RecursionError) as error:
++        raise PreconditionRefusedError(("OUTPUT",), purpose) from error
++
++
++def target_census_answer(purpose: str, code: int, output: str) -> tuple[bytes, dict[str, Any]]:
++    """The one census line among ssh notices; a router refusal is one closed program word."""
++    refused = re.findall(r"LINUX_GATE_CENSUS_REFUSED:([A-Z_]+)", output)
++    if refused:
++        known = len(refused) == 1 and refused[0] in _PRECONDITION_PROGRAM_WORDS
++        raise PreconditionRefusedError((refused[0] if known else "OUTPUT",), purpose)
++    lines = [line for line in output.splitlines() if line.startswith(PRECONDITION_MARKER)]
++    if code != 0 or len(lines) != 1:
++        raise PreconditionRefusedError(("OUTPUT",), purpose)
++    raw = lines[0].removeprefix(PRECONDITION_MARKER).rstrip("\r").encode("ascii", "replace")
++    return raw, precondition_census_problems(purpose, raw)
++
++
++def precondition_refusals(
++    declared: Mapping[str, frozenset[str]], words: Mapping[str, Any]
++) -> list[str]:
++    """Each declared field must hold a MEASURED word in its accepted set; nothing else passes."""
++    refusals: list[str] = []
++    for name in sorted(declared):
++        value = words.get(name)
++        if type(value) is not str or value not in PRECONDITION_WORDS[name]:
++            refusals.append(f"UNMEASURED:{name}")  # EACCES/ESRCH/REFUSED/UNSAMPLED/missing
++        elif value not in declared[name]:
++            refusals.append(f"{_PRECONDITION_REFUSAL[name]}:{name}")
++    return refusals
++
++
++def _precondition_combined(values: Sequence[str]) -> str:
++    """The census program's combined rule: the first unmeasured word wins, never absence."""
++    for value in values:
++        if value not in {"ABSENT", "PRESENT"}:
++            return value
++    return "PRESENT" if "PRESENT" in values else "ABSENT"
++
++
++def _precondition_table(table: object) -> dict[str, dict[str, frozenset[str]]]:
++    """The closed declaration grammar shared by the packed (S2) and the loaded (S3) table."""
++    if not isinstance(table, Mapping) or set(table) != _ROOT_ROLE_CASES:
++        raise ValueError("declaration cases")
++    result: dict[str, dict[str, frozenset[str]]] = {}
++    for case, rows in table.items():
++        if type(rows) is not tuple:
++            raise ValueError("declaration rows")
++        parsed: dict[str, frozenset[str]] = {}
++        for row in rows:
++            if (
++                type(row) is not tuple
++                or len(row) != 2  # noqa: PLR2004 - (field, accepted words)
++                or type(row[0]) is not str
++                or type(row[1]) is not tuple
++                or row[0] in parsed
++                or row[0] not in _PRECONDITION_ROLE_FIELDS
++                or not row[1]
++                or any(type(value) is not str for value in row[1])
++                or not set(row[1]) <= PRECONDITION_WORDS[row[0]]
++            ):
++                raise ValueError("declaration row")
++            parsed[row[0]] = frozenset(row[1])
++        result[case] = parsed
++    return result
++
++
++def _precondition_declaration_sha256(table: Mapping[str, Mapping[str, frozenset[str]]]) -> str:
++    """One digest of the WHOLE closed table (all cases), equal for the S2 and S3 readings."""
++    return hashlib.sha256(
++        _role_canonical(
++            {
++                case: {name: sorted(words) for name, words in rows.items()}
++                for case, rows in table.items()
++            }
++        )
++    ).hexdigest()
++
++
++def _precondition_declaration(source: bytes) -> dict[str, dict[str, frozenset[str]]]:
++    """ROLE_PRECONDITIONS read from the EXACT packed control bytes by AST literals only; the
++    control module is never executed on the laptop."""
++    nodes = [
++        node
++        for node in ast.parse(source).body
++        if isinstance(node, ast.Assign)
++        and [getattr(target, "id", None) for target in node.targets] == ["ROLE_PRECONDITIONS"]
++    ]
++    if len(nodes) != 1:
++        raise ValueError("declaration assignment")
++    call = nodes[0].value
++    if (
++        not isinstance(call, ast.Call)
++        or ast.unparse(call.func) != "types.MappingProxyType"
++        or len(call.args) != 1
++        or call.keywords
++        or not isinstance(call.args[0], ast.Dict)
++    ):
++        raise ValueError("declaration call")
++    return _precondition_table(ast.literal_eval(call.args[0]))
++
++
++def _precondition_declared_role(
++    case: str, source: Mapping[str, bytes]
++) -> tuple[dict[str, frozenset[str]], str]:
++    """S2: the packed declaration of ``case`` plus the runner's own markers rule before mkrun."""
++    try:
++        table = _precondition_declaration(source["scripts/linux_si9_root_control.py"])
++        declared = dict(table[case])
++    except (SyntaxError, ValueError, TypeError, KeyError) as error:
++        raise PreconditionRefusedError(("DECLARATION",), "role") from error
++    declared["markers"] = frozenset({"ABSENT"})
++    return declared, _precondition_declaration_sha256(table)
++
++
++def _precondition_judge(
++    purpose: str,
++    case: str,
++    declared: Mapping[str, frozenset[str]] | None,
++    words: Mapping[str, Any] | None,
++) -> tuple[list[str], list[str]]:
++    """(refusals, recorded refusals) of the census words. Only a reviewed (purpose, case, field)
++    triple of _PRECONDITION_ENFORCED refuses, and then also when it was not measured or not
++    declared; every other word is recorded only (Root Q5, R2)."""
++    enforced = sorted(
++        name for (where, kind, name) in _PRECONDITION_ENFORCED if (where, kind) == (purpose, case)
++    )
++    refusals: list[str] = []
++    for name in enforced:
++        if declared is None or name not in declared:
++            refusals.append(f"DECLARATION:{name}")
++        else:
++            refusals += precondition_refusals({name: declared[name]}, words or {})
++    recorded = (
++        []
++        if declared is None or words is None
++        else [
++            refusal
++            for refusal in precondition_refusals(declared, words)
++            if refusal.partition(":")[2] not in enforced
++        ]
++    )
++    return refusals, recorded
++
++
++def _precondition_write(path: Path, record: dict[str, Any]) -> str:
++    """O_EXCL canonical record (never replaced); an oversize census is dropped, never the record."""
++    raw = _role_canonical(record)
++    if len(raw) > PRECONDITION_RECORD_LIMIT:
++        record.update(census=None, recorded_refusals=[*record["recorded_refusals"], "SIZE"])
++        if record["enforced"]:
++            record.update(refusals=[*record["refusals"], "SIZE"], verdict="REFUSED")
++        raw = _role_canonical(record)
++    _retire_write(path, raw + b"\n")
++    return hashlib.sha256(raw + b"\n").hexdigest()
++
++
++def remote_precondition_census(
++    link: RouterLink,
++    cwd: Path,
++    *,
++    case: str,
++    declare: Callable[[], tuple[dict[str, frozenset[str]], str]],
++    bind: Callable[[], dict[str, Any]],
++    evidence: Path,
++) -> tuple[dict[str, Any], str]:
++    """S2: the read-only census of the installed-role purpose AFTER the unchanged check_target and
++    the exact pack, BEFORE root_role_mkrun_command. It is sent only to the literal Root .3 on the
++    int port 22 (Root Q3). RECORD_ONLY (Root R2): binding, declaration, transport, grammar,
++    program and census-field failures are recorded and admitted. Only TARGET, FD_RETIREMENT
++    (Root R1) and a reviewed enforced triple refuse, always after the record is written."""
++    purpose = "role"
++    command = target_census_command(purpose)
++    host, port = link.target.host, link.target.port
++    record: dict[str, Any] = {
++        "format": PRECONDITION_RECORD_FORMAT,
++        "site": "before-mkrun",
++        "purpose": purpose,
++        "case": case,
++        "mode": "RECORD_ONLY",
++        "enforced": [],
++        "binding": None,
++        "target": {
++            "host": host
++            if type(host) is str and len(host) <= _PRECONDITION_HOST_LIMIT
++            else "REFUSED",
++            "port": port if type(port) is int and 0 < port <= MAX_PORT else "REFUSED",
++        },
++        "program_sha256": PRECONDITION_CENSUS_SHA256,
++        "command_sha256": hashlib.sha256(command.encode("utf-8")).hexdigest(),
++        "declaration_sha256": None,
++        "declared": None,
++        "census_sha256": None,
++        "census": None,
++        "refusals": [],
++        "recorded_refusals": [],
++        "verdict": "ADMITTED",
++    }
++    refusals: list[str] = []
++    recorded: list[str] = []
++    declared: dict[str, frozenset[str]] | None = None
++    words: dict[str, Any] | None = None
++    try:
++        record["binding"] = dict(bind())
++    except (OSError, ValueError, KeyError, TypeError, InfraError):
++        recorded.append("BINDING")
++    try:
++        declared, record["declaration_sha256"] = declare()
++        record["declared"] = {name: sorted(value) for name, value in sorted(declared.items())}
++    except PreconditionRefusedError:
++        recorded.append("DECLARATION")
++    if host != ROUTER_TEST_HOST or type(port) is not int or port != ROUTER_DEFAULT_PORT:
++        refusals.append("TARGET")  # Never sent: S2 asks only the literal Root .3 on int 22.
++    else:
++        try:
++            try:
++                code, output = link.remote(command, cwd=cwd)
++            except (InfraError, OSError) as error:
++                raise PreconditionRefusedError(("TRANSPORT",), purpose) from error
++            raw, census = target_census_answer(purpose, code, output)
++            record.update(census_sha256=hashlib.sha256(raw).hexdigest(), census=census)
++            words = census["words"]
++        except PreconditionRefusedError as refused:
++            # Root R1: an unproven descriptor retirement is never a recorded-only word.
++            (refusals if refused.words == ("FD_RETIREMENT",) else recorded).extend(refused.words)
++    enforced, field_refusals = _precondition_judge(purpose, case, declared, words)
++    record["enforced"] = sorted(
++        name for (where, kind, name) in _PRECONDITION_ENFORCED if (where, kind) == (purpose, case)
++    )
++    record["mode"] = "ENFORCING" if record["enforced"] else "RECORD_ONLY"
++    refusals += enforced
++    recorded += field_refusals
++    record.update(
++        refusals=refusals, recorded_refusals=recorded, verdict="REFUSED" if refusals else "ADMITTED"
++    )
++    digest = _precondition_write(evidence, record)
++    if record["refusals"]:
++        raise PreconditionRefusedError(
++            tuple(record["refusals"]), f"before the installed-role mkrun ({shown(evidence)})"
++        )
++    return record, digest
++
++
++def _precondition_binding_role(
++    run: str, case: str, inputs: Mapping[str, Any], source: Mapping[str, bytes]
++) -> dict[str, Any]:
++    """The exact courier source the router will run (pack inputs), bound to the run nonce."""
++    head = inputs["head"]
++    if type(head) is not str or re.fullmatch(r"[0-9a-f]{40}", head) is None:
++        raise ValueError("binding head")
++    return {
++        "run": run,
++        "case": case,
++        "head": head,
++        "tree": _role_git_bytes("rev-parse", head + "^{tree}").decode("ascii").strip(),
++        "source_pack_sha256": inputs["source_pack_sha256"],
++        "binding_sha256": inputs["binding_sha256"],
++        "linux_gate_sha256": hashlib.sha256(source["scripts/linux_gate.py"]).hexdigest(),
++        "control_sha256": hashlib.sha256(source["scripts/linux_si9_root_control.py"]).hexdigest(),
++    }
++
++
++def _root_role_prefix_parents_word(module: _InstalledRoleControl) -> str:
++    """prefix_parents by the control's own _role_parent/_role_close. An unproven descriptor
++    retirement is not an observation: it refuses (Root R1)."""
++    try:
++        for raw in ("/usr/local/lib", "/opt", "/run"):
++            module._role_close((module._role_parent(Path(raw)),))  # noqa: SLF001 - own reader
++    except FileNotFoundError:
++        return "UNSAFE"  # a missing walked component fails _role_parent
++    except OSError as error:
++        return errno.errorcode.get(error.errno or 0, "UNKNOWN")  # ELOOP, ...
++    except module.ControlError as error:
++        if error.args == ("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED",):
++            raise PreconditionRefusedError(
++                ("FD_RETIREMENT",), "control before the fence"
++            ) from error
++        # The reader's own kind/owner/mode/identity require; any other word stays unmeasured.
++        return "UNSAFE" if error.args == ("SI9_ROOT_CONTROL_REFUSED",) else "REFUSED"
++    return "ROOT_SAFE"
++
++
++def _root_role_native_words(
++    module: _InstalledRoleControl, declared: frozenset[str]
++) -> dict[str, Any]:
++    """The control module's OWN read-only readers of the DECLARED native fields only, called
++    before the fence exactly as run_installed_role calls them after it (their post-fence calls
++    stay). Only a declared field can refuse, so the reader of an undeclared field is never
++    called and its word is UNSAMPLED (unmeasured, never ABSENT): an undeclared reader failure,
++    such as a pathlib close failure raised as an OSError, cannot become a recorded word while
++    the fence runs."""
++    words: dict[str, Any] = dict.fromkeys(sorted(_PRECONDITION_NATIVE_FIELDS), "UNSAMPLED")
++    if "prefix_parents" in declared:
++        words["prefix_parents"] = _root_role_prefix_parents_word(module)
++    for name, uids in (
++        ("uids_role", frozenset({module.ROLE_UID})),
++        ("uids_adv12", module.ADV12_UIDS),
++    ):
++        if name not in declared:
++            continue
++        try:
++            module._role_uid_preabsence(uids)  # noqa: SLF001 - the control's own reader
++        except module.ControlError:
++            words[name] = "LIVE_OR_MALFORMED"  # refuses as UID_LIVE, the retire word
++        except OSError as error:
++            words[name] = errno.errorcode.get(error.errno or 0, "UNKNOWN")  # ESRCH: transient
++        except ValueError:
++            words[name] = "REFUSED"
++        else:
++            words[name] = "ABSENT"
++    if "adv12_production" in declared:
++        production = list(module._adv12_production_words())  # noqa: SLF001 - control's reader
++        words["adv12_production"] = _precondition_combined(production)
++        words["adv12_production_paths"] = production
++    return words
++
++
++def _precondition_census_program() -> tuple[
++    Callable[[str], dict[str, Any]], type[BaseException], type[BaseException]
++]:
++    """The fixed census literal compiled in THIS process: the exact text S2 sends (one
++    program_sha256), never a file read. Returns the census, CensusExpired, CensusUnretired."""
++    scope: dict[str, Any] = {}
++    exec(  # noqa: S102 - the fixed census literal, identical to the function part S2 sends
++        compile(_PRECONDITION_CENSUS_TEXT, "<linux-gate.precondition-census.v1>", "exec"), scope
++    )
++    return scope["_precondition_census"], scope["CensusExpired"], scope["CensusUnretired"]
++
++
++def _root_role_control_census(
++    case: str, declared: Mapping[str, frozenset[str]], record: dict[str, Any]
++) -> tuple[list[str], list[str]]:
++    """S3 census-program words of THIS process: recorded only unless a reviewed triple is
++    enforced; only an unproven descriptor retirement refuses (Root R1)."""
++    census_function, expired, unretired = _precondition_census_program()
++    recorded: list[str] = []
++    words: dict[str, Any] | None = None
++    try:
++        census = census_function("control")
++    except unretired as error:
++        raise PreconditionRefusedError(("FD_RETIREMENT",), "control before the fence") from error
++    except expired:
++        recorded.append("TIMER")
++    except (OSError, ValueError, LookupError, TypeError, AttributeError):
++        recorded.append("REFUSED")
++    else:
++        raw = _role_canonical(census)
++        try:
++            census = precondition_census_problems("control", raw)
++        except PreconditionRefusedError as refused:
++            recorded += list(refused.words)  # OUTPUT (SIZE included): recorded, never judged
++        else:
++            record.update(census_sha256=hashlib.sha256(raw).hexdigest(), census=census)
++            words = census["words"]
++    rest = {
++        name: value for name, value in declared.items() if name not in _PRECONDITION_NATIVE_FIELDS
++    }
++    enforced, field_refusals = _precondition_judge("control", case, rest, words)
++    return enforced, recorded + field_refusals
++
++
++def _precondition_source_sha256(path: Path) -> str:
++    """sha256 of one S3 binding source through ONE owned descriptor. An open or read failure
++    stays its OSError, the record-only word BINDING (Root R2). A failed os.close is an unproven
++    descriptor retirement (Root R1): the descriptor number is never closed again and the
++    PreconditionRefusedError FD_RETIREMENT (an InfraError, no OSError) refuses before the fence
++    with the close error as its cause; a read error that came first stays that one's context."""
++    fd = os.open(path, os.O_RDONLY | getattr(os, "O_CLOEXEC", 0))
++    digest = hashlib.sha256()
++    try:
++        while chunk := os.read(fd, 1 << 16):
++            digest.update(chunk)
++    finally:
++        try:
++            os.close(fd)
++        except OSError as error:
++            raise PreconditionRefusedError(
++                ("FD_RETIREMENT",), "control before the fence"
++            ) from error
++    return digest.hexdigest()
++
++
++def _root_role_precondition_census(
++    run: str, case: str, module: _InstalledRoleControl
++) -> dict[str, Any]:
++    """S3: governed census of THIS control process after RouterLock and BEFORE _RootRoleFence
++    (lesson 75; Root Q1): a refusal leaves no marker, no prefix and no child, and the lock is
++    released by the unchanged finally. Mandatory from the start: the declaration, the module's
++    own readers of the declared native fields and FD retirement; every census-program word is
++    recorded only (Root R2). The record line is printed before any refusal is raised."""
++    where = "control before the fence"
++    record: dict[str, Any] = {
++        "format": PRECONDITION_RECORD_FORMAT,
++        "site": "control-before-fence",
++        "purpose": "control",
++        "mode": "RECORD_ONLY",
++        "enforced": sorted(
++            name for (purpose, kind, name) in _PRECONDITION_ENFORCED
++            if (purpose, kind) == ("control", case)
++        ),
++        "run": run,
++        "case": case,
++        "program_sha256": PRECONDITION_CENSUS_SHA256,
++        "linux_gate_sha256": None,
++        "control_sha256": None,
++        "declaration_sha256": None,
++        "declared": None,
++        "native": None,
++        "census_sha256": None,
++        "census": None,
++        "refusals": [],
++        "recorded_refusals": [],
++        "verdict": "ADMITTED",
++    }  # fmt: skip
++    record["mode"] = "ENFORCING" if record["enforced"] else "RECORD_ONLY"
++    refusals: list[str] = []
++    recorded: list[str] = []
++    failure: BaseException | None = None
++    try:
++        try:
++            record["linux_gate_sha256"] = _precondition_source_sha256(
++                ROOT / "scripts/linux_gate.py"
++            )
++            record["control_sha256"] = _precondition_source_sha256(
++                ROOT / "scripts/linux_si9_root_control.py"
++            )
++        except OSError:
++            # Root R2: an optional binding, never a new gate. An unproven close is no OSError:
++            # its FD_RETIREMENT reaches the hard refusal below (Root R1).
++            recorded.append("BINDING")
++        try:
++            table = _precondition_table(module.ROLE_PRECONDITIONS)
++            declared = table[case]
++        except (AttributeError, TypeError, ValueError, KeyError) as error:
++            raise PreconditionRefusedError(("DECLARATION",), where) from error
++        record["declaration_sha256"] = _precondition_declaration_sha256(table)
++        record["declared"] = {name: sorted(words) for name, words in sorted(declared.items())}
++        record["native"] = native = _root_role_native_words(module, frozenset(declared))
++        refusals += precondition_refusals(
++            {
++                name: value
++                for name, value in declared.items()
++                if name in _PRECONDITION_NATIVE_FIELDS
++            },
++            native,
++        )
++        enforced, field_refusals = _root_role_control_census(case, declared, record)
++        refusals += enforced
++        recorded += field_refusals
++    except PreconditionRefusedError as refused:
++        refusals += list(refused.words)
++        failure = refused
++    except Exception as error:  # noqa: BLE001 - any other failure before the fence refuses, recorded
++        refusals.append("REFUSED")
++        failure = error
++    record.update(
++        refusals=refusals, recorded_refusals=recorded, verdict="REFUSED" if refusals else "ADMITTED"
++    )
++    line = _role_canonical(record)
++    if len(line) > PRECONDITION_RECORD_LIMIT:
++        record.update(census=None, recorded_refusals=[*recorded, "SIZE"])
++        line = _role_canonical(record)
++    print(PRECONDITION_RECORD_LINE + line.decode("ascii"), flush=True)  # -> laptop root-role.log
++    if refusals:
++        raise PreconditionRefusedError(tuple(refusals), where) from failure
++    return record
++
++
++def _precondition_read(path: Path) -> dict[str, Any] | None:
++    """One canonical precondition record (file or log line payload), or None; never raises."""
++    try:
++        data = path.read_bytes().rstrip(b"\n")
++        record = json.loads(data, object_pairs_hook=_retire_pairs)
++    except (OSError, ValueError, RecursionError):
++        return None
++    return record if type(record) is dict and data == _role_canonical(record) else None
++
++
++def _precondition_summary(run_dir: Path) -> dict[str, Any] | None:
++    """{file, sha256, mode, verdict, refusals, recorded_refusals} of the written S2 record, or
++    None when no record was written; never raises."""
++    path = run_dir / PRECONDITION_EVIDENCE
++    if not path.is_file():
++        return None
++    record = _precondition_read(path)
++    try:
++        digest: str | None = hashlib.sha256(path.read_bytes()).hexdigest()
++    except OSError:
++        digest = None
++    if record is None:
++        return {"file": PRECONDITION_EVIDENCE, "sha256": digest, "verdict": "UNREADABLE"}
++    return {
++        "file": PRECONDITION_EVIDENCE,
++        "sha256": digest,
++        "mode": record.get("mode"),
++        "verdict": record.get("verdict"),
++        "refusals": record.get("refusals"),
++        "recorded_refusals": record.get("recorded_refusals"),
++    }
++
++
++def _precondition_control_line(run_dir: Path) -> tuple[dict[str, Any], str] | None:
++    """The single S3 record line of root-role.log and its payload sha256, or None; never raises."""
++    try:
++        log = (run_dir / "root-role.log").read_text(encoding="utf-8", errors="replace")
++    except OSError:
++        return None
++    lines = [
++        line.removeprefix(PRECONDITION_RECORD_LINE).rstrip("\r")
++        for line in log.splitlines()
++        if line.startswith(PRECONDITION_RECORD_LINE)
++    ]
++    if len(lines) != 1:
++        return None
++    try:
++        payload = lines[0].encode("ascii")
++        record = json.loads(payload, object_pairs_hook=_retire_pairs)
++    except (ValueError, RecursionError):  # UnicodeError is a ValueError
++        return None
++    if type(record) is not dict or payload != _role_canonical(record):
++        return None
++    return record, hashlib.sha256(payload).hexdigest()
++
++
++def _precondition_infra(run_dir: Path, error: BaseException) -> dict[str, Any]:
++    """INFRA summary additions, only when a census record exists (or refused); never raises."""
++    added: dict[str, Any] = {}
++    before = _precondition_summary(run_dir)
++    if before is not None:
++        added["precondition_census_before_mkrun"] = before
++    logged = _precondition_control_line(run_dir)
++    if isinstance(error, PreconditionRefusedError):
++        added["precondition_refusals"] = list(error.words)
++    elif logged is not None:
++        refusals = logged[0].get("refusals")
++        added["precondition_refusals"] = refusals if type(refusals) is list else None
++    if logged is not None:
++        added["precondition_control_sha256"] = logged[1]
++    return added
++
++
++def _precondition_comparison(
++    run_dir: Path, run: str, case: str, result: Mapping[str, Any]
++) -> dict[str, Any]:
++    """S2/S3 DATA comparison for Root review only (Root R2, Q5): never a finding or verdict and
++    never a promotion. Any missing, recorded, refused or unequal piece is UNQUALIFIED with its
++    closed reasons; CONSISTENT_FOR_ROOT_REVIEW is no enforcement."""
++    reasons: list[str] = []
++    before = _precondition_read(run_dir / PRECONDITION_EVIDENCE)
++    native = result.get("precondition_census")
++    logged = _precondition_control_line(run_dir)
++    if before is None:
++        reasons.append("S2_RECORD")
++    if type(native) is not dict or logged is None or logged[0] != native:
++        reasons.append("S3_RECORD")
++    if before is not None and type(native) is dict and not reasons:
++        try:
++            binding = before["binding"]
++            censuses = (before["census"], native["census"])
++            checks = {
++                "S2_RECORDED": before["verdict"] == "ADMITTED"
++                and before["recorded_refusals"] == [],
++                "S3_RECORDED": native["verdict"] == "ADMITTED"
++                and native["refusals"] == []
++                and native["recorded_refusals"] == [],
++                "BINDING": type(binding) is dict
++                and (binding.get("run"), binding.get("case")) == (run, case)
++                and (native["run"], native["case"]) == (run, case)
++                and binding.get("linux_gate_sha256") == native["linux_gate_sha256"]
++                and binding.get("control_sha256") == native["control_sha256"],
++                "DECLARATION": before["declaration_sha256"] is not None
++                and before["declaration_sha256"] == native["declaration_sha256"],
++                "PROGRAM": before["program_sha256"]
++                == native["program_sha256"]
++                == PRECONDITION_CENSUS_SHA256,
++                "CONTAINER": all(type(census) is dict for census in censuses)
++                and censuses[0]["raw"]["container"] == censuses[1]["raw"]["container"],
++            }
++            reasons += [name for name, held in checks.items() if not held]
++        except (KeyError, TypeError, AttributeError):
++            reasons.append("GRAMMAR")
++    return {
++        "state": "UNQUALIFIED" if reasons else "CONSISTENT_FOR_ROOT_REVIEW",
++        "reasons": reasons,
++    }
++
++
+ def _router_role_run(
+     link: RouterLink,
+     label: str,
+@@ -6114,6 +7230,17 @@ def _router_role_run(
+     before_index = _role_git_bytes("ls-files", "--stage", "-z")
+     before_names = tuple(snapshot_files(ROOT))
+     run = validate_root_role_run(validate_label(label) + "--role-" + secrets.token_hex(16))
++    # S2 (lesson 75; Root Q2/Q3, R1/R2): the read-only census of the literal Root .3 after the
++    # unchanged check_target and the exact pack, BEFORE the first router effect. A refusal
++    # creates nothing, so no host CLEAN and no source-guard row follow.
++    remote_precondition_census(
++        link,
++        staging,
++        case=job.root_control,
++        declare=lambda: _precondition_declared_role(job.root_control, source),
++        bind=lambda: _precondition_binding_role(run, job.root_control, inputs, source),
++        evidence=run_dir / PRECONDITION_EVIDENCE,
++    )
+     creation: dict[str, Any] = {}
+     result: dict[str, Any] | None = None
+     removed = False
+@@ -6344,7 +7471,7 @@ def _root_role_namespace_census(run: str) -> bytes:
+         scope.close()
+ 
+ 
+-def router_role_inner_main(run: str) -> int:
++def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+     """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+     run = validate_root_role_run(run)
+     base = Path(ROOT_ROLE_RUNS) / run
+@@ -6372,8 +7499,10 @@ def router_role_inner_main(run: str) -> int:
+         _root_role_initial_owner(scope.directory, run)
+         _root_role_publish_owner(scope.directory, run)
+         lock = RouterLock.acquire(Path(ROUTER_RUNS), run)
+-        fence = _RootRoleFence(scope, run)  # BEFORE any child or global-prefix effect.
++        # The pure definitions module loads first, so S3 reads ITS declaration and readers.
+         module = _root_role_module()
++        census = _root_role_precondition_census(run, job.root_control, module)
++        fence = _RootRoleFence(scope, run)  # BEFORE any child or global-prefix effect.
+         pins = {
+             name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+             for name in ("linux_gate.py", "linux_si9_root_control.py")
+@@ -6400,6 +7529,7 @@ def router_role_inner_main(run: str) -> int:
+                 "snapshot-after": {"exit": 0, "files": files},
+             },
+             "router": {"run": run, "stale_lock": lock.stale},
++            "precondition_census": census,
+         }
+     finally:
+         _root_role_inner_retire(fence, lock, scope, run)
+@@ -6858,6 +7988,7 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
+                 "native_case": job.root_control,
+                 "pytest_leg_accepted": False,
+                 "phase_accepted": False,
++                **_precondition_infra(run_dir, error),
+             },
+         )
+         return EXIT_INFRA
+@@ -6890,6 +8021,11 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
+             "namespace_removed": removed,
+             "pytest_leg_accepted": False,
+             "phase_accepted": False,
++            # Root R2: diagnostic DATA only, never a finding; the verdict above is unchanged.
++            "precondition_census_before_mkrun": _precondition_summary(run_dir),
++            "precondition_census_comparison": _precondition_comparison(
++                run_dir, run, job.root_control, result or {}
++            ),
+         },
+     )
+     print(f"{verdict} {label}: {job.root_control} component only; {shown(run_dir)}")
+diff --git a/scripts/linux_si9_root_control.py b/scripts/linux_si9_root_control.py
+index eaf073632..5470a80b1 100644
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -223,6 +223,47 @@ ADV12_NAMESPACE = frozenset(
+         "importlib",
+     }
+ )
++# Environmental preconditions each governed case relies on (AGENTS.md lesson 75). linux_gate
++# reads this table from the PACKED bytes by AST literals before the remote mkrun (so the keys are
++# string literals, equal to ROLE_CASE/METADATA_CASE/ADV12_CASE by a static test) and from this
++# loaded module before the fence; a field whose word is not MEASURED (EACCES, REFUSED, ...)
++# refuses. Pure DATA: run_installed_role and its post-fence checks are unchanged.
++ROLE_PRECONDITIONS = types.MappingProxyType(
++    {
++        "sbox-installed-role": (
++            ("caps_drop", ("PRESENT",)),
++            ("caps_required", ("PRESENT",)),
++            ("container", ("TRADER_TEST",)),
++            ("credentials", ("ROOT",)),
++            ("prefix_parents", ("ROOT_SAFE",)),
++            ("prefixes", ("ABSENT",)),
++            ("uids_role", ("ABSENT",)),
++        ),
++        "sbox-installed-metadata": (
++            ("caps_required", ("PRESENT",)),
++            ("container", ("TRADER_TEST",)),
++            ("credentials", ("ROOT",)),
++            ("prefix_metadata", ("ABSENT",)),
++            ("prefix_parents", ("ROOT_SAFE",)),
++            ("prefixes", ("ABSENT",)),
++            ("uids_role", ("ABSENT",)),
++        ),
++        "sbox-installed-adv12": (
++            ("adv12_mounts", ("ABSENT",)),
++            ("adv12_production", ("ABSENT",)),
++            ("caps_drop", ("PRESENT",)),
++            ("caps_required", ("PRESENT",)),
++            ("container", ("TRADER_TEST",)),
++            ("credentials", ("ROOT",)),
++            ("data_acl", ("ABSENT", "UNSUPPORTED")),
++            ("data_search_capped", ("DENIED",)),
++            ("groups", ("ROOT_ONLY",)),
++            ("prefix_parents", ("ROOT_SAFE",)),
++            ("prefixes", ("ABSENT",)),
++            ("uids_adv12", ("ABSENT",)),
++        ),
++    }
++)
+ 
+ # Finite test-courier bounds, not product SOURCE/SIZE or financial limits.
+ ROLE_MANIFEST_LIMIT = 2 * 1024 * 1024
+diff --git a/tests/unit/scaffold/test_linux_gate_precondition.py b/tests/unit/scaffold/test_linux_gate_precondition.py
+new file mode 100644
+index 000000000..ce5a19287
+--- /dev/null
++++ b/tests/unit/scaffold/test_linux_gate_precondition.py
+@@ -0,0 +1,2037 @@
++"""Native precondition census of the installed-role controls (scripts/linux_gate.py S2 and S3;
++AGENTS.md lesson 75; Root Q1-Q8 and R1/R2 of 2026-11-09).
++
++Nothing here reaches the router. The census program text runs byte for byte against an in-memory
++fake of the Linux calls it makes (os, select, time, ctypes, sys; json, re, stat and errno are the
++real ones), and the S2/S3 wiring runs with fakes of the ssh runner, the router-side bookkeeping
++and the loaded control module. These are host DATA checks of control flow, never a native census,
++a native record or acceptance on trader-test.
++"""
++
++import ast
++import builtins
++import contextlib
++import errno
++import hashlib
++import io
++import json
++import os
++import shlex
++import stat
++import subprocess
++from collections.abc import Callable, Sequence
++from dataclasses import dataclass, field
++from pathlib import Path, PurePosixPath
++from types import SimpleNamespace
++from typing import Any, cast
++
++import pytest
++from scripts import linux_gate as gate
++from scripts import linux_si9_root_control as control
++from scripts.linux_gate import EXIT_GREEN, EXIT_INFRA, RouterJob, RouterLink, RouterTarget
++
++LABEL = "L1"
++KEY = "c" * 64
++TARGET = RouterTarget("root@172.31.0.3", 22, "")
++PREFIX = f"export PATH={gate.ROUTER_SYSTEM_PATH} && "
++TEST_CONTAINER = f"{gate.TARGET_MARKER}trader-test 0\n"
++CASES = (control.ROLE_CASE, control.METADATA_CASE, control.ADV12_CASE)
++PACKED = ("scripts/linux_gate.py", "scripts/linux_si9_root_control.py")
++SELF_PID = 4242
++BOOT = "6b1f2a40-0d5e-4c55-9a4e-2f1d4b7c9e10"
++NAMESPACES = {"mnt": 4026531841, "pid": 4026531836, "user": 4026531837}
++PROC_MAGIC, NS_MAGIC = 0x9FA0, 0x6E736673
++O_RDONLY, O_WRONLY, O_RDWR, O_CREAT, O_EXCL = 0, 0o1, 0o2, 0o100, 0o200
++O_TRUNC, O_APPEND, O_NONBLOCK = 0o1000, 0o2000, 0o4000
++O_DIRECTORY, O_NOFOLLOW, O_CLOEXEC = 0o200000, 0o400000, 0o2000000
++WRITES = O_WRONLY | O_RDWR | O_CREAT | O_EXCL | O_TRUNC | O_APPEND
++FULL_CAPS = (1 << 41) - 1
++# The os surface of the census program and of the unchanged namespace observer it calls.
++ALLOWED_OS = frozenset(
++    {
++        "close", "fstat", "getegid", "geteuid", "getgroups", "getpid", "getresgid", "getresuid",
++        "listdir", "listxattr", "open", "read", "stat", "timerfd_create", "timerfd_settime_ns",
++        "uname",
++    }
++)  # fmt: skip
++HEALTHY_ROLE = {
++    "adv12_mounts": "ABSENT",
++    "adv12_production": "ABSENT",
++    "caps_drop": "PRESENT",
++    "caps_required": "PRESENT",
++    "container": "TRADER_TEST",
++    "credentials": "ROOT",
++    "data_acl": "ABSENT",
++    "data_search_capped": "DENIED",
++    "groups": "ROOT_ONLY",
++    "markers": "ABSENT",
++    "prefix_metadata": "ABSENT",
++    "prefix_parents": "ROOT_SAFE",
++    "prefixes": "ABSENT",
++    "uids_adv12": "ABSENT",
++    "uids_role": "ABSENT",
++}
++NONCE = "L1--role-" + "a" * 32
++
++
++def _status(uid: int, caps: int = FULL_CAPS) -> bytes:
++    lines = [
++        "Name:\tpython3",
++        f"Uid:\t{uid}\t{uid}\t{uid}\t{uid}",
++        "CapInh:\t0000000000000000",
++        f"CapPrm:\t{caps:016x}",
++        f"CapEff:\t{caps:016x}",
++        f"CapBnd:\t{caps:016x}",
++        "CapAmb:\t0000000000000000",
++        "NoNewPrivs:\t0",
++    ]
++    return ("\n".join(lines) + "\n").encode("ascii")
++
++
++MOUNTINFO = (
++    b"22 1 0:21 / / rw,relatime - overlay overlay rw\n"
++    b"35 22 259:3 / /data rw,relatime - ext4 /dev/nvme1n1 rw\n"
++)
++
++
++# --- an in-memory trader-test as the census program sees it ----------------------------------
++
++
++@dataclass
++class Node:
++    kind: str  # "d", "f" or "l"
++    mode: int
++    uid: int = 0
++    gid: int = 0
++    dev: int = 27
++    ino: int = 0
++    data: bytes = b""
++    target: "Node | None" = None
++    fs: int = 0
++    path: str = "/"
++    children: dict[str, "Node"] = field(default_factory=dict)
++
++    def stat(self) -> SimpleNamespace:
++        kind = {"d": stat.S_IFDIR, "f": stat.S_IFREG, "l": stat.S_IFLNK}[self.kind]
++        return SimpleNamespace(
++            st_dev=self.dev,
++            st_ino=self.ino,
++            st_mode=kind | self.mode,
++            st_uid=self.uid,
++            st_gid=self.gid,
++            st_nlink=1,
++            st_size=len(self.data),
++        )
++
++
++class _Storage:
++    magic = 0
++
++
++class _CLong:
++    @staticmethod
++    def from_buffer(storage: _Storage) -> SimpleNamespace:
++        return SimpleNamespace(value=storage.magic)
++
++
++class FakeLinux:
++    """One filesystem tree, an fd table, the process credentials and fault hooks."""
++
++    def __init__(self) -> None:
++        self.inodes = 100
++        self.root = Node("d", 0o755, dev=1, ino=2)
++        self.fds: dict[int, Node | None] = {}  # None: the census timer
++        self.offsets: dict[int, int] = {}
++        self.next_fd = 3
++        self.closes: list[int] = []
++        self.calls: list[str] = []
++        self.stats: list[str] = []
++        self.opened: list[tuple[str, int]] = []
++        self.expired = False
++        self.uid = self.gid = 0
++        self.groups = [0]
++        self.nodename, self.machine = "trader-test", "aarch64"
++        self.acl: tuple[str, ...] = ()
++        self.xattr_error: int | None = None
++        self.stat_errors: dict[str, int] = {}
++        self.open_errors: dict[str, int] = {}
++        self.read_errors: dict[str, int] = {}
++        self.listdir_errors: dict[str, int] = {}
++        self.close_fault: Callable[[str], bool] = lambda _path: False
++        self._build()
++
++    # --- the tree -------------------------------------------------------------------------
++
++    def add(self, path: str, node: Node) -> Node:
++        above, _, name = path.rpartition("/")
++        parent = self.node(above or "/")
++        self.inodes += 1
++        node.ino = node.ino or self.inodes
++        node.path = path
++        parent.children[name] = node
++        return node
++
++    def directory(self, path: str, mode: int = 0o755, **kw: Any) -> Node:
++        return self.add(path, Node("d", mode, **kw))
++
++    def file(self, path: str, data: bytes, mode: int = 0o444, **kw: Any) -> Node:
++        return self.add(path, Node("f", mode, data=data, **kw))
++
++    def directories(self, path: str, mode: int) -> Node:
++        """mkdir -p: missing ancestors of a fixture path (on Linux the S3 run root is
++        tmp_path, /scratch/basetemp/<test>/runs) become root-owned 0755 directories; the leaf
++        keeps its own mode. Existing ancestors are left unchanged."""
++        parts = [part for part in path.split("/") if part]
++        node = self.root
++        for index, part in enumerate(parts[:-1], 1):
++            if part not in node.children:
++                self.directory("/" + "/".join(parts[:index]))
++            node = node.children[part]
++        return self.directory(path, mode)
++
++    def node(self, path: str) -> Node:
++        node = self.root
++        for part in [part for part in path.split("/") if part]:
++            node = node.children[part]
++        return node
++
++    def remove(self, path: str) -> None:
++        above, _, name = path.rpartition("/")
++        del self.node(above or "/").children[name]
++
++    def _build(self) -> None:
++        for path in ("/usr", "/usr/local", "/usr/local/lib", "/opt", "/run"):
++            self.directory(path)
++        self.directory("/data", 0o750, uid=1000, gid=1000)
++        self.directory("/scratch")
++        self.directories(gate.ROOT_ROLE_RUNS, 0o700)
++        proc = {"dev": 3, "fs": PROC_MAGIC}
++        self.directory("/proc", 0o555, **proc)
++        self.directory("/proc/self", 0o555, **proc)
++        self.file("/proc/self/status", _status(0), **proc)
++        self.file("/proc/self/mountinfo", MOUNTINFO, **proc)
++        for path in ("/proc/sys", "/proc/sys/kernel", "/proc/sys/kernel/random"):
++            self.directory(path, 0o555, **proc)
++        self.file("/proc/sys/kernel/random/boot_id", (BOOT + "\n").encode("ascii"), **proc)
++        self.directory("/proc/1", 0o555, **proc)
++        self.file("/proc/1/status", _status(0), **proc)
++        self.directory(f"/proc/{SELF_PID}", 0o555, **proc)
++        self.file(f"/proc/{SELF_PID}/status", _status(0), **proc)
++        self.directory(f"/proc/{SELF_PID}/ns", 0o511, **proc)
++        for name, ino in NAMESPACES.items():
++            target = Node("f", 0o444, dev=4, ino=ino, fs=NS_MAGIC, path=f"ns:{name}")
++            self.add(f"/proc/{SELF_PID}/ns/{name}", Node("l", 0o777, dev=3, target=target))
++
++    def nonce(self, name: str = NONCE, *, marker: bool = False, mode: int = 0o700) -> Node:
++        found = self.directory(f"{gate.ROOT_ROLE_RUNS}/{name}", mode)
++        if marker:
++            self.file(f"{gate.ROOT_ROLE_RUNS}/{name}/uncertainty.json", b"{}")
++        return found
++
++    # --- the os module ----------------------------------------------------------------------
++
++    def _full(self, name: str, dir_fd: int | None) -> str:
++        if name.startswith("/"):
++            return name
++        parent = self.fds[dir_fd] if dir_fd is not None else None
++        assert parent is not None, name
++        return parent.path.rstrip("/") + "/" + name
++
++    def _resolve(self, name: str, dir_fd: int | None, *, follow: bool) -> Node:
++        if name.startswith("/"):
++            node, parts = self.root, [part for part in name.split("/") if part]
++        else:
++            start = self.fds[dir_fd] if dir_fd is not None else None
++            assert start is not None, name
++            node, parts = start, name.split("/")
++        for part in parts[:-1]:
++            child = node.children.get(part)
++            if child is not None and child.kind == "l":
++                child = child.target  # The kernel follows an intermediate link.
++            if child is None:
++                raise FileNotFoundError(errno.ENOENT, name)
++            if child.kind != "d":
++                raise NotADirectoryError(errno.ENOTDIR, name)
++            node = child
++        if not parts:
++            return node
++        leaf = node.children.get(parts[-1])
++        if leaf is not None and follow and leaf.kind == "l":
++            leaf = leaf.target
++        if leaf is None:
++            raise FileNotFoundError(errno.ENOENT, name)
++        return leaf
++
++    def _fd(self, node: Node | None) -> int:
++        fd, self.next_fd = self.next_fd, self.next_fd + 1
++        self.fds[fd] = node
++        self.offsets[fd] = 0
++        return fd
++
++    def os_open(
++        self, name: str, flags: int, mode: int = 0o777, *, dir_fd: int | None = None
++    ) -> int:
++        del mode
++        full = self._full(name, dir_fd)
++        self.opened.append((full, flags))
++        if full in self.open_errors:
++            raise OSError(self.open_errors[full], full)
++        node = self._resolve(name, dir_fd, follow=False)
++        if node.kind == "l":
++            if flags & O_NOFOLLOW:
++                raise OSError(errno.ELOOP, full)
++            if node.target is None:
++                raise FileNotFoundError(errno.ENOENT, full)
++            node = node.target
++        if flags & O_DIRECTORY and node.kind != "d":
++            raise NotADirectoryError(errno.ENOTDIR, full)
++        return self._fd(node)
++
++    def os_read(self, fd: int, size: int) -> bytes:
++        node = self.fds[fd]
++        assert node is not None
++        if node.path in self.read_errors:
++            raise OSError(self.read_errors[node.path], node.path)
++        offset = self.offsets[fd]
++        chunk = node.data[offset : offset + size]
++        self.offsets[fd] = offset + len(chunk)
++        return chunk
++
++    def os_close(self, fd: int) -> None:
++        self.closes.append(fd)
++        if fd not in self.fds:
++            raise OSError(errno.EBADF, "close")
++        node = self.fds.pop(fd)
++        self.offsets.pop(fd, None)
++        path = "timer" if node is None else node.path
++        if self.close_fault(path):
++            raise OSError(errno.EIO, f"close {path}")  # Linux has closed it anyway.
++
++    def os_stat(
++        self, name: str, *, dir_fd: int | None = None, follow_symlinks: bool = True
++    ) -> SimpleNamespace:
++        full = self._full(name, dir_fd)
++        self.stats.append(full)
++        if full in self.stat_errors:
++            raise OSError(self.stat_errors[full], full)
++        return self._resolve(name, dir_fd, follow=follow_symlinks).stat()
++
++    def os_fstat(self, fd: int) -> SimpleNamespace:
++        node = self.fds[fd]
++        assert node is not None
++        return node.stat()
++
++    def os_listdir(self, target: int | str) -> list[str]:
++        if isinstance(target, int):
++            node = self.fds[target]
++            assert node is not None
++        else:
++            node = self._resolve(target, None, follow=True)
++        if node.path in self.listdir_errors:
++            raise OSError(self.listdir_errors[node.path], node.path)
++        return list(reversed(node.children))  # The program must sort where order matters.
++
++    def os_listxattr(self, path: str, *, follow_symlinks: bool = True) -> list[str]:
++        assert (path, follow_symlinks) == ("/data", False)
++        if self.xattr_error is not None:
++            raise OSError(self.xattr_error, path)
++        return list(self.acl)
++
++    def os_timerfd_create(self, _clock: int, *, flags: int) -> int:
++        assert flags
++        return self._fd(None)
++
++    def os_timerfd_settime_ns(self, fd: int, *, initial: int, interval: int) -> None:
++        assert self.fds[fd] is None
++        assert (initial, interval) == (2000000000, 0)
++
++    def module(self) -> SimpleNamespace:
++        functions: dict[str, Callable[..., Any]] = {
++            "open": self.os_open,
++            "read": self.os_read,
++            "close": self.os_close,
++            "stat": self.os_stat,
++            "fstat": self.os_fstat,
++            "listdir": self.os_listdir,
++            "listxattr": self.os_listxattr,
++            "timerfd_create": self.os_timerfd_create,
++            "timerfd_settime_ns": self.os_timerfd_settime_ns,
++            "getresuid": lambda: (self.uid, self.uid, self.uid),
++            "getresgid": lambda: (self.gid, self.gid, self.gid),
++            "getgroups": lambda: list(self.groups),
++            "geteuid": lambda: self.uid,
++            "getegid": lambda: self.gid,
++            "getpid": lambda: SELF_PID,
++            "uname": lambda: SimpleNamespace(nodename=self.nodename, machine=self.machine),
++        }
++
++        def recorded(name: str, function: Callable[..., Any]) -> Callable[..., Any]:
++            def call(*args: Any, **kwargs: Any) -> Any:
++                self.calls.append(name)
++                return function(*args, **kwargs)
++
++            return call
++
++        return SimpleNamespace(
++            **{name: recorded(name, function) for name, function in functions.items()},
++            O_RDONLY=O_RDONLY,
++            O_WRONLY=O_WRONLY,
++            O_CREAT=O_CREAT,
++            O_EXCL=O_EXCL,
++            O_NONBLOCK=O_NONBLOCK,
++            O_DIRECTORY=O_DIRECTORY,
++            O_NOFOLLOW=O_NOFOLLOW,
++            O_CLOEXEC=O_CLOEXEC,
++            TFD_CLOEXEC=O_CLOEXEC,
++            TFD_NONBLOCK=O_NONBLOCK,
++        )
++
++    def select(self, readable: list[int], _w: list[int], _x: list[int], _t: int) -> tuple[Any, ...]:
++        return [fd for fd in readable if self.fds.get(fd, 0) is None and self.expired], [], []
++
++    def fstatfs(self, fd: int, storage: _Storage) -> int:
++        node = self.fds[fd]
++        assert node is not None
++        storage.magic = node.fs
++        return 0
++
++    def modules(self, argv: Sequence[str]) -> dict[str, Any]:
++        return {
++            "os": self.module(),
++            "select": SimpleNamespace(select=self.select),
++            "time": SimpleNamespace(CLOCK_MONOTONIC=1),
++            "sys": SimpleNamespace(argv=["-c", *argv]),
++            "ctypes": SimpleNamespace(
++                CDLL=lambda _name, **_options: SimpleNamespace(fstatfs=self.fstatfs),
++                sizeof=lambda _kind: 8,
++                c_long=_CLong,
++                create_string_buffer=lambda _size: _Storage(),
++                byref=lambda value: value,
++            ),
++        }
++
++
++def _builtins(linux: FakeLinux, argv: Sequence[str]) -> dict[str, Any]:
++    modules = linux.modules(argv)
++    real_import = builtins.__import__
++
++    def imported(name: str, *args: Any, **kwargs: Any) -> Any:
++        return modules[name] if name in modules else real_import(name, *args, **kwargs)
++
++    return {**vars(builtins), "__import__": imported}
++
++
++def run_program(linux: FakeLinux, argv: Sequence[str] = ("role",)) -> tuple[str, str]:
++    """The exact S2 ssh program text; its stdout and the SystemExit word it ended with."""
++    code = compile(gate._PRECONDITION_CENSUS_PROGRAM, "<census-program>", "exec")
++    out = io.StringIO()
++    word = ""
++    with contextlib.redirect_stdout(out):
++        try:
++            exec(code, {"__name__": "__census__", "__builtins__": _builtins(linux, argv)})  # noqa: S102
++        except SystemExit as stopped:
++            word = str(stopped.code)
++    return out.getvalue(), word
++
++
++def census_scope(linux: FakeLinux) -> dict[str, Any]:
++    """The exact S3 census text (definitions only) with the fake os surface."""
++    scope: dict[str, Any] = {"__name__": "__census__", "__builtins__": _builtins(linux, ())}
++    exec(compile(gate._PRECONDITION_CENSUS_TEXT, "<census-text>", "exec"), scope)  # noqa: S102
++    return scope
++
++
++def role_census(linux: FakeLinux) -> dict[str, Any]:
++    out, word = run_program(linux)
++    assert word == "", out
++    [line] = [row for row in out.splitlines() if row.startswith(gate.PRECONDITION_MARKER)]
++    raw = line.removeprefix(gate.PRECONDITION_MARKER).encode("ascii")
++    return gate.precondition_census_problems("role", raw)
++
++
++def control_census(linux: FakeLinux) -> dict[str, Any]:
++    return dict(census_scope(linux)["_precondition_census"]("control"))
++
++
++def _closed_once(linux: FakeLinux) -> None:
++    """Every descriptor was closed and none twice (an ambiguous number is never closed again)."""
++    assert linux.fds == {}
++    assert len(linux.closes) == len(set(linux.closes))
++
++
++def _causes(error: BaseException | None) -> list[BaseException]:
++    found: list[BaseException] = []
++    while error is not None:
++        found.append(error)
++        error = error.__cause__
++    return found
++
++
++# --- static: the program, its literals, the command and the declarations ---------------------
++
++
++def _census_function() -> ast.FunctionDef:
++    tree = ast.parse(gate._PRECONDITION_CENSUS_SOURCE)
++    [function] = [
++        node
++        for node in tree.body
++        if isinstance(node, ast.FunctionDef) and node.name == "_precondition_census"
++    ]
++    return function
++
++
++def _literal(name: str) -> Any:
++    for node in ast.walk(_census_function()):
++        if (
++            isinstance(node, ast.Assign)
++            and len(node.targets) == 1
++            and isinstance(node.targets[0], ast.Name)
++            and node.targets[0].id == name
++        ):
++            return ast.literal_eval(node.value)
++    raise AssertionError(name)
++
++
++def test_census_program_is_read_only_by_its_ast() -> None:
++    function = _census_function()
++    imports = {
++        alias.name for node in ast.walk(function) if isinstance(node, ast.Import)
++        for alias in node.names
++    }  # fmt: skip
++    assert imports == {"errno", "os", "re", "select", "stat", "time"}
++    used = {
++        node.attr
++        for node in ast.walk(function)
++        if isinstance(node, ast.Attribute)
++        and isinstance(node.value, ast.Name)
++        and node.value.id == "os"
++        and not node.attr.isupper()
++    }
++    assert used <= ALLOWED_OS - {"fstat", "getpid"}
++    flags = {
++        node.attr
++        for node in ast.walk(function)
++        if isinstance(node, ast.Attribute) and node.attr.startswith("O_")
++    }
++    assert flags == {"O_RDONLY", "O_DIRECTORY", "O_NOFOLLOW", "O_CLOEXEC"}
++    names = {node.id for node in ast.walk(function) if isinstance(node, ast.Name)}
++    assert not names & {"open", "exec", "eval", "getattr", "subprocess", "shutil", "pathlib"}
++    markers = [
++        node
++        for node in ast.walk(function)
++        if isinstance(node, ast.Call)
++        and any(
++            isinstance(arg, ast.Constant) and arg.value == "uncertainty.json" for arg in node.args
++        )
++    ]
++    assert [ast.unparse(call.func) for call in markers] == ["lstat"]  # lstat only, never opened
++    assert gate._PRECONDITION_CENSUS_TEXT.startswith(gate._ROOT_NATIVE_NAMESPACE_SOURCE)
++    assert gate._PRECONDITION_CENSUS_PROGRAM.startswith(gate._PRECONDITION_CENSUS_TEXT)
++    digest = hashlib.sha256(gate._PRECONDITION_CENSUS_TEXT.encode("utf-8")).hexdigest()
++    assert digest == gate.PRECONDITION_CENSUS_SHA256
++
++
++def test_census_literals_equal_the_owners_constants() -> None:
++    walk = _literal("walk")
++    parents = ("/usr/local/lib", "/opt", "/run")
++    ancestors = [
++        "/" + "/".join(parent.split("/")[1:index])
++        for parent in parents
++        for index in range(1, parent.count("/") + 2)
++    ]
++    assert list(walk) == list(dict.fromkeys(ancestors))
++    assert _literal("prefixes") == control.ROLE_PREFIXES
++    assert _literal("metadata_prefix") == control.METADATA_PREFIX
++    assert _literal("production") == control.ADV12_PRODUCTION
++    assert _literal("role_runs") == gate.ROOT_ROLE_RUNS
++    calls = [node for node in ast.walk(_census_function()) if isinstance(node, ast.Call)]
++    sets = [
++        ast.literal_eval(call.args[0]) for call in calls if ast.unparse(call.func) == "frozenset"
++    ]
++    assert {control.ROLE_UID} in sets
++    assert set(control.ADV12_UIDS) in sets
++    [nonce] = [call for call in calls if ast.unparse(call.func) == "re.compile"]
++    assert "^" + ast.literal_eval(nonce.args[0]) + "$" == gate._ROOT_ROLE_RUN_RE.pattern
++    fields = _literal("role_fields")
++    assert set(fields) == gate._PRECONDITION_ROLE_FIELDS
++    assert len(fields) == len(set(fields))
++    assert gate.ROOT_ROLE_FENCE == "uncertainty.json"
++    # The mount point escapes are the supervisor _proc_mount_path grammar, read by AST.
++    supervisor = ast.parse((gate.ROOT / "deploy/router/supervisor.py").read_text(encoding="utf-8"))
++    [mount_path] = [
++        node
++        for node in supervisor.body
++        if isinstance(node, ast.FunctionDef) and node.name == "_proc_mount_path"
++    ]
++    escapes = mount_path.body[0]
++    assert isinstance(escapes, ast.Assign)
++    assert _literal("escapes") == ast.literal_eval(escapes.value)
++
++
++def test_census_command_is_fixed_and_fits_the_windows_command_line() -> None:
++    argv = shlex.split(gate.target_census_command("role"))
++    assert argv[:6] == ["exec", gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c"]
++    assert argv[6] == gate._PRECONDITION_CENSUS_PROGRAM
++    assert argv[7:] == ["role"]
++    for purpose in ("control", "run", "", "role x"):
++        with pytest.raises(gate.UsageError):
++            gate.target_census_command(purpose)
++    assert "'" not in gate._PRECONDITION_CENSUS_PROGRAM
++    compile(gate._PRECONDITION_CENSUS_PROGRAM, "<census-program>", "exec")
++    ssh = gate.ssh_argv(TARGET, "ssh", gate.remote_command(gate.target_census_command("role")))
++    assert len(subprocess.list2cmdline(ssh)) < 32000
++
++
++def _oracle_data_parent_words() -> set[str]:
++    tree = ast.parse((gate.ROOT / control.ADV12_SOURCE).read_text(encoding="utf-8"))
++    [entry] = [
++        node
++        for node in tree.body
++        if isinstance(node, ast.FunctionDef) and node.name == "_root_adv12_controls"
++    ]
++    return {
++        str(value.value)
++        for node in ast.walk(entry)
++        if isinstance(node, ast.Dict)
++        for key, value in zip(node.keys, node.values, strict=True)
++        if isinstance(key, ast.Constant)
++        and key.value == "data_parent"
++        and isinstance(value, ast.Constant)
++    }
++
++
++def test_declarations_are_closed_literals_read_from_the_packed_bytes() -> None:
++    assert set(control.ROLE_PRECONDITIONS) == set(CASES) == gate._ROOT_ROLE_CASES
++    source = Path(control.__file__).read_bytes()
++    [node] = [
++        node
++        for node in ast.parse(source).body
++        if isinstance(node, ast.Assign)
++        and [getattr(target, "id", None) for target in node.targets] == ["ROLE_PRECONDITIONS"]
++    ]
++    assert isinstance(node.value, ast.Call)
++    table = node.value.args[0]
++    assert isinstance(table, ast.Dict)
++    assert all(isinstance(key, ast.Constant) and type(key.value) is str for key in table.keys)
++    packed = gate._precondition_declaration(source)
++    loaded = gate._precondition_table(control.ROLE_PRECONDITIONS)
++    assert packed == loaded
++    assert gate._precondition_declaration_sha256(packed) == gate._precondition_declaration_sha256(
++        loaded
++    )
++    adv12 = loaded[control.ADV12_CASE]
++    assert set(adv12["data_search_capped"]) == _oracle_data_parent_words() == {"DENIED"}
++    assert adv12["adv12_production"] == adv12["adv12_mounts"] == {"ABSENT"}
++    # Root Q6: CHOWN/KILL for every installed case, the uid/bounding drops only where used.
++    assert all(loaded[case]["caps_required"] == {"PRESENT"} for case in CASES)
++    assert {case for case in CASES if "caps_drop" in loaded[case]} == {
++        control.ROLE_CASE,
++        control.ADV12_CASE,
++    }
++    declared, digest = gate._precondition_declared_role(control.ADV12_CASE, {PACKED[1]: source})
++    assert declared["markers"] == {"ABSENT"}
++    assert digest == gate._precondition_declaration_sha256(loaded)
++
++
++def _mutated(old: str, new: str) -> bytes:
++    text = Path(control.__file__).read_text(encoding="utf-8")
++    assert text.count(old) >= 1
++    return text.replace(old, new, 1).encode("utf-8")
++
++
++@pytest.mark.parametrize(
++    ("old", "new"),
++    [
++        ('"sbox-installed-role": (', "ROLE_CASE: ("),
++        ("types.MappingProxyType(\n    {", "types.MappingProxyType(\n    x=1, *[{"),
++        ('("caps_drop", ("PRESENT",)),', '("free_space", ("PRESENT",)),'),
++        ('("caps_drop", ("PRESENT",)),', '("caps_drop", ("PLENTY",)),'),
++        (
++            '("caps_drop", ("PRESENT",)),',
++            '("caps_drop", ("PRESENT",)), ("caps_drop", ("ABSENT",)),',
++        ),
++        ("ROLE_PRECONDITIONS = types", "ROLE_PRECONDITIONS = {}\nROLE_PRECONDITIONS = types"),
++        ('("credentials", ("ROOT",)),', '("credentials", (ROOT_WORD,)),'),
++        ("ROLE_PRECONDITIONS = types", "OTHER_NAME = types"),
++    ],
++)
++def test_declaration_extraction_refuses_every_non_literal_form(old: str, new: str) -> None:
++    mutated = _mutated(old, new)
++    with pytest.raises(gate.PreconditionRefusedError) as refused:
++        gate._precondition_declared_role(control.ROLE_CASE, {PACKED[1]: mutated})
++    assert refused.value.words == ("DECLARATION",)
++
++
++def test_ship_mode_is_record_only_with_the_native_readers_named() -> None:
++    assert isinstance(gate._PRECONDITION_ENFORCED, frozenset)
++    assert not gate._PRECONDITION_ENFORCED  # Root Q5: no automatic enforcement
++    native = {"adv12_production", "prefix_parents", "uids_adv12", "uids_role"}
++    assert native == gate._PRECONDITION_NATIVE_FIELDS
++    assert set(gate.PRECONDITION_FIELDS) == {"role", "control"}
++    assert gate.PRECONDITION_FIELDS["role"] == gate.PRECONDITION_FIELDS["control"] | {"markers"}
++    assert set(gate.PRECONDITION_WORDS) == set(gate._PRECONDITION_REFUSAL)
++    assert set(gate.PRECONDITION_WORDS) == gate.PRECONDITION_FIELDS["role"]
++
++
++def test_control_module_top_level_is_definitions_only() -> None:
++    tree = ast.parse(Path(control.__file__).read_text(encoding="utf-8"))
++    for node in tree.body:
++        if isinstance(node, ast.If):
++            assert ast.unparse(node.test) == "__name__ == '__main__'"
++            continue
++        if isinstance(node, ast.Expr):
++            assert isinstance(node.value, ast.Constant)
++            continue
++        assert isinstance(
++            node, (ast.Import, ast.ImportFrom, ast.Assign, ast.FunctionDef, ast.ClassDef)
++        ), ast.unparse(node)
++
++
++def _segment(name: str) -> str:
++    source = Path(gate.__file__).read_text(encoding="utf-8")
++    [node] = [
++        node
++        for node in ast.parse(source).body
++        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name == name
++    ]
++    segment = ast.get_source_segment(source, node)
++    assert segment is not None
++    return hashlib.sha256(segment.encode("utf-8")).hexdigest()
++
++
++def _call_order(function: str) -> list[str]:
++    source = Path(gate.__file__).read_text(encoding="utf-8")
++    [node] = [
++        node
++        for node in ast.parse(source).body
++        if isinstance(node, ast.FunctionDef) and node.name == function
++    ]
++    calls = sorted(
++        (call for call in ast.walk(node) if isinstance(call, ast.Call)),
++        key=lambda call: (call.lineno, call.col_offset),
++    )
++    return [ast.unparse(call.func) for call in calls]
++
++
++def test_s1_is_untouched_and_s2_s3_sit_before_their_effects() -> None:
++    # Root Q8: the ordinary router run (S1) is not part of this lease; its code at 8e96edfe4.
++    assert {
++        name: _segment(name)
++        for name in (
++            "_router_run",
++            "router_main",
++            "target_command",
++            "target_answer_problems",
++            "check_target",
++        )
++    } == {
++        "_router_run": "b7113ca5a3951a7e2e4ddcfd5edbb94a3be3e618a5375960d9cd25863a44923c",
++        "router_main": "496c5d1053d8c8bc74d15f130350716ea182e3d9ba428124f7ca6cdbbccba72e",
++        "target_command": "13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d",
++        "target_answer_problems": (
++            "a70b7ee62dc2bb1c5031013418696d1d9074e10b4304e587c6075e3c7e834ebe"
++        ),
++        "check_target": "e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2",
++    }
++    s2 = _call_order("_router_role_run")
++    order = [
++        "check_target",
++        "write_pack",
++        "validate_root_role_run",
++        "remote_precondition_census",
++        "root_role_mkrun_command",
++    ]
++    assert [s2.index(name) for name in order] == sorted(s2.index(name) for name in order)
++    source = Path(gate.__file__).read_text(encoding="utf-8")
++    [run] = [
++        node
++        for node in ast.parse(source).body
++        if isinstance(node, ast.FunctionDef) and node.name == "_router_role_run"
++    ]
++    guarded = {
++        ast.unparse(call.func)
++        for block in ast.walk(run)
++        if isinstance(block, ast.Try)
++        for call in ast.walk(block)
++        if isinstance(call, ast.Call)
++    }
++    assert "remote_precondition_census" not in guarded  # A refusal has no CLEAN or guard row.
++    s3 = _call_order("router_role_inner_main")
++    order = [
++        "RouterLock.acquire",
++        "_root_role_module",
++        "_root_role_precondition_census",
++        "_RootRoleFence",
++        "module.run_installed_role",
++    ]
++    assert [s3.index(name) for name in order] == sorted(s3.index(name) for name in order)
++    assert s3.count("_root_role_precondition_census") == 1
++
++
++# --- the program on a fake trader-test ------------------------------------------------------
++
++
++def test_healthy_role_and_control_census_are_read_only_and_closed() -> None:
++    linux = FakeLinux()
++    census = role_census(linux)
++    assert census["words"] == HEALTHY_ROLE
++    assert census["raw"]["role_runs"] == {"nonces": 0, "marked": 0, "residue": 0, "foreign": 0}
++    assert set(linux.calls) <= ALLOWED_OS
++    assert not [flags for _path, flags in linux.opened if flags & WRITES]
++    regular = [path for path, flags in linux.opened if not flags & O_DIRECTORY]
++    assert all(path.startswith("/proc/") for path in regular), regular  # fixed records only
++    assert not [path for path in linux.stats if path.endswith("uncertainty.json")]
++    _closed_once(linux)
++    declared = gate._precondition_table(control.ROLE_PRECONDITIONS)
++    for case in CASES:
++        with_markers = {**declared[case], "markers": frozenset({"ABSENT"})}
++        assert gate.precondition_refusals(with_markers, census["words"]) == []
++    linux = FakeLinux()
++    inner = control_census(linux)
++    assert inner["purpose"] == "control"
++    assert inner["words"] == {k: v for k, v in HEALTHY_ROLE.items() if k != "markers"}
++    assert "role_runs" not in inner["raw"]
++    assert inner["raw"]["container"] == census["raw"]["container"]
++    raw = gate._role_canonical(inner)
++    assert gate.precondition_census_problems("control", raw) == inner
++    assert len(raw) <= gate.PRECONDITION_CENSUS_LIMIT
++    _closed_once(linux)
++
++
++@pytest.mark.parametrize(
++    ("path", "change"),
++    [
++        ("/usr/local", "symlink"),
++        ("/usr/local", 0o775),
++        ("/usr", 0o757),
++        ("/", 0o775),
++        ("/usr/local", "gid"),
++        ("/usr", "uid"),
++        ("/usr/local/lib", "missing"),
++    ],
++)
++def test_prefix_parent_symlink_group_other_write_or_foreign_ancestor_is_unsafe(
++    path: str, change: object
++) -> None:
++    linux = FakeLinux()
++    node = linux.node(path)
++    if change == "symlink":
++        linux.directory("/elsewhere")
++        linux.directory("/elsewhere/lib")
++        linux.remove(path)
++        linux.add(path, Node("l", 0o777, target=linux.node("/elsewhere")))
++    elif change == "missing":
++        linux.remove(path)
++    elif change == "gid":
++        node.gid = 50
++    elif change == "uid":
++        node.uid = 1000
++    else:
++        assert isinstance(change, int)
++        node.mode = change
++    census = role_census(linux)
++    assert census["words"]["prefix_parents"] == "UNSAFE"
++    assert gate.precondition_refusals(
++        {"prefix_parents": frozenset({"ROOT_SAFE"})}, census["words"]
++    ) == ["ANCESTOR:prefix_parents"]
++    if change == "symlink":
++        # Root Q4: no lstat ever resolves through the unmeasured link.
++        assert not [seen for seen in linux.stats if seen.startswith("/usr/local/")]
++        assert census["raw"]["paths"]["/usr/local/lib"] == "UNSAMPLED"
++        assert census["raw"]["prefixes"]["/usr/local/lib/trader-vps"] == "UNSAMPLED"
++        assert census["words"]["prefixes"] == "UNSAMPLED"
++    _closed_once(linux)
++
++
++def test_an_unreadable_prefix_parent_stays_unmeasured_never_absent() -> None:
++    linux = FakeLinux()
++    linux.stat_errors["/usr/local"] = errno.EACCES
++    census = role_census(linux)
++    assert census["words"]["prefix_parents"] == "EACCES"
++    assert census["raw"]["paths"]["/usr/local/lib"] == "UNSAMPLED"
++    assert gate.precondition_refusals(
++        {"prefix_parents": frozenset({"ROOT_SAFE"})}, census["words"]
++    ) == ["UNMEASURED:prefix_parents"]
++
++
++def _marker_setup(linux: FakeLinux, setup: str) -> None:
++    runs = gate.ROOT_ROLE_RUNS
++    actions: dict[str, Callable[[], object]] = {
++        "nonce-symlink": lambda: linux.add(
++            f"{runs}/{NONCE}", Node("l", 0o777, target=linux.node("/opt"))
++        ),
++        "nonce-0755": lambda: linux.nonce(mode=0o755),
++        "nonce-1000": lambda: setattr(linux.nonce(), "uid", 1000),
++        "nonce-file": lambda: linux.file(f"{runs}/{NONCE}", b"x", mode=0o700),
++        "parent-0755": lambda: setattr(linux.node(runs), "mode", 0o755),
++        "scratch-missing": lambda: linux.remove("/scratch"),
++        "scratch-group-write": lambda: setattr(linux.node("/scratch"), "mode", 0o775),
++        "parent-missing": lambda: linux.remove(runs),
++        # a marker beside a marker-free residue
++        "marker": lambda: (linux.nonce(marker=True), linux.nonce("L2--role-" + "b" * 32)),
++        "residue": linux.nonce,
++        "foreign-name": lambda: linux.directory(f"{runs}/not-a-nonce"),
++        "marker-eacces": lambda: (
++            linux.nonce(),
++            linux.stat_errors.update({f"{runs}/{NONCE}/uncertainty.json": errno.EACCES}),
++        ),
++    }
++    actions[setup]()
++
++
++@pytest.mark.parametrize(
++    ("setup", "word"),
++    [
++        ("nonce-symlink", "UNSAFE"),
++        ("nonce-0755", "UNSAFE"),
++        ("nonce-1000", "UNSAFE"),
++        ("nonce-file", "UNSAFE"),
++        ("parent-0755", "UNSAFE"),
++        ("scratch-missing", "UNSAFE"),
++        ("scratch-group-write", "UNSAFE"),
++        ("parent-missing", "ABSENT"),
++        ("marker", "PRESENT"),
++        ("residue", "ABSENT"),
++        ("foreign-name", "ABSENT"),
++        ("marker-eacces", "EACCES"),
++    ],
++)
++def test_markers_of_every_nonce(setup: str, word: str) -> None:
++    linux = FakeLinux()
++    _marker_setup(linux, setup)
++    census = role_census(linux)
++    assert census["words"]["markers"] == word
++    counts = census["raw"]["role_runs"]
++    if setup == "marker":
++        assert counts == {"nonces": 2, "marked": 1, "residue": 1, "foreign": 0}
++    if setup == "residue":
++        # Root Q4: a marker-free namespace is a recorded count, never a refusal word.
++        assert counts == {"nonces": 1, "marked": 0, "residue": 1, "foreign": 0}
++    if setup == "foreign-name":
++        assert counts["foreign"] == 1
++    _closed_once(linux)
++
++
++def test_adv12_production_and_mounts_never_read_eacces_as_absent() -> None:
++    linux = FakeLinux()
++    linux.stat_errors["/data/si"] = errno.EACCES
++    census = role_census(linux)
++    assert census["words"]["adv12_production"] == "EACCES"
++    assert census["raw"]["adv12"]["production"] == ["ABSENT", "EACCES", "ABSENT"]
++    linux = FakeLinux()
++    linux.open_errors["/proc/self/mountinfo"] = errno.EACCES
++    census = role_census(linux)
++    assert census["words"]["adv12_mounts"] == "EACCES"
++    refusals = gate.precondition_refusals(
++        {"adv12_mounts": frozenset({"ABSENT"}), "adv12_production": frozenset({"ABSENT"})},
++        {"adv12_mounts": "EACCES", "adv12_production": "EACCES"},
++    )
++    assert refusals == ["UNMEASURED:adv12_mounts", "UNMEASURED:adv12_production"]
++
++
++@pytest.mark.parametrize(
++    ("change", "production", "mounts"),
++    [
++        ("sb-present", "PRESENT", "ABSENT"),
++        ("si-mounted", "ABSENT", "PRESENT"),
++        ("escaped-other-path", "ABSENT", "ABSENT"),
++        ("unknown-escape", "ABSENT", "REFUSED"),
++        ("short-line", "ABSENT", "REFUSED"),
++        ("no-separator", "ABSENT", "REFUSED"),
++        ("oversize", "ABSENT", "REFUSED"),
++    ],
++)
++def test_adv12_production_and_mount_words(change: str, production: str, mounts: str) -> None:
++    linux = FakeLinux()
++    table = linux.node("/proc/self/mountinfo")
++    line = {
++        "si-mounted": b"40 35 259:3 /x /data/si rw - ext4 /dev/nvme1n1 rw\n",
++        "escaped-other-path": b"40 35 259:3 /x /data/sb\\040x rw - ext4 /dev/nvme1n1 rw\n",
++        "unknown-escape": b"40 35 259:3 /x /data/sb\\999 rw - ext4 /dev/nvme1n1 rw\n",
++        "short-line": b"40 35 259:3 /x /data/sb rw\n",
++        "no-separator": b"40 35 259:3 /x /data/sb rw shared:1 ext4 /dev/nvme1n1 rw\n",
++    }.get(change, b"")
++    table.data += line
++    if change == "oversize":
++        table.data += b"#" * (1024 * 1024)
++    if change == "sb-present":
++        linux.directory("/data/sb")
++    census = role_census(linux)
++    assert (census["words"]["adv12_production"], census["words"]["adv12_mounts"]) == (
++        production,
++        mounts,
++    )
++    _closed_once(linux)
++
++
++@pytest.mark.parametrize(
++    ("change", "role", "adv12"),
++    [
++        ("exited", "ABSENT", "ABSENT"),
++        ("esrch", "ESRCH", "ESRCH"),
++        ("malformed", "REFUSED", "REFUSED"),
++        ("non-ascii", "REFUSED", "REFUSED"),
++        ("live-1011", "ABSENT", "PRESENT"),
++        ("live-1010", "PRESENT", "PRESENT"),
++    ],
++)
++def test_uid_words_follow_the_role_uid_preabsence_rule(change: str, role: str, adv12: str) -> None:
++    linux = FakeLinux()
++    linux.directory("/proc/77", 0o555, dev=3, fs=PROC_MAGIC)
++    status = linux.file("/proc/77/status", _status(1000), dev=3, fs=PROC_MAGIC)
++    if change == "exited":
++        linux.remove("/proc/77/status")  # Only an exited process is skipped.
++    elif change == "esrch":
++        linux.read_errors["/proc/77/status"] = errno.ESRCH
++    elif change == "malformed":
++        status.data = b"Uid:\t0\t0\n"
++    elif change == "non-ascii":
++        status.data = ("Uid:\t" + chr(0x660) + "\t0\t0\t0\n").encode()  # a non-ASCII digit
++    else:
++        status.data = _status(int(change.rpartition("-")[2]))
++    census = role_census(linux)
++    assert (census["words"]["uids_role"], census["words"]["uids_adv12"]) == (role, adv12)
++    _closed_once(linux)
++
++
++@pytest.mark.parametrize(
++    ("change", "words"),
++    [
++        ("no-kill", {"caps_required": "ABSENT", "caps_drop": "PRESENT"}),
++        ("no-setpcap", {"caps_required": "PRESENT", "caps_drop": "ABSENT"}),
++        ("duplicate", {"caps_required": "REFUSED", "caps_drop": "REFUSED"}),
++        ("data-eacces", {"data_acl": "EACCES", "data_search_capped": "EACCES"}),
++        ("data-missing", {"data_acl": "NO_PATH", "data_search_capped": "ABSENT"}),
++        ("acl", {"data_acl": "PRESENT", "data_search_capped": "ACL_UNMODELED"}),
++        ("no-xattr", {"data_acl": "UNSUPPORTED", "data_search_capped": "DENIED"}),
++        ("data-other-search", {"data_acl": "ABSENT", "data_search_capped": "GRANTED"}),
++        ("groups", {"groups": "OTHER", "data_search_capped": "GRANTED"}),
++        ("not-root", {"credentials": "NOT_ROOT"}),
++        ("product", {"container": "OTHER"}),
++    ],
++)
++def test_capability_data_and_identity_words(change: str, words: dict[str, str]) -> None:
++    linux = FakeLinux()
++    status = linux.node("/proc/self/status")
++    if change == "no-kill":
++        status.data = _status(0, FULL_CAPS & ~(1 << 5))
++    elif change == "no-setpcap":
++        status.data = _status(0, FULL_CAPS & ~(1 << 8))
++    elif change == "duplicate":
++        status.data += b"CapEff:\t0\n"
++    elif change == "data-eacces":
++        linux.stat_errors["/data"] = errno.EACCES
++    elif change == "data-missing":
++        linux.remove("/data")
++    elif change == "acl":
++        linux.acl = ("system.posix_acl_access",)
++    elif change == "no-xattr":
++        linux.xattr_error = errno.EOPNOTSUPP
++    elif change == "data-other-search":
++        linux.node("/data").mode = 0o751
++    elif change == "groups":
++        linux.groups = [0, 1000]
++    elif change == "not-root":
++        linux.uid = 1000
++    else:
++        linux.nodename = "trader-vps"
++    census = role_census(linux)
++    assert {name: census["words"][name] for name in words} == words
++
++
++def test_timer_and_arguments_are_closed_program_words() -> None:
++    linux = FakeLinux()
++    linux.expired = True
++    assert run_program(linux) == ("", "LINUX_GATE_CENSUS_REFUSED:TIMER")
++    _closed_once(linux)
++    for argv in ((), ("control",), ("run",), ("role", "x")):
++        linux = FakeLinux()
++        assert run_program(linux, argv) == ("", "LINUX_GATE_CENSUS_REFUSED:ARGUMENTS")
++        assert linux.calls == []
++
++
++# --- R1: a close failure anywhere is FD_RETIREMENT, never an errno word ----------------------
++
++R1_CASES = {
++    # case: (close fault, simultaneous reader failure, purposes it can reach)
++    "early-proc": ("/proc/sys/kernel/random/boot_id", "read", ("role", "control")),
++    "status-proc": ("/proc/self/status", "read", ("role", "control")),
++    "uid-proc": ("/proc/1/status", "read", ("role", "control")),
++    "child": (f"{gate.ROOT_ROLE_RUNS}/{NONCE}", "marker", ("role",)),
++    "base": (gate.ROOT_ROLE_RUNS, "listdir", ("role",)),
++    "final": ("timer", "data", ("role", "control")),
++    "namespace": (f"/proc/{SELF_PID}/ns", "ns-time", ("role", "control")),
++}
++
++
++def _r1_linux(case: str) -> FakeLinux:
++    path, reader, _purposes = R1_CASES[case]
++    linux = FakeLinux()
++    linux.nonce()
++    linux.close_fault = lambda closing: closing == path
++    if reader == "read":
++        linux.read_errors[path] = errno.EIO
++    elif reader == "marker":
++        linux.stat_errors[f"{path}/uncertainty.json"] = errno.EACCES
++    elif reader == "listdir":
++        linux.listdir_errors[path] = errno.EIO
++    elif reader == "ns-time":
++        linux.stat_errors[f"{path}/time"] = errno.EACCES  # the observer's own reader fails too
++    else:
++        linux.stat_errors["/data"] = errno.EACCES
++    return linux
++
++
++@pytest.mark.parametrize("case", sorted(R1_CASES))
++def test_r1_every_close_failure_ends_the_program_as_fd_retirement(case: str) -> None:
++    linux = _r1_linux(case)
++    out, word = run_program(linux)
++    assert (out, word) == ("", "LINUX_GATE_CENSUS_REFUSED:FD_RETIREMENT")
++    _closed_once(linux)  # every other known descriptor closed, none closed again
++    if "control" not in R1_CASES[case][2]:
++        return
++    linux = _r1_linux(case)
++    scope = census_scope(linux)
++    with pytest.raises(scope["CensusUnretired"]) as unretired:
++        scope["_precondition_census"]("control")
++    assert any(  # the original close error is kept as the cause
++        isinstance(cause, OSError) and cause.errno == errno.EIO and "close" in str(cause)
++        for cause in _causes(unretired.value)
++    )
++    _closed_once(linux)
++
++
++# --- S2: the census before the remote mkrun -------------------------------------------------
++
++
++def _report(head: str) -> dict[str, Any]:
++    return {
++        "format": "linux-gate.root-control.sbox-installed-role.v1",
++        "case": "sbox-installed-role",
++        "root_uid": [0, 0, 0],
++        "root_gid": [0, 0, 0],
++        "root_pid": 123,
++        "machine": "aarch64",
++        "python_version": "3.14.8",
++        "source_head": head,
++        "source_sha256": "b" * 64,
++        "source_files": 10,
++        "package_files": 2,
++        "payload_files": 7,
++        "oracle_ast_sha256": control.ROLE_ORACLE_AST_SHA256,
++        "oracle_assertions": 18,
++        "oracle_wait_status": 0,
++        "source_before_after_held": True,
++        "cleanup": "COMPLETE",
++        "removed_prefixes": list(reversed(control.ROLE_PREFIXES)),
++        "runtime_fixture_precreated": True,
++        "product_runtime_creation_accepted": False,
++        "slot_or_initialization_accepted": False,
++        "final_arm_image_accepted": False,
++    }
++
++
++def _module(**overrides: Any) -> SimpleNamespace:
++    """The loaded control as S3 sees it: its real table and constants, recorded fake readers."""
++    calls: list[tuple[str, object]] = []
++
++    def role_parent(path: Path) -> int:
++        calls.append(("parent", str(path)))
++        return 900 + len(calls)
++
++    def role_close(fds: tuple[int, ...]) -> None:
++        calls.append(("close", fds))
++
++    def uid_preabsence(uids: frozenset[int] = frozenset({control.ROLE_UID})) -> None:
++        calls.append(("uids", len(uids)))
++
++    def run_installed_role(**kwargs: bool) -> dict[str, Any]:
++        calls.append(("run_installed_role", kwargs))
++        return {}
++
++    module = SimpleNamespace(
++        ROLE_PRECONDITIONS=control.ROLE_PRECONDITIONS,
++        ROLE_UID=control.ROLE_UID,
++        ADV12_UIDS=control.ADV12_UIDS,
++        ControlError=control.ControlError,
++        _role_parent=role_parent,
++        _role_close=role_close,
++        _role_uid_preabsence=uid_preabsence,
++        _adv12_production_words=lambda: ["ABSENT", "ABSENT", "ABSENT"],
++        run_installed_role=run_installed_role,
++        calls=calls,
++    )
++    module.__dict__.update(overrides)
++    return module
++
++
++def _program_seam(linux: FakeLinux) -> Callable[[], tuple[Any, Any, Any]]:
++    scope = census_scope(linux)
++    return lambda: (scope["_precondition_census"], scope["CensusExpired"], scope["CensusUnretired"])
++
++
++class _Router:
++    """Answers check_target, the census, mkrun and START as trader-test would; records kinds."""
++
++    def __init__(self, census: tuple[int, str] | Exception) -> None:
++        self.census = census
++        self.kinds: list[str] = []
++        self.result: dict[str, Any] | None = None
++        self.start: Callable[[str], str] = lambda _run: ""
++
++    def __call__(
++        self, argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = None
++    ) -> tuple[int, str]:
++        del cwd
++        assert timeout_s > 0
++        command = list(argv)[-1].removeprefix(PREFIX)
++        if command == gate.target_command():
++            self.kinds.append("probe")
++            return 0, TEST_CONTAINER
++        words = shlex.split(command)
++        if words[6] == gate._PRECONDITION_CENSUS_PROGRAM:
++            self.kinds.append("census")
++            assert words[7:] == ["role"]
++            if isinstance(self.census, Exception):
++                raise self.census
++            return self.census
++        if words[6] == gate._ROOT_ROLE_MKRUN:
++            self.kinds.append("mkrun")
++            body = {"dev": 27, "format": "linux-gate.role-staging.v1", "ino": 99, "run": words[7]}
++            return 0, gate._role_canonical(body).decode("ascii") + "\n"
++        assert words[6] == gate._ROOT_ROLE_START
++        self.kinds.append("start")
++        output = self.start(words[7])
++        if log is not None:
++            log.write_text(output, encoding="utf-8")
++        return 0, output
++
++
++@dataclass
++class _S2:
++    router: _Router
++    run_dir: Path
++    link: RouterLink
++    head: str
++
++
++@pytest.fixture
++def s2(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> _S2:
++    """The real _router_role_run and router_role_main with the pack of the two control files;
++    the courier payload, upload, fetch and CLEAN are recorded fakes, and the host Git inputs
++    are closed DATA (the router tests' seam): a Docker leg runs on a snapshot without .git."""
++    run_dir = tmp_path / "run"
++    run_dir.mkdir()
++    head = "a" * 40
++    git: dict[tuple[str, ...], bytes] = {
++        ("rev-parse", "HEAD"): (head + "\n").encode("ascii"),
++        ("ls-files", "--stage", "-z"): b"DATA index\0",
++        ("rev-parse", head + "^{tree}"): ("b" * 40 + "\n").encode("ascii"),
++    }
++
++    def git_data(*arguments: str) -> bytes:
++        if arguments not in git:
++            raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
++        return git[arguments]
++
++    router = _Router((0, "Warning: notice\n" + run_program(FakeLinux())[0]))
++
++    def courier(
++        _staging: Path, pack: Path, _cache: Path, *, metadata: bool = False
++    ) -> dict[str, Any]:
++        del metadata
++        return {
++            "binding_sha256": "e" * 64,
++            "source_pack_sha256": hashlib.sha256(pack.read_bytes()).hexdigest(),
++            "head": head,
++            "source_sha256": "b" * 64,
++            "source_files": 10,
++            "package_files": 2,
++        }
++
++    def fetch(_link: RouterLink, _run: str, _run_dir: Path) -> dict[str, Any]:
++        if router.result is None:
++            raise gate.InfraError("DATA no result")
++        return router.result
++
++    def cleanup(_link: RouterLink, _run: str, _creation: object, _run_dir: Path) -> bool:
++        router.kinds.append("clean")
++        return True
++
++    monkeypatch.setattr(gate, "_role_git_bytes", git_data)
++    monkeypatch.setattr(gate, "snapshot_files", lambda _root: list(PACKED))
++    monkeypatch.setattr(gate, "venv_key", lambda _root: KEY)
++    monkeypatch.setattr(gate, "_root_role_cache", lambda: tmp_path / "cache")
++    monkeypatch.setattr(gate, "new_run_directory", lambda *_args: run_dir)
++    monkeypatch.setattr(gate, "_role_prepare_courier", courier)
++    monkeypatch.setattr(gate, "_root_role_upload", lambda *_args: router.kinds.append("upload"))
++    monkeypatch.setattr(gate, "_root_role_fetch", fetch)
++    monkeypatch.setattr(gate, "_root_role_host_cleanup", cleanup)
++    return _S2(router, run_dir, RouterLink(TARGET, "ssh", "scp", router), head)
++
++
++def _control(module: SimpleNamespace) -> "gate._InstalledRoleControl":
++    return cast("gate._InstalledRoleControl", module)
++
++
++def _s3_record(case: str, run: str, linux: FakeLinux | None = None) -> tuple[dict[str, Any], str]:
++    """The real S3 producer with the fake census and module; its record and printed line."""
++    out = io.StringIO()
++    with pytest.MonkeyPatch.context() as patch:
++        patch.setattr(gate, "_precondition_census_program", _program_seam(linux or FakeLinux()))
++        with contextlib.redirect_stdout(out):
++            record = gate._root_role_precondition_census(run, case, _control(_module()))
++    return record, out.getvalue()
++
++
++def _healthy_start(s2: _S2) -> None:
++    def start(run: str) -> str:
++        record, line = _s3_record(control.ROLE_CASE, run)
++        s2.router.result = {
++            "complete": True,
++            "machine": "aarch64",
++            "root_control": _report(s2.head),
++            "steps": {name: {"exit": 0} for name in ("snapshot", "root-control", "snapshot-after")},
++            "root_control_source": {
++                name: hashlib.sha256((gate.ROOT / "scripts" / name).read_bytes()).hexdigest()
++                for name in ("linux_gate.py", "linux_si9_root_control.py")
++            },
++            "precondition_census": record,
++        }
++        return line
++
++    s2.router.start = start
++
++
++def _main(s2: _S2, case: str = control.ROLE_CASE) -> tuple[int, dict[str, Any]]:
++    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
++    summary = json.loads((s2.run_dir / "summary.json").read_text(encoding="utf-8"))
++    return code, summary
++
++
++def _record(s2: _S2) -> dict[str, Any]:
++    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
++    record = json.loads(raw)
++    assert raw == gate._role_canonical(record) + b"\n"
++    assert len(raw) <= gate.PRECONDITION_RECORD_LIMIT
++    return dict(record)
++
++
++def test_positive_control_admits_records_and_keeps_the_green_verdict(s2: _S2) -> None:
++    _healthy_start(s2)
++    code, summary = _main(s2)
++    assert code == EXIT_GREEN
++    assert s2.router.kinds == ["probe", "census", "mkrun", "upload", "start", "clean"]
++    record = _record(s2)
++    assert (record["verdict"], record["mode"], record["refusals"], record["recorded_refusals"]) == (
++        "ADMITTED",
++        "RECORD_ONLY",
++        [],
++        [],
++    )
++    assert record["target"] == {"host": "root@172.31.0.3", "port": 22}
++    assert record["binding"]["head"] == s2.head
++    assert (
++        record["binding"]["linux_gate_sha256"]
++        == hashlib.sha256((gate.ROOT / PACKED[0]).read_bytes()).hexdigest()
++    )
++    assert summary["verdict"] == "GREEN"
++    assert summary["findings"] == []
++    assert summary["qualification"] == "INSTALLED_ARM_MAINTENANCE_COMPONENT_ONLY"
++    assert (
++        summary["precondition_census_before_mkrun"]["sha256"]
++        == hashlib.sha256((s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()).hexdigest()
++    )
++    assert summary["precondition_census_comparison"] == {
++        "state": "CONSISTENT_FOR_ROOT_REVIEW",
++        "reasons": [],
++    }
++    assert summary["precondition_census"]["verdict"] == "ADMITTED"
++    assert (s2.run_dir / "source-guard.json").is_file()
++
++
++def test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified(
++    s2: _S2, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    real_git = gate._role_git_bytes
++
++    def git(*arguments: str) -> bytes:
++        if arguments[-1].endswith("^{tree}"):
++            raise gate.InfraError("DATA tree unavailable")
++        return real_git(*arguments)
++
++    def declaration(_source: bytes) -> dict[str, dict[str, frozenset[str]]]:
++        raise ValueError("DATA malformed packed declaration")
++
++    monkeypatch.setattr(gate, "_role_git_bytes", git)
++    monkeypatch.setattr(gate, "_precondition_declaration", declaration)
++    _healthy_start(s2)
++    code, summary = _main(s2)
++    record = _record(s2)
++    assert (record["verdict"], record["refusals"]) == ("ADMITTED", [])
++    assert record["recorded_refusals"] == ["BINDING", "DECLARATION"]
++    assert (record["binding"], record["declaration_sha256"]) == (None, None)
++    assert code == EXIT_GREEN
++    assert (summary["verdict"], summary["findings"]) == ("GREEN", [])
++    assert s2.router.kinds == ["probe", "census", "mkrun", "upload", "start", "clean"]
++    comparison = summary["precondition_census_comparison"]
++    assert comparison["state"] == "UNQUALIFIED"
++    assert {"S2_RECORDED", "BINDING", "DECLARATION"} <= set(comparison["reasons"])
++    assert summary["precondition_census_before_mkrun"]["recorded_refusals"] == [
++        "BINDING",
++        "DECLARATION",
++    ]
++
++
++@pytest.mark.parametrize(
++    ("answer", "recorded"),
++    [
++        (gate.InfraError("DATA ssh failed"), ["TRANSPORT"]),
++        ((0, "LINUX-GATE-CENSUS {not json}\n"), ["OUTPUT"]),
++        ((1, "LINUX_GATE_CENSUS_REFUSED:TIMER\n"), ["TIMER"]),
++        ((1, "LINUX_GATE_CENSUS_REFUSED:REFUSED\n"), ["REFUSED"]),
++        ((1, "LINUX_GATE_CENSUS_REFUSED:SIZE\n"), ["SIZE"]),
++        ((1, "LINUX_GATE_CENSUS_REFUSED:EVERYTHING\n"), ["OUTPUT"]),
++    ],
++)
++def test_s2_record_only_transport_grammar_and_program_words_are_admitted(
++    s2: _S2, answer: tuple[int, str] | Exception, recorded: list[str]
++) -> None:
++    s2.router.census = answer
++    _healthy_start(s2)
++    code, summary = _main(s2)
++    record = _record(s2)
++    assert (record["verdict"], record["refusals"], record["recorded_refusals"]) == (
++        "ADMITTED",
++        [],
++        recorded,
++    )
++    assert record["census"] is None
++    assert (code, summary["verdict"], summary["findings"]) == (EXIT_GREEN, "GREEN", [])
++    assert "mkrun" in s2.router.kinds
++    assert summary["precondition_census_comparison"]["state"] == "UNQUALIFIED"
++
++
++def test_s2_record_only_field_words_are_recorded_and_the_run_proceeds(s2: _S2) -> None:
++    linux = FakeLinux()
++    linux.nonce(marker=True)
++    linux.node("/data").mode = 0o751
++    s2.router.census = (0, run_program(linux)[0])
++    _healthy_start(s2)
++    code, summary = _main(s2, control.ROLE_CASE)
++    record = _record(s2)
++    assert record["recorded_refusals"] == ["MARKER:markers"]
++    assert (record["verdict"], code, summary["findings"]) == ("ADMITTED", EXIT_GREEN, [])
++    assert "mkrun" in s2.router.kinds
++
++
++def _refused_before_mkrun(s2: _S2, case: str, words: list[str]) -> dict[str, Any]:
++    code, summary = _main(s2, case)
++    assert code == EXIT_INFRA
++    assert "mkrun" not in s2.router.kinds
++    assert not {"upload", "start", "clean"} & set(s2.router.kinds)
++    assert not (s2.run_dir / "creation.json").exists()
++    assert not (s2.run_dir / "source-guard.json").exists()
++    record = _record(s2)
++    assert (record["verdict"], record["refusals"]) == ("REFUSED", words)
++    assert summary["verdict"] == "INFRA"
++    assert summary["error_class"] == "PreconditionRefusedError"
++    assert summary["precondition_refusals"] == words
++    assert summary["precondition_census_before_mkrun"]["verdict"] == "REFUSED"
++    return record
++
++
++@pytest.mark.parametrize(
++    "target",
++    [
++        RouterTarget("root@172.31.0.4", 22, ""),
++        RouterTarget("root@172.31.0.3", 2222, ""),
++        RouterTarget("root@172.31.0.3", port=True),  # a bool is never the int port 22
++        RouterTarget("trader@172.31.0.3", 22, ""),
++    ],
++)
++def test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22(
++    s2: _S2, target: RouterTarget
++) -> None:
++    s2.link = RouterLink(target, "ssh", "scp", s2.router)
++    _refused_before_mkrun(s2, control.ADV12_CASE, ["TARGET"])
++    assert s2.router.kinds == ["probe"]  # the unchanged check_target only; no census sent
++
++
++@pytest.mark.parametrize("case", sorted(R1_CASES))
++def test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only(s2: _S2, case: str) -> None:
++    out, word = run_program(_r1_linux(case))
++    s2.router.census = (1, out + word + "\n")
++    _refused_before_mkrun(s2, control.ROLE_CASE, ["FD_RETIREMENT"])
++    assert s2.router.kinds == ["probe", "census"]
++
++
++def test_s2_an_enforced_triple_refuses_before_mkrun_only_when_switched(
++    s2: _S2, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """ENFORCING (patched switch, never shipped): the reviewed triple refuses its field."""
++    linux = FakeLinux()
++    linux.nonce(marker=True)
++    s2.router.census = (0, run_program(linux)[0])
++    monkeypatch.setattr(
++        gate, "_PRECONDITION_ENFORCED", frozenset({("role", control.ADV12_CASE, "markers")})
++    )
++    record = _refused_before_mkrun(s2, control.ADV12_CASE, ["MARKER:markers"])
++    assert (record["mode"], record["enforced"]) == ("ENFORCING", ["markers"])
++
++
++def test_s2_record_write_failure_refuses_before_mkrun(s2: _S2) -> None:
++    (s2.run_dir / gate.PRECONDITION_EVIDENCE).write_bytes(b"older")  # O_EXCL: never replaced
++    code, summary = _main(s2)
++    assert code == EXIT_INFRA
++    assert s2.router.kinds == ["probe", "census"]
++    assert summary["error_class"] == "FileExistsError"
++    assert (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes() == b"older"
++
++
++def test_infra_without_any_record_keeps_todays_summary(
++    s2: _S2, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    def refused(*_args: object) -> None:
++        raise gate.InfraError("DATA target refused")
++
++    monkeypatch.setattr(gate, "check_target", refused)
++    code, summary = _main(s2)
++    assert code == EXIT_INFRA
++    assert summary == {
++        "verdict": "INFRA",
++        "qualification": "UNQUALIFIED",
++        "error_class": "InfraError",
++        "native_case": control.ROLE_CASE,
++        "pytest_leg_accepted": False,
++        "phase_accepted": False,
++    }
++
++
++# --- S3: the census of the control process before the fence ---------------------------------
++
++
++@dataclass
++class _S3:
++    events: list[str]
++    module: SimpleNamespace
++    run: str
++
++
++@pytest.fixture
++def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3]:
++    """router_role_inner_main with recorded fakes of its router-side bookkeeping."""
++
++    def build(case: str, module: SimpleNamespace, linux: FakeLinux | None = None) -> _S3:
++        run = "L1--role-" + "d" * 32
++        runs = tmp_path / "runs"
++        work = runs / run / "source" / "work"
++        (work / "scripts").mkdir(parents=True)
++        for name in PACKED:
++            (work / name).write_bytes((gate.ROOT / name).read_bytes())
++        events: list[str] = []
++
++        class Scope:
++            directory = 7
++
++            def close(self) -> None:
++                events.append("scope")
++
++        class Fence:
++            def __init__(self, _scope: object, _run: str) -> None:
++                events.append("fence")
++
++            def retire(self, _scope: object, *, metadata: bool = False) -> None:
++                events.append(f"retire metadata={metadata}")
++
++        def retire(fence: object, lock: object, _scope: object, _run: str) -> None:
++            events.append(f"inner-retire fence={fence is not None} lock={lock is not None}")
++
++        def runner(**kwargs: bool) -> dict[str, Any]:
++            events.append("run_installed_role")
++            return {"kwargs": kwargs}
++
++        module.run_installed_role = runner
++        monkeypatch.setattr(gate, "ROOT_ROLE_RUNS", str(runs))
++        monkeypatch.setattr(gate, "ROOT", work)
++        monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0), raising=False)
++        monkeypatch.setattr(os, "getpgrp", os.getpid, raising=False)
++        monkeypatch.setattr(os, "uname", lambda: SimpleNamespace(machine="aarch64"), raising=False)
++        for flag in ("O_NOFOLLOW", "O_CLOEXEC"):
++            if not hasattr(os, flag):
++                monkeypatch.setattr(os, flag, 0, raising=False)
++        monkeypatch.setattr(gate, "this_target_problems", list)
++        monkeypatch.setattr(
++            gate, "load_job", lambda _path: (RouterJob("pytest", "A", (), case), 2, KEY)
++        )
++        monkeypatch.setattr(gate, "process_start", lambda _pid: 123)
++        monkeypatch.setattr(gate, "_RootRoleScope", lambda _run: Scope())
++        monkeypatch.setattr(gate, "_root_role_initial_owner", lambda *_a: events.append("owner"))
++        monkeypatch.setattr(gate, "_root_role_publish_owner", lambda *_a: events.append("publish"))
++        lock = SimpleNamespace(stale=False)
++
++        def acquire(*_args: object) -> SimpleNamespace:
++            events.append("lock")
++            return lock
++
++        def load() -> SimpleNamespace:
++            events.append("module")
++            return module
++
++        monkeypatch.setattr(gate.RouterLock, "acquire", acquire)
++        monkeypatch.setattr(gate, "_RootRoleFence", Fence)
++        monkeypatch.setattr(gate, "_root_role_inner_retire", retire)
++        monkeypatch.setattr(gate, "_root_role_module", load)
++        monkeypatch.setattr(gate, "_root_role_namespace_census", lambda _run: b"{}")
++        monkeypatch.setattr(
++            gate, "_precondition_census_program", _program_seam(linux or FakeLinux())
++        )
++        return _S3(events, module, run)
++
++    return build
++
++
++def _printed(capsys: pytest.CaptureFixture[str]) -> dict[str, Any]:
++    lines = [
++        line.removeprefix(gate.PRECONDITION_RECORD_LINE)
++        for line in capsys.readouterr().out.splitlines()
++        if line.startswith(gate.PRECONDITION_RECORD_LINE)
++    ]
++    assert len(lines) == 1
++    record = json.loads(lines[0])
++    assert lines[0].encode("ascii") == gate._role_canonical(record)
++    assert len(lines[0]) <= gate.PRECONDITION_RECORD_LIMIT
++    return dict(record)
++
++
++def _refused_before_the_fence(
++    env: _S3, capsys: pytest.CaptureFixture[str], words: list[str]
++) -> tuple[dict[str, Any], gate.PreconditionRefusedError]:
++    with pytest.raises(gate.PreconditionRefusedError) as refused:
++        gate.router_role_inner_main(env.run)
++    assert list(refused.value.words) == words
++    record = _printed(capsys)
++    assert (record["verdict"], record["refusals"]) == ("REFUSED", words)
++    assert "fence" not in env.events
++    assert "run_installed_role" not in env.events  # no prefix, no child, no layout
++    assert env.events[-1] == "inner-retire fence=False lock=True"  # the lock is released
++    assert env.events.index("module") < env.events.index("inner-retire fence=False lock=True")
++    return record, refused.value
++
++
++def test_s3_positive_control_runs_the_census_before_the_fence(
++    s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str]
++) -> None:
++    env = s3_env(control.ADV12_CASE, _module())
++    assert gate.router_role_inner_main(env.run) == EXIT_GREEN
++    assert env.events[:4] == ["owner", "publish", "lock", "module"]
++    assert env.events.index("module") < env.events.index("fence")
++    assert env.events.index("fence") < env.events.index("run_installed_role")
++    record = _printed(capsys)
++    assert (record["verdict"], record["refusals"], record["recorded_refusals"]) == (
++        "ADMITTED",
++        [],
++        [],
++    )
++    assert record["native"]["prefix_parents"] == "ROOT_SAFE"
++    assert (
++        record["linux_gate_sha256"]
++        == hashlib.sha256((gate.ROOT / PACKED[0]).read_bytes()).hexdigest()
++    )
++    result = json.loads(
++        (Path(gate.ROOT_ROLE_RUNS) / env.run / gate.ROUTER_RESULT).read_text("utf-8")
++    )
++    assert result["precondition_census"] == record
++
++
++@pytest.mark.parametrize(
++    ("case", "override", "words"),
++    [
++        (control.ROLE_CASE, "parent-refused", ["ANCESTOR:prefix_parents"]),
++        (control.ROLE_CASE, "parent-eloop", ["UNMEASURED:prefix_parents"]),
++        (control.ROLE_CASE, "parent-missing", ["ANCESTOR:prefix_parents"]),
++        (control.ROLE_CASE, "uid-live", ["UID_LIVE:uids_role"]),
++        (control.METADATA_CASE, "uid-esrch", ["UNMEASURED:uids_role"]),
++        (control.ADV12_CASE, "uid-live", ["UID_LIVE:uids_adv12"]),
++        (control.ADV12_CASE, "production-present", ["DATA_METADATA:adv12_production"]),
++        (control.ADV12_CASE, "production-eacces", ["UNMEASURED:adv12_production"]),
++        (control.ADV12_CASE, "declaration", ["DECLARATION"]),
++        (control.ROLE_CASE, "parent-close", ["FD_RETIREMENT"]),
++        (control.ADV12_CASE, "unexpected", ["REFUSED"]),
++    ],
++)
++def test_s3_mandatory_refusals_happen_before_the_fence(
++    s3_env: Callable[..., _S3],
++    capsys: pytest.CaptureFixture[str],
++    case: str,
++    override: str,
++    words: list[str],
++) -> None:
++    def raises(error: BaseException) -> Callable[..., Any]:
++        def call(*_args: object) -> Any:
++            raise error
++
++        return call
++
++    refused = control.ControlError("SI9_ROOT_CONTROL_REFUSED")
++    table: dict[str, dict[str, Any]] = {
++        "parent-refused": {"_role_parent": raises(refused)},
++        "parent-eloop": {"_role_parent": raises(OSError(errno.ELOOP, "/usr"))},
++        "parent-missing": {"_role_parent": raises(FileNotFoundError(errno.ENOENT, "/opt"))},
++        "uid-live": {"_role_uid_preabsence": raises(refused)},
++        "uid-esrch": {"_role_uid_preabsence": raises(ProcessLookupError(errno.ESRCH, "1"))},
++        "production-present": {"_adv12_production_words": lambda: ["ABSENT", "PRESENT", "ABSENT"]},
++        "production-eacces": {"_adv12_production_words": lambda: ["EACCES", "ABSENT", "ABSENT"]},
++        "declaration": {"ROLE_PRECONDITIONS": {control.ADV12_CASE: (("caps_drop", ("LOTS",)),)}},
++        "parent-close": {
++            "_role_close": raises(control.ControlError("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED"))
++        },
++        "unexpected": {"_adv12_production_words": raises(RuntimeError("DATA reader bug"))},
++    }
++    env = s3_env(case, _module(**table[override]))
++    record, _error = _refused_before_the_fence(env, capsys, words)
++    if override == "production-present":
++        assert record["native"]["adv12_production_paths"] == ["ABSENT", "PRESENT", "ABSENT"]
++
++
++# Every native reader call in _root_role_native_words order (three prefix parents).
++NATIVE_ORDER = ("prefix_parents",) * 3 + ("uids_role", "uids_adv12", "adv12_production")
++
++
++def _native_spies(failing: frozenset[str], **overrides: Any) -> tuple[SimpleNamespace, list[str]]:
++    """The loaded control with spied native readers: each records its field, and the reader of a
++    field in ``failing`` raises the OSError a pathlib close failure surfaces as."""
++    calls: list[str] = []
++
++    def called(name: str) -> None:
++        calls.append(name)
++        if name in failing:
++            raise OSError(errno.EIO, "close")
++
++    def role_parent(_path: Path) -> int:
++        called("prefix_parents")
++        return 901
++
++    def uid_preabsence(uids: frozenset[int] = frozenset({control.ROLE_UID})) -> None:
++        names = {frozenset({control.ROLE_UID}): "uids_role", control.ADV12_UIDS: "uids_adv12"}
++        called(names[uids])
++
++    def production() -> list[str]:
++        called("adv12_production")
++        return ["ABSENT", "ABSENT", "ABSENT"]
++
++    module = _module(
++        _role_parent=role_parent,
++        _role_uid_preabsence=uid_preabsence,
++        _adv12_production_words=production,
++        **overrides,
++    )
++    return module, calls
++
++
++@pytest.mark.parametrize(
++    ("case", "table"),
++    [(case, "shipped") for case in CASES] + [(control.ROLE_CASE, "no-prefix-parents")],
++)
++def test_s3_reads_only_the_declared_native_fields(
++    s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str, table: str
++) -> None:
++    """Only a declared field can refuse, so an undeclared reader is never called: its word is
++    UNSAMPLED (never ABSENT), and the readers of undeclared fields here would raise a close
++    OSError if they were called (and adv12_production's would refuse the run as REFUSED)."""
++    rows = dict(control.ROLE_PRECONDITIONS)
++    if table == "no-prefix-parents":
++        rows[case] = tuple(row for row in rows[case] if row[0] != "prefix_parents")
++    declared = frozenset(dict(rows[case])) & gate._PRECONDITION_NATIVE_FIELDS
++    undeclared = gate._PRECONDITION_NATIVE_FIELDS - declared
++    assert declared
++    assert undeclared
++    module, calls = _native_spies(undeclared, ROLE_PRECONDITIONS=rows)
++    env = s3_env(case, module)
++    assert gate.router_role_inner_main(env.run) == EXIT_GREEN
++    record = _printed(capsys)
++    assert calls == [name for name in NATIVE_ORDER if name in declared]
++    assert {name: record["native"][name] for name in undeclared} == dict.fromkeys(
++        undeclared, "UNSAMPLED"
++    )
++    assert {record["native"][name] for name in declared} <= {"ROOT_SAFE", "ABSENT"}
++    assert ("adv12_production_paths" in record["native"]) == ("adv12_production" in declared)
++    assert (record["verdict"], record["refusals"], record["recorded_refusals"]) == (
++        "ADMITTED",
++        [],
++        [],
++    )
++    assert env.events.index("module") < env.events.index("fence")
++    assert env.events.index("fence") < env.events.index("run_installed_role")
++
++
++@pytest.mark.parametrize(
++    ("case", "name"),
++    [
++        (control.ROLE_CASE, "uids_role"),
++        (control.METADATA_CASE, "uids_role"),
++        (control.ADV12_CASE, "uids_adv12"),
++    ],
++)
++def test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence(
++    s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str, name: str
++) -> None:
++    """A declared uid reader's OSError (a pathlib close failure included) is UNMEASURED and
++    refuses before the fence, in RECORD_ONLY too."""
++    module, calls = _native_spies(frozenset({name}))
++    env = s3_env(case, module)
++    record, _error = _refused_before_the_fence(env, capsys, [f"UNMEASURED:{name}"])
++    assert record["native"][name] == errno.errorcode[errno.EIO]
++    assert calls.count(name) == 1
++
++
++class _BindingOs:
++    """gate.os during S3: the real os with one injected fault on the descriptor of one bound
++    source (open, read or close). The real descriptor is always closed first; a close fault only
++    reports failure after it. Closes of bound descriptors and any re-close are recorded."""
++
++    def __init__(self, source: str, fault: str) -> None:
++        self.source = source
++        self.fault = fault
++        self.live: dict[int, str] = {}
++        self.retired: set[int] = set()
++        self.opened: list[str] = []
++        self.closed: list[str] = []
++        self.reclosed: list[int] = []
++
++    def __getattr__(self, name: str) -> Any:
++        return getattr(os, name)
++
++    def open(self, path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
++        posix = str(path).replace("\\", "/")
++        name = next((name for name in PACKED if posix.endswith("/" + name)), None)
++        if name == self.source and self.fault == "open":
++            raise PermissionError(errno.EACCES, "open")
++        fd: int = os.open(path, flags, *args, **kwargs)
++        self.retired.discard(fd)
++        if name is not None:
++            self.live[fd] = name
++            self.opened.append(name)
++        return fd
++
++    def read(self, fd: int, size: int) -> bytes:
++        if self.live.get(fd) == self.source and self.fault in {"read", "read-close"}:
++            raise OSError(errno.EIO, "read")
++        return os.read(fd, size)
++
++    def close(self, fd: int) -> None:
++        if fd in self.retired:
++            self.reclosed.append(fd)  # an ambiguous descriptor number closed again
++        name = self.live.pop(fd, None)
++        os.close(fd)
++        if name is None:
++            return
++        self.retired.add(fd)
++        self.closed.append(name)
++        if name == self.source and self.fault in {"close", "read-close"}:
++            raise OSError(errno.EIO, "close")
++
++
++def test_s3_binding_reads_each_source_through_one_owned_descriptor(
++    s3_env: Callable[..., _S3],
++    capsys: pytest.CaptureFixture[str],
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """Positive control of the seam: no fault, both sources hashed through gate.os, each
++    descriptor closed once, the digests equal to the exact bytes."""
++    env = s3_env(control.ROLE_CASE, _module())
++    binding = _BindingOs(PACKED[0], "none")
++    monkeypatch.setattr(gate, "os", binding)
++    assert gate.router_role_inner_main(env.run) == EXIT_GREEN
++    record = _printed(capsys)
++    assert (record["verdict"], record["recorded_refusals"]) == ("ADMITTED", [])
++    assert binding.opened == binding.closed == list(PACKED)
++    assert (binding.live, binding.reclosed) == ({}, [])
++    assert [record["linux_gate_sha256"], record["control_sha256"]] == [
++        hashlib.sha256((gate.ROOT / name).read_bytes()).hexdigest() for name in PACKED
++    ]
++
++
++@pytest.mark.parametrize("source", PACKED)
++@pytest.mark.parametrize("fault", ["close", "read-close"])
++def test_r1_s3_binding_close_failure_refuses_before_the_fence(
++    s3_env: Callable[..., _S3],
++    capsys: pytest.CaptureFixture[str],
++    monkeypatch: pytest.MonkeyPatch,
++    source: str,
++    fault: str,
++) -> None:
++    """A failed close of the binding read is FD_RETIREMENT, never the record-only BINDING: it
++    refuses before the fence in RECORD_ONLY, the descriptor is not closed again, the close error
++    is the cause and a read error that came first stays its context."""
++    env = s3_env(control.ROLE_CASE, _module())
++    binding = _BindingOs(source, fault)
++    monkeypatch.setattr(gate, "os", binding)
++    record, error = _refused_before_the_fence(env, capsys, ["FD_RETIREMENT"])
++    assert (record["mode"], record["recorded_refusals"]) == ("RECORD_ONLY", [])
++    assert (record["declared"], record["native"]) == (None, None)
++    reached = list(PACKED[: PACKED.index(source) + 1])
++    assert binding.opened == binding.closed == reached
++    assert (binding.live, binding.reclosed) == ({}, [])
++    closing = [cause for cause in _causes(error) if isinstance(cause, OSError)]
++    assert [(cause.errno, cause.strerror) for cause in closing] == [(errno.EIO, "close")]
++    context = closing[0].__context__
++    if fault == "read-close":
++        assert isinstance(context, OSError)
++        assert (context.errno, context.strerror) == (errno.EIO, "read")
++    else:
++        assert context is None
++
++
++@pytest.mark.parametrize("source", PACKED)
++@pytest.mark.parametrize("fault", ["open", "read"])
++def test_r2_s3_binding_open_or_read_failure_stays_record_only(
++    s3_env: Callable[..., _S3],
++    capsys: pytest.CaptureFixture[str],
++    monkeypatch: pytest.MonkeyPatch,
++    source: str,
++    fault: str,
++) -> None:
++    """An open or read failure of the binding (no close failure) is the record-only BINDING:
++    ADMITTED, the fence and the role run proceed, every opened descriptor closed once."""
++    env = s3_env(control.ROLE_CASE, _module())
++    binding = _BindingOs(source, fault)
++    monkeypatch.setattr(gate, "os", binding)
++    assert gate.router_role_inner_main(env.run) == EXIT_GREEN
++    record = _printed(capsys)
++    assert (record["verdict"], record["refusals"], record["recorded_refusals"]) == (
++        "ADMITTED",
++        [],
++        ["BINDING"],
++    )
++    assert record["control_sha256"] is None
++    assert "fence" in env.events
++    assert "run_installed_role" in env.events
++    end = PACKED.index(source) + (fault == "read")
++    assert binding.opened == binding.closed == list(PACKED[:end])
++    assert (binding.live, binding.reclosed) == ({}, [])
++
++
++@pytest.mark.parametrize("case", ["early-proc", "status-proc", "uid-proc", "final", "namespace"])
++def test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only(
++    s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str
++) -> None:
++    env = s3_env(control.ADV12_CASE, _module(), _r1_linux(case))
++    _, error = _refused_before_the_fence(env, capsys, ["FD_RETIREMENT"])
++    causes = _causes(error)
++    assert any(type(cause).__name__ == "CensusUnretired" for cause in causes)
++    original = [cause for cause in causes if isinstance(cause, OSError)]
++    assert original  # the original close error is kept as the cause
++    assert original[0].errno == errno.EIO
++    assert "close" in str(original[0])
++
++
++def test_s3_census_program_words_are_recorded_only(
++    s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str]
++) -> None:
++    """R2: a census-program refusal word in S3 is recorded; the original run proceeds."""
++    linux = FakeLinux()
++    linux.node("/data").mode = 0o751  # capped Root could search /data: GRANTED, not DENIED
++    linux.node("/proc/self/status").data = _status(0, FULL_CAPS & ~(1 << 5))
++    env = s3_env(control.ADV12_CASE, _module(), linux)
++    assert gate.router_role_inner_main(env.run) == EXIT_GREEN
++    record = _printed(capsys)
++    assert record["refusals"] == []
++    assert record["recorded_refusals"] == [
++        "MISMATCH:caps_required",
++        "DATA_METADATA:data_search_capped",
++    ]
++    assert "run_installed_role" in env.events
++
++
++def test_s3_census_program_timer_is_recorded_only(
++    s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str]
++) -> None:
++    linux = FakeLinux()
++    linux.expired = True
++    env = s3_env(control.ROLE_CASE, _module(), linux)
++    assert gate.router_role_inner_main(env.run) == EXIT_GREEN
++    record = _printed(capsys)
++    assert (record["census"], record["recorded_refusals"], record["refusals"]) == (
++        None,
++        ["TIMER"],
++        [],
++    )
++
++
++def test_s3_real_role_parent_reader_on_the_fake_tree(monkeypatch: pytest.MonkeyPatch) -> None:
++    """The control module's own _role_parent/_role_close (byte-identical) against the fake os:
++    a symlinked or group/other-writable ancestor refuses, a healthy chain is ROOT_SAFE."""
++
++    def parent(path: Path) -> int:
++        # The real reader; a POSIX path keeps its literal allow-set check on a Windows host too.
++        return control._role_parent(cast("Path", PurePosixPath(path.as_posix())))
++
++    def words(linux: FakeLinux) -> dict[str, Any]:
++        monkeypatch.setattr(control, "os", linux.module())
++        module = _module(_role_parent=parent, _role_close=control._role_close)
++        return gate._root_role_native_words(_control(module), frozenset({"prefix_parents"}))
++
++    linux = FakeLinux()
++    assert words(linux)["prefix_parents"] == "ROOT_SAFE"
++    _closed_once(linux)
++    linux = FakeLinux()
++    linux.node("/usr").mode = 0o775
++    assert words(linux)["prefix_parents"] == "UNSAFE"
++    _closed_once(linux)
++    linux = FakeLinux()
++    linux.directory("/elsewhere")
++    linux.directory("/elsewhere/lib")
++    linux.remove("/usr/local")
++    linux.add("/usr/local", Node("l", 0o777, target=linux.node("/elsewhere")))
++    assert words(linux)["prefix_parents"] == errno.errorcode[errno.ELOOP]  # ELOOP on Linux
++    _closed_once(linux)
++    linux = FakeLinux()
++    linux.close_fault = lambda path: path == "/usr/local/lib"
++    with pytest.raises(gate.PreconditionRefusedError) as refused:
++        words(linux)
++    assert refused.value.words == ("FD_RETIREMENT",)
++    assert len(linux.closes) == len(set(linux.closes))
++
++
++# --- the S2/S3 comparison never grades the run ----------------------------------------------
++
++
++def test_comparison_is_data_only_and_never_raises(tmp_path: Path) -> None:
++    run, case = "L1--role-" + "d" * 32, control.ROLE_CASE
++    assert gate._precondition_comparison(tmp_path, run, case, {}) == {
++        "state": "UNQUALIFIED",
++        "reasons": ["S2_RECORD", "S3_RECORD"],
++    }
++    (tmp_path / gate.PRECONDITION_EVIDENCE).write_bytes(b"[" * 5000)
++    (tmp_path / "root-role.log").write_text(gate.PRECONDITION_RECORD_LINE + "[" * 5000, "utf-8")
++    assert gate._precondition_comparison(tmp_path, run, case, {"precondition_census": {}}) == {
++        "state": "UNQUALIFIED",
++        "reasons": ["S2_RECORD", "S3_RECORD"],
++    }
++    assert gate._precondition_infra(tmp_path, OSError("x")) == {
++        "precondition_census_before_mkrun": {
++            "file": gate.PRECONDITION_EVIDENCE,
++            "sha256": hashlib.sha256(b"[" * 5000).hexdigest(),
++            "verdict": "UNREADABLE",
++        }
++    }
++
++
++def test_unchanged_host_cleanup_sends_no_census(tmp_path: Path) -> None:
++    router = _Router((0, ""))
++    kinds: list[str] = []
++
++    def runner(
++        argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = None
++    ) -> tuple[int, str]:
++        command = list(argv)[-1].removeprefix(PREFIX)
++        if command == gate.target_command():
++            return router(argv, cwd=cwd, timeout_s=timeout_s, log=log)
++        kinds.append("clean" if shlex.split(command)[6] == gate._ROOT_ROLE_CLEAN else "other")
++        return 0, "ROOT-ROLE-NAMESPACE-REMOVED\n"
++
++    link = RouterLink(TARGET, "ssh", "scp", runner)
++    creation = {"dev": 27, "ino": 99}
++    assert gate._root_role_host_cleanup(link, "L1--role-" + "d" * 32, creation, tmp_path)
++    assert (router.kinds, kinds) == (["probe"], ["clean"])
+diff --git a/tests/unit/scaffold/test_linux_gate_retire.py b/tests/unit/scaffold/test_linux_gate_retire.py
+index b610682e2..4a752f488 100644
+--- a/tests/unit/scaffold/test_linux_gate_retire.py
++++ b/tests/unit/scaffold/test_linux_gate_retire.py
+@@ -74,8 +74,10 @@ UNCHANGED = {
+     "root_role_mkrun_command": "539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b",
+     "_root_role_host_cleanup": "191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5",
+     "_root_role_fetch": "d253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430",
+-    "_router_role_run": "df4c518be13fb3fb5571dfafa86dba7fb838d00171b98e7737568e20dcf73c71",
+-    "router_role_inner_main": "de89abb4997f8e074cff7ab76f5a3bd2fcc9df2de49ddc923308143fcf36458f",
++    # The two reviewed precondition-census sites (Root Q8 lease, R1/R2): S2 before the remote
++    # mkrun and S3 before the fence; test_linux_gate_precondition.py pins their order.
++    "_router_role_run": "bbdb505544525e729ec3896d03af563a8f7db8237a9d892777ba3960f1a52c96",
++    "router_role_inner_main": "f825b94ee19645443ddcc5abe85638427f4b67eb484484a7e8e02136f81c655a",
+     "_root_role_remove_marker": "1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d",
+     "_root_role_uncertain": "702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94",
+     "_root_role_release": "00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e",

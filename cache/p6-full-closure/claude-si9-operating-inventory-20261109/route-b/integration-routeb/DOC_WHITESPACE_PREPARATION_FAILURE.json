@@ -1,0 +1,14 @@
+{
+  "before_sha256": "8717967813a2a60cb71adbfa36fe9e937d21fa114b97d053369ca0f69e09a3b3",
+  "command": [
+    "git",
+    "diff",
+    "--cached",
+    "--check"
+  ],
+  "python_reported_returncode": 2,
+  "remedy": "trim only excess EOF blank line, retain every source/canonical paragraph; record sameHF/ledger",
+  "source_tests_gates_changed_or_run": false,
+  "status": "DOC_UNION_PREPARATION_REFUSED_BEFORE_COMMIT",
+  "stdout": "docs/spec/mistakes-ledger.md:303: new blank line at EOF."
+}

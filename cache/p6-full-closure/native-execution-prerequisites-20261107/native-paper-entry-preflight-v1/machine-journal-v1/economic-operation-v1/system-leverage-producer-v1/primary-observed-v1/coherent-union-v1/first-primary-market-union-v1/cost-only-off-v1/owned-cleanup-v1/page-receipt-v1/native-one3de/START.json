@@ -1,0 +1,29 @@
+{
+  "head": "3deba0214e92b2cba11dc0805018d035a3f847c5",
+  "tree": "8e448dd96142040965ea0ef7a645bbd84596339f",
+  "label": "DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-page-receipts-3de-pg",
+  "command": [
+    "router-pytest",
+    "--leg",
+    "A",
+    "--label",
+    "DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A",
+    "--",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt"
+  ],
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+  "tool_sha256": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+  "packet_sha256": "9010bae96e9aae99702516a7b682216233ace646c9ba7bf37243a9d14520721b",
+  "PG_result_sha256": "29be9cbf4344a0b1c540c4a39d7de04756f7ecb1c1ed309900e1de8c8230fcf9",
+  "source_review_sha256": "5d7c81d779b36bb5f3c2054cb693e37911cedf88c99fbff4eed616603533dd0b",
+  "pure_original_argv_validator_AST_sha256": "a5adb22a61a48e5a270dc2c39ebae448f4b21420f5c86ca2aa9f257bd5a85b01",
+  "literal_AST_and_no_reserved_request": true,
+  "source_before_sha256": "315fbbe08abd027884e5291fbd6284c424c1791b70bfda205b77473bfccc6cfb",
+  "target": "original root@172.31.0.3:int22",
+  "selected_cases": 1,
+  "source_coverage": "2564Git/index,2563physicalRAW,soleprotectedNAME contentUNREAD/UNQUALIFIED",
+  "status": "STARTING_ROOT_RELEASED_ONE_CHANGED_DIAGNOSTIC",
+  "time_utc": "2026-11-10T08:23:35.800968+00:00",
+  "limitations": "No actual PAGE producer/receipt/native masks/cause before run; HOST15 standalone DATA only. No extra scope or flags."
+}

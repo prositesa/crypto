@@ -1,0 +1,34 @@
+{
+  "head": "d4564bb1c3319856f419da7f6604d1e61ccd1e84",
+  "status": "SOURCE_WIP_STATIC3_GREEN_NOT_FROZEN_NOT_NATIVE_READY",
+  "claim": "e6d9154468290ad8ae5132059f046386c912009c",
+  "source_hashes": {
+    "tests/unit/service/test_native_paper_market_refresh.py": "b818273bba05c467f64ecc10bbf00b971f36c08d91d9bfa1222955660e46e7ca",
+    "tests/unit/service/test_native_paper_order_records.py": "e57771c69f560692f1e5f81378bd774cad1c3d3999763d191f15a2bb491d0d01",
+    "tests/unit/service/test_native_paper_system_journal.py": "e4ef07ef39a3a863b2f5addd35416a9f9750ca66dae042526af671ead30b40e5"
+  },
+  "statics": {
+    "ruff": {
+      "exit": 0,
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "exit": 0,
+      "stdout_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "pending": [
+    "whole-source inverse",
+    "typed projection and actual CAPI owned bracket/exception cleanup mechanisms",
+    "same batch review",
+    "final freeze; Root owns PG/native after release"
+  ],
+  "tests_PG_native": "NOT_RUN"
+}

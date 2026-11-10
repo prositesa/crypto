@@ -1,0 +1,145 @@
+{
+  "exit": 1,
+  "format": "root.routeb.exec4.actual-diagnostic.v1",
+  "head": "858d998056b09fab8f422e16a497b392515da9ab",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "label": "DIAG-SI9B-EXEC4-858D9980-X86-A",
+  "mode": "x86",
+  "outcomes": {
+    "failed": 4
+  },
+  "qualification": "DIAGNOSTIC_ONLY_NOT_WHOLEGATE; historicalwholeambientFDcauseUNKNOWN",
+  "receipt": {
+    "after": {
+      "head": "858d998056b09fab8f422e16a497b392515da9ab",
+      "status_porcelain": [],
+      "tracked_files": 2508,
+      "tracked_index_sha256": "e1c721d3460f77a6ee302484f606f82e21eed19ebd31bb195fc1c7162d41a1b1",
+      "tree": "9d3b319b638fc059c7e1357c81f71d0214be0e23",
+      "utc": "2026-11-10T07:24:50Z"
+    },
+    "before": {
+      "head": "858d998056b09fab8f422e16a497b392515da9ab",
+      "status_porcelain": [],
+      "tracked_files": 2508,
+      "tracked_index_sha256": "e1c721d3460f77a6ee302484f606f82e21eed19ebd31bb195fc1c7162d41a1b1",
+      "tree": "9d3b319b638fc059c7e1357c81f71d0214be0e23",
+      "utc": "2026-11-10T07:23:55Z"
+    },
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "A",
+      "--label",
+      "DIAG-SI9B-EXEC4-858D9980-X86-A",
+      "--",
+      "-rP",
+      "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word",
+      "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+      "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure",
+      "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_refuses_same_byte_held_inode_replacement_before_bootstrap"
+    ],
+    "exit": 1,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "label": "DIAG-SI9B-EXEC4-858D9980-X86-A",
+    "result_lines": [
+      "  - step pytest-A failed with exit 1",
+      "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+      "  - failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word",
+      "  - failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+      "  - failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure",
+      "  - failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_refuses_same_byte_held_inode_replacement_before_bootstrap",
+      "RED DIAG-SI9B-EXEC4-858D9980-X86-A: pytest-A: 6 finding(s)"
+    ],
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-routeb-exec4-858-x86-a"
+  },
+  "roles_or_operator_acts": false,
+  "scalar_records": [],
+  "summary": {
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word",
+      "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+      "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure",
+      "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_refuses_same_byte_held_inode_replacement_before_bootstrap"
+    ],
+    "head": "unknown",
+    "label": "DIAG-SI9B-EXEC4-858D9980-X86-A",
+    "machine": "x86_64",
+    "max_rss_kib": 111536,
+    "python": "3.14.8",
+    "started_utc": "2026-11-10T07:24:16.311379+00:00",
+    "steps": {
+      "install": {
+        "exit": 0,
+        "seconds": 2.8,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "report": {
+          "deselected": 0,
+          "exit_status": 1,
+          "failures": [
+            {
+              "fingerprint": "99ce370f71624b0353d136b2b2f9314fd17bd4657ed0e175ba73b0db5579b1f6",
+              "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word",
+              "kind": "failed",
+              "lines": [
+                "E               assert 2 == 1",
+                "E                +  where 2 = os.stat_result(st_mode=33152, st_ino=314582, st_dev=2096, st_nlink=2, st_uid=1000, st_gid=1000, st_size=585, st_atime=1794295487, st_mtime=1794295487, st_ctime=1794295487).st_nlink"
+              ]
+            },
+            {
+              "fingerprint": "0584baab0fbaad674f3da0422436cf4fb9c0073957e85ecef36989e8f434497c",
+              "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+              "kind": "failed",
+              "lines": [
+                "E               assert 2 == 1",
+                "E                +  where 2 = os.stat_result(st_mode=33152, st_ino=314684, st_dev=2096, st_nlink=2, st_uid=1000, st_gid=1000, st_size=585, st_atime=1794295487, st_mtime=1794295487, st_ctime=1794295487).st_nlink"
+              ]
+            },
+            {
+              "fingerprint": "6942eedfb9a232d6f8b95f97b9b3da148a6f38b031bc54d8a8f60a90e4c77d5b",
+              "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure",
+              "kind": "failed",
+              "lines": [
+                "E               assert 2 == 1",
+                "E                +  where 2 = os.stat_result(st_mode=33152, st_ino=314719, st_dev=2096, st_nlink=2, st_uid=1000, st_gid=1000, st_size=585, st_atime=1794295488, st_mtime=1794295488, st_ctime=1794295488).st_nlink"
+              ]
+            },
+            {
+              "fingerprint": "5f3170ea2b71d42c758b9d72a53fb3b3ef2a9cc083286e5fc83ecd614a3df2df",
+              "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_refuses_same_byte_held_inode_replacement_before_bootstrap",
+              "kind": "failed",
+              "lines": [
+                "E               assert 2 == 1",
+                "E                +  where 2 = os.stat_result(st_mode=33152, st_ino=314732, st_dev=2096, st_nlink=2, st_uid=1000, st_gid=1000, st_size=585, st_atime=1794295488, st_mtime=1794295488, st_ctime=1794295488).st_nlink"
+              ]
+            }
+          ],
+          "outcomes": {
+            "failed": 4
+          },
+          "skip_ids": {},
+          "skips": {}
+        },
+        "seconds": 4.6,
+        "tail": ""
+      },
+      "snapshot": {
+        "directories": 203,
+        "exit": 0,
+        "files": 2509,
+        "seconds": 25.6,
+        "skipped": 0,
+        "tail": "{\"files\": 2509, \"directories\": 203, \"skipped\": 0}"
+      }
+    },
+    "verdict": "RED"
+  },
+  "tree": "9d3b319b638fc059c7e1357c81f71d0214be0e23"
+}

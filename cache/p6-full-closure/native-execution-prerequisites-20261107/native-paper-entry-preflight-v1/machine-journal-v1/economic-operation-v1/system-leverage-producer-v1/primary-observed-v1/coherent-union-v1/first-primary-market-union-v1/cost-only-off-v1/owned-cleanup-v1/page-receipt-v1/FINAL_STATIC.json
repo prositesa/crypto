@@ -1,0 +1,51 @@
+{
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/service/test_native_paper_order_records.py",
+        "tests/unit/service/test_native_paper_system_journal.py",
+        "tests/unit/service/test_native_paper_market_refresh.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/service/test_native_paper_order_records.py",
+        "tests/unit/service/test_native_paper_system_journal.py",
+        "tests/unit/service/test_native_paper_market_refresh.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "tests/unit/service/test_native_paper_order_records.py",
+        "tests/unit/service/test_native_paper_system_journal.py",
+        "tests/unit/service/test_native_paper_market_refresh.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "source_hashes": {
+    "tests/unit/service/test_native_paper_order_records.py": "10526d335c1ed03d06fc70cc60ada370c200b49351bb83f3b48f8e92cbc019b7",
+    "tests/unit/service/test_native_paper_system_journal.py": "e4ef07ef39a3a863b2f5addd35416a9f9750ca66dae042526af671ead30b40e5",
+    "tests/unit/service/test_native_paper_market_refresh.py": "b818273bba05c467f64ecc10bbf00b971f36c08d91d9bfa1222955660e46e7ca"
+  }
+}

@@ -1,0 +1,434 @@
+line-too-long: Line too long (125 > 100)
+  --> tests\unit\service\test_native_paper_market_refresh.py:51:101
+   |
+49 |     async with (
+50 |         read_cases._active_case(inputs, monkeypatch) as active,
+51 |         system_cases._actual_setting_chain(active, inputs, observe_cost=observe_cost, observe_pages=observe_pages) as actual,
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+52 |     ):
+53 |         original, case = actual.original, active.case
+   |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\service\test_native_paper_market_refresh.py:137:101
+    |
+135 | ) -> None:
+136 |     async def scenario() -> None:
+137 |         async with _actual_primary(initial_inputs, monkeypatch, observe_cost=False, observe_pages=True) as actual:
+    |                                                                                                     ^^^^^^^^^^^^^^
+138 |             active = actual.original.active
+139 |             case, venue = active.case, actual.original.plans._owned().venue
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> tests\unit\service\test_native_paper_order_records.py:3:1
+    |
+  1 |   """Actual native owner/origin controls; approved ENTRY/TX2 integration stays OPEN."""
+  2 |
+  3 | / from __future__ import annotations
+  4 | |
+  5 | | import asyncio
+  6 | | import faulthandler
+  7 | | import json
+  8 | | import sys
+  9 | | import threading
+ 10 | | from contextlib import asynccontextmanager, contextmanager
+ 11 | | from dataclasses import dataclass, field, replace
+ 12 | | from decimal import Decimal
+ 13 | | from time import perf_counter_ns
+ 14 | | from types import FunctionType, GetSetDescriptorType, MemberDescriptorType
+ 15 | | from typing import TYPE_CHECKING, cast
+ 16 | | from unittest.mock import patch
+ 17 | |
+ 18 | | import pytest
+ 19 | | from pydantic import BaseModel, TypeAdapter
+ 20 | |
+ 21 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ 22 | | from tests.unit.binance_market.rest_support import raw_body
+ 23 | | from tests.unit.binance_market.support import load_mark_arrays
+ 24 | | from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
+ 25 | | from tests.unit.ctl import test_market_loopback_hub as controlled_peer
+ 26 | | from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
+ 27 | | from tests.unit.risk.engine_support import entry_case, on_book
+ 28 | | from tests.unit.service import test_native_paper_fresh_bootstrap as original_bootstrap
+ 29 | | from tests.unit.service import test_native_paper_read_data as read_cases
+ 30 | | from trader.adapters.base.transport import HttpResponse
+ 31 | | from trader.adapters.base.transport.faults import TransportFault
+ 32 | | from trader.adapters.base.transport.httpx2_transport import Httpx2Transport
+ 33 | | from trader.adapters.binance.client import ReadClient
+ 34 | | from trader.adapters.binance.market_client import BinanceMarketClient, ExchangeNow
+ 35 | | from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+ 36 | | from trader.adapters.binance.trade_endpoints import WRITE_TABLE
+ 37 | | from trader.adapters.paper.venue import PaperVenue
+ 38 | | from trader.admin.ctl import market_source as original_market_source
+ 39 | | from trader.admin.ctl.market_real_wiring import AsyncioWaiter
+ 40 | | from trader.admin.ctl.risk_wiring import HubRiskInputs
+ 41 | | from trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256
+ 42 | | from trader.config.keys import REGISTERED_KEYS
+ 43 | | from trader.execution import dispatch as original_dispatch
+ 44 | | from trader.execution.dispatch import send_window
+ 45 | | from trader.execution.engine import ExecEngine, ExecStatus, ExecTiming
+ 46 | | from trader.execution.intake import IntentIntake, OccupiedInstruments
+ 47 | | from trader.marketdata.candle_store import CandleStore, HistoryMerge
+ 48 | | from trader.marketdata.history import PagingWorker, SeriesJob
+ 49 | | from trader.marketdata.publisher import VerdictPublisher
+ 50 | | from trader.risk import native_paper as native_module
+ 51 | | from trader.risk.engine import RiskEngine
+ 52 | | from trader.risk.inputs import (
+ 53 | |     GuardSources,
+ 54 | |     NativeStageAUnavailable,
+ 55 | |     OwnedInstruments,
+ 56 | |     RepositoryClock,
+ 57 | |     RiskCollector,
+ 58 | |     SyntheticBrackets,
+ 59 | |     VenueSources,
+ 60 | | )
+ 61 | | from trader.risk.market_source import OwnedMarketController
+ 62 | | from trader.risk.memory_store import EvaluationRequest, InvalidCommit
+ 63 | | from trader.risk.paper_leverage import PaperLeverageBound
+ 64 | | from trader.store.audit_db import AuditLog
+ 65 | | from trader.store.repos.events import read_events
+ 66 | | from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent
+ 67 | | from trader.sys.power.boot import read_boot_id
+ 68 | | from trader.sys.service import paper_order_records as records_module
+ 69 | | from trader.sys.service.paper_entry import NativePaperEntryAdmission
+ 70 | | from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
+ 71 | | from trader.sys.service.paper_funding import NativePaperFunding
+ 72 | | from trader.sys.service.paper_order_records import NativePaperOrderRecords
+ 73 | | from trader.sys.service.paper_plans import NativePaperPlans
+ 74 | | from trader_domain.candles import Candle, Timeframe, parse_timeframe
+ 75 | | from trader_domain.canonical_json import canonical_bytes
+ 76 | | from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+ 77 | | from trader_domain.contract_family import ContractVenue
+ 78 | | from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+ 79 | | from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
+ 80 | | from trader_domain.market_models import KlineBar, KlinePage
+ 81 | | from trader_domain.market_ports import BookTopEvent, MarketRestError, MarketRestFault, MarkPriceEvents
+ 82 | | from trader_domain.market_source import MarketSourcePublishStatus, _SourceOperations, _copy_market_value
+ 83 | | from trader_domain.paper_financial import native_paper_projection
+ 84 | | from trader_domain.risk_inputs import (
+ 85 | |     DEPTH_BAND_FRACTION,
+ 86 | |     FundingSample,
+ 87 | |     GlobalQuality,
+ 88 | |     GuardOrigin,
+ 89 | |     NativePaperSourceV2,
+ 90 | |     OperatingFacts,
+ 91 | |     ReconciliationStatus,
+ 92 | |     VenueOperatingFacts,
+ 93 | |     depth_sample,
+ 94 | | )
+ 95 | | from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
+ 96 | | from trader_domain.risk_limits import LimitSetStatus, RiskLimitSet
+ 97 | | from trader_domain.risk_records import plain_object
+ 98 | | from trader_domain.venue_models import VenueScope
+ 99 | | from trader_domain.venues import VenueId
+    | |________________________________________^
+100 |
+101 |   if TYPE_CHECKING:
+    |
+help: Organize imports
+   |
+80 | from trader_domain.market_models import KlineBar, KlinePage
+   - from trader_domain.market_ports import BookTopEvent, MarketRestError, MarketRestFault, MarkPriceEvents
+   - from trader_domain.market_source import MarketSourcePublishStatus, _SourceOperations, _copy_market_value
+81 + from trader_domain.market_ports import (
+82 +     BookTopEvent,
+83 +     MarketRestError,
+84 +     MarketRestFault,
+85 +     MarkPriceEvents,
+86 + )
+87 + from trader_domain.market_source import (
+88 +     MarketSourcePublishStatus,
+89 +     _copy_market_value,
+90 +     _SourceOperations,
+91 + )
+92 | from trader_domain.paper_financial import native_paper_projection
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\service\test_native_paper_order_records.py:81:101
+   |
+79 | from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
+80 | from trader_domain.market_models import KlineBar, KlinePage
+81 | from trader_domain.market_ports import BookTopEvent, MarketRestError, MarketRestFault, MarkPriceEvents
+   |                                                                                                     ^^
+82 | from trader_domain.market_source import MarketSourcePublishStatus, _SourceOperations, _copy_market_value
+83 | from trader_domain.paper_financial import native_paper_projection
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> tests\unit\service\test_native_paper_order_records.py:82:101
+   |
+80 | from trader_domain.market_models import KlineBar, KlinePage
+81 | from trader_domain.market_ports import BookTopEvent, MarketRestError, MarketRestFault, MarkPriceEvents
+82 | from trader_domain.market_source import MarketSourcePublishStatus, _SourceOperations, _copy_market_value
+   |                                                                                                     ^^^^
+83 | from trader_domain.paper_financial import native_paper_projection
+84 | from trader_domain.risk_inputs import (
+   |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\service\test_native_paper_order_records.py:879:101
+    |
+877 |         if any(type(key) is not str for key in namespace):
+878 |             raise ValueError("PAGE_DATA_FIELDS_UNKNOWN")
+879 |         if namespace.get("__getattribute__") is not None or namespace.get("__getattr__") is not None:
+    |                                                                                                     ^
+880 |             raise ValueError("PAGE_DATA_GETTER_UNKNOWN")
+881 |         if kind in (HttpResponse, MarketRestError):
+    |
+
+zip-without-explicit-strict: `zip()` without an explicit `strict=` parameter
+   --> tests\unit\service\test_native_paper_order_records.py:937:66
+    |
+935 |             "min_open_ms": min((x[0] for x in pairs), default=None),
+936 |             "max_close_ms": max((x[1] for x in pairs), default=None),
+937 |             "ascending_violations": sum(b[0] <= a[0] for a, b in zip(pairs, pairs[1:])),
+    |                                                                  ^^^^^^^^^^^^^^^^^^^^^
+938 |             "gap_intervals": sum(max(0, (b[0] - a[0]) // width - 1)
+939 |                                  for a, b in zip(pairs, pairs[1:])),
+    |
+help: Add explicit value for parameter `strict=`
+
+zip-instead-of-pairwise: Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+   --> tests\unit\service\test_native_paper_order_records.py:937:66
+    |
+935 |             "min_open_ms": min((x[0] for x in pairs), default=None),
+936 |             "max_close_ms": max((x[1] for x in pairs), default=None),
+937 |             "ascending_violations": sum(b[0] <= a[0] for a, b in zip(pairs, pairs[1:])),
+    |                                                                  ^^^
+938 |             "gap_intervals": sum(max(0, (b[0] - a[0]) // width - 1)
+939 |                                  for a, b in zip(pairs, pairs[1:])),
+    |
+help: Replace `zip()` with `itertools.pairwise()`
+
+zip-without-explicit-strict: `zip()` without an explicit `strict=` parameter
+   --> tests\unit\service\test_native_paper_order_records.py:939:46
+    |
+937 |             "ascending_violations": sum(b[0] <= a[0] for a, b in zip(pairs, pairs[1:])),
+938 |             "gap_intervals": sum(max(0, (b[0] - a[0]) // width - 1)
+939 |                                  for a, b in zip(pairs, pairs[1:])),
+    |                                              ^^^^^^^^^^^^^^^^^^^^^
+940 |             "alignment_violations": sum(a % width != 0 or b != a + width - 1 for a, b in pairs),
+941 |             "close_after_requested_end": sum(b > end_ms for _, b in pairs)
+    |
+help: Add explicit value for parameter `strict=`
+
+zip-instead-of-pairwise: Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+   --> tests\unit\service\test_native_paper_order_records.py:939:46
+    |
+937 |             "ascending_violations": sum(b[0] <= a[0] for a, b in zip(pairs, pairs[1:])),
+938 |             "gap_intervals": sum(max(0, (b[0] - a[0]) // width - 1)
+939 |                                  for a, b in zip(pairs, pairs[1:])),
+    |                                              ^^^
+940 |             "alignment_violations": sum(a % width != 0 or b != a + width - 1 for a, b in pairs),
+941 |             "close_after_requested_end": sum(b > end_ms for _, b in pairs)
+    |
+help: Replace `zip()` with `itertools.pairwise()`
+
+line-too-long: Line too long (119 > 100)
+   --> tests\unit\service\test_native_paper_order_records.py:952:101
+    |
+950 |         events = sys.monitoring.events
+951 |         specs = (
+952 |             (BinanceMarketClient, "fetch_klines", 397, "PAGE_FETCH", events.PY_START | events.PY_RETURN | events.LINE),
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+953 |             (ReadClient, "get", 239, "PAGE_HTTP", events.PY_RETURN | events.LINE),
+954 |             (PagingWorker, "_read_page", 549, "PAGE_FAULT", events.LINE),
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\service\test_native_paper_order_records.py:956:101
+    |
+954 |             (PagingWorker, "_read_page", 549, "PAGE_FAULT", events.LINE),
+955 |             (PagingWorker, "_store_page", 620, "PAGE_STORE", events.PY_START | events.PY_RETURN),
+956 |             (CandleStore, "add_history", 816, "PAGE_ADD", events.PY_START | events.PY_RETURN | events.LINE),
+    |                                                                                                     ^^^^^^^^
+957 |             (_SourceOperations, "_complete", 762, "PAGE_PUBLISH", 0),
+958 |         )
+    |
+
+complex-structure: `_page_start` is too complex (13 > 12)
+   --> tests\unit\service\test_native_paper_order_records.py:990:9
+    |
+988 |         return None if slot is None else (slot, self.page_rows[slot])
+989 |
+990 |     def _page_start(self, code: CodeType, frame: FrameType) -> None:
+    |         ^^^^^^^^^^^
+991 |         label, local = self.page_codes[code], frame.f_locals
+992 |         task = asyncio.current_task()
+    |
+
+too-many-return-statements: Too many return statements (7 > 6)
+   --> tests\unit\service\test_native_paper_order_records.py:990:9
+    |
+988 |         return None if slot is None else (slot, self.page_rows[slot])
+989 |
+990 |     def _page_start(self, code: CodeType, frame: FrameType) -> None:
+    |         ^^^^^^^^^^^
+991 |         label, local = self.page_codes[code], frame.f_locals
+992 |         task = asyncio.current_task()
+    |
+
+line-too-long: Line too long (104 > 100)
+    --> tests\unit\service\test_native_paper_order_records.py:1048:101
+     |
+1046 |             fields = self._page_fields(value, KlinePage,
+1047 |                                       ("bars", "end_ms", "fetched_utc_ns", "forming_dropped"))
+1048 |             if (type(fields["fetched_utc_ns"]) is not int or type(fields["forming_dropped"]) is not bool
+     |                                                                                                     ^^^^
+1049 |                     or (fields["end_ms"] is not None and type(fields["end_ms"]) is not int)):
+1050 |                 raise ValueError("PAGE_RESULT_UNKNOWN")
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> tests\unit\service\test_native_paper_order_records.py:1060:101
+     |
+1058 |             self.page_ids[id(value)] = slot
+1059 |         elif label == "PAGE_HTTP":
+1060 |             row["decoded_json"] = self._page_range(value, None, request["timeframe"], request["end_ms"])
+     |                                                                                                     ^^^^
+1061 |         elif label == "PAGE_STORE":
+1062 |             if value is not None and type(value) is not int:
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\unit\service\test_native_paper_order_records.py:1071:31
+     |
+1069 |                 raise ValueError("PAGE_MERGE_UNKNOWN")
+1070 |             row["history_merge"] = fields
+1071 |             self.page_bracket(False)
+     |                               ^^^^^
+1072 |             self.page_add_frame = None
+1073 |         elif label == "PAGE_PUBLISH":
+     |
+
+complex-structure: `_page_line` is too complex (13 > 12)
+    --> tests\unit\service\test_native_paper_order_records.py:1101:9
+     |
+1099 |             self.page_bracket_slot = None
+1100 |
+1101 |     def _page_line(self, code: CodeType, line: int, frame: FrameType) -> None:
+     |         ^^^^^^^^^^
+1102 |         current = self._page_current()
+1103 |         if current is None:
+     |
+
+line-too-long: Line too long (105 > 100)
+    --> tests\unit\service\test_native_paper_order_records.py:1113:101
+     |
+1111 |             row["pre_request_exchange"] = fields
+1112 |         elif label == "PAGE_HTTP" and line == 263:
+1113 |             fields = self._page_fields(local["response"], HttpResponse, ("status", "body", "elapsed_ms"))
+     |                                                                                                     ^^^^^
+1114 |             if (type(fields["status"]) is not int or type(fields["body"]) is not bytes
+1115 |                     or type(fields["elapsed_ms"]) is not int):
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\unit\service\test_native_paper_order_records.py:1130:35
+     |
+1128 |         elif label == "PAGE_ADD" and id(frame) == self.page_add_frame:
+1129 |             if line == 854:
+1130 |                 self.page_bracket(True)
+     |                                   ^^^^
+1131 |             elif line in (855, 857):
+1132 |                 self.page_bracket(False)
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\unit\service\test_native_paper_order_records.py:1132:35
+     |
+1130 |                 self.page_bracket(True)
+1131 |             elif line in (855, 857):
+1132 |                 self.page_bracket(False)
+     |                                   ^^^^^
+1133 |                 if line == 857:
+1134 |                     self.page_add_frame = None
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\unit\service\test_native_paper_order_records.py:1154:35
+     |
+1152 |             self.page_unknown = True
+1153 |             if self.page_shared_owned:
+1154 |                 self.page_bracket(False)
+     |                                   ^^^^^
+1155 |
+1156 |     def page_line(self, code: CodeType, line: int) -> None:
+     |
+
+line-too-long: Line too long (119 > 100)
+    --> tests\unit\service\test_native_paper_order_records.py:1162:101
+     |
+1160 |     def page_data(self) -> dict[str, object]:
+1161 |         complete = bool(self.page_rows) and all(
+1162 |             all(name in row for name in ("http_receipt", "decoded_json", "kline_page", "history_merge", "publication"))
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+1163 |             for row in self.page_rows
+1164 |         )
+     |
+
+line-too-long: Line too long (119 > 100)
+    --> tests\unit\service\test_native_paper_order_records.py:1167:101
+     |
+1165 |         return {"enabled": self.observe_pages,
+1166 |                 "grade": "UNMEASURED" if not self.observe_pages else
+1167 |                 "COMPLETE_TO_SNAPSHOT" if complete and not self.page_unknown and not self.page_overflow else "UNKNOWN",
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+1168 |                 "overflow": self.page_overflow, "unsupported_or_ambiguous": self.page_unknown,
+1169 |                 "rows": self.page_rows if self.observe_pages else None,
+     |
+
+too-many-statements: Too many statements (55 > 50)
+    --> tests\unit\service\test_native_paper_order_records.py:1254:5
+     |
+1253 | @contextmanager
+1254 | def _observe_original_http(
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+1255 |     transport: Httpx2Transport, *, observe_cost: bool = True, observe_pages: bool = False
+1256 | ) -> Iterator[_OriginalHttpObservation]:
+     |
+
+unnecessary-dict-comprehension-for-iterable: [*] Unnecessary dict comprehension for iterable; use `dict.fromkeys` instead
+    --> tests\unit\service\test_native_paper_order_records.py:1307:19
+     |
+1305 |             installed_callbacks.append(event)
+1306 |         flags = sys.monitoring.events.PY_START | sys.monitoring.events.PY_RETURN
+1307 |         desired = {code: flags for code in codes} | page_masks
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1308 |         for code, mask in desired.items():
+1309 |             if mask:
+     |
+help: Replace with `dict.fromkeys(iterable)`)
+     |
+1306 |         flags = sys.monitoring.events.PY_START | sys.monitoring.events.PY_RETURN
+     -         desired = {code: flags for code in codes} | page_masks
+1307 +         desired = dict.fromkeys(codes, flags) | page_masks
+1308 |         for code, mask in desired.items():
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\unit\service\test_native_paper_order_records.py:1337:38
+     |
+1335 |             timer.join(timeout=1)
+1336 |         if observation.page_shared_owned:
+1337 |             observation.page_bracket(False)
+     |                                      ^^^^^
+1338 |         for code in installed_codes:
+1339 |             sys.monitoring.set_local_events(tool, code, 0)
+     |
+
+line-too-long: Line too long (113 > 100)
+    --> tests\unit\service\test_native_paper_order_records.py:1525:101
+     |
+1523 |         _declared_history_peer(initial) as pages,
+1524 |         _declared_native_streams(active, initial),
+1525 |         _observe_original_http(http_owner, observe_cost=observe_cost, observe_pages=observe_pages) as http_trace,
+     |                                                                                                     ^^^^^^^^^^^^^
+1526 |     ):
+1527 |         async with case.wiring.paper_runtime(case.clock) as market:
+     |
+
+Found 28 errors.
+[*] 2 fixable with the `--fix` option (4 hidden fixes can be enabled with the `--unsafe-fixes` option).

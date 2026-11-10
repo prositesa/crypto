@@ -1,0 +1,213 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -rP tests/unit/deploy/test_si9_route_b_controls.py::test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_refuses_same_byte_held_inode_replacement_before_bootstrap
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word _
+
+tmp_path = PosixPath('/scratch/basetemp/test_step4_original_bound_serv0')
+
+    @pytest.mark.skipif(sys.platform != "linux", reason="native Linux vault, fork, sockets and /proc")
+    def test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word(
+        tmp_path: Path,
+    ) -> None:
+        """Step 4 (b), critique B1 / Root Q11: ending before the first status is a PRODUCT DEFECT."""
+        tables = _si9b_tables()
+        world = _step4_world(tmp_path)
+>       served = _step4_exec_serve(world, tmp_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_si9_route_b_controls.py:4813: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_si9_route_b_controls.py:4727: in _step4_exec_serve
+    original = _step4_exec_capture(world, base) if captured is None else captured
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/deploy/test_si9_route_b_controls.py:4665: in _step4_exec_capture
+    "images": _step4_exec_images(base),
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+base = PosixPath('/scratch/basetemp/test_step4_original_bound_serv0')
+
+    def _step4_exec_images(base: Path) -> dict[str, list[int]]:
+        """Only the existing test world's fixed held/state identities, never private file bytes."""
+        names = (
+            "releases/INIT_INTENT",
+            "trust/pins.json",
+            "releases/INIT_BASIS",
+            "state",
+            "state/vault.tv1",
+            "state/vault.tv1.prev",
+            "state/vault.lock",
+            "state/sbox.db",
+        )
+        images = {}
+        for name in names:
+            info = (base / name).lstat()
+            assert info.st_uid == os.getuid()
+            if name == "state":
+                assert stat.S_ISDIR(info.st_mode)
+                images[name] = [info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid]
+            else:
+                assert stat.S_ISREG(info.st_mode)
+>               assert info.st_nlink == 1
+E               assert 2 == 1
+E                +  where 2 = os.stat_result(st_mode=33152, st_ino=314582, st_dev=2096, st_nlink=2, st_uid=1000, st_gid=1000, st_size=585, st_atime=1794295487, st_mtime=1794295487, st_ctime=1794295487).st_nlink
+
+tests/unit/deploy/test_si9_route_b_controls.py:4644: AssertionError
+_________ test_step4_state_name_pins_equal_the_measured_original_sets __________
+
+tmp_path = PosixPath('/scratch/basetemp/test_step4_state_name_pins_equ0')
+
+    @pytest.mark.skipif(sys.platform != "linux", reason="native Linux vault, fork, sockets and /proc")
+    def test_step4_state_name_pins_equal_the_measured_original_sets(tmp_path: Path) -> None:
+        """The post-init and post-serve sb/state names are pinned ONLY from this measurement."""
+        tables = _si9b_tables()
+        world = _step4_world(tmp_path)
+>       served = _step4_exec_serve(world, tmp_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_si9_route_b_controls.py:4830: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_si9_route_b_controls.py:4727: in _step4_exec_serve
+    original = _step4_exec_capture(world, base) if captured is None else captured
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/deploy/test_si9_route_b_controls.py:4665: in _step4_exec_capture
+    "images": _step4_exec_images(base),
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+base = PosixPath('/scratch/basetemp/test_step4_state_name_pins_equ0')
+
+    def _step4_exec_images(base: Path) -> dict[str, list[int]]:
+        """Only the existing test world's fixed held/state identities, never private file bytes."""
+        names = (
+            "releases/INIT_INTENT",
+            "trust/pins.json",
+            "releases/INIT_BASIS",
+            "state",
+            "state/vault.tv1",
+            "state/vault.tv1.prev",
+            "state/vault.lock",
+            "state/sbox.db",
+        )
+        images = {}
+        for name in names:
+            info = (base / name).lstat()
+            assert info.st_uid == os.getuid()
+            if name == "state":
+                assert stat.S_ISDIR(info.st_mode)
+                images[name] = [info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid]
+            else:
+                assert stat.S_ISREG(info.st_mode)
+>               assert info.st_nlink == 1
+E               assert 2 == 1
+E                +  where 2 = os.stat_result(st_mode=33152, st_ino=314684, st_dev=2096, st_nlink=2, st_uid=1000, st_gid=1000, st_size=585, st_atime=1794295487, st_mtime=1794295487, st_ctime=1794295487).st_nlink
+
+tests/unit/deploy/test_si9_route_b_controls.py:4644: AssertionError
+___ test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_step4_clean_exec_serves_s0')
+
+    @pytest.mark.skipif(sys.platform != "linux", reason="native Linux exec, fork and existing state")
+    def test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure(tmp_path: Path) -> None:
+        from trader_safebox.selftest import FD_FREE_MIN, NOFILE  # noqa: PLC0415
+    
+        world = _step4_world(tmp_path)
+        tables = _si9b_tables()
+        owned: list[int] = []
+        try:
+            for _ in range(128):
+                owned.extend(os.pipe())
+            assert len(owned) == 256
+>           served = _step4_exec_serve(world, tmp_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_si9_route_b_controls.py:4873: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_si9_route_b_controls.py:4727: in _step4_exec_serve
+    original = _step4_exec_capture(world, base) if captured is None else captured
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/deploy/test_si9_route_b_controls.py:4665: in _step4_exec_capture
+    "images": _step4_exec_images(base),
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+base = PosixPath('/scratch/basetemp/test_step4_clean_exec_serves_s0')
+
+    def _step4_exec_images(base: Path) -> dict[str, list[int]]:
+        """Only the existing test world's fixed held/state identities, never private file bytes."""
+        names = (
+            "releases/INIT_INTENT",
+            "trust/pins.json",
+            "releases/INIT_BASIS",
+            "state",
+            "state/vault.tv1",
+            "state/vault.tv1.prev",
+            "state/vault.lock",
+            "state/sbox.db",
+        )
+        images = {}
+        for name in names:
+            info = (base / name).lstat()
+            assert info.st_uid == os.getuid()
+            if name == "state":
+                assert stat.S_ISDIR(info.st_mode)
+                images[name] = [info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid]
+            else:
+                assert stat.S_ISREG(info.st_mode)
+>               assert info.st_nlink == 1
+E               assert 2 == 1
+E                +  where 2 = os.stat_result(st_mode=33152, st_ino=314719, st_dev=2096, st_nlink=2, st_uid=1000, st_gid=1000, st_size=585, st_atime=1794295488, st_mtime=1794295488, st_ctime=1794295488).st_nlink
+
+tests/unit/deploy/test_si9_route_b_controls.py:4644: AssertionError
+_ test_step4_clean_exec_refuses_same_byte_held_inode_replacement_before_bootstrap _
+
+tmp_path = PosixPath('/scratch/basetemp/test_step4_clean_exec_refuses_0')
+
+    @pytest.mark.skipif(sys.platform != "linux", reason="native Linux exec and original held inodes")
+    def test_step4_clean_exec_refuses_same_byte_held_inode_replacement_before_bootstrap(
+        tmp_path: Path,
+    ) -> None:
+        world = _step4_world(tmp_path)
+>       captured = _step4_exec_capture(world, tmp_path)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_si9_route_b_controls.py:4898: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_si9_route_b_controls.py:4665: in _step4_exec_capture
+    "images": _step4_exec_images(base),
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+base = PosixPath('/scratch/basetemp/test_step4_clean_exec_refuses_0')
+
+    def _step4_exec_images(base: Path) -> dict[str, list[int]]:
+        """Only the existing test world's fixed held/state identities, never private file bytes."""
+        names = (
+            "releases/INIT_INTENT",
+            "trust/pins.json",
+            "releases/INIT_BASIS",
+            "state",
+            "state/vault.tv1",
+            "state/vault.tv1.prev",
+            "state/vault.lock",
+            "state/sbox.db",
+        )
+        images = {}
+        for name in names:
+            info = (base / name).lstat()
+            assert info.st_uid == os.getuid()
+            if name == "state":
+                assert stat.S_ISDIR(info.st_mode)
+                images[name] = [info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid]
+            else:
+                assert stat.S_ISREG(info.st_mode)
+>               assert info.st_nlink == 1
+E               assert 2 == 1
+E                +  where 2 = os.stat_result(st_mode=33152, st_ino=314732, st_dev=2096, st_nlink=2, st_uid=1000, st_gid=1000, st_size=585, st_atime=1794295488, st_mtime=1794295488, st_ctime=1794295488).st_nlink
+
+tests/unit/deploy/test_si9_route_b_controls.py:4644: AssertionError
+4 failed in 2.65s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-10T07:24:16.311379+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 111536, "steps": {"snapshot": {"exit": 0, "seconds": 25.6, "tail": "{\"files\": 2509, \"directories\": 203, \"skipped\": 0}", "files": 2509, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 4.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word", "kind": "failed", "fingerprint": "99ce370f71624b0353d136b2b2f9314fd17bd4657ed0e175ba73b0db5579b1f6", "lines": ["E               assert 2 == 1", "E                +  where 2 = os.stat_result(st_mode=33152, st_ino=314582, st_dev=2096, st_nlink=2, st_uid=1000, st_gid=1000, st_size=585, st_atime=1794295487, st_mtime=1794295487, st_ctime=1794295487).st_nlink"]}, {"id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets", "kind": "failed", "fingerprint": "0584baab0fbaad674f3da0422436cf4fb9c0073957e85ecef36989e8f434497c", "lines": ["E               assert 2 == 1", "E                +  where 2 = os.stat_result(st_mode=33152, st_ino=314684, st_dev=2096, st_nlink=2, st_uid=1000, st_gid=1000, st_size=585, st_atime=1794295487, st_mtime=1794295487, st_ctime=1794295487).st_nlink"]}, {"id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure", "kind": "failed", "fingerprint": "6942eedfb9a232d6f8b95f97b9b3da148a6f38b031bc54d8a8f60a90e4c77d5b", "lines": ["E               assert 2 == 1", "E                +  where 2 = os.stat_result(st_mode=33152, st_ino=314719, st_dev=2096, st_nlink=2, st_uid=1000, st_gid=1000, st_size=585, st_atime=1794295488, st_mtime=1794295488, st_ctime=1794295488).st_nlink"]}, {"id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_refuses_same_byte_held_inode_replacement_before_bootstrap", "kind": "failed", "fingerprint": "5f3170ea2b71d42c758b9d72a53fb3b3ef2a9cc083286e5fc83ecd614a3df2df", "lines": ["E               assert 2 == 1", "E                +  where 2 = os.stat_result(st_mode=33152, st_ino=314732, st_dev=2096, st_nlink=2, st_uid=1000, st_gid=1000, st_size=585, st_atime=1794295488, st_mtime=1794295488, st_ctime=1794295488).st_nlink"]}], "skips": {}, "skip_ids": {}}}}}

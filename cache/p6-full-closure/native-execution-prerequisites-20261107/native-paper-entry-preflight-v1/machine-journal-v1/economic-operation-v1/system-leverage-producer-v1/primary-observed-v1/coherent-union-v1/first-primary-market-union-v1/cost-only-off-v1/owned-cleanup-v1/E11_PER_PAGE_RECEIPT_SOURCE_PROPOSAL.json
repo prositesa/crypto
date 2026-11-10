@@ -1,0 +1,258 @@
+{
+  "format": "e11.current_paper.per_page_receipt.readonly_proposal.v1",
+  "status": "READONLY_CONCRETE_TEST_PROPOSAL_NO_CODE_NO_RUN",
+  "head": "748c1b2e65d766e2bfc430f0338cf8c9346f3976",
+  "raw": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-COSTONLY-OFF-748C1B2E-ARM-A.raw.log",
+    "sha256": "d5b3cd6f4656f8ef0cd2c536bce206f89d8c6b72d25d9d5fa9dc4fc6b69050b4",
+    "first_failure_line": 996,
+    "bytes": 106392
+  },
+  "source_inputs": {
+    "src/trader/adapters/binance/market_client.py": {
+      "sha256": "c71915ee4a597273644ba259ddcdf70c21efad3b2ce946b82956286e71bdb19e",
+      "definitions": [
+        {
+          "name": "BinanceMarketClient.fetch_klines",
+          "first_line": 397,
+          "last_line": 430,
+          "AST_sha256": "d4f653551481c16a573698e038d09b5fd101cec6c93142f4556962740f41c93c"
+        }
+      ]
+    },
+    "src/trader/adapters/binance/client.py": {
+      "sha256": "a2eb1eb443a537acf849b1bdede91a40da85706266cc07c24bce34e46f770b45",
+      "definitions": [
+        {
+          "name": "ReadClient.get",
+          "first_line": 239,
+          "last_line": 263,
+          "AST_sha256": "48c42cbd9514efe970d9a31da61d710c5f5b9b60d5a7bf3cc9a58d53fd3f23b9"
+        }
+      ]
+    },
+    "src/trader/marketdata/history.py": {
+      "sha256": "f1f9a91cff6548a45fc0e8d19e9a843e2be80333e855971d9d81a4ffb89d917e",
+      "definitions": [
+        {
+          "name": "PagingWorker._read_page",
+          "first_line": 549,
+          "last_line": 575,
+          "AST_sha256": "d047de8c0f5b252aff27ead1fc5fd9c1ffe8a581d5586ce8a67697f1d6679cc9"
+        },
+        {
+          "name": "PagingWorker._store_page",
+          "first_line": 620,
+          "last_line": 645,
+          "AST_sha256": "f1ee3b9872b307a3f6cf003e1e0611e9bb3d5fe34f2c33263b58e04ad6d03490"
+        }
+      ]
+    },
+    "src/trader/marketdata/candle_store.py": {
+      "sha256": "8ef1116b0acb528a48c0aa356e9c873dd3ed78b1f82908fae309ba6de0a34939",
+      "definitions": [
+        {
+          "name": "CandleStore._complete_source_series",
+          "first_line": 686,
+          "last_line": 695,
+          "AST_sha256": "157231c5302c419c57ffb20f3f5291ad6cf77250582c3c2229741da868f4ca90"
+        },
+        {
+          "name": "CandleStore.add_history",
+          "first_line": 816,
+          "last_line": 861,
+          "AST_sha256": "0106730e6ef2ddb9b2a524d19ca9701014aee186ae5427a1bea4cd6afb0242d3"
+        }
+      ]
+    },
+    "src/trader_domain/market_source.py": {
+      "sha256": "64608b45dc8252b1c916355d78465c6c36233ccc72f63aa442c4a6b7de5b2326",
+      "definitions": [
+        {
+          "name": "_SourceOperations._complete",
+          "first_line": 762,
+          "last_line": 777,
+          "AST_sha256": "07466c9269d29c6a2fa3d8a7f270f128810de15e56d99832db898b6577e357f1"
+        }
+      ]
+    },
+    "src/trader_domain/market_models.py": {
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "definitions": [
+        {
+          "name": "KlineBar",
+          "first_line": 492,
+          "last_line": 544,
+          "AST_sha256": "6a7ee68cce0e39755405d68440789348b2df0bb122e4b27e1ad639156e6116bf"
+        },
+        {
+          "name": "KlinePage",
+          "first_line": 553,
+          "last_line": 592,
+          "AST_sha256": "473e7fdd2313446832fe7466ca854b63b43d244c24ea9ce8845cdb46ad57df45"
+        }
+      ]
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "sha256": "fa9c603b3a3b1c09c99c554f4366e1dfa9a00339f6211d5f942eac479d4d2bd1",
+      "definitions": [
+        {
+          "name": "_declared_history_peer",
+          "first_line": 419,
+          "last_line": 474,
+          "AST_sha256": "a124bcf914d334757b7f2587d54291ff91ff20c9f8e3e0bd46609698d17c32b0"
+        },
+        {
+          "name": "_OriginalHttpObservation",
+          "first_line": 836,
+          "last_line": 922,
+          "AST_sha256": "53b12975a137a3657f2c9759e77c00a2a141ebaf83f613427c61d1aa710521c6"
+        },
+        {
+          "name": "_observe_original_http",
+          "first_line": 926,
+          "last_line": 1014,
+          "AST_sha256": "3b5492184d8147dfc1526d96fa2e2692240819010ec09364a0a5ed3585021bd1"
+        },
+        {
+          "name": "_controlled_manual_chain",
+          "first_line": 1161,
+          "last_line": 1538,
+          "AST_sha256": "22753397f881e384ee32e076b3c4999e7e96418250e21ba3dd9cfb82c8e52bff"
+        }
+      ]
+    }
+  },
+  "actual_new_frontier": {
+    "stage": "controlled_manual_chain1374 AFTER initial_active_case yield; preP4/PRIMARY/MARKET",
+    "coverage_D1": 0,
+    "handler_calls": 3,
+    "handler_critical15m1h4h1d_counts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "boot_complete": 0,
+    "boot_pages_counter": 0,
+    "book": "BUFFERING88",
+    "snapshot_requested_loaded_timeout": [
+      2,
+      0,
+      1
+    ],
+    "watch_added": 1,
+    "loop_p99_ms": 3778,
+    "loop_samples": 16,
+    "breadth_scored_bad": [
+      61,
+      61
+    ],
+    "mark_age_ms_PASS": 1041,
+    "connection_silence_ms_FAIL": 4938,
+    "HTTP_trace_overflow": true,
+    "cost_observer_enabled": false,
+    "cost_measurement": "UNMEASURED",
+    "cost_metrics": null,
+    "actual_global": 0,
+    "actual_HTTP5": [
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
+    "actual_COST3": [
+      0,
+      0,
+      0
+    ]
+  },
+  "bounded_conclusion": "Current COST_ONLY_OFF is not fully observerfree: HTTP5 active, costs None. Disabling cost alone is insufficient in actualcurrent run. No sole observer/CPU/TCP/input-calendar cause proven, and no cross-label speed comparison claimed.",
+  "existing_gaps": [
+    "handler pages.append runs before responsewrite: not client receipt",
+    "keeper bootstrap_pages updates only after wholebootstrap taskdone:0 doesnot prove no pageaccepted",
+    "HTTP trace has no endpoint/pagejoin andoverflowtrue",
+    "No original requestedUTC/pre-requestExchangeNow/actualHttpResponse/decodedKlinePage/HistoryMerge/publication status joined in currentfailure"
+  ],
+  "minimal_test_nodes": {
+    "tests/unit/service/test_native_paper_order_records.py": [
+      "_OriginalHttpObservation boundedpage DATA projection/masks only",
+      "_observe_original_http new defaultFalse observe_pages; fixedlocalCode callbacks only",
+      "_controlled_manual_chain forwardflag andappend pageDATA plus existing boundedhandler ranges to same failuremessage; no oracle/predicatechange"
+    ],
+    "tests/unit/service/test_native_paper_system_journal.py": [
+      "_actual_setting_chain keywordforward only"
+    ],
+    "tests/unit/service/test_native_paper_market_refresh.py": [
+      "_actual_primary keywordforward; ONLYsame failedpositive observe_pages=True whileobserve_cost=False"
+    ]
+  },
+  "six_monitored_original_codes": [
+    {
+      "code": "BinanceMarketClient.fetch_klines",
+      "path": "src/trader/adapters/binance/market_client.py",
+      "events": "START/RETURN and fixedLINE411 after original_exchange_time",
+      "data": "exactsymbol/frame/limit/end_ms; originalnow.now_ms/uncertainty_ms; RETURN originalKlinePage fields only"
+    },
+    {
+      "code": "ReadClient.get",
+      "path": "src/trader/adapters/binance/client.py",
+      "events": "fixedLINE263 after original_send BEFORE_interpret +RETURN; retainonly same activeCandleTask",
+      "data": "actualHttpResponse.status,bodybytecount,elapsed_ms; RETURN actualdecodedJSON rowcount/UTCscalar endpoints; no body/header/querydump"
+    },
+    {
+      "code": "PagingWorker._read_page",
+      "path": "src/trader/marketdata/history.py",
+      "events": "fixedLINE565 inside original exceptMarketRestError",
+      "data": "only actualfault enum/refusals/attempts andrequestcoords; neverexceptionmessage/args/repr; no addedcatch/retry"
+    },
+    {
+      "code": "PagingWorker._store_page",
+      "path": "src/trader/marketdata/history.py",
+      "events": "START/RETURN",
+      "data": "same originaldecodedpage ordinal/identity association; originaljobcoords; actualreturnintorNone"
+    },
+    {
+      "code": "CandleStore.add_history",
+      "path": "src/trader/marketdata/candle_store.py",
+      "events": "START/RETURN plus fixedLINE854/855/857",
+      "data": "onlydirect original_store_page caller; originalCandleUTC/count; RETURN actualHistoryMerge added/unchanged/replaced/refused/trimmed"
+    },
+    {
+      "code": "_SourceOperations._complete",
+      "path": "src/trader_domain/market_source.py",
+      "events": "RETURN temporarily enabled ONLY inside actualadd_history LINE854; cleared LINE855 ororiginalexcept857",
+      "data": "onlydirect defining_complete_source_series caller andsame synchronouspage scope; actualnativeenum PUBLISHED/STALE/UNKNOWN. Sharedmark/quality completions NOT globally observed"
+    }
+  ],
+  "scope_safety": "Six fixedCode identities; no globalset_events. Shared_complete mask is zero except synchronous add_history publication bracket afteroriginalmerge; explicitexception857 also retires it before_abort. Check exactCode/line/directcaller/nativeDATAclasses/Cslot descriptors before any donated getter. Own successfulmask/callback installation only, qualified0global/HTTP5held/COST3zero, same originalexception andunconditionalownretirement. Unsupported/missing/nested/ambiguous brackets UNKNOWN, not permission or success.",
+  "output_projection": {
+    "unit": "atmost32 originalclient-page invocations, fixedslot stagefields; no unbounded eventstream",
+    "join": "existing sameTask ordinal plus originalrequestcoords; internaloriginalpage identity associates fetchRETURN->_store_page without retaining/printing objects/addresses. Ambiguous/reused IDs UNKNOWN.",
+    "actual_query": "endTime+interval+limit only. No startTime is sent. Do not invent derivedlowerbound as actualquery.",
+    "UTC": "originalpre-requestExchangeNow/uncertainty; returnedKlinePage.end_ms/fetched_utc_ns; raw/decodedcount andmin/maxopen/close; first2/last2 exactUTCpairs plusascending/gap/alignment/close-after-end violationcounts. No fullprice/volume/rowbody.",
+    "handler": "emit existingpages[:32] triples as HANDLER_GENERATED separately, overflowUNKNOWN; neverrename asreceipt.",
+    "history": "actualHistoryMerge +scopedoriginalMarketSourcePublishStatus atthat event; not current-read grant, SQLiteFULL or financialreceipt",
+    "failclosed": "unsupportedtype/overflow/missingevent=>UNKNOWN. A missingRETURN only means notobserved, not inferredfailureorlastclause."
+  },
+  "decision_matrix": [
+    "No actualReadClient HTTP receipt beforecut: upstream request/transport/scheduling boundary remains unresolved; no TCPcauseguess",
+    "HTTP receipt observed but no JSONreturn: originalinterpret/JSON acceptance incomplete orfault; error enum ifobserved",
+    "JSONreturn but no KlinePage: originaltradebar parsing/dropforming/model boundary incomplete orfault; preserve originalUTCcut",
+    "KlinePage then no add_history: PagingWorker conversion/filter/ordering path; only originalreturnedcounts/faults classify",
+    "HistoryMerge returned then publicationSTALE: internalmerge doesnot constitute nativeSourcepublication; preserve actualrefusal",
+    "PublicationPUBLISHED but later qualityhistory missing: eventtruth retained; further currentness/coverage path remainsOPEN, no rebase/retry"
+  ],
+  "unchanged": [
+    "all products/financialmath/Root/Clockguards/sourceauthority",
+    "61peer payload/cadence andHTTP/WS/budgets",
+    "original30s cutoff andall waits/retries",
+    "HTTP5weaktrace caps/timer10s",
+    "COST3 remainsOFF/None",
+    "same originalpayloads/assertions/lifetime/cleanup",
+    "no Source/WriterSQL/newRootreads/clockresample/API/fees/PnL/approval/copy optimization"
+  ],
+  "proof_before_native": "Recon authors onlyafterRoot exact3TEST-node lease. Freeze/inverse/statics/reservedliteral selectors; actualnative monitoring support/ownedmask brackets andscalartypeprojection mustqualify, no HOST3.14.6=>Native3.14.8 inference. OriginalfailedONE onlyafterRootqueue; allpreviousREDs retained. No per-stage timing/performance acceptance from diagnostic.",
+  "next": "Root concrete DATAlease/disposition, thenRecon sameclaimedtask authoring. E11 owns no sharedSource or diagnostic edits here."
+}

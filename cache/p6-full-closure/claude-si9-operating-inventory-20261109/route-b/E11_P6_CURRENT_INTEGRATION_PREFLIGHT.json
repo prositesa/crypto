@@ -1,0 +1,349 @@
+{
+  "actual_changed_paths": {
+    "route_checkpoint": [
+      "M\tAGENTS.md",
+      "M\tdocs/HANDOFF.md",
+      "M\tdocs/spec/dev-error-protection.md",
+      "A\tdocs/spec/mistakes-ledger.md",
+      "M\tscripts/linux_gate.py",
+      "M\tscripts/linux_si9_root_control.py",
+      "A\ttests/unit/deploy/test_si9_route_b_controls.py",
+      "M\ttests/unit/scaffold/test_linux_gate_router.py",
+      "M\ttests/unit/scaffold/test_linux_si9_root_control.py"
+    ],
+    "route_test_successor": [
+      "M\tAGENTS.md",
+      "M\tdocs/HANDOFF.md",
+      "M\tdocs/spec/dev-error-protection.md",
+      "M\tdocs/spec/mistakes-ledger.md",
+      "M\ttests/unit/deploy/test_si9_route_b_controls.py"
+    ],
+    "s2s3": [
+      "M\tscripts/linux_gate.py",
+      "M\tscripts/linux_si9_root_control.py",
+      "A\ttests/unit/scaffold/test_linux_gate_precondition.py",
+      "M\ttests/unit/scaffold/test_linux_gate_retire.py"
+    ],
+    "si8_docs": [
+      "M\tAGENTS.md",
+      "M\tdeploy/router/safebox_state.py",
+      "M\tdeploy/router/supervisor_image.py",
+      "M\tdocs/HANDOFF.md",
+      "A\tdocs/spec/mistakes-ledger.md",
+      "M\tsrc/trader_safebox/approve/pairing.py",
+      "M\tsrc/trader_safebox/data/MANIFEST.toml",
+      "M\tsrc/trader_safebox/sbx.py",
+      "M\ttests/safebox/approve/test_pairing.py",
+      "A\ttests/safebox/approve/test_pairing_root_reference.py",
+      "A\ttests/safebox/approve/test_sbx_si8.py",
+      "A\ttests/unit/deploy/test_safebox_pair_client.py",
+      "M\ttests/unit/deploy/test_sbox_health.py"
+    ]
+  },
+  "at_utc": "2026-11-10 07:28:39 UTC",
+  "dag": {
+    "init_is_ancestor_of": [
+      "s2s3",
+      "route_checkpoint",
+      "route_test_successor"
+    ],
+    "ordinary_order": [
+      "continue PR166 original8e96",
+      "ordinary merge S2S3 exact38148d4",
+      "ordinary merge Root-dispositioned RouteB successor858d998 (fixed7a checkpoint retained)",
+      "ordinary merge SI8 docs carrier f912 (contains actual268 source)",
+      "resolve only declared health/doc conflicts and qualify the resulting exact candidate"
+    ],
+    "s2s3_route_merge_base": "8e96edfe40701ad4d4504073d46d5d563a830023",
+    "s2s3_route_neither_ancestor": true,
+    "si8_source_is_parent_of_docs_carrier": true,
+    "si8_vs_init_s2s3_route_common": "b34786de5bd9f754de841901d290829eb8bfb784"
+  },
+  "effective_scope": {
+    "precedence": {
+      "anchors": [
+        "45-49 Linux-only runtime",
+        "Q-SI3-1/A3 own Linux Kernel/vault until SI9"
+      ],
+      "observed_sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "path": "docs/spec/RULES-PRECEDENCE.md"
+    },
+    "priority": "Existing Phase5/6 completion and final coherent carrier; no later-phase/new grant/operator release",
+    "si_design": {
+      "anchors": [
+        "SI8",
+        "SI9",
+        "4.4 private Root pairing wrappers",
+        "4.8 actual pairing/device approval"
+      ],
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md",
+      "sha256": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d"
+    }
+  },
+  "existing_evidence_limits": [
+    "Reuse Source review/inverse/gates only at their recorded exact inputs; focused pass never qualifies current merged whole gate.",
+    "S2S3 current record-only2278PASS+approvedskip and RouteB earlier2377PASS+approvedskip remain bounded historical component receipts.",
+    "RouteA native8e96 component pass remains held; no new installed image acceptance inferred.",
+    "SI8 actual new98 and health18 are separate bounded receipts; current native116 source268 was still running in Root queue at this preflight.",
+    "Root P6 A/B7136PASS14FAIL retained; no final coherent all-green claim.",
+    "UID858d source-only/static proof,4new cases UNRUN, Root review/disposition pending at this packet."
+  ],
+  "finite_next_step": "Root ordinary integrates in the listed order and adopts the proven shared health adaptation under its existing claim. Preserve all conflict stages and old receipts; qualify the exact merged source and then decide the new image/context/KIT dependency. E11 made no source or readiness change.",
+  "format": "crypto.e11.p6-current-integration-preflight.v1",
+  "github_readonly": {
+    "baseRefName": "main",
+    "draft": true,
+    "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+    "headRefName": "claude/p6-si9-init",
+    "mergeStateStatus": "CLEAN",
+    "mergeable": "MERGEABLE",
+    "not_ready_or_acceptance": true,
+    "number": 166,
+    "observed_baseRefOid": "b5e0d27a90aeac351747a6471ef248f39d221a8f",
+    "state": "OPEN",
+    "url": "https://github.com/prositesa/crypto/pull/166"
+  },
+  "heads": {
+    "common": {
+      "head": "b34786de5bd9f754de841901d290829eb8bfb784",
+      "parents": [
+        "3a377af5f1b431ae1a7df01b0e7745e31a9e7810"
+      ],
+      "subject": "SI9: the SI7 production-seams pin follows main's _serve_main route",
+      "tree": "c683572f5bb5cd09b6a8b978744ee07df944ae71"
+    },
+    "init": {
+      "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+      "parents": [
+        "fa106bced349e4925ac18aa47efc13ac8113aac8"
+      ],
+      "subject": "SI9 adv12 cofactor review notes: closed FAILED word set, truthful docstring, Q4 order test",
+      "tree": "348a3c40b7dbecfc4414b638536aff17c461129b"
+    },
+    "route_checkpoint": {
+      "head": "7a305df31324c0a364dd3d6f53c590f7ae853b2a",
+      "parents": [
+        "738824eac3f5ffe58ac237f4f84ae22fa76ab498"
+      ],
+      "subject": "test: expose bounded Step4 FD scalars and owned pressure",
+      "tree": "2b575fbcdab49eaeb5ad540268b2c4af9567fe19"
+    },
+    "route_test_successor": {
+      "head": "858d998056b09fab8f422e16a497b392515da9ab",
+      "parents": [
+        "fb1da1d2b1f1521f9026996b06db3c9f360d2a6c"
+      ],
+      "subject": "test: isolate Step4 through authenticated same-state exec",
+      "tree": "9d3b319b638fc059c7e1357c81f71d0214be0e23"
+    },
+    "s2s3": {
+      "head": "38148d4c0f1b03c2e1d2ceb2c009791c0e9354da",
+      "parents": [
+        "a1a9f7147923b2edf994c7de3966ff7345110eb7"
+      ],
+      "subject": "SI9 precondition tests: closed Git DATA in s2, mkdir -p run root in FakeLinux (x86 legs RED)",
+      "tree": "5ed9be02276e4a6ebf8b6065ba3baa1233da9bd8"
+    },
+    "si8_docs": {
+      "head": "f912a7b55e54d82d8dffcc8703932675512d348b",
+      "parents": [
+        "2685664bf95d0b73d8c47cb3853c2a33b94f4fa7"
+      ],
+      "subject": "Record changed health 18 actual pass and retained pairing evidence",
+      "tree": "d41261371327dff3d3357b8a01312cf7a9b59ec0"
+    },
+    "si8_source": {
+      "head": "2685664bf95d0b73d8c47cb3853c2a33b94f4fa7",
+      "parents": [
+        "23c0a3ac92648e9d03ecd67356ee385f11d98685"
+      ],
+      "subject": "Bound inherited health test child sessions without changing pairing source",
+      "tree": "bc689a3cf35d0136a638c558b4783445c53de513"
+    }
+  },
+  "health_resolution": {
+    "bytes": 5277,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\E11_P6_HEALTH_CONFLICT_INVERSE.json",
+    "sha256": "9bc7ac037d855b82591c5a880d9bb5f957073dff2dac10c584edd83b84d3686b"
+  },
+  "kernel_image_and_context": {
+    "bytes": 9500,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\E11_P6_CONTEXT_INPUT_TABLE.json",
+    "sha256": "0634f2f97e86cff522f62c92758641ccea612077b56358165777f4fc8a74dd67"
+  },
+  "kit_historical_held": {
+    "actual_U0_transport_prepare_U1_RootACK": "NONE",
+    "archive_sha256": "2adc3a19761014842e4f50b82b7586a798a9df8a9566a2d9242d861cbe403573",
+    "closed_packet_sha256": "b5c788c0fbd176158a4b80b5f35c3cdb8ed6e17009af4a607a370163b9a67401",
+    "image_bytes": 168735744,
+    "is_not_current_coherent_stack_or_operator_approval": true,
+    "remaining_HOLD": [
+      "actual original carrier/Q3 mode/protection IDs",
+      "RouterOS getter/creation identity measurements",
+      "actual logging capacity/config/completeness (4096 design floor only)",
+      "actual closed ACK capture size",
+      "whole-container exit UNKNOWN",
+      "partial01 before genuine U1 original-ID capture remains debt"
+    ],
+    "run_R8": "52a28134",
+    "source_head": "bcfdeb5b693ce5e25fe0ed7d8bd30f6b1b6510b3"
+  },
+  "manifest": {
+    "actual_delta": [
+      {
+        "new": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/approve/pairing.py",
+          "sha256": "8e74191dd0210e86bb35bb8af0004d5901eeeecee783df1768b9c63b94e3cda5"
+        },
+        "new_hash_matches_actual_git": true,
+        "old": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/approve/pairing.py",
+          "sha256": "c9ffccd1905ce9c6fa5f04699976d7deed4d8dc693a02e0f57ac0c33ae96fad4"
+        },
+        "path": "src/trader_safebox/approve/pairing.py"
+      },
+      {
+        "new": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/sbx.py",
+          "sha256": "9912924d7104abcf5b865ad8d665d1ac080e425055a610117b6e44b272e3ee5b"
+        },
+        "new_hash_matches_actual_git": true,
+        "old": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/sbx.py",
+          "sha256": "00d0f1fc786fdcdbf8199d7effac77f4124884cae66a152b80ca12f15a4954e6"
+        },
+        "path": "src/trader_safebox/sbx.py"
+      },
+      {
+        "new": {
+          "kind": "FILE",
+          "path": "tests/safebox/approve/test_pairing.py",
+          "sha256": "1909ca57737e3a8e73af47e6f663d1845eccd1a9f4bfacf94b7b2c18fd30f2a0"
+        },
+        "new_hash_matches_actual_git": true,
+        "old": {
+          "kind": "FILE",
+          "path": "tests/safebox/approve/test_pairing.py",
+          "sha256": "bfd336a600d216254119f72f86c9710404905d6bf5685dbde608c835f9daf961"
+        },
+        "path": "tests/safebox/approve/test_pairing.py"
+      },
+      {
+        "new": {
+          "kind": "FILE",
+          "path": "tests/safebox/approve/test_pairing_root_reference.py",
+          "sha256": "26d72a6bb31edf2e8398587a0f90b2e3e99b7310b492adbd3f079f2d46a1b401"
+        },
+        "new_hash_matches_actual_git": true,
+        "old": null,
+        "path": "tests/safebox/approve/test_pairing_root_reference.py"
+      },
+      {
+        "new": {
+          "kind": "FILE",
+          "path": "tests/safebox/approve/test_sbx_si8.py",
+          "sha256": "5e61a5edb4caba8954a185340fee15973da91640d276cba5cf4863bf521933bf"
+        },
+        "new_hash_matches_actual_git": true,
+        "old": null,
+        "path": "tests/safebox/approve/test_sbx_si8.py"
+      }
+    ],
+    "no_manifest_repin_performed": true,
+    "old_rows": 327,
+    "si8_rows": 329
+  },
+  "only_new_affected_qualification_after_actual_union": [
+    "Exact all-source dependency/package/grant/config/doc/MANIFEST input qualification and current official default pregate on the frozen coherent source.",
+    "Health resolution inverse; current shared runner dependency/import contract and original18 affected payloads preserved, no automatic replay of already qualified unchanged22.",
+    "Changed Root IMAGE/SafeBox composition import/process-boundary/source-text/manifest checks chosen by actual affected closure (test_import_contracts_sb, test_process_boundaries, test_source_text, original source/MANIFEST checks).",
+    "Exact source pack / S2S3 record-only precondition bindings / RouteB parser+job+receipt+oracle plain-code AST135assert guards after the two-script merge.",
+    "Image context/bootstrap source census/Root install/custody/role/source-image byte joins for the coherent current product, under Root-owned required native/gate schedule.",
+    "ONE integrated review/final authoritative affected gates/final image+KIT/operator release remain Root-owned; no duplicate per-slice blocking requirement introduced."
+  ],
+  "owner": "Root integration; E11 bounded readonly preflight",
+  "preparation_limits": [
+    "Initial rg named two nonexistent guessed builder paths; corrected by rg --files to actual scripts/deploy paths. This was a readonly path lookup failure, not source/native failure.",
+    "An earlier broad image record output was truncated; selected keys and all32 actual context rows were reread before conclusions.",
+    "No moving author worktree read as qualified snapshot."
+  ],
+  "qualification": "SOURCE/DAG/AST/RETAINED-ARTIFACT READONLY ONLY; no source edits/new worktree/merge/index writes/test imports/tests/gates/native/build/repin/operator act",
+  "readonly_merge_predictions": {
+    "command_form": "git merge-tree --trivial-merge BASE OURS THEIRS (three-tree read-only mode, no --write-tree)",
+    "preservation": "Before real resolution archive every actual index stage plus source/hash; retain both live claims/rules/ledger/user decisions and historical failures. No reset/rebase/cherry-pick/whole-old-file overwrite.",
+    "s2s3_vs_route": {
+      "base": "8e96edfe40701ad4d4504073d46d5d563a830023",
+      "both_changed_same_old_top_level_function_or_class": [],
+      "overlaps": [
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py"
+      ],
+      "semantics_not_proven_by_clean_text": true,
+      "text_conflict_hunks": 0
+    },
+    "si8_vs_init": {
+      "base": "b34786de5bd9f754de841901d290829eb8bfb784",
+      "health_text_conflict_hunks": 4,
+      "other_product_conflicts": []
+    },
+    "si8_vs_route": {
+      "AGENTS_both_changed_but_text_clean": true,
+      "base": "b34786de5bd9f754de841901d290829eb8bfb784",
+      "conflicts": {
+        "docs/HANDOFF.md": 2,
+        "docs/spec/mistakes-ledger.md": 2,
+        "tests/unit/deploy/test_sbox_health.py": 4
+      }
+    }
+  },
+  "routeb_oracle_and_wire": {
+    "actual27_function_AST_sha256": "da70b272791527374912b3661323a2d2b118e1e801da5c1c1b6d73d0451660f5",
+    "assertions": 135,
+    "checkpoint_test_sha256": "987330f588a6680a18dffbdb9c329ba2d8a3f89450d7fddb4e28f17179ebba72",
+    "direct_si8_changes_native_program_or_wire": false,
+    "direct_si8_changes_root_modules_and_package": true,
+    "future_image_R8_caveat": "If governed current image tar changes R8, fixed opaque-root/marker/table/native-AST/KIT image identities need an explicit finite Root disposition and coherent successor, not silent metadata-only rebind. No new tar/R8 assumed or produced.",
+    "image_binding_citations": [
+      "scripts/linux_si9_root_control.py@7a:1209-1214 installed supervisor_image bytes must equal work bytes",
+      "tests/unit/deploy/test_si9_route_b_controls.py@7a:53-70 census hashes installed *.py and source.json",
+      "same@7a:1908-1973 image r8==tarSHA[:8], baked hashes==context",
+      "same@7a:132-155 opaque_root si9b-52a28134 and14files",
+      "same@7a:895-911 exact staged KIT image/U1 binding"
+    ],
+    "native_AST_equal_checkpoint_and_successor": true,
+    "source_identity_is_still_new": "full source head, control/gate/test hashes, source inventory and packed inputs change after actual ordinary union; old source/KIT metadata is not current by AST equality alone",
+    "test_successor_sha256": "cc7d63b5dd320bed2c242f964f144c7349cceb3c2ef595a438a1c086bc662d64",
+    "tools_probe_tables": {
+      "child_semantics": "CHILD_WAIT_RESULT only; whole-container exit UNMEASURED",
+      "probe_sha256": "0d9974cdb6d02127161a631f887f86fab353895fea27ad21787538372fbf462a",
+      "stage1_only": "01-setup.rsc",
+      "table_files": 14
+    }
+  },
+  "s2s3_route_consumption": {
+    "old_common_defs_changed_by_both": [],
+    "postmerge_obligation": "Actual parser/job field, source pack/source pin, Root lifecycle and precondition declaration/native reader binding must coexist; S2/S3 remains record-only with empty _PRECONDITION_ENFORCED, not S1/FD3/native promotion.",
+    "route_changed_common_defs_in_gate": [
+      "RouterJob",
+      "job_document",
+      "load_job",
+      "_router_root_control",
+      "root_control_findings",
+      "_parser",
+      "_router_job_of"
+    ],
+    "route_control_change": "new RouteB constants/functions plus main branch",
+    "s2_changed_common_defs_in_gate": [
+      "_InstalledRoleControl",
+      "_router_role_run",
+      "router_role_inner_main",
+      "router_role_main"
+    ],
+    "s2_control_change": "new ROLE_PRECONDITIONS DATA declaration only; no old function change"
+  },
+  "sync_status": "Normal sync previously LOCK_HELD; no override or lock stealing. Root coordinates canonical HF and normal shared-cache publication."
+}

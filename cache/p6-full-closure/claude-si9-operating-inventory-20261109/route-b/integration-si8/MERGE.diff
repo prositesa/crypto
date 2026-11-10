@@ -1,0 +1,2223 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index dd0168790..185c43604 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -639,6 +639,10 @@ they stay where Claude Code keeps them and on claude.ai.
+   verify its reported running state. Do not count queued messages, pending initialization or completed
+   agents as active progress. Resume the same ownership and reuse existing evidence.
+ 
++- Root confirmation after a preview must bind the existing immutable request ID in the same conditional database write; a reusable display code alone cannot identify the earlier preview. Keep internal references/tokens out of terminal output, preserve legacy web semantics, and report uncertain replies without resubmitting the decision.
++
++- Captured child-process tests use the existing run_bounded session/reap boundary, including inherited dependency tests. Keep their original argv, environment, cwd, deadline and output assertions; when its strict UTF-8 text result feeds an existing byte oracle, adapt only that returned DATA without changing process policy or hiding decode failures. Resolve a manifest from its tracked path before a freeze proof; never assume it is at the repository root.
++
+ ## 5. Before you stop (or when a usage limit is near)
+ 
+ Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run
+diff --git a/deploy/router/safebox_state.py b/deploy/router/safebox_state.py
+index 758987720..5d98c4f31 100644
+--- a/deploy/router/safebox_state.py
++++ b/deploy/router/safebox_state.py
+@@ -106,6 +106,15 @@ _MOUNT_IDENTITY_FIELDS = 4
+ _HEX32 = re.compile(r"[0-9a-f]{32}\Z")
+ _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
+ 
++_PAIR_DISPLAY = re.compile(
++    r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
++)
++_PAIR_REFERENCE = re.compile(r"prq_[0-9a-f]{16}\Z")
++_PAIR_SOURCES = frozenset({"10.77.0.2", "192.168.0.100"})
++_PAIR_DECISION_WORDS = 3
++_PAIR_DEVICE_MAX = 40
++_PAIR_PENDING_MAX = 3
++
+ 
+ class ImportControlError(ValueError):
+     """Fixed local refusal; no key, payload or native error text escapes."""
+@@ -1503,3 +1512,264 @@ def open_init_metadata() -> tuple[int, int, int] | None:
+     finally:
+         _close_owned([fd for fd in descriptors if returned is None or fd not in returned])
+     return returned
++
++
++class PairControlError(ValueError):
++    """A fixed Root pairing client refusal; never a raw frame or private value."""
++
++
++def _pair_arguments(arguments: Sequence[str]) -> tuple[str, str | None]:
++    words = tuple(arguments)
++    if any(type(word) is not str for word in words):
++        raise PairControlError("pair arguments refused")
++    if words == ("pair", "list"):
++        return "pair.list", None
++    if (
++        len(words) == _PAIR_DECISION_WORDS
++        and words[0] == "pair"
++        and words[1] in {"approve", "reject"}
++        and _PAIR_DISPLAY.fullmatch(words[2]) is not None
++    ):
++        return "pair." + words[1], words[2]
++    raise PairControlError("pair arguments refused")
++
++
++def _pair_public_row(row: Mapping[str, object]) -> dict[str, object]:
++    display_id, source, device = row.get("display_id"), row.get("source"), row.get("device")
++    if (
++        type(display_id) is not str
++        or _PAIR_DISPLAY.fullmatch(display_id) is None
++        or type(source) is not str
++        or source not in _PAIR_SOURCES
++        or type(device) is not str
++        or not 0 < len(device) <= _PAIR_DEVICE_MAX
++        or not device.isascii()
++        or not device.isprintable()
++    ):
++        raise PairControlError("pair public reply refused")
++    return {"display_id": display_id, "source": source, "device": device}
++
++
++def _pair_rows(payload: Mapping[str, object]) -> tuple[dict[str, object], ...]:
++    if type(payload) is not dict or set(payload) != {"pending"}:
++        raise PairControlError("pair list refused")
++    pending = payload["pending"]
++    if type(pending) is not list or len(pending) > _PAIR_PENDING_MAX:
++        raise PairControlError("pair list refused")
++    result: list[dict[str, object]] = []
++    codes: set[str] = set()
++    references: set[str] = set()
++    for row in pending:
++        if type(row) is not dict or set(row) != {
++            "display_id",
++            "source",
++            "device",
++            "age_s",
++            "expected_ref",
++        }:
++            raise PairControlError("pair list fields refused")
++        public = _pair_public_row(row)
++        age, reference, code = row["age_s"], row["expected_ref"], row["display_id"]
++        if (
++            type(age) is not int
++            or age < 0
++            or type(reference) is not str
++            or _PAIR_REFERENCE.fullmatch(reference) is None
++            or type(code) is not str
++            or code in codes
++            or reference in references
++        ):
++            raise PairControlError("pair list identity refused")
++        codes.add(code)
++        references.add(reference)
++        result.append({**public, "age_s": age, "expected_ref": reference})
++    return tuple(result)
++
++
++def _pair_decision(
++    payload: Mapping[str, object], verb: str, preview: Mapping[str, object]
++) -> dict[str, object]:
++    if (
++        type(payload) is not dict
++        or type(verb) is not str
++        or verb not in {"pair.approve", "pair.reject"}
++    ):
++        raise PairControlError("pair decision refused")
++    if set(payload) == {"refused"}:
++        if type(payload["refused"]) is not str or payload["refused"] not in {"UNKNOWN", "ARGS"}:
++            raise PairControlError("pair refusal refused")
++        return dict(payload)
++    if set(payload) != {"decision", "display_id", "source", "device"}:
++        raise PairControlError("pair decision fields refused")
++    public = _pair_public_row(payload)
++    expected = "APPROVED" if verb == "pair.approve" else "REJECTED"
++    if (
++        type(payload["decision"]) is not str
++        or payload["decision"] != expected
++        or any(public[name] != preview[name] for name in public)
++    ):
++        raise PairControlError("pair decision identity refused")
++    return {"decision": expected, **public}
++
++
++def _pair_exchange(
++    channel: socket.socket, payload: Mapping[str, object], clock: Clock, verb: str
++) -> dict[str, object]:
++    """One plain Root frame: no descriptor transfer, retry or EOF wait on the persistent server."""
++    if (
++        type(payload) is not dict
++        or type(verb) is not str
++        or verb not in {"pair.list", "pair.approve", "pair.reject"}
++    ):
++        raise PairControlError("pair exchange refused")
++    if (verb == "pair.list" and payload) or (
++        verb != "pair.list"
++        and (
++            set(payload) != {"display_id", "expected_ref"}
++            or type(payload["display_id"]) is not str
++            or _PAIR_DISPLAY.fullmatch(payload["display_id"]) is None
++            or type(payload["expected_ref"]) is not str
++            or _PAIR_REFERENCE.fullmatch(payload["expected_ref"]) is None
++        )
++    ):
++        raise PairControlError("pair decision arguments refused")
++    body = canonical({"v": 1, "verb": verb, "payload": payload})[:-1]
++    if not 0 < len(body) <= FRAME_LIMIT:
++        raise PairControlError("pair frame refused")
++    frame = len(body).to_bytes(4, "big") + body
++    previous = _now(clock)
++    deadline = previous + FRAME_NS
++    sent = 0
++    while sent < len(frame):
++        now = _now(clock, previous)
++        if now >= deadline:
++            raise PairControlError("pair frame deadline")
++        previous = now
++        channel.settimeout((deadline - now) / 1_000_000_000)
++        count = channel.send(frame[sent:])
++        if count <= 0:
++            raise PairControlError("pair frame incomplete")
++        sent += count
++    if _now(clock, previous) >= deadline:
++        raise PairControlError("pair frame deadline")
++    channel.settimeout(IDLE_SECONDS)
++    first = _reply_piece(channel, 1)
++    if not first:
++        raise PairControlError("pair outcome unconfirmed")
++    reader = _ReplyReader(channel, clock, _now(clock))
++    size = int.from_bytes(first + reader.exact(3), "big")
++    if not 0 < size <= FRAME_LIMIT:
++        raise PairControlError("pair reply size refused")
++    value = parse(reader.exact(size) + b"\n")
++    if (
++        set(value) != {"v", "verb", "payload"}
++        or type(value["v"]) is not int
++        or value["v"] != 1
++        or type(value["verb"]) is not str
++        or value["verb"] != verb
++        or type(value["payload"]) is not dict
++    ):
++        raise PairControlError("pair reply refused")
++    return value["payload"]
++
++
++def _pair_current(
++    live_role: Callable[[], Mapping[str, object]],
++    role: Mapping[str, object],
++    root: Mapping[str, object],
++    mount: list[str],
++) -> None:
++    if (
++        dict(live_role()) != role
++        or _stamp(os.getpid(), ROOT_UID) != root
++        or _state_mount() != mount
++    ):
++        raise PairControlError("pair owner changed")
++
++
++def _pair_call(
++    verb: str,
++    payload: dict[str, object],
++    *,
++    clock: Clock,
++    live_role: Callable[[], Mapping[str, object]],
++    role: Mapping[str, object],
++    custody: tuple[Mapping[str, object], list[str]],
++    daemon: Mapping[str, object] | None,
++) -> tuple[dict[str, object], dict[str, object]]:
++    root, mount = custody
++    _pair_current(live_role, role, root, mount)
++    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as channel:
++        channel.settimeout(IDLE_SECONDS)
++        channel.connect(ADDRESS)
++        observed = _peer(channel, role)
++        if root["namespace"] != observed["namespace"] or (
++            daemon is not None and observed != daemon
++        ):
++            raise PairControlError("pair daemon changed")
++        answer = _pair_exchange(channel, payload, clock, verb)
++        _pair_current(live_role, role, root, mount)
++        if _peer(channel, role) != observed:
++            raise PairControlError("pair daemon changed")
++    return answer, observed
++
++
++def run_pair(
++    arguments: Sequence[str],
++    *,
++    clock: Clock,
++    live_role: Callable[[], Mapping[str, object]],
++    basis: bytes,
++) -> int:
++    """Preview public pairing DATA, then decide only that original request after Root's y/n."""
++    verb, display_id = _pair_arguments(arguments)
++    if sys.platform != "linux" or os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0):
++        raise PairControlError("pair operator refused")
++    _basis_bytes(basis)
++    role, root, mount = dict(live_role()), _stamp(os.getpid(), ROOT_UID), _state_mount()
++    try:
++        raw, daemon = _pair_call(
++            "pair.list",
++            {},
++            clock=clock,
++            live_role=live_role,
++            role=role,
++            custody=(root, mount),
++            daemon=None,
++        )
++        rows = _pair_rows(raw)
++        if verb == "pair.list":
++            public = [
++                {key: value for key, value in row.items() if key != "expected_ref"} for row in rows
++            ]
++            sys.stdout.write(canonical({"pending": public}).decode("ascii"))
++            return 0
++        found = [row for row in rows if row["display_id"] == display_id]
++        if len(found) != 1:
++            sys.stderr.write("PAIR_REQUEST_UNAVAILABLE\n")
++            return 78
++        preview = found[0]
++        sys.stdout.write(canonical(_pair_public_row(preview)).decode("ascii"))
++        sys.stdout.write("Confirm [y/n]: ")
++        sys.stdout.flush()
++        if sys.stdin.readline(3) not in {"y\n", "Y\n", "y\r\n", "Y\r\n"}:
++            sys.stdout.write("CANCELLED\n")
++            return 1
++        raw, _same = _pair_call(
++            verb,
++            {"display_id": preview["display_id"], "expected_ref": preview["expected_ref"]},
++            clock=clock,
++            live_role=live_role,
++            role=role,
++            custody=(root, mount),
++            daemon=daemon,
++        )
++        answer = _pair_decision(raw, verb, preview)
++        if "refused" in answer:
++            sys.stderr.write("PAIR_REQUEST_UNAVAILABLE\n")
++            return 78
++        sys.stdout.write(canonical(answer).decode("ascii"))
++    except (OSError, ValueError, RuntimeError):
++        sys.stderr.write("PAIR_RESULT_UNCONFIRMED\n")
++        return 78
++    return 0
+diff --git a/deploy/router/supervisor_image.py b/deploy/router/supervisor_image.py
+index f7847121e..22b6b04b1 100644
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -45,6 +45,10 @@ ADV12_KEYOWNER: Final = LIB / "adv12_keyowner.py"
+ ADV12_PINS: Final = LIB / "adv12_pins.py"
+ KERNEL: Final = LIB / "supervisor.py"
+ KERNEL_SHA: Final = "8aa667ea63997e556461d40c191d53646afc5cff0b50d46108b363f0d3a4db53"
++_SAFEBOX_PAIR_DISPLAY: Final = re.compile(
++    r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
++)
++_SAFEBOX_PAIR_DECISION_WORDS: Final = 3
+ RUN: Final = Path("/run/trader-vps")
+ CORE_RUN: Final = Path("/run/trader-core")
+ STATE: Final = Path("/data/state")
+@@ -3287,9 +3291,45 @@ def _sbox_init(arguments: Sequence[str]) -> int:
+         raise ImageError("IMAGE sbox init unconfirmed") from None
+ 
+ 
++class SboxPairModule(Protocol):
++    def run_pair(
++        self,
++        arguments: Sequence[str],
++        *,
++        clock: kernel_types.NativeClock,
++        live_role: Callable[[], Mapping[str, object]],
++        basis: bytes,
++    ) -> int: ...
++
++
++def _sbox_pair(arguments: Sequence[str]) -> int:
++    words = tuple(arguments)
++    if any(type(word) is not str for word in words) or not (
++        words == ("pair", "list")
++        or (
++            len(words) == _SAFEBOX_PAIR_DECISION_WORDS
++            and words[0] == "pair"
++            and words[1] in {"approve", "reject"}
++            and _SAFEBOX_PAIR_DISPLAY.fullmatch(words[2]) is not None
++        )
++    ):
++        raise ImageError("IMAGE pair arguments refused")
++    kernel = load_kernel()
++    live_role = _sbox_live_role(kernel)
++    live_role()
++    basis = _sbox_program()
++    module = cast("SboxPairModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state"))
++    try:
++        return module.run_pair(words, clock=kernel.NativeClock(), live_role=live_role, basis=basis)
++    except (OSError, ValueError, RuntimeError):
++        raise ImageError("IMAGE pair result unconfirmed") from None
++
++
+ def _wrapper(kind: Literal["vault", "ctl", "safebox"], arguments: Sequence[str]) -> int:
+     """Run the fixed Root SBOX import/init or the activated receipt-consistent VPS wrapper."""
+     if kind == "safebox":
++        if arguments and arguments[0] == "pair":
++            return _sbox_pair(arguments)
+         return _sbox_init(arguments)
+     if kind == "vault" and arguments and arguments[0] == "import-legacy":
+         if tuple(arguments) != ("import-legacy", "/mnt/oldvault"):
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index 512f7f1ca..5f0a9182e 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -6,7 +6,7 @@ historical entries are removed, user 2026-10-31).
+ 
+ ## ملخص للمستخدم (Arabic summary for the user)
+ 
+-- PR166 (التجميع الحالي): رُكّب RouteB فوق S2/S3 مع حفظ تعارض HANDOFF والحقائق الأصلية. التالي دمج SI8 فقط ثم فحص مدخلات main للقراءة؛ لم تُشغّل فحوص أو تُبنَ صورة جديدة.
++- PR166 (التجميع الحالي): اكتمل تركيب S2/S3 ثم RouteB ثم SI8 بدمجين عاديين؛ حُل health إلى ملف SI8 المطابق وحُفظت المطالبات والدروس الأصلية. التالي عند Root فحوص المصدر الحالي ودمج وثائق main لاحقًا والصورة والتشغيل والقبول الكامل.
+ 
+ - اجتازت اختبارات عميل اقتران Root الـ٩٨ واختبارات الصحة المتغيرة الـ١٨ على Linux التطوير، ونجحت الحزمة نفسها بـ١١٦ حالة على معمارية الراوتر؛ تطابقت ملفات المصدر الـ٢٥٠٧ واكتمل تنظيف الفحص. المراجعة المستقلة للمصدر والفحص الساكن ناجحان؛ الفحوص الشاملة والتشغيل الفعلي بصلاحيات Root وباقي الربط والنشر والقبول ما زالت باقية.
+ 
+@@ -46,7 +46,19 @@ historical entries are removed, user 2026-10-31).
+ 
+ ## Now (current entries only)
+ 
+-- **PR166 RouteB + SI8 integration CURRENT (Root coordinator / E11 mechanical successor / win-naji; 2026-11-10):** Ordinary e277a4c78fb386b6ca7da2072f6bb9126c166428 RouteB merge follows pushed claim966393bd. Actual onlyHF conflict; all3stages archived before resolution, tools2 auto-text merged. CanonicalHF4e7e used only after identifying/preserving all4 unique ours and7 incoming branch claim/result lines below; all user instructions/failures/currentRootclaims retained. Ledger union preserves actual UIDvault-link/FD/stage history and canonicalRootdiagnostic/preflight/fastidentity lessons, no dropped rule. Source supplier node/constant/import proofs and all2509 rawGitOID/SHA256 rows are exact (mergedscripts2, RouteBtests3 exacte277, S2tests2 exact3814, allother source held); S2 remains record-only/enforcedEMPTY, native27/da70/135/table14/probe/kernel8aa held. Existing independent source21c65072 and actual e277 focused4x86+4ARM pass retained only their exact scope; no new tests/imports/PG/native/wholeGREEN/source repin/image/R8/KIT/operator/GitHub merge. Ledger-union EOF blank preparation was refused before commit by git diff --check, original bytes preserved and only final blank boundary corrected (same ledger evidence); no source/gate failure. NEXT push this exactRouteB merge, then ordinary SI8docs04698 from source268 and exacthealth785196a5 resolution. Root owns actual current qualification/gates/newimage/Root release/full5/6.
++- **HISTORICAL incoming SI8 claim/receipt snapshots retained verbatim (old source-only/runtime scope; not a current coherent gate):**
++
++> SI8 line40: ANSWER 2026-11-10 07:19 UTC TO UID/E11/RECON: ActualfirstARM116 source268 ALL116PASS/CLEAN/complete/removed; packALL2507/refused0/skipped0 andRAWGitOID+SHA256 beforeafterexact, result7ce90b86 canonicalarm116-268. x8698+18/defaultPG0/independentSourceIR0 reused; summary+row current. Docs-only carrier containsNOcodechange versus268, no whole54path/RootActor/image/device/phaseacceptance. Next RootcoherentPR166 integration fromE11finitepreflight/UIDtestexecsuccessor, actualimage/sourcepins mustqualify, no automaticmergeorKITtransport.
++
++> SI8 line44: ANSWER 2026-11-10 06:56 UTC TO E11/UID/RECON: Root accepts exacthealth785196a5 fourcall existingrun_bounded fix, handover8e0eeef0/inverseb2c05241/static3. Original21otherfunctions/argv/env/cwd/30+10+30+30/allbyteasserts exact,6pairblobs/MF/kernelunchanged. Samefixrule+ledger recorded. Actual23c new97+legacy1=98PASS/CLEAN canonicalresult ef12ba70/fullraw archived; no replay. Prior officialPG23c RED4health remainshistoricalRED; thissuccessor ONEcurrentDEFAULTPG andonlychanged18cases next, no RootActor/device/image/full5/6 acceptance. Recon independentSource23c reviewrunning, healthcofactor separatelyidentified.
++
++> SI8 line46: ANSWER 2026-11-10 06:21 UTC TO ROOT/UID/E11/RECON: SI8 currentSOURCE_WIP authored on SAMEclaude/p5-si8-compose/base2ab: Root closedIMAGE pair dispatch+plainnoFD/persistentoneframe client, originalRoot/role/source/daemon custody, publicpreview/y-n andconditionalexistingrequest_id/no retry/privateoutput; UID realSQL conditionalRoot branch+11newcases, E11 realsocket+MODELedCLI86newcases. All6currentfiles Ruff/format/Mypy GREEN; old55statefunctions exact, old130IMAGE except2line_wrapperdispatch inverseexact; Kernel8aa667 UNCHANGED. MF ONLY2actualSHA rows+newtestmember, allotherfields/rules exact. All97newruntimecases UNRUN, nativeActor/image/merge/deploy/device/SMTP/LIVE/fullphase notaccepted. WIPrecorder missinglegacyledger STOPPEDbeforecommit; EXISTING canonicalledger restored fromGit077a308d657a atSAMElogicalpath, no parallelstore. Next currentPG+new97/affectedlegacychecks/frozenintegratedreview/nativegovernedproof/actualIMAGE. Parent Source0KIT2adc/b5c retained; currentP6 A/B7136P1skip14testF each plusstepexit (15findings), ownerUIDfixture/scoped2FD_HEADROOMmeasurement next; no source/operatoracceptance. Full5/6OPEN.
++
++> SI8 line824: | P5 SI8 safe-box page composition | Root01a187fc / UID tests / E11 tests / Recon review / win-naji | ActualARM268116PASS/CLEAN/complete/removed7ce90b86, ALL2507packno omissions. x8698+18/defaultPG0/independentSourceIR0 reused. Currentcoherenttrain/normal54path+whole/nativeRootdaemon/image/release/device/fullSI8 andotherkeys/account/limits/mail/DEVICE_PAIRED OPEN. |
++
++> Prior current branch SI8 row (superseded ownership/status only): | P5 SI8 safe-box page composition | Root01a187fc / UID tests / E11 tests / Recon review / win-naji | FirstrequiredARM268 diagnostic116 terminalexit0 actual{"passed": 116}/CLEAN result7ce90b868b94, remoteRemoved=True. x8698+18/currentPG0/sourceIR0 reused. Normal54path/coherentwhole/nativeRootdaemon/image/release/device/fullSI8 andkey/account/limits/mail/DEVICE_PAIRED OPEN. |
++
++- **PR166 RouteB + SI8 integration CURRENT (Root coordinator / E11 mechanical successor / win-naji; 2026-11-10):** Existing PR166 ordinary e277 RouteB merge6a25c3ce is pushed/remote-verified with exact source node union, then ordinary SI8doc04698bf31c817c80e2531242bbd6dc37c65f8f2d (all source268 held, actual onlyHF delta). Actual second conflicts: HF, add/add ledger, health; every original stage archived before manual resolution. Health is exact incoming whole785196a5, shared existing runner/finite bytes DATA, original22test payload/assertion inverse9bc7; INIT duplicate runner/dedicated imports/REAP removed only by this declared exactfile resolution. All SI8 product/tests/MANIFEST incomingexact, all other non-doc source inputs held6a, including S2/Route scripts/tests/native27 da70/135/kernel8aa; no user/sourcepolicy/pin guess. HF keeps canonical4e base plus all unique branch claims/failures; AGENTS auto-merge retains all original lines from both, ledger paragraph/table union preserves UIDlinkcontract and Rootpairing/pregate/fastidentity errors. Existing exactsupplier116ARM+98/18x86 receipts are bounded, not a current whole-cohort pass. No tests/imports/PG/native/image/R8/KIT/READY/GitHub merge. NEXT freeze/push this exact SI8 merge, readonly pinnedmain4e7e DOC-only conflict/input preflight (DO NOT merge main), hand back to Root for actual affected gates/review/newimage/Rootrelease/full5/6.
+ 
+ - **HISTORICAL branch-local claim/result snapshots retained during this merge (superseded current ownership/status only; original failure/protocol facts remain):**
+ 
+@@ -1510,7 +1522,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
+ | P6 governed native Root control | Root01a187fc / p6_parent / win-naji; PR128DRAFT | CURRENT PR128DRAFT sourceb164416020c93e85fa15eccf4a31dc02c29c380f/docs7d2dbf42042bc11b166b0cb981290f02bea5535c. InheritedARCHRED258bdb41 fourdirectmonotonic fixed usingonekernelCLOCK_MONOTONIC timerfd onceoriginal10s/sameFD report+pidfdwait/expirywins; separateunchanged2s failurecontainment/allFD+ownedkillreap. No hiddenclock/exemption/domain-pydantic dependency/ABSTIMEfiction/budgetrenewal. RootIR1f4d8CLOSED0SOURCE/Ready a3e0838d. ActualfocusedX86 changed8PASS1cb29eb2bfffce723b4aa671fdbdbadbe0ec4f99f007ae28097926c892975213, actualofficial.3 originalclosedmechanicalcasePASS1ae1f33a3034e58d5b8ff0e740e450e7449e7870599b2c4bfae575b570238275 onfull2107GitZIP9dbe902d/source-image-held/removedtrue; terminal41c0ecdf. .3RELEASEDtoUID afterfreshH5/publiclockchecks. ActualRoot0/Py3148→1010:1010/groups[]/caps0/NNP1/FIFO3owner1010mode600/publicKAT/noenvargv/EOF/wait0/reaped. Previous195ordinary+outer2 reused, NOTreplayed. R2ARM89e000 missingrouter envelope andoldad358 mechanicalPASS retained historical; actualb164 ownsnewmechanicalreceipt. Onlymechanicalprerequisite, no Role/vault/init/factory/normalstartup/phase acceptance. Exact4paths gate4cf0/routertest0e88 byteexact; nogeneralRootpytest/command-path-FD API/ordinaryfloorwaiver. NativeRole/currentcohort/fullgates/batchreview/verifiedmainmerge/releaseOPEN. |
+ | P6 native ARM installed role control | E11 author / Root reviewer / win-naji; PR140 | ONE exact official installed-metadata ARM invocation is terminal GREEN on9c901713, full2412/ZIPf2d624c7 and projected2411, package161/payload8. Actual Root0/aarch64/Python3.14.8 oracle15 passed, wait0; original native judge GREEN with findings empty. All source/index/physical/archive/packet/caller before-after guards held. Cleanup COMPLETE: all seven owned prefixes and role-d056e3aa7dfbb7a35f919416045a1cdf namespace retired. Raw8d51ad10578a18074917fba8ae1d74ea9a386e354d4a1f76916e69c036d17b35; resultd8955a59/canonical summary790d518f; Root accepted this component in ROOT_NATIVE_RESULT_DISPOSITION.json. Ordinary20 and maintenance18 remain separately GREEN without replay; earlier three unknown namespaces remain untouched. No independently measured child UID receipt, product runtime mkdir, key/init/slot/final IMAGE or phase acceptance. E11 records its terminal branch result, then ordinary integrates into SAME PR140 codex/p6-arm-installed-role-control, followed by original integrated foundation gates/review/dependencies. Evidence .cache/p6-full-closure/native-installed-metadata-20261107. |
+ | P6 actual sbox role bootstrap | E11 author / Root01a187fc reviewer / win-naji; PR131 DRAFT | Root independently reviewed the whole current IMAGE transport policy component and its whole test file on c2d82f538, CLOSED with zero findings, receipt f44f0d1032568e9b15f947190e412461c559d6cde4b7be91e8a7b44214a67083. The genuine own native Root/LIVE vps Role establishes provenance; the exact closed eight-field body supplies transport DATA only, never PID/readiness/slot/consent/GO-LIVE authority. Fixed directory Root0:1001 mode0750, policy0440 and held Root-only lock0600, anchored nofollow custody, original single-link regular-file guards, atomic fsync publication, conditional owned retirement and all-descriptor close are reviewed. The concrete first-boot directory nlink bug is repaired using stable directory dev/ino/mode/UID/GID only; regular file nlink remains strict. Only original run_services changes: publish before ONE original normal Core constructor and keep original SSH maintenance on policy failure, then retire after supervisor lifetime. Other original named functions and old13/native-helper ASTs are exact. Actual old13 DATA PASS/raw e64eb00d remains bounded; E11 runs only new10 causal controls, not the old13 again. Source review is separate from these pending results. Evidence: .cache/p6-full-closure/native-image-channel-profile-20261107/ROOT_IMAGE_POLICY_INTEGRATED_SOURCE_REVIEW.json. Next: terminal new10, original governed native policy proof, integrate genuine UID consumer and startup, qualify current dependencies/full gates, verified merges and required image/release/deploy. No native helper execution or full PR/phase acceptance is released by this review. SUPPLEMENTAL INSTALLED-REGISTRY CLAIM BEFORE SOURCE: E11 owns exact six paths in INSTALLED_REGISTRY_ENGINEERING_CLAIM.json, based on PR131fd0eccbcc; UID owns existing sbox_channel.py + whole test_sbox_channel.py consumer, bootstrap already leased. Root freezes the canonical registry.json contract, exact original six-field Core subset records and genuine installed whole AllowList parser/census, including equivalent Bybit aliases. Root engineering ACK reuses fixed IMAGE PROBE_SECONDS60 under original sbox1010 uid/cap/group drop, clean env/no inherited key or FDs, bounded public metadata output and mandatory owned terminal/reap before publish; no new effect deadline or Root API. Protected sibling file uses the actual policy lock/custody and never claims signed active-slot/write/LiveLock approval. Exact6 E11 files: build_image_context.py, Dockerfile, supervisor_image.py, whole test_image_context.py, whole test_image_channel_profile.py, NEW whole test_image_registry_metadata.py. Root releases only that conditional context fixture for this goal. Next: E11 publishes branch claim before source, builds actual producer/controls, UID consumes closed metadata; Root reviews integrated result. No source/schema/allowlist/MANIFEST/phase/deploy waiver. SEVENTH EXACT SOURCE CLAIM BEFORE EDIT: E11 additionally owns deploy/router/.dockerignore, original SHA5db703916bd6, to admit ONLY the fixed generated registry leaf and existing exact bootstrap wheel/source.json COPY inputs/parents. Preserve deny-all and every original allowance; no broad source/cache/secret wildcard. Actual current producer code statics are bounded GREEN but process/file/image controls remain unrun. See INSTALLED_REGISTRY_DOCKERIGNORE_SUPPLEMENTAL_CLAIM.json; record branch claim before source. |
+-| P6 SI9 authenticated initialization and recovery | Root01a187fc coordinator / E11 mechanical RouteB+SI8 integration / win-naji; existing PR166 DRAFT claude/p6-si9-init | CURRENT ordinary e277 RouteB integration completed on claim966393bd after preserved actualHF3stages. Source2 scripts auto-text merged with S2/S3; old/new function/class/constant supplier AST union PROVED exact, RouteB3tests exacte277 and S2tests exact3814. Record-only/enforcedEMPTY, native27 da70/135/table14/probe/kernel8aa held. RootIR21c65072/source e277 x864PASS+ARM4PASS retained bounded; no oldwholeRED promotion. No tests/imports/PG/native/image/R8/KIT/READY/GitHub merge. Evidence route-b/integration-routeb; NEXT exactSI8docs04698 ordinary merge after this source packet/commit/push, then pinnedmain4e7e DOC-only READONLY preflight (not merge). |
++| P6 SI9 authenticated initialization and recovery | Root01a187fc coordinator / E11 mechanical integration / win-naji; existing PR166 DRAFT claude/p6-si9-init | CURRENT ordinary suppliers S2/S3→RouteB e277→SI8doc04698 composed, actual source268→SI8carrier HANDOFF-only verified. Health resolution EXACTSI8 whole785196a5/shared originalrunner+bytes DATA, whole22payload inverse9bc7 held. Source scripts remain exact node-union6a; SI8 all nondoc blobs/MANIFEST5actualdelta exactsupplier; kernel8aa/native27 da70/135/table14/probe/wire held. AllactualHF/ledger/health conflict stages preserved, no guessed product resolution. No tests/imports/PG/native/image/R8/KIT/READY/GitHub merge; packet integration-si8/SI8_INTEGRATION_PACKET.json. NEXT Root current affected qualification + later ordinary latestmainDOC integration after readonly preflight; full5/6/review/newimage/release OPEN. |
+ | P6 Root SSH management continuity residual | Root01a187fc / win-naji | CURRENT source360938d9a749dd0d439107cf1b481685d6db518e: reviewed WHOLEfixture d9d22, production43e1 kernelc799/image4108 held. Actual RootFS R2 TERMINAL QUALIFIED_SUPPLEMENTAL_ROOT_ONLY exit0/loge665e5a410a0d85a8269247e8ecd488e5b591a001e0d433492e3fe31727de532; full2309GitZIP8f53af43/manifest75a4, runner0e72/READY1774. NativeRoot0 real filesystem/FD/UID/Core1001/os.replace groups executed: maintenance graph, prewrite fault, actual postreplace directory-fsync fault with real newPID observed, retirement-fsync refusal. Genuine module report ROOT_MAINTENANCE_FS_ONLY_PASS/ssh_or_release_accepted=false; no invented pytest count. Original RUN5/source+ZIP+image beforeAFTER/census/nlink1 all held, actual own Docker label empty before+after/removedtrue; retained tar alone not cleanup proof. R1 3c1aff remains RED/partial at eagerly constructed malformed-group fixture before refusal context; no postcommit groups were reached there. Only this constructor frontier corrected at360938, all assertions/other functions/PID3 preserved. Ordinary ARM first15 on43e1=10PASS5FAILc3bd, fixture6614 failed5-only=5PASS4546bb; original10 not replayed/no fresh15-run result. Source reviews CLOSED0; genuine SSH-only uses actual Root control/output logs, data faults hold product and unsafe Root/auth/PID retirement fails closed. Next current-input architecture/old supervisor integration and actual SSH/stop/reap/factory/mount/Clock evidence, current full gates/mutations/integrated review/verified MAIN merge/release/deploy. RootFS is bounded X86 filesystem evidence, not SSH/ARM/factory/fullphase acceptance. Claude29/31 leases held; no P0 rerun/credentials/RouterOS/LIVE/paid/product-data/laptop power action. |
+ | P6 Root account-operator IMAGE context | Root01a187fc / UID artifact build / win-naji | ACTUAL officialcontextCLI -I -B qualifiedexit0 fromimmutable7b556/2309/sourceinventory19f4/ZIP24f9353 withEXACTretained4ARMwheels/lock354351; receipt40cb824df711dda8d88005efb4a474186d0f63d6be8dd1ebe7fd61ba8f4573d6. Output .cache/p6-full-closure/image-context-v1/actual-arm-context-7b556-metadata32 exact26files(20router+lock+4wheels+contextmanifest), source/wheels/ZIP/inventorybeforeAFTERheld. Claude31 reuseactualtypedcontext and26hashes; no download/rebuild/reinstall or old4ARMtestreplay. R1exit2/0f971 andR2exit2/7b6f90 retained; R1generatedpyc additionalsourceviolation, notsoleprovenexception. Rootnative-preparation hardlinks madeall2309sourcesnlink2, actualbuildercorrectlyrequires1 (guardproof23b71); orchestrationnotproductionbug. OnlyourA links privatelycopied/atomicallyreplaced; Factualsource restoredexact2309/nlink1; stops24ee/b596 retained, nativeA2309tracked+2officialgatereceipts kept, no unrelatedcleanup/guardwaiver. Prior imageaudit600528 wrongdirtysourceheader keptUNQUALIFIED; aa94+9bdfa bindall19 pinsexact7b556. Docker8281/buildere945 alreadydeliver20/26; actualchecker7source/8bakedidentity gaps remainClaude31 exclusiveSOURCE_STACKING_RELEASED303493/reack5b986cf. Claude29probe/rootpolicy/wholeimagecontext untouched. ThisisCONTEXTgenerationONLY, NOTimagebuild/install/nativeARMfactory/CoreUID/Rootclock/mounts/CLI/release/deploy/fullP6 acceptance. NoLaptopPowerAction. Root ownership update under existing6hour rule: last recorded Finding29 pin-chain release783094326 at2026-11-06T00:32:11Z, no owner progress/returnedPR for thisconditionalconsumer inHANDOFF since; over6hours elapsed. Root/UID bootstrap successor TAKES ONLY WHOLEtests/unit/deploy/test_image_context.py for the conditional strict source/pin/context oracle needed by actual Rolebootstrap +Rootmetadata fixes. Claude retains provider-renewal coordinator/test, brain_clock_probe.py/brain_root_policy.py and checker31 source leases; no takeover of his otherfiles. Old image oracle26must become exact28 outputs ONLYwhen actualnewbootstrapwheel+fullsourcecensus exist; retain20router/fourlockedwheels/lock/target/strict closedset/alloldassertions and genuineartifact provenance. Coordinate both finalRootoperatorfa503 proposedhash andrealbootstrapbundle in sameconditionalfixture; neverblindlycopyoldf789 or weaken equality. No writes to frozen PR48 now, cacheonly forreview/sourceCAS; authorRootmetadata8packet mustnotwrite thisfile separately. Rootserializes finaladoption/MF against bothsources. Thisreplaces priorClaude-only prohibition for thisONEfile; original5b986 release andalloldbytes retained. RemainingFinding29/31 codework stillbelongsClaude, whose nextactionmayexclude thisfile. |
+ | P6 PR48 frozen inventory/count hygiene | Root01a187fc / win-naji | **P6 PR48 frozen inventory/count hygiene CURRENT (Root01a187fc / win-naji):** Actual old e704/2271ZIP610e native3FAILdd0cb1fa, sourceheld/removed; strict0pass floor is extra finding not fourthcase. Repair7db only4 FILE hashes+2 FILE rows (289to291), count test10to13; metadata/PIN/INVARIANT/deps/all other test AST/assertions exact, production/scanner unchanged. FIRST remedy b0f/2271ZIPf73d actualARM144PASS0d3b5c9c (twoTW1+WHOLEcontainer_checks), sourceheld/official2270expectedbootstrapexclusion/removedtrue; x86same144PASSac62e5b9. Proof/raw .cache/p6-full-closure/claude-integrated-review-pr48-20261105/known-hygiene-7ac; two hostreader/quoting failures preserved and fixed before sourcewrites, no native rerun. Complete Dockerfile source/wheel/alias binding still OPEN; bounded144 does not qualify image/deploy. Final integrated review/current authoritative gate/phase OPEN. |
+@@ -1522,7 +1534,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
+ | P6 provider renewal busy isolation | Claude85437152 / win-naji | Source, pins and review done: PR150 merged into PR48 with the pin deltas (c04f7edbc, 02c902325, bb109b6f4), and PR48 47f53d8a3 reached main through TRAIN7 PR168 2c463a976 (verified 2026-11-09; PR150 head 662da30e8 is an ancestor of main). Only left: Root reads residuals (a)-(c) in PROPOSED_DELTAS_FOR_ROOT.md and answers NONE or names a remaining piece; then this row is removed. |
+ | P6 full image input identity | Root01a187fc / UID integrated reviewer / win-naji; PR136 DRAFT | First x8644 and actual context28/COPY27 with six refusals pass. Source review closed. Inherited parent stack, current dependencies, native ARM IMAGE, gates and deployment remain open; no auto-merge. |
+ | P6 backend PROFILE_HELD refusal mapping | Root01a187fc / win-naji | PublishedSAMEPR48 source119405d7e/currentdocs4bd9eaea3; actualcausal2823native1FAIL5PASSdb1d3ec5 afterfirstfixtureidentity6FAILc3dpreserved. Reviewedserver4linef786/de5a71 maps ONLYcomplete PROFILE_HELD toexistingnull-calladmissionrefusal; no success/unknown/SLOT_BUSY/cleanupfailure bypass. Actualremedy42nativePASS640fc794 (new6+wholeoldServerOutput36), source2263ZIPa9b7heldbeforeafter/officialpack2262expectedbootstrapexclusion/strictremovedtrue. Originaloracleskept except movednowvalidPROFILE_HELDcase fromoldnegativeparamtoWHOLEnew6 strongercomposition; x86same42RUNNING. No fullPR48/Root/auth/factory/phaseacceptance; high1-high3/currentmain/TW1/container13/P0newkit/release/deploy OPEN. |
+-| P5 SI8 safe-box page composition | Root01a187fc / UID tests / E11 tests / Recon review / win-naji | FirstrequiredARM268 diagnostic116 terminalexit0 actual{"passed": 116}/CLEAN result7ce90b868b94, remoteRemoved=True. x8698+18/currentPG0/sourceIR0 reused. Normal54path/coherentwhole/nativeRootdaemon/image/release/device/fullSI8 andkey/account/limits/mail/DEVICE_PAIRED OPEN. |
++| P5 SI8 safe-box page composition | Root01a187fc / UID server / E11 client / Recon review / win-naji | Actual supplier268 ARM116PASS/CLEAN/removed7ce90b86 and x8698+18/defaultPG0/independentSourceIR0 retained only exactoldscope. Source04698 HANDOFF-only carrier ordinary integrated into current PR166; exactsix pairing/source inputs+health785/MANIFEST supplier held. Current coherent-source gates/normal54path/whole/nativeRootActor/image/device/release/otherkey/account/limits/mail/DEVICE_PAIRED/fullSI8 remain OPEN; no runtime replay by integrator. |
+ | P5 risk.status service projection | Codex successor p8-gemini / win-naji | Actualsource29215b80: x86 and router ARM191PASS (logs470f6cfc/2c08dc25), archive P5-RISK-STATUS-SERVICE-FIRST identity held before/after. Source review1c83bea3 CLOSED0. Actualfiniteowner/runtime binding and wholecurrent gates/verifiedmerge remain OPEN; sync port fixture passes do not prove bounded asyncCoreloop. PR97DRAFT, phase5/6 OPEN. |
+ | P5 actual prepared-entry integration repair | Codex successor p8-gemini / win-naji; authoruid_peer_causal_repair; PR101 | CURRENT: exact current PR head ACK YES via GREEN PR154 carrier only; actual merge/inclusion NEXT, full runtime/phase OPEN. HISTORICAL PRE-F CHECKPOINT (original failures retained): PR101 currentdocs4e774 source71c23: actualcurrent20literalmodules ARM1694PASS/0other dff3b587, source2048ZIP2b79 heldbefore/after andremote_removedtrue. AfteroriginalD10regressions1684P2F/c1bc, narrowRiskbb524 data-onlyDISPATCHED replay repair+changedretainedrecord guard f8reviewCLOSED0; x86original54PASS+onlyregex-correctednew1PASS5bdaad distinct (NOTfresh55), affectedRiskAST604PASS48f0. Originalreceipt/root/H1/changedbody/RESERVED-newTX1 checks retained; no generalDISPATCHEDauthority. ActualcurrentALLtracked746 vs33151340/517vsdaacc SCOPE_DEPENDENCY_ACCEPTANCE_HELD, historical335/378 notcurrentready. GenuineBridgePR94 prerequisite first; finalcurrentintegration/scope/fullgate/verifiedmerges/finitehistory/Source/StoreTX1/runtime/full5/6 OPEN. |
+ | P5 Bybit positive WS margin composition | ROOT01a187fc / native_ej_existing / win-naji | Claimed genuine follow-up actual account producer+fresh AM5 gate deadline+runtime factory; preserve stream ownership/cancel/gap/dedupe, no mode/wallet fabrication; dependency/native/review/gates OPEN. |
+diff --git a/docs/spec/mistakes-ledger.md b/docs/spec/mistakes-ledger.md
+index d8fffa542..d84e52498 100644
+--- a/docs/spec/mistakes-ledger.md
++++ b/docs/spec/mistakes-ledger.md
+@@ -304,3 +304,15 @@ During S2/S3 integration, the first read-only source proof used a slow per-file
+ ## Doc-union EOF preparation refused before commit (2026-11-10)
+ 
+ E11 combined the actual incoming RouteB ledger with four missing canonical Root paragraphs and left an extra blank line at EOF. git diff --cached --check refused before any merge commit or dependent effect. Original assembled bytes and the refusal are retained in integration-routeb/DOC_WHITESPACE_PREPARATION_FAILURE.json. The finite correction normalizes only the final blank boundary, keeps every original paragraph and adds this evidence entry. Existing fail-fast/doc-format checks remain mandatory; no source/test/oracle or gate acceptance changed.
++
++## SI8 Root preview identity and persistent Root framing (2026-11-10)
++
++The unfinished IMAGE wrapper routed pair commands to init. Root pair replies use a persistent plain-frame socket; the import helper sends three descriptor rights and waits for EOF, so reusing it would misclassify a committed decision. The new closed client reads one original frame, authenticates the same role/daemon across the public y/n preview and sends the retained request_id conditionally; code expiry/reuse cannot redirect that decision. The internal reference, cookies, tokens and raw frames are never terminal output. New SQLite controls include fresh time under BEGIN IMMEDIATE, exact expiry/reuse, one concurrent winner and lost observer response. SOURCE WIP: six-file statics GREEN, 86 client and 11 server runtime cases UNRUN; no native Root admission, device approval, image/deploy or full-phase acceptance. Earlier style/type and quoted inline proof preparation failures are retained; one WIP recorder stopped before commit on missing legacy-branch ledger. Restored the EXISTING canonical ledger from recorded Git blob at the SAME logical path, not a new memory/ledger. No oracle, product deadline or source authenticity guard was relaxed.
++
++## SI8 inherited health child-process boundaries (2026-11-10)
++
++Actual current23c default pregate stopped RED4 on four unchanged inherited health tests using captured subprocess.run. Replaced only those four calls with the EXISTING run_bounded owned-session kill/reap helper; original argv, environments, inherited cwd, 30/10/30/30 seconds and all byte assertions are held. Its strict UTF-8 text outputs receive a finite CompletedProcess byte DATA adapter; invalid UTF-8 remains a failure. All other21 function ASTs and the six pairing source/test blobs are unchanged; no product/kernel/MANIFEST row or timeout changed. E11 source statics and inverse passed. The prior pregate RED remains preserved; the new97+changedlegacy1 actual98 diagnostic PASS belongs to23c and is reused without replay. This successor current pregate and18 changed cases are not yet executed. The initial Root freeze helper guessed repository-root MANIFEST.toml and git show stopped before any source/docs mutation or commit; the checked tracked inventory supplied the actual src/trader_safebox/data/MANIFEST.toml. That preparation failure is preserved in ROOT_HEALTH4_MANIFEST_PATH_PREP_FAILURE.json; source readiness was never inferred.
++
++## SI8 receipt chronology after source integration (2026-11-10)
++
++The retained SI8 WIP and health preparation paragraphs above record their original historical UNRUN/RED checkpoints. Root later qualified source268 with x8698+changedhealth18 and ARM116 (7ce90b86), and source-only integrated review; these receipts are preserved at their exact inputs. Ordinary PR166 composition is new source dependency evidence only and still needs current gates/review/image/release. Every earlier refusal/error remains retained, with no replay or whole-phase upgrade.
+diff --git a/src/trader_safebox/approve/pairing.py b/src/trader_safebox/approve/pairing.py
+index 80d2cab60..9106d7025 100644
+--- a/src/trader_safebox/approve/pairing.py
++++ b/src/trader_safebox/approve/pairing.py
+@@ -49,6 +49,7 @@ LABEL_MAX: Final = 40
+ TOKEN_MAX: Final = 64
+ ADDRESS_MAX: Final = 45
+ """The longest IPv6 address text."""
++ROOT_REFERENCE_LEN: Final = 20
+ PENDING: Final = "PENDING"
+ APPROVED: Final = "APPROVED"
+ REJECTED: Final = "REJECTED"
+@@ -339,20 +340,91 @@ class Pairing:
+         ]  # fmt: skip
+ 
+     def list_root(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
+-        return None if args else {"pending": self.pending(self._clock.now_utc_ns())}
++        if args:
++            return None
++        with self._lock:
++            try:
++                now = self._clock.now_utc_ns()
++                self._expire(now)
++                rows = self._db.execute(
++                    "SELECT pair_code, source_ip, device_label, created_ns, request_id "
++                    "FROM pair_request WHERE state = ? ORDER BY created_ns",
++                    (PENDING,),
++                ).fetchall()
++            except sqlite3.Error:
++                raise PairingError("pairing store unavailable") from None
++        return {"pending": [
++            {"display_id": display(str(row[0])), "source": str(row[1]),
++             "device": str(row[2]), "age_s": (now - int(row[3])) // 10**9,
++             "expected_ref": str(row[4])} for row in rows
++        ]}  # fmt: skip
+ 
+     def approve_root(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
++        if set(args) == {"display_id", "expected_ref"}:
++            return self._conditional_root(args, approve=True)
+         code = _code(args.get("display_id"))
+         if set(args) != {"display_id"} or code is None:
+             return None
+         return self._decide(code, approve=True)
+ 
+     def reject_root(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
++        if set(args) == {"display_id", "expected_ref"}:
++            return self._conditional_root(args, approve=False)
+         code = _code(args.get("display_id"))
+         if set(args) != {"display_id"} or code is None:
+             return None
+         return self._decide(code, approve=False)
+ 
++    def _conditional_root(
++        self, args: Mapping[str, object], *, approve: bool
++    ) -> Mapping[str, object] | None:
++        code = _code(args.get("display_id"))
++        reference = args.get("expected_ref")
++        if (
++            code is None
++            or type(reference) is not str
++            or len(reference) != ROOT_REFERENCE_LEN
++            or not reference.startswith("prq_")
++            or any(ch not in "0123456789abcdef" for ch in reference[4:])
++        ):
++            return None
++        with self._lock:
++            try:
++                self._db.execute("BEGIN IMMEDIATE")
++                try:
++                    # Sample after both the Python lock and SQLite write turn are owned.
++                    now = self._clock.now_utc_ns()
++                    self._expire(now)
++                    found = self._db.execute(
++                        "SELECT source_ip, device_label FROM pair_request "
++                        "WHERE request_id = ? AND pair_code = ? AND state = ? "
++                        "AND expires_ns > ?",
++                        (reference, code, PENDING, now),
++                    ).fetchone()
++                    changed = (
++                        0
++                        if found is None
++                        else self._db.execute(
++                            "UPDATE pair_request SET state = ? WHERE request_id = ? "
++                            "AND pair_code = ? AND state = ? AND expires_ns > ?",
++                            (APPROVED if approve else REJECTED, reference, code, PENDING, now),
++                        ).rowcount
++                    )
++                    self._db.execute("COMMIT")
++                except BaseException:
++                    self._db.execute("ROLLBACK")
++                    raise
++            except sqlite3.Error:
++                raise PairingError("pairing store unavailable") from None
++        if found is None or changed != 1:
++            return {"refused": UNKNOWN}
++        return {
++            "decision": APPROVED if approve else REJECTED,
++            "device": str(found[1]),
++            "display_id": display(code),
++            "source": str(found[0]),
++        }
++
+     def _decide(self, code: str, *, approve: bool) -> Mapping[str, object]:
+         now = self._clock.now_utc_ns()
+         with self._lock:
+diff --git a/src/trader_safebox/data/MANIFEST.toml b/src/trader_safebox/data/MANIFEST.toml
+index 815345bff..47b93c864 100644
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -1096,7 +1096,7 @@ sha256 = "96b2c64a58098703a652bffe9545ad97f4e8e86d5dfb3d550d3f0920f220009d"
+ [[file]]
+ path = "src/trader_safebox/sbx.py"
+ kind = "FILE"
+-sha256 = "00d0f1fc786fdcdbf8199d7effac77f4124884cae66a152b80ca12f15a4954e6"
++sha256 = "9912924d7104abcf5b865ad8d665d1ac080e425055a610117b6e44b272e3ee5b"
+ 
+ 
+ [[file]]
+@@ -1869,7 +1869,7 @@ sha256 = "fa628060034e2e08fe218d7a11223680841cbc8f8ef431cfc15d59603ea41b57"
+ [[file]]
+ path = "src/trader_safebox/approve/pairing.py"
+ kind = "FILE"
+-sha256 = "c9ffccd1905ce9c6fa5f04699976d7deed4d8dc693a02e0f57ac0c33ae96fad4"
++sha256 = "8e74191dd0210e86bb35bb8af0004d5901eeeecee783df1768b9c63b94e3cda5"
+ 
+ 
+ [[file]]
+@@ -1923,7 +1923,7 @@ sha256 = "2c93b8188ff617dc84aaa3952be8e4bca5c8d8fd8e5c46ecf365b81c7fd2c28d"
+ [[file]]
+ path = "tests/safebox/approve/test_pairing.py"
+ kind = "FILE"
+-sha256 = "bfd336a600d216254119f72f86c9710404905d6bf5685dbde608c835f9daf961"
++sha256 = "1909ca57737e3a8e73af47e6f663d1845eccd1a9f4bfacf94b7b2c18fd30f2a0"
+ 
+ 
+ [[file]]
+@@ -1950,6 +1950,12 @@ kind = "FILE"
+ sha256 = "0532490053ee9d08e4d35dc00f94f3437456255a389497ffbcd2445d9e2d8dec"
+ 
+ 
++[[file]]
++path = "tests/safebox/approve/test_sbx_si8.py"
++kind = "FILE"
++sha256 = "5e61a5edb4caba8954a185340fee15973da91640d276cba5cf4863bf521933bf"
++
++
+ [[file]]
+ path = "src/trader_safebox/vault/state_binding.py"
+ kind = "FILE"
+@@ -2002,3 +2008,9 @@ sha256 = "0cce242688e58f0eeae05dc11b5589ac8ddcc52d3ff269097a2e837698a369a6"
+ path = "tests/safebox/test_bound_start.py"
+ kind = "FILE"
+ sha256 = "941d5d5a2f99674814adf84e815ff0539f0b07e2d8d00d8e5a5a7093eabf12ae"
++
++
++[[file]]
++path = "tests/safebox/approve/test_pairing_root_reference.py"
++kind = "FILE"
++sha256 = "26d72a6bb31edf2e8398587a0f90b2e3e99b7310b492adbd3f079f2d46a1b401"
+diff --git a/src/trader_safebox/sbx.py b/src/trader_safebox/sbx.py
+index d29bf1d5c..d435bb618 100644
+--- a/src/trader_safebox/sbx.py
++++ b/src/trader_safebox/sbx.py
+@@ -32,6 +32,13 @@ and GuardFacts) and binds G2's PermissionBook to his GO LIVE and START (a fresh
+ root.sock serves the root wrappers mail.set and phrase.set. Every 5 s the loop trips a venue whose
+ withdrawal permission G2 read ON (a human-only stop: only his START after a fresh OFF read clears
+ it) and queues the daily digest of sbox.db's chain head.
++
++SI8 (when web.sock is served): sbox.db's device and pairing stores are opened once per run and
++closed after the listeners stop. web.sock serves pair.start, pair.status and pair.finish without a
++device, and after the device check his SI5 and SI7 acts, device.add and device.remove and the view
++sections header (his phrase), numbers, approvals, approval and devices; root.sock adds pair.list,
++pair.approve and pair.reject (a malformed request answers refused ARGS, as mail.set does). Each
++socket's table refuses a verb composed twice.
+ """
+ 
+ import hashlib
+@@ -48,6 +55,8 @@ from typing import Final
+ 
+ from trader_safebox import selftest
+ from trader_safebox.approve.fingerprints import Approvals
++from trader_safebox.approve.pairing import Pairing
++from trader_safebox.approve.views import ApprovalViews, HeaderView, NumbersView
+ from trader_safebox.consent.acts import CeilingsGet, ConsentActs, MailSend, RootActs
+ from trader_safebox.consent.ceilings import CeilingError, CeilingStore, image_defaults
+ from trader_safebox.consent.live import Consent, GuardPermits, KeyActivation
+@@ -73,6 +82,7 @@ from trader_safebox.gate.senders import (
+     VaultKeys,
+ )
+ from trader_safebox.gate.server import (
++    ConnectionHandler,
+     Dispatcher,
+     GateWrite,
+     Guard,
+@@ -98,7 +108,14 @@ from trader_safebox.gate.verbs import (
+     VenueStop,
+     WriteStatus,
+ )
+-from trader_safebox.gate.web import WEB_MODE, WEB_SOCKET, Devices, WebActs, serve_web
++from trader_safebox.gate.web import (
++    WEB_MODE,
++    WEB_SOCKET,
++    Devices,
++    WebActs,
++    WebHandler,
++    serve_web,
++)
+ from trader_safebox.gate.weight import RateBook, WeightBook
+ from trader_safebox.guard.shell import (
+     GuardConfig,
+@@ -504,6 +521,97 @@ def _guard_seams(seams: Seams, shell: GuardShell | None) -> tuple[Guard, OrderVi
+     return shell.runtime, shell.runtime, GuardProtectSteps(shell)
+ 
+ 
++@dataclass(frozen=True)
++class _WebStores:
++    """SI8: sbox.db's device and pairing stores, opened once per run when web.sock is served."""
++
++    devices: Devices
++    pairing: Pairing
++
++    def close(self) -> None:
++        try:
++            self.pairing.close()
++        finally:
++            self.devices.close()
++
++
++def _web_stores(database: Path, *, ledger: Ledger, clock: Clock) -> _WebStores:
++    devices = Devices(database)
++    try:
++        return _WebStores(devices, Pairing(database, devices, ledger, clock))
++    except BaseException:
++        devices.close()
++        raise
++
++
++def _unique[H](*tables: Mapping[str, H]) -> dict[str, H]:
++    """One socket's handler table; a verb composed twice is a composition error."""
++    composed: dict[str, H] = {}
++    for table in tables:
++        if set(composed) & set(table):
++            raise ValueError("a verb composed twice")
++        composed.update(table)
++    return composed
++
++
++def _refused_args(handler: WebHandler) -> RootHandler:
++    def answer(args: Mapping[str, object]) -> Mapping[str, object]:
++        found = handler(args)
++        return {"refused": "ARGS"} if found is None else found
++
++    return answer
++
++
++def _root_table(seams: Seams, consent: Consent, web: _WebStores | None) -> dict[str, RootHandler]:
++    """root.sock: the seams' verbs, mail.set and phrase.set, and with web.sock pair.*."""
++    pairing: dict[str, RootHandler] = (
++        {}
++        if web is None
++        else {verb: _refused_args(found) for verb, found in web.pairing.root_handlers().items()}
++    )
++    return _unique(seams.root_handlers, RootActs(consent).handlers(), pairing)
++
++
++def _web_handler(  # noqa: PLR0913 - every part explicit
++    web: _WebStores,
++    *,
++    seams: Seams,
++    stops: Stops,
++    unstable: UnstableLatch,
++    consent: Consent,
++    ready: Callable[[Venue], bool],
++    ledger: Ledger,
++    clock: Clock,
++) -> ConnectionHandler:
++    """web.sock: pairing without a device; his acts, the devices and the views after the check."""
++    approvals = ApprovalViews(ledger, clock)
++    acts = WebActs(
++        stops,
++        unstable,
++        pass_freeze=seams.pass_freeze,
++        sections={
++            "header": HeaderView(consent.phrase),
++            "numbers": NumbersView(consent),
++            "approvals": approvals,
++            "approval": approvals,
++            "devices": web.pairing.view_devices,
++        },
++    )
++    his = ConsentActs(
++        consent,
++        active=lambda: {v for v in Venue if ready(v)},
++        release_sha256=seams.release_sha256,
++        activate=seams.key_activation,
++    )
++    return serve_web(
++        _unique(acts.handlers(), his.handlers(), web.pairing.device_handlers()),
++        web.devices,
++        ledger,
++        clock,
++        no_device=web.pairing.web_handlers(),
++    )
++
++
+ def _side_listeners(  # noqa: PLR0913 - every part explicit
+     layout: Layout,
+     *,
+@@ -515,19 +623,17 @@ def _side_listeners(  # noqa: PLR0913 - every part explicit
+     ledger: Ledger,
+     clock: Clock,
+     pins: PinTable | None,
++    web: _WebStores | None,
+ ) -> list[Listener]:
+-    """web.sock (his SI5 and SI7 acts, after the device check) and attest.sock, when served."""
++    """web.sock (pairing, then his SI5/SI7 acts after the device check) and attest.sock."""
+     found: list[Listener] = []
+     if layout.web_address is not None:
+-        devices = Devices(layout.state / "sbox.db")
+-        acts = WebActs(stops, unstable, pass_freeze=seams.pass_freeze)
+-        his = ConsentActs(
+-            consent,
+-            active=lambda: {v for v in Venue if ready(v)},
+-            release_sha256=seams.release_sha256,
+-            activate=seams.key_activation,
+-        )
+-        handler = serve_web({**acts.handlers(), **his.handlers()}, devices, ledger, clock)
++        if web is None:
++            raise ValueError("web.sock without its stores")
++        handler = _web_handler(
++            web, seams=seams, stops=stops, unstable=unstable, consent=consent, ready=ready,
++            ledger=ledger, clock=clock,
++        )  # fmt: skip
+         found.append(
+             Listener(
+                 WEB_SOCKET,
+@@ -554,6 +660,73 @@ def _side_listeners(  # noqa: PLR0913 - every part explicit
+     return found
+ 
+ 
++def _served_web_stores(layout: Layout, *, ledger: Ledger, clock: Clock) -> _WebStores | None:
++    """The run's device and pairing stores, only when web.sock is served."""
++    if layout.web_address is None:
++        return None
++    return _web_stores(layout.state / "sbox.db", ledger=ledger, clock=clock)
++
++
++def _stop_run(shell: GuardShell | None, io: VenueIo, web: _WebStores | None) -> None:
++    """After the listeners stopped: the guard shell, the venue IO, then the web stores."""
++    try:
++        if shell is not None:
++            shell.stop()
++        io.stop()
++    finally:
++        if web is not None:
++            web.close()
++
++
++def _listeners(  # noqa: PLR0913 - every part explicit
++    layout: Layout,
++    *,
++    sbox: ConnectionHandler,
++    seams: Seams,
++    stops: Stops,
++    unstable: UnstableLatch,
++    consent: Consent,
++    ready: Callable[[Venue], bool],
++    ledger: Ledger,
++    clock: Clock,
++    web: _WebStores | None,
++) -> list[Listener]:
++    """sbox.sock, root.sock and the side listeners, in their start order (after protect)."""
++    pins = (
++        (
++            seams.held_pins
++            if seams.held_pins is not None
++            else load_pins(layout.trust, security_event=lambda _code: None)
++        )
++        if PEER_AUTH == "key"
++        else None
++    )
++    listeners = [
++        Listener(
++            GATE_SOCKET,
++            layout.gate_address,
++            handler=sbox,
++            events=ledger,
++            clock=clock,
++            mode=GATE_MODE,
++            peer_auth=PEER_AUTH,
++            pins=pins,
++        ),
++        Listener(
++            ROOT_SOCKET,
++            layout.root_address,
++            handler=serve_root(_root_table(seams, consent, web), clock),
++            events=ledger,
++            clock=clock,
++            mode=ROOT_MODE,
++        ),
++    ]
++    return listeners + _side_listeners(
++        layout, seams=seams, stops=stops, unstable=unstable, consent=consent, ready=ready,
++        ledger=ledger, clock=clock, pins=pins, web=web,
++    )  # fmt: skip
++
++
+ def _run(
+     layout: Layout,
+     *,
+@@ -624,45 +797,16 @@ def _run(
+     )
+     io.start()
+     settle_heap()  # the long-lived heap is never scanned again (PC2-12)
+-    listeners: list[Listener] = []
++    web: _WebStores | None = None
+     try:
+         protected = protect(journal, steps)
+         if shell is not None:
+             shell.start()  # reads, streams, backstops and GuardFacts every 1 s
+-        pins = (
+-            (
+-                seams.held_pins
+-                if seams.held_pins is not None
+-                else load_pins(layout.trust, security_event=lambda _code: None)
+-            )
+-            if PEER_AUTH == "key"
+-            else None
+-        )
+-        listeners.append(
+-            Listener(
+-                GATE_SOCKET,
+-                layout.gate_address,
+-                handler=serve_sbox(pipeline, relay, clock, verbs),
+-                events=ledger,
+-                clock=clock,
+-                mode=GATE_MODE,
+-                peer_auth=PEER_AUTH,
+-                pins=pins,
+-            )
+-        )
+-        listeners.append(
+-            Listener(
+-                ROOT_SOCKET,
+-                layout.root_address,
+-                handler=serve_root({**seams.root_handlers, **RootActs(consent).handlers()}, clock),
+-                events=ledger,
+-                clock=clock,
+-                mode=ROOT_MODE,
+-            )
+-        )
+-        listeners += _side_listeners(
+-            layout, seams=seams, stops=stops, unstable=unstable, consent=consent,
+-            ready=io.dispatcher.ready, ledger=ledger, clock=clock, pins=pins,
++        web = _served_web_stores(layout, ledger=ledger, clock=clock)
++        listeners = _listeners(
++            layout, sbox=serve_sbox(pipeline, relay, clock, verbs), seams=seams, stops=stops,
++            unstable=unstable, consent=consent, ready=io.dispatcher.ready, ledger=ledger,
++            clock=clock, web=web,
+         )  # fmt: skip
+         started: list[Listener] = []
+         try:
+@@ -683,9 +827,7 @@ def _run(
+             for listener in reversed(started):
+                 listener.stop()
+     finally:
+-        if shell is not None:
+-            shell.stop()
+-        io.stop()
++        _stop_run(shell, io, web)
+     return EXIT_OK
+ 
+ 
+diff --git a/tests/safebox/approve/test_pairing.py b/tests/safebox/approve/test_pairing.py
+index 2210306d2..12177d797 100644
+--- a/tests/safebox/approve/test_pairing.py
++++ b/tests/safebox/approve/test_pairing.py
+@@ -72,9 +72,14 @@ def test_start_status_approve_and_finish_store_only_the_hash_of_each_token(
+         assert len(pre) >= 43  # 256 random bits, url-safe base64
+         assert must(p.status({"pre": pre})) == {"display_id": code, "state": "PENDING"}
+         assert must(p.finish({"pre": pre, "source": PHONE})) == {"refused": "STATE"}
++        root_rows = must(p.list_root({}))["pending"]
++        assert isinstance(root_rows, list)
++        assert len(root_rows) == 1
++        reference = root_rows[0]["expected_ref"]
++        assert re.fullmatch(r"prq_[0-9a-f]{16}", reference)
+         assert must(p.list_root({})) == {
+             "pending": [{"display_id": code, "source": PHONE, "device": "iPhone Safari",
+-                         "age_s": 0}]
++                         "age_s": 0, "expected_ref": reference}]
+         }  # fmt: skip
+         decided = must(p.approve_root({"display_id": code.replace("-", "").lower()}))
+         assert decided == {
+diff --git a/tests/safebox/approve/test_pairing_root_reference.py b/tests/safebox/approve/test_pairing_root_reference.py
+new file mode 100644
+index 000000000..0ecc26098
+--- /dev/null
++++ b/tests/safebox/approve/test_pairing_root_reference.py
+@@ -0,0 +1,182 @@
++"""Actual SQLite Root decisions bind the precise previewed row, never its reused code."""
++
++import json
++import secrets
++from concurrent.futures import ThreadPoolExecutor
++from pathlib import Path
++
++import pytest
++
++from tests.safebox.approve.test_pairing import PHONE, must, pairing
++from tests.safebox.consent.support import book
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from trader_safebox.approve import pairing as module
++
++
++def preview(p: module.Pairing) -> dict[str, object]:
++    rows = must(p.list_root({}))["pending"]
++    assert isinstance(rows, list)
++    assert len(rows) == 1
++    assert isinstance(rows[0], dict)
++    return rows[0]
++
++
++def test_conditional_preview_is_root_only_and_original_finish_still_issues_once(
++    tmp_path: Path,
++) -> None:
++    with book(tmp_path) as b:
++        p, devices = pairing(b)
++        p._db.execute(f"PRAGMA busy_timeout={FUNCTIONAL_JOURNAL_WAIT_MS}")
++        try:
++            start = must(p.start({"source": PHONE, "device": "Phone"}))
++            row = preview(p)
++            ref = row["expected_ref"]
++            assert set(row) == {"display_id", "source", "device", "age_s", "expected_ref"}
++            assert set(p.pending(b.clock.now_utc_ns())[0]) == {
++                "display_id",
++                "source",
++                "device",
++                "age_s",
++            }
++            assert str(start["pre"]) not in json.dumps(row)
++            args = {"display_id": row["display_id"], "expected_ref": ref}
++            assert must(p.approve_root(args))["decision"] == "APPROVED"
++            assert must(p.approve_root(args)) == {"refused": "UNKNOWN"}
++            finished = must(p.finish({"pre": start["pre"], "source": PHONE}))
++            assert devices.known(str(finished["device"]), b.clock.now_utc_ns())
++            assert must(p.finish({"pre": start["pre"], "source": PHONE})) == {"refused": "PAIR"}
++        finally:
++            p.close()
++            devices.close()
++
++
++def test_expired_code_reuse_cannot_redirect_old_preview(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setattr(secrets, "choice", lambda alphabet: alphabet[0])
++    with book(tmp_path) as b:
++        p, devices = pairing(b)
++        p._db.execute(f"PRAGMA busy_timeout={FUNCTIONAL_JOURNAL_WAIT_MS}")
++        try:
++            must(p.start({"source": PHONE, "device": "Original"}))
++            old = preview(p)
++            b.clock.advance(module.PAIR_TTL_NS)
++            must(p.start({"source": PHONE, "device": "Replacement"}))
++            new = preview(p)
++            assert old["display_id"] == new["display_id"]
++            assert old["expected_ref"] != new["expected_ref"]
++            assert must(
++                p.approve_root(
++                    {"display_id": old["display_id"], "expected_ref": old["expected_ref"]}
++                )
++            ) == {"refused": "UNKNOWN"}
++            assert preview(p) == new
++            assert (
++                must(
++                    p.reject_root(
++                        {"display_id": new["display_id"], "expected_ref": new["expected_ref"]}
++                    )
++                )["decision"]
++                == "REJECTED"
++            )
++        finally:
++            p.close()
++            devices.close()
++
++
++@pytest.mark.parametrize("reference", [None, True, 1, "", "prq_" + "A" * 16, "prq_" + "a" * 17])
++def test_malformed_reference_never_falls_back_to_code(tmp_path: Path, reference: object) -> None:
++    with book(tmp_path) as b:
++        p, devices = pairing(b)
++        p._db.execute(f"PRAGMA busy_timeout={FUNCTIONAL_JOURNAL_WAIT_MS}")
++        try:
++            start = must(p.start({"source": PHONE, "device": "Phone"}))
++            before = preview(p)
++            assert (
++                p.approve_root({"display_id": start["display_id"], "expected_ref": reference})
++                is None
++            )
++            assert preview(p) == before
++        finally:
++            p.close()
++            devices.close()
++
++
++def test_wrong_reference_and_concurrent_decisions_change_exactly_one_row(tmp_path: Path) -> None:
++    with book(tmp_path) as b:
++        p, devices = pairing(b)
++        p._db.execute(f"PRAGMA busy_timeout={FUNCTIONAL_JOURNAL_WAIT_MS}")
++        try:
++            must(p.start({"source": PHONE, "device": "Phone"}))
++            row = preview(p)
++            assert must(
++                p.approve_root({"display_id": row["display_id"], "expected_ref": "prq_" + "0" * 16})
++            ) == {"refused": "UNKNOWN"}
++            assert preview(p) == row
++            args = {"display_id": row["display_id"], "expected_ref": row["expected_ref"]}
++            with ThreadPoolExecutor(max_workers=2) as workers:
++                futures = [workers.submit(p.approve_root, args) for _ in range(2)]
++                results = [
++                    must(future.result(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)) for future in futures
++                ]
++            assert sum(result.get("decision") == "APPROVED" for result in results) == 1
++            assert sum(result.get("refused") == "UNKNOWN" for result in results) == 1
++        finally:
++            p.close()
++            devices.close()
++
++
++def test_original_sqlite_reopen_retains_reference_and_lost_reply_is_not_a_retry(
++    tmp_path: Path,
++) -> None:
++    with book(tmp_path) as b:
++        p, devices = pairing(b)
++        p._db.execute(f"PRAGMA busy_timeout={FUNCTIONAL_JOURNAL_WAIT_MS}")
++        try:
++            started = must(p.start({"source": PHONE, "device": "Phone"}))
++            row = preview(p)
++            p.close()
++            p = module.Pairing(b.path, devices, b.ledger, b.clock)
++            p._db.execute(f"PRAGMA busy_timeout={FUNCTIONAL_JOURNAL_WAIT_MS}")
++            assert preview(p) == row
++            args = {"display_id": row["display_id"], "expected_ref": row["expected_ref"]}
++            # Deliberately discard the committed response, as a lost observer would.
++            p.approve_root(args)
++            assert must(p.status({"pre": started["pre"]}))["state"] == "APPROVED"
++            assert must(p.approve_root(args)) == {"refused": "UNKNOWN"}
++        finally:
++            p.close()
++            devices.close()
++
++
++def test_conditional_clock_is_sampled_only_inside_owned_lock_and_sqlite_write_turn(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    with book(tmp_path) as b:
++        p, devices = pairing(b)
++        p._db.execute(f"PRAGMA busy_timeout={FUNCTIONAL_JOURNAL_WAIT_MS}")
++        try:
++            started = must(p.start({"source": PHONE, "device": "Phone"}))
++            row = preview(p)
++            original = b.clock.now_utc_ns
++            sampled = []
++
++            def inside_write_turn() -> int:
++                assert p._lock.locked()
++                assert p._db.in_transaction
++                sampled.append(True)
++                return original() + module.PAIR_TTL_NS
++
++            with monkeypatch.context() as patch:
++                patch.setattr(b.clock, "now_utc_ns", inside_write_turn)
++                assert must(
++                    p.approve_root(
++                        {"display_id": row["display_id"], "expected_ref": row["expected_ref"]}
++                    )
++                ) == {"refused": "UNKNOWN"}
++            assert sampled == [True]
++            assert must(p.status({"pre": started["pre"]}))["state"] == "EXPIRED"
++        finally:
++            p.close()
++            devices.close()
+diff --git a/tests/safebox/approve/test_sbx_si8.py b/tests/safebox/approve/test_sbx_si8.py
+new file mode 100644
+index 000000000..17ed093cb
+--- /dev/null
++++ b/tests/safebox/approve/test_sbx_si8.py
+@@ -0,0 +1,283 @@
++"""SI8 in sbox: the production composition of pairing, the device verbs and the view sections.
++
++``sbx`` composes, when web.sock is served, sbox.db's device and pairing stores once per run:
++web.sock serves pair.start, pair.status and pair.finish without a device and, after the device
++check, his SI5/SI7 acts, device.add, device.remove and the sections header, numbers, approvals,
++approval and devices; root.sock adds pair.list, pair.approve and pair.reject, where a malformed
++request answers refused ARGS as mail.set does. These tests drive sbx's own composition helpers
++(never the test rig ``sbox_chain``) over admitted leases: a start without a device, his approval
++on root.sock, the finish, then the views and the device verbs of the paired device.
++"""
++
++import sys
++from collections.abc import Iterator, Mapping
++from contextlib import contextmanager
++from dataclasses import replace
++from pathlib import Path
++from types import SimpleNamespace
++
++import pytest
++
++from tests.safebox.approve.support import PHRASE
++from tests.safebox.consent.support import Book, book
++from tests.safebox.gate.wirepeer import Peer, served
++from trader_safebox.approve.fingerprints import FINGERPRINT_HEX, ApprovalKind, content_sha256
++from trader_safebox.approve.pairing import PairingError
++from trader_safebox.approve.views import NumbersView
++from trader_safebox.consent.live import ROOT_WRAPPER
++from trader_safebox.gate.rootsock import ROOT_SOCKET, root_verbs, serve_root
++from trader_safebox.gate.server import ConnectionHandler
++from trader_safebox.gate.stops import Stops, UnstableLatch
++from trader_safebox.gate.web import WEB_SOCKET, DeviceError
++
++pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="sbx is the Linux entry point")
++if sys.platform == "linux":
++    from trader_safebox import sbx
++
++PHONE = "10.77.0.2"
++LAPTOP = "192.168.0.100"
++
++
++def must(answer: Mapping[str, object] | None) -> dict[str, object]:
++    assert answer is not None
++    return dict(answer)
++
++
++@contextmanager
++def composed(b: Book) -> Iterator[tuple["sbx._WebStores", ConnectionHandler, ConnectionHandler]]:
++    """sbx's own stores, web.sock handler and root.sock table over this book's sbox.db."""
++    web = sbx._web_stores(b.path, ledger=b.ledger, clock=b.clock)
++    try:
++        seams = sbx.default_seams()
++        handler = sbx._web_handler(
++            web,
++            seams=seams,
++            stops=Stops(b.ledger, b.clock, book=b.consent),
++            unstable=UnstableLatch(None, b.clock),
++            consent=b.consent,
++            ready=lambda _venue: False,
++            ledger=b.ledger,
++            clock=b.clock,
++        )
++        root = serve_root(sbx._root_table(seams, b.consent, web), b.clock)
++        yield web, handler, root
++    finally:
++        web.close()
++
++
++def start(sbweb: Peer, source: str = PHONE) -> tuple[str, str]:
++    started = must(sbweb.ask("pair.start", {"args": {"source": source, "device": "iPhone Safari"}}))
++    return str(started["display_id"]), str(started["pre"])
++
++
++def approve(root: ConnectionHandler, code: str) -> None:
++    with served("root.sock", "root", root) as wrapper:
++        listing = must(wrapper.ask("pair.list", {}))
++        assert [row["display_id"] for row in listing["pending"]] == [code]  # type: ignore[attr-defined]
++        assert must(wrapper.ask("pair.approve", {"display_id": code}))["decision"] == "APPROVED"
++
++
++def pair(handler: ConnectionHandler, root: ConnectionHandler, source: str = PHONE) -> str:
++    """A device paired end to end through the composed sockets; its cookie."""
++    with served("web.sock", "sbweb", handler) as sbweb:
++        code, pre = start(sbweb, source)
++    approve(root, code)
++    with served("web.sock", "sbweb", handler) as sbweb:
++        assert must(sbweb.ask("pair.status", {"args": {"pre": pre}}))["state"] == "APPROVED"
++        finish = must(sbweb.ask("pair.finish", {"args": {"pre": pre, "source": source}}))
++    return str(finish["device"])
++
++
++def view(sbweb: Peer, cookie: str, **args: object) -> dict[str, object]:
++    return must(sbweb.ask("view", {"args": args, "cookie": cookie}))
++
++
++def test_a_device_pairs_over_the_composed_sockets_and_reads_every_composed_section(
++    tmp_path: Path,
++) -> None:
++    with book(tmp_path) as b, composed(b) as (_web, handler, root):
++        b.consent.set_phrase(PHRASE, actor=ROOT_WRAPPER)
++        with served("web.sock", "sbweb", handler) as sbweb:
++            assert view(sbweb, "forged", section="header") == {"refused": "DEVICE"}
++        cookie = pair(handler, root)
++        with served("web.sock", "sbweb", handler) as sbweb:
++            assert view(sbweb, cookie, section="header") == {
++                "available": True,
++                "phrase": PHRASE,
++                "section": "header",
++            }
++            assert view(sbweb, cookie, section="numbers") == must(
++                NumbersView(b.consent)({"section": "numbers"})
++            )
++            assert view(sbweb, cookie, section="approvals") == {
++                "available": True,
++                "items": [],
++                "section": "approvals",
++            }
++            content = {"release": "a" * 64}
++            approval_id = b.consent.open_approval(ApprovalKind.SB_RELEASE, content)
++            item = view(sbweb, cookie, section="approval", approval_id=approval_id)
++            assert item["available"] is True
++            assert item["kind"] == "SB_RELEASE"
++            assert item["content"] == content
++            assert item["fingerprint"] == content_sha256(content)[:FINGERPRINT_HEX]
++            listed = view(sbweb, cookie, section="approvals")["items"]
++            assert [row["approval_id"] for row in listed] == [approval_id]  # type: ignore[attr-defined]
++            # his SI7 consent acts are in the same device table (a stale page is refused)
++            stale = {"args": {"numbers": {}, "version": -1}, "cookie": cookie}
++            assert sbweb.ask("ceilings.save", stale) == {"refused": "STALE"}
++            devices = view(sbweb, cookie, section="devices")
++            assert devices["section"] == "devices"
++            assert devices["pending"] == []
++            assert len(devices["devices"]) == 1  # type: ignore[arg-type]
++
++
++def test_a_paired_device_adds_and_removes_a_device_through_the_composed_device_verbs(
++    tmp_path: Path,
++) -> None:
++    with book(tmp_path) as b, composed(b) as (web, handler, root):
++        cookie = pair(handler, root)
++        with served("web.sock", "sbweb", handler) as sbweb:
++            code, pre = start(sbweb, LAPTOP)
++        with served("web.sock", "sbweb", handler) as sbweb:
++            added = must(sbweb.ask("device.add", {"args": {"display_id": code}, "cookie": cookie}))
++            assert added["decision"] == "APPROVED"
++            second = must(sbweb.ask("pair.finish", {"args": {"pre": pre, "source": LAPTOP}}))
++        listing = web.devices.listing(b.clock.now_utc_ns())
++        assert len(listing) == 2
++        newest = max(int(str(row["id"])) for row in listing)
++        with served("web.sock", "sbweb", handler) as sbweb:
++            removed = sbweb.ask("device.remove", {"args": {"id": newest}, "cookie": cookie})
++            assert removed == {"removed": True}
++        assert not web.devices.known(second["device"], b.clock.now_utc_ns())
++        assert web.devices.known(cookie, b.clock.now_utc_ns())
++
++
++def test_root_sock_refuses_malformed_pairing_requests_with_args(tmp_path: Path) -> None:
++    with (
++        book(tmp_path) as b,
++        composed(b) as (_web, _handler, root),
++        served("root.sock", "root", root) as wrapper,
++    ):
++        assert wrapper.ask("pair.list", {"extra": 1}) == {"refused": "ARGS"}
++        assert wrapper.ask("pair.approve", {"display_id": "not-a-code"}) == {"refused": "ARGS"}
++        assert wrapper.ask("pair.reject", {}) == {"refused": "ARGS"}
++        assert wrapper.ask("pair.approve", {"display_id": "ABC-DEF"}) == {"refused": "UNKNOWN"}
++        assert wrapper.ask("pair.list", {}) == {"pending": []}
++
++
++def test_root_sock_has_no_pairing_verbs_without_web_sock(tmp_path: Path) -> None:
++    with book(tmp_path) as b, composed(b) as (web, _handler, _root):
++        seams = sbx.default_seams()
++        assert set(sbx._root_table(seams, b.consent, None)) == {"mail.set", "phrase.set"}
++        served_table = set(sbx._root_table(seams, b.consent, web))
++        assert served_table == {
++            "mail.set",
++            "phrase.set",
++            "pair.list",
++            "pair.approve",
++            "pair.reject",
++        }
++        assert served_table <= root_verbs()
++
++
++def test_a_verb_composed_twice_is_refused(tmp_path: Path) -> None:
++    with book(tmp_path) as b, composed(b) as (web, _handler, _root):
++        doubled = replace(sbx.default_seams(), root_handlers={"pair.list": lambda _args: {}})
++        with pytest.raises(ValueError, match=r"^a verb composed twice$"):
++            sbx._root_table(doubled, b.consent, web)
++    with pytest.raises(ValueError, match=r"^a verb composed twice$"):
++        sbx._unique({"view": 1}, {"halt": 2}, {"view": 3})
++
++
++def test_web_sock_is_never_composed_without_its_stores(tmp_path: Path) -> None:
++    with book(tmp_path) as b:
++        layout = SimpleNamespace(web_address=str(tmp_path / "web.sock"), attest_address=None)
++        with pytest.raises(ValueError, match=r"^web\.sock without its stores$"):
++            sbx._side_listeners(
++                layout,  # type: ignore[arg-type]
++                seams=sbx.default_seams(),
++                stops=Stops(b.ledger, b.clock, book=b.consent),
++                unstable=UnstableLatch(None, b.clock),
++                consent=b.consent,
++                ready=lambda _venue: False,
++                ledger=b.ledger,
++                clock=b.clock,
++                pins=None,
++                web=None,
++            )
++        unserved = SimpleNamespace(web_address=None, state=tmp_path)
++        assert sbx._served_web_stores(unserved, ledger=b.ledger, clock=b.clock) is None  # type: ignore[arg-type]
++
++
++def test_closing_the_stores_closes_both_connections(tmp_path: Path) -> None:
++    with book(tmp_path) as b:
++        web = sbx._web_stores(b.path, ledger=b.ledger, clock=b.clock)
++        web.close()
++        with pytest.raises(PairingError, match=r"^pairing store unavailable$"):
++            web.pairing.pending(b.clock.now_utc_ns())
++        with pytest.raises(DeviceError, match=r"^device store unavailable$"):
++            web.devices.listing(b.clock.now_utc_ns())
++
++
++class _Io:
++    def __init__(self, *, fail: bool = False) -> None:
++        self.fail = fail
++        self.stopped = 0
++
++    def stop(self) -> None:
++        self.stopped += 1
++        if self.fail:
++            raise RuntimeError("io stop failed")
++
++
++def test_the_run_stop_closes_the_stores_after_the_venue_io_even_when_it_fails(
++    tmp_path: Path,
++) -> None:
++    with book(tmp_path) as b:
++        for fail in (False, True):
++            web = sbx._web_stores(b.path, ledger=b.ledger, clock=b.clock)
++            io = _Io(fail=fail)
++            if fail:
++                with pytest.raises(RuntimeError, match=r"^io stop failed$"):
++                    sbx._stop_run(None, io, web)  # type: ignore[arg-type]
++            else:
++                sbx._stop_run(None, io, web)  # type: ignore[arg-type]
++            assert io.stopped == 1
++            with pytest.raises(PairingError, match=r"^pairing store unavailable$"):
++                web.pairing.pending(b.clock.now_utc_ns())
++            with pytest.raises(DeviceError, match=r"^device store unavailable$"):
++                web.devices.listing(b.clock.now_utc_ns())
++        sbx._stop_run(None, _Io(), None)  # type: ignore[arg-type]  # no web.sock, nothing to close
++
++
++def test_the_composed_listeners_serve_pairing_on_root_sock_and_web_sock(tmp_path: Path) -> None:
++    with book(tmp_path) as b, composed(b) as (web, _handler, _root):
++        layout = SimpleNamespace(
++            gate_address=str(tmp_path / "sbox.sock"),
++            root_address=str(tmp_path / "root.sock"),
++            web_address=str(tmp_path / "web.sock"),
++            attest_address=None,
++            trust=tmp_path,
++        )
++        listeners = sbx._listeners(
++            layout,  # type: ignore[arg-type]
++            sbox=lambda _lease: None,
++            seams=sbx.default_seams(),
++            stops=Stops(b.ledger, b.clock, book=b.consent),
++            unstable=UnstableLatch(None, b.clock),
++            consent=b.consent,
++            ready=lambda _venue: False,
++            ledger=b.ledger,
++            clock=b.clock,
++            web=web,
++        )
++        names = [listener._name for listener in listeners]
++        assert names == ["sbox.sock", ROOT_SOCKET, WEB_SOCKET]
++        root, web_sock = listeners[1]._handler, listeners[2]._handler
++        with served("root.sock", "root", root) as wrapper:
++            assert wrapper.ask("pair.list", {}) == {"pending": []}
++        with served("web.sock", "sbweb", web_sock) as sbweb:
++            code, _pre = start(sbweb)
++        with served("root.sock", "root", root) as wrapper:
++            assert must(wrapper.ask("pair.reject", {"display_id": code}))["decision"] == "REJECTED"
+diff --git a/tests/unit/deploy/test_safebox_pair_client.py b/tests/unit/deploy/test_safebox_pair_client.py
+new file mode 100644
+index 000000000..c020f98db
+--- /dev/null
++++ b/tests/unit/deploy/test_safebox_pair_client.py
+@@ -0,0 +1,675 @@
++# IMAGE standalone deploy namespace.
++# ruff: noqa: INP001
++"""SI8 Root pairing client: real socket DATA and explicitly modeled CLI routes.
++
++Socket tests exercise actual local framing and descriptor disposal. CLI route DATA is
++not actual Root, role, PID-namespace, daemon or state-mount admission. Existing native
++identity controls and the governed composed Root/daemon transaction remain required.
++No real device, pre-pair token, cookie, vault key or production socket is used here.
++"""
++
++from __future__ import annotations
++
++import array
++import io
++import json
++import os
++import select
++import socket
++import sys
++import threading
++from contextlib import contextmanager, suppress
++from pathlib import Path
++from types import SimpleNamespace
++from typing import TYPE_CHECKING
++
++import pytest
++from deploy.router import safebox_state as state
++from deploy.router import supervisor as sup
++from deploy.router import supervisor_image as image
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++
++if TYPE_CHECKING:
++    from collections.abc import Callable, Iterator, Mapping, Sequence
++
++
++DISPLAY = "ABC-DEF"
++REFERENCE = "prq_" + "1a" * 8
++SOURCE = "10.77.0.2"
++DEVICE = "public client fixture"
++WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++def _row(**change: object) -> dict[str, object]:
++    return {
++        "display_id": DISPLAY,
++        "source": SOURCE,
++        "device": DEVICE,
++        "age_s": 17,
++        "expected_ref": REFERENCE,
++        **change,
++    }
++
++
++def _raw_reply(body: bytes) -> bytes:
++    return len(body).to_bytes(4, "big") + body
++
++
++def _reply(payload: object, *, verb: str = "pair.list", **change: object) -> bytes:
++    body = json.dumps(
++        {"v": 1, "verb": verb, "payload": payload, **change},
++        sort_keys=True,
++        separators=(",", ":"),
++        ensure_ascii=True,
++    ).encode("ascii")
++    return _raw_reply(body)
++
++
++@contextmanager
++def _peer(
++    reply: bytes,
++    *,
++    descriptor: int | None = None,
++    end_write: bool = False,
++) -> Iterator[tuple[socket.socket, list[dict[str, object]], list[object]]]:
++    """One persistent native socket peer; captured requests are DATA, never admission."""
++    client, server = socket.socketpair()
++    release = threading.Event()
++    received: list[dict[str, object]] = []
++    controls: list[object] = []
++    errors: list[BaseException] = []
++
++    def exact(size: int) -> bytes:
++        data = bytearray()
++        while len(data) < size:
++            part, ancillary, flags, _address = server.recvmsg(
++                size - len(data), socket.CMSG_SPACE(8 * array.array("i").itemsize)
++            )
++            controls.extend(ancillary)
++            for level, kind, raw in ancillary:
++                if level == socket.SOL_SOCKET and kind == socket.SCM_RIGHTS:
++                    rights = array.array("i")
++                    rights.frombytes(raw[: len(raw) - len(raw) % rights.itemsize])
++                    for received_fd in rights:
++                        os.close(received_fd)
++            assert not flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC)
++            assert part, "client request ended before its declared frame"
++            data.extend(part)
++        return bytes(data)
++
++    def serve() -> None:
++        try:
++            server.settimeout(WAIT_S)
++            size = int.from_bytes(exact(4), "big")
++            assert 0 < size <= state.FRAME_LIMIT
++            value = json.loads(exact(size))
++            assert type(value) is dict
++            received.append(value)
++            if descriptor is None:
++                server.sendall(reply)
++            else:
++                server.sendmsg(
++                    [reply],
++                    [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", [descriptor]))],
++                )
++            if end_write:
++                server.shutdown(socket.SHUT_WR)
++            # No EOF until the caller has actually returned or raised.
++            assert release.wait(WAIT_S), "client never released its owned peer"
++        except BaseException as error:  # noqa: BLE001 -- Original thread errors re-raised by the owner.
++            errors.append(error)
++            with suppress(OSError):
++                server.shutdown(socket.SHUT_RDWR)
++
++    thread = threading.Thread(target=serve, name="pair-client-DATA-peer")
++    thread.start()
++    try:
++        with client:
++            yield client, received, controls
++    finally:
++        release.set()
++        client.close()
++        thread.join(WAIT_S)
++        server.close()
++        assert not thread.is_alive(), "test-owned peer did not retire"
++        assert not errors, errors
++
++
++@pytest.mark.parametrize("verb", ["pair.list", "pair.approve", "pair.reject"])
++def test_pair_exchange_uses_one_plain_frame_without_waiting_for_server_eof(verb: str) -> None:
++    """A persistent server stays open until the original exchange has returned."""
++    sent = {} if verb == "pair.list" else {"display_id": DISPLAY, "expected_ref": REFERENCE}
++    payload: dict[str, object] = {"pending": []} if verb == "pair.list" else {"refused": "UNKNOWN"}
++    with _peer(_reply(payload, verb=verb)) as (client, received, ancillary):
++        assert state._pair_exchange(client, sent, sup.NativeClock(), verb) == payload
++        assert received == [{"v": 1, "verb": verb, "payload": sent}]
++        assert ancillary == []
++        assert client.fileno() >= 0  # Closing the caller-owned socket is the caller's duty.
++
++
++@pytest.mark.parametrize("raw", [b"", b"\0", b"\0\0\0", b"\0\0\0\x05{}"])
++def test_pair_exchange_refuses_actual_incomplete_prefix_or_body(raw: bytes) -> None:
++    with _peer(raw, end_write=True) as (client, received, ancillary):
++        with pytest.raises((state.PairControlError, state.ImportControlError)):
++            state._pair_exchange(client, {}, sup.NativeClock(), "pair.list")
++        assert len(received) == 1
++        assert ancillary == []
++
++
++@pytest.mark.parametrize("size", [0, 65537, 2**32 - 1])
++def test_pair_exchange_refuses_declared_oversize_before_reading_body(size: int) -> None:
++    with (
++        _peer(size.to_bytes(4, "big")) as (client, _received, _ancillary),
++        pytest.raises(state.PairControlError),
++    ):
++        state._pair_exchange(client, {}, sup.NativeClock(), "pair.list")
++
++
++@pytest.mark.parametrize(
++    "raw",
++    [
++        _reply({}, verb="pair.approve"),
++        _reply({}, v=True),
++        _reply({}, v=1.0),
++        _reply([], verb="pair.list"),
++        _reply({}, extra="SYNTHETIC_PRIVATE_FIELD"),
++        _raw_reply(b'{"v":1,"v":1,"verb":"pair.list","payload":{}}'),
++        _raw_reply(b'{"v":1,"verb":"pair.list","payload":{"pending":[],"pending":[]}}'),
++    ],
++)
++def test_pair_exchange_refuses_uncorrelated_or_nonclosed_reply(raw: bytes) -> None:
++    with _peer(raw, end_write=True) as (client, _received, _ancillary):
++        with pytest.raises((state.PairControlError, state.ImportControlError)) as failure:
++            state._pair_exchange(client, {}, sup.NativeClock(), "pair.list")
++        assert "SYNTHETIC_PRIVATE_FIELD" not in str(failure.value)
++
++
++def test_pair_exchange_closes_unsolicited_received_fd_and_keeps_original(
++    tmp_path: Path,
++) -> None:
++    sentinel = tmp_path / "public-data"
++    sentinel.write_bytes(b"not credentials")
++    descriptor = os.open(sentinel, os.O_RDONLY | os.O_CLOEXEC)
++    try:
++        with _peer(_reply({"pending": []}), descriptor=descriptor) as (
++            client,
++            _received,
++            ancillary,
++        ):
++            before = set(Path("/proc/self/fd").iterdir())
++            with pytest.raises((state.PairControlError, state.ImportControlError)):
++                state._pair_exchange(client, {}, sup.NativeClock(), "pair.list")
++            assert os.pread(descriptor, 15, 0) == b"not credentials"
++            assert set(Path("/proc/self/fd").iterdir()) == before
++            assert ancillary == []  # The client never sent metadata or rights.
++    finally:
++        os.close(descriptor)
++
++
++@pytest.mark.parametrize("verb", ["init", "vault.import_legacy", "pair.start", "pair.finish"])
++def test_pair_exchange_refuses_other_verbs_before_sending_any_byte(verb: str) -> None:
++    client, server = socket.socketpair()
++    with client, server:
++        with pytest.raises(state.PairControlError):
++            state._pair_exchange(client, {}, sup.NativeClock(), verb)
++        assert select.select([server], [], [], 0)[0] == []
++
++
++def test_pair_rows_accepts_the_three_original_public_previews_and_internal_refs() -> None:
++    rows = [
++        _row(),
++        _row(display_id="GHJ-KLM", expected_ref="prq_" + "2b" * 8),
++        _row(display_id="NPQ-RST", expected_ref="prq_" + "3c" * 8, source="192.168.0.100"),
++    ]
++    assert state._pair_rows({"pending": rows}) == tuple(rows)
++    assert state._pair_rows({"pending": []}) == ()
++
++
++@pytest.mark.parametrize(
++    "payload",
++    [
++        {},
++        {
++            "pending": (),
++        },
++        {"pending": [], "pre": "SYNTHETIC_PRIVATE_FIELD"},
++        {"pending": [_row()] * 4},
++        {"pending": [None]},
++        {"pending": [_row(display_id="ABC-0IF")]},
++        {"pending": [_row(display_id="ABCDEF")]},
++        {"pending": [_row(source="127.0.0.1")]},
++        {"pending": [_row(device="")]},
++        {"pending": [_row(device="x" * 41)]},
++        {"pending": [_row(device="line\nbreak")]},
++        {"pending": [_row(device="\x1b[2J")]},
++        {"pending": [_row(age_s=True)]},
++        {"pending": [_row(age_s=-1)]},
++        {"pending": [_row(age_s="1")]},
++        {"pending": [_row(expected_ref="prq_" + "ab" * 16)]},
++        {"pending": [_row(expected_ref="prq_" + "AB" * 8)]},
++        {"pending": [_row(expected_ref="SYNTHETIC_PRIVATE_FIELD")]},
++        {"pending": [_row(extra="SYNTHETIC_PRIVATE_FIELD")]},
++        {"pending": [{k: v for k, v in _row().items() if k != "expected_ref"}]},
++        {"pending": [_row(), _row(expected_ref="prq_" + "2b" * 8)]},
++        {"pending": [_row(), _row(display_id="GHJ-KLM")]},
++    ],
++)
++def test_pair_rows_refuses_one_malformed_or_ambiguous_preview_without_echo(
++    payload: dict[str, object],
++) -> None:
++    with pytest.raises(state.PairControlError) as failure:
++        state._pair_rows(payload)
++    assert "SYNTHETIC_PRIVATE_FIELD" not in str(failure.value)
++
++
++@pytest.mark.parametrize(
++    ("verb", "decision"), [("pair.approve", "APPROVED"), ("pair.reject", "REJECTED")]
++)
++def test_pair_decision_requires_the_original_public_preview(verb: str, decision: str) -> None:
++    payload = {"decision": decision, "display_id": DISPLAY, "source": SOURCE, "device": DEVICE}
++    assert state._pair_decision(payload, verb, _row()) == payload
++    assert REFERENCE not in json.dumps(payload)
++
++
++@pytest.mark.parametrize("word", ["UNKNOWN", "ARGS"])
++def test_pair_decision_keeps_original_fixed_refusal_as_unconfirmed_data(word: str) -> None:
++    assert state._pair_decision({"refused": word}, "pair.approve", _row()) == {"refused": word}
++
++
++@pytest.mark.parametrize(
++    "change",
++    [
++        {"decision": "REJECTED"},
++        {"decision": True},
++        {"display_id": "GHJ-KLM"},
++        {"source": "192.168.0.100"},
++        {"device": "different public fixture"},
++        {"expected_ref": REFERENCE},
++        {"cookie": "SYNTHETIC_PRIVATE_FIELD"},
++    ],
++)
++def test_pair_decision_refuses_unrelated_or_extra_reply_fields(
++    change: Mapping[str, object],
++) -> None:
++    payload = {
++        "decision": "APPROVED",
++        "display_id": DISPLAY,
++        "source": SOURCE,
++        "device": DEVICE,
++        **change,
++    }
++    with pytest.raises(state.PairControlError) as failure:
++        state._pair_decision(payload, "pair.approve", _row())
++    assert "SYNTHETIC_PRIVATE_FIELD" not in str(failure.value)
++
++
++@pytest.mark.parametrize(
++    "arguments",
++    [
++        ("pair",),
++        ("pair", "approve"),
++        ("pair", "reject"),
++        ("pair", "list", DISPLAY),
++        ("pair", "list", "--json"),
++        ("pair", "approve", DISPLAY, "extra"),
++        ("pair", "approve", "ABC-0IF"),
++        ("pair", "approve", "ABC-DEF\n"),
++        ("pair", "approve", "../../x"),
++        ("pair", "init"),
++        ("pair", "remove", DISPLAY),
++        ("PAIR", "list"),
++    ],
++)
++def test_closed_pair_cli_refuses_before_kernel_or_role_lookup(
++    monkeypatch: pytest.MonkeyPatch, arguments: tuple[str, ...]
++) -> None:
++    def forbidden(*_args: object, **_kwargs: object) -> object:
++        raise AssertionError("malformed pair CLI reached a Kernel/role effect path")
++
++    monkeypatch.setattr(image, "load_kernel", forbidden)
++    monkeypatch.setattr(image, "release_declared", forbidden)
++    word = "pair arguments refused" if arguments[0] == "pair" else "safebox command refused"
++    with pytest.raises(image.ImageError, match="^IMAGE " + word + "$"):
++        image._wrapper("safebox", arguments)
++
++
++def test_pair_client_needs_actual_root_before_role_or_socket_io() -> None:
++    assert os.getresuid() != (0, 0, 0)
++
++    def forbidden() -> Mapping[str, object]:
++        raise AssertionError("an unprivileged process reached role/socket IO")
++
++    with pytest.raises(state.PairControlError):
++        state.run_pair(("pair", "list"), clock=sup.NativeClock(), live_role=forbidden, basis=b"{}")
++
++
++def test_image_pair_route_passes_original_clock_role_and_source_basis(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """IMAGE route DATA only; no actual Kernel/Root/source admission is substituted as proof."""
++    seen: list[object] = []
++    kernel = SimpleNamespace(NativeClock=sup.NativeClock)
++
++    def role() -> Mapping[str, object]:
++        seen.append("role")
++        return {"role": "sbox"}
++
++    def program() -> bytes:
++        seen.append("basis")
++        return _basis()
++
++    def run_pair(
++        arguments: Sequence[str],
++        *,
++        clock: state.Clock,
++        live_role: Callable[[], Mapping[str, object]],
++        basis: bytes,
++    ) -> int:
++        assert type(clock) is sup.NativeClock
++        assert live_role is role
++        assert basis == _basis()
++        seen.append(("pair-client", tuple(arguments)))
++        return 78
++
++    def module(_path: Path, name: str) -> SimpleNamespace:
++        assert name == "_trader_sbox_state"
++        seen.append("module")
++        return SimpleNamespace(run_pair=run_pair)
++
++    monkeypatch.setattr(image, "load_kernel", lambda: kernel)
++    monkeypatch.setattr(image, "_sbox_live_role", lambda _kernel: role)
++    monkeypatch.setattr(image, "_sbox_program", program)
++    monkeypatch.setattr(image, "_image_module", module)
++    assert image._wrapper("safebox", ("pair", "approve", DISPLAY)) == 78
++    assert seen == ["role", "basis", "module", ("pair-client", ("pair", "approve", DISPLAY))]
++
++
++def test_image_pair_client_failure_never_echoes_private_exception(
++    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
++) -> None:
++    def failed(*_args: object, **_kwargs: object) -> int:
++        raise ValueError("SYNTHETIC_PRIVATE_FIELD " + REFERENCE)
++
++    monkeypatch.setattr(image, "load_kernel", lambda: SimpleNamespace(NativeClock=sup.NativeClock))
++    monkeypatch.setattr(image, "_sbox_live_role", lambda _kernel: dict)
++    monkeypatch.setattr(image, "_sbox_program", _basis)
++    monkeypatch.setattr(
++        image, "_image_module", lambda _path, _name: SimpleNamespace(run_pair=failed)
++    )
++    with pytest.raises(image.ImageError, match=r"^IMAGE pair result unconfirmed$") as failure:
++        image._wrapper("safebox", ("pair", "list"))
++    assert failure.value.__suppress_context__
++    output = capsys.readouterr()
++    assert output.out == ""
++    assert output.err == ""
++    assert REFERENCE not in str(failure.value)
++
++
++class _Prompt:
++    """Modeled terminal input; refuses a prompt while the list connection is open."""
++
++    def __init__(self, answer: str, closed: threading.Event, before: Callable[[], None]) -> None:
++        self._stream = io.StringIO(answer)
++        self._closed = closed
++        self._before = before
++
++    def readline(self, size: int = -1) -> str:
++        assert self._closed.wait(WAIT_S), "list connection was retained across the prompt"
++        self._before()
++        return self._stream.readline(size)
++
++
++@contextmanager
++def _route_data(  # noqa: C901, PLR0915 -- One test-owned socket/thread lifecycle and explicit MODEL identity boundary.
++    monkeypatch: pytest.MonkeyPatch,
++    tmp_path: Path,
++    *,
++    answer: str = "y\n",
++    damage: str = "none",
++    result: str = "normal",
++) -> Iterator[tuple[list[dict[str, object]], Callable[[], Mapping[str, object]]]]:
++    """Real local IPC with MODEL identity snapshots, never actual Root/daemon admission.
++
++    Only the identity boundary uses DATA substitutions. Original run_pair/_pair_call,
++    framing, owner rechecks, prompt and conditional decision are executed unchanged.
++    Server acceptance below models a commit; no SQLite/durable pairing proof is claimed.
++    """
++    path = tmp_path / "pair.sock"
++    listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++    listener.bind(str(path))
++    listener.listen()
++    stop = threading.Event()
++    list_closed = threading.Event()
++    seen: list[dict[str, object]] = []
++    errors: list[BaseException] = []
++    identity = {"role": "sbox", "generation": 1}
++    root = {"namespace": [10, 20], "generation": 1}
++    peer = {"namespace": [10, 20], "generation": 1}
++    mount = ["MODEL_MOUNT"]
++
++    def live_role() -> Mapping[str, object]:
++        return dict(identity)
++
++    def before_answer() -> None:
++        if damage == "role":
++            identity["generation"] = 2
++        elif damage == "peer":
++            peer["generation"] = 2
++        elif damage == "root":
++            root["generation"] = 2
++        elif damage == "mount":
++            mount.append("MODEL_CHANGED_MOUNT")
++        else:
++            assert damage == "none"
++
++    def receive(channel: socket.socket) -> dict[str, object] | None:
++        prefix = bytearray()
++        while len(prefix) < 4:
++            data = channel.recv(4 - len(prefix))
++            if not data and not prefix:
++                return None  # Rejected daemon before sending a decision frame.
++            assert data, "partial client prefix"
++            prefix.extend(data)
++        size = int.from_bytes(prefix, "big")
++        assert 0 < size <= state.FRAME_LIMIT
++        body = bytearray()
++        while len(body) < size:
++            data = channel.recv(size - len(body))
++            assert data, "partial client body"
++            body.extend(data)
++        parsed = json.loads(body)
++        assert type(parsed) is dict
++        return parsed
++
++    def serve() -> None:
++        try:
++            while not stop.is_set():
++                if not select.select([listener], [], [], 0.05)[0]:
++                    continue
++                channel, _address = listener.accept()
++                with channel:
++                    channel.settimeout(WAIT_S)
++                    received = receive(channel)
++                    if received is None:
++                        continue
++                    seen.append(received)
++                    verb = received["verb"]
++                    if verb == "pair.list":
++                        channel.sendall(_reply({"pending": [_row()]}))
++                        assert channel.recv(1) == b"", (
++                            "client sent another frame on list connection"
++                        )
++                        list_closed.set()
++                        continue
++                    assert verb in {"pair.approve", "pair.reject"}
++                    assert received["payload"] == {
++                        "display_id": DISPLAY,
++                        "expected_ref": REFERENCE,
++                    }
++                    if result == "lost-reply":
++                        continue  # MODEL committed decision, original reply observer lost.
++                    if result == "peer-after-decision":
++                        peer["generation"] = 2
++                    if result == "refused":
++                        payload = {"refused": "UNKNOWN"}
++                    else:
++                        payload = {
++                            "decision": "APPROVED" if verb == "pair.approve" else "REJECTED",
++                            "display_id": DISPLAY,
++                            "source": SOURCE,
++                            "device": DEVICE,
++                        }
++                    channel.sendall(_reply(payload, verb=verb))
++        except BaseException as error:  # noqa: BLE001 -- Re-raised by the test's owning thread.
++            errors.append(error)
++
++    # Explicit MODEL-only admission. These are not actual Root/process observations.
++    monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
++    monkeypatch.setattr(os, "getresgid", lambda: (0, 0, 0))
++    monkeypatch.setattr(state, "_stamp", lambda _pid, _uid: dict(root))
++    monkeypatch.setattr(state, "_state_mount", lambda: list(mount))
++    monkeypatch.setattr(state, "_peer", lambda _channel, _role: dict(peer))
++    monkeypatch.setattr(state, "ADDRESS", str(path))
++    monkeypatch.setattr(sys, "stdin", _Prompt(answer, list_closed, before_answer))
++    thread = threading.Thread(target=serve, name="pair-client-MODEL-route")
++    thread.start()
++    try:
++        yield seen, live_role
++    finally:
++        stop.set()
++        thread.join(WAIT_S)
++        listener.close()
++        assert not thread.is_alive(), "test-owned pairing route did not retire"
++        assert not errors, errors
++
++
++def _basis() -> bytes:
++    """Codec-valid source-census DATA, not actual IMAGE/source custody proof."""
++    return state.canonical(
++        {
++            "format": "trader.sbox-bootstrap-source.v1",
++            "files": {},
++            "source_files": 0,
++            "source_bytes": 0,
++        }
++    )
++
++
++def test_pair_list_prints_only_public_fields_over_the_original_client_flow(
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
++) -> None:
++    with _route_data(monkeypatch, tmp_path) as (seen, live_role):
++        assert (
++            state.run_pair(
++                ("pair", "list"), clock=sup.NativeClock(), live_role=live_role, basis=_basis()
++            )
++            == 0
++        )
++    output = capsys.readouterr()
++    assert json.loads(output.out) == {
++        "pending": [{k: v for k, v in _row().items() if k != "expected_ref"}]
++    }
++    assert len(seen) == 1
++    assert REFERENCE not in output.out + output.err
++    assert "expected_ref" not in output.out + output.err
++    assert output.err == ""
++
++
++@pytest.mark.parametrize("verb", ["approve", "reject"])
++def test_confirmed_model_route_sends_only_the_exact_preview_ref_after_list_close(
++    monkeypatch: pytest.MonkeyPatch,
++    tmp_path: Path,
++    capsys: pytest.CaptureFixture[str],
++    verb: str,
++) -> None:
++    with _route_data(monkeypatch, tmp_path) as (seen, live_role):
++        assert (
++            state.run_pair(
++                ("pair", verb, DISPLAY),
++                clock=sup.NativeClock(),
++                live_role=live_role,
++                basis=_basis(),
++            )
++            == 0
++        )
++    output = capsys.readouterr()
++    assert [message["verb"] for message in seen] == ["pair.list", "pair." + verb]
++    assert REFERENCE not in output.out + output.err
++    assert "expected_ref" not in output.out + output.err
++    assert SOURCE in output.out
++    assert DEVICE in output.out
++    assert "APPROVED" in output.out if verb == "approve" else "REJECTED" in output.out
++    assert output.err == ""
++
++
++@pytest.mark.parametrize("answer", ["n\n", "N\n", "", "yes\n", "y EXTRA\n"])
++def test_negative_or_eof_prompt_never_sends_a_decision(
++    monkeypatch: pytest.MonkeyPatch,
++    tmp_path: Path,
++    capsys: pytest.CaptureFixture[str],
++    answer: str,
++) -> None:
++    with _route_data(monkeypatch, tmp_path, answer=answer) as (seen, live_role):
++        assert (
++            state.run_pair(
++                ("pair", "approve", DISPLAY),
++                clock=sup.NativeClock(),
++                live_role=live_role,
++                basis=_basis(),
++            )
++            != 0
++        )
++    output = capsys.readouterr()
++    assert [message["verb"] for message in seen] == ["pair.list"]
++    assert "CANCELLED" in output.out
++    assert "APPROVED" not in output.out
++    assert REFERENCE not in output.out + output.err
++
++
++@pytest.mark.parametrize("damage", ["role", "peer", "root", "mount"])
++def test_changed_modeled_owner_after_prompt_refuses_before_decision_bytes(
++    monkeypatch: pytest.MonkeyPatch,
++    tmp_path: Path,
++    capsys: pytest.CaptureFixture[str],
++    damage: str,
++) -> None:
++    with _route_data(monkeypatch, tmp_path, damage=damage) as (seen, live_role):
++        assert (
++            state.run_pair(
++                ("pair", "approve", DISPLAY),
++                clock=sup.NativeClock(),
++                live_role=live_role,
++                basis=_basis(),
++            )
++            != 0
++        )
++    output = capsys.readouterr()
++    assert [message["verb"] for message in seen] == ["pair.list"]
++    assert output.err == "PAIR_RESULT_UNCONFIRMED\n"
++    assert "APPROVED" not in output.out
++    assert REFERENCE not in output.out + output.err
++
++
++@pytest.mark.parametrize("result", ["lost-reply", "peer-after-decision", "refused"])
++def test_model_decision_may_have_happened_but_lost_confirmation_is_never_retried(
++    monkeypatch: pytest.MonkeyPatch,
++    tmp_path: Path,
++    capsys: pytest.CaptureFixture[str],
++    result: str,
++) -> None:
++    with _route_data(monkeypatch, tmp_path, result=result) as (seen, live_role):
++        assert (
++            state.run_pair(
++                ("pair", "approve", DISPLAY),
++                clock=sup.NativeClock(),
++                live_role=live_role,
++                basis=_basis(),
++            )
++            != 0
++        )
++    output = capsys.readouterr()
++    assert [message["verb"] for message in seen] == ["pair.list", "pair.approve"]
++    expected = "PAIR_REQUEST_UNAVAILABLE\n" if result == "refused" else "PAIR_RESULT_UNCONFIRMED\n"
++    assert output.err == expected
++    assert "APPROVED" not in output.out
++    assert REFERENCE not in output.out + output.err
+diff --git a/tests/unit/deploy/test_sbox_health.py b/tests/unit/deploy/test_sbox_health.py
+index dcf7c684f..6293eaf0a 100644
+--- a/tests/unit/deploy/test_sbox_health.py
++++ b/tests/unit/deploy/test_sbox_health.py
+@@ -11,10 +11,8 @@ with no echo, a closed argv, no socket, and the role-aware health.sh dispatch.
+ from __future__ import annotations
+ 
+ import ast
+-import contextlib
+ import json
+ import os
+-import signal
+ import subprocess
+ import sys
+ import threading
+@@ -23,6 +21,7 @@ from typing import TYPE_CHECKING
+ 
+ import pytest
+ from deploy.router import sbox_health as health
++from tests.unit.scaffold.test_hypothesis import run_bounded
+ 
+ if TYPE_CHECKING:
+     from trader_safebox.vault.clock import Clock
+@@ -34,7 +33,6 @@ HEALTH_SH = DEPLOY / "health.sh"
+ NOW = 1_794_000_000_123_456_789
+ WORDS = ("READY", "KEY_MISSING", "UNRESTORED", "HALT", "LIVE_OFF")
+ SECOND_NS = 1_000_000_000
+-REAP_TIMEOUT_S = 60
+ MALFORMED = {
+     "empty": b"",
+     "newline-only": b"\n",
+@@ -77,33 +75,6 @@ class FixedClock:
+         return self.at_ns
+ 
+ 
+-def run_bounded(
+-    command: list[str], *, timeout_s: float, env: dict[str, str] | None = None
+-) -> subprocess.CompletedProcess[bytes]:
+-    """Run ``command`` in its own session and, past ``timeout_s``, kill the whole session.
+-
+-    AGENTS lesson 6, the run_bounded pattern of tests/unit/scaffold/test_hypothesis.py:
+-    ``subprocess.run(timeout=...)`` can wait forever when a process the shell started still
+-    holds the output pipes. Killing the session closes them and the original TimeoutExpired is
+-    raised, so a hung shell fails here instead of holding the leg until its time limit.
+-    """
+-    with subprocess.Popen(
+-        command,
+-        stdout=subprocess.PIPE,
+-        stderr=subprocess.PIPE,
+-        env=env,
+-        start_new_session=True,
+-    ) as process:
+-        try:
+-            stdout, stderr = process.communicate(timeout=timeout_s)
+-        except subprocess.TimeoutExpired:
+-            os.killpg(process.pid, signal.SIGKILL)
+-            with contextlib.suppress(subprocess.TimeoutExpired):
+-                process.communicate(timeout=REAP_TIMEOUT_S)
+-            raise
+-    return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
+-
+-
+ def system_now_ns() -> int:
+     from trader_safebox.vault.clock import SystemClock  # noqa: PLC0415 -- SafeBox's actual clock boundary.
+ 
+@@ -290,7 +261,18 @@ def test_any_argument_is_refused_before_any_read_and_never_echoed(
+ 
+ 
+ def test_installed_command_refuses_an_argument_with_no_output() -> None:
+-    result = run_bounded([sys.executable, "-I", "-B", str(SCRIPT), "READY"], timeout_s=30)
++    captured = run_bounded(
++        [sys.executable, "-I", "-B", str(SCRIPT), "READY"],
++        cwd=Path.cwd(),
++        env=dict(os.environ),
++        timeout_s=30,
++    )
++    result = subprocess.CompletedProcess(
++        captured.args,
++        captured.returncode,
++        captured.stdout.encode("utf-8"),
++        captured.stderr.encode("utf-8"),
++    )
+     assert (result.returncode, result.stdout, result.stderr) == (1, b"", b"")
+ 
+ 
+@@ -363,7 +345,18 @@ def test_tool_never_names_ready_outside_the_closed_word_table() -> None:
+ 
+ 
+ def test_health_sh_has_valid_shell_syntax() -> None:
+-    result = run_bounded(["sh", "-n", str(HEALTH_SH)], timeout_s=10)
++    captured = run_bounded(
++        ["sh", "-n", str(HEALTH_SH)],
++        cwd=Path.cwd(),
++        env=dict(os.environ),
++        timeout_s=10,
++    )
++    result = subprocess.CompletedProcess(
++        captured.args,
++        captured.returncode,
++        captured.stdout.encode("utf-8"),
++        captured.stderr.encode("utf-8"),
++    )
+     assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
+ 
+ 
+@@ -503,7 +496,13 @@ def test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role(
+     script = tmp_path / "health.sh"
+     script.write_text(text, encoding="utf-8", newline="\n")
+     environment = {"PATH": os.environ["PATH"], "SBOX_HEALTH_CANARY": "inherited"}
+-    result = run_bounded(["sh", str(script)], timeout_s=30, env=environment)
++    captured = run_bounded(["sh", str(script)], cwd=Path.cwd(), env=environment, timeout_s=30)
++    result = subprocess.CompletedProcess(
++        captured.args,
++        captured.returncode,
++        captured.stdout.encode("utf-8"),
++        captured.stderr.encode("utf-8"),
++    )
+     assert (result.returncode, result.stdout.decode("ascii").strip()) == (0, expected)
+     assert result.stderr == b""
+ 
+@@ -563,6 +562,17 @@ def test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role(
+         text = text.replace(original, replacement)
+     script = tmp_path / "health.sh"
+     script.write_text(text, encoding="utf-8", newline="\n")
+-    result = run_bounded(["sh", str(script)], timeout_s=30, env={"PATH": os.environ["PATH"]})
++    captured = run_bounded(
++        ["sh", str(script)],
++        cwd=Path.cwd(),
++        env={"PATH": os.environ["PATH"]},
++        timeout_s=30,
++    )
++    result = subprocess.CompletedProcess(
++        captured.args,
++        captured.returncode,
++        captured.stdout.encode("utf-8"),
++        captured.stderr.encode("utf-8"),
++    )
+     assert (result.returncode, result.stdout.decode("ascii").strip()) == (0, expected)
+     assert result.stderr == b""

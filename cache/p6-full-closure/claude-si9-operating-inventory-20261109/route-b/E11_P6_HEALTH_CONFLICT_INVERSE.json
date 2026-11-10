@@ -1,0 +1,115 @@
+{
+  "actual_all_common_definition_differences": {
+    "init_adds": [
+      "run_bounded"
+    ],
+    "init_changes": [
+      "test_installed_command_refuses_an_argument_with_no_output",
+      "test_health_sh_has_valid_shell_syntax",
+      "test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role",
+      "test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role"
+    ],
+    "init_vs_si8_changes": [
+      "test_installed_command_refuses_an_argument_with_no_output",
+      "test_health_sh_has_valid_shell_syntax",
+      "test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role",
+      "test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role"
+    ],
+    "si8_adds": [],
+    "si8_changes": [
+      "test_installed_command_refuses_an_argument_with_no_output",
+      "test_health_sh_has_valid_shell_syntax",
+      "test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role",
+      "test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role"
+    ]
+  },
+  "affected_case_count": 18,
+  "affected_four": [
+    {
+      "cases": 1,
+      "name": "test_installed_command_refuses_an_argument_with_no_output",
+      "original_argv_preserved": true,
+      "original_timeout_s": 30,
+      "payloads_assertions_decorators_and_remaining_body_AST_exact": true
+    },
+    {
+      "cases": 1,
+      "name": "test_health_sh_has_valid_shell_syntax",
+      "original_argv_preserved": true,
+      "original_timeout_s": 10,
+      "payloads_assertions_decorators_and_remaining_body_AST_exact": true
+    },
+    {
+      "cases": 8,
+      "name": "test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role",
+      "original_argv_preserved": true,
+      "original_timeout_s": 30,
+      "payloads_assertions_decorators_and_remaining_body_AST_exact": true
+    },
+    {
+      "cases": 8,
+      "name": "test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role",
+      "original_argv_preserved": true,
+      "original_timeout_s": 30,
+      "payloads_assertions_decorators_and_remaining_body_AST_exact": true
+    }
+  ],
+  "format": "crypto.e11.p6-health-readonly-inverse.v1",
+  "helper_comparison": {
+    "both": "Popen captured stdout/stderr, start_new_session=True; communicate original timeout; on TimeoutExpired os.killpg(pid,SIGKILL), communicate under suppress(TimeoutExpired) for REAP_TIMEOUT_S=60, bare raise; no check-returncode raising",
+    "dedicated_init_names_have_no_other_uses": true,
+    "difference": "shared explicitly uses text=True/encoding=utf-8/cwd/env. SI8 sets cwd=Path.cwd(), snapshots inherited env only where original inherited it, keeps explicit role env literally, and re-encodes strict UTF8 output to bytes. No replacement decode or replacement-success path. Accepted original outputs are empty/ASCII words; no general arbitrary-byte equivalence claim.",
+    "init_signature": "(command, *, timeout_s, env=None) -> CompletedProcess[bytes]",
+    "shared_file": "tests/unit/scaffold/test_hypothesis.py",
+    "shared_file_exact_across": [
+      "common",
+      "init",
+      "si8_docs",
+      "route_checkpoint",
+      "s2s3"
+    ],
+    "shared_file_sha256": "f3d243b2fe62b6e82bfbaa19b48ec6063568fd8dfa8dde8c78a3458fc296f427",
+    "shared_signature": "(command, *, cwd, env, timeout_s) -> CompletedProcess[str]"
+  },
+  "independently_observed_whole_module_inverses": {
+    "init_to_common": {
+      "exact": true,
+      "four_assignments_restore": "restore original subprocess.run assignment only; all surrounding module/function/class AST exact",
+      "remove_only": [
+        "import contextlib",
+        "import signal",
+        "REAP_TIMEOUT_S=60",
+        "local run_bounded definition"
+      ]
+    },
+    "si8_to_common": {
+      "exact": true,
+      "four_assignments_restore": "restore original subprocess.run assignment only; all surrounding module/function/class AST exact",
+      "remove_only": [
+        "shared run_bounded import",
+        "four CompletedProcess bytes DATA adapters"
+      ]
+    }
+  },
+  "inputs": {
+    "common": {
+      "blob": "e9232b402db6c8cb864f520100a9846377858ad0",
+      "head": "b34786de5bd9f754de841901d290829eb8bfb784",
+      "sha256": "e21bd6a18ed7791714d4a38a16b48b7f8a0c2f6dc8266846de81ba252adbddc0"
+    },
+    "init": {
+      "blob": "dcf7c684ffdb88370c67130eac17a21ca9e84829",
+      "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+      "sha256": "eeb625521cb555b96abc6713cd6832af28781f09ec0ddf5a0d36c67663b16503"
+    },
+    "si8_docs": {
+      "blob": "6293eaf0a3f32e62db740c230e870afcc921ea77",
+      "head": "f912a7b55e54d82d8dffcc8703932675512d348b",
+      "sha256": "785196a55078fed3bcfeb8c8fb8702661d24e9ef1236364945814f2c7cb3e321"
+    }
+  },
+  "qualification": "SOURCE_AST_ONLY; no source mutation/import/tests/gates",
+  "recommended_merge_resolution_SOURCE_ONLY": "Keep SI8 shared-runner import/four calls/bytes adapters and remove INIT duplicate local helper plus its exclusively-used contextlib/signal/REAP constant. Never leave both definitions: the local definition shadows the import and rejects SI8 cwd keyword.",
+  "reusable_evidence": "SI8 health4=18 actual passes and current PG are held at their original exact dependencies; this readonly inverse is not a full integrated runtime pass.",
+  "whole_test_functions": 22
+}

@@ -1,0 +1,14 @@
+ AGENTS.md                                          |   4 +
+ deploy/router/safebox_state.py                     | 270 +++++++++
+ deploy/router/supervisor_image.py                  |  40 ++
+ docs/HANDOFF.md                                    |  20 +-
+ docs/spec/mistakes-ledger.md                       |  12 +
+ src/trader_safebox/approve/pairing.py              |  74 ++-
+ src/trader_safebox/data/MANIFEST.toml              |  18 +-
+ src/trader_safebox/sbx.py                          | 240 ++++++--
+ tests/safebox/approve/test_pairing.py              |   7 +-
+ .../safebox/approve/test_pairing_root_reference.py | 182 ++++++
+ tests/safebox/approve/test_sbx_si8.py              | 283 +++++++++
+ tests/unit/deploy/test_safebox_pair_client.py      | 675 +++++++++++++++++++++
+ tests/unit/deploy/test_sbox_health.py              |  78 +--
+ 13 files changed, 1811 insertions(+), 92 deletions(-)

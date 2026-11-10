@@ -1,0 +1,80 @@
+{
+  "before": "6a25c3ce26b9e50f60d622fa4a1691e655dec31b",
+  "conflicts": [
+    {
+      "mode": "100644",
+      "oid": "28e0bb7ae8c27b8e7a22031a9e92910b91050b75",
+      "path": "docs/HANDOFF.md",
+      "sha256": "f10ed332f924a33052f69da1863f1cdc2e264a5b9e537e56d43ab386d403af4a",
+      "stage": "1"
+    },
+    {
+      "mode": "100644",
+      "oid": "512f7f1ca73759803315f53d8c8822810f0a0a8c",
+      "path": "docs/HANDOFF.md",
+      "sha256": "c7a695ec97740aeb6ff8823c1a01ab819edb134741fe1c427e8ce9f29f5ace23",
+      "stage": "2"
+    },
+    {
+      "mode": "100644",
+      "oid": "35c6ec6b3ed2e330e939c1157be0bfdd594f1654",
+      "path": "docs/HANDOFF.md",
+      "sha256": "e7dfe9e6bdc0d6b946dfc5cd6c1319ddf0b465deca14d19bd3a1de2807ecd08b",
+      "stage": "3"
+    },
+    {
+      "mode": "100644",
+      "oid": "d8fffa542b21839846eb4f35805e2c010f5929b3",
+      "path": "docs/spec/mistakes-ledger.md",
+      "sha256": "fcf1c465851af9d1901f375b6c934e4c79b1a43c1f745d809df363e86560474a",
+      "stage": "2"
+    },
+    {
+      "mode": "100644",
+      "oid": "0677dea6f314ddd1b1ad70d9f36239bebb8063c5",
+      "path": "docs/spec/mistakes-ledger.md",
+      "sha256": "445ef33c3bf70e94d48b4e5c175a933951e44d2530f22e2a47f0ba80a926a9e2",
+      "stage": "3"
+    },
+    {
+      "mode": "100644",
+      "oid": "e9232b402db6c8cb864f520100a9846377858ad0",
+      "path": "tests/unit/deploy/test_sbox_health.py",
+      "sha256": "e21bd6a18ed7791714d4a38a16b48b7f8a0c2f6dc8266846de81ba252adbddc0",
+      "stage": "1"
+    },
+    {
+      "mode": "100644",
+      "oid": "dcf7c684ffdb88370c67130eac17a21ca9e84829",
+      "path": "tests/unit/deploy/test_sbox_health.py",
+      "sha256": "eeb625521cb555b96abc6713cd6832af28781f09ec0ddf5a0d36c67663b16503",
+      "stage": "2"
+    },
+    {
+      "mode": "100644",
+      "oid": "6293eaf0a3f32e62db740c230e870afcc921ea77",
+      "path": "tests/unit/deploy/test_sbox_health.py",
+      "sha256": "785196a55078fed3bcfeb8c8fb8702661d24e9ef1236364945814f2c7cb3e321",
+      "stage": "3"
+    }
+  ],
+  "returncode": 1,
+  "source": "04698bf31c817c80e2531242bbd6dc37c65f8f2d",
+  "status": [
+    "M  AGENTS.md",
+    "M  deploy/router/safebox_state.py",
+    "M  deploy/router/supervisor_image.py",
+    "UU docs/HANDOFF.md",
+    "AA docs/spec/mistakes-ledger.md",
+    "M  src/trader_safebox/approve/pairing.py",
+    "M  src/trader_safebox/data/MANIFEST.toml",
+    "M  src/trader_safebox/sbx.py",
+    "M  tests/safebox/approve/test_pairing.py",
+    "A  tests/safebox/approve/test_pairing_root_reference.py",
+    "A  tests/safebox/approve/test_sbx_si8.py",
+    "A  tests/unit/deploy/test_safebox_pair_client.py",
+    "UU tests/unit/deploy/test_sbox_health.py"
+  ],
+  "stderr": "Recorded preimage for 'docs/HANDOFF.md'\nRecorded preimage for 'docs/spec/mistakes-ledger.md'\nRecorded preimage for 'tests/unit/deploy/test_sbox_health.py'\n",
+  "stdout": "Auto-merging AGENTS.md\nAuto-merging docs/HANDOFF.md\nCONFLICT (content): Merge conflict in docs/HANDOFF.md\nAuto-merging docs/spec/mistakes-ledger.md\nCONFLICT (add/add): Merge conflict in docs/spec/mistakes-ledger.md\nAuto-merging tests/unit/deploy/test_sbox_health.py\nCONFLICT (content): Merge conflict in tests/unit/deploy/test_sbox_health.py\nAutomatic merge failed; fix conflicts and then commit the result.\n"
+}

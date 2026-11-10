@@ -1,0 +1,172 @@
+{
+  "artifacts": {
+    "BEFORE_MERGE_HANDOFF.raw.md": {
+      "bytes": 1059625,
+      "sha256": "c7a695ec97740aeb6ff8823c1a01ab819edb134741fe1c427e8ce9f29f5ace23"
+    },
+    "DOC_HEALTH_RESOLUTION_PROOF.json": {
+      "bytes": 522,
+      "sha256": "dc5da85b56f04ad569ab1d4641bfc377e9f073362a202584ee4a9626a6ba0f8c"
+    },
+    "FULL_SOURCE_MANIFEST.json": {
+      "bytes": 746394,
+      "sha256": "7bf447b8855be030cd56e6a7c129f7bb14e6e33198504a5443c7b95911ee0de5"
+    },
+    "HF_UNIQUE_INCOMING_CLAIMS.json": {
+      "bytes": 3091,
+      "sha256": "f52e30746f9b690a58bd0863e3d0dd81c8df222c15ef40cc96695dae1c366a71"
+    },
+    "MERGE.diff": {
+      "bytes": 116504,
+      "sha256": "22167d4d8ece2fc6947fd34c1042450a329d865f8d156fdd365bf7920be34a6a"
+    },
+    "MERGE.stat": {
+      "bytes": 891,
+      "sha256": "b76a0a62042a846685a847374e1de6d29b1e827646be443c2e95998ce6ed967a"
+    },
+    "MERGE.stderr.log": {
+      "bytes": 155,
+      "sha256": "aad65dfbea63301e74cecbedfdc473dcd1ef8e0b70a46a8f46f684e4e270decc"
+    },
+    "MERGE.stdout.log": {
+      "bytes": 408,
+      "sha256": "8d8c69674e00e10bb14b697841f567c8f39bc58a3474d8633711447e80d9ed33"
+    },
+    "MERGE_INDEX_ALL.stages.z": {
+      "bytes": 228544,
+      "sha256": "d121e4bcfbf09daccb8c26d9f7fffed150fe369401b5dea07191f05002aeea1f"
+    },
+    "MERGE_PRE_RESOLUTION.json": {
+      "bytes": 3356,
+      "sha256": "9ddaa4200ec4857297a1dd553a5a8710669634dc5e778937d297d42380ad985a"
+    },
+    "MERGE_UNMERGED.stages.z": {
+      "bytes": 620,
+      "sha256": "11cab6378e5d9849ba60542ee5ba3d1f393870d4eac7c83ab035763111dabaa7"
+    },
+    "PRE_COMMIT_SOURCE_PROOF.json": {
+      "bytes": 3315,
+      "sha256": "341c0086c2988a843cb1bbaa31e5d05306ff8c1e97d24165d7976ced1307a62b"
+    },
+    "PUSH.stderr.log": {
+      "bytes": 95,
+      "sha256": "a9280aded1aaf0f8794c9e064c3d891af1a31efd43890a6c25ff0794e0952b2f"
+    },
+    "PUSH.stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "current_acceptance": "NONE; old268 actual116ARM/98+18x86/sourceIR/defaultPG remain exactsupplier evidence only; no currentcohort tests/gates/imports/native/image/KIT/operator/GitHub merge",
+  "doc_health_resolution": {
+    "AGENTS_all_nonblank_lines_both_preserved": true,
+    "HF_all4_unique_incoming_claims_retained": true,
+    "HF_ours_all_prior_history_retained_except_currenttask_summary_rows": true,
+    "health_exact_declared_supplier": true,
+    "health_sha256": "785196a55078fed3bcfeb8c8fb8702661d24e9ef1236364945814f2c7cb3e321",
+    "ledger_all_original_ours_paragraphs_and_supplier_non_table_paragraphs_preserved": true,
+    "ledger_missing_table_rows": 0,
+    "ledger_supplier_unique_paragraphs_added": 4,
+    "no_main_merge": true
+  },
+  "format": "crypto.pr166-si8-source-integration.v1",
+  "head": "8c13362bbb7af8f33f0a16103cc9c5a1e84a4346",
+  "next": "readonly pinnedmain4e7e DOC input/conflict preflight ONLY; Root owns eventual mainordinarymerge/current official gates/review/newimage/R8/tables/KIT/operator/full5/6",
+  "parents": [
+    "6a25c3ce26b9e50f60d622fa4a1691e655dec31b",
+    "04698bf31c817c80e2531242bbd6dc37c65f8f2d"
+  ],
+  "remote_verified": "8c13362bbb7af8f33f0a16103cc9c5a1e84a4346\trefs/heads/claude/p6-si9-init",
+  "source_proof": {
+    "all_other_source_inputs_exactRouteB_S2_cohort": true,
+    "all_working_raw_GitOIDs_exact_index": true,
+    "before": "6a25c3ce26b9e50f60d622fa4a1691e655dec31b",
+    "health_exact785196a5_and_original22_inverse9bc7_reused": true,
+    "incoming_non_doc_all_index_and_physical_byte_exact_supplier": true,
+    "incoming_non_doc_paths": [
+      "deploy/router/safebox_state.py",
+      "deploy/router/supervisor_image.py",
+      "src/trader_safebox/approve/pairing.py",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "src/trader_safebox/sbx.py",
+      "tests/safebox/approve/test_pairing.py",
+      "tests/safebox/approve/test_pairing_root_reference.py",
+      "tests/safebox/approve/test_sbx_si8.py",
+      "tests/unit/deploy/test_safebox_pair_client.py",
+      "tests/unit/deploy/test_sbox_health.py"
+    ],
+    "kernel_sha256": "8aa667ea63997e556461d40c191d53646afc5cff0b50d46108b363f0d3a4db53",
+    "manifest_actual5_deltas": [
+      {
+        "new": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/approve/pairing.py",
+          "sha256": "8e74191dd0210e86bb35bb8af0004d5901eeeecee783df1768b9c63b94e3cda5"
+        },
+        "old": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/approve/pairing.py",
+          "sha256": "c9ffccd1905ce9c6fa5f04699976d7deed4d8dc693a02e0f57ac0c33ae96fad4"
+        },
+        "path": "src/trader_safebox/approve/pairing.py"
+      },
+      {
+        "new": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/sbx.py",
+          "sha256": "9912924d7104abcf5b865ad8d665d1ac080e425055a610117b6e44b272e3ee5b"
+        },
+        "old": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/sbx.py",
+          "sha256": "00d0f1fc786fdcdbf8199d7effac77f4124884cae66a152b80ca12f15a4954e6"
+        },
+        "path": "src/trader_safebox/sbx.py"
+      },
+      {
+        "new": {
+          "kind": "FILE",
+          "path": "tests/safebox/approve/test_pairing.py",
+          "sha256": "1909ca57737e3a8e73af47e6f663d1845eccd1a9f4bfacf94b7b2c18fd30f2a0"
+        },
+        "old": {
+          "kind": "FILE",
+          "path": "tests/safebox/approve/test_pairing.py",
+          "sha256": "bfd336a600d216254119f72f86c9710404905d6bf5685dbde608c835f9daf961"
+        },
+        "path": "tests/safebox/approve/test_pairing.py"
+      },
+      {
+        "new": {
+          "kind": "FILE",
+          "path": "tests/safebox/approve/test_pairing_root_reference.py",
+          "sha256": "26d72a6bb31edf2e8398587a0f90b2e3e99b7310b492adbd3f079f2d46a1b401"
+        },
+        "old": null,
+        "path": "tests/safebox/approve/test_pairing_root_reference.py"
+      },
+      {
+        "new": {
+          "kind": "FILE",
+          "path": "tests/safebox/approve/test_sbx_si8.py",
+          "sha256": "5e61a5edb4caba8954a185340fee15973da91640d276cba5cf4863bf521933bf"
+        },
+        "old": null,
+        "path": "tests/safebox/approve/test_sbx_si8.py"
+      }
+    ],
+    "manifest_new_rows": 329,
+    "manifest_old_rows": 327,
+    "merge_base": "b34786de5bd9f754de841901d290829eb8bfb784",
+    "native27_da70_135_table14_probe_wire_unchanged": true,
+    "no_tests_imports_PG_native": true,
+    "scripts_and_all7_RouteB_S2_test_inputs_exact_previous_cohort": true,
+    "source268_to_carrier_HF_only": true,
+    "supplier": "04698bf31c817c80e2531242bbd6dc37c65f8f2d",
+    "tracked_after": 2512,
+    "tracked_before": 2509
+  },
+  "status": "FROZEN_CLEAN_PUSHED_SOURCE_ONLY",
+  "tree": "86f224b5be4110081554c2dd3ee9f3bf26528c95",
+  "whole_health_original22_inverse": "E11_P6_HEALTH_CONFLICT_INVERSE.json9bc7ac037d855b82591c5a880d9bb5f957073dff2dac10c584edd83b84d3686b"
+}

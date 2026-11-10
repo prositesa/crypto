@@ -1,0 +1,55 @@
+diff --git a/tests/unit/deploy/test_si9_route_b_controls.py b/tests/unit/deploy/test_si9_route_b_controls.py
+index 7f564a1d0..40b8c3558 100644
+--- a/tests/unit/deploy/test_si9_route_b_controls.py
++++ b/tests/unit/deploy/test_si9_route_b_controls.py
+@@ -4599,7 +4599,18 @@ def _step4_serve(world: dict[str, Any], base: Path) -> dict[str, Any]:  # noqa:
+     except BlockingIOError:
+         error = b""
+     os.close(reader)
+-    found["stderr"] = error.decode("ascii", "replace").splitlines()[-8:]
++    captured_lines = error.decode("ascii", "replace").splitlines()
++    found["stderr"] = captured_lines[-8:]
++    diagnostic = [line for line in captured_lines if line.startswith("SI9B-STEP4-FD ")]
++    assert len(diagnostic) == 1, "STEP4_FD_CAPTURE_REQUIRED"
++    capture = json.loads(diagnostic[0].removeprefix("SI9B-STEP4-FD "))
++    assert type(capture) is dict, "STEP4_FD_SCALARS_REQUIRED"
++    assert set(capture) == {"soft", "hard", "open_count"}, "STEP4_FD_SCALARS_REQUIRED"
++    assert all(type(value) is int for value in capture.values()), "STEP4_FD_SCALARS_REQUIRED"
++    assert all(-1 <= capture[name] < 2**63 for name in ("soft", "hard"))
++    assert 0 <= capture["open_count"] < 2**63
++    found["fd"] = capture
++    sys.stdout.write("SI9B-STEP4-FD " + json.dumps(capture, sort_keys=True) + "\n")
+     found["after"] = {
+         "link-sbox": _names(gate),
+         "link-attest": _names(attest),
+@@ -4654,6 +4665,30 @@ def test_step4_state_name_pins_equal_the_measured_original_sets(tmp_path: Path)
+     assert measured["post_init_state"] != measured["post_serve_state"]
+ 
+ 
++@pytest.mark.skipif(sys.platform != "linux", reason="native Linux fork, descriptors and /proc")
++def test_step4_owned_descriptor_pressure_reaches_original_fd_headroom_refusal(
++    tmp_path: Path,
++) -> None:
++    """Controlled fork inheritance, not an attribution of the historical whole-run failure."""
++    world = _step4_world(tmp_path)
++    owned: list[int] = []
++    try:
++        for _ in range(128):
++            owned.extend(os.pipe())
++        assert len(owned) == 256
++        served = _step4_serve(world, tmp_path)
++        assert served["fd"]["open_count"] >= len(owned) + 3
++        assert served["first_status"] is False
++        assert served["word"] is None
++        assert served["exit"] == 1
++        assert "SELFTEST_FAILED FD_HEADROOM" in served["stderr"]
++        assert served["after"] == {"link-sbox": [], "link-attest": []}
++        assert served["post_serve"] == world["post_init"]
++    finally:
++        for descriptor in owned:
++            os.close(descriptor)
++
++
+ # --- DATA: the pinned prepare/retire over an in-memory tree (RB-SOURCE-1; never a kernel fact) ---
+ 
+ 

@@ -1,0 +1,167 @@
+{
+  "format": "recon.page_receipt.source_inverse.v1",
+  "base": "56e525b8a6ac9ac05cd87ce6787e07d65aca82ca",
+  "claim": "e6d9154468290ad8ae5132059f046386c912009c",
+  "source_details": {
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "sha256": "7e7549ca05d8ae439e5bcbacf9e6e65ad0edbd22930e4b4a3ca2480a39c49fc6",
+      "changed_top_nodes": [
+        "_OriginalHttpObservation",
+        "_controlled_manual_chain",
+        "_observe_original_http"
+      ],
+      "all_other_top_nodes_exact": true,
+      "whole_original_function_class_AST_inverse_exact": true,
+      "original_assertions": 216,
+      "added_imports": [
+        [
+          "itertools",
+          "pairwise",
+          null
+        ],
+        [
+          "pydantic",
+          "BaseModel",
+          null
+        ],
+        [
+          "trader.adapters.base.transport",
+          "HttpResponse",
+          null
+        ],
+        [
+          "trader.adapters.binance.client",
+          "ReadClient",
+          null
+        ],
+        [
+          "trader.adapters.binance.market_client",
+          "BinanceMarketClient",
+          null
+        ],
+        [
+          "trader.adapters.binance.market_client",
+          "ExchangeNow",
+          null
+        ],
+        [
+          "trader.marketdata.candle_store",
+          "CandleStore",
+          null
+        ],
+        [
+          "trader.marketdata.candle_store",
+          "HistoryMerge",
+          null
+        ],
+        [
+          "trader.marketdata.history",
+          "PagingWorker",
+          null
+        ],
+        [
+          "trader.marketdata.history",
+          "SeriesJob",
+          null
+        ],
+        [
+          "trader_domain.candles",
+          "Candle",
+          null
+        ],
+        [
+          "trader_domain.market_models",
+          "KlineBar",
+          null
+        ],
+        [
+          "trader_domain.market_models",
+          "KlinePage",
+          null
+        ],
+        [
+          "trader_domain.market_ports",
+          "MarketRestError",
+          null
+        ],
+        [
+          "trader_domain.market_ports",
+          "MarketRestFault",
+          null
+        ],
+        [
+          "trader_domain.market_source",
+          "MarketSourcePublishStatus",
+          null
+        ],
+        [
+          "trader_domain.market_source",
+          "_SourceOperations",
+          null
+        ],
+        [
+          "types",
+          "FrameType",
+          null
+        ],
+        [
+          "types",
+          "FunctionType",
+          null
+        ],
+        [
+          "types",
+          "GetSetDescriptorType",
+          null
+        ],
+        [
+          "types",
+          "MemberDescriptorType",
+          null
+        ]
+      ]
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "sha256": "e4ef07ef39a3a863b2f5addd35416a9f9750ca66dae042526af671ead30b40e5",
+      "changed_top_nodes": [
+        "_actual_setting_chain"
+      ],
+      "all_other_top_nodes_exact": true,
+      "whole_original_function_class_AST_inverse_exact": true,
+      "original_assertions": 245,
+      "added_imports": []
+    },
+    "tests/unit/service/test_native_paper_market_refresh.py": {
+      "sha256": "b818273bba05c467f64ecc10bbf00b971f36c08d91d9bfa1222955660e46e7ca",
+      "changed_top_nodes": [
+        "_actual_primary",
+        "test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt"
+      ],
+      "all_other_top_nodes_exact": true,
+      "whole_original_function_class_AST_inverse_exact": true,
+      "original_assertions": 108,
+      "added_imports": []
+    }
+  },
+  "original_assertions_total": 569,
+  "product_seven_source_hashes_held": {
+    "src/trader/adapters/binance/market_client.py": "c71915ee4a597273644ba259ddcdf70c21efad3b2ce946b82956286e71bdb19e",
+    "src/trader/adapters/binance/client.py": "a2eb1eb443a537acf849b1bdede91a40da85706266cc07c24bce34e46f770b45",
+    "src/trader/marketdata/history.py": "f1f9a91cff6548a45fc0e8d19e9a843e2be80333e855971d9d81a4ffb89d917e",
+    "src/trader/marketdata/candle_store.py": "8ef1116b0acb528a48c0aa356e9c873dd3ed78b1f82908fae309ba6de0a34939",
+    "src/trader_domain/market_source.py": "64608b45dc8252b1c916355d78465c6c36233ccc72f63aa442c4a6b7de5b2326",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+  },
+  "all_other_product_tool_config_peer_Clock_deadline_quality_inputs_unchanged": true,
+  "only_selected_first_failed_positive_observe_pagesTrue_costFalse": true,
+  "observe_pages_defaultFalse_all_other_calls": true,
+  "source_contract": "Six fixed Code identities only,32 invocation slots; native C scalar storage before getters. Original HTTP task ordinal read without changing its allocator. Page/fetch/store/direct-producer physical frame IDs remain integers internally and are not output. No object/frame/body/price/header retained. Shared complete local RETURN enabled only synchronous add_history854\u2192855/857 and finally-owned retirement. No global setter.",
+  "HOST": "15 actualCP3.14.6 CAPI/scalar-DATA mechanisms, including changed default/partial ownership controls, PUBLISHED/STALE DATA, originalRuntimeError/CancelledError bracket cleanup, originalfault enum/missingRETURN UNKNOWN,cap32 prefix,prestate sharedmask,and foreign getter0. All six producer classes/codes explicitly standalone DATA, not original native source/owner authority; no project/test imports.",
+  "current_static_sha256": "11fb0c06673c68fec533f1c84283d13a07617ba749e71885ba38dee6758e60a9",
+  "HOST_result_sha256": "4bdbb5fdce4b6696e6cca1fa085619c7679b9a4ab58ec8a94f7f6ac05583017d",
+  "selectors": [
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt"
+  ],
+  "actual_cases": 1,
+  "pytest_PG_native": "NOT_RUN; Root owns next exact changed failed single only after review/currentqualification. No14/4cold/3/19/firstPRIMARY replay."
+}

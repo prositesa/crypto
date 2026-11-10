@@ -1,0 +1,298 @@
+unformatted: File would be reformatted
+   --> tests\unit\service\test_native_paper_market_refresh.py:46:27
+    |
+45  | async def _actual_primary(
+    -     inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, *,
+    -     observe_cost: bool = True, observe_pages: bool = False
+46  +     inputs: InitialInputs,
+47  +     monkeypatch: pytest.MonkeyPatch,
+48  +     *,
+49  +     observe_cost: bool = True,
+50  +     observe_pages: bool = False,
+51  | ) -> AsyncIterator[system_cases._ActualSettingChain]:
+52  |     async with (
+53  |         read_cases._active_case(inputs, monkeypatch) as active,
+    -         system_cases._actual_setting_chain(active, inputs, observe_cost=observe_cost, observe_pages=observe_pages) as actual,
+54  +         system_cases._actual_setting_chain(
+55  +             active, inputs, observe_cost=observe_cost, observe_pages=observe_pages
+56  +         ) as actual,
+57  |     ):
+--------------------------------------------------------------------------------
+141 |     async def scenario() -> None:
+    -         async with _actual_primary(initial_inputs, monkeypatch, observe_cost=False, observe_pages=True) as actual:
+142 +         async with _actual_primary(
+143 +             initial_inputs, monkeypatch, observe_cost=False, observe_pages=True
+144 +         ) as actual:
+145 |             active = actual.original.active
+    |
+
+unformatted: File would be reformatted
+    --> tests\unit\service\test_native_paper_order_records.py:81:40
+     |
+80   | from trader_domain.market_models import KlineBar, KlinePage
+     - from trader_domain.market_ports import BookTopEvent, MarketRestError, MarketRestFault, MarkPriceEvents
+     - from trader_domain.market_source import MarketSourcePublishStatus, _SourceOperations, _copy_market_value
+81   + from trader_domain.market_ports import (
+82   +     BookTopEvent,
+83   +     MarketRestError,
+84   +     MarketRestFault,
+85   +     MarkPriceEvents,
+86   + )
+87   + from trader_domain.market_source import (
+88   +     MarketSourcePublishStatus,
+89   +     _SourceOperations,
+90   +     _copy_market_value,
+91   + )
+92   | from trader_domain.paper_financial import native_paper_projection
+--------------------------------------------------------------------------------
+887  |             raise ValueError("PAGE_DATA_FIELDS_UNKNOWN")
+     -         if namespace.get("__getattribute__") is not None or namespace.get("__getattr__") is not None:
+888  +         if (
+889  +             namespace.get("__getattribute__") is not None
+890  +             or namespace.get("__getattr__") is not None
+891  +         ):
+892  |             raise ValueError("PAGE_DATA_GETTER_UNKNOWN")
+--------------------------------------------------------------------------------
+922  |     ) -> dict[str, object]:
+     -         widths = {"1m": 60000, "3m": 180000, "5m": 300000, "15m": 900000,
+     -                   "30m": 1800000, "1h": 3600000, "4h": 14400000, "1d": 86400000}
+923  +         widths = {
+924  +             "1m": 60000,
+925  +             "3m": 180000,
+926  +             "5m": 300000,
+927  +             "15m": 900000,
+928  +             "30m": 1800000,
+929  +             "1h": 3600000,
+930  +             "4h": 14400000,
+931  +             "1d": 86400000,
+932  +         }
+933  |         if type(frame) is not str or frame not in widths:
+--------------------------------------------------------------------------------
+952  |         return {
+     -             "count": len(pairs), "first2_utc_ms": tuple(pairs[:2]),
+953  +             "count": len(pairs),
+954  +             "first2_utc_ms": tuple(pairs[:2]),
+955  |             "last2_utc_ms": tuple(pairs[-2:]),
+956  |             "min_open_ms": min((x[0] for x in pairs), default=None),
+957  |             "max_close_ms": max((x[1] for x in pairs), default=None),
+958  |             "ascending_violations": sum(b[0] <= a[0] for a, b in zip(pairs, pairs[1:])),
+     -             "gap_intervals": sum(max(0, (b[0] - a[0]) // width - 1)
+     -                                  for a, b in zip(pairs, pairs[1:])),
+959  +             "gap_intervals": sum(
+960  +                 max(0, (b[0] - a[0]) // width - 1) for a, b in zip(pairs, pairs[1:])
+961  +             ),
+962  |             "alignment_violations": sum(a % width != 0 or b != a + width - 1 for a, b in pairs),
+963  |             "close_after_requested_end": sum(b > end_ms for _, b in pairs)
+     -             if type(end_ms) is int else None,
+964  +             if type(end_ms) is int
+965  +             else None,
+966  |         }
+--------------------------------------------------------------------------------
+974  |         specs = (
+     -             (BinanceMarketClient, "fetch_klines", 397, "PAGE_FETCH", events.PY_START | events.PY_RETURN | events.LINE),
+975  +             (
+976  +                 BinanceMarketClient,
+977  +                 "fetch_klines",
+978  +                 397,
+979  +                 "PAGE_FETCH",
+980  +                 events.PY_START | events.PY_RETURN | events.LINE,
+981  +             ),
+982  |             (ReadClient, "get", 239, "PAGE_HTTP", events.PY_RETURN | events.LINE),
+983  |             (PagingWorker, "_read_page", 549, "PAGE_FAULT", events.LINE),
+984  |             (PagingWorker, "_store_page", 620, "PAGE_STORE", events.PY_START | events.PY_RETURN),
+     -             (CandleStore, "add_history", 816, "PAGE_ADD", events.PY_START | events.PY_RETURN | events.LINE),
+985  +             (
+986  +                 CandleStore,
+987  +                 "add_history",
+988  +                 816,
+989  +                 "PAGE_ADD",
+990  +                 events.PY_START | events.PY_RETURN | events.LINE,
+991  +             ),
+992  |             (_SourceOperations, "_complete", 762, "PAGE_PUBLISH", 0),
+--------------------------------------------------------------------------------
+1037 |             values = {name: local[name] for name in ("symbol", "timeframe", "limit", "end_ms")}
+     -             if (type(values["symbol"]) is not str or type(values["timeframe"]) is not str
+     -                     or type(values["limit"]) is not int
+     -                     or (values["end_ms"] is not None and type(values["end_ms"]) is not int)):
+1038 +             if (
+1039 +                 type(values["symbol"]) is not str
+1040 +                 or type(values["timeframe"]) is not str
+1041 +                 or type(values["limit"]) is not int
+1042 +                 or (values["end_ms"] is not None and type(values["end_ms"]) is not int)
+1043 +             ):
+1044 |                 raise ValueError("PAGE_REQUEST_UNKNOWN")
+--------------------------------------------------------------------------------
+1058 |                 raise ValueError("PAGE_JOB_UNKNOWN")
+     -             row["store_request"] = {"symbol": job["symbol"],
+     -                                     "frame": str.__str__(job["timeframe"]),
+     -                                     "end_ms": local["end_ms"]}
+1059 +             row["store_request"] = {
+1060 +                 "symbol": job["symbol"],
+1061 +                 "frame": str.__str__(job["timeframe"]),
+1062 +                 "end_ms": local["end_ms"],
+1063 +             }
+1064 |         elif label == "PAGE_ADD":
+--------------------------------------------------------------------------------
+1073 |             assert type(request) is dict
+     -             row["add_input"] = self._page_range(local["candles"], Candle,
+     -                                                 request["timeframe"], request["end_ms"])
+1074 +             row["add_input"] = self._page_range(
+1075 +                 local["candles"], Candle, request["timeframe"], request["end_ms"]
+1076 +             )
+1077 |
+--------------------------------------------------------------------------------
+1086 |         if label == "PAGE_FETCH":
+     -             fields = self._page_fields(value, KlinePage,
+     -                                       ("bars", "end_ms", "fetched_utc_ns", "forming_dropped"))
+     -             if (type(fields["fetched_utc_ns"]) is not int or type(fields["forming_dropped"]) is not bool
+     -                     or (fields["end_ms"] is not None and type(fields["end_ms"]) is not int)):
+1087 +             fields = self._page_fields(
+1088 +                 value, KlinePage, ("bars", "end_ms", "fetched_utc_ns", "forming_dropped")
+1089 +             )
+1090 +             if (
+1091 +                 type(fields["fetched_utc_ns"]) is not int
+1092 +                 or type(fields["forming_dropped"]) is not bool
+1093 +                 or (fields["end_ms"] is not None and type(fields["end_ms"]) is not int)
+1094 +             ):
+1095 |                 raise ValueError("PAGE_RESULT_UNKNOWN")
+     -             row["kline_page"] = {"end_ms": fields["end_ms"],
+     -                                  "fetched_utc_ns": fields["fetched_utc_ns"],
+     -                                  "forming_dropped": fields["forming_dropped"],
+     -                                  **self._page_range(fields["bars"], KlineBar,
+     -                                                     request["timeframe"], request["end_ms"])}
+1096 +             row["kline_page"] = {
+1097 +                 "end_ms": fields["end_ms"],
+1098 +                 "fetched_utc_ns": fields["fetched_utc_ns"],
+1099 +                 "forming_dropped": fields["forming_dropped"],
+1100 +                 **self._page_range(
+1101 +                     fields["bars"], KlineBar, request["timeframe"], request["end_ms"]
+1102 +                 ),
+1103 +             }
+1104 |             if id(value) in self.page_ids:
+1105 |                 raise ValueError("PAGE_REUSED_ID_UNKNOWN")
+1106 |             self.page_ids[id(value)] = slot
+1107 |         elif label == "PAGE_HTTP":
+     -             row["decoded_json"] = self._page_range(value, None, request["timeframe"], request["end_ms"])
+1108 +             row["decoded_json"] = self._page_range(
+1109 +                 value, None, request["timeframe"], request["end_ms"]
+1110 +             )
+1111 |         elif label == "PAGE_STORE":
+--------------------------------------------------------------------------------
+1115 |         elif label == "PAGE_ADD" and id(frame) == self.page_add_frame:
+     -             fields = self._page_fields(value, HistoryMerge,
+     -                                       ("added", "unchanged", "replaced", "refused", "trimmed"))
+1116 +             fields = self._page_fields(
+1117 +                 value, HistoryMerge, ("added", "unchanged", "replaced", "refused", "trimmed")
+1118 +             )
+1119 |             if any(type(item) is not int for item in fields.values()):
+--------------------------------------------------------------------------------
+1125 |             caller = frame.f_back
+     -             if (self.page_bracket_slot != slot or caller is None
+     -                     or caller.f_code is not self.page_producer
+     -                     or caller.f_back is None or id(caller.f_back) != self.page_add_frame
+     -                     or type(value) is not MarketSourcePublishStatus):
+1126 +             if (
+1127 +                 self.page_bracket_slot != slot
+1128 +                 or caller is None
+1129 +                 or caller.f_code is not self.page_producer
+1130 +                 or caller.f_back is None
+1131 +                 or id(caller.f_back) != self.page_add_frame
+1132 +                 or type(value) is not MarketSourcePublishStatus
+1133 +             ):
+1134 |                 self.page_unknown = True
+--------------------------------------------------------------------------------
+1167 |         elif label == "PAGE_HTTP" and line == 263:
+     -             fields = self._page_fields(local["response"], HttpResponse, ("status", "body", "elapsed_ms"))
+     -             if (type(fields["status"]) is not int or type(fields["body"]) is not bytes
+     -                     or type(fields["elapsed_ms"]) is not int):
+1168 +             fields = self._page_fields(
+1169 +                 local["response"], HttpResponse, ("status", "body", "elapsed_ms")
+1170 +             )
+1171 +             if (
+1172 +                 type(fields["status"]) is not int
+1173 +                 or type(fields["body"]) is not bytes
+1174 +                 or type(fields["elapsed_ms"]) is not int
+1175 +             ):
+1176 |                 raise ValueError("PAGE_HTTP_RECEIPT_UNKNOWN")
+     -             row["http_receipt"] = {"status": fields["status"], "body_bytes": len(fields["body"]),
+     -                                    "elapsed_ms": fields["elapsed_ms"]}
+1177 +             row["http_receipt"] = {
+1178 +                 "status": fields["status"],
+1179 +                 "body_bytes": len(fields["body"]),
+1180 +                 "elapsed_ms": fields["elapsed_ms"],
+1181 +             }
+1182 |         elif label == "PAGE_FAULT" and line == 565:
+--------------------------------------------------------------------------------
+1188 |                 raise ValueError("PAGE_ATTEMPT_UNKNOWN")
+     -             row["fault"] = {"kind": str.__str__(fields["fault"]),
+     -                             "refusals": refusals, "attempts": attempts}
+1189 +             row["fault"] = {
+1190 +                 "kind": str.__str__(fields["fault"]),
+1191 +                 "refusals": refusals,
+1192 +                 "attempts": attempts,
+1193 +             }
+1194 |         elif label == "PAGE_ADD" and id(frame) == self.page_add_frame:
+--------------------------------------------------------------------------------
+1203 |         """Original Code first; only fixed scalar projections survive this callback."""
+     -         if (code not in self.page_codes or frame.f_code is not code
+     -                 or threading.get_ident() != self.page_thread):
+1204 +         if (
+1205 +             code not in self.page_codes
+1206 +             or frame.f_code is not code
+1207 +             or threading.get_ident() != self.page_thread
+1208 +         ):
+1209 |             self.page_unknown = True
+--------------------------------------------------------------------------------
+1230 |         complete = bool(self.page_rows) and all(
+     -             all(name in row for name in ("http_receipt", "decoded_json", "kline_page", "history_merge", "publication"))
+1231 +             all(
+1232 +                 name in row
+1233 +                 for name in (
+1234 +                     "http_receipt",
+1235 +                     "decoded_json",
+1236 +                     "kline_page",
+1237 +                     "history_merge",
+1238 +                     "publication",
+1239 +                 )
+1240 +             )
+1241 |             for row in self.page_rows
+1242 |         )
+     -         return {"enabled": self.observe_pages,
+     -                 "grade": "UNMEASURED" if not self.observe_pages else
+     -                 "COMPLETE_TO_SNAPSHOT" if complete and not self.page_unknown and not self.page_overflow else "UNKNOWN",
+     -                 "overflow": self.page_overflow, "unsupported_or_ambiguous": self.page_unknown,
+     -                 "rows": self.page_rows if self.observe_pages else None,
+     -                 "shared_mask_open_at_snapshot": self.page_shared_owned}
+1243 +         return {
+1244 +             "enabled": self.observe_pages,
+1245 +             "grade": "UNMEASURED"
+1246 +             if not self.observe_pages
+1247 +             else "COMPLETE_TO_SNAPSHOT"
+1248 +             if complete and not self.page_unknown and not self.page_overflow
+1249 +             else "UNKNOWN",
+1250 +             "overflow": self.page_overflow,
+1251 +             "unsupported_or_ambiguous": self.page_unknown,
+1252 +             "rows": self.page_rows if self.observe_pages else None,
+1253 +             "shared_mask_open_at_snapshot": self.page_shared_owned,
+1254 +         }
+1255 |
+--------------------------------------------------------------------------------
+1581 | async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composition and its ownership remain in one test helper.
+     -     active: read_cases._Active, initial: InitialInputs, *,
+     -     observe_cost: bool = True, observe_pages: bool = False
+1582 +     active: read_cases._Active,
+1583 +     initial: InitialInputs,
+1584 +     *,
+1585 +     observe_cost: bool = True,
+1586 +     observe_pages: bool = False,
+1587 | ) -> AsyncIterator[_ControlledManualChain]:
+--------------------------------------------------------------------------------
+1611 |         _declared_native_streams(active, initial),
+     -         _observe_original_http(http_owner, observe_cost=observe_cost, observe_pages=observe_pages) as http_trace,
+1612 +         _observe_original_http(
+1613 +             http_owner, observe_cost=observe_cost, observe_pages=observe_pages
+1614 +         ) as http_trace,
+1615 |     ):
+     |
+
+2 files would be reformatted, 1 file already formatted

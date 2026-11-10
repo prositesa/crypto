@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si8-health4-268-pg",
+ "label": "DIAG-SI8PAIRHEALTH116-2685664B-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-SI8PAIRHEALTH116-2685664B-ARM-A",
+  "--",
+  "tests/unit/deploy/test_safebox_pair_client.py",
+  "tests/safebox/approve/test_pairing_root_reference.py",
+  "tests/safebox/approve/test_pairing.py::test_start_status_approve_and_finish_store_only_the_hash_of_each_token",
+  "tests/unit/deploy/test_sbox_health.py::test_installed_command_refuses_an_argument_with_no_output",
+  "tests/unit/deploy/test_sbox_health.py::test_health_sh_has_valid_shell_syntax",
+  "tests/unit/deploy/test_sbox_health.py::test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role",
+  "tests/unit/deploy/test_sbox_health.py::test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role"
+ ],
+ "before": {
+  "utc": "2026-11-10T07:13:49Z",
+  "head": "2685664bf95d0b73d8c47cb3853c2a33b94f4fa7",
+  "tree": "bc689a3cf35d0136a638c558b4783445c53de513",
+  "status_porcelain": [],
+  "tracked_files": 2507,
+  "tracked_index_sha256": "c3f4a108c22b866827858e423d24474916b754279f791853b53f0aae2698b52a"
+ },
+ "after": {
+  "utc": "2026-11-10T07:14:08Z",
+  "head": "2685664bf95d0b73d8c47cb3853c2a33b94f4fa7",
+  "tree": "bc689a3cf35d0136a638c558b4783445c53de513",
+  "status_porcelain": [],
+  "tracked_files": 2507,
+  "tracked_index_sha256": "c3f4a108c22b866827858e423d24474916b754279f791853b53f0aae2698b52a"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-SI8PAIRHEALTH116-2685664B-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 116}; .cache/linux-gate/DIAG-SI8PAIRHEALTH116-2685664B-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

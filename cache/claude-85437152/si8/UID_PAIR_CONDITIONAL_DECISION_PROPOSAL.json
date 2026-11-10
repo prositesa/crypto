@@ -1,0 +1,53 @@
+{
+  "format": "uid.si8.conditional-root-decision.v1",
+  "baseline": "2ab432a65a23dc9fb0f77b55489b8b9e5380c4c8",
+  "source": "src/trader_safebox/approve/pairing.py",
+  "source_sha256": "c9ffccd1905ce9c6fa5f04699976d7deed4d8dc693a02e0f57ac0c33ae96fad4",
+  "readonly": true,
+  "ready": false,
+  "preferred": "Use existing actual request_id primary key as Root-only internal expected_ref; no new schema/secret/revision clock.",
+  "proof": [
+    "_TABLE request_id TEXT PRIMARY KEY; _start inserts prq_ plus token_hex(8). Collision cannot replace existing row: original INSERT fails.",
+    "No Pairing DELETE path; _expire changes state. Same-code reuse creates a distinct retained primary-key row.",
+    "created_ns uses Clock.now_utc_ns; no code proves unique or monotone timestamps, so public-fields+created_ns digest is not sufficient identity.",
+    "Restart preserving same DB retains primary-key uniqueness. A replaced DB or changed daemon/generation is not the same source: client must refuse before decision; random ID alone is not daemon authority."
+  ],
+  "nodes": [
+    {
+      "name": "Pairing.list_root",
+      "change": "Separate original locked Root-only query includes request_id AS internal expected_ref plus existing four public fields. Keep pending()/view_devices/web responses unchanged. Expire with original clock; no token/hash columns selected."
+    },
+    {
+      "name": "Pairing.approve_root",
+      "change": "Strict closed old {display_id} OR new {display_id,expected_ref}; exact str prq_ plus16 lowercase hex, no bool/subclass/coercion; pass optional ref."
+    },
+    {
+      "name": "Pairing.reject_root",
+      "change": "Same strict optional expected_ref branch."
+    },
+    {
+      "name": "Pairing._decide",
+      "change": "Optional expected_ref=None preserves original code-only/web branch. Conditional branch under SAME original lock samples actual Clock after lock, expires, selects exact code+request_id+PENDING+expires_ns>now, then UPDATE same predicates and require rowcount1. Mismatch/expired/missing returns UNKNOWN; no fallback to code. Return same original public decision fields only."
+    }
+  ],
+  "client_contract": [
+    "Root CLI always supplies exact listed expected_ref after bounded public preview/y/n; never prints/logs ref, tokens, hashes or raw frame.",
+    "Keep original role/source/peer/PID namespace/daemon generation and same source across preview/prompt/exchange; changed generation refuses without send.",
+    "No implicit retry after possible send. Lost reply yields UNCONFIRMED even if state changed; operator resolves through original status, never claims paired/device cookie issued.",
+    "This is exact-preview row identity, not financial permission or a new approval authority."
+  ],
+  "controls": [
+    "Original real Pairing start/list/conditional approve and reject -> original browser finish semantics.",
+    "One altered ref leaves both original and same-code replacement unchanged.",
+    "Expire A, force original code generation reuse for B via test entropy seam; old A ref refuses B, new B ref succeeds. No token printed.",
+    "Restart same actual SQLite file preserves original A identity; genuine changed daemon generation refuses client before send.",
+    "Repeated decision same ref refuses once nonpending; concurrent conditional decisions only rowcount1 wins.",
+    "Commit then lost observer response -> UNCONFIRMED/no retry; state observed through original API.",
+    "Original code-only Root payload and device_add web behavior unchanged, pending/view shape unchanged; malformed extra/ref type/length/grammar refuses."
+  ],
+  "limits": [
+    "Same-store retained row identity is supported; no absolute uniqueness across externally replaced databases is claimed.",
+    "Actual implementation must qualify original Root transport/role generation, as previous ea2ceb84 client proposal requires.",
+    "No schema, Kernel, token format, web API, money or device-cookie semantics change."
+  ]
+}

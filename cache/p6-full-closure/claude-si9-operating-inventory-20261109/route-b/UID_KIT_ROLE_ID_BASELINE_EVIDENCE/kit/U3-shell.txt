@@ -1,0 +1,5 @@
+<<VERIFY:V_SHELL:trader-si9b-ws>>
+sh /mnt/si9b-tool/census.sh
+exit
+/import file-name=nvme1/test/data/si9b-xfer/kit/S-ws.rsc verbose=yes
+/log/print where message~"SI9B-|WORKSHOP_|SBOX_|SELFTEST_|CONSENT_|IMAGE |trader-si9b-"

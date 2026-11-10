@@ -1,0 +1,43 @@
+{
+  "before_test_sha256": "8fa701659ccb6ae31f7dc61a390dbab227ba2d66dff723a8a21579d2e6d3f712",
+  "after_test_sha256": "8fa701659ccb6ae31f7dc61a390dbab227ba2d66dff723a8a21579d2e6d3f712",
+  "source_unchanged": true,
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/service/test_default_paper_bootstrap.py"
+      ],
+      "exit_code": 1,
+      "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\service\\test_default_paper_bootstrap.py:7:1\n   |\n 5 |   \"\"\"\n 6 |\n 7 | / from __future__ import annotations\n 8 | |\n 9 | | import asyncio\n10 | | import json\n11 | | import os\n12 | | import sys\n13 | | from contextlib import contextmanager, nullcontext\n14 | | from typing import TYPE_CHECKING, cast\n15 | |\n16 | | import pytest\n17 | |\n18 | | from tests.conftest import PROJECT_ROOT\n19 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\n20 | | from tests.unit.binance_read.rig import loopback_rig\n21 | | from tests.unit.ctl import test_market_loopback_hub as peer\n22 | | from tests.unit.domain.market_support import make_record\n23 | | from tests.unit.marketdata.support import listing_of, run_async\n24 | | from tests.unit.scaffold.test_hypothesis import run_bounded\n25 | | from tests.unit.service.test_native_paper_contract_prices import (\n26 | |     _TransportWatch,\n27 | |     _transport_diagnostics,\n28 | | )\n29 | | from tests.unit.service.test_native_paper_financial_source import (\n30 | |     actual_core,\n31 | |     actual_unstarted_public_source,\n32 | |     core_census,\n33 | | )\n34 | | from trader.adapters.base.transport import (\n35 | |     HttpTransport,\n36 | |     Scrubber,\n37 | |     StreamSettings,\n38 | |     TransportKind,\n39 | |     TransportSettings,\n40 | |     create_stream_transport,\n41 | |     create_transport,\n42 | | )\n43 | | from trader.adapters.base.transport.httpx2_transport import _original_paper_funding_transport_state\n44 | | from trader.admin.ctl.clock_service import BinanceClockBundle\n45 | | from trader.admin.ctl.market_real_wiring import AsyncioWaiter, BinanceMarketWiring\n46 | | from trader.marketdata.session import MarketHub\n47 | | from trader.sys.service import execution_bootstrap as bootstrap_module\n48 | | from trader.sys.service.execution_bootstrap import (\n49 | |     ProductionExecutionBootstrap,\n50 | |     _paper_keys,\n51 | |     _paper_service_operations,\n52 | | )\n53 | | from trader.sys.service.paper_service import NativePaperService\n54 | | from trader.sys.service.runtime_inputs import RuntimeInputsUnavailableError\n55 | | from trader_domain.clock import SystemClock\n56 | | from trader_domain.contract_family import ContractVenue\n57 | | from trader_domain.market_models import Listing\n58 | | from trader_domain.venues import InstrumentKey\n   | |______________________________________________^\n59 |\n60 |   if TYPE_CHECKING:\n   |\nhelp: Organize imports\n   |\n25 | from tests.unit.service.test_native_paper_contract_prices import (\n26 +     _transport_diagnostics,\n27 |     _TransportWatch,\n   -     _transport_diagnostics,\n28 | )\n   |\n\ntoo-many-statements: Too many statements (53 > 50)\n   --> tests\\unit\\service\\test_default_paper_bootstrap.py:484:5\n    |\n483 | @pytest.mark.parametrize(\"cancel_reaper\", [False, True], ids=[\"startup_cancel\", \"reaper_cancel\"])\n484 | def test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n485 |     tmp_path: Path,\n486 |     monkeypatch: pytest.MonkeyPatch,\n    |\n\nprint: `print` found\n   --> tests\\unit\\service\\test_default_paper_bootstrap.py:546:25\n    |\n544 |                 finally:\n545 |                     with capsys.disabled():\n546 |                         print(\n    |                         ^^^^^\n547 |                             \"DEFAULT_REAPER_TRANSPORT_DIAG \"\n548 |                             + json.dumps(watch.report, sort_keys=True)\n    |\nhelp: Remove `print`\n\nFound 3 errors.\n[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": ""
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/service/test_default_paper_bootstrap.py"
+      ],
+      "exit_code": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "tests/unit/service/test_default_paper_bootstrap.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  }
+}

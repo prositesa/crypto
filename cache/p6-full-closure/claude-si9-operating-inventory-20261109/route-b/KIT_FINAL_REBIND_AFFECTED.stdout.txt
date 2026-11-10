@@ -1,0 +1,66 @@
+PASS [STATIC] the public KAT tvk1 text occurs only in 01-setup.rsc and 09-rollback.rsc :: files=['01-setup.rsc', '09-rollback.rsc']
+PASS [STATIC] the public workshop placeholder occurs only in 01-setup.rsc and 09-rollback.rsc :: files=['01-setup.rsc', '09-rollback.rsc']
+PASS [STATIC] KIT.json binds the sha256 of every kit file :: differing=[]
+PASS [STATIC] every VERIFY placeholder in the kit is listed in KIT.json and every listed one occurs :: found=['CARRIER_CONTAINER_ID', 'CARRIER_IMAGE', 'CARRIER_IMAGE_GET', 'CARRIER_LIST', 'CARRIER_LISTS', 'CARRIER_MODE', 'CARRIER_MOUNT_ID', 'CARRIER_ROOT', 'CARRIER_SRC', 'DIR_TYPE', 'RUN_DIR_ID', 'V_HC_PROPS', 'V_HC_SHOW', 'V_RUNNING', 'V_SHELL', 'V_STOPPED'] listed=['CARRIER_CONTAINER_ID', 'CARRIER_IMAGE', 'CARRIER_IMAGE_GET', 'CARRIER_LIST', 'CARRIER_LISTS', 'CARRIER_MODE', 'CARRIER_MOUNT_ID', 'CARRIER_ROOT', 'CARRIER_SRC', 'DIR_TYPE', 'RUN_DIR_ID', 'V_HC_PROPS', 'V_HC_SHOW', 'V_RUNNING', 'V_SHELL', 'V_STOPPED']
+PASS [STATIC] 09 removes exactly the 41 mount and 5 env rows 01 creates, with mode and value :: mount_blocks=41/41 env_blocks=5/5
+PASS [STATIC] the .rsc set equals the hash-pinned native table :: kit=14 native=14
+PASS [STATIC] 01 never creates directories through RouterOS :: original native prepare owns exact directory creation
+PASS [STATIC] old outside-data root remains refused :: old and new roots cannot coexist
+PASS [STATIC] 01 pre-effect SI9B_NAME_COLLISION :: guard=418 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_IFACE_COLLISION :: guard=601 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_SUBNET_COLLISION :: guard=721 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_MOUNT_COLLISION :: guard=822 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_ENV_COLLISION :: guard=920 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_RUN_DIR_EXISTS_PRESERVE_IT :: guard=1062 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_PREPARED_RUN_DIR_REQUIRED :: guard=1253 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_COPY_EXACT_IMAGE_FIRST :: guard=1558 first_effect=5895
+PASS [STATIC] 01 pre-effect SI9B_IMAGE_SIZE_REFUSED :: guard=1643 first_effect=5895
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b-52a28134 :: position=1800
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b-52a28134/layers :: position=1996
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b-52a28134/probe :: position=2197
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b-52a28134/sbox :: position=2395
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b-52a28134/ws :: position=2588
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b-52a28134/wsx :: position=2781
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/fresh :: position=2961
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/fresh/out :: position=3142
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/fresh/si :: position=3325
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/link-attest :: position=3513
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/link-sbox :: position=3700
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/oldvault :: position=3883
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/sb :: position=4053
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/tool :: position=4221
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/ws-out :: position=4395
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/ws-si :: position=4569
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/ws-si2 :: position=4744
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-out :: position=4922
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-pos-out :: position=5109
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-pos-si :: position=5298
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-sb :: position=5478
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-si :: position=5654
+PASS [STATIC] 01 existing source before effects nvme1/test/data/si9b/wsx-si/nest :: position=5840
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/fresh/out :: position=6873
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/fresh/si :: position=7056
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/link-attest :: position=7244
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/link-sbox :: position=7431
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/oldvault :: position=7614
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/sb :: position=7784
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/tool :: position=7952
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/ws-out :: position=8126
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/ws-si :: position=8300
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/ws-si2 :: position=8475
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-out :: position=8653
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-pos-out :: position=8840
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-pos-si :: position=9029
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-sb :: position=9209
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-si :: position=9385
+PASS [STATIC] 01 every source before mount add nvme1/test/data/si9b/wsx-si/nest :: position=9571
+PASS [STATIC] 02-probe.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 03-ws-first.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 04-ws-restart-ws3.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 05-wsx-fresh-sbun.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 06-sbox-neg.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 07-sbox-pos.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [STATIC] 08-sbox-restart.rsc four-name Q13 guard precedes first start :: actual rendered guard
+PASS [NATIVE-PIN] actual exact native source bytes parse :: names=14
+PASS [NATIVE-PIN] wrong native source hash refuses before AST use :: refusal=NATIVE_TABLE_SOURCE_HASH_MISMATCH
+AFFECTED-PREFLIGHT GREEN 65 controls; 2 actual mutants RED; sha e0ed05851bbd484acc4e4130b40c8652426fe8297c159611a5a0ea93687f7779

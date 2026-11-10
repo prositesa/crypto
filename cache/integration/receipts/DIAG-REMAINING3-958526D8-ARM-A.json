@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-failed3-958526d8-arm",
+ "label": "DIAG-REMAINING3-958526D8-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-REMAINING3-958526D8-ARM-A",
+  "--",
+  "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel]",
+  "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__dict__]",
+  "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+ ],
+ "before": {
+  "utc": "2026-11-10T04:38:35Z",
+  "head": "958526d80b1ac9a82407d5151d96028432e99b54",
+  "tree": "cb0d95c87a1a2936fd153cf551cd92272ca51f3c",
+  "status_porcelain": [],
+  "tracked_files": 2563,
+  "tracked_index_sha256": "36dab5eff550309ed904357afd67c1d1a19e83a63555807e1f1968774b9a2d18"
+ },
+ "after": {
+  "utc": "2026-11-10T04:39:56Z",
+  "head": "958526d80b1ac9a82407d5151d96028432e99b54",
+  "tree": "cb0d95c87a1a2936fd153cf551cd92272ca51f3c",
+  "status_porcelain": [],
+  "tracked_files": 2563,
+  "tracked_index_sha256": "36dab5eff550309ed904357afd67c1d1a19e83a63555807e1f1968774b9a2d18"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-REMAINING3-958526D8-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 3}; .cache/linux-gate/DIAG-REMAINING3-958526D8-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

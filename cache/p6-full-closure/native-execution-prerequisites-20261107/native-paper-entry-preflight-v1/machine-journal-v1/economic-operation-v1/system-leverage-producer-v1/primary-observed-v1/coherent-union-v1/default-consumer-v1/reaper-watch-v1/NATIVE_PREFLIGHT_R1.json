@@ -1,0 +1,16 @@
+{
+  "format": "recon.native.preflight.refusal.v1",
+  "time_utc": "2026-11-10T04:37:22.695945+00:00",
+  "head": "958526d80b1ac9a82407d5151d96028432e99b54",
+  "workflow_exit": 1,
+  "native_started": false,
+  "NATIVE_START_exists": false,
+  "NATIVE_PROCESS_exists": false,
+  "cause": "Inbox watcher correctly reports the newly committed own component row addressed to Root; full row read and routed to Root, no child ACK/seed.",
+  "poll_exit": "Not separately retained; no invented value. Assertion correctly refused readiness.",
+  "digests": {
+    "INBOX_BEFORE.stdout.log": "b34ab202c59e3382e6758f474f40d189daed63f557e5b6f4d7a763af78580781",
+    "INBOX_BEFORE.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "next": "Root ACK current immutable own-row item, then retry unchanged preflight only. Source/PG/native cases unchanged; zero native replay."
+}

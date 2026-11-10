@@ -1,0 +1,65 @@
+{
+  "format": "recon.reaper_watch.claim.v1",
+  "time_utc": "2026-11-10T04:24:03.086047+00:00",
+  "owner": "Recon /root/recon_takeover /win-naji",
+  "base": "a2a8ab11b9bbbf3f2ae41c8e3d28d39424bee1e0",
+  "leased_paths": [
+    "tests/unit/service/test_default_paper_bootstrap.py",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "leased_nodes": [
+    "imports of existing _TransportWatch/_transport_diagnostics",
+    "test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root: typed capsys output bridge and ONLY negative outer run_async seam"
+  ],
+  "positive_original_run_async_statement": "byte/AST held in else; original body/oracles untouched",
+  "helper_file": "tests/unit/service/test_native_paper_contract_prices.py",
+  "helper_file_sha256": "e78b11f2942c80ecbb8d6847cb54e99a9aadf1f0f002c439c38806ebe6708021",
+  "helper_roles": {
+    "_protocol_metadata": {
+      "line": 217,
+      "end_line": 223,
+      "ast_sha256": "1d10a47259671c2f23b3919de6209ff7df1f149390a61704225c8655516ed6f4"
+    },
+    "_TransportWatch": {
+      "line": 226,
+      "end_line": 425,
+      "ast_sha256": "a31dace7febd65b43bda978e0d109eda39eaf05d3f1987373f4a157fca5dcdf2"
+    },
+    "_transport_diagnostics": {
+      "line": 429,
+      "end_line": 451,
+      "ast_sha256": "e14af77115acc55bcb76b55ea2ddc14f0f377a867621631dad21e880c21882f2"
+    }
+  },
+  "finite_events": [
+    {
+      "original": "asyncio.selector_events._SelectorSocketTransport.__init__",
+      "event": "PY_RETURN",
+      "identity": "actual original defining namespace FunctionType/Code + actual event frame Code before self-only weak reference acquisition"
+    },
+    {
+      "original": "asyncio.selector_events._SelectorTransport.__del__",
+      "event": "PY_START",
+      "identity": "actual original defining namespace FunctionType/Code + actual event frame Code before self-only observation"
+    }
+  ],
+  "bounds": {
+    "contexts": 128,
+    "unclosed_rows": 16,
+    "allocation_frames": 12,
+    "allocation_sites": 8,
+    "overflow_incomplete": "UNKNOWN",
+    "retained_transport_links": "weak references only; no args/locals/payload retained"
+  },
+  "forbidden": [
+    "product edits",
+    "helper edits/copies",
+    "new close/GC/sleep/filter",
+    "clock or deadline change",
+    "performance/wholephase acceptance"
+  ],
+  "selected_next": "Only current three failed cases after new qualification, no19PASS replay",
+  "prior_native_result_sha256": "f3be121c1dabaca3f63061171df8e8eb54dc40dca4a7e806f917540094d7ed30",
+  "sync": "Root pending normalSync; no duplicate/override"
+}

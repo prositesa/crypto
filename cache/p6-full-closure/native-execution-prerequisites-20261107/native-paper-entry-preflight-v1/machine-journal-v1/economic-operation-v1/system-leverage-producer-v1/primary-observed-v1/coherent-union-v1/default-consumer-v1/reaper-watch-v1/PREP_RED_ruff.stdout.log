@@ -1,0 +1,94 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_default_paper_bootstrap.py:7:1
+   |
+ 5 |   """
+ 6 |
+ 7 | / from __future__ import annotations
+ 8 | |
+ 9 | | import asyncio
+10 | | import json
+11 | | import os
+12 | | import sys
+13 | | from contextlib import contextmanager, nullcontext
+14 | | from typing import TYPE_CHECKING, cast
+15 | |
+16 | | import pytest
+17 | |
+18 | | from tests.conftest import PROJECT_ROOT
+19 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+20 | | from tests.unit.binance_read.rig import loopback_rig
+21 | | from tests.unit.ctl import test_market_loopback_hub as peer
+22 | | from tests.unit.domain.market_support import make_record
+23 | | from tests.unit.marketdata.support import listing_of, run_async
+24 | | from tests.unit.scaffold.test_hypothesis import run_bounded
+25 | | from tests.unit.service.test_native_paper_contract_prices import (
+26 | |     _TransportWatch,
+27 | |     _transport_diagnostics,
+28 | | )
+29 | | from tests.unit.service.test_native_paper_financial_source import (
+30 | |     actual_core,
+31 | |     actual_unstarted_public_source,
+32 | |     core_census,
+33 | | )
+34 | | from trader.adapters.base.transport import (
+35 | |     HttpTransport,
+36 | |     Scrubber,
+37 | |     StreamSettings,
+38 | |     TransportKind,
+39 | |     TransportSettings,
+40 | |     create_stream_transport,
+41 | |     create_transport,
+42 | | )
+43 | | from trader.adapters.base.transport.httpx2_transport import _original_paper_funding_transport_state
+44 | | from trader.admin.ctl.clock_service import BinanceClockBundle
+45 | | from trader.admin.ctl.market_real_wiring import AsyncioWaiter, BinanceMarketWiring
+46 | | from trader.marketdata.session import MarketHub
+47 | | from trader.sys.service import execution_bootstrap as bootstrap_module
+48 | | from trader.sys.service.execution_bootstrap import (
+49 | |     ProductionExecutionBootstrap,
+50 | |     _paper_keys,
+51 | |     _paper_service_operations,
+52 | | )
+53 | | from trader.sys.service.paper_service import NativePaperService
+54 | | from trader.sys.service.runtime_inputs import RuntimeInputsUnavailableError
+55 | | from trader_domain.clock import SystemClock
+56 | | from trader_domain.contract_family import ContractVenue
+57 | | from trader_domain.market_models import Listing
+58 | | from trader_domain.venues import InstrumentKey
+   | |______________________________________________^
+59 |
+60 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+25 | from tests.unit.service.test_native_paper_contract_prices import (
+26 +     _transport_diagnostics,
+27 |     _TransportWatch,
+   -     _transport_diagnostics,
+28 | )
+   |
+
+too-many-statements: Too many statements (53 > 50)
+   --> tests\unit\service\test_default_paper_bootstrap.py:484:5
+    |
+483 | @pytest.mark.parametrize("cancel_reaper", [False, True], ids=["startup_cancel", "reaper_cancel"])
+484 | def test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+485 |     tmp_path: Path,
+486 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+print: `print` found
+   --> tests\unit\service\test_default_paper_bootstrap.py:546:25
+    |
+544 |                 finally:
+545 |                     with capsys.disabled():
+546 |                         print(
+    |                         ^^^^^
+547 |                             "DEFAULT_REAPER_TRANSPORT_DIAG "
+548 |                             + json.dumps(watch.report, sort_keys=True)
+    |
+help: Remove `print`
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

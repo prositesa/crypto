@@ -1,0 +1,12 @@
+{
+  "format": "uid.route-b.affected-data-preflight.v1",
+  "qualification": "HOST_AST_EXTRACTED_DATA_ONLY_DIRTY_AUTHOR_BYTES_NOT_NATIVE",
+  "base_head": "74fd50560",
+  "helper": "UID_AFFECTED_DATA_ORACLES.py",
+  "original_output": "Affected original DATA failures [('test_retire_check_is_separate_from_the_pre_retire_verdict_and_requires_its_evidence', 'AssertionError', ''), ('kit-json-sha', 'AssertionError', \"['Root acceptance names another final KIT']\"), ('kit-json-extra', 'AssertionError', \"['Root acceptance names another final KIT']\"), ('kit-json-image', 'AssertionError', \"['Root acceptance names another final KIT']\"), ('kit-unreadable', 'AssertionError', \"['Root acceptance names another final KIT']\"), ('owned-record-other', 'AssertionError', '[\"O0: si9b/owned.json is not prepare\\'s recorded ownership\", \\'O0->O1: si9b/owned.json changed\\', \\'Root acceptance names another original prepare\\']')]",
+  "cause": "Old exact diagnostic expectations precede required Root acceptance and staged final KIT protocol. All hostile payloads remain refused; no source guard was relaxed.",
+  "repair": "Keep payloads and exact RED assertions; require the new precise earlier accepted-KIT/record finding and include ROOT_ACCEPTED_O6 in missing retirement inputs.",
+  "after": "Affected original DATA failures []",
+  "native_executed": false,
+  "ready": false
+}

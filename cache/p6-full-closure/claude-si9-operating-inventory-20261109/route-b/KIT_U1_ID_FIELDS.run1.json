@@ -1,0 +1,767 @@
+{
+  "rows": [
+    [
+      "U1-IDS",
+      "healthy original54 rows physically removed in DATA model",
+      true,
+      "error=None removed={'/container': 4, '/container/envs': 5, '/container/mounts': 41, '/interface/veth': 4} foreign_kept=True"
+    ],
+    [
+      "U1-IDS",
+      "same-properties replaced ID /container *5",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-ws effects=0 property_gets=0"
+    ],
+    [
+      "U1-IDS",
+      "same original restored /container *5",
+      true,
+      "error=None removed={'/container': 4, '/container/envs': 5, '/container/mounts': 41, '/interface/veth': 4} foreign_kept=True"
+    ],
+    [
+      "U1-IDS",
+      "same-properties replaced ID /container *8",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-probe effects=0 property_gets=0"
+    ],
+    [
+      "U1-IDS",
+      "same original restored /container *8",
+      true,
+      "error=None removed={'/container': 4, '/container/envs': 5, '/container/mounts': 41, '/interface/veth': 4} foreign_kept=True"
+    ],
+    [
+      "U1-IDS",
+      "same-properties replaced ID /container/mounts *39",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED mount si9b-sb /mnt/si9b-tool effects=0 property_gets=0"
+    ],
+    [
+      "U1-IDS",
+      "same original restored /container/mounts *39",
+      true,
+      "error=None removed={'/container': 4, '/container/envs': 5, '/container/mounts': 41, '/interface/veth': 4} foreign_kept=True"
+    ],
+    [
+      "U1-IDS",
+      "same-properties replaced ID /container/envs *40",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED env si9b-sbox TRADER_VAULT_KEY effects=0 property_gets=0"
+    ],
+    [
+      "U1-IDS",
+      "same original restored /container/envs *40",
+      true,
+      "error=None removed={'/container': 4, '/container/envs': 5, '/container/mounts': 41, '/interface/veth': 4} foreign_kept=True"
+    ],
+    [
+      "U1-IDS",
+      "same-properties replaced ID /interface/veth *47",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED veth veth-si9b-probe effects=0 property_gets=0"
+    ],
+    [
+      "U1-IDS",
+      "same original restored /interface/veth *47",
+      true,
+      "error=None removed={'/container': 4, '/container/envs': 5, '/container/mounts': 41, '/interface/veth': 4} foreign_kept=True"
+    ],
+    [
+      "U1-IDS",
+      "known original absent without same-name replacement",
+      true,
+      "error=None"
+    ],
+    [
+      "U1-IDS",
+      "original ID still present under changed name is not absence",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-ws"
+    ],
+    [
+      "U1-IDS",
+      "duplicate same-name row preflights before all removals",
+      true,
+      "error=SI9B_NOT_UNIQUE ws"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "02-probe.rsc original healthy reaches exact parsed first act",
+      true,
+      "error=None effects=[('set', '*8', {'mountlists': 'si9b-ws'})] scope=PREFIX_FIRST_EFFECT"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "02-probe.rsc single changed .id",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-probe effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "02-probe.rsc single changed root-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-probe root-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "02-probe.rsc single changed layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-probe layer-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "02-probe.rsc single changed interface",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-probe interface effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "02-probe.rsc single changed tag",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-probe image effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "02-probe.rsc changed original config layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "02-probe.rsc changed original config tmpdir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "02-probe.rsc rejects unscripted prior mountlists",
+      true,
+      "error=SI9B_SCRIPTED_TRANSITION_REQUIRED trader-si9b-probe"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "02-probe.rsc rejects unscripted prior envlists",
+      true,
+      "error=SI9B_SCRIPTED_TRANSITION_REQUIRED trader-si9b-probe"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "02-probe.rsc exact original restoration reaches first act",
+      true,
+      "error=None"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "03-ws-first.rsc original healthy reaches exact parsed first act",
+      true,
+      "error=None effects=[('set', '*5', {'mountlists': 'si9b-ws', 'envlists': 'si9b-ws'})] scope=PREFIX_FIRST_EFFECT"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "03-ws-first.rsc single changed .id",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-ws effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "03-ws-first.rsc single changed root-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-ws root-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "03-ws-first.rsc single changed layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-ws layer-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "03-ws-first.rsc single changed interface",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-ws interface effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "03-ws-first.rsc single changed tag",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-ws image effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "03-ws-first.rsc changed original config layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "03-ws-first.rsc changed original config tmpdir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "03-ws-first.rsc rejects unscripted prior mountlists",
+      true,
+      "error=SI9B_SCRIPTED_TRANSITION_REQUIRED trader-si9b-ws"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "03-ws-first.rsc rejects unscripted prior envlists",
+      true,
+      "error=SI9B_SCRIPTED_TRANSITION_REQUIRED trader-si9b-ws"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "03-ws-first.rsc exact original restoration reaches first act",
+      true,
+      "error=None"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "04-ws-restart-ws3.rsc original healthy reaches exact parsed first act",
+      true,
+      "error=None effects=[('set', '*5', {'mountlists': 'si9b-ws'})] scope=PREFIX_FIRST_EFFECT"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "04-ws-restart-ws3.rsc single changed .id",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-ws effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "04-ws-restart-ws3.rsc single changed root-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-ws root-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "04-ws-restart-ws3.rsc single changed layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-ws layer-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "04-ws-restart-ws3.rsc single changed interface",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-ws interface effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "04-ws-restart-ws3.rsc single changed tag",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-ws image effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "04-ws-restart-ws3.rsc changed original config layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "04-ws-restart-ws3.rsc changed original config tmpdir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "04-ws-restart-ws3.rsc rejects unscripted prior mountlists",
+      true,
+      "error=SI9B_SCRIPTED_TRANSITION_REQUIRED trader-si9b-ws"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "04-ws-restart-ws3.rsc rejects unscripted prior envlists",
+      true,
+      "error=SI9B_SCRIPTED_TRANSITION_REQUIRED trader-si9b-ws"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "04-ws-restart-ws3.rsc exact original restoration reaches first act",
+      true,
+      "error=None"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "05-wsx-fresh-sbun.rsc original healthy reaches exact parsed first act",
+      true,
+      "error=None effects=[('set', '*6', {'mountlists': 'si9b-wsxpos', 'envlists': 'si9b-ws'})] scope=PREFIX_FIRST_EFFECT"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "05-wsx-fresh-sbun.rsc single changed .id",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-wsx effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "05-wsx-fresh-sbun.rsc single changed root-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx root-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "05-wsx-fresh-sbun.rsc single changed layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx layer-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "05-wsx-fresh-sbun.rsc single changed interface",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx interface effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "05-wsx-fresh-sbun.rsc single changed tag",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx image effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "05-wsx-fresh-sbun.rsc changed original config layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "05-wsx-fresh-sbun.rsc changed original config tmpdir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "05-wsx-fresh-sbun.rsc rejects unscripted prior mountlists",
+      true,
+      "error=SI9B_SCRIPTED_TRANSITION_REQUIRED trader-si9b-wsx"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "05-wsx-fresh-sbun.rsc rejects unscripted prior envlists",
+      true,
+      "error=SI9B_SCRIPTED_TRANSITION_REQUIRED trader-si9b-wsx"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "05-wsx-fresh-sbun.rsc exact original restoration reaches first act",
+      true,
+      "error=None"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "06-sbox-neg.rsc original healthy reaches exact parsed first act",
+      true,
+      "error=None effects=[('set', '*7', {'mountlists': 'si9b-sbrw'})] scope=PREFIX_FIRST_EFFECT"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "06-sbox-neg.rsc single changed .id",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-sbox effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "06-sbox-neg.rsc single changed root-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox root-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "06-sbox-neg.rsc single changed layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox layer-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "06-sbox-neg.rsc single changed interface",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox interface effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "06-sbox-neg.rsc single changed tag",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox image effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "06-sbox-neg.rsc changed original config layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "06-sbox-neg.rsc changed original config tmpdir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "06-sbox-neg.rsc rejects unscripted prior mountlists",
+      true,
+      "error=SI9B_SCRIPTED_TRANSITION_REQUIRED trader-si9b-sbox"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "06-sbox-neg.rsc rejects unscripted prior envlists",
+      true,
+      "error=SI9B_SCRIPTED_TRANSITION_REQUIRED trader-si9b-sbox"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "06-sbox-neg.rsc exact original restoration reaches first act",
+      true,
+      "error=None"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "07-sbox-pos.rsc original healthy reaches exact parsed first act",
+      true,
+      "error=None effects=[('set', '*7', {'mountlists': 'si9b-sb'})] scope=PREFIX_FIRST_EFFECT"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "07-sbox-pos.rsc single changed .id",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-sbox effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "07-sbox-pos.rsc single changed root-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox root-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "07-sbox-pos.rsc single changed layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox layer-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "07-sbox-pos.rsc single changed interface",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox interface effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "07-sbox-pos.rsc single changed tag",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox image effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "07-sbox-pos.rsc changed original config layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "07-sbox-pos.rsc changed original config tmpdir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "07-sbox-pos.rsc rejects unscripted prior mountlists",
+      true,
+      "error=SI9B_SCRIPTED_TRANSITION_REQUIRED trader-si9b-sbox"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "07-sbox-pos.rsc rejects unscripted prior envlists",
+      true,
+      "error=SI9B_SCRIPTED_TRANSITION_REQUIRED trader-si9b-sbox"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "07-sbox-pos.rsc exact original restoration reaches first act",
+      true,
+      "error=None"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "08-sbox-restart.rsc original healthy reaches exact parsed first act",
+      true,
+      "error=None effects=[('set', '*7', {'mountlists': 'si9b-sb'})] scope=PREFIX_FIRST_EFFECT"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "08-sbox-restart.rsc single changed .id",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-sbox effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "08-sbox-restart.rsc single changed root-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox root-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "08-sbox-restart.rsc single changed layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox layer-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "08-sbox-restart.rsc single changed interface",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox interface effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "08-sbox-restart.rsc single changed tag",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox image effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "08-sbox-restart.rsc changed original config layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "08-sbox-restart.rsc changed original config tmpdir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "08-sbox-restart.rsc rejects unscripted prior mountlists",
+      true,
+      "error=SI9B_SCRIPTED_TRANSITION_REQUIRED trader-si9b-sbox"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "08-sbox-restart.rsc rejects unscripted prior envlists",
+      true,
+      "error=SI9B_SCRIPTED_TRANSITION_REQUIRED trader-si9b-sbox"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "08-sbox-restart.rsc exact original restoration reaches first act",
+      true,
+      "error=None"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-ws.rsc original healthy reaches exact parsed first act",
+      true,
+      "error=None effects=[('stop', '*5', {})] scope=PREFIX_FIRST_EFFECT"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-ws.rsc single changed .id",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-ws effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-ws.rsc single changed root-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-ws root-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-ws.rsc single changed layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-ws layer-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-ws.rsc single changed interface",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-ws interface effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-ws.rsc single changed tag",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-ws image effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-ws.rsc changed original config layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-ws.rsc changed original config tmpdir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-ws.rsc exact original restoration reaches first act",
+      true,
+      "error=None"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-wsx.rsc original healthy reaches exact parsed first act",
+      true,
+      "error=None effects=[('stop', '*6', {})] scope=PREFIX_FIRST_EFFECT"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-wsx.rsc single changed .id",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-wsx effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-wsx.rsc single changed root-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx root-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-wsx.rsc single changed layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx layer-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-wsx.rsc single changed interface",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx interface effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-wsx.rsc single changed tag",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-wsx image effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-wsx.rsc changed original config layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-wsx.rsc changed original config tmpdir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-wsx.rsc exact original restoration reaches first act",
+      true,
+      "error=None"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-sbox.rsc original healthy reaches exact parsed first act",
+      true,
+      "error=None effects=[('stop', '*7', {})] scope=PREFIX_FIRST_EFFECT"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-sbox.rsc single changed .id",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-sbox effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-sbox.rsc single changed root-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox root-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-sbox.rsc single changed layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox layer-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-sbox.rsc single changed interface",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox interface effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-sbox.rsc single changed tag",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-sbox image effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-sbox.rsc changed original config layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-sbox.rsc changed original config tmpdir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-sbox.rsc exact original restoration reaches first act",
+      true,
+      "error=None"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-probe.rsc original healthy reaches exact parsed first act",
+      true,
+      "error=None effects=[('stop', '*8', {})] scope=PREFIX_FIRST_EFFECT"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-probe.rsc single changed .id",
+      true,
+      "error=SI9B_ORIGINAL_U1_ID_REQUIRED container trader-si9b-probe effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-probe.rsc single changed root-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-probe root-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-probe.rsc single changed layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-probe layer-dir effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-probe.rsc single changed interface",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-probe interface effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-probe.rsc single changed tag",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED trader-si9b-probe image effects=0"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-probe.rsc changed original config layer-dir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-probe.rsc changed original config tmpdir",
+      true,
+      "error=SI9B_ORIGINAL_U1_FIELDS_REQUIRED config"
+    ],
+    [
+      "ROLE-FIRST-ACT",
+      "S-probe.rsc exact original restoration reaches first act",
+      true,
+      "error=None"
+    ]
+  ],
+  "failed": 0
+}

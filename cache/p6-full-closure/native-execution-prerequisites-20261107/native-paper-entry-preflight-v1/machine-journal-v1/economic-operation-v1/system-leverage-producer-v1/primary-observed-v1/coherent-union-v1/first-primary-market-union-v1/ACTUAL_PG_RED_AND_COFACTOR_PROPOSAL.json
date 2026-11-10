@@ -1,0 +1,29 @@
+{
+  "format": "recon.market_union.actual_pregate_red.v1",
+  "head": "a2aa08001a5fcc54ac1523380025800c552a67c4",
+  "tool_sha256": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+  "source_held": true,
+  "PG_result_sha256": "adcd9b753f1cc5268502f871f8b5720596fe841538870888f6c4566c2a84f007",
+  "stdout_sha256": "fbdc5085cfb55539443d74a33a626ed82d0d54cf7e93c48e9912cd4125bad54a",
+  "actual_errors": [
+    "tests\\unit\\service\\test_native_paper_system_settings.py:402: error: Argument 1 has incompatible type \"_EconomicOperation | _MarketOperation\"; expected \"_EconomicOperation\"  [arg-type]",
+    "tests\\unit\\service\\test_native_paper_system_settings.py:404: error: Argument 1 has incompatible type \"_EconomicOperation | _MarketOperation\"; expected \"_EconomicOperation\"  [arg-type]",
+    "tests\\unit\\service\\test_native_paper_system_settings.py:406: error: Argument 1 has incompatible type \"_EconomicOperation | _MarketOperation\"; expected \"_EconomicOperation\"  [arg-type]",
+    "tests\\unit\\service\\test_native_paper_system_settings.py:411: error: Argument 1 has incompatible type \"_EconomicOperation | _MarketOperation\"; expected \"_EconomicOperation\"  [arg-type]",
+    "tests\\unit\\service\\test_native_paper_system_settings.py:414: error: Item \"_MarketOperation\" of \"_EconomicOperation | _MarketOperation\" has no attribute \"setting\"  [union-attr]",
+    "tests\\unit\\service\\test_native_paper_system_settings.py:428: error: Argument 1 has incompatible type \"_EconomicOperation | _MarketOperation\"; expected \"_EconomicOperation\"  [arg-type]",
+    "tests\\unit\\service\\test_native_paper_system_settings.py:432: error: Argument 1 has incompatible type \"_EconomicOperation | _MarketOperation\"; expected \"_EconomicOperation\"  [arg-type]"
+  ],
+  "scope": "Current full strictMypy516 files; local exactincoming3+newtest statics4 passed, sibling economic worker fixture became statically union-typed after reviewed MARKET API.",
+  "native17_started": false,
+  "first_PRIMARY_started": false,
+  "minimal_proposal": {
+    "file": "tests/unit/service/test_native_paper_system_settings.py",
+    "node": "_actual_system_worker_controls.returned",
+    "after": "operation = issued[0][0]",
+    "add": "assert type(operation) is source_module._EconomicOperation",
+    "reason": "Original setting-parent Code return + exact genuine issued economic slot requires economic kind before old worker calls/setting getter. No cast, exemption, payload/oracle/product change."
+  },
+  "authorization": "Sent exact node lease request to Root; no edit before release.",
+  "next": "Claim/HF then add one semantic assertion, whole oldbody inverse + static1 + new detached currentPG; preserve this actualRED/no repeat unchangedPG."
+}

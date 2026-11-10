@@ -1,0 +1,58 @@
+{
+  "format": "recon.reaper_watch.proof.v1",
+  "base": "a2a8ab11b9bbbf3f2ae41c8e3d28d39424bee1e0",
+  "test_file": "tests/unit/service/test_default_paper_bootstrap.py",
+  "test_sha256": "e4be0b9a41057d43ec08666b01cf9e0d26277d9bb6193d8136509ac82301b66a",
+  "whole_module_inverse_exact": true,
+  "target_inverse_only_negative_outer_branch_exact": true,
+  "positive_run_async_original_statement_exact": true,
+  "original_signature_exact": true,
+  "all_original_assertions_exact_order": 18,
+  "helper_file_sha256": "e78b11f2942c80ecbb8d6847cb54e99a9aadf1f0f002c439c38806ebe6708021",
+  "helper_roles_exact": {
+    "_protocol_metadata": {
+      "line": 217,
+      "end_line": 223,
+      "ast_sha256": "1d10a47259671c2f23b3919de6209ff7df1f149390a61704225c8655516ed6f4"
+    },
+    "_TransportWatch": {
+      "line": 226,
+      "end_line": 425,
+      "ast_sha256": "a31dace7febd65b43bda978e0d109eda39eaf05d3f1987373f4a157fca5dcdf2"
+    },
+    "_transport_diagnostics": {
+      "line": 429,
+      "end_line": 451,
+      "ast_sha256": "e14af77115acc55bcb76b55ea2ddc14f0f377a867621631dad21e880c21882f2"
+    }
+  },
+  "finite_event_role_checks": [
+    {
+      "original": "asyncio.selector_events._SelectorSocketTransport.__init__",
+      "event": "PY_RETURN",
+      "identity": "actual original defining namespace FunctionType/Code + actual event frame Code before self-only weak reference acquisition"
+    },
+    {
+      "original": "asyncio.selector_events._SelectorTransport.__del__",
+      "event": "PY_START",
+      "identity": "actual original defining namespace FunctionType/Code + actual event frame Code before self-only observation"
+    }
+  ],
+  "bounds": {
+    "contexts": 128,
+    "unclosed_rows": 16,
+    "allocation_frames": 12,
+    "allocation_sites": 8,
+    "overflow_incomplete": "UNKNOWN",
+    "retained_transport_links": "weak references only; no args/locals/payload retained"
+  },
+  "report_output": "Existing stdout capture; emitted only after original run_async including gc.collect returns. Current strict pytest deallocator hook can expose captured output. Passing/early-body-failed cases may have no raw report: allocation claim UNKNOWN.",
+  "prep": "Ambiguous text anchor and proof container-index assumptions refused before source changes/proof publication; corrected via exact named AST. First observer form had import-order/print/statement-count RED, fixed without helper/noqa/filter; raw PREP_RED logs preserved.",
+  "static_sha256": "0c2e315c838fffe75f66e44659a151b24f6bc0bd0cc9c607dda90ad24ee26cc3",
+  "selectors": [
+    "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel]",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__dict__]",
+    "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+  ],
+  "native": "UNRUN; only previous failed3 authorized, no19/84 replay."
+}

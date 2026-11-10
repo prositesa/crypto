@@ -1,0 +1,129 @@
+{
+  "format": "E11_SI9B_FINAL_REBIND_AFFECTED_PREFLIGHT_V1",
+  "status": "GREEN_HOST_SOURCE_AND_DATA_ONLY_NOT_ROUTEROS_OR_NATIVE_OR_OPERATOR_ACK",
+  "source": {
+    "head": "6377513f9cfb01ed9f6e9f0861bfb78b6c4af045",
+    "tree": "83b251b41d6123691ef3f567cdf84dd2f7cd3983",
+    "actual_files": {
+      "scripts/linux_gate.py": {
+        "sha256": "39e82c79c93a20a6ee0ee3d89ad00c3b5bec4b53e652cc9dcd8e3c9508e34313",
+        "blob": "b36975d5b0e5a0dccbf632e4bb45c9a7ae0de2ed",
+        "bytes": 318563
+      },
+      "scripts/linux_si9_root_control.py": {
+        "sha256": "f93160711d721567896ccfc9c565a5d49fe970783cc21aad1be9899eac14ecbc",
+        "blob": "8cd215b644d50ae190b310c07df8a0e75f719d42",
+        "bytes": 95914
+      },
+      "tests/fixtures/vault/linux_vault_v1.json": {
+        "sha256": "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447",
+        "blob": "f926ddc22ec9896b315064f4ec8847f8474aa452",
+        "bytes": 3227
+      },
+      "tests/unit/deploy/test_si9_route_b_controls.py": {
+        "sha256": "6841519bb0b16530cf7e72f9a00f711e1bcb46176280778ff4bd55db63b4559c",
+        "blob": "b3bb6cc6cb94ff7d4ff243f19833382034da3a02",
+        "bytes": 226323
+      },
+      "tests/unit/scaffold/test_linux_gate_router.py": {
+        "sha256": "a47318f94c9947fb758f669fb44c16d0e8c8948e4bd6262cee9f26140f48465a",
+        "blob": "97989bf2aa0e3d4f8ed0e52d8de2b4bd2c36e16b",
+        "bytes": 142453
+      }
+    },
+    "oracle_ast_sha256": "0f9fc39432a81f50f912658b98dc269ed3975732c50b6bd395d2ceb7c3ad8af2",
+    "assertions": 135,
+    "pure_table_body_sha256": "fd0fb775998442326a35136c046c1dd953fd23fd594bb5edcb83a472169ee2fc"
+  },
+  "affected_controls": 65,
+  "affected_controls_failed": 0,
+  "mutants": {
+    "extra_name_through_actual_static_rows_RED": [
+      "the .rsc set equals the hash-pinned native table"
+    ],
+    "actual_native_hash_guard_deletion_RED": [
+      "wrong native source hash refuses before AST use"
+    ]
+  },
+  "reuse": {
+    "prior_passes": 253,
+    "prior_mutants_killed": 83,
+    "old_executable_files_byte_exact": [
+      "01-setup.rsc",
+      "02-probe.rsc",
+      "03-ws-first.rsc",
+      "04-ws-restart-ws3.rsc",
+      "05-wsx-fresh-sbun.rsc",
+      "06-sbox-neg.rsc",
+      "07-sbox-pos.rsc",
+      "08-sbox-restart.rsc",
+      "09-rollback.rsc",
+      "10-files.rsc",
+      "S-probe.rsc",
+      "S-sbox.rsc",
+      "S-ws.rsc",
+      "S-wsx.rsc",
+      "U0-read-only.txt",
+      "U3-shell.txt",
+      "U6-shell.txt",
+      "U7-shell.txt",
+      "U8-shell.txt"
+    ],
+    "control_nodes_literal_exact_except_main": [
+      "RosSyntaxError",
+      "RosScriptError",
+      "RosRuntimeError",
+      "tokenize",
+      "Parser",
+      "_str",
+      "_eq",
+      "Ros",
+      "execute",
+      "parse_print",
+      "print_rows",
+      "owned_rows",
+      "with_ids",
+      "state_before_09",
+      "files_print",
+      "state_before_10",
+      "Kit",
+      "present",
+      "file_present",
+      "check_09_healthy",
+      "control_rows_09",
+      "control_rows_10",
+      "control_rows_carrier",
+      "control_rows_setup",
+      "control_rows_one",
+      "control_rows_wait",
+      "control_rows_window",
+      "control_rows_poll",
+      "static_rows",
+      "native_kit_names",
+      "native_hash_rows",
+      "design_original",
+      "edit",
+      "mutants"
+    ],
+    "replayed_old_DATA_controls": 0
+  },
+  "coherence": {
+    "final_rsc": 14,
+    "stage1_rsc": 1,
+    "prepared_dirs": 23,
+    "source_tools": {
+      "census.sh": "87c6eabcd9e0528c2532abc065febb7adad69ad82677774faa77eb6ddc591ce5",
+      "hc.sh": "c9f8011cb803cdd17617b4c38c8375323e88ec8109ffa9d56a4be9dee5a09824",
+      "probe.sh": "0d9974cdb6d02127161a631f887f86fab353895fea27ad21787538372fbf462a",
+      "ready.sh": "4d8be7a6603c8144a6d10da81660eac23c4a5685b17ffd0fe6cc610873b8b71a"
+    },
+    "stage1_raw_sha256": "b11eaf69e115bfa46b3efe01f5dea94ef968eea7c713c95e906f768c87bccced",
+    "final_kit_sha256": "a4a6fc509b6b3667cad21b049aeabb8aa72961ea8647af4643b0a1d36345bb01"
+  },
+  "holds": [
+    "actual RouterOS CLI/log capacity/state/modes/creation and carrier evidence unmeasured",
+    "actual original native prepared IDs and Q3 parent/protection continuity required",
+    "whole-container exit remains UNMEASURED; CHILD_WAIT_RESULT only",
+    "Root official gates/integrated rendered review/ACK and exclusive window required"
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "format": "recon.actual.failed3.result.v1",
+  "time_utc": "2026-11-10T04:44:09.683644+00:00",
+  "label": "DIAG-REMAINING3-958526D8-ARM-A",
+  "status": "ACTUAL_3PASS_STRICT_GREEN_CLEAN_COMPLETE_REMOVED_DIAGNOSTIC_SCOPE_ONLY",
+  "head": "958526d80b1ac9a82407d5151d96028432e99b54",
+  "tree": "cb0d95c87a1a2936fd153cf551cd92272ca51f3c",
+  "outcomes": {
+    "passed": 3
+  },
+  "cases": [
+    "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel]",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__dict__]",
+    "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+  ],
+  "native_phase_seconds": 66.6,
+  "raw_pytest_seconds": 63.29,
+  "source_before": {
+    "utc": "2026-11-10T04:38:35Z",
+    "head": "958526d80b1ac9a82407d5151d96028432e99b54",
+    "tree": "cb0d95c87a1a2936fd153cf551cd92272ca51f3c",
+    "status_porcelain": [],
+    "tracked_files": 2563,
+    "tracked_index_sha256": "36dab5eff550309ed904357afd67c1d1a19e83a63555807e1f1968774b9a2d18"
+  },
+  "source_after": {
+    "utc": "2026-11-10T04:39:56Z",
+    "head": "958526d80b1ac9a82407d5151d96028432e99b54",
+    "tree": "cb0d95c87a1a2936fd153cf551cd92272ca51f3c",
+    "status_porcelain": [],
+    "tracked_files": 2563,
+    "tracked_index_sha256": "36dab5eff550309ed904357afd67c1d1a19e83a63555807e1f1968774b9a2d18"
+  },
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "wrapper_scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "native_complete": true,
+  "namespace_removed": true,
+  "actual_target": "root@172.31.0.3",
+  "embedded_native_head": "unknown",
+  "receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-REMAINING3-958526D8-ARM-A.json",
+    "sha256": "6ed26b17dc68c9dd8e4b9a444b8d961413167f64d41ba7155adb78612a4a0644"
+  },
+  "archive": {
+    "router-pytest-A.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-REMAINING3-958526D8-ARM-A.raw.log",
+      "bytes": 2076,
+      "sha256": "9354492cb7375a5662d164a4e0240b52ef629f2a949b8f434ff4fafef21df39e"
+    },
+    "router-result.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-REMAINING3-958526D8-ARM-A.native-result.json",
+      "bytes": 1091,
+      "sha256": "821bdb536c921ece7d3ce7ae32a007a2cc9a78687806178ba51731ee6e8910e0"
+    },
+    "failures.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-REMAINING3-958526D8-ARM-A.failures.json",
+      "bytes": 110,
+      "sha256": "dbb84309e3b5c302d186e66de681c1ab3d848b4067d61c08616f051310546429"
+    },
+    "observed-results.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-REMAINING3-958526D8-ARM-A.observed-results.json",
+      "bytes": 335,
+      "sha256": "4435c5841f9b4c44f2f88a55eb14258ca3c9793e616732b35add9ba7aa8de1d2"
+    },
+    "summary.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-REMAINING3-958526D8-ARM-A.summary.json",
+      "bytes": 2048,
+      "sha256": "f46034f3a9a2e6003ed016a3a9d11ade41094a28274f0c00df297a3c464975b8"
+    },
+    "NATIVE_OUTER.stdout.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-REMAINING3-958526D8-ARM-A.outer.stdout.log",
+      "bytes": 2559,
+      "sha256": "720ecea5ea12a7c7fa62387d0f918a7bf24267091cf471dfcd930faa37c82c8b"
+    },
+    "NATIVE_OUTER.stderr.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-REMAINING3-958526D8-ARM-A.outer.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "pack_exclusion_proof_sha256": "6a065e141bf04997923555b846e6f570e00c0087087062706ce1baf7d7843507",
+  "native_report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 3
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "disposition": {
+    "funding": "Actual same __dict__ negative/restoration and original healthy cut PASS; original failure/source-review restoration assumption REFUTED preserved.",
+    "service": "Actual original fresh Core/public/native Service startup, physical GENESIS/active graph and retirement assertions PASS. Prior listing setup failure not reproduced; poisoned-bases causal link UNPROVEN. No clock fix/cause inferred.",
+    "retirement": "Original private-reaper cancellation/real teardown PASS under strict warnings with weak observer ON. Passing pytest raw has no watch report; old socket allocation remains UNKNOWN/not reproduced, no socket/performance source-fix claim."
+  },
+  "preserved": [
+    "aeeb original19P3F/CLEAN/resultf3be121c",
+    "Previous19 passes NOT replayed",
+    "PREFLIGHT_R1 stopped before native9551e999; Root read/ACK then unchanged preflight retry",
+    "All earlier84/35/38 and failures remain bounded/historical"
+  ],
+  "archive_preflight": "Initial verifier refused equality including UTC, before any archive write; corrected to original wrapper source fields, retaining both actual timestamps. No native replay.",
+  "next": "Same current PAPER FIRST_PRIMARY retained selector/dependency qualification versus958; no Service/3/19 replay or product/Clock/budget changes/fullphase claim."
+}

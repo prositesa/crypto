@@ -1,0 +1,126 @@
+{
+  "ABI": {
+    "CLI": [
+      "trader-safebox pair list",
+      "trader-safebox pair approve XXX-XXX",
+      "trader-safebox pair reject XXX-XXX"
+    ],
+    "decision_reply": "{decision:APPROVED|REJECTED,device,display_id,source} or {refused:UNKNOWN}; malformed request yields{refused:ARGS}",
+    "list_reply": "{pending:[{display_id,source,device,age_s}]} <=3; no pre-token/cookie/hash/phrase/key",
+    "privacy": "Print only exact typed allowlisted reply members; printableASCII device<=40, allowed IP, display code and nonnegative integer age (not bool); unknown/extra fields refuse, never echo raw frames/errors.",
+    "prompt": "Resolve exact pending code, repeat bounded printable source/device and ask y/n before a state-changing call; n/EOF/invalid confirmation sends no approve/reject. Root approval is not device pairing: browser finish remains original producer.",
+    "request": {
+      "pair.approve/reject": {
+        "display_id": "original six unambiguous base32 characters formattedXXX-XXX"
+      },
+      "pair.list": {}
+    },
+    "root_frame": "4-byte big-endian length + canonical ASCII JSON {payload:{...},v:1,verb:pair.*}; exact duplicate-free closed outer object; frame<=65536/frame deadline1000ms; idle300s/oneRootconnection from actual peers.toml"
+  },
+  "already_implemented": [
+    "wrappers.sh Root-only0700 trader-safebox forwarding mode and Docker installation exist in2ab; shell unsets vault env without reading it",
+    "IMAGE wrapper branch currently routes ALL safebox args to init, so pair cannot reach server",
+    "sbx._root_table registers Pairing.root_handlers only when original web stores exist; malformed -> refused ARGS, duplicate verbs refuse",
+    "Pairing root list/approve/reject actual reducers and durable store already exist; do not duplicate them",
+    "root.sock generic persistent v1 frame and kernel-native Root/PID-namespace admission already exist"
+  ],
+  "canonical_main_observed": "921d10bf280cffb8b1d679e1ad91200481e11fcf",
+  "critical_transport_boundary": "Do NOT expand/reuse old _exchange verb allowlist blindly: it sends three SCM_RIGHTS metadata fds and requires reader.eof, while pair generic serve_root is persistent. Pair sends no fds, reads one original bounded correlated reply and closes its own connection; no EOF wait that would convert a committed decision into idle timeout.",
+  "effective_plan": {
+    "anchors": [
+      "4.4 lines531: Root0700 private root.sock UID0/nonzero PID",
+      "4.8 lines818..833: nonsecret display ID, source/device/age, Root y/n, no tokens",
+      "SI8 lines2052..2092",
+      "SI9 lines2094+: IMAGE/root wrapper ownership",
+      "SI AMENDMENT FV lines3619+: SI8 read-only product matrix, does not alter pairing"
+    ],
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md",
+    "sha256": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "superseding": "User Linux-only runtime and Q-SI3-1/A3 retained kernel/vault custody until SI9 remain; no new Core writes or later product-family writer scope. Existing M84/M85/FINAL-TRAIN focused-check rules remain."
+  },
+  "finite_ABI_limitation": "Current server decides only by display_id and list exposes no immutable request_id. It cannot atomically prove that a post-prompt decision names the exact same pending request if its code expires and is later reused. Do not claim that guarantee; Root can accept existing spec code semantics with bounded/fresh preview or release a precise conditional-decision cofactor if required. No server/schema change is authorized here.",
+  "format": "uid.si8.root-pair-client-preflight.v1",
+  "important_baseline_difference": "Main921 does not yet contain safebox wrapper/init or SI8 composition. Use retained2ab/43b delivery, not mutable main or a duplicate server implementation.",
+  "inputs": {
+    "deploy/router/Dockerfile": {
+      "main_same": false,
+      "sha256": "bbe6a7b02788d2352f4431cec57da8180d4e3477ff23b9efd743808156ce9123"
+    },
+    "deploy/router/safebox_state.py": {
+      "main_same": false,
+      "sha256": "0f75b3b87a778b52bd09232e7931d779d178e65aede2c04e1d1c44076af6fc7b"
+    },
+    "deploy/router/supervisor.py": {
+      "main_same": false,
+      "sha256": "8aa667ea63997e556461d40c191d53646afc5cff0b50d46108b363f0d3a4db53"
+    },
+    "deploy/router/supervisor_image.py": {
+      "main_same": false,
+      "sha256": "865e3eaf31e8f6b3932e2e34f312710f624069d16d507c8bca86c8aa29aba02b"
+    },
+    "deploy/router/wrappers.sh": {
+      "main_same": false,
+      "sha256": "a8e0e25071e3bf884ed72f412aad342a0635a45cd2913aa9d204ceddbfe38a6b"
+    },
+    "src/trader_safebox/approve/pairing.py": {
+      "main_same": true,
+      "sha256": "c9ffccd1905ce9c6fa5f04699976d7deed4d8dc693a02e0f57ac0c33ae96fad4"
+    },
+    "src/trader_safebox/data/peers.toml": {
+      "main_same": true,
+      "sha256": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2"
+    },
+    "src/trader_safebox/gate/conn.py": {
+      "main_same": false,
+      "sha256": "870860d920ab9fb6727fdf93aeeba1907c7b20aa40653bce3a693a506112f137"
+    },
+    "src/trader_safebox/gate/rootsock.py": {
+      "main_same": false,
+      "sha256": "29e4821c4cd25c38c767d50bada987457fac3f59d0363d1290b0b1ab6e18162c"
+    },
+    "src/trader_safebox/sbx.py": {
+      "main_same": false,
+      "sha256": "9912924d7104abcf5b865ad8d665d1ac080e425055a610117b6e44b272e3ee5b"
+    }
+  },
+  "kernel_disposition": "No proposed supervisor.py delta: existing NativeClock/role identity/Root helpers suffice. KERNEL_SHA must stay actual current kernel hash unless a concrete kernel node really changes. IMAGE/root client bytes will require exact context/image/release qualification later; no build/deploy is authorized by this preflight.",
+  "kernel_sha": "8aa667ea63997e556461d40c191d53646afc5cff0b50d46108b363f0d3a4db53",
+  "native_or_tests_run": false,
+  "new_controls": [
+    "actual original composed Pairing start -> client list -> n no effect -> y approve/reject -> browser original finish; no token printed",
+    "wrongRole/UID/GID/PIDnamespace/generation/source/mount/foreigndaemon refuse before request",
+    "closed CLI/cardinality/code parser no otherverb/path/env/payload",
+    "partial headers/body, oversize, duplicate keys, bool integers, wrongverb/extra fields/rights/truncation/peer swap refuse and close owned descriptors",
+    "server commits then observer loses reply -> fixed unknown/no retry; restore original healthy operation",
+    "same-code expired/reused prompt is explicit limitation/conditional-cofactor decision, not faked success"
+  ],
+  "ownership_currentness": "Linux actual effective/real/savedRoot UID/GID +private path/mount; authenticate original IMAGE/bootstrap/source and LIVE sbox role before exchange, actual SO_PEERCRED1010/nonzero PID, original parent-generation and PID namespace (_peer), and repeat same role/daemon/root generation after each await/exchange/prompt. No environment role string/callerbool/fake approved-receipt authorization.",
+  "qualification": "READONLY_CODE_CONTRACT_NO_IMPLEMENTATION_OR_ACCEPTANCE",
+  "ready": false,
+  "reusable_tests": [
+    "tests/safebox/approve/test_sbx_si8.py original actual composed socket flow +ARGS/no-web/duplicate/store lifetime tests",
+    "tests/safebox/approve/test_pairing.py original source binding/TTL600/caps3+10/token replay/device finish privacy",
+    "tests/safebox/gate/test_admission.py +test_conn.py +rootsock-related generic matrix tests",
+    "tests/unit/deploy/test_safebox_init_root.py and test_safebox_init_custody.py original Role/source/peer/frame/reap proofs; import/init cases stay held"
+  ],
+  "smallest_nodes": [
+    {
+      "file": "deploy/router/supervisor_image.py",
+      "nodes": "_wrapper safebox closed pair dispatch +new _sbox_pair +finite module Protocol",
+      "reuse": "load_kernel, _sbox_live_role, _sbox_program, _image_module; original init/import/vps behavior inverse held"
+    },
+    {
+      "file": "deploy/router/safebox_state.py",
+      "nodes": "new closed run_pair +plain pair-only frame exchange/typed public output/prompt",
+      "reuse": "original fixed ADDRESS, _peer/_stamp/_now, FRAME_LIMIT/FRAME_NS, ancillary-rejecting _reply_piece/_ReplyReader, NativeClock and LIVE-role callback. No init/import control files/fds or vault read."
+    },
+    {
+      "file": "NEW tests/unit/deploy/test_safebox_pair_client.py",
+      "nodes": "one whole real client/composed-root proof and focused refusals/unknown outcomes",
+      "reuse": "existing image wrapper/init custody fixtures and actual SI8 composed socket/Pairing stores; model-only proofs separated from genuine native UID/namespace controls"
+    }
+  ],
+  "source_baseline": "2ab432a65a23dc9fb0f77b55489b8b9e5380c4c8",
+  "source_or_HF_changed": false,
+  "unknown_effects": "No automatic retry of approve/reject after bytes may have been sent. Timeout/partial/malformed/peer change is nonzero fixed UNCONFIRMED, never approval/paired success. Fresh list is DATA only; declined/UNKNOWN/ARGS does not return success. Operator resolves browser status/actual pending state before another act."
+}

@@ -1,0 +1,57 @@
+{
+  "head": "1c32a0fc1f8539a5570868ee1803300208c9c42c",
+  "files": [
+    "src/trader/adapters/paper/state.py",
+    "src/trader/adapters/paper/venue.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "tests/unit/service/test_native_paper_market_refresh.py"
+  ],
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/adapters/paper/state.py",
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "tests/unit/service/test_native_paper_market_refresh.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/adapters/paper/state.py",
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "tests/unit/service/test_native_paper_market_refresh.py"
+      ],
+      "exit_code": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "src/trader/adapters/paper/state.py",
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "tests/unit/service/test_native_paper_market_refresh.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 4 source files\r\n",
+      "stderr": ""
+    }
+  },
+  "source_clean_after": true
+}

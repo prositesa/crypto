@@ -1,0 +1,58 @@
+{
+  "format": "recon.market17.literal_scope.v1",
+  "head": "a2aa08001a5fcc54ac1523380025800c552a67c4",
+  "file": "tests/unit/service/test_native_paper_market_refresh.py",
+  "source_sha256": "aa3a12faac23ce6ba8461215550c40f866d06563b6859ad5e03079d8a3677605",
+  "functions": [
+    {
+      "function": "test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+      "line": 132,
+      "literal_parameter_factors": [],
+      "cases": 1
+    },
+    {
+      "function": "test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+      "line": 244,
+      "literal_parameter_factors": [],
+      "cases": 1
+    },
+    {
+      "function": "test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+      "line": 266,
+      "literal_parameter_factors": [],
+      "cases": 1
+    },
+    {
+      "function": "test_actual_bound_source_refuses_market_donors_before_effect_and_restores",
+      "line": 348,
+      "literal_parameter_factors": [
+        8
+      ],
+      "cases": 8
+    },
+    {
+      "function": "test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+      "line": 470,
+      "literal_parameter_factors": [],
+      "cases": 1
+    },
+    {
+      "function": "test_cold_defining_clock_donation_refuses_before_constructor_or_getter",
+      "line": 500,
+      "literal_parameter_factors": [
+        4
+      ],
+      "cases": 4
+    },
+    {
+      "function": "test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+      "line": 600,
+      "literal_parameter_factors": [],
+      "cases": 1
+    }
+  ],
+  "literal_cases_total": 17,
+  "only_markers": "literal pytest.mark.parametrize; no collection/import performed",
+  "reserved_request": false,
+  "native": "UNRUN; this is static scope preparation only"
+}

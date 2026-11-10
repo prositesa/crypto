@@ -1,0 +1,7 @@
+<<VERIFY:V_SHELL:trader-si9b-sbox>>
+sh /mnt/si9b-tool/census.sh
+sh /mnt/si9b-tool/ready.sh UNRESTORED; echo "SI9B-EXIT ready $?"
+if [ -e /tmp/si9b-u6-init.stdout ] || [ -L /tmp/si9b-u6-init.stdout ] || [ -e /tmp/si9b-u6-init.stderr ] || [ -L /tmp/si9b-u6-init.stderr ]; then printf "SI9B-U6-CAPTURE-EXISTS STOP\n"; else (set -C; /usr/local/sbin/trader-safebox init >/tmp/si9b-u6-init.stdout 2>/tmp/si9b-u6-init.stderr); rc=$?; printf "SI9B-U6-STDOUT-BEGIN\n"; cat /tmp/si9b-u6-init.stdout; printf "SI9B-U6-STDOUT-END\nSI9B-U6-STDERR-BEGIN\n"; cat /tmp/si9b-u6-init.stderr; printf "SI9B-U6-STDERR-END\nSI9B-EXIT init %s\n" "$rc"; fi
+exit
+/import file-name=nvme1/test/data/si9b-xfer/kit/S-sbox.rsc verbose=yes
+/log/print where message~"SI9B-|WORKSHOP_|SBOX_|SELFTEST_|CONSENT_|IMAGE |trader-si9b-"

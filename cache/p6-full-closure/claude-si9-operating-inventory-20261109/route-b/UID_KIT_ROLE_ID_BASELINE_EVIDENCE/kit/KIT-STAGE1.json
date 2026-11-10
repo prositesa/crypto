@@ -1,0 +1,238 @@
+{
+ "format": "claude.si9-route-b-kit.v1",
+ "status": "RENDERED_FOR_ROOT_REVIEW_NOT_RUNNABLE_UNTIL_U0_VERIFY_FILLED_AND_ROOT_ACK",
+ "run": "52a28134",
+ "image_sha256": "52a281349ff27fb80caa898f0ed18d1ca39f741785a111951dfa341e3ddea2e6",
+ "image_bytes": 168735744,
+ "image_tag": "trader-vps:0.2.1-si9b-8e96edfe",
+ "image_tar": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\router\\trader-vps-0.2.1-si9b-8e96edfe-arm64.tar",
+ "image_upload_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\router\\si9b-upload\\trader-vps-si9b-arm64.tar",
+ "files": {
+  "01-setup.rsc": "c7d953c98f3b34f0bc8e190e7472a45d0fb94fe6b18083acc3de5bba58d4ab0b"
+ },
+ "transported_rsc": [
+  "01-setup.rsc"
+ ],
+ "verify": [
+  {
+   "name": "V_HC_PROPS",
+   "placeholder": "<<VERIFY:V_HC_PROPS>>",
+   "meaning": "The healthcheck properties on the probe's /container/add: healthcheck-cmd=\"/mnt/si9b-tool/hc.sh\", interval 10s, timeout 5s, retries 3, start-period 0s, stop-on-unhealthy=no, in the exact 7.25 property names from U0 '/console/inspect request=syntax path=container,add'. Design token {V_HC_PROPS}; P-ROS2.",
+   "occurrences": {
+    "01-setup.rsc": 1
+   },
+   "source": "U0 capability + U1 actual created-stopped/mount rows; no silent hash rebind"
+  },
+  {
+   "name": "DIR_TYPE",
+   "placeholder": "<<VERIFY:DIR_TYPE>>",
+   "meaning": "The quoted /file 'type' word RouterOS 7.25 reports for a directory (e.g. \"directory\"), from U0 '/file/print detail where (name=\"nvme1/test\" or name=\"/nvme1/test\")'. New for B2-CLEAN1; P-ROS11.",
+   "occurrences": {
+    "01-setup.rsc": 1,
+    "10-files.rsc": 1
+   },
+   "source": "U0 capability + U1 actual created-stopped/mount rows; no silent hash rebind"
+  }
+ ],
+ "inputs": {
+  "source_head": "6377513f9cfb01ed9f6e9f0861bfb78b6c4af045",
+  "uid_source_packet": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\UID_ROUTE_B_FINAL_SOURCE_PACKET.json",
+   "sha256": "93d30d1815a284c4a12e456f56d485045f189d0d4f5dc51a7de6c4f961242770"
+  },
+  "native_table_values": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\UID_FROZEN_6377513f9\\NATIVE_TABLES.json",
+   "sha256": "f2ddf4392273c50f7a68a03e78035861810039edc1015aed27f3edf434841bba"
+  },
+  "native_oracle": {
+   "ast_sha256": "0f9fc39432a81f50f912658b98dc269ed3975732c50b6bd395d2ceb7c3ad8af2",
+   "assertions": 135
+  },
+  "probe_tool_sha256": "0d9974cdb6d02127161a631f887f86fab353895fea27ad21787538372fbf462a",
+  "driver": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\si9b_judge.py",
+   "sha256": "910ae811780b0d8a1f2e5229e111abe198493d5f33a8a2dc260fcd53d097ce30"
+  },
+  "renderer_sha256": "ddce23f3da9ff59ec1e20738fdcf395f3bb1d3807b4561f1084f4f542c569c85",
+  "design": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\CLAUDE_SI9_ROUTE_B_DESIGN_V2.json",
+   "sha256": "3c4372301d85c697b1ba679916eecf4c4557d27b058fef6510df2c1b9766f821"
+  },
+  "root_q1_q15": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\ROOT_ROUTE_B_Q1_Q15_DISPOSITION.json",
+   "sha256": "948ffcbc81986ce78829b8478f55a7b29cd8d28c1a27599a7ee5b3d790cfae52"
+  },
+  "recon_cleanup": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\RECON_ROUTE_B_CLEANUP_REVIEW.json",
+   "sha256": "3d7f90db7394374099f8c56d2458dedb14f5f3d889d7510b445ec55ea964b2b2"
+  },
+  "build_record": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\IMAGE_BUILD_RECORD.json",
+   "sha256": "5ea58fd7f1aec8bc1bd3200b852727639d53c6425220dbb515e1e54fb4ffa720"
+  },
+  "static_census": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\IMAGE_STATIC_CENSUS.json",
+   "sha256": "d67d2678d2eceafc0830675104d2206b129e7d71a20ddc2d74d7acb034f59387"
+  },
+  "kat_fixture": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\UID_FROZEN_6377513f9\\tests\\fixtures\\vault\\linux_vault_v1.json",
+   "sha256": "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447"
+  },
+  "root_answer_handoff": "origin/main docs/HANDOFF.md 'ANSWER 2026-11-09 22:32 UTC TO CLAUDE: ALL15 designanswers' (B2-CLEAN1/2/3)",
+  "native_tables": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\UID_FROZEN_6377513f9\\tests\\unit\\deploy\\test_si9_route_b_controls.py",
+   "sha256": "6841519bb0b16530cf7e72f9a00f711e1bcb46176280778ff4bd55db63b4559c",
+   "kit": [
+    "01-setup.rsc",
+    "02-probe.rsc",
+    "03-ws-first.rsc",
+    "04-ws-restart-ws3.rsc",
+    "05-wsx-fresh-sbun.rsc",
+    "06-sbox-neg.rsc",
+    "07-sbox-pos.rsc",
+    "08-sbox-restart.rsc",
+    "09-rollback.rsc",
+    "10-files.rsc",
+    "S-probe.rsc",
+    "S-sbox.rsc",
+    "S-ws.rsc",
+    "S-wsx.rsc"
+   ],
+   "w_bound": "KEY_MISSING",
+   "import_line": "entries: 0"
+  },
+  "root_control": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\UID_FROZEN_6377513f9\\scripts\\linux_si9_root_control.py",
+   "sha256": "f93160711d721567896ccfc9c565a5d49fe970783cc21aad1be9899eac14ecbc"
+  }
+ },
+ "steps": {
+  "U0": [
+   "U0-read-only.txt"
+  ],
+  "U1": [
+   "01-setup.rsc"
+  ]
+ },
+ "imports_without_verbose": [
+  "01-setup.rsc",
+  "09-rollback.rsc"
+ ],
+ "corrections": [
+  "B2-CLEAN1 10-files.rsc",
+  "B2-CLEAN2 09-rollback.rsc",
+  "B2-CLEAN3 09-rollback.rsc",
+  "Q13 one-at-a-time guard in 02-08"
+ ],
+ "execution_authority": "HUMAN-only RouterOS acts after Root's ACK of the final rendered kit",
+ "pending_source_protocol": [
+  "actual U0/U1 STOPPED/mount/logging/carrier measurements",
+  "Root accepted staged transfer and native original-ID continuity",
+  "post-extraction parent/mode qualification and governed restore on drift",
+  "Root integrated review/official gates/final KIT ACK"
+ ],
+ "log_min_lines": 4096,
+ "prepared_paths": [
+  {
+   "routeros": "nvme1/test/data/si9b-52a28134",
+   "native": "/data/si9b-52a28134"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b-52a28134/layers",
+   "native": "/data/si9b-52a28134/layers"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b-52a28134/probe",
+   "native": "/data/si9b-52a28134/probe"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b-52a28134/sbox",
+   "native": "/data/si9b-52a28134/sbox"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b-52a28134/ws",
+   "native": "/data/si9b-52a28134/ws"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b-52a28134/wsx",
+   "native": "/data/si9b-52a28134/wsx"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/fresh",
+   "native": "/data/si9b/fresh"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/fresh/out",
+   "native": "/data/si9b/fresh/out"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/fresh/si",
+   "native": "/data/si9b/fresh/si"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/link-attest",
+   "native": "/data/si9b/link-attest"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/link-sbox",
+   "native": "/data/si9b/link-sbox"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/oldvault",
+   "native": "/data/si9b/oldvault"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/sb",
+   "native": "/data/si9b/sb"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/tool",
+   "native": "/data/si9b/tool"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/ws-out",
+   "native": "/data/si9b/ws-out"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/ws-si",
+   "native": "/data/si9b/ws-si"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/ws-si2",
+   "native": "/data/si9b/ws-si2"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/wsx-out",
+   "native": "/data/si9b/wsx-out"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/wsx-pos-out",
+   "native": "/data/si9b/wsx-pos-out"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/wsx-pos-si",
+   "native": "/data/si9b/wsx-pos-si"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/wsx-sb",
+   "native": "/data/si9b/wsx-sb"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/wsx-si",
+   "native": "/data/si9b/wsx-si"
+  },
+  {
+   "routeros": "nvme1/test/data/si9b/wsx-si/nest",
+   "native": "/data/si9b/wsx-si/nest"
+  }
+ ],
+ "cleanup_context_required": [
+  "original U0 carrier container/mount/image identity",
+  "U1 actual run-dir file ID",
+  "original native prepared root dev/ino/owner/mode",
+  "accepted PRE_U2_KIT and O6 continuity",
+  "Root current U9 disposition and exclusive window"
+ ],
+ "phase_closed": false,
+ "stage": "STAGE1"
+}

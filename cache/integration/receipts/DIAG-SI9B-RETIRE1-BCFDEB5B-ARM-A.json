@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-routeb-bcf-current",
+ "label": "DIAG-SI9B-RETIRE1-BCFDEB5B-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-SI9B-RETIRE1-BCFDEB5B-ARM-A",
+  "--",
+  "tests/unit/deploy/test_si9_route_b_controls.py::test_retire_refuses_a_same_shape_replacement_before_any_effect_and_keeps_it"
+ ],
+ "before": {
+  "utc": "2026-11-10T04:44:07Z",
+  "head": "bcfdeb5b693ce5e25fe0ed7d8bd30f6b1b6510b3",
+  "tree": "861181bed43a3e14549d6b8ade6be94fbf147fd3",
+  "status_porcelain": [],
+  "tracked_files": 2508,
+  "tracked_index_sha256": "487ccc456e4085e1551d7b90484f19c8d905c1e803d5214d00de456dd3b5ee6c"
+ },
+ "after": {
+  "utc": "2026-11-10T04:45:13Z",
+  "head": "bcfdeb5b693ce5e25fe0ed7d8bd30f6b1b6510b3",
+  "tree": "861181bed43a3e14549d6b8ade6be94fbf147fd3",
+  "status_porcelain": [],
+  "tracked_files": 2508,
+  "tracked_index_sha256": "487ccc456e4085e1551d7b90484f19c8d905c1e803d5214d00de456dd3b5ee6c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-SI9B-RETIRE1-BCFDEB5B-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 1}; .cache/linux-gate/DIAG-SI9B-RETIRE1-BCFDEB5B-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

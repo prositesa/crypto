@@ -1,0 +1,86 @@
+{
+  "format": "recon.first_primary.market_dependency.claim.v1",
+  "owner": "Recon /root/recon_takeover /win-naji",
+  "author_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-current-integration",
+  "current": "a048f8342fe9b3feaa0fca8d33126592bf2470e9",
+  "native_current": "958526d80b1ac9a82407d5151d96028432e99b54",
+  "current_carrier_HF_only": true,
+  "incoming": "d9c6c0ace349cb946e5328788923a0d3a790cc68",
+  "merge_base": "9f8af898f51acc1bdbb8d0ff0765d6b813e4a5a1",
+  "effective_phase5_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "amendment5_anchors": [
+      {
+        "line": 2121,
+        "text": "P5 AMENDMENT 5 2026-10-16 (the user): THE SAFE BOX. THE SIGNING GATE, THE ENDPOINT ALLOW-LIST AND THE VAULT BOUNDARY"
+      },
+      {
+        "line": 2126,
+        "text": "- This text REPLACES the placeholder \"P5 AMENDMENT 5 2026-10-16 (the user): THE SAFE BOX, PLACEHOLDER\"."
+      },
+      {
+        "line": 2379,
+        "text": "This engineering clarification implements existing P5 AMENDMENT 5 E7/E8 and"
+      }
+    ]
+  },
+  "effective_owner": "Same P5 AMENDMENT5 local PAPER Source MARKET financial leaf; no LIVE/paid/production AAL grant",
+  "incoming_source_review": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\market-refresh-v1\\RECON_RUNNER_CLOSED0.json",
+    "sha256": "3b803a4e964325eb0b6139db1d87332a990900115d5d8fbd2929f42b2b6077f0",
+    "status": "CLOSED0_SOURCE_ONLY_SAME_INTEGRATED_BATCH; native17UNRUN"
+  },
+  "product3": {
+    "src/trader/adapters/paper/state.py": {
+      "incoming_sha256": "78566ce1a6a031fe69f659b1c4afdc0ea808e702b5f3052038e9d37c7135277f",
+      "incoming_git_blob": "33f04450d51d08218b20d541725c17d3bace4327",
+      "current_sha256": "8dc36ec27620a1d93e5a60867a7da649074bbe8897650304a2ce7dde1e7b1dab",
+      "current_exact_common_base": true
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "incoming_sha256": "a2946f93be5afe35e7c2393503696f56c72b84f48b63669ccd272b24e0a98ed0",
+      "incoming_git_blob": "cf5c09805ca92e58bc77763e6c2fa8fe91d99c74",
+      "current_sha256": "2292a8e06cef4e88dd96d792bc6225b732762d7b25407eb511bf30adc21fb86b",
+      "current_exact_common_base": true
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "incoming_sha256": "f1a9f1c0ee51625eb3a01cc5bd2aee7d1810a5be7f2137f9c0ee38856d6ef113",
+      "incoming_git_blob": "d35d361c223232ea9dab04c0a19b75677ea15fa6",
+      "current_sha256": "17eec90e0d3bff978058445c027465f9cf6b65b2995130a55cd226158d54b799",
+      "current_exact_common_base": true
+    }
+  },
+  "new_test": {
+    "path": "tests/unit/service/test_native_paper_market_refresh.py",
+    "sha256": "aa3a12faac23ce6ba8461215550c40f866d06563b6859ad5e03079d8a3677605",
+    "top_test_functions": [
+      "test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+      "test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+      "test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+      "test_actual_bound_source_refuses_market_donors_before_effect_and_restores",
+      "test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+      "test_cold_defining_clock_donation_refuses_before_constructor_or_getter",
+      "test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier"
+    ],
+    "declared_native_cases": 17,
+    "reserved_request": false
+  },
+  "first_PRIMARY": {
+    "selector": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+    "sha256": "611a62c910142d49fc397cdbffbf32e8541a02941233e2669293c50425392144",
+    "whole_file_exact_retained_incoming_and_current": true,
+    "last_actual_frontier": "d211 initial setup returned, history/quality INPUT_MISSING before P4/PRIMARY; no accepted economic/order result"
+  },
+  "incoming_path_inventory": [
+    "docs/HANDOFF.md",
+    "docs/spec/dev-error-protection.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader/adapters/paper/state.py",
+    "src/trader/adapters/paper/venue.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "tests/unit/service/test_native_paper_market_refresh.py"
+  ],
+  "resolution": "Ordinary merge exact incoming. Product3 current bytes equal common base, so expected incoming-exact; preserve all other current product/test/tool/config blobs. Archive every unmerged stage BEFORE any resolution; preserve both doc deliveries, no wholesale ours/theirs/reset/rebase/recode.",
+  "checks_next": "Prove incoming3+new17 test exact, all other current product/test unchanged, actual guard/helper/plan deps; static3product+newtest then sourcefreeze/default PG. No native until Root queue/qualification; no3/19 replay."
+}

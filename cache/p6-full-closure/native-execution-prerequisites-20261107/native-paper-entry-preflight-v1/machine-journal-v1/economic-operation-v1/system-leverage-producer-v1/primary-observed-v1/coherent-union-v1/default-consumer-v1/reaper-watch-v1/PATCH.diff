@@ -1,0 +1,33 @@
+diff --git a/tests/unit/service/test_default_paper_bootstrap.py b/tests/unit/service/test_default_paper_bootstrap.py
+index c7d2b68ac..ba94939bf 100644
+--- a/tests/unit/service/test_default_paper_bootstrap.py
++++ b/tests/unit/service/test_default_paper_bootstrap.py
+@@ -22,6 +22,10 @@ from tests.unit.ctl import test_market_loopback_hub as peer
+ from tests.unit.domain.market_support import make_record
+ from tests.unit.marketdata.support import listing_of, run_async
+ from tests.unit.scaffold.test_hypothesis import run_bounded
++from tests.unit.service.test_native_paper_contract_prices import (
++    _transport_diagnostics,
++    _TransportWatch,
++)
+ from tests.unit.service.test_native_paper_financial_source import (
+     actual_core,
+     actual_unstarted_public_source,
+@@ -531,7 +535,16 @@ def test_actual_default_runtime_reaches_one_original_paper_constructor_without_l
+                     assert owner.workers_retired
+                     assert owner.disposal_ready is (not cancel_reaper)
+ 
+-            run_async(scenario())
++            if cancel_reaper:
++                with _transport_diagnostics(watch := _TransportWatch()):
++                    run_async(scenario())
++                sys.stdout.write(
++                    "DEFAULT_REAPER_TRANSPORT_DIAG "
++                    + json.dumps(watch.report, sort_keys=True)
++                    + "\n"
++                )
++            else:
++                run_async(scenario())
+             assert core_census(writer) == before
+ 
+ 

@@ -1,0 +1,324 @@
+SI9B-LOG-WINDOW-BEGIN 52a28134 U2 si9b-ws
+SI9B-MARK 52a28134 U2 si9b-ws
+ 12:00:01 container,info SI9B-PROBE-BEGIN
+ 12:00:01 container,info SI9B-ID uid=0(root) gid=0(root)
+ 12:00:01 container,info SI9B-UIDMAP          0      32768 1878523903
+ 12:00:01 container,info SI9B-SHA d200d3e66405b2a2b8bab5a0b042e82a3a9371fc6aea426b164d17e633e3143a  /opt/sbox-bootstrap/source.json
+ 12:00:01 container,info SI9B-SHA 8f51cea8c2b883fde22114c8939cbd627acf18410358bd7ce0e17ba56c967e20  /usr/local/bin/trader-sbox-health
+ 12:00:01 container,info SI9B-SHA 04f5c1d1eedbc19c4056c45d0e8250a84a64655ed85d0beb95165adf8c1063bc  /usr/local/lib/trader-vps/adv12_keyowner.py
+ 12:00:01 container,info SI9B-SHA 703e82b328b4038d2567bde1c28d77158ed74af63b4ce4c1ce4b7d40103a3bd8  /usr/local/lib/trader-vps/adv12_pins.py
+ 12:00:01 container,info SI9B-SHA a0ccfa3e02327157370f685efb60c4bde2cc8ead809e7ae528af2d9dea43a1a8  /usr/local/lib/trader-vps/safebox_state.py
+ 12:00:01 container,info SI9B-SHA ed99de31b2c4e5b5c172d6470edd3a04c83dac7df8db7b45420558d8c12181cf  /usr/local/lib/trader-vps/supervisor.py
+ 12:00:01 container,info SI9B-SHA 7e9a964601eb5f8121f4da6297bc9e6a8bcc14690fbad723f43d90695c9073f4  /usr/local/sbin/trader-safebox
+ 12:00:01 container,info SI9B-SHA f934cc3d26f7c616734626dc8ed1a7315d1a8972ec07cfbac431f846957a91dd  /usr/local/sbin/trader-vault
+ 12:00:01 container,info SI9B-SHA d9260c17578613125725ceea2a6c7c1d2068b90337be018a21135a8be9ca1b11  /usr/local/sbin/trader-vps-entrypoint
+ 12:00:01 container,info SI9B-MI 24 1 0:31 / / rw,relatime - overlay overlay rw
+ 12:00:01 container,info SI9B-MI 30 24 0:40 / /proc rw,relatime shared:30 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 31 24 0:41 / /run rw,relatime shared:31 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 40 24 259:3 /test/data/si9b/ws-si /data/si rw,relatime shared:40 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 41 24 259:3 /test/data/si9b/ws-out /data/si-out rw,relatime shared:41 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 42 24 259:3 /test/data/si9b/tool /mnt/si9b-tool ro,relatime shared:42 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-ST /data:41ed:0:0:43:2:9
+ 12:00:01 container,info SI9B-ST /data/si:41ed:0:0:66306:3262019285:2
+ 12:00:01 container,info SI9B-ST /data/si-out:41ed:0:0:66306:385146921:2
+ 12:00:01 container,info SI9B-ST /mnt/si9b-tool:41ed:0:0:66306:1888743394:2
+ 12:00:01 container,info SI9B-PROBE-END
+ 12:01:01 container,info SI9B-PROBE-RESULT child 0
+SI9B-HCSHOW si9b-ws measured
+SI9B-LOG-WINDOW-END 52a28134 U2 si9b-ws lines 26
+SI9B-LOG-WINDOW-BEGIN 52a28134 U2 si9b-ws3
+SI9B-MARK 52a28134 U2 si9b-ws3
+ 12:00:01 container,info SI9B-PROBE-BEGIN
+ 12:00:01 container,info SI9B-ID uid=0(root) gid=0(root)
+ 12:00:01 container,info SI9B-UIDMAP          0      32768 1878523903
+ 12:00:01 container,info SI9B-SHA d200d3e66405b2a2b8bab5a0b042e82a3a9371fc6aea426b164d17e633e3143a  /opt/sbox-bootstrap/source.json
+ 12:00:01 container,info SI9B-SHA 8f51cea8c2b883fde22114c8939cbd627acf18410358bd7ce0e17ba56c967e20  /usr/local/bin/trader-sbox-health
+ 12:00:01 container,info SI9B-SHA 04f5c1d1eedbc19c4056c45d0e8250a84a64655ed85d0beb95165adf8c1063bc  /usr/local/lib/trader-vps/adv12_keyowner.py
+ 12:00:01 container,info SI9B-SHA 703e82b328b4038d2567bde1c28d77158ed74af63b4ce4c1ce4b7d40103a3bd8  /usr/local/lib/trader-vps/adv12_pins.py
+ 12:00:01 container,info SI9B-SHA a0ccfa3e02327157370f685efb60c4bde2cc8ead809e7ae528af2d9dea43a1a8  /usr/local/lib/trader-vps/safebox_state.py
+ 12:00:01 container,info SI9B-SHA ed99de31b2c4e5b5c172d6470edd3a04c83dac7df8db7b45420558d8c12181cf  /usr/local/lib/trader-vps/supervisor.py
+ 12:00:01 container,info SI9B-SHA 7e9a964601eb5f8121f4da6297bc9e6a8bcc14690fbad723f43d90695c9073f4  /usr/local/sbin/trader-safebox
+ 12:00:01 container,info SI9B-SHA f934cc3d26f7c616734626dc8ed1a7315d1a8972ec07cfbac431f846957a91dd  /usr/local/sbin/trader-vault
+ 12:00:01 container,info SI9B-SHA d9260c17578613125725ceea2a6c7c1d2068b90337be018a21135a8be9ca1b11  /usr/local/sbin/trader-vps-entrypoint
+ 12:00:01 container,info SI9B-MI 24 1 0:31 / / rw,relatime - overlay overlay rw
+ 12:00:01 container,info SI9B-MI 30 24 0:40 / /proc rw,relatime shared:30 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 31 24 0:41 / /run rw,relatime shared:31 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 40 24 259:3 /test/data/si9b/ws-si2 /data/si rw,relatime shared:40 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 41 24 259:3 /test/data/si9b/ws-out /data/si-out rw,relatime shared:41 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 42 24 259:3 /test/data/si9b/tool /mnt/si9b-tool ro,relatime shared:42 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-ST /data:41ed:0:0:43:2:9
+ 12:00:01 container,info SI9B-ST /data/si:41ed:0:0:66306:927638094:2
+ 12:00:01 container,info SI9B-ST /data/si-out:41ed:0:0:66306:385146921:2
+ 12:00:01 container,info SI9B-ST /mnt/si9b-tool:41ed:0:0:66306:1888743394:2
+ 12:00:01 container,info SI9B-PROBE-END
+ 12:01:01 container,info SI9B-PROBE-RESULT child 0
+SI9B-HCSHOW si9b-ws3 measured
+SI9B-LOG-WINDOW-END 52a28134 U2 si9b-ws3 lines 26
+SI9B-LOG-WINDOW-BEGIN 52a28134 U2 si9b-wsxpos
+SI9B-MARK 52a28134 U2 si9b-wsxpos
+ 12:00:01 container,info SI9B-PROBE-BEGIN
+ 12:00:01 container,info SI9B-ID uid=0(root) gid=0(root)
+ 12:00:01 container,info SI9B-UIDMAP          0      32768 1878523903
+ 12:00:01 container,info SI9B-SHA d200d3e66405b2a2b8bab5a0b042e82a3a9371fc6aea426b164d17e633e3143a  /opt/sbox-bootstrap/source.json
+ 12:00:01 container,info SI9B-SHA 8f51cea8c2b883fde22114c8939cbd627acf18410358bd7ce0e17ba56c967e20  /usr/local/bin/trader-sbox-health
+ 12:00:01 container,info SI9B-SHA 04f5c1d1eedbc19c4056c45d0e8250a84a64655ed85d0beb95165adf8c1063bc  /usr/local/lib/trader-vps/adv12_keyowner.py
+ 12:00:01 container,info SI9B-SHA 703e82b328b4038d2567bde1c28d77158ed74af63b4ce4c1ce4b7d40103a3bd8  /usr/local/lib/trader-vps/adv12_pins.py
+ 12:00:01 container,info SI9B-SHA a0ccfa3e02327157370f685efb60c4bde2cc8ead809e7ae528af2d9dea43a1a8  /usr/local/lib/trader-vps/safebox_state.py
+ 12:00:01 container,info SI9B-SHA ed99de31b2c4e5b5c172d6470edd3a04c83dac7df8db7b45420558d8c12181cf  /usr/local/lib/trader-vps/supervisor.py
+ 12:00:01 container,info SI9B-SHA 7e9a964601eb5f8121f4da6297bc9e6a8bcc14690fbad723f43d90695c9073f4  /usr/local/sbin/trader-safebox
+ 12:00:01 container,info SI9B-SHA f934cc3d26f7c616734626dc8ed1a7315d1a8972ec07cfbac431f846957a91dd  /usr/local/sbin/trader-vault
+ 12:00:01 container,info SI9B-SHA d9260c17578613125725ceea2a6c7c1d2068b90337be018a21135a8be9ca1b11  /usr/local/sbin/trader-vps-entrypoint
+ 12:00:01 container,info SI9B-MI 24 1 0:31 / / rw,relatime - overlay overlay rw
+ 12:00:01 container,info SI9B-MI 30 24 0:40 / /proc rw,relatime shared:30 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 31 24 0:41 / /run rw,relatime shared:31 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 40 24 259:3 /test/data/si9b/wsx-pos-si /data/si rw,relatime shared:40 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 41 24 259:3 /test/data/si9b/wsx-pos-out /data/si-out rw,relatime shared:41 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 42 24 259:3 /test/data/si9b/tool /mnt/si9b-tool ro,relatime shared:42 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-ST /data:41ed:0:0:43:2:9
+ 12:00:01 container,info SI9B-ST /data/si:41ed:0:0:66306:3246573597:2
+ 12:00:01 container,info SI9B-ST /data/si-out:41ed:0:0:66306:4034785661:2
+ 12:00:01 container,info SI9B-ST /mnt/si9b-tool:41ed:0:0:66306:1888743394:2
+ 12:00:01 container,info SI9B-PROBE-END
+ 12:01:01 container,info SI9B-PROBE-RESULT child 0
+SI9B-HCSHOW si9b-wsxpos measured
+SI9B-LOG-WINDOW-END 52a28134 U2 si9b-wsxpos lines 26
+SI9B-LOG-WINDOW-BEGIN 52a28134 U2 si9b-v2a
+SI9B-MARK 52a28134 U2 si9b-v2a
+ 12:00:01 container,info SI9B-PROBE-BEGIN
+ 12:00:01 container,info SI9B-ID uid=0(root) gid=0(root)
+ 12:00:01 container,info SI9B-UIDMAP          0      32768 1878523903
+ 12:00:01 container,info SI9B-SHA d200d3e66405b2a2b8bab5a0b042e82a3a9371fc6aea426b164d17e633e3143a  /opt/sbox-bootstrap/source.json
+ 12:00:01 container,info SI9B-SHA 8f51cea8c2b883fde22114c8939cbd627acf18410358bd7ce0e17ba56c967e20  /usr/local/bin/trader-sbox-health
+ 12:00:01 container,info SI9B-SHA 04f5c1d1eedbc19c4056c45d0e8250a84a64655ed85d0beb95165adf8c1063bc  /usr/local/lib/trader-vps/adv12_keyowner.py
+ 12:00:01 container,info SI9B-SHA 703e82b328b4038d2567bde1c28d77158ed74af63b4ce4c1ce4b7d40103a3bd8  /usr/local/lib/trader-vps/adv12_pins.py
+ 12:00:01 container,info SI9B-SHA a0ccfa3e02327157370f685efb60c4bde2cc8ead809e7ae528af2d9dea43a1a8  /usr/local/lib/trader-vps/safebox_state.py
+ 12:00:01 container,info SI9B-SHA ed99de31b2c4e5b5c172d6470edd3a04c83dac7df8db7b45420558d8c12181cf  /usr/local/lib/trader-vps/supervisor.py
+ 12:00:01 container,info SI9B-SHA 7e9a964601eb5f8121f4da6297bc9e6a8bcc14690fbad723f43d90695c9073f4  /usr/local/sbin/trader-safebox
+ 12:00:01 container,info SI9B-SHA f934cc3d26f7c616734626dc8ed1a7315d1a8972ec07cfbac431f846957a91dd  /usr/local/sbin/trader-vault
+ 12:00:01 container,info SI9B-SHA d9260c17578613125725ceea2a6c7c1d2068b90337be018a21135a8be9ca1b11  /usr/local/sbin/trader-vps-entrypoint
+ 12:00:01 container,info SI9B-MI 24 1 0:31 / / rw,relatime - overlay overlay rw
+ 12:00:01 container,info SI9B-MI 30 24 0:40 / /proc rw,relatime shared:30 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 31 24 0:41 / /run rw,relatime shared:31 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 40 24 259:3 /test/data/si9b/wsx-si /data/si rw,relatime shared:40 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 41 24 259:3 /test/data/si9b/tool /mnt/si9b-tool ro,relatime shared:41 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-ST /data:41ed:0:0:43:2:9
+ 12:00:01 container,info SI9B-ST /data/si:41ed:0:0:66306:2549281936:2
+ 12:00:01 container,info SI9B-ST /mnt/si9b-tool:41ed:0:0:66306:1888743394:2
+ 12:00:01 container,info SI9B-PROBE-END
+ 12:01:01 container,info SI9B-PROBE-RESULT child 0
+SI9B-HCSHOW si9b-v2a measured
+SI9B-LOG-WINDOW-END 52a28134 U2 si9b-v2a lines 24
+SI9B-LOG-WINDOW-BEGIN 52a28134 U2 si9b-v2b
+SI9B-MARK 52a28134 U2 si9b-v2b
+ 12:00:01 container,info SI9B-PROBE-BEGIN
+ 12:00:01 container,info SI9B-ID uid=0(root) gid=0(root)
+ 12:00:01 container,info SI9B-UIDMAP          0      32768 1878523903
+ 12:00:01 container,info SI9B-SHA d200d3e66405b2a2b8bab5a0b042e82a3a9371fc6aea426b164d17e633e3143a  /opt/sbox-bootstrap/source.json
+ 12:00:01 container,info SI9B-SHA 8f51cea8c2b883fde22114c8939cbd627acf18410358bd7ce0e17ba56c967e20  /usr/local/bin/trader-sbox-health
+ 12:00:01 container,info SI9B-SHA 04f5c1d1eedbc19c4056c45d0e8250a84a64655ed85d0beb95165adf8c1063bc  /usr/local/lib/trader-vps/adv12_keyowner.py
+ 12:00:01 container,info SI9B-SHA 703e82b328b4038d2567bde1c28d77158ed74af63b4ce4c1ce4b7d40103a3bd8  /usr/local/lib/trader-vps/adv12_pins.py
+ 12:00:01 container,info SI9B-SHA a0ccfa3e02327157370f685efb60c4bde2cc8ead809e7ae528af2d9dea43a1a8  /usr/local/lib/trader-vps/safebox_state.py
+ 12:00:01 container,info SI9B-SHA ed99de31b2c4e5b5c172d6470edd3a04c83dac7df8db7b45420558d8c12181cf  /usr/local/lib/trader-vps/supervisor.py
+ 12:00:01 container,info SI9B-SHA 7e9a964601eb5f8121f4da6297bc9e6a8bcc14690fbad723f43d90695c9073f4  /usr/local/sbin/trader-safebox
+ 12:00:01 container,info SI9B-SHA f934cc3d26f7c616734626dc8ed1a7315d1a8972ec07cfbac431f846957a91dd  /usr/local/sbin/trader-vault
+ 12:00:01 container,info SI9B-SHA d9260c17578613125725ceea2a6c7c1d2068b90337be018a21135a8be9ca1b11  /usr/local/sbin/trader-vps-entrypoint
+ 12:00:01 container,info SI9B-MI 24 1 0:31 / / rw,relatime - overlay overlay rw
+ 12:00:01 container,info SI9B-MI 30 24 0:40 / /proc rw,relatime shared:30 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 31 24 0:41 / /run rw,relatime shared:31 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 40 24 259:3 /test/data/si9b/wsx-si /data/si rw,relatime shared:40 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 41 24 259:3 /test/data/si9b/wsx-si/nest /data/si-out rw,relatime shared:41 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 42 24 259:3 /test/data/si9b/tool /mnt/si9b-tool ro,relatime shared:42 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-ST /data:41ed:0:0:43:2:9
+ 12:00:01 container,info SI9B-ST /data/si:41ed:0:0:66306:2549281936:2
+ 12:00:01 container,info SI9B-ST /data/si-out:41ed:0:0:66306:1349103456:2
+ 12:00:01 container,info SI9B-ST /mnt/si9b-tool:41ed:0:0:66306:1888743394:2
+ 12:00:01 container,info SI9B-PROBE-END
+ 12:01:01 container,info SI9B-PROBE-RESULT child 0
+SI9B-HCSHOW si9b-v2b measured
+SI9B-LOG-WINDOW-END 52a28134 U2 si9b-v2b lines 26
+SI9B-LOG-WINDOW-BEGIN 52a28134 U2 si9b-v2c
+SI9B-MARK 52a28134 U2 si9b-v2c
+ 12:00:01 container,info SI9B-PROBE-BEGIN
+ 12:00:01 container,info SI9B-ID uid=0(root) gid=0(root)
+ 12:00:01 container,info SI9B-UIDMAP          0      32768 1878523903
+ 12:00:01 container,info SI9B-SHA d200d3e66405b2a2b8bab5a0b042e82a3a9371fc6aea426b164d17e633e3143a  /opt/sbox-bootstrap/source.json
+ 12:00:01 container,info SI9B-SHA 8f51cea8c2b883fde22114c8939cbd627acf18410358bd7ce0e17ba56c967e20  /usr/local/bin/trader-sbox-health
+ 12:00:01 container,info SI9B-SHA 04f5c1d1eedbc19c4056c45d0e8250a84a64655ed85d0beb95165adf8c1063bc  /usr/local/lib/trader-vps/adv12_keyowner.py
+ 12:00:01 container,info SI9B-SHA 703e82b328b4038d2567bde1c28d77158ed74af63b4ce4c1ce4b7d40103a3bd8  /usr/local/lib/trader-vps/adv12_pins.py
+ 12:00:01 container,info SI9B-SHA a0ccfa3e02327157370f685efb60c4bde2cc8ead809e7ae528af2d9dea43a1a8  /usr/local/lib/trader-vps/safebox_state.py
+ 12:00:01 container,info SI9B-SHA ed99de31b2c4e5b5c172d6470edd3a04c83dac7df8db7b45420558d8c12181cf  /usr/local/lib/trader-vps/supervisor.py
+ 12:00:01 container,info SI9B-SHA 7e9a964601eb5f8121f4da6297bc9e6a8bcc14690fbad723f43d90695c9073f4  /usr/local/sbin/trader-safebox
+ 12:00:01 container,info SI9B-SHA f934cc3d26f7c616734626dc8ed1a7315d1a8972ec07cfbac431f846957a91dd  /usr/local/sbin/trader-vault
+ 12:00:01 container,info SI9B-SHA d9260c17578613125725ceea2a6c7c1d2068b90337be018a21135a8be9ca1b11  /usr/local/sbin/trader-vps-entrypoint
+ 12:00:01 container,info SI9B-MI 24 1 0:31 / / rw,relatime - overlay overlay rw
+ 12:00:01 container,info SI9B-MI 30 24 0:40 / /proc rw,relatime shared:30 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 31 24 0:41 / /run rw,relatime shared:31 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 40 24 259:3 /test/data/si9b/wsx-si /data/si rw,relatime shared:40 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 41 24 259:3 /test/data/si9b/wsx-out /data/si-out ro,relatime shared:41 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 42 24 259:3 /test/data/si9b/tool /mnt/si9b-tool ro,relatime shared:42 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-ST /data:41ed:0:0:43:2:9
+ 12:00:01 container,info SI9B-ST /data/si:41ed:0:0:66306:2549281936:2
+ 12:00:01 container,info SI9B-ST /data/si-out:41ed:0:0:66306:152939265:2
+ 12:00:01 container,info SI9B-ST /mnt/si9b-tool:41ed:0:0:66306:1888743394:2
+ 12:00:01 container,info SI9B-PROBE-END
+ 12:01:01 container,info SI9B-PROBE-RESULT child 0
+SI9B-HCSHOW si9b-v2c measured
+SI9B-LOG-WINDOW-END 52a28134 U2 si9b-v2c lines 26
+SI9B-LOG-WINDOW-BEGIN 52a28134 U2 si9b-v2d
+SI9B-MARK 52a28134 U2 si9b-v2d
+ 12:00:01 container,info SI9B-PROBE-BEGIN
+ 12:00:01 container,info SI9B-ID uid=0(root) gid=0(root)
+ 12:00:01 container,info SI9B-UIDMAP          0      32768 1878523903
+ 12:00:01 container,info SI9B-SHA d200d3e66405b2a2b8bab5a0b042e82a3a9371fc6aea426b164d17e633e3143a  /opt/sbox-bootstrap/source.json
+ 12:00:01 container,info SI9B-SHA 8f51cea8c2b883fde22114c8939cbd627acf18410358bd7ce0e17ba56c967e20  /usr/local/bin/trader-sbox-health
+ 12:00:01 container,info SI9B-SHA 04f5c1d1eedbc19c4056c45d0e8250a84a64655ed85d0beb95165adf8c1063bc  /usr/local/lib/trader-vps/adv12_keyowner.py
+ 12:00:01 container,info SI9B-SHA 703e82b328b4038d2567bde1c28d77158ed74af63b4ce4c1ce4b7d40103a3bd8  /usr/local/lib/trader-vps/adv12_pins.py
+ 12:00:01 container,info SI9B-SHA a0ccfa3e02327157370f685efb60c4bde2cc8ead809e7ae528af2d9dea43a1a8  /usr/local/lib/trader-vps/safebox_state.py
+ 12:00:01 container,info SI9B-SHA ed99de31b2c4e5b5c172d6470edd3a04c83dac7df8db7b45420558d8c12181cf  /usr/local/lib/trader-vps/supervisor.py
+ 12:00:01 container,info SI9B-SHA 7e9a964601eb5f8121f4da6297bc9e6a8bcc14690fbad723f43d90695c9073f4  /usr/local/sbin/trader-safebox
+ 12:00:01 container,info SI9B-SHA f934cc3d26f7c616734626dc8ed1a7315d1a8972ec07cfbac431f846957a91dd  /usr/local/sbin/trader-vault
+ 12:00:01 container,info SI9B-SHA d9260c17578613125725ceea2a6c7c1d2068b90337be018a21135a8be9ca1b11  /usr/local/sbin/trader-vps-entrypoint
+ 12:00:01 container,info SI9B-MI 24 1 0:31 / / rw,relatime - overlay overlay rw
+ 12:00:01 container,info SI9B-MI 30 24 0:40 / /proc rw,relatime shared:30 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 31 24 0:41 / /run rw,relatime shared:31 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 40 24 259:3 /test/data/si9b/wsx-sb /data/sb rw,relatime shared:40 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 41 24 259:3 /test/data/si9b/wsx-si /data/si rw,relatime shared:41 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 42 24 259:3 /test/data/si9b/wsx-out /data/si-out rw,relatime shared:42 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 43 24 259:3 /test/data/si9b/tool /mnt/si9b-tool ro,relatime shared:43 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-ST /data:41ed:0:0:43:2:9
+ 12:00:01 container,info SI9B-ST /data/si:41ed:0:0:66306:2549281936:2
+ 12:00:01 container,info SI9B-ST /data/si-out:41ed:0:0:66306:152939265:2
+ 12:00:01 container,info SI9B-ST /data/sb:41ed:0:0:66306:3643064569:2
+ 12:00:01 container,info SI9B-ST /mnt/si9b-tool:41ed:0:0:66306:1888743394:2
+ 12:00:01 container,info SI9B-PROBE-END
+ 12:01:01 container,info SI9B-PROBE-RESULT child 0
+SI9B-HCSHOW si9b-v2d measured
+SI9B-LOG-WINDOW-END 52a28134 U2 si9b-v2d lines 28
+SI9B-LOG-WINDOW-BEGIN 52a28134 U2 si9b-fresh
+SI9B-MARK 52a28134 U2 si9b-fresh
+ 12:00:01 container,info SI9B-PROBE-BEGIN
+ 12:00:01 container,info SI9B-ID uid=0(root) gid=0(root)
+ 12:00:01 container,info SI9B-UIDMAP          0      32768 1878523903
+ 12:00:01 container,info SI9B-SHA d200d3e66405b2a2b8bab5a0b042e82a3a9371fc6aea426b164d17e633e3143a  /opt/sbox-bootstrap/source.json
+ 12:00:01 container,info SI9B-SHA 8f51cea8c2b883fde22114c8939cbd627acf18410358bd7ce0e17ba56c967e20  /usr/local/bin/trader-sbox-health
+ 12:00:01 container,info SI9B-SHA 04f5c1d1eedbc19c4056c45d0e8250a84a64655ed85d0beb95165adf8c1063bc  /usr/local/lib/trader-vps/adv12_keyowner.py
+ 12:00:01 container,info SI9B-SHA 703e82b328b4038d2567bde1c28d77158ed74af63b4ce4c1ce4b7d40103a3bd8  /usr/local/lib/trader-vps/adv12_pins.py
+ 12:00:01 container,info SI9B-SHA a0ccfa3e02327157370f685efb60c4bde2cc8ead809e7ae528af2d9dea43a1a8  /usr/local/lib/trader-vps/safebox_state.py
+ 12:00:01 container,info SI9B-SHA ed99de31b2c4e5b5c172d6470edd3a04c83dac7df8db7b45420558d8c12181cf  /usr/local/lib/trader-vps/supervisor.py
+ 12:00:01 container,info SI9B-SHA 7e9a964601eb5f8121f4da6297bc9e6a8bcc14690fbad723f43d90695c9073f4  /usr/local/sbin/trader-safebox
+ 12:00:01 container,info SI9B-SHA f934cc3d26f7c616734626dc8ed1a7315d1a8972ec07cfbac431f846957a91dd  /usr/local/sbin/trader-vault
+ 12:00:01 container,info SI9B-SHA d9260c17578613125725ceea2a6c7c1d2068b90337be018a21135a8be9ca1b11  /usr/local/sbin/trader-vps-entrypoint
+ 12:00:01 container,info SI9B-MI 24 1 0:31 / / rw,relatime - overlay overlay rw
+ 12:00:01 container,info SI9B-MI 30 24 0:40 / /proc rw,relatime shared:30 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 31 24 0:41 / /run rw,relatime shared:31 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 40 24 259:3 /test/data/si9b/fresh/si /data/si rw,relatime shared:40 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 41 24 259:3 /test/data/si9b/fresh/out /data/si-out rw,relatime shared:41 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 42 24 259:3 /test/data/si9b/tool /mnt/si9b-tool ro,relatime shared:42 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-ST /data:41ed:0:0:43:2:9
+ 12:00:01 container,info SI9B-ST /data/si:41ff:0:0:66306:731731720:2
+ 12:00:01 container,info SI9B-ST /data/si-out:41ff:0:0:66306:3789667732:2
+ 12:00:01 container,info SI9B-ST /mnt/si9b-tool:41ed:0:0:66306:1888743394:2
+ 12:00:01 container,info SI9B-PROBE-END
+ 12:01:01 container,info SI9B-PROBE-RESULT child 0
+SI9B-HCSHOW si9b-fresh measured
+SI9B-LOG-WINDOW-END 52a28134 U2 si9b-fresh lines 26
+SI9B-LOG-WINDOW-BEGIN 52a28134 U2 si9b-sbun
+SI9B-MARK 52a28134 U2 si9b-sbun
+ 12:00:01 container,info SI9B-PROBE-BEGIN
+ 12:00:01 container,info SI9B-ID uid=0(root) gid=0(root)
+ 12:00:01 container,info SI9B-UIDMAP          0      32768 1878523903
+ 12:00:01 container,info SI9B-SHA d200d3e66405b2a2b8bab5a0b042e82a3a9371fc6aea426b164d17e633e3143a  /opt/sbox-bootstrap/source.json
+ 12:00:01 container,info SI9B-SHA 8f51cea8c2b883fde22114c8939cbd627acf18410358bd7ce0e17ba56c967e20  /usr/local/bin/trader-sbox-health
+ 12:00:01 container,info SI9B-SHA 04f5c1d1eedbc19c4056c45d0e8250a84a64655ed85d0beb95165adf8c1063bc  /usr/local/lib/trader-vps/adv12_keyowner.py
+ 12:00:01 container,info SI9B-SHA 703e82b328b4038d2567bde1c28d77158ed74af63b4ce4c1ce4b7d40103a3bd8  /usr/local/lib/trader-vps/adv12_pins.py
+ 12:00:01 container,info SI9B-SHA a0ccfa3e02327157370f685efb60c4bde2cc8ead809e7ae528af2d9dea43a1a8  /usr/local/lib/trader-vps/safebox_state.py
+ 12:00:01 container,info SI9B-SHA ed99de31b2c4e5b5c172d6470edd3a04c83dac7df8db7b45420558d8c12181cf  /usr/local/lib/trader-vps/supervisor.py
+ 12:00:01 container,info SI9B-SHA 7e9a964601eb5f8121f4da6297bc9e6a8bcc14690fbad723f43d90695c9073f4  /usr/local/sbin/trader-safebox
+ 12:00:01 container,info SI9B-SHA f934cc3d26f7c616734626dc8ed1a7315d1a8972ec07cfbac431f846957a91dd  /usr/local/sbin/trader-vault
+ 12:00:01 container,info SI9B-SHA d9260c17578613125725ceea2a6c7c1d2068b90337be018a21135a8be9ca1b11  /usr/local/sbin/trader-vps-entrypoint
+ 12:00:01 container,info SI9B-MI 24 1 0:31 / / rw,relatime - overlay overlay rw
+ 12:00:01 container,info SI9B-MI 30 24 0:40 / /proc rw,relatime shared:30 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 31 24 0:41 / /run rw,relatime shared:31 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 40 24 259:3 /test/data/si9b/ws-out /data/si-out ro,relatime shared:40 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 41 24 259:3 /test/data/si9b/oldvault /mnt/oldvault ro,relatime shared:41 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 42 24 259:3 /test/data/si9b/tool /mnt/si9b-tool ro,relatime shared:42 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 43 24 259:3 /test/data/si9b/link-attest /run/trader-attest rw,relatime shared:43 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 44 24 259:3 /test/data/si9b/link-sbox /run/trader-sbox rw,relatime shared:44 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-ST /data:41ed:0:0:43:2:9
+ 12:00:01 container,info SI9B-ST /data/si-out:41ed:0:0:66306:385146921:2
+ 12:00:01 container,info SI9B-ST /mnt/oldvault:41c0:1001:1001:66306:2481765293:2
+ 12:00:01 container,info SI9B-ST /run/trader-sbox:41ed:1010:1010:66306:941462198:2
+ 12:00:01 container,info SI9B-ST /run/trader-attest:41ed:1010:1010:66306:2189964061:2
+ 12:00:01 container,info SI9B-ST /mnt/si9b-tool:41ed:0:0:66306:1888743394:2
+ 12:00:01 container,info SI9B-PROBE-END
+ 12:01:01 container,info SI9B-PROBE-RESULT child 0
+SI9B-HCSHOW si9b-sbun measured
+SI9B-LOG-WINDOW-END 52a28134 U2 si9b-sbun lines 30
+SI9B-LOG-WINDOW-BEGIN 52a28134 U2 si9b-sbrw
+SI9B-MARK 52a28134 U2 si9b-sbrw
+ 12:00:01 container,info SI9B-PROBE-BEGIN
+ 12:00:01 container,info SI9B-ID uid=0(root) gid=0(root)
+ 12:00:01 container,info SI9B-UIDMAP          0      32768 1878523903
+ 12:00:01 container,info SI9B-SHA d200d3e66405b2a2b8bab5a0b042e82a3a9371fc6aea426b164d17e633e3143a  /opt/sbox-bootstrap/source.json
+ 12:00:01 container,info SI9B-SHA 8f51cea8c2b883fde22114c8939cbd627acf18410358bd7ce0e17ba56c967e20  /usr/local/bin/trader-sbox-health
+ 12:00:01 container,info SI9B-SHA 04f5c1d1eedbc19c4056c45d0e8250a84a64655ed85d0beb95165adf8c1063bc  /usr/local/lib/trader-vps/adv12_keyowner.py
+ 12:00:01 container,info SI9B-SHA 703e82b328b4038d2567bde1c28d77158ed74af63b4ce4c1ce4b7d40103a3bd8  /usr/local/lib/trader-vps/adv12_pins.py
+ 12:00:01 container,info SI9B-SHA a0ccfa3e02327157370f685efb60c4bde2cc8ead809e7ae528af2d9dea43a1a8  /usr/local/lib/trader-vps/safebox_state.py
+ 12:00:01 container,info SI9B-SHA ed99de31b2c4e5b5c172d6470edd3a04c83dac7df8db7b45420558d8c12181cf  /usr/local/lib/trader-vps/supervisor.py
+ 12:00:01 container,info SI9B-SHA 7e9a964601eb5f8121f4da6297bc9e6a8bcc14690fbad723f43d90695c9073f4  /usr/local/sbin/trader-safebox
+ 12:00:01 container,info SI9B-SHA f934cc3d26f7c616734626dc8ed1a7315d1a8972ec07cfbac431f846957a91dd  /usr/local/sbin/trader-vault
+ 12:00:01 container,info SI9B-SHA d9260c17578613125725ceea2a6c7c1d2068b90337be018a21135a8be9ca1b11  /usr/local/sbin/trader-vps-entrypoint
+ 12:00:01 container,info SI9B-MI 24 1 0:31 / / rw,relatime - overlay overlay rw
+ 12:00:01 container,info SI9B-MI 30 24 0:40 / /proc rw,relatime shared:30 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 31 24 0:41 / /run rw,relatime shared:31 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 40 24 259:3 /test/data/si9b/sb /data/sb rw,relatime shared:40 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 41 24 259:3 /test/data/si9b/ws-out /data/si-out rw,relatime shared:41 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 42 24 259:3 /test/data/si9b/oldvault /mnt/oldvault ro,relatime shared:42 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 43 24 259:3 /test/data/si9b/tool /mnt/si9b-tool ro,relatime shared:43 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 44 24 259:3 /test/data/si9b/link-attest /run/trader-attest rw,relatime shared:44 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 45 24 259:3 /test/data/si9b/link-sbox /run/trader-sbox rw,relatime shared:45 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-ST /data:41ed:0:0:43:2:9
+ 12:00:01 container,info SI9B-ST /data/sb:41ed:0:0:66306:2882504478:2
+ 12:00:01 container,info SI9B-ST /data/si-out:41ed:0:0:66306:385146921:2
+ 12:00:01 container,info SI9B-ST /mnt/oldvault:41c0:1001:1001:66306:2481765293:2
+ 12:00:01 container,info SI9B-ST /run/trader-sbox:41ed:1010:1010:66306:941462198:2
+ 12:00:01 container,info SI9B-ST /run/trader-attest:41ed:1010:1010:66306:2189964061:2
+ 12:00:01 container,info SI9B-ST /mnt/si9b-tool:41ed:0:0:66306:1888743394:2
+ 12:00:01 container,info SI9B-PROBE-END
+ 12:01:01 container,info SI9B-PROBE-RESULT child 0
+SI9B-HCSHOW si9b-sbrw measured
+SI9B-LOG-WINDOW-END 52a28134 U2 si9b-sbrw lines 32
+SI9B-LOG-WINDOW-BEGIN 52a28134 U2 si9b-sb
+SI9B-MARK 52a28134 U2 si9b-sb
+ 12:00:01 container,info SI9B-PROBE-BEGIN
+ 12:00:01 container,info SI9B-ID uid=0(root) gid=0(root)
+ 12:00:01 container,info SI9B-UIDMAP          0      32768 1878523903
+ 12:00:01 container,info SI9B-SHA d200d3e66405b2a2b8bab5a0b042e82a3a9371fc6aea426b164d17e633e3143a  /opt/sbox-bootstrap/source.json
+ 12:00:01 container,info SI9B-SHA 8f51cea8c2b883fde22114c8939cbd627acf18410358bd7ce0e17ba56c967e20  /usr/local/bin/trader-sbox-health
+ 12:00:01 container,info SI9B-SHA 04f5c1d1eedbc19c4056c45d0e8250a84a64655ed85d0beb95165adf8c1063bc  /usr/local/lib/trader-vps/adv12_keyowner.py
+ 12:00:01 container,info SI9B-SHA 703e82b328b4038d2567bde1c28d77158ed74af63b4ce4c1ce4b7d40103a3bd8  /usr/local/lib/trader-vps/adv12_pins.py
+ 12:00:01 container,info SI9B-SHA a0ccfa3e02327157370f685efb60c4bde2cc8ead809e7ae528af2d9dea43a1a8  /usr/local/lib/trader-vps/safebox_state.py
+ 12:00:01 container,info SI9B-SHA ed99de31b2c4e5b5c172d6470edd3a04c83dac7df8db7b45420558d8c12181cf  /usr/local/lib/trader-vps/supervisor.py
+ 12:00:01 container,info SI9B-SHA 7e9a964601eb5f8121f4da6297bc9e6a8bcc14690fbad723f43d90695c9073f4  /usr/local/sbin/trader-safebox
+ 12:00:01 container,info SI9B-SHA f934cc3d26f7c616734626dc8ed1a7315d1a8972ec07cfbac431f846957a91dd  /usr/local/sbin/trader-vault
+ 12:00:01 container,info SI9B-SHA d9260c17578613125725ceea2a6c7c1d2068b90337be018a21135a8be9ca1b11  /usr/local/sbin/trader-vps-entrypoint
+ 12:00:01 container,info SI9B-MI 24 1 0:31 / / rw,relatime - overlay overlay rw
+ 12:00:01 container,info SI9B-MI 30 24 0:40 / /proc rw,relatime shared:30 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 31 24 0:41 / /run rw,relatime shared:31 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 40 24 259:3 /test/data/si9b/sb /data/sb rw,relatime shared:40 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 41 24 259:3 /test/data/si9b/ws-out /data/si-out ro,relatime shared:41 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 42 24 259:3 /test/data/si9b/oldvault /mnt/oldvault ro,relatime shared:42 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 43 24 259:3 /test/data/si9b/tool /mnt/si9b-tool ro,relatime shared:43 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 44 24 259:3 /test/data/si9b/link-attest /run/trader-attest rw,relatime shared:44 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-MI 45 24 259:3 /test/data/si9b/link-sbox /run/trader-sbox rw,relatime shared:45 - ext4 /dev/nvme1n1 rw
+ 12:00:01 container,info SI9B-ST /data:41ed:0:0:43:2:9
+ 12:00:01 container,info SI9B-ST /data/sb:41ed:0:0:66306:2882504478:2
+ 12:00:01 container,info SI9B-ST /data/si-out:41ed:0:0:66306:385146921:2
+ 12:00:01 container,info SI9B-ST /mnt/oldvault:41c0:1001:1001:66306:2481765293:2
+ 12:00:01 container,info SI9B-ST /run/trader-sbox:41ed:1010:1010:66306:941462198:2
+ 12:00:01 container,info SI9B-ST /run/trader-attest:41ed:1010:1010:66306:2189964061:2
+ 12:00:01 container,info SI9B-ST /mnt/si9b-tool:41ed:0:0:66306:1888743394:2
+ 12:00:01 container,info SI9B-PROBE-END
+ 12:01:01 container,info SI9B-PROBE-RESULT child 0
+SI9B-HCSHOW si9b-sb measured
+SI9B-LOG-WINDOW-END 52a28134 U2 si9b-sb lines 32

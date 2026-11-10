@@ -1,0 +1,70 @@
+{
+ "format": "claude.si9-route-b-image-static-census.v1",
+ "head": "6377513f9cfb01ed9f6e9f0861bfb78b6c4af045",
+ "verdict": "CENSUS_GREEN",
+ "inputs": {
+  "record": {
+   "sha256": "85d9174f3b92d172c3863d67bd7d136e26a8093d8c2b2d960d7b6d6327d750cd"
+  }
+ },
+ "checks": [
+  {
+   "name": "tar_sha256_size",
+   "result": "PASS",
+   "data": {
+    "bytes": 168735744,
+    "sha256": "52a281349ff27fb80caa898f0ed18d1ca39f741785a111951dfa341e3ddea2e6"
+   }
+  },
+  {
+   "name": "baked_paths_merged_view",
+   "result": "PASS",
+   "data": {
+    "/usr/local/lib/trader-vps/adv12_keyowner.py": {
+     "context_sha256": "04f5c1d1eedbc19c4056c45d0e8250a84a64655ed85d0beb95165adf8c1063bc",
+     "image_sha256": "04f5c1d1eedbc19c4056c45d0e8250a84a64655ed85d0beb95165adf8c1063bc"
+    },
+    "/usr/local/lib/trader-vps/adv12_pins.py": {
+     "context_sha256": "703e82b328b4038d2567bde1c28d77158ed74af63b4ce4c1ce4b7d40103a3bd8",
+     "image_sha256": "703e82b328b4038d2567bde1c28d77158ed74af63b4ce4c1ce4b7d40103a3bd8"
+    },
+    "/usr/local/lib/trader-vps/safebox_state.py": {
+     "context_sha256": "a0ccfa3e02327157370f685efb60c4bde2cc8ead809e7ae528af2d9dea43a1a8",
+     "image_sha256": "a0ccfa3e02327157370f685efb60c4bde2cc8ead809e7ae528af2d9dea43a1a8"
+    },
+    "/usr/local/lib/trader-vps/supervisor.py": {
+     "context_sha256": "ed99de31b2c4e5b5c172d6470edd3a04c83dac7df8db7b45420558d8c12181cf",
+     "image_sha256": "ed99de31b2c4e5b5c172d6470edd3a04c83dac7df8db7b45420558d8c12181cf"
+    },
+    "/usr/local/sbin/trader-vps-entrypoint": {
+     "context_sha256": "d9260c17578613125725ceea2a6c7c1d2068b90337be018a21135a8be9ca1b11",
+     "image_sha256": "d9260c17578613125725ceea2a6c7c1d2068b90337be018a21135a8be9ca1b11"
+    },
+    "/usr/local/sbin/trader-safebox": {
+     "context_sha256": "7e9a964601eb5f8121f4da6297bc9e6a8bcc14690fbad723f43d90695c9073f4",
+     "image_sha256": "7e9a964601eb5f8121f4da6297bc9e6a8bcc14690fbad723f43d90695c9073f4"
+    },
+    "/usr/local/sbin/trader-vault": {
+     "context_sha256": "f934cc3d26f7c616734626dc8ed1a7315d1a8972ec07cfbac431f846957a91dd",
+     "image_sha256": "f934cc3d26f7c616734626dc8ed1a7315d1a8972ec07cfbac431f846957a91dd"
+    },
+    "/usr/local/bin/trader-sbox-health": {
+     "context_sha256": "8f51cea8c2b883fde22114c8939cbd627acf18410358bd7ce0e17ba56c967e20",
+     "image_sha256": "8f51cea8c2b883fde22114c8939cbd627acf18410358bd7ce0e17ba56c967e20"
+    },
+    "/opt/sbox-bootstrap/source.json": {
+     "context_sha256": "d200d3e66405b2a2b8bab5a0b042e82a3a9371fc6aea426b164d17e633e3143a",
+     "image_sha256": "d200d3e66405b2a2b8bab5a0b042e82a3a9371fc6aea426b164d17e633e3143a"
+    },
+    "/usr/local/sbin/trader-ctl": {
+     "context_sha256": "4195ab6739a7205876df78fd7fbad3e22b6519bc22eb6047b17bea2820d45138",
+     "image_sha256": "4195ab6739a7205876df78fd7fbad3e22b6519bc22eb6047b17bea2820d45138"
+    },
+    "/usr/local/lib/trader-vps/keys/x.py": {
+     "context_sha256": "1fbdb963ab5f8a77bfdcdc7cf426555f904cf36974642d89a6b4cec4a8c5d5d0",
+     "image_sha256": "1fbdb963ab5f8a77bfdcdc7cf426555f904cf36974642d89a6b4cec4a8c5d5d0"
+    }
+   }
+  }
+ ]
+}

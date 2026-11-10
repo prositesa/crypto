@@ -1,0 +1,27 @@
+{
+ "label": "DIAG-SI9B-DELTA17-6377513F-ARM-A",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_retire_refuses_a_same_shape_replacement_before_any_effect_and_keeps_it",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "88a15c5de7c5cdff2a245066b74e37b27322b2050e5ebbb05495808ba6b4899c",
+   "lines": [
+    "E       AssertionError: assert ['si9b', 'si9b/ws-out', 'si9b/ws-out/bench.identity', 'si9b/ws-out', 'si9b/ws-out/bench.identity'] == ['si9b', 'si9b/ws-out', 'si9b/ws-out/bench.identity']",
+    "E",
+    "E         Left contains 2 more items, first extra item: 'si9b/ws-out'",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               'si9b',",
+    "E               'si9b/ws-out',",
+    "E               'si9b/ws-out/bench.identity',",
+    "E         +     'si9b/ws-out',",
+    "E         +     'si9b/ws-out/bench.identity',",
+    "E           ]"
+   ]
+  }
+ ]
+}

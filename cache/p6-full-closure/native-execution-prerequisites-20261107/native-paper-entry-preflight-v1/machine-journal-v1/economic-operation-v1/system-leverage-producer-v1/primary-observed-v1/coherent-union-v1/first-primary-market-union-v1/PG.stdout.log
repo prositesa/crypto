@@ -1,0 +1,14 @@
+base origin/main merge-base 3283c6056, HEAD a2aa08001, 541 changed files (516 .py)
+note: pin of src/trader/adapters/binance/client.py in tests/architecture/rules/exec_static.py is not a whole-file sha256 (other digest at the merge-base too); judged by its own test
+note: pin of src/trader/adapters/binance/client.py in tests/architecture/test_exec_static.py is not a whole-file sha256 (other digest at the merge-base too); judged by its own test
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  tests\unit\service\test_native_paper_system_settings.py:402: error: Argument 1 has incompatible type "_EconomicOperation | _MarketOperation"; expected "_EconomicOperation"  [arg-type]
+  tests\unit\service\test_native_paper_system_settings.py:404: error: Argument 1 has incompatible type "_EconomicOperation | _MarketOperation"; expected "_EconomicOperation"  [arg-type]
+  tests\unit\service\test_native_paper_system_settings.py:406: error: Argument 1 has incompatible type "_EconomicOperation | _MarketOperation"; expected "_EconomicOperation"  [arg-type]
+  tests\unit\service\test_native_paper_system_settings.py:411: error: Argument 1 has incompatible type "_EconomicOperation | _MarketOperation"; expected "_EconomicOperation"  [arg-type]
+  tests\unit\service\test_native_paper_system_settings.py:414: error: Item "_MarketOperation" of "_EconomicOperation | _MarketOperation" has no attribute "setting"  [union-attr]
+  tests\unit\service\test_native_paper_system_settings.py:428: error: Argument 1 has incompatible type "_EconomicOperation | _MarketOperation"; expected "_EconomicOperation"  [arg-type]
+  tests\unit\service\test_native_paper_system_settings.py:432: error: Argument 1 has incompatible type "_EconomicOperation | _MarketOperation"; expected "_EconomicOperation"  [arg-type]
+  Found 7 errors in 1 file (checked 516 source files)

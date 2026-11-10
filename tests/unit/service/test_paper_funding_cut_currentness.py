@@ -11,16 +11,13 @@ from __future__ import annotations
 import asyncio
 import copy
 import json
-import os
-import signal
-import subprocess
 import sys
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, replace
 from decimal import Decimal, DecimalTuple
 from pathlib import Path
 from textwrap import dedent
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -28,6 +25,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.binance_read.rig import loopback_rig
 from tests.unit.ctl import test_market_loopback_hub as peer
 from tests.unit.marketdata.support import run_async
+from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.sys.service import paper_funding
@@ -585,7 +583,7 @@ def test_cold_contract_record_serializer_is_not_executed_by_native_material(
     monkeypatch: pytest.MonkeyPatch, mutation: str
 ) -> None:
     root = Path(__file__).resolve().parents[3]
-    process = subprocess.Popen(
+    completed = run_bounded(
         [
             sys.executable,
             "-I",
@@ -598,20 +596,11 @@ def test_cold_contract_record_serializer_is_not_executed_by_native_material(
             str(root),
         ],
         cwd=root,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-        encoding="utf-8",
-        start_new_session=True,
+        env=None,
+        timeout_s=180,
     )
-    try:
-        stdout, stderr = process.communicate(timeout=180)
-        assert process.returncode == 0, stdout + stderr
-        assert "COLD_RECORD_SERIALIZER_DONOR_ZERO_RESTORED" in stdout
-    finally:
-        if process.poll() is None:
-            os.killpg(process.pid, signal.SIGKILL)
-            process.communicate(timeout=30)
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert "COLD_RECORD_SERIALIZER_DONOR_ZERO_RESTORED" in completed.stdout
 
     # This interpreter's original class was never poisoned; a new actual owner
     # graph still issues/validates after the isolated cold mutation is retired.
@@ -784,6 +773,68 @@ def test_nearer_native_record_storage_property_refuses_before_getter_then_restor
                 ):
                     case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
                 assert calls == []
+            case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+            assert calls == []
+
+    run_async(scenario())
+
+
+@pytest.mark.parametrize("damage", ["foreign_scalar", "foreign_key", "record_property"])
+def test_hub_only_record_is_qualified_before_the_original_equality(
+    monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    async def scenario() -> None:
+        async with _actual_wire(monkeypatch) as case:
+            cut = _cut(case)
+            row = _published(case)
+            store = case.source._hub_required()._store
+            original = store.snapshot(BTC.symbol)
+            assert row is not None
+            assert original is not None
+            original_record = original.record
+            calls: list[bool] = []
+
+            class Foreign:
+                def __hash__(self) -> int:
+                    calls.append(True)
+                    return 123
+
+                def __eq__(self, _other: object) -> bool:
+                    calls.append(True)
+                    raise AssertionError("Hub-only record equality executed")
+
+            class ForeignSnapshot:
+                @property
+                def record(self) -> ContractRecord:
+                    calls.append(True)
+                    return original_record
+
+            if damage == "record_property":
+                offered: object = ForeignSnapshot()
+            else:
+                record = original.record.model_copy()
+                assert record is not row.record
+                offered = replace(original, record=record)
+                storage = paper_funding._RECORD_STORAGE[0][2].__get__(record, ContractRecord)
+                if damage == "foreign_scalar":
+                    storage["symbol"] = Foreign()
+                else:
+                    assert damage == "foreign_key"
+                    storage[Foreign()] = "not a native key"
+            try:
+                # Only the original Hub's raw DATA operand is replaced; the
+                # genuine private Root, cut, record and permissions stay held.
+                store._snapshots[BTC.symbol] = cast("SymbolSnapshot", offered)
+                assert _published(case) is row
+                calls.clear()
+                with pytest.raises(
+                    PaperFundingUnavailableError,
+                    match=r"^PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED$",
+                ):
+                    case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+                assert calls == []
+            finally:
+                store._snapshots[BTC.symbol] = original
             case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
             assert calls == []
 

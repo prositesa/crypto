@@ -53,7 +53,7 @@ from trader.risk.market_source import _market_blocked
 from trader.risk.memory_store import OwnedClockController
 from trader_domain.clock import NS_PER_MS, ClockOffsetSnapshot, SystemClock
 from trader_domain.contract_family import ContractFamily, ContractRecord, ContractVenue
-from trader_domain.market_models import DataSource
+from trader_domain.market_models import DataSource, SymbolSnapshot
 from trader_domain.market_quality import LinkPhase
 from trader_domain.market_source import _SourceFamily
 from trader_domain.paper_financial import PaperFundingForecast
@@ -72,7 +72,6 @@ if TYPE_CHECKING:
     from trader.marketdata.session import MarketHub
     from trader.risk.memory_store import _Root
     from trader_domain.clock import Clock
-    from trader_domain.market_models import SymbolSnapshot
 
 
 class PaperFundingUnavailableError(ValueError):
@@ -284,6 +283,14 @@ def _record_body(record: object) -> tuple[object, ...]:
     return tuple(body)
 
 
+def _snapshot_record_body(snapshot: object) -> tuple[object, ...]:
+    _pair_classes_current()
+    if type(snapshot) is not SymbolSnapshot:
+        raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED")
+    record = cast("MemberDescriptorType", _SNAPSHOT_RECORD).__get__(snapshot, SymbolSnapshot)
+    return _record_body(record)
+
+
 def _selected_record_body(origin: _Origin, key: InstrumentKey, point: _Point) -> tuple[object, ...]:
     if type(key) is not InstrumentKey or key not in origin.keys:
         raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED")
@@ -291,7 +298,12 @@ def _selected_record_body(origin: _Origin, key: InstrumentKey, point: _Point) ->
     instrument = None if market is None else market.observations.instruments.get(key)
     if instrument is None:
         raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED")
-    return _record_body(instrument.snapshot.record)
+    body = _snapshot_record_body(instrument.snapshot)
+    # Both operands must be native before the old snapshot's Pydantic equality.
+    counterpart = _SNAPSHOT(origin.hub._store, key.symbol)
+    if counterpart is not None:
+        _snapshot_record_body(counterpart)
+    return body
 
 
 def _pair_material(origin: _Origin, key: InstrumentKey, point: _Point) -> tuple[object, ...]:
@@ -785,6 +797,7 @@ def _record_storage_roles() -> tuple[
 
 
 _RECORD_STORAGE = _record_storage_roles()
+_SNAPSHOT_RECORD = vars(SymbolSnapshot).get("record")
 
 
 def _complete_pair_data_classes() -> Callable[[], None]:
@@ -827,6 +840,7 @@ def _complete_pair_data_classes() -> Callable[[], None]:
             UsdFundingHistoryPage,
             UsdFundingHistoryRequest,
             UsdFundingHistoryRow,
+            SymbolSnapshot,
         )
     )
     record_kind = ContractRecord
@@ -834,6 +848,7 @@ def _complete_pair_data_classes() -> Callable[[], None]:
     record_fields = _RECORD_FIELDS
     record_groups = (_RECORD_TEXT_FIELDS, _RECORD_DECIMAL_FIELDS, _RECORD_OPTIONAL_DECIMAL_FIELDS)
     record_storage = _RECORD_STORAGE
+    snapshot_kind, snapshot_record = SymbolSnapshot, _SNAPSHOT_RECORD
     record_slots = tuple(
         (
             base,
@@ -873,7 +888,13 @@ def _complete_pair_data_classes() -> Callable[[], None]:
 
     def current() -> None:
         if (
-            namespace.get("ContractRecord") is not record_kind
+            namespace.get("SymbolSnapshot") is not snapshot_kind
+            or namespace.get("_SNAPSHOT_RECORD") is not snapshot_record
+            or type(snapshot_record) is not MemberDescriptorType
+            or snapshot_record.__objclass__ is not snapshot_kind
+            or snapshot_record.__name__ != "record"
+            or vars(snapshot_kind).get("record") is not snapshot_record
+            or namespace.get("ContractRecord") is not record_kind
             or namespace.get("_RECORD_FIELDS") is not record_fields
             or any(
                 namespace.get(name) is not original

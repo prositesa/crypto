@@ -1434,6 +1434,11 @@ def test_actual_owned_fresh_annotations_match_full_hints_and_avoid_repeated_reso
     row: str,
 ) -> None:
     world = _captured_world()
+    if row == "schedule":
+        # Same genuine fresh-session phase as the original terminal-copy baseline.
+        _drive_row(world, row)
+        assert world.hub._store._source_sessions
+    applied = world.hub._schedule._counters.applied
     kind = quality_source.OwnedInstrument if row == "instrument" else quality_source.OwnedSchedule
     assert kind.__mro__[1] is quality_source._CheckedValue
     for base in kind.__mro__[1:]:
@@ -1450,6 +1455,7 @@ def test_actual_owned_fresh_annotations_match_full_hints_and_avoid_repeated_reso
         with _watch_row_copies(row) as copies:
             _drive_row(world, row)
     assert hints == [kind]
+    assert world.hub._schedule._counters.applied == applied
     assert copies.windows == [(1, MarketSourcePublishStatus.PUBLISHED)]
     assert not copies.unexpected
     _assert_row_detachment(world, row)

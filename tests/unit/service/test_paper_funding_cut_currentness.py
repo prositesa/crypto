@@ -11,9 +11,15 @@ from __future__ import annotations
 import asyncio
 import copy
 import json
+import os
+import signal
+import subprocess
+import sys
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, replace
-from decimal import Decimal
+from decimal import Decimal, DecimalTuple
+from pathlib import Path
+from textwrap import dedent
 from typing import TYPE_CHECKING
 
 import pytest
@@ -524,5 +530,261 @@ def test_real_original_four_second_cut_horizon_does_not_renew_with_new_marks(
             fresh = _cut(case)
             assert fresh is not cut
             assert fresh.mono_ns > cut.mono_ns
+
+    run_async(scenario())
+
+
+_COLD_RECORD_SERIALIZER = dedent(
+    """
+    import asyncio
+    import sys
+    from pathlib import Path
+
+    root = Path(sys.argv[2])
+    sys.path[:0] = [str(root), str(root / "src")]
+    from trader_domain.contract_family import ContractRecord
+    assert "trader.sys.service.paper_funding" not in sys.modules
+    absent = object()
+    old = vars(ContractRecord).get("model_dump_json", absent)
+    called = []
+
+    def donor(*args, **kwargs):
+        called.append(True)
+        raise AssertionError("cold ContractRecord serializer executed")
+
+    setattr(ContractRecord, "model_dump_json",
+            property(donor) if sys.argv[1] == "property" else donor)
+    try:
+        import pytest
+        from tests.unit.service.test_paper_funding_cut_currentness import (
+            MAX_AGE_NS, _actual_wire, _cut,
+        )
+
+        async def scenario():
+            with pytest.MonkeyPatch.context() as patch:
+                async with _actual_wire(patch) as case:
+                    cut = _cut(case)
+                    case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+                    assert called == []
+
+        asyncio.run(scenario())
+        assert called == []
+    finally:
+        if old is absent:
+            delattr(ContractRecord, "model_dump_json")
+        else:
+            setattr(ContractRecord, "model_dump_json", old)
+    assert vars(ContractRecord).get("model_dump_json", absent) is old
+    print("COLD_RECORD_SERIALIZER_DONOR_ZERO_RESTORED", flush=True)
+    """
+)
+
+
+@pytest.mark.parametrize("mutation", ["alias", "property"])
+def test_cold_contract_record_serializer_is_not_executed_by_native_material(
+    monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    root = Path(__file__).resolve().parents[3]
+    process = subprocess.Popen(
+        [
+            sys.executable,
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "-c",
+            _COLD_RECORD_SERIALIZER,
+            mutation,
+            str(root),
+        ],
+        cwd=root,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        start_new_session=True,
+    )
+    try:
+        stdout, stderr = process.communicate(timeout=180)
+        assert process.returncode == 0, stdout + stderr
+        assert "COLD_RECORD_SERIALIZER_DONOR_ZERO_RESTORED" in stdout
+    finally:
+        if process.poll() is None:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.communicate(timeout=30)
+
+    # This interpreter's original class was never poisoned; a new actual owner
+    # graph still issues/validates after the isolated cold mutation is retired.
+    async def restored() -> None:
+        async with _actual_wire(monkeypatch) as case:
+            cut = _cut(case)
+            case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+
+    run_async(restored())
+
+
+def test_native_record_body_contains_all_twenty_original_fields(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        async with _actual_wire(monkeypatch) as case:
+            cut = _cut(case)
+            row = _published(case)
+            assert row is not None
+            record = row.record
+            expected = (
+                record.venue,
+                record.symbol,
+                record.pair,
+                record.contract_type_raw,
+                record.status_raw,
+                record.underlying_raw,
+                record.base_asset,
+                record.quote_asset,
+                record.margin_asset,
+                record.delivery_ms,
+                record.onboard_ms,
+                record.tick_size.as_tuple(),
+                record.step_size.as_tuple(),
+                record.min_price.as_tuple(),
+                record.max_price.as_tuple(),
+                None if record.contract_size is None else record.contract_size.as_tuple(),
+                None if record.percent_price_up is None else record.percent_price_up.as_tuple(),
+                None if record.percent_price_down is None else record.percent_price_down.as_tuple(),
+                None if record.min_notional is None else record.min_notional.as_tuple(),
+                None if record.contract_value is None else record.contract_value.as_tuple(),
+            )
+            body = paper_funding._record_body(record)
+            assert len(body) == 20
+            assert body == expected
+            assert paper_funding._ISSUED[cut].pairs[0].material[0] == expected
+            # Scalar identity alone would miss quantum/representation mutation.
+            original = record.tick_size
+            try:
+                parts = original.as_tuple()
+                assert type(parts.exponent) is int
+                same_value = Decimal((parts.sign, (*parts.digits, 0), parts.exponent - 1))
+                assert same_value == original
+                object.__setattr__(record, "tick_size", same_value)
+                assert paper_funding._record_body(record) != expected
+                with pytest.raises(
+                    PaperFundingUnavailableError, match=r"^PAPER_FUNDING_CUT_NO_LONGER_CURRENT$"
+                ):
+                    case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+            finally:
+                object.__setattr__(record, "tick_size", original)
+            case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+
+    run_async(scenario())
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "missing",
+        "extra_key",
+        "foreign_key",
+        "extra_slot",
+        "private_slot",
+        "foreign_symbol",
+        "decimal_subclass",
+        "bool_integer",
+        "foreign_venue",
+    ],
+)
+def test_native_record_storage_rejects_non_native_body_before_foreign_callbacks(
+    monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    async def scenario() -> None:
+        async with _actual_wire(monkeypatch) as case:
+            cut = _cut(case)
+            row = _published(case)
+            assert row is not None
+            record = row.record
+            calls: list[bool] = []
+
+            class Foreign:
+                def __hash__(self) -> int:
+                    calls.append(True)
+                    return 123
+
+                def __eq__(self, _other: object) -> bool:
+                    calls.append(True)
+                    raise AssertionError("foreign record equality executed")
+
+                def __str__(self) -> str:
+                    calls.append(True)
+                    raise AssertionError("foreign record conversion executed")
+
+            class ForeignDecimal(Decimal):
+                def as_tuple(self) -> DecimalTuple:
+                    calls.append(True)
+                    raise AssertionError("foreign Decimal conversion executed")
+
+            storage = paper_funding._RECORD_STORAGE
+            raw = storage[0][2].__get__(record, ContractRecord)
+            original = raw.copy()
+            previous_extra = storage[1][2].__get__(record, ContractRecord)
+            previous_private = storage[2][2].__get__(record, ContractRecord)
+            replacements = {
+                "extra_key": ("unknown", "not a native field"),
+                "foreign_symbol": ("symbol", Foreign()),
+                "decimal_subclass": ("tick_size", ForeignDecimal("0.01")),
+                "bool_integer": ("onboard_ms", True),
+                "foreign_venue": ("venue", Foreign()),
+            }
+            try:
+                if damage == "missing":
+                    raw.pop("pair")
+                elif damage == "foreign_key":
+                    raw[Foreign()] = "not a native key"
+                elif damage == "extra_slot":
+                    storage[1][2].__set__(record, {})
+                elif damage == "private_slot":
+                    storage[2][2].__set__(record, {})
+                else:
+                    name, offered = replacements[damage]
+                    raw[name] = offered
+                calls.clear()  # Inserting the negative dict key is not the subject.
+                with pytest.raises(
+                    PaperFundingUnavailableError,
+                    match=r"^PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED$",
+                ):
+                    case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+                assert calls == []
+            finally:
+                raw.clear()
+                raw.update(original)
+                storage[1][2].__set__(record, previous_extra)
+                storage[2][2].__set__(record, previous_private)
+            case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+            assert calls == []
+
+    run_async(scenario())
+
+
+@pytest.mark.parametrize("slot", ["__dict__", "__pydantic_extra__", "__pydantic_private__"])
+def test_nearer_native_record_storage_property_refuses_before_getter_then_restores(
+    monkeypatch: pytest.MonkeyPatch, slot: str
+) -> None:
+    async def scenario() -> None:
+        async with _actual_wire(monkeypatch) as case:
+            cut = _cut(case)
+            calls: list[bool] = []
+
+            def donated(_record: object) -> object:
+                calls.append(True)
+                raise AssertionError("shadowed native storage getter executed")
+
+            with monkeypatch.context() as patch:
+                patch.setattr(ContractRecord, slot, property(donated), raising=False)
+                with pytest.raises(
+                    PaperFundingUnavailableError,
+                    match=r"^PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED$",
+                ):
+                    case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+                assert calls == []
+            case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+            assert calls == []
 
     run_async(scenario())

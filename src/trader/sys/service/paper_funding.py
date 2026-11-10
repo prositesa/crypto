@@ -15,7 +15,7 @@ import asyncio
 import weakref
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
-from types import FunctionType, MethodType
+from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, MethodType
 from typing import TYPE_CHECKING, cast
 
 from trader.adapters.base.transport.httpx2_transport import (
@@ -250,7 +250,53 @@ def _history_body(history: _History) -> tuple[object, ...]:
     )
 
 
+def _record_body(record: object) -> tuple[object, ...]:
+    """Read the fixed native record DATA, never an executable serializer."""
+    _pair_classes_current()
+    if type(record) is not ContractRecord:
+        raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED")
+    storage = _RECORD_STORAGE
+    raw = storage[0][2].__get__(record, ContractRecord)
+    if (
+        type(raw) is not dict
+        or any(type(key) is not str for key in raw)
+        or set(raw) != set(_RECORD_FIELDS)
+        or storage[1][2].__get__(record, ContractRecord) is not None
+        or storage[2][2].__get__(record, ContractRecord) is not None
+    ):
+        raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED")
+    body: list[object] = []
+    for name in _RECORD_FIELDS:
+        value = raw[name]
+        if name in _RECORD_TEXT_FIELDS:
+            valid = type(value) is str
+        elif name == "venue":
+            valid = type(value) is ContractVenue
+        elif name in _RECORD_DECIMAL_FIELDS:
+            valid = type(value) is Decimal
+        elif name in _RECORD_OPTIONAL_DECIMAL_FIELDS:
+            valid = value is None or type(value) is Decimal
+        else:
+            valid = value is None or type(value) is int
+        if not valid:
+            raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED")
+        body.append(Decimal.as_tuple(value) if type(value) is Decimal else value)
+    return tuple(body)
+
+
+def _selected_record_body(origin: _Origin, key: InstrumentKey, point: _Point) -> tuple[object, ...]:
+    if type(key) is not InstrumentKey or key not in origin.keys:
+        raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED")
+    market = point.source_root.market
+    instrument = None if market is None else market.observations.instruments.get(key)
+    if instrument is None:
+        raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED")
+    return _record_body(instrument.snapshot.record)
+
+
 def _pair_material(origin: _Origin, key: InstrumentKey, point: _Point) -> tuple[object, ...]:
+    # Validate native storage/scalars BEFORE the old snapshot's record getters.
+    record_body = _selected_record_body(origin, key, point)
     snapshot = _snapshot(origin, key, point)
     market = point.source_root.market
     if market is None or snapshot.mark is None or snapshot.mark.funding_rate is None:
@@ -261,21 +307,10 @@ def _pair_material(origin: _Origin, key: InstrumentKey, point: _Point) -> tuple[
     connection = market.observations.connections.get(instrument.mark_connection)
     if connection is None or type(connection.generation) is not int:
         raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED")
-    if type(snapshot.record) is not ContractRecord:
-        raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED")
     if type(snapshot.mark.funding_rate) is not Decimal:
         raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED")
-    record = snapshot.record
-    raw = object.__getattribute__(record, "__dict__")
-    if (
-        type(raw) is not dict
-        or set(raw) != _RECORD_FIELDS
-        or object.__getattribute__(record, "__pydantic_extra__") is not None
-        or object.__getattribute__(record, "__pydantic_private__") is not None
-    ):
-        raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED")
     return (
-        _RECORD_JSON(record, warnings="error").encode("utf-8"),
+        record_body,
         instrument.mark_connection,
         connection.generation,
         snapshot.mark.funding_rate,
@@ -663,6 +698,8 @@ class NativePaperFunding:
         ):
             raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_CUT_REQUIRED")
         current = _point(origin)
+        for key in origin.keys:
+            _selected_record_body(origin, key, current)
         if not all(_history_current(origin, pair) for pair in issued.pairs):
             raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
         # The original cut can be young while the settlement boundary has
@@ -697,10 +734,57 @@ _OWNER_METHODS = tuple(
 )
 _OWNER_ORIGIN = NativePaperFunding._origin
 
-# The new full-record comparison consumes this original Pydantic serializer,
-# never a current bound method or a caller-supplied conversion operation.
-_RECORD_JSON = ContractRecord.model_dump_json
-_RECORD_FIELDS = frozenset(ContractRecord.model_fields)
+# Literal native ContractRecord fields: no model/schema/serializer discovery.
+_RECORD_TEXT_FIELDS = (
+    "symbol",
+    "pair",
+    "contract_type_raw",
+    "status_raw",
+    "underlying_raw",
+    "base_asset",
+    "quote_asset",
+    "margin_asset",
+)
+_RECORD_DECIMAL_FIELDS = ("tick_size", "step_size", "min_price", "max_price")
+_RECORD_OPTIONAL_DECIMAL_FIELDS = (
+    "contract_size",
+    "percent_price_up",
+    "percent_price_down",
+    "min_notional",
+    "contract_value",
+)
+_RECORD_FIELDS = (
+    "venue",
+    *_RECORD_TEXT_FIELDS,
+    "delivery_ms",
+    "onboard_ms",
+    *_RECORD_DECIMAL_FIELDS,
+    *_RECORD_OPTIONAL_DECIMAL_FIELDS,
+)
+
+
+def _record_storage_roles() -> tuple[
+    tuple[type, str, GetSetDescriptorType | MemberDescriptorType], ...
+]:
+    roles = []
+    for name, kind in (
+        ("__dict__", GetSetDescriptorType),
+        ("__pydantic_extra__", MemberDescriptorType),
+        ("__pydantic_private__", MemberDescriptorType),
+    ):
+        owner = next((base for base in ContractRecord.__mro__ if name in vars(base)), None)
+        descriptor = None if owner is None else vars(owner)[name]
+        if (
+            type(descriptor) is not kind
+            or descriptor.__objclass__ is not owner
+            or descriptor.__name__ != name
+        ):
+            raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED")
+        roles.append((owner, name, descriptor))
+    return tuple(roles)
+
+
+_RECORD_STORAGE = _record_storage_roles()
 
 
 def _complete_pair_data_classes() -> Callable[[], None]:
@@ -748,7 +832,8 @@ def _complete_pair_data_classes() -> Callable[[], None]:
     record_kind = ContractRecord
     record_mro = record_kind.__mro__
     record_fields = _RECORD_FIELDS
-    serializer = _RECORD_JSON
+    record_groups = (_RECORD_TEXT_FIELDS, _RECORD_DECIMAL_FIELDS, _RECORD_OPTIONAL_DECIMAL_FIELDS)
+    record_storage = _RECORD_STORAGE
     record_slots = tuple(
         (
             base,
@@ -757,6 +842,8 @@ def _complete_pair_data_classes() -> Callable[[], None]:
                 for name in (
                     *record_fields,
                     "__dict__",
+                    "__pydantic_extra__",
+                    "__pydantic_private__",
                     "__getattribute__",
                     "__getattr__",
                     "__pydantic_serializer__",
@@ -787,9 +874,35 @@ def _complete_pair_data_classes() -> Callable[[], None]:
     def current() -> None:
         if (
             namespace.get("ContractRecord") is not record_kind
-            or namespace.get("_RECORD_JSON") is not serializer
             or namespace.get("_RECORD_FIELDS") is not record_fields
+            or any(
+                namespace.get(name) is not original
+                for name, original in zip(
+                    (
+                        "_RECORD_TEXT_FIELDS",
+                        "_RECORD_DECIMAL_FIELDS",
+                        "_RECORD_OPTIONAL_DECIMAL_FIELDS",
+                    ),
+                    record_groups,
+                    strict=True,
+                )
+            )
+            or namespace.get("_RECORD_STORAGE") is not record_storage
             or record_kind.__mro__ != record_mro
+            or any(
+                type(descriptor) is not expected_kind
+                or cast("GetSetDescriptorType | MemberDescriptorType", descriptor).__objclass__
+                is not owner
+                or cast("GetSetDescriptorType | MemberDescriptorType", descriptor).__name__ != name
+                or owner not in record_mro
+                or vars(owner).get(name) is not descriptor
+                or any(name in vars(base) for base in record_mro[: record_mro.index(owner)])
+                for (owner, name, descriptor), expected_kind in zip(
+                    record_storage,
+                    (GetSetDescriptorType, MemberDescriptorType, MemberDescriptorType),
+                    strict=True,
+                )
+            )
             or any(
                 vars(base).get(name, absent) is not original
                 for base, fields in record_slots

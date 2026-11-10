@@ -1,0 +1,83 @@
+diff --git a/src/trader_domain/market_source.py b/src/trader_domain/market_source.py
+index 76313ce08..64621d740 100644
+--- a/src/trader_domain/market_source.py
++++ b/src/trader_domain/market_source.py
+@@ -996,7 +996,16 @@ def _checked_market_class_definition(
+     kind: type[OwnedInstrument] | type[OwnedSchedule],
+ ) -> tuple[Any, ...]:
+     mro = kind.__mro__
+-    surfaces = tuple((owner, tuple(vars(owner).items())) for owner in mro if owner is not object)
++    specs = vars(kind)["__dataclass_fields__"]
++    field_kinds = tuple(dict.fromkeys(type(spec) for spec in specs.values()))
++    owners = tuple(
++        dict.fromkeys((*mro, *(base for field_kind in field_kinds for base in field_kind.__mro__)))
++    )
++    surfaces = tuple(
++        (owner, owner.__mro__, tuple(vars(owner).items()))
++        for owner in owners
++        if owner is not object
++    )
+     annotations = tuple(
+         (
+             owner,
+@@ -1006,7 +1015,6 @@ def _checked_market_class_definition(
+         for owner in mro
+         if owner is not object
+     )
+-    specs = vars(kind)["__dataclass_fields__"]
+     field_rows = tuple(
+         (
+             name,
+@@ -1042,7 +1050,12 @@ def _require_checked_market_class(definition: tuple[Any, ...]) -> None:
+     ):
+         raise TypeError("the original checked market class is required")
+     absent = object()
+-    for owner, image in surfaces:
++    for owner, owner_mro, image in surfaces:
++        if len(owner.__mro__) != len(owner_mro) or any(
++            current is not original
++            for current, original in zip(owner.__mro__, owner_mro, strict=True)
++        ):
++            raise TypeError("the original checked market field class is required")
+         current = vars(owner)
+         if len(current) != len(image) or any(
+             current.get(name, absent) is not item for name, item in image
+diff --git a/tests/unit/domain/test_checked_market_copy.py b/tests/unit/domain/test_checked_market_copy.py
+index 4b80837e5..40c0c6a63 100644
+--- a/tests/unit/domain/test_checked_market_copy.py
++++ b/tests/unit/domain/test_checked_market_copy.py
+@@ -242,6 +242,12 @@ try:
+         target = vars(kind)['__dataclass_fields__'][field]
+         before = target.name
+         target.name = 'foreign_field'
++    elif damage in ('field_class_slot', 'field_class_type', 'field_class_getattribute'):
++        target = type(vars(kind)['__dataclass_fields__'][field])
++        attribute = {'field_class_slot':'name','field_class_type':'_field_type',
++            'field_class_getattribute':'__getattribute__'}[damage]
++        before = vars(target).get(attribute)
++        setattr(target, attribute, donor if attribute == '__getattribute__' else property(donor))
+     elif damage == 'helper_alias':
+         before = domain._checked_fields
+         domain._checked_fields = donor
+@@ -275,6 +281,11 @@ finally:
+         kind.__annotations__[field] = before
+     elif damage == 'field_definition':
+         target.name = before
++    elif damage in ('field_class_slot', 'field_class_type', 'field_class_getattribute'):
++        if before is None:
++            delattr(target, attribute)
++        else:
++            setattr(target, attribute, before)
+     elif damage == 'helper_alias':
+         domain._checked_fields = before
+     del domain._COPY_CONTROL_CALLS
+@@ -295,6 +306,9 @@ assert calls == []
+         "getattribute",
+         "annotation",
+         "field_definition",
++        "field_class_slot",
++        "field_class_type",
++        "field_class_getattribute",
+         "helper_alias",
+         "helper_code",
+         "copier_code",

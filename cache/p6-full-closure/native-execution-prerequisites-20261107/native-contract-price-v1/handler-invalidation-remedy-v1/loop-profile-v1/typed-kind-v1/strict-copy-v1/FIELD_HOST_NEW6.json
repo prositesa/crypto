@@ -1,0 +1,48 @@
+{
+  "grade": "HOST_NEW_FIELD_SIX_ORIGINAL_CONTROL_BODIES_ONLY_NOT_NATIVE",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "checks": [
+    {
+      "subject": "instrument",
+      "damage": "field_class_slot",
+      "donor_calls": 0,
+      "actual_original_refusal_and_restoration": true
+    },
+    {
+      "subject": "instrument",
+      "damage": "field_class_type",
+      "donor_calls": 0,
+      "actual_original_refusal_and_restoration": true
+    },
+    {
+      "subject": "instrument",
+      "damage": "field_class_getattribute",
+      "donor_calls": 0,
+      "actual_original_refusal_and_restoration": true
+    },
+    {
+      "subject": "schedule",
+      "damage": "field_class_slot",
+      "donor_calls": 0,
+      "actual_original_refusal_and_restoration": true
+    },
+    {
+      "subject": "schedule",
+      "damage": "field_class_type",
+      "donor_calls": 0,
+      "actual_original_refusal_and_restoration": true
+    },
+    {
+      "subject": "schedule",
+      "damage": "field_class_getattribute",
+      "donor_calls": 0,
+      "actual_original_refusal_and_restoration": true
+    }
+  ],
+  "source_sha256": "edbc5ce959a335b798d6ceef579b52b4255a0c4c7285b1f0276e17cd307696df",
+  "test_sha256": "92f31e044b80fa6a40f8a72310a705218184456c0226a8a1dddfd0718eadedc0",
+  "source_test_held": true,
+  "extraction": "Actual original cold program AST; removed ONLY test-module helper import, injected ONLY original two DATA builders and their original parser/Domain imports. No modified subject branch/assertion.",
+  "old_seven": "NOT rerun; old HOST7+7 baseline/remedy and strict6 retained separately",
+  "native": "All37UNRUN; no process/pytest/native/ARM/performance/ENTRY acceptance"
+}

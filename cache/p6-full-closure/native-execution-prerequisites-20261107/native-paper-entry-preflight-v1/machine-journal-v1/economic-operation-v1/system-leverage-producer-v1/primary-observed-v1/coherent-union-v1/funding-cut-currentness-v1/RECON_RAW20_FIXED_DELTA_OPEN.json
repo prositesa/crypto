@@ -1,0 +1,65 @@
+{
+  "reviewer": "/root/recon_takeover",
+  "status": "SAME_BATCH_RAW20_NEW_SERIALIZER_EDGE_SOURCE_FIXED_ONE_EQUALITY_COFACTOR_PLUS_TEST_RUNNER_PENDING",
+  "head": "d1609659648ba9fb01902f9ad09b96ebe49d6927",
+  "tree": "df721d4f8f8c4d5342114494479e4ebfe86e85bc",
+  "base": "6b180acbbf3cd7111f43de333a9be4ffd46d9b51",
+  "packet_sha256": "8ae38798528541924be8d8349dead3977dc08748b0f23313493a001fed0c9f1d",
+  "frozen_sha256": "1352bd373e5d5b127cac7813589f576ac66f322736da0a1e40b50aa380530be3",
+  "proof_sha256": "983fd64c30b86d56cc828418a14c82253fea3b4a55916e1aca3eca7fb5eb5e6a",
+  "static_sha256": "17a6fbc436a239078a78ffb509ad08978bfa065449531dbd14868045327eef9e",
+  "source_sha256": "5d756779878ace0ffbf99b22d0e7e35b9236f765e5f766fc030423c13b01bccf",
+  "test_sha256": "7bfc7cc38443206fc603ba18e7c83b21c8ded119e830718b369c95cc34baf1a8",
+  "review_read": "Whole fixed production delta; all15 appended cases; actual proof/static/FROZEN packets; current existing run_bounded API/timeout cleanup body read without execution.",
+  "findings": [
+    {
+      "id": "FUNDING-SEAL-ORIGIN-1",
+      "current": "CLOSED_SOURCE_THIS_NEW_DEPENDENCY",
+      "prior_artifact_sha256": "01dc6f3c1917f93bcb0e87d9caeaf4e847e1d224d68bc7357c1d3cbcaf7502ea",
+      "evidence": "_RECORD_JSON/new serializer invocation/schema discovery removed. Actual C descriptors exact type/objclass/name/current MRO/no nearer masks are checked before __get__. Exactdict + exactstring keys checked BEFORE set/hash; literal20 type groups and Decimal.as_tuple, no model conversion/getattr/str/repr. Cold ContractRecord-only alias/property controls target this leaf without changing BaseModel-wide old ForecastJSON.",
+      "limits": "Old Forecast JSON paths and shared BaseModel-wide Code manipulation remain outside this fix."
+    },
+    {
+      "id": "FUNDING-SEAL-EQUALITY-2",
+      "current": "OPEN_SOURCE_MINIMAL_COFACTOR",
+      "path": "src/trader/sys/service/paper_funding.py",
+      "node": "_selected_record_body -> original _snapshot",
+      "cause": "New guard validates only privateRoot record. Original _snapshot then obtains independent Hub current snapshot by fixed _SNAPSHOT and compares snapshot.record != current.record. A foreign scalar or key ONLY in Hub record can enter Pydantic equality before RAW20 native checks. Actual Root and Hub records are detached separate copies, so validating one is insufficient. Author self-audit and Root/reviewer independently agreed. No native failure claimed.",
+      "exact_minimum": "Same original _SNAPSHOT O(1) lookup in selected guard; require actual native SymbolSnapshot/record before getters (exact original C member descriptor type/objclass/name or equivalent defining slot guard); apply SAME _record_body to raw counterpart before original _snapshot/NOW forecast. Validation only: preserve old equality, material authority, Root/receipts/time and all old13 bodies. No new port, clone, scan or latest-root inference.",
+      "control": "One Hub-only foreign scalar/key callback0 refusal + full same original restoration; do not mutate both participants and thereby hide missing second guard."
+    },
+    {
+      "id": "FUNDING-SEAL-COLD-RUNNER-3",
+      "current": "OPEN_TEST_PREPARATION_USE_EXISTING_HELPER",
+      "path": "tests/unit/service/test_paper_funding_cut_currentness.py",
+      "node": "test_cold_contract_record_serializer_is_not_executed_by_native_material",
+      "cause": "New own Popen+PIPE communicate(timeout180) finally kills group ONLY while leader poll isNone. If leader exits but descendant retains pipes, timeout path does not retire the session; this repeats the retained TRAIN5R2 cleanup mechanism already solved by project run_bounded. Current child appears thread-only, so no actual leak/native failure is asserted.",
+      "existing_helper": "tests/unit/scaffold/test_hypothesis.py::run_bounded185-243, actual current d160: on TimeoutExpired kills whole pgid regardless of leader state, bounded reaps, reraises original.",
+      "exact_minimum": "Reuse that existing helper with exact argv/-I/-B/-Xutf8, cwd, inherited env (env=None), text UTF8, timeout_s180, returncode/stdout/stderr/marker oracles. Remove only now-unused cold-wrapper imports if applicable; no new helper/framework or payload change."
+    }
+  ],
+  "independent_proofs": {
+    "all18_other6b_seal_function_AST_and_literal_exact": true,
+    "old23_test_and_helper_function_AST_and_literal_exact": true,
+    "old13_and_forecast12_preserved": "Author inverse read/hash matched; old13 whole source equality established in prior samebatch and remaining unchanged current function set.",
+    "literal_cases": 37,
+    "reserved_request": false,
+    "new_record_helper_has_no_serializer_or_schema_calls": true
+  },
+  "no_other_bounded_findings": [
+    "History/Observation/Page/Request/rows identities and full immutable body/chronology remain original6b.",
+    "Native connection NAME+generation, fullrecord quantum, predicted Decimal VALUE semantics, original cut0 and NOW12/4s/ClockSnapshot unchanged.",
+    "Raw descriptor preconditions and no-masking correctly protect the newly added storage reads."
+  ],
+  "not_run": [
+    "No source/test/HF edits",
+    "No project/test imports",
+    "No author static rerun/PG/native/Docker/router"
+  ],
+  "limits": [
+    "Same integrated review remains OPEN for minimal participant guard and runner completion only.",
+    "Original SOURCE_OPEN artifact and source/native REDs remain immutable; all37 nativeUNRUN and PGNOTRUN.",
+    "Prior actual postFULL ClockSnapshot/CODEC cause remains separate UNKNOWN/unfixed.",
+    "No full library tamper fix, SourceREADY/default/financial/phase acceptance claimed."
+  ]
+}

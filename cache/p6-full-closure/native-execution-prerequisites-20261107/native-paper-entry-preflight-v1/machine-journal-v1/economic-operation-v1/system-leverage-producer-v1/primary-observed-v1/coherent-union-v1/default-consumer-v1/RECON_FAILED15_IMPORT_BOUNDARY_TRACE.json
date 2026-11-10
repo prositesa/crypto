@@ -1,0 +1,116 @@
+{
+  "reviewer": "/root/recon_takeover",
+  "status": "SPECIFIC_AT_IMPORT_REFUSAL_CONCERN_REFUTED_ON_CURRENT_IMMUTABLE_SOURCE_NO_FIX_PROPOSED",
+  "head": "69f9e1f2a48f0024ddc973b78375779b1b14aca0",
+  "fixture_head": "0119b8728d605e38764809b06e5990db9d2028c1",
+  "fixture_review_sha256": "361fd618cd24bb85f36b4c99f94c95073ead7ece60b132a56c045587f535372c",
+  "source_pins": [
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "sha256": "c1e8cc33179d5f8a0192ce4073c0ea9249bdde445d5a3641cfdfb2966c0fa4d9",
+      "exact0119": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "da46f67079ca80be0ec58f98002c0eb23f1fbdb3daf0c2b1a14b83fa10ef3d55",
+      "exact0119": true
+    },
+    {
+      "path": "src/trader/admin/ctl/paper_clock_binding.py",
+      "sha256": "07244f8a59275446d195187bda680e61961781ff2192016c707db84a6dde0cdb",
+      "exact0119": true
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "sha256": "4b42241e67993102e96eaae093164de999f059dd26c18a9c96f1dc546b43652c",
+      "exact0119": true
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_bootstrap.py",
+      "sha256": "ce1c2e14cb8c27a8a0007397981fced4d47cbc60d5586e737aa4dad381b45564",
+      "exact0119": true
+    }
+  ],
+  "question": "Can the14 current cold target mutations cause intended original Service bridge refusal DURING first bootstrap import, before consumer assignment, making old assert consumer isNotNone invalid?",
+  "answer": "No intended AT_IMPORT refusal in actual current code. All these target refusals occur after first execution_bootstrap import returns, either constructor or explicit hub_reads. No source/test change for this hypothesis.",
+  "actual_topology": {
+    "bootstrap": "execution_bootstrap876lines; module body only imports/definitions/TYPE_CHECKING. No _complete_service_paper_operations/producer_declaration/EOF operation call. Last top-level node ProductionExecutionBootstrap. No class-level executable data call to service guard.",
+    "actual_service_EOF": "paper_service does have original _complete_native_paper_service then fixed bridge declare at its EOF. Both children explicitly import/complete paper_service and bindings BEFORE applying any donor, so first bootstrap import does not rerun these initializers.",
+    "first_service_guard": "ProductionExecutionBootstrap.__init__266 invokes _paper_service_operations199. Other uses336/358/366/383/401/419/433/552 are method bodies, not import-time operations. Future annotations do not fetch the mutated service fields.",
+    "module_donation": "Donated module subclass only adds properties for _PAPER_SERVICE_BRIDGE_ORIGINALS/_PaperServiceProviderDeclaration. Ordinary import of modules and ExecutionStoreRuntime attribute does not ask those properties. Constructor then checks exact ModuleType/sys.modules first and refuses before their getters."
+  },
+  "per_case": [
+    {
+      "cases": [
+        "ctor_code",
+        "start_code",
+        "close_code"
+      ],
+      "count": 3,
+      "stage": "AFTER consumer bound; constructor->__paper_service_operations->original fixed Store/binding require->Service operations original function Code check",
+      "refusal": "PAPER_SERVICE_ORIGINAL_DEFINING_OPERATION_REQUIRED; donor0"
+    },
+    {
+      "cases": [
+        "runtime_getter",
+        "clock_getter",
+        "market_getter"
+      ],
+      "count": 3,
+      "stage": "AFTER consumer bound; same constructor path->original Service class surface/property identity check",
+      "refusal": "PAPER_SERVICE_ORIGINAL_DEFINING_OPERATION_REQUIRED; donor0"
+    },
+    {
+      "cases": [
+        "bridge_alias"
+      ],
+      "count": 1,
+      "stage": "AFTER consumer bound; constructor->fixed Store bridge current checks actual binding export against original bridge before invoke",
+      "refusal": "PAPER_SERVICE_ORIGINAL_BRIDGE_REQUIRED; ValueError caught, donor0"
+    },
+    {
+      "cases": [
+        "require_alias"
+      ],
+      "count": 1,
+      "stage": "AFTER consumer bound; constructor->original binding bridge.require checks actual Service exported require identity before invoke",
+      "refusal": "PAPER_SERVICE_ORIGINAL_DEFINING_REQUIRE_REQUIRED; RuntimeError caught, donor0"
+    },
+    {
+      "cases": [
+        "hub_listing_code",
+        "hub_wait_code"
+      ],
+      "count": 2,
+      "stage": "AFTER consumer bound and actual constructor; explicit consumer._paper_service_operations().hub_reads(hub)->original Session require.current checks original MarketHub listing/wait function Code roles",
+      "refusal": "PAPER_HUB_ORIGINAL_READS_REQUIRED; donor0"
+    },
+    {
+      "cases": [
+        "md16_age_code",
+        "md16_getter"
+      ],
+      "count": 2,
+      "stage": "AFTER consumer bound and actual constructor; explicit Hub reads->Session current->original Universe require checks original MD16 function/getter Code roles",
+      "refusal": "PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED; donor0"
+    },
+    {
+      "cases": [
+        "module_binding",
+        "module_store"
+      ],
+      "count": 2,
+      "stage": "_MODULE_CONSUMER import returns and binds consumer. Actual constructor _paper_service_operations rejects changed module type before fields; inner catch therefore covers intended refusal.",
+      "refusal": "PAPER_SERVICE_BRIDGE_ORIGINALS_REQUIRED; RuntimeInputsUnavailableError/donor0"
+    }
+  ],
+  "assertion_disposition": "Keep original cold absent assertion before donor, donor0, storeNone, consumer-isNotNone, original restoration and genuine healthy construction/retirement oracles unchanged. An unrelated import/setup failure is a real test RED, not automatically an intended guarded negative.",
+  "static_not_native": "This is exact Code/AST call-order qualification only, not a test execution. Actual corrected14 cold and positive constructor remain pending Root native. Hypothesized Bootstrap EOF guard must not be confused with existing preloaded Service EOF.",
+  "not_performed": [
+    "No source/test/HF edits",
+    "No project/test imports",
+    "No PG/native/Docker/router",
+    "No passed-scope replay"
+  ],
+  "findings": []
+}

@@ -1,0 +1,94 @@
+diff --git a/tests/unit/service/test_default_paper_bootstrap.py b/tests/unit/service/test_default_paper_bootstrap.py
+index 18655a7ce..a40ee1dcf 100644
+--- a/tests/unit/service/test_default_paper_bootstrap.py
++++ b/tests/unit/service/test_default_paper_bootstrap.py
+@@ -7,6 +7,7 @@ actual Store. It does not claim a completed default startup or promote test port
+ from __future__ import annotations
+ 
+ import asyncio
++import json
+ import os
+ import sys
+ from contextlib import contextmanager
+@@ -343,6 +344,35 @@ def _first_actual_service_start() -> Iterator[list[str]]:
+         assert tuple(monitor.get_tool(index) for index in range(6)) == previous
+ 
+ 
++def _retirement_observation(owner: ProductionExecutionBootstrap) -> dict[str, object]:
++    """Failure-only metadata from retained original Tasks; no financial/root payload."""
++    result: dict[str, object] = {}
++    for name, task in (
++        ("paper_close", owner._paper_close),
++        ("paper_startup", owner._paper_startup),
++        ("paper_public_read", owner._paper_public_read),
++        ("reaping", owner._reaping),
++    ):
++        if task is None:
++            result[name] = "ABSENT"
++        elif not task.done():
++            result[name] = "PENDING"
++        elif task.cancelled():
++            result[name] = "CANCELLED"
++        else:
++            failure = task.exception()
++            result[name] = "SUCCEEDED" if failure is None else type(failure).__name__
++    result.update(
++        service_original=type(owner._paper_service) is NativePaperService,
++        read_release_ready=owner._read_opener.release_ready,
++        stream_release_ready=owner._stream_opener.release_ready,
++        profile_release_ready=owner._profile.release_ready,
++        workers_retired=owner.workers_retired,
++        disposal_ready=owner.disposal_ready,
++    )
++    return result
++
++
+ def test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root(
+     tmp_path: Path,
+     monkeypatch: pytest.MonkeyPatch,
+@@ -388,8 +418,14 @@ def test_actual_default_runtime_reaches_one_original_paper_constructor_without_l
+                         # The deliberate original-start cancellation remains an
+                         # actual retirement failure, never a false READY result.
+                         if cut_seen:
+-                            with pytest.raises(BaseExceptionGroup):
+-                                await context.__aexit__(None, None, None)
++                            try:
++                                with pytest.raises(BaseExceptionGroup):
++                                    await context.__aexit__(None, None, None)
++                            except BaseException as error:
++                                raise AssertionError(
++                                    "DEFAULT_PAPER_RETIREMENT_OBSERVATION "
++                                    + json.dumps(_retirement_observation(owner), sort_keys=True)
++                                ) from error
+                         else:
+                             await context.__aexit__(None, None, None)
+                     assert owner.workers_retired
+@@ -456,6 +492,7 @@ def test_actual_read_ops_refuse_foreign_receiver_or_clock_before_any_donated_get
+ 
+ _COLD_CONSUMER = r"""
+ import asyncio
++import inspect
+ from pathlib import Path
+ import sys
+ sys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]
+@@ -478,6 +515,10 @@ def donor(*args,**kwargs):
+     _UID_DONOR.append(True)
+     raise AssertionError('donated consumer callback executed')
+ 
++async def async_donor(*args,**kwargs):
++    _UID_DONOR.append(True)
++    raise AssertionError('donated async consumer callback executed')
++
+ with actual_core(Path(sys.argv[2]),clock) as (settings,store,writer):
+     async def scenario():
+         async with actual_unstarted_public_source(clock) as source:
+@@ -517,7 +558,8 @@ with actual_core(Path(sys.argv[2]),clock) as (settings,store,writer):
+                 assert target.__closure__ is None
+                 before=target.__code__
+                 target.__globals__['_UID_DONOR']=called
+-                target.__code__=donor.__code__
++                replacement=async_donor if inspect.iscoroutinefunction(target) else donor
++                target.__code__=replacement.__code__
+             elif damage=='md16_getter':
+                 original.fget.__globals__['_UID_DONOR']=called
+                 before=original.fget.__code__

@@ -1,0 +1,210 @@
+{
+ "label": "DIAG-COHERENT-PAPER93-69F9E1F2-ARM-A",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation-instrument]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "e3aa60e59fffb52cbc5f41b3476003791e30879078d0b1f3a86aa5f86271b1fe",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             domain._copy_market_value(value, kind)",
+    "E             ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+    "E           File \"<tmp>\", line N, in _copy_market_value",
+    "E             return cast(\"T\", _clone(value))",
+    "E                              ~~~~~~^^^^^^^",
+    "E           File \"<tmp>\", line N, in _clone",
+    "E             return operation(value, kind)",
+    "E           File \"<tmp>\", line N, in copy",
+    "E             return cast(\"Callable[..., object]\", kind)(**raw)",
+    "E                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^",
+    "E           File \"<string>\", line N, in __init__",
+    "E           File \"<tmp>\", line N, in __post_init__",
+    "E             _checked_fields(self)",
+    "E             ~~~~~~~~~~~~~~~^^^^^^",
+    "E           File \"<tmp>\", line N, in _checked_fields",
+    "E             object.__setattr__(value, item.name, _typed(getattr(value, item.name), hints[item.name]))",
+    "E                                                  ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E           File \"<tmp>\", line N, in _typed",
+    "E             raise TypeError(\"an exact original native field type is required\")",
+    "E         TypeError: an exact original native field type is required",
+    "E",
+    "E         During handling of the above exception, another exception occurred:",
+    "E",
+    "E         Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'checked market\\' in str(error), str(error)",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError: an exact original native field type is required",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-B', '-X', 'utf8', '-c', '\\nimport sys\\nfrom pathlib import Path\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.domain.test_checked_market_copy import _instrument, _schedule\\nfrom trader_domain import market_source as d"
+   ]
+  },
+  {
+   "id": "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation-schedule]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "f45f2b6021a2fe035f04f73e886ffe814f75f011fcc749678a656870a913485d",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             domain._copy_market_value(value, kind)",
+    "E             ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+    "E           File \"<tmp>\", line N, in _copy_market_value",
+    "E             return cast(\"T\", _clone(value))",
+    "E                              ~~~~~~^^^^^^^",
+    "E           File \"<tmp>\", line N, in _clone",
+    "E             return operation(value, kind)",
+    "E           File \"<tmp>\", line N, in copy",
+    "E             return cast(\"Callable[..., object]\", kind)(**raw)",
+    "E                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^",
+    "E           File \"<string>\", line N, in __init__",
+    "E           File \"<tmp>\", line N, in __post_init__",
+    "E             _checked_fields(self)",
+    "E             ~~~~~~~~~~~~~~~^^^^^^",
+    "E           File \"<tmp>\", line N, in _checked_fields",
+    "E             object.__setattr__(value, item.name, _typed(getattr(value, item.name), hints[item.name]))",
+    "E                                                  ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E           File \"<tmp>\", line N, in _typed",
+    "E             raise TypeError(\"an exact original native field type is required\")",
+    "E         TypeError: an exact original native field type is required",
+    "E",
+    "E         During handling of the above exception, another exception occurred:",
+    "E",
+    "E         Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'checked market\\' in str(error), str(error)",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError: an exact original native field type is required",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-B', '-X', 'utf8', '-c', '\\nimport sys\\nfrom pathlib import Path\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.domain.test_checked_market_copy import _instrument, _schedule\\nfrom trader_domain import market_source as d"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "58e6cb8319cb21e59d32a8df6f4a8c8f4b8832ed6d2a03a4007794063dff7c8f",
+   "lines": [
+    "E       asyncio.exceptions.CancelledError"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[close_code]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "dbc68f5e341b4412c18478578e76e6e170b1465a139a35e3fffa61e527ea5a82",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             asyncio.run(scenario())",
+    "E             ~~~~~~~~~~~^^^^^^^^^^^^",
+    "E           File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+    "E             return runner.run(main)",
+    "E                    ~~~~~~~~~~^^^^^^",
+    "E           File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+    "E             return self._loop.run_until_complete(task)",
+    "E                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+    "E           File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+    "E             return future.result()",
+    "E                    ~~~~~~~~~~~~~^^",
+    "E           File \"<string>\", line N, in scenario",
+    "E             target.__code__=donor.__code__",
+    "E             ^^^^^^^^^^^^^^^",
+    "E         DeprecationWarning: Assigning a code object of non-matching type is deprecated (e.g., from a generator to a plain function)",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.support.native_paper_cold import (\\n    actual_core,actual_unstarted_public_source)\\nfrom tr"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[hub_wait_code]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "5ae676e3cdd8f2b4b0eb96ba92afccfb43412723db249b44f258118b13649071",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             asyncio.run(scenario())",
+    "E             ~~~~~~~~~~~^^^^^^^^^^^^",
+    "E           File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+    "E             return runner.run(main)",
+    "E                    ~~~~~~~~~~^^^^^^",
+    "E           File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+    "E             return self._loop.run_until_complete(task)",
+    "E                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+    "E           File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+    "E             return future.result()",
+    "E                    ~~~~~~~~~~~~~^^",
+    "E           File \"<string>\", line N, in scenario",
+    "E             target.__code__=donor.__code__",
+    "E             ^^^^^^^^^^^^^^^",
+    "E         DeprecationWarning: Assigning a code object of non-matching type is deprecated (e.g., from a generator to a plain function)",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.support.native_paper_cold import (\\n    actual_core,actual_unstarted_public_source)\\nfrom tr"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[start_code]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "1e5eaf82410f7c341db3550e4f483259ea0466926a3115ebca22228791186bea",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             asyncio.run(scenario())",
+    "E             ~~~~~~~~~~~^^^^^^^^^^^^",
+    "E           File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+    "E             return runner.run(main)",
+    "E                    ~~~~~~~~~~^^^^^^",
+    "E           File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+    "E             return self._loop.run_until_complete(task)",
+    "E                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+    "E           File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+    "E             return future.result()",
+    "E                    ~~~~~~~~~~~~~^^",
+    "E           File \"<string>\", line N, in scenario",
+    "E             target.__code__=donor.__code__",
+    "E             ^^^^^^^^^^^^^^^",
+    "E         DeprecationWarning: Assigning a code object of non-matching type is deprecated (e.g., from a generator to a plain function)",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.support.native_paper_cold import (\\n    actual_core,actual_unstarted_public_source)\\nfrom tr"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "f7b4aaac5b4893acacfb23206bd8a72e70ae474eecfac39808db5b06935270cb",
+   "lines": [
+    "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_connection_name_generation_and_full_record_cannot_drift[connection_name]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "8e70c9608285ca0c905a34ca00c775b24f2fe1064c0f0af97f7d812997b69a97",
+   "lines": [
+    "E           StopIteration",
+    "E           RuntimeError: generator raised StopIteration"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__dict__]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "d6dc32a8701af020db3893f81c4a816d4a47747784d9599f6804d9eb719fc57a",
+   "lines": [
+    "E               AttributeError: attribute '__dict__' of 'type' objects is not writable"
+   ]
+  }
+ ]
+}

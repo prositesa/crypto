@@ -1,0 +1,33 @@
+{
+  "status": "TWO_ASSIGNMENT_SOURCE_REPAIR_PROPOSAL_ONLY_NO_TRACKED_EDITS",
+  "source_head": "1152f1128eb72c89386b805f06a1854b7f5bc1a5",
+  "diagnostic": "O1152.json",
+  "diagnostic_sha256": "ac20392ff4c2b6e7938c565b21a34c48770dceae9af7762a170a57aa65d0688f",
+  "changes": [
+    {
+      "file": "src/trader/marketdata/__init__.py",
+      "function": "_paper_read_declare",
+      "line": 120,
+      "before": "absent = object()",
+      "after": "absent = context[3][3]",
+      "justification": "Exact original parent kind_image absence marker already closed at defining completion; use same marker when storing and checking absent class slots."
+    },
+    {
+      "file": "src/trader/marketdata/__init__.py",
+      "function": "_paper_read_require",
+      "line": 195,
+      "before": "absent = object()",
+      "after": "absent = context[3][3]",
+      "justification": "Exact original parent kind_image absence marker already closed at defining completion; use same marker when storing and checking absent class slots."
+    }
+  ],
+  "unchanged": [
+    "All original MRO/namespace length/member/Code/globals/closure/default checks",
+    "Original11-field child origin tuple ABI and indices",
+    "Fixed2 definitions/four zeroarg roles/physical producer and all clock/Source permissions",
+    "Existing36+5 selectors/cold subjects/assertions; all native UNRUN"
+  ],
+  "grade": "HOST3.14.6 exact failed original import/slot comparator measured; native3.14.8 collection failure line233 matches, native class locals not independently measured",
+  "no_evidence_for": "Lazy annotation or classdict mutation in measured HOST reproduction",
+  "regression": "Existing healthy original import/once declarations/restored real graph and holder donation controls become collectable; do not add a synthetic mirror merely to restate unchanged comparator."
+}

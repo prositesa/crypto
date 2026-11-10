@@ -1,0 +1,36 @@
+{
+  "grade": "HOST_NEW_FOREIGN_KEYS4_ONLY_NOT_NATIVE",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "checks": [
+    {
+      "subject": "instrument",
+      "damage": "annotation_key",
+      "donor_calls": 0,
+      "actual_original_refusal_and_restoration": true
+    },
+    {
+      "subject": "instrument",
+      "damage": "field_map_key",
+      "donor_calls": 0,
+      "actual_original_refusal_and_restoration": true
+    },
+    {
+      "subject": "schedule",
+      "damage": "annotation_key",
+      "donor_calls": 0,
+      "actual_original_refusal_and_restoration": true
+    },
+    {
+      "subject": "schedule",
+      "damage": "field_map_key",
+      "donor_calls": 0,
+      "actual_original_refusal_and_restoration": true
+    }
+  ],
+  "source_sha256": "64608b45dc8252b1c916355d78465c6c36233ccc72f63aa442c4a6b7de5b2326",
+  "test_sha256": "18eb13debeadf51c3e6562d27c2b8526ad3fbb4a87be0efbd134d52e1825ecb0",
+  "source_test_held": true,
+  "extraction": "Actual original cold program AST; removed ONLY test-module helper import, injected ONLY original two DATA builders and their original parser/Domain imports. No modified subject branch/assertion.",
+  "old_seven": "NOT rerun; old HOST7+7 baseline/remedy and strict6 retained separately",
+  "native": "Successor47UNRUN; actualold35PASS2FAIL retained; no pytest/native/ARM/performance/ENTRY acceptance"
+}

@@ -1,0 +1,29 @@
+{
+ "format": "claude.si9-route-b-source-current.v1",
+ "historical_record": {
+  "path": "CLAUDE_SI9_ROUTE_B_SOURCE_IMPL_AND_REVIEW.json",
+  "sha256": "7e476d595f3483f77726d9189f7d273d6aefc6c6db21675226b30a5997e06365",
+  "describes": "ead2d20a2 implementation + its independent review (BLOCKING 1); kept unchanged"
+ },
+ "current_source": {
+  "branch": "claude/p6-si9-routeb",
+  "head": "4e83afa6ad4178605db8e276e693f835f1ea305e",
+  "tree": "32107ec91842",
+  "frozen_worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-routeb-4e83"
+ },
+ "commits_after_review": [
+  "54514340b judge: required evidence, image/kit binding, two-pass retire (review BLOCKING closed; 29/29 mutants RED)",
+  "f2fd046a2 measured step-4 state-name pins (pushed with a stale scaffold assertion; no evidence)",
+  "4e83afa6a scaffold asserts the measured pins"
+ ],
+ "receipts": {
+  "PRE-routeb-5451-A/B": "RED 2363 passed, 1 failed (then-unpinned measurement test), 1 skipped each; retained",
+  "PRE-routeb-4e83-A/B": "GREEN 2364 passed, 1 skipped, 0 failed each; .cache/claude-85437152/si9/PRE-routeb-4e83/"
+ },
+ "open": [
+  "Root 01:18 PRE-EFFECT retire finding: fix in progress on the same branch (successor head pending)",
+  "kit rendering + adversarial review",
+  "si9b_judge.py driver",
+  "review (e) U6 exact stderr, (f) extra Q3 observe slot"
+ ]
+}

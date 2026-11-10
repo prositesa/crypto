@@ -1,0 +1,37 @@
+{
+  "checks": [
+    {
+      "args": [
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/market_source.py",
+        "tests/unit/domain/test_checked_market_copy.py"
+      ],
+      "returncode": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "ruff",
+        "check",
+        "src/trader_domain/market_source.py",
+        "tests/unit/domain/test_checked_market_copy.py"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "mypy",
+        "src/trader_domain/market_source.py",
+        "tests/unit/domain/test_checked_market_copy.py"
+      ],
+      "returncode": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ]
+}

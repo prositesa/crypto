@@ -1,0 +1,29 @@
+{
+  "reviewer": "/root/recon_takeover",
+  "status": "CLOSED0_FIXED_DELTA_SENTINEL_SOURCE_ONLY_NOT_NATIVE_ACCEPTANCE",
+  "head": "e4a994944b3004837c5858c3e22a58d47727ca4e",
+  "tree": "99d5a6ce9bf76e3d030af3287f9cbaefa615d34a",
+  "base": "1152f1128eb72c89386b805f06a1854b7f5bc1a5",
+  "mfix_sha256": "c928abe1ac635e89200d62eded117d9f73d3de0a9050315f65c741e926396171",
+  "mh_sha256": "6ca32a31f64d0b0eefac391bf66f5f29e703fa70647d92dbb0591c5af7dd7e24",
+  "source_sha256": "2c33ed735f743640c0b531f34e01b4d5c80d74cca6f463d88a586442b5b93a05",
+  "mistake": "Reviewer a889 missed distinct missing-slot markers. Actual original1152 native COLLECTION_RED executed0 tests refutes that source conclusion; original report/hash retained HISTORICAL_REFUTED, not upgraded.",
+  "cause": "Declaration recorded missing inherited slots with a fresh local object; require compared another fresh local object, so a healthy missing slot necessarily mismatched. No lazy annotation cause inferred.",
+  "fix": "Both declaration and require now use exact original marker context[3][3], created once by original factory and already part of parent class-definition image. No omitted comparison, changed class/MRO/slot/Code/closure/default or generic scope.",
+  "independent_proofs": {
+    "whole_module_AST_inverse_exact_after_only2assignment_reverts": true,
+    "src_tests_diff_exact_one_parent_module": [
+      "src/trader/marketdata/__init__.py"
+    ],
+    "all_other_source_tests_and41selectors_unchanged": true,
+    "host154_before_after_sha_dicts_independently_equal": true,
+    "host_imported_sources": 154
+  },
+  "host_evidence": "Reused author actual supported CP3.14.6 pure Universe/Hub import and both genuine issued-origin returns. No fake platform, fcntl workaround, runtime/Source acceptance inferred; no repeat import by reviewer.",
+  "findings": [],
+  "limits": [
+    "All41 native cases UNRUN on fixedsource; prior collection RED preserved.",
+    "This is tiny samebatch fixed-delta source closure only; no current default/ENTRY/Funding/phase/gate/merge acceptance.",
+    "No source/HF/test edits, no imports/gates/native by reviewer."
+  ]
+}

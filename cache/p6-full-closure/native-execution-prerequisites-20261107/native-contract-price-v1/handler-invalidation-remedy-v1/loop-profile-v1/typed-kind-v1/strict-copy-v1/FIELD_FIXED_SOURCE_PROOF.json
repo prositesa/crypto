@@ -1,0 +1,107 @@
+{
+  "grade": "FIELD_FIXED_SOURCE_ONLY_NO_NATIVE_OR_SPEED_ACCEPTANCE",
+  "base": "e7cb9e6e537faa12449c5cb5d932d5880bbf98e0",
+  "successor_claim": "8379d1a65",
+  "source_sha256": "edbc5ce959a335b798d6ceef579b52b4255a0c4c7285b1f0276e17cd307696df",
+  "test_sha256": "92f31e044b80fa6a40f8a72310a705218184456c0226a8a1dddfd0718eadedc0",
+  "Root_WIP_bytes_preserved_after_HF_only_claim": true,
+  "actual_source_functions_changed_vs_e7": [
+    "_checked_market_class_definition",
+    "_require_checked_market_class"
+  ],
+  "all_other_e7_source_functions_classes_exact": true,
+  "all_original_baseline_top_nodes_inverse_exact": [
+    "OriginalTimeBasis",
+    "MarketSeriesSource",
+    "MarketSourcePublishStatus",
+    "MarketControlKind",
+    "_typed",
+    "_model_fields",
+    "_same_native",
+    "_clone",
+    "_copy_market_value",
+    "_checked_fields",
+    "_CheckedValue",
+    "OwnedListing",
+    "OwnedRiskListing",
+    "OwnedSession",
+    "OwnedSchedule",
+    "OwnedInstrument",
+    "OwnedConnection",
+    "OwnedBook",
+    "OwnedContractPrice",
+    "OwnedSeries",
+    "OwnedInvalidation",
+    "MarketSourceFrame",
+    "MarketSourceRead",
+    "MarketQualityPass",
+    "MarketSourceWriter",
+    "_SourceFamily",
+    "_ProducerInvocation",
+    "_ListingUpdate",
+    "_RiskListingUpdate",
+    "_ScheduleUpdate",
+    "_InstrumentUpdate",
+    "_ConnectionUpdate",
+    "_BookUpdate",
+    "_SeriesUpdate",
+    "_SeriesContractPriceUpdate",
+    "_WatchUpdate",
+    "_SeriesBindingUpdate",
+    "_QualityUpdate",
+    "_NativeQualityUpdate",
+    "_InvalidationUpdate",
+    "_ProducerCompletion",
+    "_MarketDelta",
+    "_OperationSink",
+    "_RiskListingValidationSink",
+    "_ProducerSlot",
+    "_SourceOperations",
+    "_make_native_quality_operation_binding",
+    "_series_with_contract_price"
+  ],
+  "old_test_functions_exact_except_only_three_cold_parameter_additions": true,
+  "original_cold_program_inverse_exact_after_removing_only_two_new_Field_branches": true,
+  "checker_role": "Existing _make_checked_market_copy remains exacte7: _require_checked_market_class alias+FunctionType+Code/globals/closure/default witnesses checked before require_class(definition). No new helper/registry.",
+  "field_order": "Field kind/MRO/raw namespaces captured before spec getters at defining completion; all class surfaces rechecked before Field getattr and fields(kind), including fields() implicit _field_type. Original constructors/generic paths retained.",
+  "selectors": [
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_checked_copy_detaches_full_values_with_exact_original_constructor_count",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_original_and_independent_capture_cannot_mutate_each_others_contract_or_mark",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_full_147_session_schedule_and_receipts_are_detached_in_both_directions",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_61_distinct_contract_values_keep_every_declared_original_without_sharing",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores",
+      "cases": 24
+    },
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore",
+      "cases": 6
+    }
+  ],
+  "native_case_count": 37,
+  "native": "ALL_UNRUN",
+  "old_host_evidence_reused_not_rerun": {
+    "HOST_BASELINE.json": "bf91df10b446c9693dbf69e08df033ef198581095136ccd16bba2f095f02f6a5",
+    "HOST_REMEDY.json": "ac72cdc821d23a083a42bc7fae5925ea4f6f3e8420daa591adb325be7862cf4b",
+    "HOST_NEW6_AND_COLD_AST.json": "9fac15d79373e211680fec783f134c1afb60220d165b3345120a2d3ae7825d55"
+  },
+  "new_HOST_Field6": {
+    "path": "FIELD_HOST_NEW6.json",
+    "sha256": "b9df73d958f52a9567fea1878cee269854a5751670b966cc224b18a460f62b4e",
+    "grade": "HOST_NEW_FIELD_SIX_ORIGINAL_CONTROL_BODIES_ONLY_NOT_NATIVE"
+  },
+  "current_statics": "Root-reported Ruff/format/Mypy2 GREEN on exact handed-off two WIP hashes; UID made NO source/test edit and did not replay these passed checks.",
+  "limits": "No PG/native/performance/TCP/ENTRY acceptance; whole current source/dependencies/affected/native/gates/finalphase remain OPEN."
+}

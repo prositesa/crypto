@@ -1,0 +1,33 @@
+{
+  "python": "CPython3.14.6 actual project venv",
+  "measurement": "fixed original native Domain class fields only; no test/conftest import",
+  "rows": [
+    {
+      "kind": "OwnedInstrument",
+      "initial_virtual_annotator": "function",
+      "delete_annotations_sets_annotator_none": true,
+      "read_after_delete_empty_new_dict": true,
+      "set_annotations_retains_annotator_none": true,
+      "virtual_setter_removes_original_raw_annotate_func": true,
+      "test_restoration": "restore original annotator, exact original annotations dict, then exact captured raw __annotate_func__ entry"
+    },
+    {
+      "kind": "OwnedSchedule",
+      "initial_virtual_annotator": "function",
+      "delete_annotations_sets_annotator_none": true,
+      "read_after_delete_empty_new_dict": true,
+      "set_annotations_retains_annotator_none": true,
+      "virtual_setter_removes_original_raw_annotate_func": true,
+      "test_restoration": "restore original annotator, exact original annotations dict, then exact captured raw __annotate_func__ entry"
+    }
+  ],
+  "source_permission": "metadata only; no cache flag/private C memory assumption",
+  "preparation_failures": [
+    "bare CPython import missing pydantic; supported project venv used",
+    "first HOSTnew6 restoration omitted removed raw __annotate_func__; original namespace guard refused; exact test restoration corrected",
+    "initial Ruff15branches16complexity corrected in same2helpers without waiver",
+    "Mypy2 descriptor narrowing fixed only casts after actualtypeguard",
+    "final format check found CRLF normalization; source held during Root patch read before formatting"
+  ],
+  "native": "35PASS2FAIL retained; no authornative/PG"
+}

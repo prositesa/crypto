@@ -1,0 +1,180 @@
+{
+  "status": "SOURCE_INPUT_IDENTITY_AND_STATIC_AST_ONLY",
+  "stage_tree": "f27731596a9d492a7339ceeaf4e5a7a4a6d1c140",
+  "counts": {
+    "e4_tracked": 2560,
+    "incoming_tracked": 2558,
+    "union_tracked": 2561,
+    "exact_funding_files": 2,
+    "merged_doc_files": 3,
+    "all_other_tracked_exact_e4": 2556,
+    "product_src_files": 757,
+    "test_files": 1679,
+    "consumer_cases": 41,
+    "funding_cases": 40
+  },
+  "changed_paths_vs_e4": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader/sys/service/paper_funding.py",
+    "tests/unit/service/test_paper_funding_cut_currentness.py"
+  ],
+  "consumer_manifest": [
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_key_selection_keeps_every_supported_listed_contract_not_reference_or_watch_limit",
+      "cases": 1,
+      "line": 115,
+      "whole_file_blob": "5346f06b992cfa94854d8e4c862ea52285f9f92f"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_unsupported_universe_refuses_without_selecting_a_reference_fallback",
+      "cases": 2,
+      "line": 136,
+      "whole_file_blob": "5346f06b992cfa94854d8e4c862ea52285f9f92f"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_owner_missing_public_graph_creates_no_paper_or_live_inputs",
+      "cases": 1,
+      "line": 147,
+      "whole_file_blob": "5346f06b992cfa94854d8e4c862ea52285f9f92f"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cancelled_public_observer_keeps_same_original_readiness_until_physical_retirement",
+      "cases": 1,
+      "line": 173,
+      "whole_file_blob": "5346f06b992cfa94854d8e4c862ea52285f9f92f"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+      "cases": 1,
+      "line": 316,
+      "whole_file_blob": "5346f06b992cfa94854d8e4c862ea52285f9f92f"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_read_ops_refuse_foreign_receiver_or_clock_before_any_donated_getter",
+      "cases": 3,
+      "line": 373,
+      "whole_file_blob": "5346f06b992cfa94854d8e4c862ea52285f9f92f"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores",
+      "cases": 12,
+      "line": 556,
+      "whole_file_blob": "5346f06b992cfa94854d8e4c862ea52285f9f92f"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_defining_read_origins_refuse_before_first_downstream_import_and_restore_actual_graph",
+      "cases": 12,
+      "line": 688,
+      "whole_file_blob": "5346f06b992cfa94854d8e4c862ea52285f9f92f"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_consumer_module_type_is_checked_before_descriptor_and_restores",
+      "cases": 2,
+      "line": 759,
+      "whole_file_blob": "5346f06b992cfa94854d8e4c862ea52285f9f92f"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_only_two_completed_defining_origins_can_be_declared_once_and_actual_reads_continue",
+      "cases": 1,
+      "line": 828,
+      "whole_file_blob": "5346f06b992cfa94854d8e4c862ea52285f9f92f"
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_service.py::test_closed_service_consumer_origin_refuses_before_constructor_and_restores_real_owner",
+      "cases": 5,
+      "line": 884,
+      "whole_file_blob": "26c85f62716b0bfd1ebd66b488e794d40107f094"
+    }
+  ],
+  "funding_manifest": [
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_continuous_original_mark_advances_without_retimestamping_the_issued_cut",
+      "cases": 2,
+      "line": 191,
+      "whole_file_blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_history_reference_and_entire_body_remain_sealed",
+      "cases": 9,
+      "line": 288,
+      "whole_file_blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_real_same_material_rest_refresh_cannot_replace_the_issued_observation",
+      "cases": 1,
+      "line": 307,
+      "whole_file_blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_connection_name_generation_and_full_record_cannot_drift",
+      "cases": 4,
+      "line": 398,
+      "whole_file_blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_changed_real_stream_prediction_refuses_then_same_cut_restores_with_original_material",
+      "cases": 1,
+      "line": 435,
+      "whole_file_blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_data_slots_refuse_before_a_donated_property_and_restore",
+      "cases": 3,
+      "line": 459,
+      "whole_file_blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_changed_issued_snapshot_data_cannot_replace_the_original_clock_equality",
+      "cases": 1,
+      "line": 490,
+      "whole_file_blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_real_original_four_second_cut_horizon_does_not_renew_with_new_marks",
+      "cases": 1,
+      "line": 513,
+      "whole_file_blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_cold_contract_record_serializer_is_not_executed_by_native_material",
+      "cases": 2,
+      "line": 582,
+      "whole_file_blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_record_body_contains_all_twenty_original_fields",
+      "cases": 1,
+      "line": 615,
+      "whole_file_blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_record_storage_rejects_non_native_body_before_foreign_callbacks",
+      "cases": 9,
+      "line": 684,
+      "whole_file_blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores",
+      "cases": 3,
+      "line": 756,
+      "whole_file_blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_hub_only_record_is_qualified_before_the_original_equality",
+      "cases": 3,
+      "line": 783,
+      "whole_file_blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    }
+  ],
+  "readme_answers_and_precedence_exact_e4": true,
+  "existing_run_bounded_exact_reviewed_funding_supplier": true,
+  "retained_full_funding_inverse_sha256": "fa825696ebae1e163af8116979cf9734d36a0bf7e49a1385ea4e1c84db09fb4e",
+  "source_review_sha256": "0f119d119c543ba3d067f01e0b6aab9442d8d785c1758110747729ecdb007eba",
+  "reserved_request": false,
+  "effective_P5_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "no_author_PG_or_native": true,
+  "Root_e4_result": "26PASS15FAIL/CLEAN; Root failed15 fixture repair later;26retained",
+  "remaining": "Root current official pregate/input qualification/native40 and failed15; no operational/default/phase readiness"
+}

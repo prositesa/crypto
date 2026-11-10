@@ -1,0 +1,54 @@
+{
+  "status": "ACTUAL_NATIVE84PASS9FAIL_NOT_QUALIFYING_OR_PHASE_ACCEPTANCE",
+  "head": "69f9e1f2a48f0024ddc973b78375779b1b14aca0",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "removed": true,
+  "stage_seconds": 271.5,
+  "groups": {
+    "Domain": {
+      "passed": 35,
+      "failed": 2,
+      "failed_selectors": [
+        "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation-instrument]",
+        "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores[annotation-schedule]"
+      ]
+    },
+    "Funding": {
+      "passed": 38,
+      "failed": 2,
+      "failed_selectors": [
+        "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_connection_name_generation_and_full_record_cannot_drift[connection_name]",
+        "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__dict__]"
+      ]
+    },
+    "Default": {
+      "passed": 11,
+      "failed": 4,
+      "failed_selectors": [
+        "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+        "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[start_code]",
+        "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[close_code]",
+        "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[hub_wait_code]"
+      ]
+    },
+    "Service": {
+      "passed": 0,
+      "failed": 1,
+      "failed_selectors": [
+        "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+      ]
+    }
+  },
+  "outcomes": {
+    "failed": 9,
+    "passed": 84
+  },
+  "raw_sha256": "8c873640bd73af6bcac6003a71e93442a4ed4125d43e40e8883291c156c7c9c3",
+  "causes_and_owners": {
+    "Domain2": "UID samecheckedcopy owner. Actual annotation change passed new class guard and constructor rejected later; do not weaken error oracle, measure virtual class annotations vs vars witness and fix before getter.",
+    "Funding2": "E11 samefunding owner. Connection-name fixture StopIteration and unwritable type.__dict__ mutation; preserve intended adversary/control, no drop/skip.",
+    "Default4": "Root owns test async Code-kind mismatch3 under -Werror and actual cancellation retirement path1. Read actual lifecycle before deciding product fix; no CancelledError suppression or false ready.",
+    "Service1": "E11 exact failedframe causal diagnosis. PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE point452; different from old negative-age, no guessed calibration/horizon/Clock policy relaxation."
+  },
+  "remaining": "Failed9 only after measured fixes/new relevant controls and exact coherent inputs; old84 retained. No PRIMARY/result/nonemptyS9/default or full phase acceptance."
+}

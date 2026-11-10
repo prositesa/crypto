@@ -1,0 +1,48 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-current-consumer-e4a9-arm",
+ "label": "DIAG-DEFAULT-SERVICE41-E4A9-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-DEFAULT-SERVICE41-E4A9-ARM-A",
+  "--",
+  "tests/unit/service/test_default_paper_bootstrap.py",
+  "tests/unit/service/test_native_paper_service.py::test_closed_service_consumer_origin_refuses_before_constructor_and_restores_real_owner"
+ ],
+ "before": {
+  "utc": "2026-11-10T00:28:07Z",
+  "head": "e4a994944b3004837c5858c3e22a58d47727ca4e",
+  "tree": "99d5a6ce9bf76e3d030af3287f9cbaefa615d34a",
+  "status_porcelain": [],
+  "tracked_files": 2560,
+  "tracked_index_sha256": "c1cec2bd9194b74186ce0ad6605ce4aba77d1595bf4efc757bedcc2b5e1c044b"
+ },
+ "after": {
+  "utc": "2026-11-10T00:34:01Z",
+  "head": "e4a994944b3004837c5858c3e22a58d47727ca4e",
+  "tree": "99d5a6ce9bf76e3d030af3287f9cbaefa615d34a",
+  "status_porcelain": [],
+  "tracked_files": 2560,
+  "tracked_index_sha256": "c1cec2bd9194b74186ce0ad6605ce4aba77d1595bf4efc757bedcc2b5e1c044b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[clock_getter]",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[close_code]",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[ctor_code]",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[hub_listing_code]",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[hub_wait_code]",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[market_getter]",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[md16_age_code]",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[md16_getter]",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[require_alias]",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[runtime_getter]",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[start_code]",
+  "RED DIAG-DEFAULT-SERVICE41-E4A9-ARM-A: router pytest-A: 15 strict finding(s); pytest-A {'failed': 15, 'passed': 26}; .cache/linux-gate/DIAG-DEFAULT-SERVICE41-E4A9-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

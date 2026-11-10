@@ -1,0 +1,319 @@
+{
+  "status": "EXACT_FULL_SOURCE_AND_STATIC_AST_ONLY_NO_NEW_CHECKS",
+  "stage_tree": "16a38cb30e59901e7c3989319c7ba576c8686fd6",
+  "counts": {
+    "fixture_tracked": 2562,
+    "copy_supplier_tracked": 2558,
+    "union_tracked": 2563,
+    "incoming_files_exact_copy": 2,
+    "doc_conflict_scope": 4,
+    "actual_doc_changes_vs0119": 3,
+    "all_other_tracked_exact0119": 2558,
+    "src_product_files": 757,
+    "test_files": 1681,
+    "copy37": 37,
+    "funding40": 40,
+    "failed15": 15,
+    "retained_consumer_whole41_blob": 41,
+    "all_non_doc_conflict_scope_exact0119": 2557
+  },
+  "copy37": [
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_checked_copy_detaches_full_values_with_exact_original_constructor_count",
+      "cases": 4,
+      "line": 105,
+      "blob": "40c0c6a63871f8c3ba54259c686d819a0195ca68"
+    },
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_original_and_independent_capture_cannot_mutate_each_others_contract_or_mark",
+      "cases": 1,
+      "line": 132,
+      "blob": "40c0c6a63871f8c3ba54259c686d819a0195ca68"
+    },
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_full_147_session_schedule_and_receipts_are_detached_in_both_directions",
+      "cases": 1,
+      "line": 158,
+      "blob": "40c0c6a63871f8c3ba54259c686d819a0195ca68"
+    },
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_61_distinct_contract_values_keep_every_declared_original_without_sharing",
+      "cases": 1,
+      "line": 174,
+      "blob": "40c0c6a63871f8c3ba54259c686d819a0195ca68"
+    },
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores",
+      "cases": 24,
+      "line": 317,
+      "blob": "40c0c6a63871f8c3ba54259c686d819a0195ca68"
+    },
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore",
+      "cases": 6,
+      "line": 345,
+      "blob": "40c0c6a63871f8c3ba54259c686d819a0195ca68"
+    }
+  ],
+  "funding40": [
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_continuous_original_mark_advances_without_retimestamping_the_issued_cut",
+      "cases": 2,
+      "line": 191,
+      "blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_history_reference_and_entire_body_remain_sealed",
+      "cases": 9,
+      "line": 288,
+      "blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_real_same_material_rest_refresh_cannot_replace_the_issued_observation",
+      "cases": 1,
+      "line": 307,
+      "blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_connection_name_generation_and_full_record_cannot_drift",
+      "cases": 4,
+      "line": 398,
+      "blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_changed_real_stream_prediction_refuses_then_same_cut_restores_with_original_material",
+      "cases": 1,
+      "line": 435,
+      "blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_data_slots_refuse_before_a_donated_property_and_restore",
+      "cases": 3,
+      "line": 459,
+      "blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_changed_issued_snapshot_data_cannot_replace_the_original_clock_equality",
+      "cases": 1,
+      "line": 490,
+      "blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_real_original_four_second_cut_horizon_does_not_renew_with_new_marks",
+      "cases": 1,
+      "line": 513,
+      "blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_cold_contract_record_serializer_is_not_executed_by_native_material",
+      "cases": 2,
+      "line": 582,
+      "blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_record_body_contains_all_twenty_original_fields",
+      "cases": 1,
+      "line": 615,
+      "blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_record_storage_rejects_non_native_body_before_foreign_callbacks",
+      "cases": 9,
+      "line": 684,
+      "blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores",
+      "cases": 3,
+      "line": 756,
+      "blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_hub_only_record_is_qualified_before_the_original_equality",
+      "cases": 3,
+      "line": 783,
+      "blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c"
+    }
+  ],
+  "failed15": [
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+      "cases": 1,
+      "line": 346,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[ctor_code]",
+      "cases": 1,
+      "line": 586,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[start_code]",
+      "cases": 1,
+      "line": 586,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[close_code]",
+      "cases": 1,
+      "line": 586,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[runtime_getter]",
+      "cases": 1,
+      "line": 586,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[clock_getter]",
+      "cases": 1,
+      "line": 586,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[market_getter]",
+      "cases": 1,
+      "line": 586,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[bridge_alias]",
+      "cases": 1,
+      "line": 586,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[require_alias]",
+      "cases": 1,
+      "line": 586,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[hub_listing_code]",
+      "cases": 1,
+      "line": 586,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[hub_wait_code]",
+      "cases": 1,
+      "line": 586,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[md16_age_code]",
+      "cases": 1,
+      "line": 586,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[md16_getter]",
+      "cases": 1,
+      "line": 586,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_consumer_module_type_is_checked_before_descriptor_and_restores[binding]",
+      "cases": 1,
+      "line": 789,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_consumer_module_type_is_checked_before_descriptor_and_restores[store]",
+      "cases": 1,
+      "line": 789,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    }
+  ],
+  "whole_consumer41": [
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_key_selection_keeps_every_supported_listed_contract_not_reference_or_watch_limit",
+      "cases": 1,
+      "line": 116,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_unsupported_universe_refuses_without_selecting_a_reference_fallback",
+      "cases": 2,
+      "line": 137,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_owner_missing_public_graph_creates_no_paper_or_live_inputs",
+      "cases": 1,
+      "line": 148,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cancelled_public_observer_keeps_same_original_readiness_until_physical_retirement",
+      "cases": 1,
+      "line": 174,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+      "cases": 1,
+      "line": 346,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_read_ops_refuse_foreign_receiver_or_clock_before_any_donated_getter",
+      "cases": 3,
+      "line": 403,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores",
+      "cases": 12,
+      "line": 586,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_defining_read_origins_refuse_before_first_downstream_import_and_restore_actual_graph",
+      "cases": 12,
+      "line": 718,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_consumer_module_type_is_checked_before_descriptor_and_restores",
+      "cases": 2,
+      "line": 789,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_only_two_completed_defining_origins_can_be_declared_once_and_actual_reads_continue",
+      "cases": 1,
+      "line": 858,
+      "blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682"
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_service.py::test_closed_service_consumer_origin_refuses_before_constructor_and_restores_real_owner",
+      "cases": 5,
+      "line": 884,
+      "blob": "26c85f62716b0bfd1ebd66b488e794d40107f094"
+    }
+  ],
+  "all_literal_names_and_reserved_request_checked": true,
+  "readme_answers_exact0119": true,
+  "funding_and_defaulthelper_inputs_exact0119": true,
+  "changed_paths_vs0119": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader_domain/market_source.py",
+    "tests/unit/domain/test_checked_market_copy.py"
+  ],
+  "reuse_only": {
+    "copy_review": "a43d6ec6",
+    "copy_inverse": "611c1a98",
+    "funding_review": "0f119d11",
+    "funding_inverse": "fa825696",
+    "failed15_fixture": "ca7769fb",
+    "failed15_inverse": "86e7ccf9"
+  },
+  "no_source_semantic_edits": true,
+  "no_static_PG_native_replay": true,
+  "Root_next": "ONE current official DEFAULT fullaffectedPG then actual scopes; no acceptance from merge"
+}

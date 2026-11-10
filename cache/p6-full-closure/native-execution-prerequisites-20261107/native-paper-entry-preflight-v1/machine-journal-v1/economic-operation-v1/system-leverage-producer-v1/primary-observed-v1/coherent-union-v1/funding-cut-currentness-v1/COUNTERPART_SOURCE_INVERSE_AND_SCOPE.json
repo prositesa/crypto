@@ -1,0 +1,184 @@
+{
+  "old_functions": 15,
+  "exact_function_names": [
+    "_methods",
+    "_transport_state",
+    "_bundle_reader",
+    "_check",
+    "_point",
+    "_snapshot",
+    "_forecast",
+    "_age",
+    "NativePaperFunding.__init__",
+    "NativePaperFunding._origin",
+    "NativePaperFunding.refresh",
+    "NativePaperFunding.require_source",
+    "NativePaperFunding.close"
+  ],
+  "exact_function_count": 13,
+  "old_function_relative_order_exact": true,
+  "capture_declared_inverse_exact": true,
+  "validate_declared_inverse_exact": true,
+  "Issued_added_pairs_only_inverse_exact": true,
+  "forecast12_BODY_AND_BYTES_EXACT": true,
+  "manifest": [
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_continuous_original_mark_advances_without_retimestamping_the_issued_cut",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_history_reference_and_entire_body_remain_sealed",
+      "cases": 9
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_real_same_material_rest_refresh_cannot_replace_the_issued_observation",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_connection_name_generation_and_full_record_cannot_drift",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_changed_real_stream_prediction_refuses_then_same_cut_restores_with_original_material",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_data_slots_refuse_before_a_donated_property_and_restore",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_changed_issued_snapshot_data_cannot_replace_the_original_clock_equality",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_real_original_four_second_cut_horizon_does_not_renew_with_new_marks",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_cold_contract_record_serializer_is_not_executed_by_native_material",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_record_body_contains_all_twenty_original_fields",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_record_storage_rejects_non_native_body_before_foreign_callbacks",
+      "cases": 9
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_hub_only_record_is_qualified_before_the_original_equality",
+      "cases": 3
+    }
+  ],
+  "new_literal_functions": 13,
+  "whole_new_cases": 40,
+  "reserved_request_absent": true,
+  "product_sha256": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f",
+  "test_sha256": "6937d42c1edc340cd46d90960953889915f88865400a10e6986d95217cb1cc88",
+  "status": "ALL40_NATIVE_UNRUN_NO_PG_SOURCE_ONLY",
+  "frozen6b_seal_functions_exact": [
+    "_methods",
+    "_transport_state",
+    "_decimal_body",
+    "_history_body",
+    "_seal_pair",
+    "_history_current",
+    "_bundle_reader",
+    "_check",
+    "_point",
+    "_snapshot",
+    "_forecast",
+    "_age",
+    "NativePaperFunding.__init__",
+    "NativePaperFunding._origin",
+    "NativePaperFunding.refresh",
+    "NativePaperFunding.capture",
+    "NativePaperFunding.require_source",
+    "NativePaperFunding.close"
+  ],
+  "frozen6b_declared_changed": [
+    "NativePaperFunding.validate",
+    "_complete_pair_data_classes",
+    "_complete_pair_data_classes.current",
+    "_pair_material"
+  ],
+  "old22_test_whole_module_inverse_exact": true,
+  "old22_all_function_AST_and_literal_bytes_exact": 23,
+  "cold_child_script_syntax_valid": true,
+  "new_record_no_serializer_converter_or_dynamic_schema": true,
+  "appended_native_cases": 18,
+  "native": "ALL40_UNRUN",
+  "PG": "NOT_RUN",
+  "d160_product_functions_whole_AST_literal_exact": [
+    "_methods",
+    "_transport_state",
+    "_decimal_body",
+    "_history_body",
+    "_record_body",
+    "_pair_material",
+    "_seal_pair",
+    "_history_current",
+    "_bundle_reader",
+    "_check",
+    "_point",
+    "_snapshot",
+    "_forecast",
+    "_age",
+    "NativePaperFunding.__init__",
+    "NativePaperFunding._origin",
+    "NativePaperFunding.refresh",
+    "NativePaperFunding.capture",
+    "NativePaperFunding.require_source",
+    "NativePaperFunding.validate",
+    "NativePaperFunding.close",
+    "_record_storage_roles"
+  ],
+  "d160_only_changed_old_new_helpers": [
+    "_complete_pair_data_classes",
+    "_complete_pair_data_classes.current",
+    "_selected_record_body"
+  ],
+  "d160_test_functions_whole_AST_literal_exact_except_wrapper": [
+    "_published",
+    "_actual_wire",
+    "_later_mark",
+    "_cut",
+    "test_continuous_original_mark_advances_without_retimestamping_the_issued_cut",
+    "test_continuous_original_mark_advances_without_retimestamping_the_issued_cut.scenario",
+    "_one_history_change",
+    "test_original_history_reference_and_entire_body_remain_sealed",
+    "test_original_history_reference_and_entire_body_remain_sealed.scenario",
+    "test_real_same_material_rest_refresh_cannot_replace_the_issued_observation",
+    "test_real_same_material_rest_refresh_cannot_replace_the_issued_observation.scenario",
+    "_one_native_material_change",
+    "test_native_connection_name_generation_and_full_record_cannot_drift",
+    "test_native_connection_name_generation_and_full_record_cannot_drift.scenario",
+    "_mark_rate",
+    "test_changed_real_stream_prediction_refuses_then_same_cut_restores_with_original_material",
+    "test_changed_real_stream_prediction_refuses_then_same_cut_restores_with_original_material.scenario",
+    "test_original_data_slots_refuse_before_a_donated_property_and_restore",
+    "test_original_data_slots_refuse_before_a_donated_property_and_restore.scenario",
+    "test_changed_issued_snapshot_data_cannot_replace_the_original_clock_equality",
+    "test_changed_issued_snapshot_data_cannot_replace_the_original_clock_equality.scenario",
+    "test_real_original_four_second_cut_horizon_does_not_renew_with_new_marks",
+    "test_real_original_four_second_cut_horizon_does_not_renew_with_new_marks.scenario",
+    "test_cold_contract_record_serializer_is_not_executed_by_native_material.restored",
+    "test_native_record_body_contains_all_twenty_original_fields",
+    "test_native_record_body_contains_all_twenty_original_fields.scenario",
+    "test_native_record_storage_rejects_non_native_body_before_foreign_callbacks",
+    "test_native_record_storage_rejects_non_native_body_before_foreign_callbacks.scenario",
+    "test_nearer_native_record_storage_property_refuses_before_getter_then_restores",
+    "test_nearer_native_record_storage_property_refuses_before_getter_then_restores.scenario"
+  ],
+  "cold_wrapper_exact_inverse": true,
+  "cold_command_payload_cwd_and_timeout180_preserved": true,
+  "cold_child_script_AST_exact": true,
+  "existing_run_bounded_source_sha256": "12a76b3b2995a88d9e7963d3d5654ccaa8c9ef996761c0ee7babdc777556ce48",
+  "new_hub_only_cases": 3,
+  "prior37_payloads_oracles_held": true
+}

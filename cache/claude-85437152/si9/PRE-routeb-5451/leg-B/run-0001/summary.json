@@ -1,0 +1,95 @@
+{
+ "label": "PRE-routeb-5451-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets"
+ ],
+ "started_utc": "2026-11-10T00:38:28.734294+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 343644,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 32.8,
+   "tail": "{\"files\": 2508, \"directories\": 203, \"skipped\": 0}",
+   "files": 2508,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 416.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 2363,
+     "skipped": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+      "kind": "failed",
+      "fingerprint": "1648a2818f51b26be5a0732bc9383c842df0f4fff30eea8370e6e82a245c0d2f",
+      "lines": [
+       "E       AssertionError: STEP4_PINS {\"post_init_state\": [\"backup\", \"sbox.db\", \"vault.lock\", \"vault.tv1\", \"vault.tv1.prev\"], \"post_serve_state\": [\"backup\", \"journal\", \"sbox.db\", \"sbox.db-shm\", \"sbox.db-wal\", \"stars.db\", \"stars.db-shm\", \"stars.db-wal\", \"vault.lock\", \"vault.tv1\", \"vault.tv1.prev\"]}",
+       "E       assert {'post_init_state': None, 'post_serve_state': None} == {'post_init_state': ['backup', 'sbox.db', 'vault.lock', 'vault.tv1', 'vault.tv1.prev'], 'post_serve_state': ['backup', 'journal', 'sbox.db', 'sbox.db-shm', 'sbox.db-wal', 'stars.db', 'stars.db-shm', 'stars.db-wal', 'vault.lock', 'vault.tv1', 'vault.tv1.prev']}",
+       "E",
+       "E         Differing items:",
+       "E         {'post_init_state': None} != {'post_init_state': ['backup', 'sbox.db', 'vault.lock', 'vault.tv1', 'vault.tv1.prev']}",
+       "E         {'post_serve_state': None} != {'post_serve_state': ['backup', 'journal', 'sbox.db', 'sbox.db-shm', 'sbox.db-wal', 'stars.db', ...]}",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E         -     'post_init_state': [",
+       "E         ?                        ^",
+       "E         +     'post_init_state': None,",
+       "E         ?                        ^^^^^",
+       "E         -         'backup',",
+       "E         -         'sbox.db',",
+       "E         -         'vault.lock',",
+       "E         -         'vault.tv1',",
+       "E         -         'vault.tv1.prev',",
+       "E         -     ],",
+       "E         -     'post_serve_state': [",
+       "E         ?                         ^",
+       "E         +     'post_serve_state': None,",
+       "E         ?                         ^^^^^",
+       "E         -         'backup',",
+       "E         -         'journal',",
+       "E         -         'sbox.db',",
+       "E         -         'sbox.db-shm',",
+       "E         -         'sbox.db-wal',",
+       "E         -         'stars.db',",
+       "E         -         'stars.db-shm',",
+       "E         -         'stars.db-wal',",
+       "E         -         'vault.lock',",
+       "E         -         'vault.tv1',",
+       "E         -         'vault.tv1.prev',",
+       "E         -     ],",
+       "E           }"
+      ]
+     }
+    ],
+    "skips": {
+     "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+    },
+    "skip_ids": {
+     "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+      "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+     ]
+    }
+   }
+  }
+ }
+}

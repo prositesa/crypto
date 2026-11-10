@@ -1,0 +1,353 @@
+{
+  "format": "recon.si9b.current-source-review.v1",
+  "time_utc": "2026-11-10T01:21:42.314379+00:00",
+  "reviewer": "Recon /root/recon_takeover, independent nonauthor",
+  "disposition": "OPEN2_SOURCE_JUDGE_AND_PRE_EFFECT_RETIREMENT; PREPARATION_MAY_CONTINUE; NO_KIT_TRANSFER_OR_NATIVE_RETIRE_RELEASE",
+  "source": {
+    "head": "4e83afa6ad4178605db8e276e693f835f1ea305e",
+    "base": "8e96edfe40701ad4d4504073d46d5d563a830023",
+    "tree": "32107ec9184274f946d0f9334af3c7468181409b",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-routeb-4e83",
+    "changed_paths": [
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/deploy/test_si9_route_b_controls.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py"
+    ],
+    "changed_source_file_pins": [
+      {
+        "path": "scripts/linux_gate.py",
+        "sha256": "758b32817ca6ca2dc0323edb0bb8d6c646c84f1cabe9c1d18fe21c3211329684",
+        "bytes": 314146,
+        "lines": 7266
+      },
+      {
+        "path": "scripts/linux_si9_root_control.py",
+        "sha256": "136cb67ebbd39d1d378cad2b98a84921f84453692f456f1fba107067c07711b9",
+        "bytes": 94893,
+        "lines": 2332
+      },
+      {
+        "path": "tests/unit/deploy/test_si9_route_b_controls.py",
+        "sha256": "f830904c03a1a8dd91c59d786d3e47f7701f4ba2ae3ce2d807b72493e02448dc",
+        "bytes": 152426,
+        "lines": 3479
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_gate_router.py",
+        "sha256": "9e7ee726334d8e784eabd24b8bb98dd47015183728f44d1d24866ea7e1db9ace",
+        "bytes": 139027,
+        "lines": 3138
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "sha256": "67960f6f63780ed90f01c2a5b485e29a984d72a3709a70fa1f433a083f3c615f",
+        "bytes": 57406,
+        "lines": 1496
+      }
+    ],
+    "scope_note": "Five changed files, ten affected check paths. Read immutable git objects, whole new deploy oracle/judge/tests and both scaffold additions; no project/test imports or execution."
+  },
+  "input_packets": {
+    "initial_implementation_and_peer_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\CLAUDE_SI9_ROUTE_B_SOURCE_IMPL_AND_REVIEW.json",
+      "sha256": "7e476d595f3483f77726d9189f7d273d6aefc6c6db21675226b30a5997e06365",
+      "bytes": 21540
+    },
+    "packet_currentness": "The named packet is still the ead2 implementation plus original blocking peer review; its hashes/status are historical, not 4e83. Current review uses exact git4e83 and actual4e83 receipts, and reads5451/f2fd/4e83 commit deltas without promoting stale packet readiness.",
+    "root_all15": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\ROOT_ROUTE_B_Q1_Q15_DISPOSITION.json",
+      "sha256": "948ffcbc81986ce78829b8478f55a7b29cd8d28c1a27599a7ee5b3d790cfae52",
+      "bytes": 9729
+    },
+    "cleanup_conditions": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\RECON_ROUTE_B_CLEANUP_REVIEW.json",
+      "sha256": "3d7f90db7394374099f8c56d2458dedb14f5f3d889d7510b445ec55ea964b2b2",
+      "bytes": 6968
+    },
+    "prior_image_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\RECON_ROUTE_B_CENSUS_REVIEW.json",
+      "sha256": "ac8aef0682ea771b2f94bb126133d9dd0d26dc792bce2ad39f48900d5fa5dcc7",
+      "bytes": 5764
+    },
+    "image_record": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\IMAGE_BUILD_RECORD.json",
+      "sha256": "5ea58fd7f1aec8bc1bd3200b852727639d53c6425220dbb515e1e54fb4ffa720",
+      "bytes": 6443
+    },
+    "static_census": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\IMAGE_STATIC_CENSUS.json",
+      "sha256": "d67d2678d2eceafc0830675104d2206b129e7d71a20ddc2d74d7acb034f59387",
+      "bytes": 25361
+    }
+  },
+  "independent_source_checks": {
+    "old_nodes_and_prefixes": {
+      "scripts/linux_gate.py": {
+        "old_top_level_functions_classes": 233,
+        "only_changed_old_nodes": [
+          "RouterJob",
+          "root_control_findings",
+          "_parser"
+        ],
+        "all_other_old_nodes_ast_exact": true
+      },
+      "scripts/linux_si9_root_control.py": {
+        "old_top_level_functions_classes": 49,
+        "only_changed_old_nodes": [
+          "main"
+        ],
+        "all_other_old_nodes_ast_exact": true
+      },
+      "tests/unit/scaffold/test_linux_gate_router.py": {
+        "entire_old_module_byte_prefix_exact": true,
+        "old_bytes": 128608
+      },
+      "tests/unit/scaffold/test_linux_si9_root_control.py": {
+        "entire_old_module_byte_prefix_exact": true,
+        "old_bytes": 43970
+      }
+    },
+    "native_oracle_ast_sha256": "58d8395dd1b043ef9673775fba8f9588b3ac7d4dc531aae812d57addd72259cf",
+    "native_functions": 16,
+    "native_assertions": 49,
+    "closed_role_budgets_seconds": {
+      "si9b-prepare": 600,
+      "si9b-observe": 90,
+      "si9b-retire": 180
+    },
+    "receipt_bytes_limit": 262144,
+    "all_image_product_build_context_sources_unchanged": "The exact5-path gitdelta changes only2runner scripts/3test files; no Dockerfile, deploy/router image/context producer, package/lock, trader_safebox or original bound serve/import implementation changed. Prior8e96 image/census facts remain bounded reusable; no rebuild or tar verification rerun by reviewer.",
+    "no_old_root_control_widening": "Existing49 root_control.py functions/classes retain AST except main closed dispatch; existing Gate233 top nodes change only RouterJob/root_control_findings/_parser. The RouteA installed-role/metadata/adv12 bodies and pins are unchanged.",
+    "read_effect_safety": "Prepare qualifies fixed source/KAT/tool bytes and held source records before timer/fork; native prepares fixed test layout only after readonly data-owner/absence, transfer ownership/kind/link/size, free-space, full tar/kit hash and transfer identity checks. Observe has no writes/tar hash. Gather never opens private bench.key/sbgk.key/control.lock/.init.lock or files under sb/state; public single-link bounded reads recheck held and named identity. Kernel timerfd cases drained concurrently, child reaped, source/KAT rehashed after, original final FD/child retirement reused."
+  },
+  "findings": [
+    {
+      "id": "RB-SOURCE-1",
+      "severity": "BLOCKING_BEFORE_NATIVE_RETIRE_EFFECT",
+      "path": "tests/unit/deploy/test_si9_route_b_controls.py",
+      "lines": [
+        928,
+        933,
+        943,
+        956,
+        1856,
+        1864
+      ],
+      "requirement": "RECON_ROUTE_B_CLEANUP_REVIEW3d7f implementation condition: join current classified entries to SAME recorded prepare/accepted-transition ownership identities before deletion; fresh shape is not ownership.",
+      "cause": "_si9b_retire gathers a new current census, chooses removable entries solely from current closed classifier words, and unlinks using identities from that same new census. Neither tables nor native entry receives/loads any original O6/prepare birth reference. _si9b_retire_judge compares O6 against RETIRE.before only after deletion.",
+      "source_counterexample_not_executed": "Between acceptedO6 and retire, replace /data/si9b or one classified subtree with a different inode preserving all expected names/modes/types/public records. Fresh gather/classify can succeed, and deletion uses the replacement identity; the laptop later emits continuityRED after the replaced tree has already been removed. Per-call nofollow/ID9 checks guard races since fresh gather, not original ownership.",
+      "minimal_correction_or_safe_disposition": "Keep native retire unlaunched/HOLD until exact original birth/O6 evidence is authenticated and compared inside the governed native path before first unlink, including test/data ID5 and fixed prefix continuity. Use existing owned-record pattern with a source-bound finite input, not fresh classification permission; retain uncertain names. A safe preparation-only alternative is to retain the entire layout and record retirement debt. Retire judge remains a separate final evidence check.",
+      "required_controls": [
+        "Replace only original layout/subtree inode with a shape-compatible tree before retire: no unlink, retained/refusal, replacement unchanged.",
+        "Healthy original recorded accepted lineage can retire; source/receipt absence remains UNQUALIFIED, no fresh ownership baseline.",
+        "Actual own child removals permit directoryID5 semantics without mistaking expected mtime/nlink changes for authorization to replace inode."
+      ]
+    },
+    {
+      "id": "RB-SOURCE-2",
+      "severity": "BLOCKING_BEFORE_FINAL_JUDGE_FREEZE",
+      "path": "tests/unit/deploy/test_si9_route_b_controls.py",
+      "lines": [
+        1226,
+        1231,
+        1242,
+        1251,
+        1439,
+        1444,
+        1456
+      ],
+      "cause": "_si9b_table_findings builds points with a dict keyed by mount destination, silently overwriting earlier mountinfo rows for a duplicate destination. The original raw table is used for _si9b_mount_verdicts, but on si9b-sb/sbrw/sbun it already expects workshop=False; duplicate /data/si-out leaves that false and the single /data/sb count unchanged.",
+      "source_counterexample_not_executed": "Take the acceptedU2 si9b-sb window. Insert an older /data/si-out mount row with a different source or rw mode immediately before its healthy ro row. Dict retains only the healthy row, visible stat remains the healthy top mount, and raw table verdict is still(False,True), so no finding accounts for the extra wrong mount. This violates exact per-list source/mode/table evidence.",
+      "minimal_correction": "Count decoded destinations in the original mount table and reject duplicate expected roots/role mount points before constructing the lookup dict. Preserve existing full raw-table producer parity, exact src/mode/stat/SHA checks; do not add an allowlist or narrow the mount oracle.",
+      "required_controls": [
+        "For sbox positive and negative lists insert a duplicate /data/si-out row before the healthy row, changing only mode or source; exact duplicate destination must refuse.",
+        "Reject duplicate root entries before dict collapse; every healthy original list remains unchanged."
+      ]
+    }
+  ],
+  "closed_prior_peer_items": [
+    "5451 now requires everyO0-O6/U0-U8/buildRecord/staticCensus/KIT input; missing bytes is UNQUALIFIED, notGREEN. Actual record nested7_export and census recordHash/head/green/tar/baked image=context binding are read; native tar/kit matched to record/KIT; every input byte/receipt hash retained.",
+    "Pre-retire judge no longer requires futureU9/RETIRE. Separate final retire judge checks their words/absence and O6 continuity; that post-effect check does not close RB-SOURCE-1.",
+    "UID0 init/import shell, NS pairsU6/U7/U8, per-act imageSHAU3/U6/U7/U8, and O1 fresh dev/inode cross-binding are present. Original historical29/29 peer mutant result is reused, not independently rerun.",
+    "Postinit/postserve pins are actual measured sets from both5451 RED receipts and now equal source58d8 pin; actual4e83 passes include original bound serve firststatusKEY_MISSING, both sockets and graceful unlink. NoREADY or nativeRoot role grant inferred."
+  ],
+  "explicit_remaining_debts": [
+    "(e) U6 exact stderr remains OPEN: _si9b_act_findings1581-1591 accepts ordered subsequence of all transcript lines, not exact stderr stream. Driver must retain real stderr boundaries/exit and test extra unexpected stderr without fabricated transcript filtering.",
+    "(f) Extra Q3 observe on interleaving remains OPEN: fixedO0-O6 route lacks dynamic extra-observe input. Keep all windows exclusive/nointerleave until source-qualified evidence slot and continuity/window checks exist; do not ignore an extra observation.",
+    "route-b/si9b_judge.py driver absent as of this read: library currently consumes bare receipt dictionaries. Actual wrapper/source/archive/head/tree/expected case and canonical raw receipt bindings must be qualified by the driver before Root disposition, not inferred from synthetic library tests.",
+    "Rendered RouterOS kit/hostile review pending. Three3d7f cleanup corrections still require actual rendered-source proof: all-container root/layer/mount references and recorded ownership before whole-root remove; exact env expectedvalue; exact mount mode. No new kit files in reviewed5-path delta close these items.",
+    "All15 answers preserved: source8e96 image/fixed606 layer reused, actual publicKAT only, user-only RouterOS acts/no VPSprod, fixture-only positive roots/link modes, no .4/.5/othernative during protected.3 role/act windows through U9/retire, governedSTOP on unexpected/data change, PR166/source-qualified ordinary target integration, final disposition before cleanup.",
+    "Initial named sourcepacket needs a linked exact4e83 successor before finalfreeze; originalead2 review and original5451 measurementRED remain historical."
+  ],
+  "existing_evidence_reused": [
+    {
+      "label": "PRE-routeb-4e83-A",
+      "wrapper": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-routeb-4e83-A.json",
+        "sha256": "51f129ad0e360965875d150de6d53258ee3e805fb14577c566144f71c0268863",
+        "bytes": 2087
+      },
+      "raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-routeb-4e83\\.cache\\linux-gate\\PRE-routeb-4e83-A\\run-0001\\pytest-A.log",
+        "sha256": "290b532529e4756f01b4d98ee7756873df5b6df1cccade1185d40b3575b4f9df",
+        "bytes": 4663
+      },
+      "summary": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-routeb-4e83\\.cache\\linux-gate\\PRE-routeb-4e83-A\\run-0001\\summary.json",
+        "sha256": "48eebee20dde096703f7e8374f3b6b5f76ebf256124216da097f0d1e7d8731a8",
+        "bytes": 1169
+      },
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 0,
+      "head": "4e83afa6ad4178605db8e276e693f835f1ea305e",
+      "tree": "32107ec9184274f946d0f9334af3c7468181409b",
+      "source_fields_held": true,
+      "outcomes": {
+        "passed": 2364,
+        "skipped": 1
+      },
+      "deselected": 0,
+      "scope_paths": [
+        "tests/architecture",
+        "tests/safebox/gate/test_si5c_system.py",
+        "tests/unit/deploy/test_si9_route_b_controls.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_retire.py",
+        "tests/unit/scaffold/test_linux_gate_retire_program.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_root_namespace_view.py"
+      ]
+    },
+    {
+      "label": "PRE-routeb-4e83-B",
+      "wrapper": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-routeb-4e83-B.json",
+        "sha256": "24b03a8bfc9704853ac4f655e8df53e753929f27c9c2eb54a18bc151b8059a0b",
+        "bytes": 2087
+      },
+      "raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-routeb-4e83\\.cache\\linux-gate\\PRE-routeb-4e83-B\\run-0001\\pytest-B.log",
+        "sha256": "1ca56cac655aedb2efe8cef8e37b1a72c4ca72ddf3e857ce14b2c3aef6e18b10",
+        "bytes": 4663
+      },
+      "summary": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-routeb-4e83\\.cache\\linux-gate\\PRE-routeb-4e83-B\\run-0001\\summary.json",
+        "sha256": "53ed2bfe681e802db92fbd6d58c8463cc4e084488a5d61e58d1a3edc6f38ebf7",
+        "bytes": 1169
+      },
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 0,
+      "head": "4e83afa6ad4178605db8e276e693f835f1ea305e",
+      "tree": "32107ec9184274f946d0f9334af3c7468181409b",
+      "source_fields_held": true,
+      "outcomes": {
+        "passed": 2364,
+        "skipped": 1
+      },
+      "deselected": 0,
+      "scope_paths": [
+        "tests/architecture",
+        "tests/safebox/gate/test_si5c_system.py",
+        "tests/unit/deploy/test_si9_route_b_controls.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_retire.py",
+        "tests/unit/scaffold/test_linux_gate_retire_program.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_root_namespace_view.py"
+      ]
+    },
+    {
+      "label": "PRE-routeb-5451-A",
+      "wrapper": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-routeb-5451-A.json",
+        "sha256": "b17001c9a1b6211473c56325817a4c5d45ee0a694516ab9224c6f4dcbe4b9391",
+        "bytes": 2268
+      },
+      "raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-routeb-5451\\.cache\\linux-gate\\PRE-routeb-5451-A\\run-0001\\pytest-A.log",
+        "sha256": "d42519a9567a13ca30ce67fe05c90aec33a9a733709e31632a0ee5e788ca4d2a",
+        "bytes": 9874
+      },
+      "summary": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-routeb-5451\\.cache\\linux-gate\\PRE-routeb-5451-A\\run-0001\\summary.json",
+        "sha256": "907b3d888c87655bf6e8db7095e2f617e168230a173335b678675b3e2c4ac647",
+        "bytes": 3935
+      },
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 1,
+      "head": "54514340beecd7f63d7acad23a7b3188309716e6",
+      "tree": "65323e6d3c0b7253183113ebcabc8bb50b8d53fc",
+      "source_fields_held": true,
+      "outcomes": {
+        "failed": 1,
+        "passed": 2363,
+        "skipped": 1
+      },
+      "deselected": 0,
+      "scope_paths": [
+        "tests/architecture",
+        "tests/safebox/gate/test_si5c_system.py",
+        "tests/unit/deploy/test_si9_route_b_controls.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_retire.py",
+        "tests/unit/scaffold/test_linux_gate_retire_program.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_root_namespace_view.py"
+      ]
+    },
+    {
+      "label": "PRE-routeb-5451-B",
+      "wrapper": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-routeb-5451-B.json",
+        "sha256": "ac4b876d2840e03966d433164ddfbd45801d31417243753167c18fe21e836acd",
+        "bytes": 2268
+      },
+      "raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-routeb-5451\\.cache\\linux-gate\\PRE-routeb-5451-B\\run-0001\\pytest-B.log",
+        "sha256": "cd49692f34ca43ed4c5cf25e9236e63cfe0c6a8b93cd6bade894a9922ae580ee",
+        "bytes": 9874
+      },
+      "summary": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-routeb-5451\\.cache\\linux-gate\\PRE-routeb-5451-B\\run-0001\\summary.json",
+        "sha256": "8df9cce91abc0f6985624f3d7c6a02c9a325edb177f70a4fb32e7d4912a08940",
+        "bytes": 3935
+      },
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 1,
+      "head": "54514340beecd7f63d7acad23a7b3188309716e6",
+      "tree": "65323e6d3c0b7253183113ebcabc8bb50b8d53fc",
+      "source_fields_held": true,
+      "outcomes": {
+        "failed": 1,
+        "passed": 2363,
+        "skipped": 1
+      },
+      "deselected": 0,
+      "scope_paths": [
+        "tests/architecture",
+        "tests/safebox/gate/test_si5c_system.py",
+        "tests/unit/deploy/test_si9_route_b_controls.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_retire.py",
+        "tests/unit/scaffold/test_linux_gate_retire_program.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_root_namespace_view.py"
+      ]
+    }
+  ],
+  "limits": [
+    "Source review only; no new tests/gates/native/project imports/source/HANDOFF/tool/kit/router edits or shared inboxACK.",
+    "No RouteB transfer, actual user act, role sequence, mountedRootINIT/restart/continuity/rollback/custody publicKAT acceptance or phase5/6 completion claimed.",
+    "Current4e83 focusedA/B receipts reused as bounded component checks; inheritedSI5 router-target skip preserved, not fullSI9/fullphase acceptance."
+  ]
+}

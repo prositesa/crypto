@@ -1,0 +1,157 @@
+diff --git a/tests/support/native_paper_cold.py b/tests/support/native_paper_cold.py
+new file mode 100644
+index 000000000..ea05ffbd2
+--- /dev/null
++++ b/tests/support/native_paper_cold.py
+@@ -0,0 +1,76 @@
++"""Physical PAPER fixtures whose imports leave execution_bootstrap genuinely cold.
++
++These are audited fixture DATA and real unstarted public owners. They grant no
++HUMAN publication, funding, financial startup, execution or LIVE permission.
++"""
++
++from collections.abc import AsyncIterator, Iterator
++from contextlib import asynccontextmanager, contextmanager
++from pathlib import Path
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.config.support import bootstrap_text, row
++from tests.unit.store.test_native_configuration import _seed_data
++from trader.adapters.base.transport.httpx2_transport import Httpx2Transport
++from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
++from trader.admin.ctl.market_source import BinanceMarketSource
++from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
++from trader.config.settings import Settings, build_settings, load_settings
++from trader.store import core_database_settings
++from trader.store.connection import WriterConnection
++from trader.store.runtime import ExecutionStoreRuntime
++from trader.store.writer_thread import WriterThread
++from trader_domain.clock import SystemClock
++
++
++@contextmanager
++def actual_core(
++    directory: Path, clock: SystemClock
++) -> Iterator[tuple[Settings, ExecutionStoreRuntime, WriterThread]]:
++    """Same functional wait/config rows and original physical Store as the warm fixture."""
++    paths = {}
++    for name in ("data_dir", "backups_dir", "logs_dir", "run_dir"):
++        target = directory / name
++        target.mkdir(mode=0o700, parents=True)
++        paths[name] = str(target)
++    bootstrap = directory / "bootstrap.toml"
++    bootstrap.write_text(
++        bootstrap_text(paths=paths, extra="[service]\nshutdown_timeout_s = 20\n"),
++        encoding="utf-8",
++    )
++    base = load_settings(bootstrap)
++    key = next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms")
++    rows = (
++        row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
++        row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
++    )
++    settings = build_settings(base.bootstrap, rows)
++    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    try:
++        store.open_writer(
++            core_database_settings(Path(settings.bootstrap.paths.data_dir)),
++            wait_for_dead_holder=True,
++        )
++
++        def seed(_owner: WriterThread, writer: WriterConnection) -> None:
++            for document in rows:
++                _seed_data(writer, document, clock)
++
++        store.startup_call(seed)
++        owner = store.startup_call(lambda actual, _writer: actual)
++        yield settings, store, owner
++    finally:
++        store.close()
++
++
++@asynccontextmanager
++async def actual_unstarted_public_source(clock: SystemClock) -> AsyncIterator[BinanceMarketSource]:
++    """Original unstarted Source/Hub/HTTP; no substitute market or financial facts."""
++    wiring = BinanceMarketWiring.production()
++    async with wiring.runtime(clock) as runtime:
++        source = runtime.hub._store._source_operations._sink
++        assert type(source) is BinanceMarketSource
++        assert not runtime.hub.running
++        assert type(source._bundle._transport) is Httpx2Transport
++        assert source._bundle._transport._in_flight == 0
++        yield source
+diff --git a/tests/unit/service/test_default_paper_bootstrap.py b/tests/unit/service/test_default_paper_bootstrap.py
+index 5346f06b9..18655a7ce 100644
+--- a/tests/unit/service/test_default_paper_bootstrap.py
++++ b/tests/unit/service/test_default_paper_bootstrap.py
+@@ -58,6 +58,7 @@ if TYPE_CHECKING:
+     from types import CodeType
+ 
+     from tests.unit.binance_read.rig import LoopbackRig
++    from trader.adapters.binance.settings import BinanceReadSettings
+     from trader.admin.ctl.market_source import BinanceMarketSource
+     from trader.marketdata.universe import UniverseTracker
+     from trader_domain.clock import Clock
+@@ -241,6 +242,7 @@ def _declared_peer_inputs(
+     """Change only external origins/plaintext DATA; use both original factories."""
+     original_http = create_transport
+     original_stream = create_stream_transport
++    original_read_settings = type(owner._read).transport_settings
+     read = owner._read
+     data = {name: getattr(read, name) for name in type(read).model_fields}
+     data.update(
+@@ -277,8 +279,36 @@ def _declared_peer_inputs(
+         raw["allow_plaintext_loopback"] = True
+         return original_stream(StreamSettings.model_validate(raw, strict=True), clock, scrubber)
+ 
++    def read_transport_settings(
++        actual: BinanceReadSettings,
++        *,
++        trust_anchor_file: Path | None = None,
++        allow_plaintext_loopback: bool = False,
++    ) -> TransportSettings:
++        assert actual is owner._read
++        assert type(allow_plaintext_loopback) is bool
++        return original_read_settings(
++            actual, trust_anchor_file=trust_anchor_file, allow_plaintext_loopback=True
++        )
++
++    def declared_stream_settings(
++        *,
++        allowed_origins: frozenset[str],
++        allow_plaintext_loopback: bool,
++        compression: bool,
++    ) -> StreamSettings:
++        assert allowed_origins == frozenset(streams.origins.values())
++        assert allow_plaintext_loopback is False
++        return StreamSettings(
++            allowed_origins=allowed_origins,
++            allow_plaintext_loopback=True,
++            compression=compression,
++        )
++
+     with monkeypatch.context() as patch:
+         patch.setattr(bootstrap_module, "create_transport", http)
++        patch.setattr(type(owner._read), "transport_settings", read_transport_settings)
++        patch.setattr(bootstrap_module, "StreamSettings", declared_stream_settings)
+         patch.setattr(bootstrap_module, "create_stream_transport", stream)
+         patch.setattr(bootstrap_module, "PRODUCTION_STREAM_ORIGINS", streams.origins)
+         yield
+@@ -429,7 +459,7 @@ import asyncio
+ from pathlib import Path
+ import sys
+ sys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]
+-from tests.unit.service.test_native_paper_financial_source import (
++from tests.support.native_paper_cold import (
+     actual_core,actual_unstarted_public_source)
+ from trader.sys.service import paper_service
+ from trader.admin.ctl import paper_clock_binding
+@@ -716,7 +746,7 @@ from pathlib import Path
+ import sys
+ from types import ModuleType
+ sys.path[:0]=[sys.argv[1],str(Path(sys.argv[1])/'src')]
+-from tests.unit.service.test_native_paper_financial_source import actual_core
++from tests.support.native_paper_cold import actual_core
+ from trader.sys.service import paper_service
+ from trader.admin.ctl import paper_clock_binding
+ from trader.store import runtime

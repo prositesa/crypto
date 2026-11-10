@@ -1,0 +1,42 @@
+{
+  "reviewer": "/root/recon_takeover",
+  "status": "SAME_INTEGRATED_COPY_SOURCE_OPEN1_FIELD_METADATA_BEFORE_GETTER",
+  "head": "e7cb9e6e537faa12449c5cb5d932d5880bbf98e0",
+  "tree": "4503d5d8b577b5ecfb33bba49e13f7b0ee6ed9c3",
+  "base": "dae78d57207b5393c4c399166fd5562acdd37f2d",
+  "frozen_sha256": "96154c89cbaa78a417fd05be7d3afe826790d57204ea2162c6f029d3259536f3",
+  "source_sha256": "20399c45d01584f20449b40a3a88af4a7e41ac9c20aaeb66ba06d196de94e11c",
+  "test_sha256": "7117d560241dd3708a1980b44b2baa80d577a6909c246b206e1426abbc921740",
+  "read_scope": "Whole196line production leaf and whole new test file incl18 cold subprocess bodies/counters/detachment/strict6; prior actual139 schemas unrelated, previous primitive fastpath rejected; no repeat probes or native.",
+  "findings": [
+    {
+      "id": "COPY-FIELD-DEFINITION-1",
+      "severity": "SOURCE_BEFORE_NEW_METADATA_GETTER",
+      "path": "src/trader_domain/market_source.py",
+      "node": "_require_checked_market_class field_rows attributes loop",
+      "cause": "type(spec) is captured Field kind is checked, but Field class/MRO/dispatch/member definitions themselves are not fenced before getattr(spec,attribute). A same dataclasses.Field-class property on metadata/name or __getattribute__ can execute a donor in the guard. dataclasses.fields also consumes Field._field_type before a Field-class check. OwnedInstrument/OwnedSchedule MRO surfaces do not include dataclasses.Field.",
+      "novel_dependency": "metadata/default_factory/etc are newly inspected guard attributes; e.g Field.metadata property can execute in the new guard even though old actual copier need not consume it. No generic nested-class scan proposed.",
+      "existing_controls": "field_definition mutates one Field INSTANCE name, not shared Field-class descriptor/dispatch, so original18 do not prove this boundary.",
+      "minimum_fix": "Extend existing defining metadata surfaces with actual Field-kind MRO and native namespace/dispatch slots, inspect them BEFORE any Field instance attribute or fields() read. No Field constructor/callback, no new cache/registry. Add actual cold Field.name/Field._field_type properties and __getattribute__ donor0/restoration for two subjects; original18 payloads unchanged. Root acknowledged and owns fix."
+    }
+  ],
+  "independent_proofs": {
+    "whole_original_module_AST_inverse_exact": true,
+    "inverse": "Remove four new EOF helpers/one completion assignment and only _clone early exact2kind branch; whole old module AST then equals dae. No constructor/helper/reducer/class move or split.",
+    "old_ctor_typed_checked_fields_generic": "Exact under full inverse.",
+    "strict_path": "Original constructor still performs get_type_hints/_typed/nested clone per call; exact2kind only, no model_construct/object_new/value/adapter cache or alreadyCopied flag.",
+    "copy_call_guard": "Defining closure/Code/globals/defaults checker role is captured at Domain EOF and checked before invoke; helper roles/class declarations precede actual value fields/isinstance.",
+    "missing_error": "Only AttributeError during declared value field read maps to original ValueError text.",
+    "tests": "Literal31 allUNRUN; actual original Code counters,147sessions,61DATAvalues, independent nested mutation/detachment,18cold,6strict reviewed."
+  },
+  "not_performed": [
+    "No source/HF edits",
+    "No project/test imports",
+    "No HOST smoke rerun/static/gates/native"
+  ],
+  "limits": [
+    "No native latency/TCP sufficiency or Source/ENTRY grant. Root HOST7before+7kills/after+7kills/strict6 retained with their declared source versions, not called a fresh whole gate.",
+    "Source remains OPEN for Field-class check until immutable successor.",
+    "Current defaultPG/physical Root release belongs Root; no source movement by reviewer."
+  ]
+}

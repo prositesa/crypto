@@ -1,0 +1,108 @@
+{
+  "grade": "CLEAN_PUSHED_FIELD_SOURCE_ONLY_WHOLE37_NATIVE_UNRUN",
+  "head": "e831bfb09f7c972175248a42b801c1190737d9a3",
+  "tree": "9c6eb3a2931de936db4f8f6c669af2031c29ff8a",
+  "branch": "codex/p5-checked-market-copy",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-checked-market-copy",
+  "base": "e7cb9e6e537faa12449c5cb5d932d5880bbf98e0",
+  "claim": "8379d1a65",
+  "source_sha256": "edbc5ce959a335b798d6ceef579b52b4255a0c4c7285b1f0276e17cd307696df",
+  "test_sha256": "92f31e044b80fa6a40f8a72310a705218184456c0226a8a1dddfd0718eadedc0",
+  "source_proof": "FIELD_FIXED_SOURCE_PROOF.json",
+  "source_proof_sha256": "611c1a9823c01b6f9fcbdb9ca02ea986731f71a0a25b0620a0bbe0ae677d4c17",
+  "patch": "FIELD_FIXED_SOURCE.patch",
+  "patch_sha256": "3465b0d33c78b9711456d58cba567312f003fd9c5294389aebd36f7b831af634",
+  "selectors": [
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_checked_copy_detaches_full_values_with_exact_original_constructor_count",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_original_and_independent_capture_cannot_mutate_each_others_contract_or_mark",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_full_147_session_schedule_and_receipts_are_detached_in_both_directions",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_61_distinct_contract_values_keep_every_declared_original_without_sharing",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores",
+      "cases": 24
+    },
+    {
+      "selector": "tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore",
+      "cases": 6
+    }
+  ],
+  "native_case_count": 37,
+  "old_source_test_functions": true,
+  "baseline_old48_inverse": [
+    "OriginalTimeBasis",
+    "MarketSeriesSource",
+    "MarketSourcePublishStatus",
+    "MarketControlKind",
+    "_typed",
+    "_model_fields",
+    "_same_native",
+    "_clone",
+    "_copy_market_value",
+    "_checked_fields",
+    "_CheckedValue",
+    "OwnedListing",
+    "OwnedRiskListing",
+    "OwnedSession",
+    "OwnedSchedule",
+    "OwnedInstrument",
+    "OwnedConnection",
+    "OwnedBook",
+    "OwnedContractPrice",
+    "OwnedSeries",
+    "OwnedInvalidation",
+    "MarketSourceFrame",
+    "MarketSourceRead",
+    "MarketQualityPass",
+    "MarketSourceWriter",
+    "_SourceFamily",
+    "_ProducerInvocation",
+    "_ListingUpdate",
+    "_RiskListingUpdate",
+    "_ScheduleUpdate",
+    "_InstrumentUpdate",
+    "_ConnectionUpdate",
+    "_BookUpdate",
+    "_SeriesUpdate",
+    "_SeriesContractPriceUpdate",
+    "_WatchUpdate",
+    "_SeriesBindingUpdate",
+    "_QualityUpdate",
+    "_NativeQualityUpdate",
+    "_InvalidationUpdate",
+    "_ProducerCompletion",
+    "_MarketDelta",
+    "_OperationSink",
+    "_RiskListingValidationSink",
+    "_ProducerSlot",
+    "_SourceOperations",
+    "_make_native_quality_operation_binding",
+    "_series_with_contract_price"
+  ],
+  "current_statics": "Root-reported Ruff/format/Mypy2 GREEN on exact handed-off two WIP hashes; UID made NO source/test edit and did not replay these passed checks.",
+  "new_host6": {
+    "path": "FIELD_HOST_NEW6.json",
+    "sha256": "b9df73d958f52a9567fea1878cee269854a5751670b966cc224b18a460f62b4e",
+    "grade": "HOST_NEW_FIELD_SIX_ORIGINAL_CONTROL_BODIES_ONLY_NOT_NATIVE"
+  },
+  "old_host_not_rerun": {
+    "HOST_BASELINE.json": "bf91df10b446c9693dbf69e08df033ef198581095136ccd16bba2f095f02f6a5",
+    "HOST_REMEDY.json": "ac72cdc821d23a083a42bc7fae5925ea4f6f3e8420daa591adb325be7862cf4b",
+    "HOST_NEW6_AND_COLD_AST.json": "9fac15d79373e211680fec783f134c1afb60220d165b3345120a2d3ae7825d55"
+  },
+  "original_frozen_sha256": "96154c89cbaa78a417fd05be7d3afe826790d57204ea2162c6f029d3259536f3",
+  "original_open1_sha256": "46424e17a78283cef401ab3a889b89a9aa4127e2d977154f81cd2ace37dbff55",
+  "limitations": "No PG/native/performance/TCP/ENTRY acceptance; whole current source/dependencies/affected/native/gates/finalphase remain OPEN.",
+  "remaining": "SAME fixed batch independent review; first whole37 actual Linux/native Rootonly; no PG/native/performance/TCPsufficiency/phase credit"
+}

@@ -1,0 +1,23 @@
+{
+  "status": "ACTUAL_NATIVE_RED_RETAINED_CLEAN",
+  "source": "69f9e1f2a48f0024ddc973b78375779b1b14aca0",
+  "label": "DIAG-COHERENT-PAPER93-69F9E1F2-ARM-A",
+  "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-coherent-paper-69f9e1f2-arm\\.cache\\linux-gate\\DIAG-COHERENT-PAPER93-69F9E1F2-ARM-A\\run-0001\\router-pytest-A.log",
+  "raw_sha256": "8c873640bd73af6bcac6003a71e93442a4ed4125d43e40e8883291c156c7c9c3",
+  "whole": {
+    "passed": 84,
+    "failed": 9,
+    "seconds": 271.5
+  },
+  "owned_funding": {
+    "passed": 38,
+    "failed": 2,
+    "nodes": [
+      "test_native_connection_name_generation_and_full_record_cannot_drift[connection_name]",
+      "test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__dict__]"
+    ]
+  },
+  "genuine_service": "PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE Writer before_full\u2192validate\u2192_point before transaction/FULL; no original point clause/scalars emitted;UNKNOWN",
+  "not_inferred": "Old postFULL ClockSnapshot delta/updater unchangedUNKNOWN; no age/offset/policy/calibration cause inferred",
+  "no_replay": "Root owns native; only failed2 +genuineService measurednextscope, old38 retained"
+}

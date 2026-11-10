@@ -1,0 +1,78 @@
+{
+  "status": "CLEAN_PUSHED_TWO_ASSIGNMENT_REMEDY_NO_NATIVE_ACCEPTANCE",
+  "head": "e4a994944b3004837c5858c3e22a58d47727ca4e",
+  "tree": "99d5a6ce9bf76e3d030af3287f9cbaefa615d34a",
+  "base1152_preserved": "1152f1128eb72c89386b805f06a1854b7f5bc1a5",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-current-integration",
+  "branch": "codex/p5-paper-current-integration",
+  "proof": "MFIX.json",
+  "proof_sha256": "c928abe1ac635e89200d62eded117d9f73d3de0a9050315f65c741e926396171",
+  "all_tracked_manifest": "MMAN.json",
+  "all_tracked_manifest_sha256": "7d7da9f1b498707e7685e33e668c255253e5233d592ac1338c6fee816f81e559",
+  "tracked": 2560,
+  "manifest_derivation": "Original1152 UMAN all2560 source files, updated ONLY5 permitted doc/source changed files; Git full diff verifies no other change; all154 actual imported source SHA held",
+  "changed": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/dev-error-protection.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader/marketdata/__init__.py"
+  ],
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_key_selection_keeps_every_supported_listed_contract_not_reference_or_watch_limit",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_unsupported_universe_refuses_without_selecting_a_reference_fallback",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_owner_missing_public_graph_creates_no_paper_or_live_inputs",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cancelled_public_observer_keeps_same_original_readiness_until_physical_retirement",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_read_ops_refuse_foreign_receiver_or_clock_before_any_donated_getter",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores",
+      "cases": 12
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_defining_read_origins_refuse_before_first_downstream_import_and_restore_actual_graph",
+      "cases": 12
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_consumer_module_type_is_checked_before_descriptor_and_restores",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_only_two_completed_defining_origins_can_be_declared_once_and_actual_reads_continue",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_service.py::test_closed_service_consumer_origin_refuses_before_constructor_and_restores_real_owner",
+      "cases": 5
+    }
+  ],
+  "cases": 41,
+  "native": "ALL_UNRUN; original1152 COLLECTION_RED_CLEAN0executed retained",
+  "PG": "NOT_RUN_BY_AUTHOR",
+  "old_review": "a889 HISTORICAL_REFUTED/missed sentinel; narrowRoot+Recon causeACK, fixed delta review pending",
+  "static": "Current7 Ruff/format/mypy GREEN",
+  "host": "Original supported CP3.14.6 Universe/Hub import+genuine issued origins RETURN; no fcntl/fakeplatform/unsupportedSource import",
+  "limits": [
+    "All41 native cases UNRUN; no PG/native by author",
+    "Windows3.14.6 supported original pure marketdata import only; no fcntl/platform substitution",
+    "No ABI/guard/classdict length/MRO/method/closure/default/registry changes"
+  ]
+}

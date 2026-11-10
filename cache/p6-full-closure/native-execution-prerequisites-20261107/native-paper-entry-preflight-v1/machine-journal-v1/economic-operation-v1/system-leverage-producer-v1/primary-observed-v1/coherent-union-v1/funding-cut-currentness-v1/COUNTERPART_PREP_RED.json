@@ -1,0 +1,22 @@
+[
+  {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "e3a6a5",
+      "wall_time_seconds": 0.3627162,
+      "exit_code": 1,
+      "original_token_count": 206,
+      "output": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\service\\test_paper_funding_cut_currentness.py:792:13\n    |\n790 |             store = case.source._hub_required()._store\n791 |             original = store.snapshot(BTC.symbol)\n792 |             assert row is not None and original is not None\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n793 |             calls: list[bool] = []\n    |\nhelp: Break down assertion into multiple parts\n    |\n791 |             original = store.snapshot(BTC.symbol)\n    -             assert row is not None and original is not None\n792 +             assert row is not None\n793 +             assert original is not None\n794 |             calls: list[bool] = []\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "05d709",
+      "wall_time_seconds": 2.4179295,
+      "exit_code": 1,
+      "original_token_count": 50,
+      "output": "tests\\unit\\service\\test_paper_funding_cut_currentness.py:808: error: Item \"None\" of \"SymbolSnapshot | None\" has no attribute \"record\"  [union-attr]\r\nFound 1 error in 1 file (checked 2 source files)\r\n"
+    }
+  }
+]

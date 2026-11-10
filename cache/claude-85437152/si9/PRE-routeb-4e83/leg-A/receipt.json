@@ -1,0 +1,60 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-routeb-4e83",
+ "label": "PRE-routeb-4e83-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-routeb-4e83-A",
+  "--",
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/deploy/test_si9_route_b_controls.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_retire.py",
+  "tests/unit/scaffold/test_linux_gate_retire_program.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "before": {
+  "utc": "2026-11-10T00:51:25Z",
+  "head": "4e83afa6ad4178605db8e276e693f835f1ea305e",
+  "tree": "32107ec9184274f946d0f9334af3c7468181409b",
+  "status_porcelain": [],
+  "tracked_files": 2507,
+  "tracked_index_sha256": "7e014b421849a9a11e70e45fcc91edc966d9168da542926a5453a37fa8df12d1"
+ },
+ "after": {
+  "utc": "2026-11-10T00:59:23Z",
+  "head": "4e83afa6ad4178605db8e276e693f835f1ea305e",
+  "tree": "32107ec9184274f946d0f9334af3c7468181409b",
+  "status_porcelain": [],
+  "tracked_files": 2507,
+  "tracked_index_sha256": "7e014b421849a9a11e70e45fcc91edc966d9168da542926a5453a37fa8df12d1"
+ },
+ "scope": {
+  "base": "8e96edfe40701ad4d4504073d46d5d563a830023",
+  "delta": true,
+  "required": [
+   "tests/architecture",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/deploy/test_si9_route_b_controls.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_retire.py",
+   "tests/unit/scaffold/test_linux_gate_retire_program.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_root_namespace_view.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-routeb-4e83-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

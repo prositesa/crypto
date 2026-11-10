@@ -1,0 +1,49 @@
+{
+  "reviewer": "/root/recon_takeover",
+  "status": "CLOSED0_SOURCE_ONLY_SAME_INTEGRATED_MEASURED_TWO_KIND_COPY_BATCH",
+  "head": "e831bfb09f7c972175248a42b801c1190737d9a3",
+  "tree": "9c6eb3a2931de936db4f8f6c669af2031c29ff8a",
+  "previous": "e7cb9e6e537faa12449c5cb5d932d5880bbf98e0",
+  "baseline": "dae78d57207b5393c4c399166fd5562acdd37f2d",
+  "frozen_sha256": "0e7f3cb08a2df5b2bfed76ae7f8647ad805f53cabb5a7cb31e017a6f40d60a61",
+  "proof_sha256": "611c1a9823c01b6f9fcbdb9ca02ea986731f71a0a25b0620a0bbe0ae677d4c17",
+  "new_HOST6_sha256": "b9df73d958f52a9567fea1878cee269854a5751670b966cc224b18a460f62b4e",
+  "source_sha256": "edbc5ce959a335b798d6ceef579b52b4255a0c4c7285b1f0276e17cd307696df",
+  "test_sha256": "92f31e044b80fa6a40f8a72310a705218184456c0226a8a1dddfd0718eadedc0",
+  "finding": {
+    "id": "COPY-FIELD-DEFINITION-1",
+    "current": "CLOSED_SOURCE",
+    "original_report_sha256": "46424e17a78283cef401ab3a889b89a9aa4127e2d977154f81cd2ace37dbff55",
+    "fix": "Original Field kinds found by builtin type(spec), without Field instance getters. Their full MRO/native class namespaces join existing defining surfaces before Field attribute collection. Per-copy validation checks every owner MRO/namespace BEFORE getattr(spec,attribute) and before fields() implicit _field_type. No Field constructor/callback, no new registry/cache/helper; existing requireClass Code/globals/closure/default role still checked before invoke.",
+    "sentinel_check": "Surface images contain actual PRESENT namespace items only. Per-check absent=object() is used only to detect a removed previously-present key, never compared with a separately stored absence marker. This does not repeat the Service9 missing-slot sentinel defect."
+  },
+  "independent_inverse": {
+    "whole_current_module_AST_vs_e7_after_only_two_new_helper_restores": true,
+    "whole_baseline_module_AST_after_removing_only_4newhelpers_capsule_and_early2kindbranch": true,
+    "whole_test_AST_vs_e7_after_only2Fieldscriptbranches_and3subjectlabels_removed": true,
+    "all_old_ctor_typed_checked_fields_copy_generic_bodies": "Exact under whole baseline inverse; no moves/splits.",
+    "all_old31_payload_oracles_held": true,
+    "literal_cases": 37,
+    "new_cases": 6,
+    "reserved_request": false
+  },
+  "reviewed_contract": [
+    "Only exact OwnedInstrument/OwnedSchedule choose original checked constructor once, removing duplicate preliminary nested copies. All source/publisher/Root/CAS/math/strict validators and every other generic kind remain unchanged.",
+    "Defining checker/constructor/helper function metadata is formed at original Domain EOF, not first value; same helper roles/Code/closure/defaults checked before calling class guard or any value getter.",
+    "Original constructor continues fresh get_type_hints/_typed/clone per invocation. No value/adapter/schema eligibility cache, caller alreadyCopied flag, model_construct/object_new or authority carrier.",
+    "Actual147-session schedule+61 distinct contract detachment, independent public mutation, original Code constructor counters and strict missing/bool/foreign fields remain intact.",
+    "Six extra child cases mutate actual Field.name/_field_type/__getattribute__, assert donor0 and same original refusal/restoration. Caller body is the original cold program; shared Linux run_bounded unchanged."
+  ],
+  "evidence_reuse": "Old HOST7 baseline+mutantkills, HOST7remedy+mutants and earlier strict6 evidence preserved on their original source. New supported CP3.14.6 HOST6 actual original cold bodies donor0/restoration alltrue source/test held. No rerun by reviewer; none promoted to native/performance acceptance.",
+  "findings": [],
+  "not_run": [
+    "No source/test/HF edits",
+    "No project/test imports",
+    "No HOST/static rerun/PG/native/Docker/router"
+  ],
+  "limits": [
+    "Whole37 nativeUNRUN; actual native constructor counts/detachment/refusal and current dependency/architecture/hardening gates remain Root responsibility.",
+    "Native end-to-end/latency/TCP sufficiency are not established by this source review or prior inclusive observer.",
+    "Original e7 frozen packet/OPEN1 retained, no false green/phase/default/ENTRY/merge acceptance."
+  ]
+}

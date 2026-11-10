@@ -1,0 +1,48 @@
+{
+  "status": "EXACT_SOURCE_UNION_READY_FOR_ROOT_QUALIFICATION_NOT_FINAL_TRAIN_READY",
+  "frozen": {
+    "status": "ORDINARY_UNION_FROZEN_CLEAN_PUSHED_SOURCE_ONLY",
+    "head": "7307604d8f95cb285c48d468d74a5dcb69f6adae",
+    "tree": "f27731596a9d492a7339ceeaf4e5a7a4a6d1c140",
+    "parents": [
+      "c9072d3cad2a331f98bd5cefd8f79c938d65b9f2",
+      "0b1e52c83b8632650b39f8a0130c0127c912d741"
+    ],
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-current-integration",
+    "branch": "codex/p5-paper-current-integration",
+    "base_e4": "e4a994944b3004837c5858c3e22a58d47727ca4e",
+    "funding": "0b1e52c83b8632650b39f8a0130c0127c912d741",
+    "no_author_PG_or_native": true
+  },
+  "counts": {
+    "e4_tracked": 2560,
+    "incoming_tracked": 2558,
+    "union_tracked": 2561,
+    "exact_funding_files": 2,
+    "merged_doc_files": 3,
+    "all_other_tracked_exact_e4": 2556,
+    "product_src_files": 757,
+    "test_files": 1679,
+    "consumer_cases": 41,
+    "funding_cases": 40
+  },
+  "exact_changes_vs_e4": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader/sys/service/paper_funding.py",
+    "tests/unit/service/test_paper_funding_cut_currentness.py"
+  ],
+  "artifacts": {
+    "FUNDING_UNION_FULL_SOURCE_MANIFEST.json": "fe783ab2c160af594a4938f7b4cdb04f2c2604a0f9974bf254472c418bbe5eb8",
+    "FUNDING_UNION_INPUT_QUALIFICATION.json": "5e975a3049cf4a815ad570fae001447613fdebf9f0a406890cf131b536b37ada",
+    "FUNDING_UNION_CONFLICT_STAGES.json": "ee0de22c41d8c3264d05fb56a7cd90015210611509faaa286a09ff8f8cc9bd24",
+    "FUNDING_UNION_BOUNDED_STATIC.json": "6a6ce3ef0fa9d67a4f93bdfeb9b4d85e8249dd7ec35866d654904291cba7e894"
+  },
+  "source_review": "SAME funding CLOSED0_SOURCE_ONLY0f119d119; exact0b1product/test retained",
+  "conflicts": "0product;2docfiles/ALL6actualstages preserved BEFOREresolution, bothnotes/claims/rules/ledger/answers preserved;currentrows unique",
+  "test_identity": "41consumer unchanged e4;40funding exact0b1. No test edits/replay.",
+  "debt": "Root e4 ACTUAL26PASS15FAIL/CLEAN339s; failed15 Root owns next,26retained. Funding40UNRUN; no native readiness/default/wholephase acceptance.",
+  "tool_ownership": "Root official defaultPG3da9/wrapper845; no ownPG/native.",
+  "sync": "Normal63289 pending; nooverride/no ignoredmirrorclaim."
+}

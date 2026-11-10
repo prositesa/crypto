@@ -1,0 +1,62 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-routeb-5451",
+ "label": "PRE-routeb-5451-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-routeb-5451-B",
+  "--",
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/deploy/test_si9_route_b_controls.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_retire.py",
+  "tests/unit/scaffold/test_linux_gate_retire_program.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "before": {
+  "utc": "2026-11-10T00:38:26Z",
+  "head": "54514340beecd7f63d7acad23a7b3188309716e6",
+  "tree": "65323e6d3c0b7253183113ebcabc8bb50b8d53fc",
+  "status_porcelain": [],
+  "tracked_files": 2507,
+  "tracked_index_sha256": "107153db7a06c659bd32e43958efadffda5761316d633b7b008e4e6c2b2e9b47"
+ },
+ "after": {
+  "utc": "2026-11-10T00:46:01Z",
+  "head": "54514340beecd7f63d7acad23a7b3188309716e6",
+  "tree": "65323e6d3c0b7253183113ebcabc8bb50b8d53fc",
+  "status_porcelain": [],
+  "tracked_files": 2507,
+  "tracked_index_sha256": "107153db7a06c659bd32e43958efadffda5761316d633b7b008e4e6c2b2e9b47"
+ },
+ "scope": {
+  "base": "8e96edfe40701ad4d4504073d46d5d563a830023",
+  "delta": true,
+  "required": [
+   "tests/architecture",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/deploy/test_si9_route_b_controls.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_retire.py",
+   "tests/unit/scaffold/test_linux_gate_retire_program.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_root_namespace_view.py"
+  ]
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+  "RED PRE-routeb-5451-B: pytest-B: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,257 @@
+{
+ "label": "DIAG-DEFAULT-SERVICE41-E4A9-ARM-A",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_consumer_module_type_is_checked_before_descriptor_and_restores[binding]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "0d69a4aaba326b4c2c178d9047a1a823b8d596fc0f2867b179071c3634f9698f",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'trader.sys.service.execution_bootstrap\\' not in sys.modules",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nfrom types import ModuleType\\nsys.path[:0]=[sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.unit.service.test_native_paper_financial_source import actual_co"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_consumer_module_type_is_checked_before_descriptor_and_restores[store]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "ef4aea34fc7efa87811712f46dd80fcbd21d0e1365394377cf0996201fb271b3",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'trader.sys.service.execution_bootstrap\\' not in sys.modules",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nfrom types import ModuleType\\nsys.path[:0]=[sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.unit.service.test_native_paper_financial_source import actual_co"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "f8120958b740aa92998546df0e1893dbb6995c3e87fa3f5bcc187720561c8da7",
+   "lines": [
+    "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TransportSettings",
+    "E         Value error, a plaintext origin is allowed only on loopback in tests [type=value_error, input_value={'allowed_origins': froze...intext_loopback': False}, input_type=dict]",
+    "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[bridge_alias]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "bd25576bf11033936755cdb252a0eb5ec55bb052628298a409c9dea42a337f03",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'trader.sys.service.execution_bootstrap\\' not in sys.modules",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core,actual_unstarted_p"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[clock_getter]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "9f73c7891976b30c15aa4edd9302286c21cc9122f0850c8d87e573d77f5c7b37",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'trader.sys.service.execution_bootstrap\\' not in sys.modules",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core,actual_unstarted_p"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[close_code]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "c00b3a0d8308974bfb4460b479dd58db08c87fc5c636446d2634ebd60f12a385",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'trader.sys.service.execution_bootstrap\\' not in sys.modules",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core,actual_unstarted_p"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[ctor_code]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "6c146ab5a522122ee4bcbaa41015600907e39977c1d9f37159fb8ebd4bdb24ba",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'trader.sys.service.execution_bootstrap\\' not in sys.modules",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core,actual_unstarted_p"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[hub_listing_code]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "b885b4a7777e39a680fe991043d055bdf66e7feb0821d39173d628e94a2445ad",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'trader.sys.service.execution_bootstrap\\' not in sys.modules",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core,actual_unstarted_p"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[hub_wait_code]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "e35481b94f89a1e8f8656e2df5312e48d85042c9110a1a2989c21d73906d4a61",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'trader.sys.service.execution_bootstrap\\' not in sys.modules",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core,actual_unstarted_p"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[market_getter]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "392669ed125cacf7926ba22aaad13bb0615e28b0d809f6e5ed00767d925aaf35",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'trader.sys.service.execution_bootstrap\\' not in sys.modules",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core,actual_unstarted_p"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[md16_age_code]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "9542c9e5a972c4f226997d64d40da9bd2c5cb8b5567a7a65c61bb994699febf0",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'trader.sys.service.execution_bootstrap\\' not in sys.modules",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core,actual_unstarted_p"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[md16_getter]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "873fb20a692e0952d44b6de8a2e3bed02a43804d440bf906cffe196d1be0f440",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'trader.sys.service.execution_bootstrap\\' not in sys.modules",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core,actual_unstarted_p"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[require_alias]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "78db190d7b0689a14d8add83949ffe153f2eb2ba03508871ca935877e341ed74",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'trader.sys.service.execution_bootstrap\\' not in sys.modules",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core,actual_unstarted_p"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[runtime_getter]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "96a8ded16476ffb958b9cda7af923ded2219c9cbd8996fa41bc12416bbade1c9",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'trader.sys.service.execution_bootstrap\\' not in sys.modules",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core,actual_unstarted_p"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[start_code]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "99a51d7927ed61262e62303af681a6b0af94b261a2f20479c25533a44af04f40",
+   "lines": [
+    "E       AssertionError: ('', 'Traceback (most recent call last):",
+    "E           File \"<string>\", line N, in <module>",
+    "E             assert \\'trader.sys.service.execution_bootstrap\\' not in sys.modules",
+    "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         AssertionError",
+    "E         ')",
+    "E       assert 1 == 0",
+    "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', \"\\nimport asyncio\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core,actual_unstarted_p"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "A": {}
+ },
+ "skip_ids": {
+  "A": {}
+ },
+ "step_exits": {
+  "install-A": 0,
+  "pytest-A": 1,
+  "router:snapshot": 0,
+  "tree-A": 0,
+  "venv": 0
+ }
+}

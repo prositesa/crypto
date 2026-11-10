@@ -1,0 +1,719 @@
+{
+  "grade": "READONLY_LITERAL_NATIVE_SCOPE_PREFLIGHT_NOT_FINAL_INPUT_OR_TEST_ACCEPTANCE",
+  "fixture_head": "0119b8728d605e38764809b06e5990db9d2028c1",
+  "Field_supplier": "e831bfb09f7c972175248a42b801c1190737d9a3",
+  "Funding_supplier": "0b1e52c83b8632650b39f8a0130c0127c912d741",
+  "Field_present_at_fixture": false,
+  "final_cohort_source": "E11 ordinary integration packet REQUIRED; no mutable author worktree was read",
+  "packets": {
+    "Field": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\loop-profile-v1\\typed-kind-v1\\strict-copy-v1\\FIELD_FIXED_FROZEN.json",
+      "sha256": "0e7f3cb08a2df5b2bfed76ae7f8647ad805f53cabb5a7cb31e017a6f40d60a61"
+    },
+    "Funding": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\coherent-union-v1\\funding-cut-currentness-v1\\COUNTERPART_SOURCE_PACKET.json",
+      "sha256": "78950fb444ca1c4de5eea8d1636496722d83bb2fc9382a2f10185b3952285c65"
+    },
+    "actual_failed15": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\coherent-union-v1\\default-consumer-v1\\ROOT_E4_ACTUAL_NATIVE41_RESULT.json",
+      "sha256": "02011a27a58a4bd60bb4dfb5a6998aa453f638def2e46892a1f1a2485698a866"
+    },
+    "actual_failed_positive": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\machine-journal-v1\\economic-operation-v1\\system-leverage-producer-v1\\primary-observed-v1\\coherent-union-v1\\SERVICE_NATIVE6_ACTUAL_RESULT.json",
+      "sha256": "4e574102f04d8db14d12baf9528df53fafbc60e449a7916b8306e29a350bce9d"
+    }
+  },
+  "sources": {
+    "e831bfb09f7c972175248a42b801c1190737d9a3:tests/unit/domain/test_checked_market_copy.py": {
+      "git_source_sha256": "92f31e044b80fa6a40f8a72310a705218184456c0226a8a1dddfd0718eadedc0",
+      "git_blob": "40c0c6a63871f8c3ba54259c686d819a0195ca68",
+      "tests": [
+        {
+          "selector": "tests/unit/domain/test_checked_market_copy.py::test_checked_copy_detaches_full_values_with_exact_original_constructor_count",
+          "cases": 4,
+          "parameters": [
+            {
+              "names": "subject",
+              "values": [
+                "instrument",
+                "schedule"
+              ],
+              "explicit_ids": false
+            },
+            {
+              "names": "wrapped",
+              "values": [
+                false,
+                true
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/domain/test_checked_market_copy.py::test_original_and_independent_capture_cannot_mutate_each_others_contract_or_mark",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/domain/test_checked_market_copy.py::test_full_147_session_schedule_and_receipts_are_detached_in_both_directions",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/domain/test_checked_market_copy.py::test_61_distinct_contract_values_keep_every_declared_original_without_sharing",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores",
+          "cases": 24,
+          "parameters": [
+            {
+              "names": "subject",
+              "values": [
+                "instrument",
+                "schedule"
+              ],
+              "explicit_ids": false
+            },
+            {
+              "names": "damage",
+              "values": [
+                "ctor_alias",
+                "ctor_code",
+                "slot",
+                "getattribute",
+                "annotation",
+                "field_definition",
+                "field_class_slot",
+                "field_class_type",
+                "field_class_getattribute",
+                "helper_alias",
+                "helper_code",
+                "copier_code"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore",
+          "cases": 6,
+          "parameters": [
+            {
+              "names": "subject",
+              "values": [
+                "instrument",
+                "schedule"
+              ],
+              "explicit_ids": false
+            },
+            {
+              "names": "damage",
+              "values": [
+                "foreign_nested",
+                "bool_as_int",
+                "missing"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        }
+      ],
+      "cold_programs": [
+        {
+          "line": 187,
+          "sha256": "b25f6cedd98a0164c9985c484a588a0247f9cf4dcb561e13653f2173e4c78a86",
+          "AST_compiled_only": true
+        }
+      ],
+      "reserved_request": false
+    },
+    "0b1e52c83b8632650b39f8a0130c0127c912d741:tests/unit/service/test_paper_funding_cut_currentness.py": {
+      "git_source_sha256": "6937d42c1edc340cd46d90960953889915f88865400a10e6986d95217cb1cc88",
+      "git_blob": "43dd57c78e14293248b352d3a10ff9012ae32f4c",
+      "tests": [
+        {
+          "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_continuous_original_mark_advances_without_retimestamping_the_issued_cut",
+          "cases": 2,
+          "parameters": [
+            {
+              "names": "spelling",
+              "values": [
+                "unchanged",
+                "equal_decimal"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_history_reference_and_entire_body_remain_sealed",
+          "cases": 9,
+          "parameters": [
+            {
+              "names": "damage",
+              "values": [
+                "history_copy",
+                "observation_copy",
+                "page_copy",
+                "request_limit",
+                "row_mark_price",
+                "row_rate_representation",
+                "body_hash",
+                "body_available",
+                "accepted_time"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_real_same_material_rest_refresh_cannot_replace_the_issued_observation",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_connection_name_generation_and_full_record_cannot_drift",
+          "cases": 4,
+          "parameters": [
+            {
+              "names": "damage",
+              "values": [
+                "generation",
+                "connection_name",
+                "record",
+                "same_rates_new_period"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_changed_real_stream_prediction_refuses_then_same_cut_restores_with_original_material",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_data_slots_refuse_before_a_donated_property_and_restore",
+          "cases": 3,
+          "parameters": [
+            {
+              "names": "target",
+              "values": [
+                "history_slot",
+                "record_serializer",
+                "record_field"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_changed_issued_snapshot_data_cannot_replace_the_original_clock_equality",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_real_original_four_second_cut_horizon_does_not_renew_with_new_marks",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_cold_contract_record_serializer_is_not_executed_by_native_material",
+          "cases": 2,
+          "parameters": [
+            {
+              "names": "mutation",
+              "values": [
+                "alias",
+                "property"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_record_body_contains_all_twenty_original_fields",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_record_storage_rejects_non_native_body_before_foreign_callbacks",
+          "cases": 9,
+          "parameters": [
+            {
+              "names": "damage",
+              "values": [
+                "missing",
+                "extra_key",
+                "foreign_key",
+                "extra_slot",
+                "private_slot",
+                "foreign_symbol",
+                "decimal_subclass",
+                "bool_integer",
+                "foreign_venue"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores",
+          "cases": 3,
+          "parameters": [
+            {
+              "names": "slot",
+              "values": [
+                "__dict__",
+                "__pydantic_extra__",
+                "__pydantic_private__"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_hub_only_record_is_qualified_before_the_original_equality",
+          "cases": 3,
+          "parameters": [
+            {
+              "names": "damage",
+              "values": [
+                "foreign_scalar",
+                "foreign_key",
+                "record_property"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        }
+      ],
+      "cold_programs": [],
+      "reserved_request": false
+    },
+    "0119b8728d605e38764809b06e5990db9d2028c1:tests/unit/service/test_default_paper_bootstrap.py": {
+      "git_source_sha256": "ce1c2e14cb8c27a8a0007397981fced4d47cbc60d5586e737aa4dad381b45564",
+      "git_blob": "18655a7ce984a099cd9fca584e908ecd0ad5e682",
+      "tests": [
+        {
+          "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_key_selection_keeps_every_supported_listed_contract_not_reference_or_watch_limit",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_unsupported_universe_refuses_without_selecting_a_reference_fallback",
+          "cases": 2,
+          "parameters": [
+            {
+              "names": "damage",
+              "values": [
+                "absent_supported",
+                "foreign_venue"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_owner_missing_public_graph_creates_no_paper_or_live_inputs",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cancelled_public_observer_keeps_same_original_readiness_until_physical_retirement",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_read_ops_refuse_foreign_receiver_or_clock_before_any_donated_getter",
+          "cases": 3,
+          "parameters": [
+            {
+              "names": "damage",
+              "values": [
+                "hub",
+                "tracker",
+                "clock"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores",
+          "cases": 12,
+          "parameters": [
+            {
+              "names": "damage",
+              "values": [
+                "ctor_code",
+                "start_code",
+                "close_code",
+                "runtime_getter",
+                "clock_getter",
+                "market_getter",
+                "bridge_alias",
+                "require_alias",
+                "hub_listing_code",
+                "hub_wait_code",
+                "md16_age_code",
+                "md16_getter"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_defining_read_origins_refuse_before_first_downstream_import_and_restore_actual_graph",
+          "cases": 12,
+          "parameters": [
+            {
+              "names": "edge",
+              "values": [
+                "universe",
+                "hub"
+              ],
+              "explicit_ids": false
+            },
+            {
+              "names": "damage",
+              "values": [
+                "alias",
+                "code",
+                "parent_alias",
+                "parent_code",
+                "completion",
+                "holder"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_consumer_module_type_is_checked_before_descriptor_and_restores",
+          "cases": 2,
+          "parameters": [
+            {
+              "names": "module_name",
+              "values": [
+                "binding",
+                "store"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_only_two_completed_defining_origins_can_be_declared_once_and_actual_reads_continue",
+          "cases": 1,
+          "parameters": []
+        }
+      ],
+      "cold_programs": [
+        {
+          "line": 457,
+          "sha256": "ea4e48917cdbd8461da7f8c221487b940818fa59caee52b75138030767a8ca16",
+          "AST_compiled_only": true
+        },
+        {
+          "line": 611,
+          "sha256": "1a631489bfcabfe993fa390f96847b6d12463c53f7847407d0a5075b379276e2",
+          "AST_compiled_only": true
+        },
+        {
+          "line": 743,
+          "sha256": "a73fb8c432d1b0c9bc38cea46c10742f31566d9158fd0860d3786a0841731e99",
+          "AST_compiled_only": true
+        },
+        {
+          "line": 813,
+          "sha256": "b492b4372175b1dc455b73a440921d1748c3ea6b198293bba15412109b971bd2",
+          "AST_compiled_only": true
+        }
+      ],
+      "reserved_request": false
+    },
+    "0119b8728d605e38764809b06e5990db9d2028c1:tests/unit/service/test_native_paper_service.py": {
+      "git_source_sha256": "6f9ac0a32e47bb0ad2c0c339083e6d9587095654cf770fb4563b81fa72ae274e",
+      "git_blob": "26c85f62716b0bfd1ebd66b488e794d40107f094",
+      "tests": [
+        {
+          "selector": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_service.py::test_cancelled_observer_retains_actual_core_wait_and_close_joins_before_borrower_release",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_service.py::test_real_borrowed_graph_changes_refuse_before_paper_open",
+          "cases": 3,
+          "parameters": [
+            {
+              "names": "damage",
+              "values": [
+                "foreign_clock",
+                "budgets",
+                "closed_http"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_service.py::test_unissued_service_cannot_start_or_close_an_actual_borrowed_graph",
+          "cases": 2,
+          "parameters": [
+            {
+              "names": "damage",
+              "values": [
+                "shell",
+                "copy"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_service.py::test_same_owner_callback_or_field_descriptor_never_executes_and_restores",
+          "cases": 3,
+          "parameters": [
+            {
+              "names": "slot",
+              "values": [
+                "_current",
+                "_prepare",
+                "_inputs"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_service.py::test_nested_holder_constructor_descriptor_and_code_refuse_before_getter",
+          "cases": 5,
+          "parameters": [
+            {
+              "names": "damage",
+              "values": [
+                "inputs_ctor",
+                "inputs_field",
+                "provider_field",
+                "inputs_code",
+                "inputs_closure"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner",
+          "cases": 20,
+          "parameters": [
+            {
+              "names": "phase",
+              "values": [
+                "cold",
+                "bound"
+              ],
+              "explicit_ids": false
+            },
+            {
+              "names": "damage",
+              "values": [
+                "store_open",
+                "parts_property",
+                "wiring_wrapper",
+                "generator_code",
+                "binding_ports",
+                "binding_canonical",
+                "clock_metadata",
+                "clock_quiesce_code",
+                "clock_service_code",
+                "source_descriptor"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_service.py::test_closed_service_consumer_origin_refuses_before_constructor_and_restores_real_owner",
+          "cases": 5,
+          "parameters": [
+            {
+              "names": "damage",
+              "values": [
+                "parts_ctor_property",
+                "parts_ctor_code",
+                "operations_slot",
+                "copied_completion",
+                "binding_module_class"
+              ],
+              "explicit_ids": false
+            }
+          ]
+        }
+      ],
+      "cold_programs": [
+        {
+          "line": 598,
+          "sha256": "b984323d6c9ed81472235a3977a4891c8aa2ab5dc44aded69947c5ee1a164024",
+          "AST_compiled_only": true
+        },
+        {
+          "line": 771,
+          "sha256": "6050c808d4e28d03342fc2a17ef0723f6327ee8ca15f671dcdc0193ca5ba9354",
+          "AST_compiled_only": true
+        }
+      ],
+      "reserved_request": false
+    }
+  },
+  "scope_groups": [
+    {
+      "group": "Field",
+      "cases": 37,
+      "why": "New guarded Field successor whole37 never native-run"
+    },
+    {
+      "group": "Funding",
+      "cases": 40,
+      "why": "Sealed cut/body/counterpart successor whole40 never native-run"
+    },
+    {
+      "group": "Default_failed_only",
+      "cases": 15,
+      "why": "Actual e4 failed14cold premature-import +1plaintext fixture; frozen0119 fixture-only repair, assertions retained"
+    },
+    {
+      "group": "Genuine_Service_positive",
+      "cases": 1,
+      "selector": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "why": "Actual6905 remaining1RED after5PASS; genuine initial setup affected by accepted funding-cut remedy, original function/body/oracles exact"
+    }
+  ],
+  "literal_expected_cases": 93,
+  "selectors": [
+    "tests/unit/domain/test_checked_market_copy.py::test_checked_copy_detaches_full_values_with_exact_original_constructor_count",
+    "tests/unit/domain/test_checked_market_copy.py::test_original_and_independent_capture_cannot_mutate_each_others_contract_or_mark",
+    "tests/unit/domain/test_checked_market_copy.py::test_full_147_session_schedule_and_receipts_are_detached_in_both_directions",
+    "tests/unit/domain/test_checked_market_copy.py::test_61_distinct_contract_values_keep_every_declared_original_without_sharing",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores",
+    "tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_continuous_original_mark_advances_without_retimestamping_the_issued_cut",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_history_reference_and_entire_body_remain_sealed",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_real_same_material_rest_refresh_cannot_replace_the_issued_observation",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_connection_name_generation_and_full_record_cannot_drift",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_changed_real_stream_prediction_refuses_then_same_cut_restores_with_original_material",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_data_slots_refuse_before_a_donated_property_and_restore",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_changed_issued_snapshot_data_cannot_replace_the_original_clock_equality",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_real_original_four_second_cut_horizon_does_not_renew_with_new_marks",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_cold_contract_record_serializer_is_not_executed_by_native_material",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_record_body_contains_all_twenty_original_fields",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_record_storage_rejects_non_native_body_before_foreign_callbacks",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_hub_only_record_is_qualified_before_the_original_equality",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[ctor_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[start_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[close_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[runtime_getter]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[clock_getter]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[market_getter]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[bridge_alias]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[require_alias]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[hub_listing_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[hub_wait_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[md16_age_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[md16_getter]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_actual_consumer_module_type_is_checked_before_descriptor_and_restores[binding]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_actual_consumer_module_type_is_checked_before_descriptor_and_restores[store]",
+    "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+  ],
+  "preserved_passes_excluded": {
+    "e4": 26,
+    "6905_failed6_run": 5,
+    "prior0012": 29
+  },
+  "original_positive_body_bytes_and_AST_exact": true,
+  "default_original_assertions_held": true,
+  "default_assertion_counts": {
+    "before": 58,
+    "after": 62,
+    "lost": 0,
+    "strengtheners": 4
+  },
+  "preparation_stops": [
+    "Long script path opened only with extended/short alias; no source effect",
+    "Import alias classification corrected to actual binding peer (module, not imported test function)",
+    "Whole assertion-list equality overstrict: actual original58 allheld plus4 fixture-strengthening assertions; no waiver/drop"
+  ],
+  "command_template": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "router-pytest",
+    "--leg",
+    "A",
+    "--label",
+    "<ROOT_COHORT_LABEL>",
+    "--",
+    "tests/unit/domain/test_checked_market_copy.py::test_checked_copy_detaches_full_values_with_exact_original_constructor_count",
+    "tests/unit/domain/test_checked_market_copy.py::test_original_and_independent_capture_cannot_mutate_each_others_contract_or_mark",
+    "tests/unit/domain/test_checked_market_copy.py::test_full_147_session_schedule_and_receipts_are_detached_in_both_directions",
+    "tests/unit/domain/test_checked_market_copy.py::test_61_distinct_contract_values_keep_every_declared_original_without_sharing",
+    "tests/unit/domain/test_checked_market_copy.py::test_cold_definition_drift_refuses_before_first_value_copy_and_restores",
+    "tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_continuous_original_mark_advances_without_retimestamping_the_issued_cut",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_history_reference_and_entire_body_remain_sealed",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_real_same_material_rest_refresh_cannot_replace_the_issued_observation",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_connection_name_generation_and_full_record_cannot_drift",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_changed_real_stream_prediction_refuses_then_same_cut_restores_with_original_material",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_data_slots_refuse_before_a_donated_property_and_restore",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_changed_issued_snapshot_data_cannot_replace_the_original_clock_equality",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_real_original_four_second_cut_horizon_does_not_renew_with_new_marks",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_cold_contract_record_serializer_is_not_executed_by_native_material",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_record_body_contains_all_twenty_original_fields",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_record_storage_rejects_non_native_body_before_foreign_callbacks",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores",
+    "tests/unit/service/test_paper_funding_cut_currentness.py::test_hub_only_record_is_qualified_before_the_original_equality",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[ctor_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[start_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[close_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[runtime_getter]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[clock_getter]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[market_getter]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[bridge_alias]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[require_alias]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[hub_listing_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[hub_wait_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[md16_age_code]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores[md16_getter]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_actual_consumer_module_type_is_checked_before_descriptor_and_restores[binding]",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_actual_consumer_module_type_is_checked_before_descriptor_and_restores[store]",
+    "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+  ],
+  "native_target": "Original router .3/root/int22 ONLY under existing Root official wrapper; no -x/no substitute runner",
+  "excluded": [
+    "New17 MARKET hook/supplier not included",
+    "No replay original26 e4 passes or original6905 five passes"
+  ],
+  "limits": [
+    "No tests imported/executed, no Docker/native/PG/source/HF/branch changes",
+    "Parameter values/IDs are literal AST-qualified; actual pytest collection/runtime still authoritative",
+    "Final source/config/package/census/physical identity must be qualified against E11 frozen coherent packet before dispatch",
+    "PostFULL original ClockSnapshot refusal/updater remains UNKNOWN; this scope is not a claimed fix",
+    "No performance/readiness/default/fullphase credit"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+ "label": "DIAG-P5-FRESH4C-ARM-A",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_owned_fresh_annotations_match_full_hints_and_avoid_repeated_resolution[schedule]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "a381080b8dd437546d23f52dc77580e025a37d85a5547a80c77bce3644f4835e",
+   "lines": [
+    "E       AssertionError: assert [(1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishSt",
+    "E",
+    "E         Left contains 6 more items, first extra item: (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>)",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   1,",
+    "E                   <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,",
+    "E               ),",
+    "E         +     (",
+    "E         +         1,",
+    "E         +         <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         1,",
+    "E         +         <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         1,",
+    "E         +         <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         1,",
+    "E         +         <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         1,",
+    "E         +         <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         1,",
+    "E         +         <MarketSourcePublishStatus.STALE: 'STALE'>,",
+    "E         +     ),",
+    "E           ]"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "A": {}
+ },
+ "skip_ids": {
+  "A": {}
+ },
+ "step_exits": {
+  "install-A": 0,
+  "pytest-A": 1,
+  "router:snapshot": 0,
+  "tree-A": 0,
+  "venv": 0
+ }
+}

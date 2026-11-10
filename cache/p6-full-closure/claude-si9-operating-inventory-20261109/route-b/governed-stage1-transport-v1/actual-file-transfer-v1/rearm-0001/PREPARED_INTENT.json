@@ -1,0 +1,31 @@
+{
+  "utc": "2026-11-10T20:49:46.054361+00:00",
+  "Root_ACK_sha256": "239a670579c8be01dcbc0596ce6ce433d507fa0097607b1ede3f30da0f7088d1",
+  "noop_argv": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-T",
+    "-p",
+    "22",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=8",
+    "-o",
+    "StrictHostKeyChecking=accept-new",
+    "--",
+    "trader@172.31.0.3",
+    "python3 -I - '{\"data\":[66304,22549396,1000,1000,488],\"kit\":[66304,27399924,1000,1000,493],\"xfer\":[66304,27399923,1000,1000,493]}'"
+  ],
+  "deploy_exact_single_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-affected-a\\scripts\\sync_state.py",
+    "deploy",
+    "--repo",
+    "C:\\Users\\NSDAA\\CRYPTO",
+    "--yes",
+    "--manifest",
+    ".cache/sync-router/si9b-stage1-9d92eeda.json"
+  ],
+  "status": "FRESH_NOOP_THEN_ONE_CONDITIONAL_INVOCATION_NO_RETRY"
+}

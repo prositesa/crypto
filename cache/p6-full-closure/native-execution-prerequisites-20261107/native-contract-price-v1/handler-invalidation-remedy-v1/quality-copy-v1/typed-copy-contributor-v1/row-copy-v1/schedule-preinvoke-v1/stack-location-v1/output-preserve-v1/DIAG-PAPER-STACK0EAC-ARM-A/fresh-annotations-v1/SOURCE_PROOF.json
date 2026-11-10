@@ -1,0 +1,33 @@
+{
+  "base": "0eac5bc009738788d1390eb89ed966f07025ad3a",
+  "Domain_whole_AST_inverse_only_checked_fields_hints_IfExp": true,
+  "old71_test_whole_AST_inverse": true,
+  "new_cases": 12,
+  "whole_quality_cases": 83,
+  "selectors": [
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_owned_fresh_annotations_match_full_hints_and_avoid_repeated_resolution",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_owned_annotation_fast_path_keeps_pregetter_metadata_refusal_and_restoration",
+      "cases": 8
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_owned_fresh_annotations_keep_strict_nested_fields_and_missing_shell_refusal",
+      "cases": 2
+    }
+  ],
+  "PAGE_only_literal": {
+    "old": 796,
+    "new": 803
+  },
+  "no_new_callback_parent_schema_cache_or_permission": true,
+  "source_sha256": {
+    "src/trader_domain/market_source.py": "b66588ec7cd3ed13c407d98556e94e98178e8b1ea1993d51b209d7a767ae35ec",
+    "tests/unit/risk/test_market_source_quality_copy.py": "22cffbb58398257d9ae05d07bb310a020e8ca1c1cc730543ce9c93508b30a92e",
+    "tests/unit/service/test_native_paper_order_records.py": "533e836885a2ac2b207e515877cd413bf1ab224f08a8fa939a9bd787922350a8"
+  },
+  "products_other_than_Domain": "HELD",
+  "runtime_status": "UNRUN; no actual hint-call benefit claimed before Root controls"
+}

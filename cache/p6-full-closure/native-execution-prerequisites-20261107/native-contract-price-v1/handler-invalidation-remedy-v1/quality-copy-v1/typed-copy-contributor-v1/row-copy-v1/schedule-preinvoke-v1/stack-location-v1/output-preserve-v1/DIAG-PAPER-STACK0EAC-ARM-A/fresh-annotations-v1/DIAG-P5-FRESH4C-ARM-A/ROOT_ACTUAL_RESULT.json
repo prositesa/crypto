@@ -1,0 +1,133 @@
+{
+  "head": "4c4200fc3c1153ab101696d04d7b4d7f388e248b",
+  "tree": "cc9743418cbb16a0bb10231d12df745dbd78bcaf",
+  "label": "DIAG-P5-FRESH4C-ARM-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 1,
+    "passed": 82
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_owned_fresh_annotations_match_full_hints_and_avoid_repeated_resolution[schedule]",
+      "kind": "failed",
+      "fingerprint": "a381080b8dd437546d23f52dc77580e025a37d85a5547a80c77bce3644f4835e",
+      "lines": [
+        "E       AssertionError: assert [(1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishSt",
+        "E",
+        "E         Left contains 6 more items, first extra item: (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>)",
+        "E",
+        "E         Full diff:",
+        "E           [",
+        "E               (",
+        "E                   1,",
+        "E                   <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,",
+        "E               ),",
+        "E         +     (",
+        "E         +         1,",
+        "E         +         <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,",
+        "E         +     ),",
+        "E         +     (",
+        "E         +         1,",
+        "E         +         <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,",
+        "E         +     ),",
+        "E         +     (",
+        "E         +         1,",
+        "E         +         <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,",
+        "E         +     ),",
+        "E         +     (",
+        "E         +         1,",
+        "E         +         <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,",
+        "E         +     ),",
+        "E         +     (",
+        "E         +         1,",
+        "E         +         <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,",
+        "E         +     ),",
+        "E         +     (",
+        "E         +         1,",
+        "E         +         <MarketSourcePublishStatus.STALE: 'STALE'>,",
+        "E         +     ),",
+        "E           ]"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 96.6,
+  "machine": "aarch64",
+  "python": "3.14.8",
+  "complete": true,
+  "router": {
+    "run": "/data/test-runs/DIAG-P5-FRESH4C-ARM-A-20261110T204357Z",
+    "stale_lock": "",
+    "swept": [],
+    "host": "root@172.31.0.3",
+    "removed": true
+  },
+  "pack": {
+    "files": 2563,
+    "directories": 203,
+    "skipped": 0,
+    "refused": {
+      "secret name": 1
+    }
+  },
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": "UNREAD_UNQUALIFIED_NO_HASH_CREDIT",
+  "actual_artifacts": {
+    "failures.json": {
+      "bytes": 2179,
+      "sha256": "580ad9d1612aa2e1e28f77ced7074eda25ff314b89a3b14786d210ef28b6c527"
+    },
+    "observed-results.json": {
+      "bytes": 2404,
+      "sha256": "1772abed0a2366b4af691c77a7ddfbfdcf69be9fad10ae1293370b2947c16ed6"
+    },
+    "router-pytest-A.log": {
+      "bytes": 6871,
+      "sha256": "aeb6f41eaf58705b5f81753405cdd0e1fe1823860240781f25b0f2136f5f201e"
+    },
+    "router-result.json": {
+      "bytes": 3249,
+      "sha256": "74fba62099819d62d34dfd9bfad8b5374ea4ade844e0e1705eb4c9185a702a2b"
+    },
+    "summary.json": {
+      "bytes": 4020,
+      "sha256": "d3f1cd25cb27962e96ae55cc6221f82897082f753cf4c7923d771bd349847bb7"
+    },
+    "receipt.json": {
+      "bytes": 1397,
+      "sha256": "0542babdc3faee220a23cac7fd754e8a4e51383cbb6af1659c65728c92ffb287"
+    },
+    "ROOT_START.json": {
+      "bytes": 859,
+      "sha256": "08751602e7f4e38552447a2e1e506690ff8c462d1191fa276dcb28e656f6ab93"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 778270,
+      "sha256": "66901a9b0ca322518105906836c562962a6c39f1fd34e633dae89853b1266146"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 778270,
+      "sha256": "66901a9b0ca322518105906836c562962a6c39f1fd34e633dae89853b1266146"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 453,
+      "sha256": "984e241c68f23b986edd953f721e3a391bb38d81c2e5f5fc61233424b52ce584"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3100,
+      "sha256": "bfe862808cf6af55a16740a64f9edab8d0098142a4df5210322c5fa992aecfa9"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

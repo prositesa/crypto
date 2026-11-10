@@ -1,0 +1,59 @@
+{
+  "status": "READONLY_PREFLIGHT_COMPLETE_HOLD_NO_SOURCE_LEASE",
+  "task": "Existing P6 connection-worker parent death kernel controls",
+  "reader": "E11 /root/e11_takeover / win-naji",
+  "pinned_main": "21bf97db619f8d8d1ec52f9f9cc710c6a06e2fd6",
+  "canonical_HF": "Named task paragraph1434/row1587 as read; no HF edits",
+  "actual_read_facts": {
+    "269_is_commit_not_PID": "269070b70e4b1d06855a9efd395f591d68a2da47: test(deploy): exercise actual worker parent-death kernel guards",
+    "repaired_commit": "532111c43814b777e1715b2c3a17d0ae8edbd067",
+    "existing_branch": "codex/p6-worker-parent-death",
+    "branch_head": "3dbfad01c983b7dcaf099e48f38aaa64c15dfcef",
+    "existing_worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_9d669769-6a3-9",
+    "test_path": "tests/unit/deploy/test_brain_worker_parent_death.py",
+    "test_present_in_main": false,
+    "branch_and_532_test": {
+      "lines": 325,
+      "git_oid": "5a400a3310fd86c411776726c545d4795a1c9551",
+      "sha256": "4de565631c458797a850b980e2467a42e4624a72009bde5aa9a52460b5f1eba9"
+    },
+    "269_test": {
+      "lines": 308,
+      "sha256": "589fe55793fe4ee59b60b1b2579ddffccc115908eb982c4061cc7a050bf2ea0e"
+    },
+    "main_helper_path": "deploy/router/brain_spawn_helper.py",
+    "main_helper_sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+    "old_helper_sha256": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+    "producer_now_present": "main contains _worker_identity/_worker_shutdown; those functions, _death_signal and WorkerShutdownError are literal-equal to old task/PR48 helper. PR48@4c1386f1 is an ancestor of pinned main.",
+    "actual_producer_chain": "main _fork_worker2989-3045 captures its own parent PID and forks; child calls _worker2438-2465, which calls original _worker_identity(parent) before serve_connection. Therefore the historical missing-helper producer statement is stale, not a present source absence."
+  },
+  "remaining": [
+    "The325-line test module itself is absent from pinned main; current input/adoption is still open. No present producer implementation needs inventing merely to restore already-present primitives.",
+    "Unknown pre-report child cleanup remains: _scenario can fail while reading birth report before owned[worker] is recorded. Finally kills/reaps known parent, but with proc children census unavailable an unknown adopted live worker is not identified or reaped. Strict waitpid(-1,WNOHANG) then refuses ECHILD, preserving nonzero but not proving child cleanup.",
+    "The existing subprocess.run(start_new_session=True,timeout15) is not an independently qualified all-descendant cleanup witness. No numeric PID/group guess or unrelated-child kill is authorized.",
+    "Root birth/UID drop/installed factory/P0/full phase6 acceptance remains separate and open."
+  ],
+  "retained_claims_not_requalified": {
+    "HF_reports": "532 repaired4PASS each x8630f2e2b6/ARMae9ec6c8; original269 ARM4FAIL889f8a54 historical; boundedIRb2b5 closed.",
+    "cleanup_candidate": "HF reports proposal3462/source375+coord34=409, host static and IRa320 bounded0; nativeUNRUN and proc-afterfork-loss HELD pending qualified outer containment.",
+    "artifact_gap": "Exact canonical native/IR/proposal artifact paths were not supplied by available named HF/board row. Their original bytes/hashes/source are UNCONFIRMED in this audit. No broad cache search or fabricated reconstruction.",
+    "known_board": "Existing .cache/claude-85437152/board-audit-20261108/board_audit.json named-task row read; it repeats the gap but gives no actual artifact root."
+  },
+  "minimal_next_proposal": [
+    "HOLD while Root prioritizes actual PAPER blocker. When resumed, obtain exact existing proposal3462/IRa320/native evidence locations from saved ownership records; reuse their actual bytes rather than design or replay from historical labels.",
+    "Any later source lease should stay on the existing owned test task: preserve genuine current main helper and newer owner fixture, original four case bodies/assertions/UID1000/fork/prctl/deadlines, and complete existing cleanup proposal. No production helper rewrite or numeric source-size cap.",
+    "Before any unreported-child or total proc-loss fault run, qualify a genuine exclusively-owned outer containment/retirement path using the actual existing harness. If it cannot establish ownership and positive wait/ECHILD, retain cleanup debt/HOLD; never infer success from absent census or an empty result.",
+    "Then current-input/source review and only changed/failed/uncollected controls may be selected by Root. The four historical passes are not rerun or upgraded by this preflight."
+  ],
+  "correction": "A preliminary message guessed e3de93 was the current test blob from historical HF wording. It was explicitly withdrawn: actual test OID5a400a.../SHA4de565... above are the checked identities; unresolved historical tokens are not PID or content proof.",
+  "not_performed": [
+    "source/HF/main/branch edits",
+    "imports or runtime probes",
+    "tests/PG/native/Docker/SSH",
+    "remote inventory/process or PID actions",
+    "protected NAME or credential access",
+    "broad cache scan",
+    "four-pass replay"
+  ],
+  "final_owner": "Root owns future claim/source lease/journal; E11 HOLD after this bounded proposal."
+}

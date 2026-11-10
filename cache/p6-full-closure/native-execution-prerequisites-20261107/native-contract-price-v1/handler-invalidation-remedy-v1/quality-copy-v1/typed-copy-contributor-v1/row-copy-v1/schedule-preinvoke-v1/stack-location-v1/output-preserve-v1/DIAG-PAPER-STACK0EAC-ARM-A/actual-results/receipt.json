@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-paper-stack0eac-arm",
+ "label": "DIAG-PAPER-STACK0EAC-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PAPER-STACK0EAC-ARM-A",
+  "--",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_stack_location_diagnostic"
+ ],
+ "before": {
+  "utc": "2026-11-10T20:00:16Z",
+  "head": "0eac5bc009738788d1390eb89ed966f07025ad3a",
+  "tree": "64a376443047f99a059cc639970ac696c2ed1387",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "21e9c107bf852dc585d868143e5c04b2400034d5829464d3d21d548f871c0881"
+ },
+ "after": {
+  "utc": "2026-11-10T20:02:01Z",
+  "head": "0eac5bc009738788d1390eb89ed966f07025ad3a",
+  "tree": "64a376443047f99a059cc639970ac696c2ed1387",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "21e9c107bf852dc585d868143e5c04b2400034d5829464d3d21d548f871c0881"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_stack_location_diagnostic",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_stack_location_diagnostic",
+  "RED DIAG-PAPER-STACK0EAC-ARM-A: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/DIAG-PAPER-STACK0EAC-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

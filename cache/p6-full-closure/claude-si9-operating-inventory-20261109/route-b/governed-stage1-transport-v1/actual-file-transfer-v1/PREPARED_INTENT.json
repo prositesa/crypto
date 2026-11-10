@@ -1,0 +1,76 @@
+{
+  "status": "ROOT_FILE_ACK_READ_PREPARED_NO_EFFECTS_YET",
+  "scope": "ONLY_TWO_PUBLIC_TEST_FIXTURE_FILES_THROUGH_EXISTING_GOVERNED_DEPLOYER",
+  "before": {
+    "utc": "2026-11-10T20:12:53.564704+00:00",
+    "head": "6e9e65ac96637ad189193f027e26d4ebacaa9c4c",
+    "tree": "bd466e96bea9c94bdba322e3590fc22a5191d9b7",
+    "cli_sha256": "dcc3856912c0690c37bf5688e61e87463cdc634d168387a175f603b35fefbd2e",
+    "cli_git_oid": "1acb996e5fe45efab949f47655eee577b917ec02",
+    "candidate_sha256": "f04d3e6120721af1585f26e400e6c796c810954255062d7520d6c4226602f019",
+    "default_manifest_sha256": "31f9a1d26ad9aeceaab1f04351b2f213017d6e0ccbde8626328946f531bf8f9c",
+    "local_checker_sha256": "19dfbb084056365eb7fc7efd4883a6156c87be76ffe2df211cd796d1ac688c1f",
+    "noop_sha256": "dcd917417194dc94dcb97363c05bea72e173a1affd26b111197f63d925cffe83",
+    "Root_ACK_sha256": "bcee992ebdaf9d1e42c9263981dffcf1adf25bc8825a3d14c3ada825666e17d9",
+    "Root_directory_producer_sha256": "9c9c67aab9fa8bfa39d365158bb7c0227e8981f85c8603f9a70b2d4dde9fa2d2",
+    "expected_original_ids": {
+      "data": [
+        66304,
+        22549396,
+        1000,
+        1000,
+        488
+      ],
+      "xfer": [
+        66304,
+        27399923,
+        1000,
+        1000,
+        493
+      ],
+      "kit": [
+        66304,
+        27399924,
+        1000,
+        1000,
+        493
+      ]
+    },
+    "no_local_tar_rehash": "Retained actual local asset check reused; governed Entry.test will hash before copy; no manual remote tar read/hash."
+  },
+  "noop_argv": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-T",
+    "-p",
+    "22",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=8",
+    "-o",
+    "StrictHostKeyChecking=accept-new",
+    "--",
+    "trader@172.31.0.3",
+    "python3 -I - '{\"data\":[66304,22549396,1000,1000,488],\"kit\":[66304,27399924,1000,1000,493],\"xfer\":[66304,27399923,1000,1000,493]}'"
+  ],
+  "noop_stdin_source": "pre_transfer_readonly_DRAFT.py",
+  "noop_outer_timeout_s": 120,
+  "deploy_exact_single_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-affected-a\\scripts\\sync_state.py",
+    "deploy",
+    "--repo",
+    "C:\\Users\\NSDAA\\CRYPTO",
+    "--yes",
+    "--manifest",
+    ".cache/sync-router/si9b-stage1-9d92eeda.json"
+  ],
+  "deploy_cwd": "C:\\Users\\NSDAA\\CRYPTO",
+  "forbidden_flags": [
+    "--break-lock",
+    "--dry-run",
+    "--only"
+  ],
+  "stop": "Any NoOp mismatch/nonzero or existing filename HOLD; any actual LOCK_HELD no transfer/no retry. No RSC/RouterOS/Root role/start/probe/window."
+}

@@ -1,0 +1,121 @@
+{
+  "status": "REARM1_EXACT_SINGLE_DEPLOY_LOCK_HELD_NO_FILE_EFFECTS_HOLD",
+  "Root_ACK_sha256": "239a670579c8be01dcbc0596ce6ce433d507fa0097607b1ede3f30da0f7088d1",
+  "fresh_NoOp": {
+    "utc": "2026-11-10T20:49:46.702889+00:00",
+    "exit": 0,
+    "actual": {
+      "data_after": [
+        66304,
+        22549396,
+        1000,
+        1000,
+        488
+      ],
+      "data_before": [
+        66304,
+        22549396,
+        1000,
+        1000,
+        488
+      ],
+      "format": "si9b.trader-pre-transfer-observation.v1",
+      "observed": {
+        "data": [
+          66304,
+          22549396,
+          1000,
+          1000,
+          488
+        ],
+        "kit": [
+          66304,
+          27399924,
+          1000,
+          1000,
+          493
+        ],
+        "xfer": [
+          66304,
+          27399923,
+          1000,
+          1000,
+          493
+        ]
+      },
+      "status": "FRESH_ABSENCE_OBSERVED_DATA_ONLY"
+    },
+    "original_ID_and_fresh6absence_joined": true,
+    "Root_ACK_sha256": "239a670579c8be01dcbc0596ce6ce433d507fa0097607b1ede3f30da0f7088d1",
+    "source_sha256": "dcd917417194dc94dcb97363c05bea72e173a1affd26b111197f63d925cffe83",
+    "stdout_sha256": "dad0d18f2057586d1a6a989c8c155dab202c11b72b8234e41310b1cfa2499670",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "actual_exit": 1,
+  "outer_result_sha256": "0a3e26694a35958aa639291c285f037c78c41807cef60a67e46d130c4b1bd7f7",
+  "source_held": true,
+  "source_after": {
+    "cli_sha256": "dcc3856912c0690c37bf5688e61e87463cdc634d168387a175f603b35fefbd2e",
+    "candidate_sha256": "f04d3e6120721af1585f26e400e6c796c810954255062d7520d6c4226602f019",
+    "default_manifest_sha256": "31f9a1d26ad9aeceaab1f04351b2f213017d6e0ccbde8626328946f531bf8f9c"
+  },
+  "stdout": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)\n",
+  "stderr_bytes": 0,
+  "file_effects": "NONE from this invocation: original held_lock refused before locked_command/deploy_plan/tests/remote hashes/copy/after/run_sync",
+  "post_copy_ID_join": "Not applicable: no copy; no fabricated metadata and no extra SSH",
+  "no_retry_override_actions": true,
+  "P5_native": "Root notified terminal/released",
+  "P6_owner_next": "Continue exactf65a/b1d74 test source; no further transport intent without Root disposition",
+  "artifacts": [
+    {
+      "name": "SOURCE_BEFORE.json",
+      "bytes": 1395,
+      "sha256": "eca8c2c5272275baba203000b28cfc43626b0312107a15a9f53c5dbec36dc577"
+    },
+    {
+      "name": "PREPARED_INTENT.json",
+      "bytes": 948,
+      "sha256": "837a28b153d3b55681577beafeb76131113dadb433dc111f88337e982d0d0568"
+    },
+    {
+      "name": "FRESH_NOOP_RESULT.json",
+      "bytes": 1082,
+      "sha256": "05fe64f7680f508e404dec766cb1504933dc0b9a42a1e3ae20468c068ceef065"
+    },
+    {
+      "name": "FRESH_NOOP.stdout.log",
+      "bytes": 312,
+      "sha256": "dad0d18f2057586d1a6a989c8c155dab202c11b72b8234e41310b1cfa2499670"
+    },
+    {
+      "name": "FRESH_NOOP.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "DEPLOY_INTENT.json",
+      "bytes": 657,
+      "sha256": "fa10764742aa690a8307cfbb471d6b217be16d5fe2c10a9fc061a0eab1b576b5"
+    },
+    {
+      "name": "DEPLOY_PROCESS.json",
+      "bytes": 157,
+      "sha256": "7e339adbe811ab03c61e34979884f9c622aba4c9eb8a5ab64e629618faafc33c"
+    },
+    {
+      "name": "DEPLOY.stdout.log",
+      "bytes": 74,
+      "sha256": "d154ac15b0675fcc0cfec045f67cbccbd44971f3f16f115bc053222457c53790"
+    },
+    {
+      "name": "DEPLOY.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "DEPLOY_OUTER_RESULT.json",
+      "bytes": 2256,
+      "sha256": "0a3e26694a35958aa639291c285f037c78c41807cef60a67e46d130c4b1bd7f7"
+    }
+  ]
+}

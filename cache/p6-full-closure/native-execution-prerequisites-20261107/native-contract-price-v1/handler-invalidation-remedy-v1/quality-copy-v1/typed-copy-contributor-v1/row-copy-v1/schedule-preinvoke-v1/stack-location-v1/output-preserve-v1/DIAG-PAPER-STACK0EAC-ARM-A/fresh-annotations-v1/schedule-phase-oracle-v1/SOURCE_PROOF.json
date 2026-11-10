@@ -1,0 +1,48 @@
+{
+  "base": "4c4200fc3c1153ab101696d04d7b4d7f388e248b",
+  "sole_changed_function": "test_actual_owned_fresh_annotations_match_full_hints_and_avoid_repeated_resolution",
+  "whole_module_inverse_other_functions_exact": true,
+  "products_PAGE_whole_bytes_exact": true,
+  "old71_and_other11_oracles_held": true,
+  "old_result": "82PASS1FAIL/CLEAN/removed9a9c80af retained; hints==[kind] already passed",
+  "actual_failure_excerpt": [
+    {
+      "line": 31,
+      "text": ">       assert copies.windows == [(1, MarketSourcePublishStatus.PUBLISHED)]"
+    },
+    {
+      "line": 32,
+      "text": "E       AssertionError: assert [(1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>), (1, <MarketSourcePublishStatus.STALE: 'STALE'>)] == [(1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>)]"
+    },
+    {
+      "line": 34,
+      "text": "E         Left contains 6 more items, first extra item: (1, <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>)"
+    },
+    {
+      "line": 40,
+      "text": "E                   <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,"
+    },
+    {
+      "line": 44,
+      "text": "E         +         <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,"
+    },
+    {
+      "line": 48,
+      "text": "E         +         <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,"
+    },
+    {
+      "line": 52,
+      "text": "E         +         <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,"
+    },
+    {
+      "line": 56,
+      "text": "E         +         <MarketSourcePublishStatus.PUBLISHED: 'PUBLISHED'>,"
+    }
+  ],
+  "protocol": "ScheduleKeeper.read_once285-310: outerSCHEDULE begins, each missing/stale sessiongroup _take357 actualStoreapply_session publishesSESSION through_same_schedule_updates, then outerexpectedRoot maySTALE. Original71baseline841 alreadyprimes genuinefreshsessions. Newfix copies that precondition and asserts appliedcounter unchanged in observed freshread. ExactoneCtor/PUBLISHED/hintcount/finance/detachment remain.",
+  "focused_selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_owned_fresh_annotations_match_full_hints_and_avoid_repeated_resolution[schedule]",
+  "new_runtime_cases": 0,
+  "failed_changed_cases": 1,
+  "runtime_UNRUN": true,
+  "source_sha256": "94142fd2e7111424c49c5b5e04067d5437397c90ddd682ced1477fe7fd7e2b73"
+}

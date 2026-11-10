@@ -1,0 +1,37 @@
+{
+  "status": "BOUNDED_TEST_ONLY_PROPOSAL_WITH_EXACT_OWNERSHIP_GAP_HOLD",
+  "scope": "Existing missing-birth-report cleanup only; derived solely from already-read325/helper/callsites, no new source read/scan/probe.",
+  "inputs_reused": {
+    "branch_head": "3dbfad01c983b7dcaf099e48f38aaa64c15dfcef",
+    "test_oid": "5a400a3310fd86c411776726c545d4795a1c9551",
+    "test_sha256": "4de565631c458797a850b980e2467a42e4624a72009bde5aa9a52460b5f1eba9",
+    "pinned_main_when_read": "21bf97db619f8d8d1ec52f9f9cc710c6a06e2fd6",
+    "currentness": "Not renewed by this proposal; no new whole-source or factory qualification."
+  },
+  "proved_path": [
+    "The outer test invokes the coordinator with subprocess.run(start_new_session=True, timeout15). The session belongs to the coordinator, not necessarily owned[parent].",
+    "_parent forks the worker then sends its PID on birth. Before that report is decoded, owned[worker] and worker pidfd are absent.",
+    "_worker waits for gate S before original helper._worker_identity; only after a valid birth report does coordinator send S. The visible explicit group change os.setpgid(0,0) is inside _worker_identity.",
+    "When birth read fails, finally kills/reaps known parent. If proc children census is unavailable, it cannot enumerate the unknown adopted live worker. A strict ECHILD failure proves debt/nonzero, not cleanup.",
+    "_parent does not set its own group. Therefore using parent PID as a process-group identity is unsupported; start_new_session applies to coordinator. No unknown numeric PID/group may be killed."
+  ],
+  "one_minimal_proposal": {
+    "nodes": "Existing test_native_worker_parent_death_guard_in_isolated_coordinator outer invocation and _scenario pre-first-fork/finally only; no production helper changes.",
+    "cofactor": "Reuse a genuinely qualified exclusively-owned outer process/session containment harness, with original coordinator identity retained before first fork and actual kernel SID/PGID observed while that original owner remains pinned. Do not substitute a same-shaped numeric tuple as authority.",
+    "failure_cleanup": "Only the missing-birth/pre-S path may use that authenticated original containment to retire unreported descendants, then positively wait/reap actual adopted children and require native ECHILD. Keep original subject failure/nonzero and explicit cleanup debt if any proof fails.",
+    "must_hold": "The present325 exposes only CompletedProcess, not the original coordinator PID/pidfd/SID/PGID lifetime. It contains no distinct outer subreaper/reaper outside the group. Group-killing from coordinator would kill the subject itself; ordinary pytest cannot wait the unknown grandchild after coordinator death. Thus the current code alone does NOT prove safe group identity plus final reaping.",
+    "exact_next_dependency": "Root must bind the actual existing qualified outer containment/harness ABI (the earlier supervisor_native_children/proposal3462 artifacts remain UNCONFIRMED here) before leasing the two test nodes. No new custom runner or invented cleanup framework is proposed. Without that evidence the destructive unknown-child fault stays HELD."
+  },
+  "preserved": {
+    "four_cases": [
+      "alive",
+      "before-guard",
+      "after-guard-before-pidfd",
+      "wrong-parent"
+    ],
+    "original_subjects_assertions": "All original four bodies/oracles, UID1000/fork/prctl/native parent guards and strict ECHILD remain; no zero/live-unknown success, no fake Root/P0/UID-drop grant.",
+    "deadlines": "Original _WAIT_S3, coordinator alarm8, outer timeout15 retained; no wait/clock/budget tuning.",
+    "scope_limit": "No claim for all proc-after-fork loss or post-guard escaped process groups; those remain HOLD until independent actual outer containment is qualified."
+  },
+  "actions": "No source/HF/branch edit, scan/import/test/probe/native/process/network action. No four-pass replay. Dedicated P6 local lock waiter is separate metadata DATA only."
+}

@@ -1,0 +1,265 @@
+{
+  "status": "ACTUAL_SINGLE_GOVERNED_DEPLOY_REFUSED_LOCK_HELD_NO_FILE_TRANSFER_HOLD",
+  "utc": "2026-11-10T20:21:40.209747+00:00",
+  "owner": "E11 sole P6 Stage1 transport execution / Root scope+main journal / win-naji",
+  "Root_ACK": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\ROOT_FILE_TRANSFER_ACK.json",
+    "sha256": "bcee992ebdaf9d1e42c9263981dffcf1adf25bc8825a3d14c3ada825666e17d9",
+    "scope": "ONLY_TWO_PUBLIC_TEST_FIXTURE_FILES_THROUGH_EXISTING_GOVERNED_DEPLOYER",
+    "consumed": "EXACT SINGLE invocation only; no automatic retry"
+  },
+  "qualified_source": {
+    "head": "6e9e65ac96637ad189193f027e26d4ebacaa9c4c",
+    "tree": "bd466e96bea9c94bdba322e3590fc22a5191d9b7",
+    "cli_sha256": "dcc3856912c0690c37bf5688e61e87463cdc634d168387a175f603b35fefbd2e",
+    "cli_git_oid": "1acb996e5fe45efab949f47655eee577b917ec02",
+    "limit": "Qualified development fixture tool only; PR170 remainsDRAFT/unmerged/finaltrain obligations unchanged"
+  },
+  "original_directory_continuity": {
+    "producer_sha256": "9c9c67aab9fa8bfa39d365158bb7c0227e8981f85c8603f9a70b2d4dde9fa2d2",
+    "original_ids": {
+      "data": [
+        66304,
+        22549396,
+        1000,
+        1000,
+        488
+      ],
+      "xfer": [
+        66304,
+        27399923,
+        1000,
+        1000,
+        493
+      ],
+      "kit": [
+        66304,
+        27399924,
+        1000,
+        1000,
+        493
+      ]
+    },
+    "fresh_NoOp_exit": 0,
+    "fresh_NoOp_source_sha256": "dcd917417194dc94dcb97363c05bea72e173a1affd26b111197f63d925cffe83",
+    "fresh_NoOp_ended_utc": "2026-11-10T20:13:28.145630+00:00",
+    "actual_observed": {
+      "data_after": [
+        66304,
+        22549396,
+        1000,
+        1000,
+        488
+      ],
+      "data_before": [
+        66304,
+        22549396,
+        1000,
+        1000,
+        488
+      ],
+      "format": "si9b.trader-pre-transfer-observation.v1",
+      "observed": {
+        "data": [
+          66304,
+          22549396,
+          1000,
+          1000,
+          488
+        ],
+        "kit": [
+          66304,
+          27399924,
+          1000,
+          1000,
+          493
+        ],
+        "xfer": [
+          66304,
+          27399923,
+          1000,
+          1000,
+          493
+        ]
+      },
+      "status": "FRESH_ABSENCE_OBSERVED_DATA_ONLY"
+    },
+    "all6names_absent_at_NoOp": true,
+    "crossphase_join": "Original bootstrap record and ACK IDs were joined, not adopted from a fresh same-shaped directory"
+  },
+  "exact_invocation": {
+    "argv": [
+      "C:/Python314/python.exe",
+      "-I",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-affected-a\\scripts\\sync_state.py",
+      "deploy",
+      "--repo",
+      "C:\\Users\\NSDAA\\CRYPTO",
+      "--yes",
+      "--manifest",
+      ".cache/sync-router/si9b-stage1-9d92eeda.json"
+    ],
+    "cwd": "C:/Users/NSDAA/CRYPTO",
+    "intent_sha256": "0c5e9cfaa9281b583fc6021d8fb1d5b3a1a34006912e59cf77f9f021fe8f75ad",
+    "process": {
+      "pid": 287504,
+      "started_utc": "2026-11-10T20:14:35.264132+00:00",
+      "intent_sha256": "0c5e9cfaa9281b583fc6021d8fb1d5b3a1a34006912e59cf77f9f021fe8f75ad",
+      "kind": "ONLY_OWN_GOVERNED_DEPLOY_PROCESS_NO_ACTION_ON_OTHER_PROCESS"
+    },
+    "terminal_utc": "2026-11-10T20:20:32.194357+00:00",
+    "exit": 1,
+    "stdout": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)\r\n",
+    "stderr": "",
+    "single": true
+  },
+  "source_identity": {
+    "before": {
+      "utc": "2026-11-10T20:12:53.564704+00:00",
+      "head": "6e9e65ac96637ad189193f027e26d4ebacaa9c4c",
+      "tree": "bd466e96bea9c94bdba322e3590fc22a5191d9b7",
+      "cli_sha256": "dcc3856912c0690c37bf5688e61e87463cdc634d168387a175f603b35fefbd2e",
+      "cli_git_oid": "1acb996e5fe45efab949f47655eee577b917ec02",
+      "candidate_sha256": "f04d3e6120721af1585f26e400e6c796c810954255062d7520d6c4226602f019",
+      "default_manifest_sha256": "31f9a1d26ad9aeceaab1f04351b2f213017d6e0ccbde8626328946f531bf8f9c",
+      "local_checker_sha256": "19dfbb084056365eb7fc7efd4883a6156c87be76ffe2df211cd796d1ac688c1f",
+      "noop_sha256": "dcd917417194dc94dcb97363c05bea72e173a1affd26b111197f63d925cffe83",
+      "Root_ACK_sha256": "bcee992ebdaf9d1e42c9263981dffcf1adf25bc8825a3d14c3ada825666e17d9",
+      "Root_directory_producer_sha256": "9c9c67aab9fa8bfa39d365158bb7c0227e8981f85c8603f9a70b2d4dde9fa2d2",
+      "expected_original_ids": {
+        "data": [
+          66304,
+          22549396,
+          1000,
+          1000,
+          488
+        ],
+        "xfer": [
+          66304,
+          27399923,
+          1000,
+          1000,
+          493
+        ],
+        "kit": [
+          66304,
+          27399924,
+          1000,
+          1000,
+          493
+        ]
+      },
+      "no_local_tar_rehash": "Retained actual local asset check reused; governed Entry.test will hash before copy; no manual remote tar read/hash."
+    },
+    "after": {
+      "cli_sha256": "dcc3856912c0690c37bf5688e61e87463cdc634d168387a175f603b35fefbd2e",
+      "candidate_sha256": "f04d3e6120721af1585f26e400e6c796c810954255062d7520d6c4226602f019",
+      "default_manifest_sha256": "31f9a1d26ad9aeceaab1f04351b2f213017d6e0ccbde8626328946f531bf8f9c"
+    },
+    "cli_candidate_default_hashes_exact": true,
+    "physical_scope": "Only declared CLI/candidate/default public manifests/checker/no-op metadata; no whole-tree RAW or protected-NAME claim"
+  },
+  "actual_file_effects": {
+    "this_invocation": "NONE: existing held_lock refused before locked_command/deploy/deploy_plan/run_tests/remote_hashes/copy/after/rollback/run_sync entered",
+    "evidence": "Exact qualified-source dispatch uses with held_lock before locked_command. Actual terminal output is only lock refusal, exit1.",
+    "Entry_tests": "NOT_REACHED in this invocation; prior local actual assetcheck0 retained/reused, not replayed manually",
+    "postcopy_original_ID_join": "NOT_APPLICABLE_TO_NO_COPY; no postcopy metadata fabricated, no new remote query after refusal",
+    "scope_limit": "No assertion about unrelated actors/global target state after the read-only NoOp"
+  },
+  "reservation": {
+    "Root_notified_terminal_and_P5_native_released": true,
+    "P6_transport": "HOLD",
+    "no_retry_loop": true
+  },
+  "lock": {
+    "readonly_observation": {
+      "utc": "2026-11-10T20:18:35.581154+00:00",
+      "scope": "ONE_READONLY_LOCAL_LOCK_METADATA_OBSERVATION_NO_PROCESS_QUERY_OR_ACTION",
+      "is_directory": false,
+      "mtime_ns": 1794338369356582000,
+      "fields": {
+        "pid": 175264,
+        "machine": "win-naji"
+      },
+      "keys": [
+        "pid",
+        "machine",
+        "token",
+        "start",
+        "image"
+      ]
+    },
+    "override": false,
+    "owner_process_actions": false,
+    "token_value_exposed": false
+  },
+  "not_performed": [
+    "manual SCP or remote file write",
+    "remote tar read/hash",
+    "RSC execution",
+    "RouterOS command",
+    "Root/role/probe/start/window",
+    "default manifest edit/repoint",
+    "source/HF/PR changes",
+    "lock override/kill/retry",
+    "new full gate or accepted transport/release/phase claim"
+  ],
+  "artifacts": [
+    {
+      "name": "SOURCE_BEFORE.json",
+      "bytes": 1289,
+      "sha256": "12813966f4861dccfd186c4fd95b231de1284ffad2369e40e0524938262c8d8f"
+    },
+    {
+      "name": "PREPARED_INTENT.json",
+      "bytes": 2597,
+      "sha256": "a0763bed0e829e58d3ef58919ea83701ae0a69a393bba298ce8ccb136a50de85"
+    },
+    {
+      "name": "FRESH_NOOP.stdout.log",
+      "bytes": 312,
+      "sha256": "dad0d18f2057586d1a6a989c8c155dab202c11b72b8234e41310b1cfa2499670"
+    },
+    {
+      "name": "FRESH_NOOP.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "FRESH_NOOP_RESULT.json",
+      "bytes": 1531,
+      "sha256": "577f6bc7bcf0b00a25985a6ebd761120a7dd27d7bdfdaba746a3ecf8ffed4238"
+    },
+    {
+      "name": "DEPLOY_INTENT.json",
+      "bytes": 2303,
+      "sha256": "0c5e9cfaa9281b583fc6021d8fb1d5b3a1a34006912e59cf77f9f021fe8f75ad"
+    },
+    {
+      "name": "DEPLOY_PROCESS.json",
+      "bytes": 233,
+      "sha256": "31d54cf7c1ecd139b0d568f28c41c97c3ff6c878f5b63faa293663f34fcbd6fb"
+    },
+    {
+      "name": "DEPLOY.stdout.log",
+      "bytes": 74,
+      "sha256": "d154ac15b0675fcc0cfec045f67cbccbd44971f3f16f115bc053222457c53790"
+    },
+    {
+      "name": "DEPLOY.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "DEPLOY_OUTER_RESULT.json",
+      "bytes": 2280,
+      "sha256": "6fac23a9a912e6e03ba08612da49e926fb01753624111ffa1cff1c6baaf46229"
+    },
+    {
+      "name": "LOCK_OBSERVATION.json",
+      "bytes": 339,
+      "sha256": "d1946eb9d9e1df122cf50515b07cdaa85fee0748efa00a65d1cf6ac9f47df810"
+    }
+  ],
+  "Root_next": "Record actual LOCK_HELD/no-transfer in canonical Now/row/summary. Preserve live lock owner and this consumed one-shot attempt. Root governs any later disposition after a genuinely changed lock/state and fresh binding; no automatic retry or alternate transport."
+}

@@ -1,0 +1,44 @@
+{
+  "status": "MINIMAL_CHILDRENLIST_ONLY_SAME_SESSION_PROPOSAL_PENDING_ROOT_SOURCE_LEASE",
+  "scope": "Existing missing-birth-report cleanup only; derived solely from already-read325/helper/callsites, no new source read/scan/probe.",
+  "inputs_reused": {
+    "branch_head": "3dbfad01c983b7dcaf099e48f38aaa64c15dfcef",
+    "test_oid": "5a400a3310fd86c411776726c545d4795a1c9551",
+    "test_sha256": "4de565631c458797a850b980e2467a42e4624a72009bde5aa9a52460b5f1eba9",
+    "pinned_main_when_read": "21bf97db619f8d8d1ec52f9f9cc710c6a06e2fd6",
+    "currentness": "Not renewed by this proposal; no new whole-source or factory qualification."
+  },
+  "proved_path": [
+    "The outer test invokes the coordinator with subprocess.run(start_new_session=True, timeout15). The session belongs to the coordinator, not necessarily owned[parent].",
+    "_parent forks the worker then sends its PID on birth. Before that report is decoded, owned[worker] and worker pidfd are absent.",
+    "_worker waits for gate S before original helper._worker_identity; only after a valid birth report does coordinator send S. The visible explicit group change os.setpgid(0,0) is inside _worker_identity.",
+    "When birth read fails, finally kills/reaps known parent. If proc children census is unavailable, it cannot enumerate the unknown adopted live worker. A strict ECHILD failure proves debt/nonzero, not cleanup.",
+    "_parent does not set its own group. Therefore using parent PID as a process-group identity is unsupported; start_new_session applies to coordinator. No unknown numeric PID/group may be killed.",
+    "Exact clarification: original missing-census handler covers FileNotFoundError for the children-list path only, not a prohibition on all /proc. Full proc-after-fork loss is a separate retained HOLD."
+  ],
+  "one_minimal_proposal": {
+    "nodes": "Existing _scenario pre-first-fork and its failure finally only, with a finite test-local metadata helper if Root leases it. Original outer subprocess.run/start_new_session remains; no new outer ABI or runner for this narrow case.",
+    "before_fork_origin": "Assert actual os.getsid(0)==os.getpid() before the first fork while original coordinator is alive; retain that original kernel session identity in its owned lifecycle. No new setsid/setpgid or authority DTO.",
+    "source_scope": "Already-read fixture parent and test worker do not call setsid. Original helper._worker_identity uses only setpgid. Test worker calls this primitive and exits; it does not execute production serve_connection or a provider. Post-guard process groups can differ while this fixture session stays original.",
+    "cleanup_selector": "After original known-parent retirement, if children-list is unavailable, use a complete metadata-only /proc stat census selecting SAME original session while coordinator remains alive. Require stable PID/start identity and expected adopted parent before pinning original pidfd, signal only that genuine owned target, then positive wait/reap. Native final ECHILD stays mandatory; no numeric group/PID inference.",
+    "preserve_original": "Keep original missing-birth subject failure/nonzero and record cleanup debt if census/identity/pidfd/reap fails. Do not convert incomplete proc data, wait0/live-unknown or ESRCH to success. Preserve four original case bodies/assertions and3/8/15 waits.",
+    "limits": "This proposal addresses children-list-only/pre-report failure, NOT total proc-after-fork loss or arbitrary production/provider setsid descendants. If full proc is unavailable, safe cleanup proof remains HOLD; no destructive fault run without separately qualified containment."
+  },
+  "preserved": {
+    "four_cases": [
+      "alive",
+      "before-guard",
+      "after-guard-before-pidfd",
+      "wrong-parent"
+    ],
+    "original_subjects_assertions": "All original four bodies/oracles, UID1000/fork/prctl/native parent guards and strict ECHILD remain; no zero/live-unknown success, no fake Root/P0/UID-drop grant.",
+    "deadlines": "Original _WAIT_S3, coordinator alarm8, outer timeout15 retained; no wait/clock/budget tuning.",
+    "scope_limit": "No claim for all proc-after-fork loss or post-guard escaped process groups; those remain HOLD until independent actual outer containment is qualified."
+  },
+  "actions": "No source/HF/branch edit, scan/import/test/probe/native/process/network action. No four-pass replay. Dedicated P6 local lock waiter is separate metadata DATA only.",
+  "scope_correction": {
+    "historical_sha256": "5efcbd2b22e074cb4def65a3db000c3674225ded88e75659180215fbf0a9aacb",
+    "historical_file": "HISTORICAL_OUTER_ABI_OVERBROAD_5efcbd2b.json",
+    "reason": "Earlier mandatory outer-ABI statement was overbroad for children-list-only loss. Root identified sameSID metadata alternative; read fixture uses no setsid after coordinator session creation. No extra source read/probe was done."
+  }
+}

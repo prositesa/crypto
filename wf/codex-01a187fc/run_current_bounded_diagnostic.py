@@ -68,10 +68,18 @@ before = capture()
 assert before == json.loads((P / 'AFTER.json').read_bytes())
 seen = {}
 directory_AST_inputs = {}
+literal_parameter_inputs = {}
 for selector in selectors:
     assert isinstance(selector, str) and not selector.startswith('-')
     parts = selector.split('::')
     name = parts[0]
+    selected_parameter = None
+    if '[' in parts[-1]:
+        parameter = re.fullmatch(r'([A-Za-z_][A-Za-z0-9_]*)\[(schedule)\]', parts[-1])
+        assert parameter is not None and len(parts) == 2
+        assert name == 'tests/unit/risk/test_market_source_quality_copy.py'
+        assert parameter.group(1) == 'test_actual_owned_fresh_annotations_match_full_hints_and_avoid_repeated_resolution'
+        parts[-1], selected_parameter = parameter.group(1), parameter.group(2)
     assert name.startswith('tests/') and '..' not in name.split('/')
     assert name != PROTECTED
     if not name.endswith('.py'):
@@ -89,6 +97,15 @@ for selector in selectors:
         matches = [item for item in node.body if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and item.name == literal]
         assert len(matches) == 1, selector
         node = matches[0]
+    if selected_parameter is not None:
+        assert isinstance(node, ast.FunctionDef)
+        decorators = [item for item in node.decorator_list if isinstance(item, ast.Call)
+                      and isinstance(item.func, ast.Attribute) and item.func.attr == 'parametrize']
+        assert len(decorators) == 1 and not decorators[0].keywords
+        args = decorators[0].args
+        assert len(args) == 2 and isinstance(args[0], ast.Constant) and args[0].value == 'row'
+        assert ast.literal_eval(args[1]) == ['instrument', 'schedule']
+        literal_parameter_inputs[selector] = {'parameter': 'row', 'literal_values': ['instrument', 'schedule'], 'selected_id': selected_parameter}
 for tree in seen.values():
     for call in ast.walk(tree):
         if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) and call.func.attr == 'parametrize' and call.args:
@@ -99,6 +116,8 @@ for tree in seen.values():
                 assert all(not (isinstance(item, ast.Constant) and item.value == 'request') for item in arg.elts)
 
 command = [mode, '--leg', leg, '--label', label, '--', *selectors]
+if literal_parameter_inputs:
+    (N / 'LITERAL_PARAMETERS.json').write_text(json.dumps(literal_parameter_inputs, indent=2) + '\n', encoding='utf-8')
 (N / 'BEFORE.json').write_text(json.dumps(before, indent=2) + '\n', encoding='utf-8')
 (N / 'START.json').write_text(json.dumps({'head': HEAD, 'tree': TREE, 'worktree': str(F), 'label': label, 'command': command, 'selectors_literal_AST_validated': True, 'directory_AST_inputs': directory_AST_inputs, 'no_reserved_literal_request': True, 'page_source_pin_preflight': page_preflight, 'pregate_result_sha256': sha((P / 'RESULT.json').read_bytes()), 'wrapper_sha256': WSHA, 'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'protected_physical': before['protected_physical']}, indent=2) + '\n', encoding='utf-8')
 with (N / 'OUTER.stdout.log').open('xb') as out, (N / 'OUTER.stderr.log').open('xb') as err:

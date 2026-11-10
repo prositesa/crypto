@@ -1,0 +1,834 @@
+{
+  "status": "ACTUAL_PARTIAL_STACK_LOCATION_DIAGNOSIS_CAUSE_NOT_ESTABLISHED",
+  "source": "0eac5bc009738788d1390eb89ed966f07025ad3a",
+  "result_sha256": "cf055bb30fda92e0d4e3efa8118832ca3128d2e11011d244d42fbcacc2bce682",
+  "raw_sha256": "8f5eed64de03deae2b0d272b3b955db7ca557501e807da5ed64b054c5b3c04cc",
+  "source_sha256": {
+    "src/trader_domain/market_source.py": "d83756a540761cd1266fb10f5d2820df47ff2adf5f3519d25a389dbd9cc8f9cc",
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "src/trader_domain/quality_publication.py": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "src/trader/admin/ctl/market_source.py": "58db097fac2271a4ede62c99efae12033698cadad22d4eb8f0e2455be8dd2f30"
+  },
+  "anchoring": {
+    "complete_block_lines": [
+      162,
+      1442
+    ],
+    "header": "PAPER-STACK-BEGIN 10 overflow_UNKNOWN True",
+    "snapshots_observed": 10,
+    "partial_duplicate_begin_lines": [
+      2011
+    ],
+    "policy": "Only first actual complete anchored block parsed; repeated captured-output BEGIN with no END not new evidence. Byte cap may truncate snapshot10; UNKNOWN retained."
+  },
+  "mainthread_snapshots": [
+    {
+      "snapshot": 1,
+      "thread_header": "Thread 0x0000fffff7ff44c0 [python] (most recent call first):",
+      "frames": [
+        "File \"/usr/local/lib/python3.14/dataclasses.py\", line 1469 in fields",
+        "src/trader_domain/market_source.py\", line 1178 in _require_checked_market_class",
+        "src/trader_domain/market_source.py\", line 1386 in current",
+        "src/trader_domain/market_source.py\", line 1426 in schedule_session_type",
+        "src/trader/admin/ctl/market_source.py\", line 1031 in _schedule_updates",
+        "src/trader/admin/ctl/market_source.py\", line 1191 in _updates",
+        "src/trader/admin/ctl/market_source.py\", line 1201 in _source_complete",
+        "src/trader_domain/market_source.py\", line 803 in _complete",
+        "src/trader/marketdata/state.py\", line 696 in apply_session",
+        "src/trader/marketdata/ingest.py\", line 236 in handle",
+        "src/trader/marketdata/supervisor.py\", line 749 in _read",
+        "File \"/usr/local/lib/python3.14/asyncio/events.py\", line 94 in _run",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 2062 in _run_once",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 678 in run_forever",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 707 in run_until_complete",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 128 in run",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 205 in run",
+        "tests/unit/service/test_native_paper_market_refresh.py\", line 198 in test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt"
+      ],
+      "eventloop_identity": "same thread contains original asyncio.run/_run_once except incomplete native-stack snapshot2",
+      "classification": "selected metadata"
+    },
+    {
+      "snapshot": 2,
+      "thread_header": "Thread 0x0000fffff7ff44c0 [python] (most recent call first):",
+      "frames": [
+        "File \"/usr/local/lib/python3.14/typing.py\", line 2487 in <genexpr>",
+        "File \"/usr/local/lib/python3.14/typing.py\", line 2487 in _strip_annotations",
+        "File \"/usr/local/lib/python3.14/typing.py\", line 2407 in get_type_hints",
+        "src/trader_domain/market_source.py\", line 277 in _clone",
+        "src/trader_domain/market_source.py\", line 137 in _typed",
+        "src/trader_domain/market_source.py\", line 131 in <genexpr>",
+        "src/trader_domain/market_source.py\", line 131 in _typed",
+        "src/trader_domain/market_source.py\", line 280 in _clone",
+        "src/trader_domain/market_source.py\", line 137 in _typed",
+        "src/trader_domain/market_source.py\", line 302 in _checked_fields",
+        "src/trader_domain/market_source.py\", line 309 in __post_init__",
+        "File \"<string>\", line 7 in __init__",
+        "File \"__init__\", line ??? in __init__"
+      ],
+      "eventloop_identity": "same thread contains original asyncio.run/_run_once except incomplete native-stack snapshot2",
+      "classification": "generic typed clone/type hints (lower caller unknown)"
+    },
+    {
+      "snapshot": 3,
+      "thread_header": "Thread 0x0000fffff7ff44c0 [python] (most recent call first):",
+      "frames": [
+        "File \"/usr/local/lib/python3.14/selectors.py\", line 452 in select",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 2024 in _run_once",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 678 in run_forever",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 707 in run_until_complete",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 128 in run",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 205 in run",
+        "tests/unit/service/test_native_paper_market_refresh.py\", line 198 in test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+        "tests/unit/service/test_native_paper_market_refresh.py\", line 720 in test_actual_positive_rtt_market_stack_location_diagnostic",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py\", line 167 in pytest_pyfunc_call",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line 121 in _multicall",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line 120 in _hookexec",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line 512 in __call__",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py\", line 1707 in runtest",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line 184 in pytest_runtest_call",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line 121 in _multicall",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line 120 in _hookexec",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line 512 in __call__",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line 250 in <lambda>"
+      ],
+      "eventloop_identity": "same thread contains original asyncio.run/_run_once except incomplete native-stack snapshot2",
+      "classification": "selector wait"
+    },
+    {
+      "snapshot": 4,
+      "thread_header": "Thread 0x0000fffff7ff44c0 [python] (most recent call first):",
+      "frames": [
+        "File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line 1011 in _read_ready__data_received",
+        "File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line 968 in _read_ready",
+        "File \"/usr/local/lib/python3.14/asyncio/events.py\", line 94 in _run",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 2062 in _run_once",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 678 in run_forever",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 707 in run_until_complete",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 128 in run",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 205 in run",
+        "tests/unit/service/test_native_paper_market_refresh.py\", line 198 in test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+        "tests/unit/service/test_native_paper_market_refresh.py\", line 720 in test_actual_positive_rtt_market_stack_location_diagnostic",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py\", line 167 in pytest_pyfunc_call",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line 121 in _multicall",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line 120 in _hookexec",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line 512 in __call__",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py\", line 1707 in runtest",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line 184 in pytest_runtest_call",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line 121 in _multicall",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line 120 in _hookexec"
+      ],
+      "eventloop_identity": "same thread contains original asyncio.run/_run_once except incomplete native-stack snapshot2",
+      "classification": "socket read callback"
+    },
+    {
+      "snapshot": 5,
+      "thread_header": "Thread 0x0000fffff7ff44c0 [python] (most recent call first):",
+      "frames": [
+        "src/trader_domain/market_quality.py\", line 470 in _ordered_codes",
+        "src/trader_domain/market_quality.py\", line 2352 in _finish_symbol",
+        "src/trader_domain/market_quality.py\", line 2419 in aggregate_symbol",
+        "src/trader_domain/quality_publication.py\", line 403 in __post_init__",
+        "File \"<string>\", line 6 in __init__",
+        "src/trader_domain/quality_publication.py\", line 417 in copy_quality_pass",
+        "src/trader_domain/market_source.py\", line 218 in _clone",
+        "src/trader_domain/market_source.py\", line 292 in _copy_market_value",
+        "src/trader_domain/market_source.py\", line 1564 in copy",
+        "src/trader/risk/market_source.py\", line 526 in _publish",
+        "src/trader/admin/ctl/market_source.py\", line 1212 in _consume",
+        "src/trader/admin/ctl/market_source.py\", line 1204 in _source_complete",
+        "src/trader_domain/market_source.py\", line 803 in _complete",
+        "src/trader/admin/ctl/market_source.py\", line 409 in publish",
+        "src/trader/marketdata/state.py\", line 286 in publish",
+        "src/trader/marketdata/publisher.py\", line 465 in run_pass",
+        "src/trader/marketdata/session.py\", line 823 in _run_publisher",
+        "src/trader/marketdata/session.py\", line 1311 in job"
+      ],
+      "eventloop_identity": "same thread contains original asyncio.run/_run_once except incomplete native-stack snapshot2",
+      "classification": "terminal strict quality copy/aggregate"
+    },
+    {
+      "snapshot": 6,
+      "thread_header": "Thread 0x0000fffff7ff44c0 [python] (most recent call first):",
+      "frames": [
+        "File \"/usr/local/lib/python3.14/dataclasses.py\", line 1469 in fields",
+        "src/trader_domain/quality_publication.py\", line 76 in _original",
+        "src/trader_domain/quality_publication.py\", line 229 in copy_symbol_verdict",
+        "src/trader/marketdata/state.py\", line 275 in publish",
+        "src/trader/marketdata/publisher.py\", line 465 in run_pass",
+        "src/trader/marketdata/session.py\", line 823 in _run_publisher",
+        "src/trader/marketdata/session.py\", line 1311 in job",
+        "src/trader/marketdata/session.py\", line 454 in _guard",
+        "File \"/usr/local/lib/python3.14/asyncio/events.py\", line 94 in _run",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 2062 in _run_once",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 678 in run_forever",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 707 in run_until_complete",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 128 in run",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 205 in run",
+        "tests/unit/service/test_native_paper_market_refresh.py\", line 198 in test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+        "tests/unit/service/test_native_paper_market_refresh.py\", line 720 in test_actual_positive_rtt_market_stack_location_diagnostic",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py\", line 167 in pytest_pyfunc_call",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line 121 in _multicall"
+      ],
+      "eventloop_identity": "same thread contains original asyncio.run/_run_once except incomplete native-stack snapshot2",
+      "classification": "Store independent legacy symbol copy"
+    },
+    {
+      "snapshot": 7,
+      "thread_header": "Thread 0x0000fffff7ff44c0 [python] (most recent call first):",
+      "frames": [
+        "File \"/usr/local/lib/python3.14/selectors.py\", line 452 in select",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 2024 in _run_once",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 678 in run_forever",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 707 in run_until_complete",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 128 in run",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 205 in run",
+        "tests/unit/service/test_native_paper_market_refresh.py\", line 198 in test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+        "tests/unit/service/test_native_paper_market_refresh.py\", line 720 in test_actual_positive_rtt_market_stack_location_diagnostic",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py\", line 167 in pytest_pyfunc_call",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line 121 in _multicall",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line 120 in _hookexec",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line 512 in __call__",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py\", line 1707 in runtest",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line 184 in pytest_runtest_call",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line 121 in _multicall",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line 120 in _hookexec",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line 512 in __call__",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line 250 in <lambda>"
+      ],
+      "eventloop_identity": "same thread contains original asyncio.run/_run_once except incomplete native-stack snapshot2",
+      "classification": "selector wait"
+    },
+    {
+      "snapshot": 8,
+      "thread_header": "Thread 0x0000fffff7ff44c0 [python] (most recent call first):",
+      "frames": [
+        "File \"/usr/local/lib/python3.14/selectors.py\", line 452 in select",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 2024 in _run_once",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 678 in run_forever",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 707 in run_until_complete",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 128 in run",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 205 in run",
+        "tests/unit/service/test_native_paper_market_refresh.py\", line 198 in test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+        "tests/unit/service/test_native_paper_market_refresh.py\", line 720 in test_actual_positive_rtt_market_stack_location_diagnostic",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py\", line 167 in pytest_pyfunc_call",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line 121 in _multicall",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line 120 in _hookexec",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line 512 in __call__",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py\", line 1707 in runtest",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line 184 in pytest_runtest_call",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line 121 in _multicall",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line 120 in _hookexec",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line 512 in __call__",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line 250 in <lambda>"
+      ],
+      "eventloop_identity": "same thread contains original asyncio.run/_run_once except incomplete native-stack snapshot2",
+      "classification": "selector wait"
+    },
+    {
+      "snapshot": 9,
+      "thread_header": "Thread 0x0000fffff7ff44c0 [python] (most recent call first):",
+      "frames": [
+        "File \"/usr/local/lib/python3.14/selectors.py\", line 452 in select",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 2024 in _run_once",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 678 in run_forever",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 707 in run_until_complete",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 128 in run",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 205 in run",
+        "tests/unit/service/test_native_paper_market_refresh.py\", line 198 in test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+        "tests/unit/service/test_native_paper_market_refresh.py\", line 720 in test_actual_positive_rtt_market_stack_location_diagnostic",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py\", line 167 in pytest_pyfunc_call",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line 121 in _multicall",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line 120 in _hookexec",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line 512 in __call__",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py\", line 1707 in runtest",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line 184 in pytest_runtest_call",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line 121 in _multicall",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line 120 in _hookexec",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line 512 in __call__",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line 250 in <lambda>"
+      ],
+      "eventloop_identity": "same thread contains original asyncio.run/_run_once except incomplete native-stack snapshot2",
+      "classification": "selector wait"
+    },
+    {
+      "snapshot": 10,
+      "thread_header": "Thread 0x0000fffff7ff44c0 [python] (most recent call first):",
+      "frames": [
+        "File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line 1011 in _read_ready__data_received",
+        "File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line 968 in _read_ready",
+        "File \"/usr/local/lib/python3.14/asyncio/events.py\", line 94 in _run",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 2062 in _run_once",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 678 in run_forever",
+        "File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 707 in run_until_complete",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 128 in run",
+        "File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 205 in run",
+        "tests/unit/service/test_native_paper_market_refresh.py\", line 198 in test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+        "tests/unit/service/test_native_paper_market_refresh.py\", line 720 in test_actual_positive_rtt_market_stack_location_diagnostic",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py\", line 167 in pytest_pyfunc_call",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line 121 in _multicall",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line 120 in _hookexec",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line 512 in __call__",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py\", line 1707 in runtest",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line 184 in pytest_runtest_call",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line 121 in _multicall",
+        "File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line 120 in _hookexec"
+      ],
+      "eventloop_identity": "same thread contains original asyncio.run/_run_once except incomplete native-stack snapshot2",
+      "classification": "socket read callback"
+    }
+  ],
+  "thread_labels_counts": {
+    "Thread-17 (proc": 1,
+    "asyncio_0": 10,
+    "paper-stack-obs": 10,
+    "store-writer_0": 20,
+    "loopback-stream": 10,
+    "fake-exchange": 30,
+    "python": 10,
+    "retained-job_0": 6,
+    "Thread-23 (proc": 1
+  },
+  "identity": "Main/eventloop original thread0xfffff7ff44c0 [python] has originaltest198, sibling720, asyncio.run/runners/_run_once. Current thread [paper-stack-obs] is sampler, NOT main. Writer/asyncio0/peers separately excluded from main classification.",
+  "classification_counts": {
+    "metadata_validation": 1,
+    "generic_clone_hints": 1,
+    "terminal_quality_reaggregation": 1,
+    "Store_independent_legacy_copy": 1,
+    "selector_wait": 4,
+    "socket_read_callback": 2
+  },
+  "frontier": {
+    "coverage_count": 0,
+    "coverage_incomplete": true,
+    "http_pages": 3,
+    "required_days": 30,
+    "state": "UNKNOWN",
+    "critical": [
+      [
+        "15m",
+        [
+          0,
+          true,
+          0
+        ]
+      ],
+      [
+        "1h",
+        [
+          0,
+          true,
+          0
+        ]
+      ],
+      [
+        "4h",
+        [
+          0,
+          true,
+          0
+        ]
+      ]
+    ],
+    "books": [
+      [
+        "BUFFERING",
+        null,
+        46,
+        true
+      ]
+    ],
+    "snapshots_requested": 1,
+    "snapshots_loaded": 0,
+    "snapshots_failed": 0,
+    "subscribed": {
+      "btcusdt@depth@100ms": 1,
+      "btcusdt@kline_1m": 1
+    },
+    "http_peers": [
+      "http://127.0.0.1:34811",
+      "http://127.0.0.1:36429"
+    ],
+    "http_owner_inflight_holders": [
+      "Httpx2Transport",
+      6,
+      0
+    ],
+    "paired_quality": {
+      "grade": "BOUNDED_SAME_PUBLISHED_PASS",
+      "same_stored_symbol": true,
+      "same_pass": true,
+      "global_state": "UNKNOWN",
+      "global_reasons": [
+        "MD-04.RESYNC_PENDING",
+        "MD-05.LAG_ABOVE_MAX",
+        "MD-06.LAG_EXCESS_FAIL",
+        "MD-08.LOOP_LAG_FAIL"
+      ],
+      "global_codes": [
+        "NTC.STALE_MARKET_DATA",
+        "NTC.ABNORMAL_LATENCY"
+      ],
+      "global_inputs": [
+        [
+          "LATENCY",
+          "STALE",
+          "FAIL",
+          [
+            "MD-05.LAG_ABOVE_MAX",
+            "MD-06.LAG_EXCESS_FAIL"
+          ],
+          [
+            [
+              "samples",
+              201
+            ],
+            [
+              "lag_p95_ms",
+              5264
+            ],
+            [
+              "excess_ms",
+              2868
+            ],
+            [
+              "lag_plus_uncertainty_ms",
+              5268
+            ]
+          ]
+        ],
+        [
+          "REST_RTT",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "rtt_fapi_ms",
+              260
+            ]
+          ]
+        ],
+        [
+          "LOOP_LAG",
+          "STALE",
+          "FAIL",
+          [
+            "MD-08.LOOP_LAG_FAIL"
+          ],
+          [
+            [
+              "samples",
+              12
+            ],
+            [
+              "loop_p99_ms",
+              6245
+            ]
+          ]
+        ],
+        [
+          "RECONNECTS",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "reconnects",
+              0
+            ],
+            [
+              "storm_n",
+              5
+            ]
+          ]
+        ],
+        [
+          "RESUME",
+          "UNKNOWN",
+          "UNKNOWN",
+          [
+            "MD-04.RESYNC_PENDING"
+          ],
+          []
+        ],
+        [
+          "BREADTH",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "scored",
+              61
+            ],
+            [
+              "counted",
+              61
+            ],
+            [
+              "bad",
+              1
+            ]
+          ]
+        ]
+      ],
+      "symbol_inputs": [
+        [
+          "CONNECTION",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "silence_ms",
+              11
+            ],
+            [
+              "limit_ms",
+              3000
+            ]
+          ]
+        ],
+        [
+          "MARK",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "age_ms",
+              967
+            ],
+            [
+              "limit_ms",
+              4000
+            ]
+          ]
+        ],
+        [
+          "BOOK_TOP",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "silence_ms",
+              493
+            ],
+            [
+              "limit_ms",
+              180000
+            ],
+            [
+              "rate_milli",
+              6
+            ],
+            [
+              "local_update_id",
+              11781051798751
+            ]
+          ]
+        ],
+        [
+          "PRICE",
+          "FRESH",
+          "PASS",
+          [],
+          [
+            [
+              "deviation_cbps",
+              270
+            ]
+          ]
+        ],
+        [
+          "BOOK",
+          "UNKNOWN",
+          "UNKNOWN",
+          [
+            "MD-30.BOOK_SYNCING"
+          ],
+          [
+            [
+              "resyncs",
+              0
+            ],
+            [
+              "mismatch_streak",
+              0
+            ]
+          ]
+        ],
+        [
+          "CANDLES",
+          "UNKNOWN",
+          "UNKNOWN",
+          [
+            "MD-13.CANDLES_MISSING"
+          ],
+          [
+            [
+              "frames",
+              3
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "masks": {
+    "global_before": 0,
+    "local_before": [
+      [
+        "GUARDED",
+        0
+      ],
+      [
+        "EXCHANGE",
+        0
+      ],
+      [
+        "SEND_ON",
+        0
+      ],
+      [
+        "COLLECT",
+        0
+      ],
+      [
+        "FAULT",
+        0
+      ],
+      [
+        "COST_QUALITY_PASS",
+        0
+      ],
+      [
+        "COST_RISK_PUBLISH",
+        0
+      ],
+      [
+        "COST_TYPED_COPY",
+        0
+      ],
+      [
+        "PAGE_FETCH",
+        0
+      ],
+      [
+        "PAGE_HTTP",
+        0
+      ],
+      [
+        "PAGE_FAULT",
+        0
+      ],
+      [
+        "PAGE_STORE",
+        0
+      ],
+      [
+        "PAGE_ADD",
+        0
+      ],
+      [
+        "PAGE_PUBLISH",
+        0
+      ]
+    ],
+    "global_active": 0,
+    "local_active": [
+      [
+        "GUARDED",
+        5
+      ],
+      [
+        "EXCHANGE",
+        5
+      ],
+      [
+        "SEND_ON",
+        5
+      ],
+      [
+        "COLLECT",
+        5
+      ],
+      [
+        "FAULT",
+        5
+      ],
+      [
+        "COST_QUALITY_PASS",
+        0
+      ],
+      [
+        "COST_RISK_PUBLISH",
+        0
+      ],
+      [
+        "COST_TYPED_COPY",
+        0
+      ],
+      [
+        "PAGE_FETCH",
+        37
+      ],
+      [
+        "PAGE_HTTP",
+        36
+      ],
+      [
+        "PAGE_FAULT",
+        32
+      ],
+      [
+        "PAGE_STORE",
+        5
+      ],
+      [
+        "PAGE_ADD",
+        37
+      ],
+      [
+        "PAGE_PUBLISH",
+        0
+      ]
+    ],
+    "expected": {
+      "GUARDED": 5,
+      "EXCHANGE": 5,
+      "SEND_ON": 5,
+      "COLLECT": 5,
+      "FAULT": 5,
+      "COST_QUALITY_PASS": 0,
+      "COST_RISK_PUBLISH": 0,
+      "COST_TYPED_COPY": 0,
+      "PAGE_FETCH": 37,
+      "PAGE_HTTP": 36,
+      "PAGE_FAULT": 32,
+      "PAGE_STORE": 5,
+      "PAGE_ADD": 37,
+      "PAGE_PUBLISH": 0
+    },
+    "qualified": true
+  },
+  "http_faults": [
+    [
+      9,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      7424624510
+    ],
+    [
+      5,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      9268019390
+    ],
+    [
+      6,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      9268728105
+    ],
+    [
+      7,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      14280320763
+    ],
+    [
+      10,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      14281180877
+    ],
+    [
+      8,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      17264478763
+    ],
+    [
+      11,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      17265298890
+    ],
+    [
+      12,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      25144354418
+    ],
+    [
+      9,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      25146031900
+    ],
+    [
+      6,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      25146816907
+    ],
+    [
+      10,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      25147408743
+    ],
+    [
+      11,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      30381491937
+    ]
+  ],
+  "trace_overflow": true,
+  "page_grade": "UNKNOWN",
+  "teardown": {
+    "separate_error": true,
+    "warning_fds": [
+      27,
+      40,
+      33,
+      34
+    ],
+    "http_peer_remote_ports": [
+      34811,
+      36429
+    ],
+    "later_fd34_reuse": "separate warning maps fd34 to36429; FD number alone not stable owner identity",
+    "clock_lifetime": "Original bootstrap exception require_current_metadata379 retained; first closer/order/closed-vs-loopclosed unknown. Do not equate traceback print order with event chronology."
+  },
+  "actionable_candidates": [
+    {
+      "node": "Domain _require_checked_market_class1178 via selected schedule current1386/session_type1426/Admin_schedule_updates1031",
+      "measured": "snapshot1 synchronous original metadata validation in main eventloop",
+      "safe_scope": "Potential finite original metadata validation efficiency only while every pre-getter/class/annotation/Field/Code guard remains; no removal/cache/admission weakening authorized by samples."
+    },
+    {
+      "node": "Domain_clone277 get_type_hints; terminal quality copy1564->copy_quality_pass417->aggregate_symbol403; Store_publish275 independentlegacy copy",
+      "measured": "snapshots2,5,6",
+      "safe_scope": "Do not alter codecs/independent ownership copy/financial semantics. Lowest-risk future candidate is eliminating repeated pure type-hint reconstruction under exact defining metadata witness; actual class/caller for snapshot2 is missing, so implementation not justified from this sample alone."
+    }
+  ],
+  "next_missing_fact": "Samples prove several synchronous copy/metadata locations, but partial10snapshot cap, native ctor stack truncation and6IO/wait samples cannot rank exclusive wall cost or explain CONNECT deadlines. Use existing exact call-cost/contributor evidence with these locations for Root finite decision; no solecause/performance fix claim. No additional broad diagnostic proposed.",
+  "limits": "No source/test/helper/HF edit, imports/execution/gates/native/newprobe/clock/61peer/mask/budget changes. Old failure retained."
+}

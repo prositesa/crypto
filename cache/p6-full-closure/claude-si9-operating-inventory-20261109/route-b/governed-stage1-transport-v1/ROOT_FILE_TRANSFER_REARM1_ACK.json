@@ -1,0 +1,88 @@
+{
+  "format": "root.si9b.exact-file-transfer-rearm-after-real-state-change.v1",
+  "utc": "2026-11-10T20:47:58.409358+00:00",
+  "owner": "E11 execution / Root scope authority / win-naji",
+  "target": "trader@172.31.0.3:22",
+  "scope": "ONE_NEW_GOVERNED_INVOCATION_AFTER_OBSERVED_UNLOCK_AND_FRESH_ORIGINAL_ID_NOOP; no partial namespace adoption",
+  "qualified_development_source": {
+    "head": "6e9e65ac96637ad189193f027e26d4ebacaa9c4c",
+    "tree": "bd466e96bea9c94bdba322e3590fc22a5191d9b7",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-affected-a",
+    "cli_sha256": "dcc3856912c0690c37bf5688e61e87463cdc634d168387a175f603b35fefbd2e"
+  },
+  "candidate_relative": ".cache/sync-router/si9b-stage1-9d92eeda.json",
+  "candidate_sha256": "f04d3e6120721af1585f26e400e6c796c810954255062d7520d6c4226602f019",
+  "default_manifest_sha256": "31f9a1d26ad9aeceaab1f04351b2f213017d6e0ccbde8626328946f531bf8f9c",
+  "native30_sha256": "012c221de1e501f5213e02776eb86a5fc88c96815e19713e99eba8e67b927522",
+  "formal1894_sha256": "1f150e8ce2f6137654ad1c679cf42add1c61680f3c7c1acf46a6745054eb6d07",
+  "review_sha256": "d69cf9fa9607850613409b8a28bb76a6d91e527c32c3f5f51016e2084593273b",
+  "original_directory_ids": {
+    "data": [
+      66304,
+      22549396,
+      1000,
+      1000,
+      488
+    ],
+    "xfer": [
+      66304,
+      27399923,
+      1000,
+      1000,
+      493
+    ],
+    "kit": [
+      66304,
+      27399924,
+      1000,
+      1000,
+      493
+    ]
+  },
+  "files": [
+    {
+      "dst": "/data/si9b-xfer/trader-vps-si9b-arm64.tar",
+      "bytes": 168741376,
+      "local_sha256": "9d92eeda2cc27e9b8a71f4134b575132e5557640fb9b5f7058418ee1ba6ccd9c",
+      "remote_after": "metadata-only; NO content read/hash"
+    },
+    {
+      "dst": "/data/si9b-xfer/kit/01-setup.rsc",
+      "bytes": 15257,
+      "sha256": "c76bc8e6820afe8720a171452be08597c802022cc13bc823aaf0ae64419a00cb",
+      "remote_after": "bounded small hash; no body output"
+    }
+  ],
+  "mandatory": "Fresh reviewed readonly no-op joins originalIDs/all6 absent immediately before EXACT SINGLEdeploy. Existing lock/test-before-copy/after/rollback all remain. Any existing/partial file HOLD, no dryrun/retry/adoption/manualSCP/lockoverride/PID action.",
+  "postcondition": "Actual after/post readonly metadata must join ORIGINAL data+xfer+kit IDs; selfcaptured after output alone insufficient. Preserve actualpartial/rollback evidence.",
+  "Root_role_RouterOS_RSC_execution_start": "NOT_AUTHORIZED; created-stopped U1 target HC adoption HOLD before any U2/probe/roleSTART",
+  "full_remote_tar_hash": "ONLY later governednativeprepare under existing projection guard",
+  "queue": "Root keeps P5 native timing workloads idle from deploy intent through terminal; static/source work maycontinue",
+  "completion": "PR170 remainsDRAFT/unmerged; this is boundeddevelopmentfixturetransport, notproductionrelease orphaseacceptance",
+  "previous_ack_sha256": "bcee992ebdaf9d1e42c9263981dffcf1adf25bc8825a3d14c3ada825666e17d9",
+  "previous_attempt": "exit1 LOCK_HELD before locked_command/deploy_plan/tests/network/copy; zero remote effects, immutable receiptb074d92d",
+  "external_state_change": {
+    "evidence_sha256": "9d2d6b39a476047f88368125f49024c625e2523525401c50cf26a6440ac0f443",
+    "actual": {
+      "utc": "2026-11-10T20:46:01.638385+00:00",
+      "status": "OBSERVED_CHANGE_WAIT_ROOT_ACK",
+      "event": {
+        "event": "LOCK_ABSENT_OBSERVED",
+        "observed": {
+          "state": "ABSENT"
+        },
+        "utc": "2026-11-10T20:46:01.637973+00:00",
+        "baseline": {
+          "owner_pid": 175264,
+          "mtime_ns": 1794338369356582000
+        },
+        "permission": "DATA_ONLY_WAIT_FRESH_ROOT_ACK_NO_AUTO_DEPLOY"
+      },
+      "polls": 139,
+      "unknown_reads": 138,
+      "interval_seconds": 5,
+      "maximum_seconds": 900,
+      "network_process_actions_deploys": "NONE"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "head": "6e9e65ac96637ad189193f027e26d4ebacaa9c4c",
+  "tree": "bd466e96bea9c94bdba322e3590fc22a5191d9b7",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-arm",
+  "label": "DIAG-P6-DEPLOY6E9E-ARM-A",
+  "command": [
+    "router-pytest",
+    "--leg",
+    "A",
+    "--label",
+    "DIAG-P6-DEPLOY6E9E-ARM-A",
+    "--",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_deploy_is_per_call_and_keeps_the_default_manifest",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_manifest_lexical_refusal_precedes_filesystem",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_manifest_symlink_escape_is_not_read",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_missing_or_invalid_manifest_never_falls_back",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_deploy_still_tests_before_any_copy",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_deploy_selfcheck_failure_uses_original_rollback",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_deploy_from_linked_context_uses_only_the_original_cache",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_deploy_does_not_bypass_the_existing_lock",
+    "tests/unit/scaffold/test_sync_state.py::test_manifest_selection_is_not_a_watch_or_inventory_option",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_manifest_internal_links_are_refused_before_read_and_restore"
+  ],
+  "selectors_literal_AST_validated": true,
+  "directory_AST_inputs": {},
+  "no_reserved_literal_request": true,
+  "page_source_pin_preflight": null,
+  "pregate_result_sha256": "20537edfc8ad3f3840b2d54c7b6c970d27face9ce10f27619a5d6ea721716620",
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "protected_physical": null
+}

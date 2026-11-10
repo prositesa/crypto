@@ -1,0 +1,32 @@
+{
+  "format": "root.si9b.directory-only-ack.v1",
+  "utc": "2026-11-10T19:53:39.118061+00:00",
+  "owner": "Root / current P5-P6 closure / win-naji",
+  "scope": "ORIGINAL_Q9_GOVERNED_NONROOT_THROWAWAY_TEST_FIXTURE_DIRECTORIES_ONLY",
+  "target": "trader@172.31.0.3:22",
+  "uid_gid": [
+    1000,
+    1000
+  ],
+  "script_sha256": "0d3c9592a0eb93ee74e4280afb394d745919d82ec6bd5c29279be683ab87ede0",
+  "source_review": "d69cf9fa9607850613409b8a28bb76a6d91e527c32c3f5f51016e2084593273b",
+  "actual_deployer_local": "1f150e8ce2f6137654ad1c679cf42add1c61680f3c7c1acf46a6745054eb6d07",
+  "actual_deployer_native": "012c221de1e501f5213e02776eb86a5fc88c96815e19713e99eba8e67b927522",
+  "allowed_directories": [
+    "/data/si9b-xfer",
+    "/data/si9b-xfer/kit"
+  ],
+  "original_data_point": [
+    66304,
+    22549396,
+    1000,
+    1000,
+    488
+  ],
+  "guards": "exact header UID/GID/platform/version/hostname; nofollow original data FD/name owner0750 beforeafter; si9b+xfer absent; exactly two mkdir, intents+createdIDs+partialHOLD",
+  "file_transport": "NOT_AUTHORIZED_BY_THIS_ACK; only existing governed sync_state deploy after separate fresh no-op/Root disposition",
+  "role_root_routeros_image_start": "NOT_AUTHORIZED; target HC U1 remains HOLD before any U2/role/probe start",
+  "reservation": "short directory-preparation .3 ordinary queue reservation only; no role window",
+  "failure": "Any partial/mismatch/uncertainty HOLD, preserve returned IDs; no automatic retry/adoption/chown/delete",
+  "bounded_tool_use": "qualified development fixture tool source only, PR170 remainsDRAFT/unmerged/finaltrain obligations retained"
+}

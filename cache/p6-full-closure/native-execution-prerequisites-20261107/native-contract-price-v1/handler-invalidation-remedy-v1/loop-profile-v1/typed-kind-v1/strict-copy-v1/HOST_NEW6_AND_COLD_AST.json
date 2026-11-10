@@ -1,0 +1,33 @@
+{
+  "grade": "HOST_NEW_PURE_DATA_CONTROLS_ONLY_NOT_NATIVE",
+  "source_test_sha256": "7117d560241dd3708a1980b44b2baa80d577a6909c246b206e1426abbc921740",
+  "new_six_actual_strict_refusal_and_restore": [
+    [
+      "instrument",
+      "foreign_nested"
+    ],
+    [
+      "instrument",
+      "bool_as_int"
+    ],
+    [
+      "instrument",
+      "missing"
+    ],
+    [
+      "schedule",
+      "foreign_nested"
+    ],
+    [
+      "schedule",
+      "bool_as_int"
+    ],
+    [
+      "schedule",
+      "missing"
+    ]
+  ],
+  "cold_program": "Actual literal AST parsed; actual donated_code builder executed with0..32 closure arities and every generated Code matchedarity;18 cold child cases stillUNRUN. No native/process/lifecycle claim.",
+  "old_seven": "Reused prior HOST_REMEDY7/7mutant proof; not rerun.",
+  "source_held": true
+}

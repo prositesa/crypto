@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-current-consumer-1152-arm",
+ "label": "DIAG-DEFAULT-SERVICE41-1152-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-DEFAULT-SERVICE41-1152-ARM-A",
+  "--",
+  "tests/unit/service/test_default_paper_bootstrap.py",
+  "tests/unit/service/test_native_paper_service.py::test_closed_service_consumer_origin_refuses_before_constructor_and_restores_real_owner"
+ ],
+ "before": {
+  "utc": "2026-11-10T00:09:52Z",
+  "head": "1152f1128eb72c89386b805f06a1854b7f5bc1a5",
+  "tree": "184df64a220eeca1342f9f11b2408d688c960cee",
+  "status_porcelain": [],
+  "tracked_files": 2560,
+  "tracked_index_sha256": "fb2419f601f3cfee783a5a0b14f8b1bbc56cf8cce28f64eac6cc7918e4f8a2a4"
+ },
+ "after": {
+  "utc": "2026-11-10T00:11:15Z",
+  "head": "1152f1128eb72c89386b805f06a1854b7f5bc1a5",
+  "tree": "184df64a220eeca1342f9f11b2408d688c960cee",
+  "status_porcelain": [],
+  "tracked_files": 2560,
+  "tracked_index_sha256": "fb2419f601f3cfee783a5a0b14f8b1bbc56cf8cce28f64eac6cc7918e4f8a2a4"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 4",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest collect in leg A: tests/unit/service/test_native_paper_service.py",
+  "RED DIAG-DEFAULT-SERVICE41-1152-ARM-A: router pytest-A: 3 strict finding(s); pytest-A {'collect': 1}; .cache/linux-gate/DIAG-DEFAULT-SERVICE41-1152-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

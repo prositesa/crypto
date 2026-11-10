@@ -1,0 +1,80 @@
+{
+  "reviewer": "/root/recon_takeover",
+  "status": "SAME_BATCH_OPEN_TWO_SOURCE_ONE_TEST_PREPARATION_NO_NATIVE",
+  "head": "5f6a9b4db41ddc026fa7b66edfda5b16e8294f87",
+  "tree": "79e849ee281c09a4e44740577629408a3054ce2d",
+  "supplier_head": "17d977309ecaf232b3f663d772f20e4d73a81830",
+  "consumer_packet_sha256": "75deb2954088c4712960aefec2a198324136438d8d8489aa2882409e5fe5d8f7",
+  "scope": "Whole current production delta relative17d and whole579line consumer test read, original retained startup/retire/default run_service call path qualified; no moving W read as Ready.",
+  "pins": [
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "sha256": "e63726bd025759d27f765d401fc54f6e8cb6d565e12c5c506a17ee82d1bc1406"
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "sha256": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3"
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "sha256": "1a4be66115c8fea451bf499032f72f9099f9465d6e04637b4bbf3c0d8fd5a857"
+    },
+    {
+      "path": "src/trader/marketdata/universe.py",
+      "sha256": "1ad07e53a6dfd508359ef9ab19b219bbd9c00adddafe64851a529c5bed9f47d0"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_bootstrap.py",
+      "sha256": "44563e99d0123b902c7c75dbfa3006b42b22fe4d042880bbc99aab6b2ae2d34c"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SERVICE9-ORIGIN-1",
+      "status": "RETAINED_OPEN",
+      "original_report_sha256": "4fa64bafff3b3939c01a1fe7314da514ae5656ea548ff27d81614656a6c3c9ee",
+      "lawful_placement_proposal_sha256": "836d9d49f3e2ef3b7849c790dd792831ad9717d0263a784ae000f0dc2a13e71c",
+      "summary": "Cold mutable exported Session/Universe requires are adopted before independent defining-origin proof. Store5/6 rejected by AR-D-08-MD. No repair yet."
+    },
+    {
+      "id": "SERVICE9-PREINVOKE-2",
+      "status": "OPEN_SOURCE",
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "node": "_paper_service_operations",
+      "lines": [
+        198,
+        200
+      ],
+      "cause": "First reads paper_clock_binding._PAPER_SERVICE_BRIDGE_ORIGINALS and store_runtime._PaperServiceProviderDeclaration before authenticating actual original ModuleType and sys.modules identity. ModuleType subclass property can execute during these reads before role/issued-declaration checks. Supplier _service_bridge_operation already checks exact two ModuleType/sys.modules before vars/fields; consumer does not inherit that protection before its first read.",
+      "minimum_delta": "Use same finite two-module exact type/binding preguard and raw namespace reads BEFORE any provider/role field lookup. Add actual module-class/property donor0 plus restored healthy consumer case. No new capability/framework.",
+      "evidence": "Existing supplier cold MODULE subclass control already documents this executable descriptor mechanism, but calls supplier helper, not this consumer node."
+    },
+    {
+      "id": "SERVICE9-COLD-PREP-3",
+      "status": "OPEN_TEST_PREPARATION",
+      "path": "tests/unit/service/test_default_paper_bootstrap.py",
+      "node": "_COLD_CONSUMER",
+      "lines": [
+        437,
+        443
+      ],
+      "cause": "String imports trader.sys.service.execution_bootstrap as bootstrap_module (inner AST line11), then asserts same module absent from sys.modules (inner17). Explicit import deterministically contradicts assertion; all12 damage cases fail before cold consumer subject.",
+      "independent_AST": "bootstrap_module has zero Name uses in cold script. The module-level test import outside the child string is separate and used legitimately by factory DATA seams.",
+      "minimum_delta": "Remove only unused import inside cold script; keep actual absence assertion/payloads/damage/refusal/donor0/restoration unchanged. Qualify remaining child import closure before native."
+    }
+  ],
+  "bounded_positive_observations": [
+    "Current per-use Service bridge checks Code/globals/closure for checker and each nested role before canonical issued declaration then require invocation; no caller-issued capsule or generic predicate.",
+    "Hub exact receiver, original storage, actual SourceOperations owner and SAME sink joins Hub/Universe; Clock comes from original Hub raw storage and consumer checks exact SystemClock identity before use.",
+    "Listing selection uses all supported TRADING crypto-perpetual USDT contracts, does not shrink to reference/watch; actual MD16 admission applies original listing-age policy.",
+    "Retained startup/public read/Service close tasks are registered before original awaits; actual typed read failure stays observable, no synthetic success; disposal joins actual work.",
+    "App keeps default Admin READ and PAPER UNCOMPOSED/STARTING distinct from execution readiness; no LIVE root/entry grants introduced."
+  ],
+  "controls": "Consumer AST literal cases21 =1+2+1+1+1+3+12. All UNRUN; no reserved request param. Genuine constructor control stops before financial work and is explicitly not full default startup/ENTRY acceptance.",
+  "not_run": [
+    "No project/test imports",
+    "No pytest/gates/native/Docker/router",
+    "No source/HF/test edits"
+  ],
+  "limits": "Same integrated batch remains OPEN. Source-only findings are not native/financial defect claims; old failed/limited native receipts and all operational/default/phase debts remain unchanged."
+}

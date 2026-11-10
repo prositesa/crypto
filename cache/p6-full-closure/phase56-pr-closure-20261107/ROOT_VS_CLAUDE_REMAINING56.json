@@ -1,0 +1,449 @@
+{
+  "status": "READONLY_CURRENT_OWNERSHIP_AND_EXIT_AUDIT_PHASES_OPEN",
+  "date_utc": "2026-11-09T23:24:13.500359+00:00",
+  "source_main_head": "cfe9f8a03903c58349289082cc7c50e8aa52a375",
+  "source_main_head_after": "cfe9f8a03903c58349289082cc7c50e8aa52a375",
+  "handoff_sha256": "338d640c55038a5d7383e974b194c48c98d94f4e4db6e492e8e2e101db961b2a",
+  "effective_plan_hashes": {
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/mv-design/PLAN.md": "a7f9d9be9bac82a3b80fff0b757ed3ab0b36df4c0b7e94342d1b94588c960a08",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "a06042cd262f2eda9aa9636648605e039bb3b8711c3b836531c3668387e08c72"
+  },
+  "effective_amendments": [
+    "P5AM5: SafeBox writes, keylessPAPER, SI9 beforeE19",
+    "HO9-05 productionAAL Phase9; E18 controlled agent without AI provider",
+    "ONE-FINAL-TRAIN-20261109 and strict source-bound final acceptance; current active leases retained until explicit serialized handback"
+  ],
+  "exit_matrix": {
+    "path": ".cache\\external-components-20261107\\current-phase56\\RECON_CURRENT56_EXIT_MATRIX.json",
+    "sha256": "5f1b121e2f5289ab5170a8bd223261298e9fe34d545a90df8ba7ddc2c7876ddc",
+    "reuse": "All17 allocated candidates/10 exit rows reused, no comparison/native replay; historical SOURCE gaps in matrix superseded by current fixes only, not accepted runtime proof."
+  },
+  "board_rows_snapshot": [
+    {
+      "line": 1332,
+      "text": "| P6 SI9 init, binding verifier, sbox health, ADV-12 key owners | Claude 85437152 / win-naji; PR166 claude/p6-si9-init 8e96edfe4 (pushed) | Current 8e96edfe40701ad4d4504073d46d5d563a830023 (tree 348a3c40) = d856 route A + governed retirement (Root ran it: ACTUAL 8768 RETIRED/CLEAN, .3 freed) + OPEN1 port fix 8768c2ca3 (ordinary merge) + uncappedABSENT/cappedEACCES cofactor 87a3fb34c + review notes 8e96edfe4; independent review PASS (SI9_COFACTOR_IMPL_AND_REVIEW.json d9b2831f); pin ADV12_ORACLE_AST_SHA256 5ffba11f/29 names/53 assertions. Pre-gate GREEN vs dfdd; PRE-si9-8e96-A 2177 passed, 1 skipped, 0 failed; PRE-si9-8e96-B 2177 passed, 1 skipped, 0 failed (the approved router-only SI5 skip), receipts PROVEN_CLEAN_AND_UNCHANGED from frozen W c85-si9-8e96. Root's fresh packet 56d85089 from that W: ACTUAL ROOT-SI9-ADV12-8E96-ARM-A GREEN/CLEAN on .3, namespace removed = route A installed ADV12 SETUP component proved natively (old d856 case stays INFRA, not retroactive). NEXT Claude: route B design (real ARM image, user RouterOS kit for workshop+sbox test containers, native mount/workshop/sbox/Root init controls) in progress, to Root for review before any source or kit; native precondition census design v2 in progress (critique NEEDS_CHANGES closed in v2). Route B real image/mount/init/default/final gates/review/merge/deploy/full 5/6 OPEN. |"
+    },
+    {
+      "line": 1333,
+      "text": "| P5 NativeOperatingReader supplier | Claude 85437152 / win-naji; branch claude/p5-native-operating-reader 02604c24b | Delivered (2 new files, 9 tests, 6 mutants killed); Root composed it on codex/p5-operating-consumer 4cc26dbf; native 40 distinct controls GREEN incl. the 9 supplier tests; x86 leg A 1408 GREEN, leg B deferred to Root's coherent union by Root. The four operating facts stay None until their owners (E11 Store health in progress; AAL Phase 9). |"
+    },
+    {
+      "line": 1340,
+      "text": "| P5 MV21 multi-venue composition (registry, per-venue recon, parallel start) | Claude 85437152 / win-naji (user 2026-11-06, from Codex) | The library slices are on main: PR145 merged through train 6f PR154, the seed-store head 2cb6df9c7 of PR147 is included, and the staged registry PR151 merged through train 8 PR161. Still left: (1) the E17 wiring in run_service: ServicePorts/production_ports, AccountSeedStore loaded before the registry is staged, VenueStart.run/close, and the keys venue.<v>.clock_alarm_ms, venue start deadline and exec.fault.unknown_trip_*. (2) The Root/UID staged consumer and factory: generic finishers, complete declared allocations and Guard owners, PAPER bootstrap. (3) Adapters through VenueIo. (4) Guard jobs. (5) BootClockGate(on_step=registry.wall_step). (6) The per-venue Recon/signer estimator. (7) The integrated-review item: an account handed off but not yet committed at a kill is lost. (8) Then MV21's full gate, router run and integrated batch review. |"
+    },
+    {
+      "line": 1344,
+      "text": "| P5 MV23 two-leg coordinator | Claude 85437152 / win-naji (user 2026-11-06, from Codex) | The library is on main: PR144 merged through train 6f PR154. Still left: (1) the production LegVenue/PairJournal adapters in E17, after the MV21 wiring. ExecKeys must take its values from Settings (reduce_only_attempts 0 vs ExecKeys refusing 0), and the LegVenue adapter must not cancel a settlement in flight. (2) The PairPlan source MV15. (3) The Recon N13 LGU candidates (EXCESS_CLOSE, LGU, slice 3) and (EMERGENCY, LGU, slice 3). They exist only on Codex's open PR134 (codex/p5-native-order-machine) and PR156 (codex/p5-native-reconciliation-runtime) branches and are not in main's recon.py _REDUCE_ONLY_CANDIDATES. (4) Then the full gate, router run and integrated batch review of complete MV23. |"
+    },
+    {
+      "line": 1345,
+      "text": "| P5 read-surface integration of Root-released PR83/85/87/89/97 + train-6 patient test waits | Claude 85437152 / win-naji (Root release 2026-11-07, .cache/p6-full-closure/phase56-pr-closure-20261107/ROOT_CLAUDE_LEGACY_DRAFT_DISPOSITION.json; only claude_file_lease files edited; app.py, oms.py, risk_publication.py untouched) | The read surface d237cb335 is on main through train 6f PR154, and PR85/89/97 are closed as superseded. Still left: (a) passing the integrity observer, AuthorityState and DurableRiskPublication to compose_admin. On main, AdminServerFactory calls compose_admin(self._store) with none of them, so live.status/risk.status stay UNAVAILABLE in production. UID's binding bac35a004 is only on open Codex branches (PR134/153/155/159/162), not on main. (b) PR83's native witness tests/unit/service/test_admin_native.py is on main but marked UNEXECUTED and is not registered in scripts/linux_gate.py. Root must register it and record one run on the integrated source. (c) PR87's baseline is pending real native producer/default acceptance. (d) When Root's open PR129..142 stack merges, keep this branch's codec/read-surface bytes plus Root's factory body. (e) Then close PR83 and PR87, both still OPEN, as superseded once Root confirms inclusion. |"
+    },
+    {
+      "line": 1346,
+      "text": "| P5 MV24 three-venue campaign and real-kill tests | Claude 85437152 / win-naji (user 2026-11-06, from Codex) | CLAIMED, starts after E19 and MV22. |"
+    },
+    {
+      "line": 1347,
+      "text": "| P5 integration of Codex's stuck PRs (trains) | Claude 85437152 / win-naji (user 2026-11-06) | Trains 1, 3, 4, 5 and 6 and PR98 are merged; trains 5 and 6 and PR98 went through train 6f PR154. Still left: (1) the PR108 socketTimeout RED, which is independent debt with no recorded closure; the TRAIN6F full gate was GREEN but did not settle it. (2) Integration trains for the Codex P5 PRs still open (PR134, 149, 153, 155, 156, 157, 159, 160, 162), each merged only with Root's exact-head merge ACK. PR91 stays ACTIVE with Root/P6. The Phase 6 Codex PRs go through the TRAIN7 / P6 foundation train rows. |"
+    },
+    {
+      "line": 1348,
+      "text": "| P5 B2/B3 Bybit follow-up (LOW, text only) | Claude 85437152 / win-naji; PR169 claude/p5-bybit-recon-doc 4930cabc0 | PR137 (B2, carrying PR102) and PR138 (B3) are merged. The docstring fix in src/trader/adapters/bybit/recon_reads.py is delivered as draft PR169 (https://github.com/prositesa/crypto/pull/169): pre-gate GREEN, PRE-bybitdoc-4930-A/B 3185+3185 passed, 0 failed, receipts PROVEN_CLEAN_AND_UNCHANGED (.cache/claude-85437152/bybit-doc/). READY FOR FINAL TRAIN 169 4930cabc0; merges only through the one final 5/6 train. |"
+    },
+    {
+      "line": 1349,
+      "text": "| P5/P6 DB_WRITE_FAILED whole-gate class (diagnosis + repair) | Claude 85437152 / win-naji (user 2026-11-06, taken from Root01a187fc) | The class is repaired by PR139 (FUNCTIONAL_JOURNAL_WAIT_MS) and the train-5 harness repair 90f1b3b44, both on main. The test_admin_{fills,journal,reads}, test_reader_thread and test_admin_read_isolation functional rigs are converted. Still left: (1) the engine_rig in tests/unit/execution/test_engine.py:340: its journal_timeout_ms=500 -> FUNCTIONAL_JOURNAL_WAIT_MS conversion is already on Codex's 11 open P5 branches (PR134 codex/p5-native-order-machine and the branches stacked on it, identical lines, checked 2026-11-09), so it lands with their train and Claude does not edit the file (parallel-work law 1); Claude checks it on that train. busy_timeout_ms=500 stays: the measured class cause is the journal wait during a FULL-sync COMMIT, and no busy-timeout failure has been measured (NO GUESSING). (2) The hard-coded IntentRepository(original_writer, timeout_ms=500) at src/trader/store/repos/risk_publication.py:645, which is in Codex/Root's lease and should come from the setting. |"
+    },
+    {
+      "line": 1363,
+      "text": "| P6 provider renewal busy isolation | Claude85437152 / win-naji | Source, pins and review done: PR150 merged into PR48 with the pin deltas (c04f7edbc, 02c902325, bb109b6f4), and PR48 47f53d8a3 reached main through TRAIN7 PR168 2c463a976 (verified 2026-11-09; PR150 head 662da30e8 is an ancestor of main). Only left: Root reads residuals (a)-(c) in PROPOSED_DELTAS_FOR_ROOT.md and answers NONE or names a remaining piece; then this row is removed. |"
+    },
+    {
+      "line": 1366,
+      "text": "| P5 SI8 safe-box page composition | Claude 85437152 / win-naji; branch claude/p5-si8-compose 2ab432a65 (stacked on PR166 b34786de5, sole writer of sbx.py) | Component PR120 merged in train 3 (dd5c70539). Production composition DELIVERED: 43b176d13 (sbx.py composes Devices+Pairing once per run when web.sock is served, closed after the listeners; serve_web(no_device=pairing.web_handlers()); device table WebActs+ConsentActs+pairing.device_handlers(); sections header/numbers/approvals/approval/devices; root.sock pair.list/approve/reject, malformed -> refused ARGS; duplicate verbs refused) + 2ab432a65 (review gaps: real approval item, ceilings.save through the table, _stop_run and _listeners tests), PR166 b34786de5 merged in. Review PASS (.cache/claude-85437152/si8/REVIEW-si8-43b1.json). Checks: pre-gate GREEN; PRE-si8-2ab4-A/B 1957+1957 passed, 0 failed, receipts PROVEN_CLEAN_AND_UNCHANGED (PRE-si8-43b1-A UNQUALIFIED by my worktree slip, preserved). OPEN: router legs of tests/safebox/approve/test_sbx_si8.py (Root queue), the root wrapper client 'trader-safebox pair list|approve|reject' (supervisor_image.py, KERNEL_SHA), later handlers key.begin/submit with SealedIntake device binding, account.approve, limits.save, the pairing receipt mail + DEVICE_PAIRED ledger kind; merges in the final train after PR166. |"
+    },
+    {
+      "line": 1390,
+      "text": "| P5 E17 actual LIVE authority read | Claude85437152 successor / Root coordination / win-naji | The live.status read surface is on main through PR154, and PR89 is closed as superseded with inclusion proven by Root. Still open: UID's nonblocking AuthorityState.status_nowait helper and the binding of the same-Store AuthorityState into AdminServerFactory/compose_admin, both under PR134. app.py still builds AdminServerFactory(store) with no authority, so live.status is UNAVAILABLE in production. Also open: the Safety publication wiring (existing _AdminLifetime), current gates and full E17/phase acceptance. |"
+    },
+    {
+      "line": 1410,
+      "text": "| P5 E17 actual native risk read source | Claude85437152 successor / Root coordination / win-naji | The NativeRiskReads read source is on main through PR154, with Claude's fixes (bounded lock acquire, reader-thread capture, head bound to its audit record). Still open: binding the same-Store DurableRiskPublication into AdminServerFactory (UID, PR134), because app.py builds AdminServerFactory(store) so risk.status is UNAVAILABLE in production. Also open: the real native risk producer (PR149 native PAPER risk issuer) and its acceptance. Only after that can PR87 (OPEN, kept as the baseline pointer with its original RED kept on record) and the unmerged codex/p5-native-risk-reads-nonblocking branch b94d39c12 be closed with an inclusion proof. |"
+    },
+    {
+      "line": 1419,
+      "text": "| P5 H5 mutation round | Claude85437152 implements / Root01a187fc integrated batch review / win-naji; PR133 MERGED | PR133 and the train-5 H5 repair (90f1b3b44: re-derived anchors, NEW-E11-CF-06 killed, new row NEW-E11-CF-06b, test_clock_cap_kills.py) are on main. Root's items are still open: the delta review 12b3d1caf..c6c0fd478; the disposition of the 27 M5-ADOPTED rows plus M5-54-E13/M5-55-E13; the E1/E2 native release; the H5 debt of the AsyncOmsRuntime settlement rows; GATE-HSI7; and the 325-vs-349 reconciliation. Also left: row NEW-E11-CF-09 keeps its H5 patient twin until tests/unit/execution/test_engine.py gets the PR139 patient writer wait (it still uses journal_timeout_ms=500). |"
+    },
+    {
+      "line": 1421,
+      "text": "| Phase 5 full closure | Root01a187fc / Claude85437152 carrier / UID PRIMARY+E11 recovery+Recon guards / win-naji | OPEN. Furthest native8d7startup/P4 then firstorderREFUSED beforeacceptedorder; component/trains retained separately. Coherent9a peer61 sourcefix pendingguardrepair; PRIMARY genuine observed FULL publisher implementing UID; real existing-state S9 recovery facts producer E11 contract pending. Actual acceptedPAPERorder/durableresult/restart/correctrecovery, fullcurrentacceptance/integratedreview/verifiedmerge/requiredrelease+deploy OPEN. |"
+    },
+    {
+      "line": 1422,
+      "text": "| P5 E17 Store-backed admin reads | Claude85437152 successor / Root coordination / win-naji | RELEASED TO CLAUDE for actual read-surface findings and current integrated checks. Exact heads, file boundaries and retained evidence are in the canonical PR closure audit. No source/phase acceptance or premature closure. Still OPEN on PR83: effective CORE SIZE split (612-line source test), ARM, final gates, integrated review, PR merge and full E17; retained native Core-peer control 13e49 PASS_ONLY result ada91d38/raw85440697 (one native control, not acceptance). Prior row text: .cache/p6-full-closure/phase56-pr-closure-20261107/LEGACY_CURRENT_ROWS_BEFORE_RELEASE.json. |"
+    },
+    {
+      "line": 1423,
+      "text": "| Phase 6 full closure (then 7, then 8) | Root01a187fc / Claude85437152 SI9source+carrier / win-naji; PR166DRAFT | OPEN. Actual8e96 installedADV12 RouteA setup component GREEN/CLEAN/2506sourceheld/namespace removed; complete raw/report/census/source/receipt archive57b64a1d verified; all7component observations exact, 3steps exit0. Originald856 INFRA retained, governed8768 retirement DONE, .3 available max2 native jobs total. Actual RouteB image/mountedRootinit/custody/lifecycle/default/operating recovery, coherentpath/fullgates/batchreview/verifiedmerge/release+deploy remain OPEN. Claude owns existing RouteB next, no RouteA replay. |"
+    },
+    {
+      "line": 1497,
+      "text": "| 166 | `claude/p6-si9-init` | 8e96edfe4 | Claude 85437152 | P6 SI9 init, binding verifier, sbox health, ADV-12 key owners, governed retirement and the adv12 cofactor; x86 focused A/B GREEN on 8e96edfe4, Root's fresh packet and native retry next; see board row 'P6 SI9 init' |"
+    }
+  ],
+  "active_claude_only": [
+    {
+      "owner": "Claude85437152",
+      "goal": "SI9 RouteB actual installed image/mount/Root initialization and owned cleanup",
+      "branch": "claude/p6-si9-routeb",
+      "head": "a6706a876d1894bda17b9d27d896a3abd9db9228",
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_b4e3c3ee-52a-1",
+      "source_files": [
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/deploy/test_si9_route_b_controls.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py"
+      ],
+      "remaining": "Finish current step4 bound-serve/control source and affected qualification; apply/review the three actual cleanup corrections and rendered exact user kit. Actual source/image census and RouteA pass are not RouteB/Rootinit acceptance. Root reviews/dispatches; RouterOS mutations remain user act.",
+      "avoid": "Do not take these live nodes or shared linux_gate.py while Claude owns them.",
+      "working_tree_clean_at_read": false
+    },
+    {
+      "owner": "Claude85437152",
+      "goal": "Census S1 producer/general reuse correction plus S2/S3 preconditions and fixture/gate repair",
+      "branch": "claude/p6-precond-s2s3",
+      "head": "38148d4c0f1b03c2e1d2ceb2c009791c0e9354da",
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_80a734bd-fdf-1",
+      "source_files": [
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "tests/unit/scaffold/test_linux_gate_retire.py"
+      ],
+      "remaining": "Current S1 static23 facts retained; actual diff-index0/1 healthy controls still required by latest Root reply. Preserve original A/B RED2227PASS28FAIL23ERROR1approvedskip; current fixture-only repair then exact affected qualification. No automatic precondition promotion or native/image replay.",
+      "avoid": "Same shared tool nodes active; Root takes only after explicit serialized handback.",
+      "working_tree_clean_at_read": true
+    }
+  ],
+  "dormant_queued_root_can_own_after_claim": [
+    {
+      "task": "MV21",
+      "classification": "DORMANT_DECLARED_INTEGRATION_NOT_NEW_LIBRARY",
+      "remaining": [
+        "Actual production ServicePorts/production_ports + seed-load/stage/finalize/complete declared allocation cleanup",
+        "VenueStart run/close, original venue clocks/registered alarm/start/fault keys, VenueIo and Guard jobs",
+        "BootClockGate wall-step link, per-venue Recon/signer estimator, kill during uncommitted account handoff",
+        "Current integrated/full/native acceptance"
+      ],
+      "Root_can_own": "Yes after explicit row/file claim; use existing staged library and Root factory/producer work. Do not recreate PR145/147/151 source."
+    },
+    {
+      "task": "MV23",
+      "classification": "DORMANT_ADAPTER_AND_ACCEPTANCE",
+      "remaining": [
+        "Actual production LegVenue/PairJournal after MV21; Settings-derived ExecKeys and no settlement cancellation",
+        "Original PairPlan/MV15 source input and whole task/full/router/batch acceptance"
+      ],
+      "already_implemented_do_not_recode": "Both LGU slice3 candidates exist in current Root134/156, absent current main; ordinary dependency integration and acceptance only.",
+      "Root_can_own": "Yes, disjoint exact adapter/caller nodes after claim; no duplicate LGU source fix."
+    },
+    {
+      "task": "MV24",
+      "classification": "QUEUED_NOT_ACTIVE_FILE_WORK",
+      "remaining": [
+        "Three-venue campaign/real-kill acceptance after E19 and MV22 actual producers"
+      ],
+      "Root_can_own": "Yes once prerequisites exist; current CLAIMED row is scheduling ownership, not a live source edit."
+    },
+    {
+      "task": "SI8",
+      "classification": "SOURCE_DELIVERED_REMAINING_PRODUCT_AND_ACCEPTANCE",
+      "source_head": "2ab432a65a23dc9fb0f77b55489b8b9e5380c4c8",
+      "remaining": [
+        "Root-owned router scheduling for existing test_sbx_si8 controls",
+        "Root wrapper pair list/approve/reject client in supervisor_image/KERNEL_SHA",
+        "Remaining key.begin/submit sealed device binding, account.approve, limits.save, pairing mail and DEVICE_PAIRED ledger",
+        "Final dependency train/review/gates/merge"
+      ],
+      "Root_can_own": "Yes after serialized release of exact dormant sbx/supervisor/ledger nodes; preserve delivered43b+2ab source/review/A-B receipts. No automatic phase acceptance."
+    },
+    {
+      "task": "Legacy read-surface / PR83/87",
+      "classification": "DELIVERED_READ_ALGORITHMS_ROOT_CONSUMER_AND_ACCEPTANCE",
+      "remaining": [
+        "Current true same-Store publication/Authority/integrity consumer and genuine producer acceptance",
+        "Register/execute original native witness if retained, full batch/current gates and verified supersession closure"
+      ],
+      "stale_row_correction": "AuthorityState.status_nowait is already on main. Main factory now conditionally passes genuine Safety authority, not unconditional none; publication/integrity are still absent there. Current134/156 _AdminLifetime already passes authority/publication/integrity. Do not rewrite delivered binding or read algorithms; integration/default/acceptance remain.",
+      "Root_can_own": "Already Root/UID consumer scope; no need wait for another Claude library rewrite."
+    },
+    {
+      "task": "DB_WRITE_FAILED class",
+      "classification": "REPAIR_DELIVERED_ROOT_INPUT_DEBT",
+      "remaining": [
+        "Adopt current Root engine_rig FUNCTIONAL_JOURNAL_WAIT_MS conversion",
+        "Root-owned risk_publication IntentRepository timeout_ms=500 remains actual715 on134/156/149; derive original setting under proper source lease if required"
+      ],
+      "stale_row_correction": "No new Claude DB-class repair. busy_timeout_ms=500 is not a measured cause and must not be changed by guess.",
+      "Root_can_own": "Already Root-owned files; preserve old failures/gate debt, no broad timeout increase."
+    },
+    {
+      "task": "Stuck integration trains",
+      "classification": "ROOT_PRIORITY_QUEUE_NOT_CLAUDE_NEW_SOURCE",
+      "remaining": [
+        "Current exact open dependency stack + original PR108 socketTimeout disposition",
+        "One coherent final carrier/current full acceptance/review/verified merges/release/deploy"
+      ],
+      "stale_row_correction": "Historical train6D RUNNING/ACK NEXT lines and old PR lists are not current unique coding blockers. PR108 is no longer an open GitHub PR, but closure of that failure itself was not proven by this audit.",
+      "Root_can_own": "Root already controls readiness/merge order; Claude remains current carrier/tool work only, no new Root source delegated."
+    }
+  ],
+  "delivered_or_stale_not_new_source": [
+    {
+      "task": "NativeOperatingReader supplier",
+      "state": "Delivered026; Root consumed40 distinct qualified controls. Remaining actual facts/default wiring belong existing Root/E11 producers. Production AAL is Phase9, not a P5 replacement flag."
+    },
+    {
+      "task": "Renewal busy isolation",
+      "state": "Source/pins/review already main via PR48/TRAIN7. Only Root disposition of residuals(a)-(c) remains, not fresh Claude implementation.",
+      "residual_file": ".cache/claude-85437152/finding29-20261107/PROPOSED_DELTAS_FOR_ROOT.md",
+      "residuals": [
+        "reverse VERSION renewal versus attestd CALL slot collision",
+        "untyped busy in check-then-probe window",
+        "busy-row expiry/consumer refusal rather than global readiness; Kernel margin handled by662"
+      ]
+    },
+    {
+      "task": "PR169 Bybit docstring",
+      "state": "Delivered4930cabc08cd26694e7a8e2f62c8d6fd658f3115, A/B3185each retained; ready final-train text-only, no new source or replay."
+    },
+    {
+      "task": "SI9 RouteA and8768 retirement",
+      "state": "Actual RouteA8e96 setup and8768 retirement bounded complete; do not repeat or retain stale RUNNING/retirement blocker rows. RouteB still open."
+    },
+    {
+      "task": "External current5/6 reference obligations",
+      "state": "Reuse CCXT60/Hummingbot14/Nautilus39/OpenMaus14/Cryptofeed20channels12cases; no new comparisons/downloads/install. Their real consumer acceptance remains separate."
+    }
+  ],
+  "pending_exit_not_new_claude_work": [
+    {
+      "task": "E18",
+      "owner": "Root default/intake axis, not currently an active Claude file claim",
+      "status": "PENDING_ACTUAL_CONTROLLED_TOOL_PATH",
+      "requirement": "Original keyless uid1000 tool.sock PAPER/SIM intent.submit -> RiskEngine -> execution/report + duplicate-safe M78; no AI provider/LIVE. U3 accepted defaults readme row200. Exact planned tool_wire/test_tool_sock paths absent main; no actual full TOOL order proof located in retained matrix."
+    },
+    {
+      "task": "E19 / MV24",
+      "owner": "Root integration/native acceptance after actual path; can assign disjoint campaign source once prerequisites real",
+      "status": "PENDING",
+      "requirement": "Original campaigns/switch variants, real child SIGKILL/restart including sbox CP-SBX/CP-PWR, no duplicate/unprotected recovery and egress containment; actual accepted first order/recovery prerequisite still missing. Exact planned campaign/crash/exit files absent main."
+    },
+    {
+      "task": "H1-H5 / V",
+      "owner": "Root final whole current source/batch acceptance; Claude delivered H5 library/mutations",
+      "status": "FINAL_ACCEPTANCE_OPEN",
+      "requirement": "Current coherent hardening/mutation disposition, full V noCore signer/vault/listenKey or signed/nonGET exchange writes underAM5, one final serialx86+routerA/B/container gates, integrated review and verified release/deploy. Do not repeat unchanged accepted components or treat old mutations as all current acceptance."
+    }
+  ],
+  "actual_code_refs": {
+    "main": {
+      "head": "cfe9f8a03903c58349289082cc7c50e8aa52a375",
+      "reduce_only_candidates": "_REDUCE_ONLY_CANDIDATES: Final = ((DispatchPurpose.EMERGENCY, ClientIdRole.EMG, 0), (DispatchPurpose.EMERGENCY, ClientIdRole.BKP, 1), (DispatchPurpose.EMERGENCY, ClientIdRole.BRC, 2), (DispatchPurpose.LIQ_REDUCE, ClientIdRole.LQR, 0), (DispatchPurpose.KILL_FLATTEN, ClientIdRole.KFL, 0), (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.XSC, 0))"
+    },
+    "codex/p5-native-order-machine": {
+      "head": "2d885e7b26f00bdec9fe667d4b68e439b168e456",
+      "reduce_only_candidates": "_REDUCE_ONLY_CANDIDATES: Final = ((DispatchPurpose.EMERGENCY, ClientIdRole.EMG, 0), (DispatchPurpose.EMERGENCY, ClientIdRole.BKP, 1), (DispatchPurpose.EMERGENCY, ClientIdRole.BRC, 2), (DispatchPurpose.LIQ_REDUCE, ClientIdRole.LQR, 0), (DispatchPurpose.KILL_FLATTEN, ClientIdRole.KFL, 0), (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.XSC, 0), (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.LGU, 3), (DispatchPurpose.EMERGENCY, ClientIdRole.LGU, 3))"
+    },
+    "codex/p5-native-reconciliation-runtime": {
+      "head": "1d6f858586ee7d45701c259a8efd1c615a2877e9",
+      "reduce_only_candidates": "_REDUCE_ONLY_CANDIDATES: Final = ((DispatchPurpose.EMERGENCY, ClientIdRole.EMG, 0), (DispatchPurpose.EMERGENCY, ClientIdRole.BKP, 1), (DispatchPurpose.EMERGENCY, ClientIdRole.BRC, 2), (DispatchPurpose.LIQ_REDUCE, ClientIdRole.LQR, 0), (DispatchPurpose.KILL_FLATTEN, ClientIdRole.KFL, 0), (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.XSC, 0), (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.LGU, 3), (DispatchPurpose.EMERGENCY, ClientIdRole.LGU, 3))"
+    },
+    "codex/p5-native-paper-issuer": {
+      "head": "ec7b56bb20bdd065eff3459d72c622d9dd430cbc",
+      "reduce_only_candidates": "_REDUCE_ONLY_CANDIDATES: Final = ((DispatchPurpose.EMERGENCY, ClientIdRole.EMG, 0), (DispatchPurpose.EMERGENCY, ClientIdRole.BKP, 1), (DispatchPurpose.EMERGENCY, ClientIdRole.BRC, 2), (DispatchPurpose.LIQ_REDUCE, ClientIdRole.LQR, 0), (DispatchPurpose.KILL_FLATTEN, ClientIdRole.KFL, 0), (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.XSC, 0), (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.LGU, 3), (DispatchPurpose.EMERGENCY, ClientIdRole.LGU, 3))"
+    },
+    "codex/p5-default-paper-bootstrap": {
+      "head": "6b470cc30de3e3944e4d811463c15f6ab46b1eb7",
+      "reduce_only_candidates": "_REDUCE_ONLY_CANDIDATES: Final = ((DispatchPurpose.EMERGENCY, ClientIdRole.EMG, 0), (DispatchPurpose.EMERGENCY, ClientIdRole.BKP, 1), (DispatchPurpose.EMERGENCY, ClientIdRole.BRC, 2), (DispatchPurpose.LIQ_REDUCE, ClientIdRole.LQR, 0), (DispatchPurpose.KILL_FLATTEN, ClientIdRole.KFL, 0), (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.XSC, 0), (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.LGU, 3), (DispatchPurpose.EMERGENCY, ClientIdRole.LGU, 3))"
+    }
+  },
+  "open_pr_snapshot": [
+    {
+      "headRefName": "claude/p5-bybit-recon-doc",
+      "headRefOid": "4930cabc08cd26694e7a8e2f62c8d6fd658f3115",
+      "number": 169,
+      "title": "Bybit recon_reads docstring: limit 'never read' to position/list and the private position topic"
+    },
+    {
+      "headRefName": "codex/p5-native-contract-price",
+      "headRefOid": "fcb8ab0b12a0b46f9966d09a3de8231162202b6a",
+      "number": 167,
+      "title": "P5: bind raw 1m contract-price DATA to native stream lineage"
+    },
+    {
+      "headRefName": "claude/p6-si9-init",
+      "headRefOid": "8e96edfe40701ad4d4504073d46d5d563a830023",
+      "number": 166,
+      "title": "Wire native Root-to-SafeBox initialization and key owners"
+    },
+    {
+      "headRefName": "codex/p5-store-health",
+      "headRefOid": "13884aa109eb6c4c7a7218b44980507086ef7119",
+      "number": 165,
+      "title": "Observe native Store integrity and committed audit health"
+    },
+    {
+      "headRefName": "codex/p5-native-paper-plans",
+      "headRefOid": "521f60f050021f09a110c6a888a2fa011572e607",
+      "number": 164,
+      "title": "Add retained native PAPER ENTRY publication boundary"
+    },
+    {
+      "headRefName": "codex/p5-native-paper-funding",
+      "headRefOid": "fa9fd22875b1273428c3936a1fed2041d6e37085",
+      "number": 162,
+      "title": "WIP: bind native PAPER funding facts to the original public source and clock"
+    },
+    {
+      "headRefName": "codex/p5-paper-market-quantity",
+      "headRefOid": "b73d05f2732f0ad8b6d1bb27b562547d3e7eae32",
+      "number": 160,
+      "title": "Fix distinct MARKET quantity limits without clamping LIMIT orders"
+    },
+    {
+      "headRefName": "codex/p5-live-runtime-inputs",
+      "headRefOid": "b6d936ca1a0e0df0522c9c27cf280b6715684252",
+      "number": 159,
+      "title": "P5: recover sealed native SYSTEM actors before sources start"
+    },
+    {
+      "headRefName": "codex/p5-system-startup-recovery",
+      "headRefOid": "0d2ba8fdb1a79283925ce0dcfa0e47ea32318142",
+      "number": 157,
+      "title": "Keep native SYSTEM journal recovery off the Core loop"
+    },
+    {
+      "headRefName": "codex/p5-native-reconciliation-runtime",
+      "headRefOid": "1d6f858586ee7d45701c259a8efd1c615a2877e9",
+      "number": 156,
+      "title": "Wire native reconciliation Source publication and Cover custody"
+    },
+    {
+      "headRefName": "codex/p5-native-paper-clock",
+      "headRefOid": "1f21d4c807f6fdd2e19abe251db4ad1a7bd2e7d0",
+      "number": 155,
+      "title": "Bind the public PAPER clock to the original native owner and resource lifetime"
+    },
+    {
+      "headRefName": "codex/p5-native-async-publication",
+      "headRefOid": "fb29ff70b1ffe2a29028356a4c97b7813d0734ec",
+      "number": 153,
+      "title": "P5 E17: await native execution publication and recheck handoff clock bounds"
+    },
+    {
+      "headRefName": "codex/p5-native-paper-issuer",
+      "headRefOid": "ec7b56bb20bdd065eff3459d72c622d9dd430cbc",
+      "number": 149,
+      "title": "WIP: implement genuine native PAPER risk issuer and replay"
+    },
+    {
+      "headRefName": "kimi/p8-cli-bundle",
+      "headRefOid": "38de5d5ecac6a8b5a2202020f76515235a4d7936",
+      "number": 143,
+      "title": "Phase 8: build deterministic agy CLI bundle"
+    },
+    {
+      "headRefName": "codex/p5-native-order-machine",
+      "headRefOid": "2d885e7b26f00bdec9fe667d4b68e439b168e456",
+      "number": 134,
+      "title": "Persist native PRIMARY order snapshots across original financial transactions"
+    },
+    {
+      "headRefName": "codex/p6-claimed-unknown-interop",
+      "headRefOid": "6f3fedcc5c14f6446f2132a01ccdab6d9075ba06",
+      "number": 129,
+      "title": "Keep claimed unknown account results held before cleanup starts"
+    },
+    {
+      "headRefName": "codex/p5-financial-read-wait",
+      "headRefOid": "93ae7638e44b3add61d33088043989c485dc6eb9",
+      "number": 91,
+      "title": "test(execution): capture blocked native OMS prepare wait"
+    },
+    {
+      "headRefName": "codex/p5-native-risk-reads",
+      "headRefOid": "9397474c91b3b95b9ce6547ce2c2c3f9c2eaadb5",
+      "number": 87,
+      "title": "Preserve native risk read baseline pending repaired integration"
+    },
+    {
+      "headRefName": "codex/p5-e17-admin-reads",
+      "headRefOid": "f194f8482d89cb8d73decdb79ad91308a474a35e",
+      "number": 83,
+      "title": "feat(p5): add bounded Store-backed admin read projections"
+    },
+    {
+      "headRefName": "codex/p6-status-intent",
+      "headRefOid": "a7f2833a8fe11e9c084579bc596081214c3dfe96",
+      "number": 70,
+      "title": "Core: protect post-sign-in STATUS intent lifecycle"
+    },
+    {
+      "headRefName": "codex/p8-gemini-provider",
+      "headRefOid": "add652385818848c83cc6afe71665bde556ad943",
+      "number": 53,
+      "title": "Qualify official agy Linux-arm64 archives without execution"
+    },
+    {
+      "headRefName": "claude/p10-op2",
+      "headRefOid": "33799a53ba6636bad900e4d73dc936ae088bd053",
+      "number": 45,
+      "title": "Phase 10 OP2: Phase 4 amendments (recorded intent fields, FAST limits and gates, DepthFact lower bound, FAST leverage)"
+    },
+    {
+      "headRefName": "claude/le1-le2",
+      "headRefOid": "14a33ea0139ff8b4a16111559030986333b86222",
+      "number": 44,
+      "title": "learn: LE1/LE2 foundations out of PR #28 (Codex), self-contained on main"
+    },
+    {
+      "headRefName": "claude/preserve-lanes-20261023",
+      "headRefOid": "66710432889da1c8e6029fe8a6322eb10e48b9c6",
+      "number": 43,
+      "title": "WIP preserve: uncommitted KR4, MV7 and MV14c lane edits from 2026-10-23 (Claude 85437152 worktree)"
+    },
+    {
+      "headRefName": "codex/p9-ensemble",
+      "headRefOid": "14e01236752f9578141b811ca886b2e59caf82a3",
+      "number": 31,
+      "title": "Compose durable Brain dispatch, settings, forecast cycles and pooling"
+    },
+    {
+      "headRefName": "codex/p11-position-management",
+      "headRefOid": "a578b26f43f85c1ea1e686e65c249309f73fe967",
+      "number": 28,
+      "title": "Implement position management and deterministic learning foundations"
+    }
+  ],
+  "source_anchors": {
+    "main_app": "production_ports198-212: no execution value, actual settings passed to AdminServerFactory",
+    "main_admin": "169: authority from Safety when available; no publication/integrity",
+    "main_authority": "status_nowait371 exists",
+    "root134_admin": "272-277 and334-338 actual publication/authority/integrity joins",
+    "root134_engine_rig": "343 actual FUNCTIONAL wait;1115 late500 is deliberate deadline subject",
+    "root134_risk_publication": "715 still IntentRepository timeout500",
+    "main_recon": "186-193 no LGU;134/156 both actual LGU slice3 candidates"
+  },
+  "scope_limits": [
+    "Cache artifact only; no code/test/HF/branch/native/PG/Router action.",
+    "No automatic transfer of Claude active RouteB/Census files. Dormant Root eligibility requires exact claim/serialization, not another user permission loop.",
+    "No full5/6 completion; no accepted current first PAPER order/durable outcome/restart recovery proved by this audit.",
+    "Plan/rows/main are concurrent shared state; every source observation is pinned above, not an atomic global snapshot."
+  ]
+}

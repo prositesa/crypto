@@ -1,0 +1,60 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-precond-3814",
+ "label": "PRE-precond-3814-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-precond-3814-B",
+  "--",
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_precondition.py",
+  "tests/unit/scaffold/test_linux_gate_retire.py",
+  "tests/unit/scaffold/test_linux_gate_retire_program.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T22:59:13Z",
+  "head": "38148d4c0f1b03c2e1d2ceb2c009791c0e9354da",
+  "tree": "5ed9be02276e4a6ebf8b6065ba3baa1233da9bd8",
+  "status_porcelain": [],
+  "tracked_files": 2507,
+  "tracked_index_sha256": "7ef55fbc15046c7aaa979eb8cde8913700062c23de23890df42556e9c3f40180"
+ },
+ "after": {
+  "utc": "2026-11-09T23:07:15Z",
+  "head": "38148d4c0f1b03c2e1d2ceb2c009791c0e9354da",
+  "tree": "5ed9be02276e4a6ebf8b6065ba3baa1233da9bd8",
+  "status_porcelain": [],
+  "tracked_files": 2507,
+  "tracked_index_sha256": "7ef55fbc15046c7aaa979eb8cde8913700062c23de23890df42556e9c3f40180"
+ },
+ "scope": {
+  "base": "8e96edfe40701ad4d4504073d46d5d563a830023",
+  "delta": true,
+  "required": [
+   "tests/architecture",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_precondition.py",
+   "tests/unit/scaffold/test_linux_gate_retire.py",
+   "tests/unit/scaffold/test_linux_gate_retire_program.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_root_namespace_view.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-precond-3814-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

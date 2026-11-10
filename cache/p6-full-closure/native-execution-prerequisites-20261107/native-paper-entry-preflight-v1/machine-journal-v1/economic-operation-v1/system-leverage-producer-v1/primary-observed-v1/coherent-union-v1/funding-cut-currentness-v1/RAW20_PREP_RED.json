@@ -1,0 +1,22 @@
+[
+  {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "16bd74",
+      "wall_time_seconds": 0.8340623,
+      "exit_code": 1,
+      "original_token_count": 861,
+      "output": "unused-function-argument: Unused function argument: `origin`\n   --> src\\trader\\sys\\service\\paper_funding.py:287:27\n    |\n287 | def _selected_record_body(origin: _Origin, key: InstrumentKey, point: _Point) -> tuple[object, ...]:\n    |                           ^^^^^^\n288 |     market = point.source_root.market\n289 |     instrument = None if market is None else market.observations.instruments.get(key)\n    |\n\nline-too-long: Line too long (105 > 100)\n   --> src\\trader\\sys\\service\\paper_funding.py:865:101\n    |\n863 |                 namespace.get(name) is not original\n864 |                 for name, original in zip(\n865 |                     (\"_RECORD_TEXT_FIELDS\", \"_RECORD_DECIMAL_FIELDS\", \"_RECORD_OPTIONAL_DECIMAL_FIELDS\"),\n    |                                                                                                     ^^^^^\n866 |                     record_groups,\n867 |                     strict=True,\n    |\n\nline-too-long: Line too long (103 > 100)\n   --> tests\\unit\\service\\test_paper_funding_cut_currentness.py:589:101\n    |\n587 |     root = Path(__file__).resolve().parents[3]\n588 |     process = subprocess.Popen(\n589 |         [sys.executable, \"-I\", \"-B\", \"-X\", \"utf8\", \"-c\", _COLD_RECORD_SERIALIZER, mutation, str(root)],\n    |                                                                                                     ^^^\n590 |         cwd=root,\n591 |         stdout=subprocess.PIPE,\n    |\n\ncomplex-structure: `test_native_record_storage_rejects_non_native_body_before_foreign_callbacks` is too complex (14 > 12)\n   --> tests\\unit\\service\\test_paper_funding_cut_currentness.py:681:5\n    |\n679 |     ],\n680 | )\n681 | def test_native_record_storage_rejects_non_native_body_before_foreign_callbacks(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n682 |     monkeypatch: pytest.MonkeyPatch, damage: str\n683 | ) -> None:\n    |\n\ncomplex-structure: `scenario` is too complex (13 > 12)\n   --> tests\\unit\\service\\test_paper_funding_cut_currentness.py:684:15\n    |\n682 |     monkeypatch: pytest.MonkeyPatch, damage: str\n683 | ) -> None:\n684 |     async def scenario() -> None:\n    |               ^^^^^^^^\n685 |         async with _actual_wire(monkeypatch) as case:\n686 |             cut = _cut(case)\n    |\n\nline-too-long: Line too long (102 > 100)\n   --> tests\\unit\\service\\test_paper_funding_cut_currentness.py:737:101\n    |\n735 |                 calls.clear()  # Inserting the negative dict key is not the subject.\n736 |                 with pytest.raises(\n737 |                     PaperFundingUnavailableError, match=r\"^PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED$\"\n    |                                                                                                     ^^\n738 |                 ):\n739 |                     case.owner.validate(cut, max_age_ns=MAX_AGE_NS)\n    |\n\nline-too-long: Line too long (102 > 100)\n   --> tests\\unit\\service\\test_paper_funding_cut_currentness.py:768:101\n    |\n766 |                 patch.setattr(ContractRecord, slot, property(donated), raising=False)\n767 |                 with pytest.raises(\n768 |                     PaperFundingUnavailableError, match=r\"^PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED$\"\n    |                                                                                                     ^^\n769 |                 ):\n770 |                     case.owner.validate(cut, max_age_ns=MAX_AGE_NS)\n    |\n\nFound 7 errors.\n"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "cec386",
+      "wall_time_seconds": 2.0315008,
+      "exit_code": 1,
+      "original_token_count": 128,
+      "output": "src\\trader\\sys\\service\\paper_funding.py:874: error: \"object\" has no attribute \"__objclass__\"; maybe \"__class__\"?  [attr-defined]\r\nsrc\\trader\\sys\\service\\paper_funding.py:875: error: \"object\" has no attribute \"__name__\"; maybe \"__ne__\" or \"__new__\"?  [attr-defined]\r\ntests\\unit\\service\\test_paper_funding_cut_currentness.py:706: error: Return type \"object\" of \"as_tuple\" incompatible with return type \"DecimalTuple\" in supertype \"decimal.Decimal\"  [override]\r\nFound 3 errors in 2 files (checked 2 source files)\r\n"
+    }
+  }
+]

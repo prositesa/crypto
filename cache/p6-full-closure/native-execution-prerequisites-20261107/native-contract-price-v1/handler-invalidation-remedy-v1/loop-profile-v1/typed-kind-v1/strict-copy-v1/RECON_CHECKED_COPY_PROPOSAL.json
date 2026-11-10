@@ -1,0 +1,146 @@
+{
+  "status": "READ_ONLY_EXACT_COPY_REMEDY_PROPOSAL_NOT_SOURCE_LEASE_OR_PERFORMANCE_ACCEPTANCE",
+  "owner": "/root/recon_takeover",
+  "head": "d2118146071bcc9fe83ffc0622d39e40b6064487",
+  "actual_snapshot_sha256": "c5a744d5386cdfa1a5a8ed58085d54f6c99a5141e4fbe180a57d6802c8d4dc82",
+  "source_pins": [
+    {
+      "path": "src/trader_domain/market_source.py",
+      "sha256": "e1f7363daebe9fb895dc632efaad92b74ee8edff156095970b108d9b5dcd7d94",
+      "exact9eef_product": true
+    },
+    {
+      "path": "src/trader_domain/market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "exact9eef_product": true
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "sha256": "bd6167ed900bd3c03d50183dec2e6dba4d83b11bd259d0b301bdf5ee2034e22c",
+      "exact9eef_product": true
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "sha256": "2f63fcf58a0f594fbd774c89e5cc264dde74030caf40720c3c15b899c490c54c",
+      "exact9eef_product": true
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+      "exact9eef_product": true
+    },
+    {
+      "path": "src/trader/marketdata/refresh.py",
+      "sha256": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+      "exact9eef_product": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "003735a2ea41ec248326165589e739288088a985b82259e58b758a35b9dba5c5",
+      "exact9eef_product": false
+    },
+    {
+      "path": "tests/unit/ctl/test_market_loopback_hub.py",
+      "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0",
+      "exact9eef_product": true
+    }
+  ],
+  "evidence": {
+    "native": "DIAG-INIT-CLOCK-D2118146-ARM-A actual RED call/strict socket teardown, initial setup returned; PRIMARY/P4 subject not reached.",
+    "typed_grade": "BOUNDED_SYNC_WINDOWS; complete_to_snapshot=true, scope_retired=false, overflow=false, active_depth0, thread/definition flags false. Outer old event trace overflow=true is preserved, not confused with typed bounded table.",
+    "copy_schedule": [
+      190,
+      7542361034
+    ],
+    "copy_instrument": [
+      2933,
+      7906744532
+    ],
+    "copy_quality": [
+      16,
+      935221507
+    ],
+    "all_copy": [
+      3942,
+      17395191287
+    ],
+    "publisher": [
+      3873,
+      18300301326
+    ],
+    "units": "count,nanoseconds; inclusive elapsed NOT CPU; nested PUBLISH and COPY cannot be added. No sole TCP/lag cause attribution.",
+    "old_host_primitive_fastpath": "Previously rejected variable ~10.6% median/2regressions; no repeat or adoption."
+  },
+  "source_callgraph": [
+    {
+      "path": "src/trader/marketdata/state.py",
+      "lines": "546-597,633-669",
+      "fact": "Actual top/mark accepted event begins original INSTRUMENT scope, mutates original symbol observation, completes. Every accepted update retained; no coalescing/skipping proposed."
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "lines": "671-702",
+      "fact": "Session event updates original session receipts/snapshots and completes original SESSION scope."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "lines": "1125-1141,1143-1164",
+      "fact": "Original registered completion maps INSTRUMENT to _instrument_updates; BOTH SCHEDULE and SESSION map to _schedule_updates. Stages actual nonempty tuple then claims once and calls actual controller with SAME expectedRoot."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "lines": "712-727,793-812,983-992",
+      "fact": "Producer builds original OwnedInstrument/OwnedSchedule using original strict constructor before completion. _schedule carries full original TradingSchedule plus selected session receipts; _instrument carries SymbolSnapshot, links, tracked/activity facts. Initial frame/listing paths also use these original constructors; leave them unchanged."
+    },
+    {
+      "path": "src/trader/risk/market_source.py",
+      "lines": "473-550",
+      "fact": "Original issuer/registered-operation/one-use/expectedRoot checks precede per-patch _copy_market_value505; _changed506; compact/repair lineage and SAME publication-lock Root CAS538-549 follow. Financial head/books/receipts/contexts/records/Clock copied by identity from expectedRoot."
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "lines": "107-135,178-265,268-282,314-330",
+      "fact": "_clone dataclass branch FIRST recursively _typed/clones each field253, THEN invokes constructor258. OwnedInstrument and OwnedSchedule inherit _CheckedValue.__post_init__, which runs _checked_fields and recursively _typed/clones fields AGAIN275. Thus strict constructor repeats nested copy work after equivalent field preprocessing."
+    }
+  ],
+  "shape": {
+    "instrument": "_InstrumentUpdate(key:InstrumentKey,value:OwnedInstrument|None); OwnedInstrument has7fields. SymbolSnapshot includes closed ContractRecord BaseModel plus top/mark/session/readings/book fields. Each terminal COPY currently recursively reconstructs snapshot/record twice; producer construction is an additional separate copy outside measured COPY window.",
+    "schedule": "_ScheduleUpdate(value:OwnedSchedule|None); OwnedSchedule has4fields: TradingSchedule, accepted mono, exact OriginalTimeBasis, tuple[OwnedSession,...]. Current terminal COPY reconstructs entire TradingSchedule twice. Nested checked OwnedSession repeats its own state cloning as well.",
+    "captured_fixture": "Original REST_ROUTES fapi tradingSchedule points to captured trading_schedule.json; SHA6414c7d7ff96493176466e75176755e282d3a85c59c46b27dc7ea0ab3921692a; six group row counts below; field-count is fixture inspection, not a new runtime observer.",
+    "fixture_session_counts": {
+      "HK_EQUITY": 45,
+      "COMMODITY": 6,
+      "EQUITY": 42,
+      "KR_EQUITY": 19,
+      "CN_EQUITY": 29,
+      "FX": 6
+    },
+    "fixture_total_sessions": 147,
+    "peer": "Current per-connection top5s/mark1s gating exact held. Legacy original synthetic tradingSession emission still rides original0.2s loop; this review makes NO official cadence-violation claim and proposes NO peer/timer/universe/event suppression."
+  },
+  "selected_minimal_leaf": {
+    "node": "src/trader_domain/market_source.py::_clone only fixed exact-kind branch for OwnedInstrument and OwnedSchedule after existing allowed-kind decision; preserve generic path verbatim for ALL other kinds.",
+    "algorithm": "For these two exact native checked classes, read every original declared field once and invoke the ORIGINAL strict checked constructor ONCE with those raw field references. Its unchanged _CheckedValue.__post_init__ -> _checked_fields -> _typed/_clone performs the full strict nested copy/reconstruction. Remove only the preliminary duplicate nested _typed/clone on this two-kind route. Never use object.__new__, model_construct/model_copy, post-init skip, prevalidated flag or direct _Root assignment.",
+    "expected_count": "Inside one terminal _copy_market_value call: original snapshot/TradingSchedule construction2 -> original construction1. Original producer construction remains1; independent public capture still performs its own strict copy. This is static intended count, requires meaningful before/after counter proof; no numeric latency guarantee.",
+    "why_not_new_admin_risk_framework": "Measured repetition is inside the existing Domain copier, not _changed/CAS nor 16 quality rows. No new update variant, structural sharing, Source capture, authority port, registry or risk/admin product rewrite is needed. A Domain leaf lease is required; currently none granted.",
+    "definition_condition": "Before any fast-route field getter/constructor, use a closed defining-module original metadata anchor for these TWO classes and their actual original generated init/inherited post-init/helper chain, slot/annotation/field/MRO definitions. Pin original callable Code/globals/closure and canonical class slots at Domain completion, not current first caller. Actual foreign field types still reach unchanged strict _typed before any foreign getter. Executable/descriptor drift must refuse before getter. Declaration drift must not silently use obsolete annotations; keep original strict path where safely equivalent or exact original-definition refusal. No value/adapter/schema cache, no dynamic registration or currentclass self-baseline.",
+    "unchanged": "ALL source callsites, events/values/sequence/receipts/Clock/freshness, original constructors/validators, _typed/_checked_fields/_changed/CAS/financial math/read-detachment bodies. No class/function moves/splits."
+  },
+  "test_before_product": [
+    "Use actual defining original Code counter, no monkeypatched constructor success: prove baseline terminal copy invokes original SymbolSnapshot or TradingSchedule ctor twice on SAME actual Store->Root publication; changed route must invoke once while real producer call stays separate.",
+    "Full captured147-session TradingSchedule and actual original61-universe Instrument publications; compare every strict native field, Decimal coefficient/exponent, received/event times and publication result.",
+    "Mutate original producer value and public captured output after successful publish; private Root and subsequent independent captures remain detached; no sharing of mutable nested ContractRecord.",
+    "Foreign update/value/nested field types and bool/int or missing/malformed field controls refuse with getter0 and Root/money untouched; constructor/annotation/property/Code mutation checks before getters and restoration.",
+    "Genuine concurrent financial winner invalidates expectedRoot publication exactly as before; no value installed, no financial hash/head/receipt/closure change; actual completion consumed once, no retry.",
+    "Current source/inverse/import/architecture/dependency qualification and required affected hardening before native; no whole-phase claim or replay of unchanged passed scopes without changed-input cause."
+  ],
+  "not_selected": [
+    "Old quality-only new-carrier optimization is not the dominant measured leaf here.",
+    "No primitive fastpath repeat, get_type_hints/schema cache, persistent metadata eligibility memo, value cache, new generic copier, skipped update, merged universe, new permission/ready flags, timeout/quiet/clock changes."
+  ],
+  "remaining_unknown": [
+    "Native net speedup of this leaf and sufficiency for initial book/history/Clock responsiveness remain UNMEASURED.",
+    "Original partial observer inclusive timing does not establish exact CPU self-time or all network/socket causes.",
+    "No source edit/import/tests/gates/native by reviewer; Root must release exact code/tests before authoring."
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "status": "READ_ONLY_EXACT_LAWFUL_PLACEMENT_PROPOSAL_NO_SOURCE_EDIT",
+  "reviewer": "/root/recon_takeover",
+  "source_head": "17d977309ecaf232b3f663d772f20e4d73a81830",
+  "finding": "SERVICE9-ORIGIN-1; original OPEN artifact retained",
+  "source_pins": [
+    {
+      "path": "pyproject.toml",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "sha256": "51c95b8cf84f590b993abe680917a15b4a4917a13e1bf003748c7ab8ec154596"
+    },
+    {
+      "path": "src/trader/marketdata/__init__.py",
+      "sha256": "8c792b4cb4c56718e1850178f72497dfb36454b0788f5e8885ac6d7da4254077"
+    },
+    {
+      "path": "src/trader/marketdata/universe.py",
+      "sha256": "a9bef958348576e6771c69bfc68c2fa56de7c5fa3d23cd63f6cd7076a2c47c27"
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "sha256": "99f6982e208fd2186ea3443c6794f948fb0f448fec94044891dfa29e01e9515f"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "0f7692600c29052222f309e86af5425d17eecf8da77b458b857b6d5fdaf41c33"
+    }
+  ],
+  "law": {
+    "pyproject": "AR-D-08-MD at438-448; forbidden every other trader Core package including Store, allow_indirect_imports=false. AR-D-01 sibling package acyclicity414.",
+    "pinned_test_contract": "tests/architecture/rules/contracts.py317-329 pins same marketdata forbidden scope and indirect=false.",
+    "actual_graph": "All27 marketdata .py files AST-read:70 project imports, all same trader.marketdata;13 trader_domain modules;0 other Core package edges. Existing __init__ has no imports, only documentation.",
+    "rejected": "Store EOF roles5/6 forbidden, directly or via dynamic sys.modules; no edits made. No architecture/rule/test/grant waiver."
+  },
+  "placement": {
+    "module": "trader.marketdata (__init__.py existing)",
+    "reason": "Parent package completes before Universe/Session; finite own-package read-definition provenance belongs here. No new module needed. No import of child at parent initialization, no Store/Admin/Sys/other Core import, no eager Hub creation. Existing state/publisher depend on Universe and are unsuitable lower anchors; Settings/link policy owners are unrelated to read-definition issuance.",
+    "imports": "stdlib only: sys, types, typing as needed. Child EOF imports its own parent package. Service imports/consumes marketdata in the already permitted Sys->marketdata direction.",
+    "dynamic_edges_explicit": "Two literal already-loaded OWN-PACKAGE lookups only: sys.modules[trader.marketdata.universe] at Universe EOF and sys.modules[trader.marketdata.session] at Session EOF. Never import/discover arbitrary names; never reach another Core package through sys.modules."
+  },
+  "typed_api": {
+    "record": "class _NativePaperReadOrigin(tuple[object,...]): __slots__=(); metadata only, no actual Hub/Tracker/Source/Clock/Task instances.",
+    "declare_universe": "_declare_native_paper_universe_read_origin() -> _NativePaperReadOrigin",
+    "declare_hub": "_declare_native_paper_hub_read_origin() -> _NativePaperReadOrigin",
+    "require_universe": "_require_native_paper_universe_read_origin() -> _NativePaperReadOrigin",
+    "require_hub": "_require_native_paper_hub_read_origin() -> _NativePaperReadOrigin",
+    "fixed_operation_capsule": "_NATIVE_PAPER_READ_ORIGIN_OPERATIONS: tuple[tuple[str,tuple[object,...]],...] containing EXACT four literal names above plus their defining original FunctionType/Code/globals/closure/cell-values/defaults/kwdefaults roles, emitted at parent completion. No target/module/fn/class/predicate arguments accepted; no caller registration.",
+    "origin_closed_fields": [
+      "literal tag UNIVERSE or HUB",
+      "actual ModuleType",
+      "actual module namespace dict",
+      "actual completion class",
+      "actual holder class",
+      "exact completed object",
+      "original require function role",
+      "fixed original namespace/class surfaces needed for these metadata reads"
+    ],
+    "finite_storage": "At most TWO private issued metadata records, keyed only fixed literals. Duplicate declaration refuses. Require uses exact issued object identity and defining parent/child module binding; not shape/equality. This is two closed definitions, not an instance registry/authority/cache."
+  },
+  "producer_binding": [
+    "Universe: after its ORIGINAL final completion/require assignment638-640, invoke its parent-issued zeroarg declaration once. Exact Universe holder/require/completion/class/functions captured HERE, not by Session or Service. Parent exact ModuleType check BEFORE vars/fields; no donated getattr/property.",
+    "Session: BEFORE original _complete_native_paper_hub_reads snapshots Universe exports1443-1447, authenticate parent operation capsule roles (Code+closure first), require genuine Universe origin and take original require/completion from that record. Preserve original read bodies/validations.",
+    "Session: after ORIGINAL final completion/require assignment1559-1561, invoke parent-issued zeroarg Hub declaration once; capture actual NativePaperHubReads, completion kind/object and original require role HERE.",
+    "Service: _complete_service_hub_reads must use parent-issued Hub origin rather than current Session namespace snapshot. Retain linked actual receiver checks and original strict holder-return checks. Every later reads call revalidates original origin/alias/Code before calling actual Hub require."
+  ],
+  "preinvoke_rules": [
+    "Consumers and EOF declarers first require actual parent ModuleType identity in sys.modules, then raw builtin tuple metadata reads; no module subclass getter, caller function, or current export establishes its own originality.",
+    "Before ANY issuer/checker call, validate corresponding role against parent EOF operation capsule: actual FunctionType, exact original Code/globals/closure and cell contents/defaults, current namespace binding. In-place __code__ donation BEFORE first consumer import therefore refuses without executing checker.",
+    "Issuer own captured class/type/storage surfaces are checked before metadata construction/field access; original require closure/checker itself cannot be trusted merely because the current alias is a FunctionType.",
+    "Require-origin validates exact original child module/namespace, completion/holder class definitions and binding, completion object identity, require alias and its defining Code/globals/closure. Get original callable only AFTER that; never call a donated require to prove itself.",
+    "No await, SQL, worker, native Root, read readiness, actor, permission, financial/money or timer behavior in issuer. No original function/class move/split/rename."
+  ],
+  "exact_nodes_for_lease": [
+    "APPEND ONLY existing src/trader/marketdata/__init__.py finite two-origin issuer",
+    "APPEND Universe final EOF declaration only",
+    "Session _complete_native_paper_hub_reads Universe acquisition block plus final EOF declaration only",
+    "Service _complete_service_hub_reads acquisition/revalidation block only",
+    "APPEND exact cold-origin controls to UID currently owned consumer test module; preserve old test bodies"
+  ],
+  "controls": [
+    "Load genuine Universe; replace exported require before first Session import; donor must stay0, original exact refusal, restore and genuine original Hub reads succeed.",
+    "Load genuine Session; replace exported require before first Service import; donor must stay0, restore and original service operations/reads succeed.",
+    "In-place original child require Code donation before first downstream import, not only replacing alias; donor0 and exact restoration.",
+    "Change child completion/holder descriptor before consumption; fail BEFORE getter/construction, not after fake returned holder type.",
+    "Mutate parent require-origin/declaration alias or its Code before downstream invoke; fixed original operation capsule detects before donor executes.",
+    "Duplicate/early incomplete EOF declaration refuses; genuine once-completed Universe->Session->Service9 import path works with real original read graph. No fake Source/ready/native authority.",
+    "Current affected architecture/import-contract checks after source proof; preserve existing old Source prefixes/ASTs and no product math/reducer/lifecycle body change."
+  ],
+  "limits": [
+    "Proposal only, Root exact lease required before source.",
+    "Source finding OPEN until real fixed delta source review/current checks; no native defect/acceptance inferred.",
+    "All old native receipts retained; no tests/imports/CLI/native run by reviewer."
+  ]
+}

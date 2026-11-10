@@ -1,0 +1,41 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/sys/service/paper_funding.py",
+      "tests/unit/service/test_paper_funding_cut_currentness.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": "",
+    "seconds": 0.03695100010372698
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "src/trader/sys/service/paper_funding.py",
+      "tests/unit/service/test_paper_funding_cut_currentness.py"
+    ],
+    "exit": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": "",
+    "seconds": 0.035134300123900175
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--config-file",
+      "pyproject.toml",
+      "--follow-imports=silent",
+      "src/trader/sys/service/paper_funding.py",
+      "tests/unit/service/test_paper_funding_cut_currentness.py"
+    ],
+    "exit": 1,
+    "stdout": "tests\\unit\\service\\test_paper_funding_cut_currentness.py:419: error: Left operand of \"and\" is always true  [redundant-expr]\nFound 1 error in 1 file (checked 2 source files)\n",
+    "stderr": "",
+    "seconds": 1.6158591001294553
+  }
+]

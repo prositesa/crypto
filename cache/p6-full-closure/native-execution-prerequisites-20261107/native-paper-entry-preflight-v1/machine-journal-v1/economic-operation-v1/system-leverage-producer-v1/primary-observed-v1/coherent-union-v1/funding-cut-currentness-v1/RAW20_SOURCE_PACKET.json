@@ -1,0 +1,74 @@
+{
+  "status": "SOURCE_REMEDY_FROZEN_PENDING_SAME_REVIEW_AND_ROOT_NATIVE",
+  "frozen": {
+    "head": "d1609659648ba9fb01902f9ad09b96ebe49d6927",
+    "tree": "df721d4f8f8c4d5342114494479e4ebfe86e85bc",
+    "branch": "codex/p5-funding-cut-currentness",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-funding-cut-currentness",
+    "status": "FROZEN_CLEAN_PUSHED_SOURCE_ONLY",
+    "parent_claim": "7331636d397cd3e532cef5c35067b60c59722561",
+    "base": "6b180acbbf3cd7111f43de333a9be4ffd46d9b51",
+    "native": "ALL37_UNRUN",
+    "PG": "NOT_RUN"
+  },
+  "inputs": {
+    "AGENTS.md": {
+      "physical_sha256": "625ef7a391ac63697296b6cf870bd18dbb3ce62a10532279ee8c6bed3ccda6e4",
+      "git_source_sha256": "586827d42e3d5cb1518a913666efd31208aa9ea38423a5db427ebf105d31661f",
+      "git_blob": "d67c454b7ef2f3b5edb14102eb70f3cd89b2f16a"
+    },
+    "docs/HANDOFF.md": {
+      "physical_sha256": "07282a02eaee24f9f41d6c2e8874a09f8b4aab59896444ad7e2e04059ea0a4b2",
+      "git_source_sha256": "985b35cdc9eb31b85ac8d8498c0249d82e58ef88bbc541caede1453bbf581aa3",
+      "git_blob": "2cff0c6534748589af2ea7cf39b4e168fc39c2aa"
+    },
+    "docs/spec/mistakes-ledger.md": {
+      "physical_sha256": "815ccc5d2c46ab2805824b15071c0a9d198b8be2c6f0fda45c441d929e54640d",
+      "git_source_sha256": "2c429240ec4788e3d71c04bdde78e4db95751842206bc1a9c5c885b6ad7e57d1",
+      "git_blob": "45215e995a5caf49006d07e660347dbca5d09eec"
+    },
+    "src/trader/sys/service/paper_funding.py": {
+      "physical_sha256": "5d756779878ace0ffbf99b22d0e7e35b9236f765e5f766fc030423c13b01bccf",
+      "git_source_sha256": "5d756779878ace0ffbf99b22d0e7e35b9236f765e5f766fc030423c13b01bccf",
+      "git_blob": "5477d476dc3605a7cd89f8ff031d29ba0562b6db"
+    },
+    "tests/unit/service/test_paper_funding_cut_currentness.py": {
+      "physical_sha256": "7bfc7cc38443206fc603ba18e7c83b21c8ded119e830718b369c95cc34baf1a8",
+      "git_source_sha256": "7bfc7cc38443206fc603ba18e7c83b21c8ded119e830718b369c95cc34baf1a8",
+      "git_blob": "c381efc62752a1f33808566fecac3d0184107a48"
+    }
+  },
+  "proof_file": "RAW20_SOURCE_INVERSE_AND_SCOPE.json",
+  "proof_sha256": "983fd64c30b86d56cc828418a14c82253fea3b4a55916e1aca3eca7fb5eb5e6a",
+  "proof_script_sha256": "02e76c763aa0c6ace2b67606cb0f143017ba96607cf1b07cfbece9a15ae89242",
+  "static_file": "RAW20_STATIC3.json",
+  "static_sha256": "17a6fbc436a239078a78ffb509ad08978bfa065449531dbd14868045327eef9e",
+  "review_before": "RECON_FUNDING_SEAL_OPEN1_RAW_PROPOSAL.json SHA01dc6f3c",
+  "scope": {
+    "literal_fields": 20,
+    "old_functions_whole_AST_literal_exact": 13,
+    "original_capture_validate_declared_inverse": true,
+    "original_forecast12_body_bytes_exact": true,
+    "frozen6b_other_seal_functions_exact": 18,
+    "old22_test_whole_AST_inverse": true,
+    "old_test_functions_literal_exact": 23,
+    "appended_cases": 15,
+    "total_cases": 37,
+    "literal_test_functions": 12,
+    "reserved_request": false
+  },
+  "record_semantics": "Literal immutable ordered20 native values; exact Decimal.as_tuple representation; same native enum scalar. C storage guards type/objclass/name/current MRO/no nearer masking before __get__; exact string keys before hash/set; native scalars before conversion. Selected raw guard BEFORE old record getters / NOW forecast. No NEW serializer/schema/model conversion.",
+  "preserved": "Original13/forecast12/NOW4s/ClockSnapshot/cut0/history identities/body/chronology/Source/enroll/H3/financial math; old22 payloads+oracles held.",
+  "limits": [
+    "Cold ContractRecord-only serializer alias/property never called in NEW material path; old Forecast JSON untouched. BaseModel-wide code tamper is outside this leaf.",
+    "Source-only counts/static/proof are not native/PG/phase acceptance. Existing negative-age genuine service and postFULL ClockSnapshot RED remain retained; clock updater UNKNOWN.",
+    "No Domain/Source/Clock edits; no Root/UID successor dependency silently integrated.",
+    "Normal sync52726 LOCK_HELD; code push verified, ignored cache mirror UNCONFIRMED."
+  ],
+  "preparation_failures": [
+    "RAW20_PREP_RED.json 7Ruff+3Mypy",
+    "PROVE_RAW20_SOURCE_RED1/2/3.py and RAW20_PROOF_RUN2/3.json",
+    "RAW20_LEDGER_RECONCILE_REQUIRED.json raw CRLF prefix assertion before ledger write; normalized exact canonical prefix subsequently checked"
+  ],
+  "next": "SAME Recon fixed-delta review; Root owns official current qualification/native37 or precise affected packet. No author PG/native."
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/sys/service/paper_funding.py",
+      "tests/unit/service/test_paper_funding_cut_currentness.py"
+    ],
+    "exit": 1,
+    "stdout": "too-many-statements: Too many statements (53 > 50)\n  --> tests\\unit\\service\\test_paper_funding_cut_currentness.py:69:11\n   |\n68 | @asynccontextmanager\n69 | async def _actual_wire(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[_Case]:\n   |           ^^^^^^^^^^^^\n70 |     with loopback_rig() as rig, peer.LoopbackStreams() as streams:\n71 |         assert type(rig.clock) is SystemClock\n   |\n\nFound 1 error.\n",
+    "stderr": "",
+    "seconds": 0.043724199989810586
+  }
+]

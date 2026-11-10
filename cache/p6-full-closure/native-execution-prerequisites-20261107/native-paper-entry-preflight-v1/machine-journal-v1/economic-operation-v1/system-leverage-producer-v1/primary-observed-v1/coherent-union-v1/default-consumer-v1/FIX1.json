@@ -1,0 +1,99 @@
+{
+  "status": "SOURCE_STATIC_CANDIDATE_REVIEW_OPEN_NATIVE_UNRUN",
+  "base": "5f6a9b4db",
+  "lease": "19b571a8d",
+  "files": {
+    "src/trader/marketdata/__init__.py": "cafb19e9cad708049367e8527463773f8bb04241c2a46ddb7759491db30f3284",
+    "src/trader/marketdata/universe.py": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373",
+    "src/trader/marketdata/session.py": "3be5930e475f67b1ce85393365cb98ee04ce7083a868c02e5785d6675de9efa3",
+    "src/trader/sys/service/paper_service.py": "da46f67079ca80be0ec58f98002c0eb23f1fbdb3daf0c2b1a14b83fa10ef3d55",
+    "src/trader/sys/service/execution_bootstrap.py": "c1e8cc33179d5f8a0192ce4073c0ea9249bdde445d5a3641cfdfb2966c0fa4d9",
+    "src/trader/sys/service/app.py": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+    "tests/unit/service/test_default_paper_bootstrap.py": "385c11dc98ce07bb1414ab95703e7739f0a5f62133bdf0ad544bdb935d58a62a"
+  },
+  "inverses": {
+    "src/trader/marketdata/universe.py": {
+      "old_prefix": true,
+      "old_nodes_exact": 9
+    },
+    "src/trader/marketdata/session.py": {
+      "old_prefix": true,
+      "old_nodes_exact": 16,
+      "changed_new_helpers": [
+        "_complete_native_paper_hub_reads"
+      ]
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "changed_new_helpers": [
+        "_complete_service_hub_reads",
+        "_complete_native_paper_service"
+      ]
+    },
+    "tests/unit/service/test_default_paper_bootstrap.py": {
+      "old_functions_exact": 11
+    }
+  },
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_key_selection_keeps_every_supported_listed_contract_not_reference_or_watch_limit",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_unsupported_universe_refuses_without_selecting_a_reference_fallback",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_owner_missing_public_graph_creates_no_paper_or_live_inputs",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cancelled_public_observer_keeps_same_original_readiness_until_physical_retirement",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_read_ops_refuse_foreign_receiver_or_clock_before_any_donated_getter",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores",
+      "cases": 12
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_defining_read_origins_refuse_before_first_downstream_import_and_restore_actual_graph",
+      "cases": 12
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_consumer_module_type_is_checked_before_descriptor_and_restores",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_only_two_completed_defining_origins_can_be_declared_once_and_actual_reads_continue",
+      "cases": 1
+    }
+  ],
+  "cases": 36,
+  "limits": [
+    "Same integrated OPEN1 fixed-delta review pending.",
+    "All36 controls UNRUN; service Funding RED and default execution composition remain OPEN.",
+    "No PG/native/financial grant."
+  ],
+  "marketdata_import_law": "Only own-package and trader_domain project edges; no other Core import/backedge/waiver",
+  "checks": {
+    "Ruff7": {
+      "exit_code": 0,
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    "Fmt7": {
+      "exit_code": 0,
+      "sha256": "9fa2e30088122b883ebbf1c300359d4a0c9d09c988b20631e8625a40425a9723"
+    },
+    "Mypy7": {
+      "exit_code": 0,
+      "sha256": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8"
+    }
+  }
+}

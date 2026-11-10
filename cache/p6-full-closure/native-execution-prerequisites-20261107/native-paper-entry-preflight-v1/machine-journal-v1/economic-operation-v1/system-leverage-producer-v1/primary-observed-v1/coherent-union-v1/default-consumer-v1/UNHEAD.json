@@ -1,0 +1,75 @@
+{
+  "status": "CLEAN_PUSHED_SOURCE_ONLY_FROZEN_NOT_READY",
+  "head": "1152f1128eb72c89386b805f06a1854b7f5bc1a5",
+  "tree": "184df64a220eeca1342f9f11b2408d688c960cee",
+  "parents": [
+    "60029af619d232c206693649ec2e461d9a2ecac7",
+    "6b470cc30de3e3944e4d811463c15f6ab46b1eb7"
+  ],
+  "base": "dae78d57207b5393c4c399166fd5562acdd37f2d",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-current-integration",
+  "branch": "codex/p5-paper-current-integration",
+  "proof": "UNION.json",
+  "proof_sha256": "81f5c1b6db36b3faabf11ffca104a59fa5326cb9437e6ffeb398d0837d6c8124",
+  "all_tracked_manifest": "UMAN.json",
+  "all_tracked_manifest_sha256": "9afdbc7f4fe840be3208eb1c5c819818cbce1511866114d1cff95753770c3dce",
+  "tracked": 2560,
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_key_selection_keeps_every_supported_listed_contract_not_reference_or_watch_limit",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_unsupported_universe_refuses_without_selecting_a_reference_fallback",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_owner_missing_public_graph_creates_no_paper_or_live_inputs",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cancelled_public_observer_keeps_same_original_readiness_until_physical_retirement",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_read_ops_refuse_foreign_receiver_or_clock_before_any_donated_getter",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores",
+      "cases": 12
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_defining_read_origins_refuse_before_first_downstream_import_and_restore_actual_graph",
+      "cases": 12
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_consumer_module_type_is_checked_before_descriptor_and_restores",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_only_two_completed_defining_origins_can_be_declared_once_and_actual_reads_continue",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_service.py::test_closed_service_consumer_origin_refuses_before_constructor_and_restores_real_owner",
+      "cases": 5
+    }
+  ],
+  "native_case_count": 41,
+  "native": "ALL_UNRUN",
+  "PG": "NOT_RUN_BY_HELPER",
+  "scope_limits": [
+    "All36 consumer +5new Service cases UNRUN; genuine Funding RED remains",
+    "E11Fundingseal/RootDomaincopy intentionally not merged",
+    "Old receipts/source reviews do not prove current whole acceptance"
+  ],
+  "source_hashes_unchanged_after_proof": true,
+  "doc_only_finalization_after_stage_proof": true,
+  "sync": "Normal48545 LOCK_HELD/nooverride; ordinary claim+mergepush successful",
+  "review": "Existing6b a889 SourceClosed0 retained; composed input qualification passed static AST/blob checks only, final current gates/review Rootowned"
+}

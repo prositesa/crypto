@@ -1,0 +1,20 @@
+{
+ "format": "claude.si9b-image-census-sidecar.v1",
+ "binds": {
+  "record IMAGE_BUILD_RECORD.json": "5ea58fd7f1aec8bc1bd3200b852727639d53c6425220dbb515e1e54fb4ffa720",
+  "original producer si9b_image_census.py": "79935cc2d7e84e12946c14f572d1384c607ba67cc9da107a128f16591120b235",
+  "original output IMAGE_STATIC_CENSUS.json": "d67d2678d2eceafc0830675104d2206b129e7d71a20ddc2d74d7acb034f59387",
+  "independent review IMAGE_STATIC_CENSUS_REVIEW.json": "9e6a5afe57ee1b63765ca514bb832426117bde688b7f31935d29b25e75b968e8",
+  "Recon source review RECON_ROUTE_B_CENSUS_REVIEW.json": "ac8aef0682ea771b2f94bb126133d9dd0d26dc792bce2ad39f48900d5fa5dcc7"
+ },
+ "census_s1": {
+  "why": "Root 2026-11-09 22:37 CENSUS-S1: check the git return code BEFORE stdout; diff-index 0=equal, 1=dirty, >1=INFRA; a nonzero status/ls-files must never yield a clean/empty identity.",
+  "corrected_producer si9b_image_census_s1.py": "0b9e89620cdd1bbfe81e949ae1f164ee8c8c4935e4dd370c03ac7409de86b385",
+  "hostile_controls si9b_census_s1_controls.py": "681d0f9c9af1d8959d10733894216ba8e8feba641acaa76ee37296ae2bf5f305",
+  "controls_result": "GREEN: status/ls-files/rev-parse 128 and diff-index 2 each INFRA; diff-index 0 -> index_content_equals_head True and 1 -> False through a finite fake CompletedProcess; the real healthy identity equals the build record's w_after. Mutants (equal != 0; diff-index without allowed 1) both turn the controls RED. v1 controls 884f87964 kept: its 'healthy_dirty_is_1_not_infra' row was a literal pass (Root 22:58), superseded, never evidence.",
+  "original_without_fix": "has no return-code check (code reading; the same hostile rev-parse case crashed later on a missing index path instead of a closed INFRA word)",
+  "scope": "The original output d67d2678 is NOT relabelled: no current git failure occurred (its identity equals the record). The corrected producer is the one for any later reuse.",
+  "superseded_controls si9b_census_s1_controls.v1-884f87964.py": "884f87964404692be7d8ea380685e078b9cb2a81f514fd906efb4f945f9705c1"
+ },
+ "image_reuse_equality": "Per Root: a later head may reuse tar 52a28134 only if its actual context file table (context-manifest.json excluded) equals this build's; no separate historical image-input digest."
+}

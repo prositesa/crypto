@@ -1,0 +1,50 @@
+{
+  "status": "SOURCE_WIP_OPEN1_NO_NATIVE",
+  "parent": "741fa39b89702c38c1da198eef76d284e1abcb87",
+  "supplier": "17d977309ecaf232b3f663d772f20e4d73a81830",
+  "files": {
+    "src/trader/sys/service/execution_bootstrap.py": "e63726bd025759d27f765d401fc54f6e8cb6d565e12c5c506a17ee82d1bc1406",
+    "src/trader/sys/service/app.py": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+    "src/trader/marketdata/universe.py": "1ad07e53a6dfd508359ef9ab19b219bbd9c00adddafe64851a529c5bed9f47d0",
+    "src/trader/marketdata/session.py": "1a4be66115c8fea451bf499032f72f9099f9465d6e04637b4bbf3c0d8fd5a857",
+    "tests/unit/service/test_default_paper_bootstrap.py": "44563e99d0123b902c7c75dbfa3006b42b22fe4d042880bbc99aab6b2ae2d34c"
+  },
+  "old_prefixes": {
+    "src/trader/marketdata/universe.py": {
+      "exact_normalized_prefix": true,
+      "old_top_level_ast": 33
+    },
+    "src/trader/marketdata/session.py": {
+      "exact_normalized_prefix": true,
+      "old_top_level_ast": 72
+    }
+  },
+  "tests": [
+    "test_key_selection_keeps_every_supported_listed_contract_not_reference_or_watch_limit",
+    "test_unsupported_universe_refuses_without_selecting_a_reference_fallback",
+    "test_actual_default_owner_missing_public_graph_creates_no_paper_or_live_inputs",
+    "test_cancelled_public_observer_keeps_same_original_readiness_until_physical_retirement",
+    "test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+    "test_actual_read_ops_refuse_foreign_receiver_or_clock_before_any_donated_getter",
+    "test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores"
+  ],
+  "open": [
+    "Cold Service-to-Session and Session-to-Universe defining-origin chain OPEN1; proposed Store imports HELD by AR-D-08-MD.",
+    "All new consumer tests UNRUN; genuine service Funding RED remains OPEN.",
+    "No PAPER execution composition or readiness inferred."
+  ],
+  "checks": {
+    "Ruff": {
+      "exit_code": 0,
+      "log_sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    "Format": {
+      "exit_code": 0,
+      "log_sha256": "c6054335d9571c0c59ef2b8af5223d2f5d56a9db5aba43b6f39217add8928601"
+    },
+    "Mypy": {
+      "exit_code": 0,
+      "log_sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a"
+    }
+  }
+}

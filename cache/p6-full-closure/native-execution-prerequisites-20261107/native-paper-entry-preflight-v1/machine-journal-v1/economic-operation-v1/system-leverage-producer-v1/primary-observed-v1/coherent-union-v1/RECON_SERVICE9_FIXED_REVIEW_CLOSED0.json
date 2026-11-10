@@ -1,0 +1,147 @@
+{
+  "reviewer": "/root/recon_takeover",
+  "status": "CLOSED0_SOURCE_ONLY_SAME_INTEGRATED_SERVICE9_BATCH_CURRENT_6B",
+  "head": "6b470cc30de3e3944e4d811463c15f6ab46b1eb7",
+  "tree": "8dc4f514a01fdc6cf944d867a8b89eeb383f1fec",
+  "supplier_head": "17d977309ecaf232b3f663d772f20e4d73a81830",
+  "consumer_before": "5f6a9b4db41ddc026fa7b66edfda5b16e8294f87",
+  "lease": "19b571a8d",
+  "fix_packet_sha256": "415a7ee77af86c651d0d72e44a57b7993af4751b81a11b37bfb748fb1d4e51c7",
+  "fix_head_packet_sha256": "820292d884a37d8560226ff253b5f1a4b4d74af0c2683489a9e536d5a6b7cd14",
+  "pins": [
+    {
+      "path": "src/trader/marketdata/__init__.py",
+      "sha256": "cafb19e9cad708049367e8527463773f8bb04241c2a46ddb7759491db30f3284"
+    },
+    {
+      "path": "src/trader/marketdata/universe.py",
+      "sha256": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373"
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "sha256": "3be5930e475f67b1ce85393365cb98ee04ce7083a868c02e5785d6675de9efa3"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "da46f67079ca80be0ec58f98002c0eb23f1fbdb3daf0c2b1a14b83fa10ef3d55"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "sha256": "c1e8cc33179d5f8a0192ce4073c0ea9249bdde445d5a3641cfdfb2966c0fa4d9"
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "sha256": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_bootstrap.py",
+      "sha256": "385c11dc98ce07bb1414ab95703e7739f0a5f62133bdf0ad544bdb935d58a62a"
+    }
+  ],
+  "review_scope": "Same integrated review: reused original17d supplier/lifecycle review and exact5f6a consumer read; read FULL current parent issuer308lines, complete production fixed delta, all appended control scripts and their literal parametrizations. No repeated old source-wide review/tests/native.",
+  "original_findings_preserved": [
+    {
+      "id": "SERVICE9-ORIGIN-1",
+      "original_artifact_sha256": "4fa64bafff3b3939c01a1fe7314da514ae5656ea548ff27d81614656a6c3c9ee",
+      "consumer_artifact_sha256": "6d2556a96ff46d6603ba8bc828ee501d13de31c47328a26843d393823c3d0a97",
+      "current": "CLOSED_SOURCE: parent completes before children; exact Universe/Hub originals captured only at respective EOF, not adopted by downstream current export. All four zeroarg operation and five helper Code/globals/closure/default roles checked by independent caller code before invocation. Original checker cannot establish its own authenticity. Session obtains Universe issued origin before forming Hub completion; Service obtains Hub issued origin before invoking actual require; both revalidate per use."
+    },
+    {
+      "id": "SERVICE9-PREINVOKE-2",
+      "original_artifact_sha256": "6d2556a96ff46d6603ba8bc828ee501d13de31c47328a26843d393823c3d0a97",
+      "current": "CLOSED_SOURCE: Bootstrap checks exact ModuleType and canonical sys.modules binding for both Store and binding modules BEFORE reading capsule/type attributes. Actual class-property donor0/restoration controls appended for both modules."
+    },
+    {
+      "id": "SERVICE9-COLD-PREP-3",
+      "original_artifact_sha256": "6d2556a96ff46d6603ba8bc828ee501d13de31c47328a26843d393823c3d0a97",
+      "current": "CLOSED_TEST_SOURCE: only unused import inside _COLD_CONSUMER removed; original absence assertion/12 damage payloads/refusal/donor0/restoration retained. Original contradictory preparation preserved in earlier source packet, no native failure invented."
+    }
+  ],
+  "law_and_boundaries": {
+    "pyproject_and_architecture_contracts": "Unchanged AR-D-08-MD; no Store5/6, waiver, hidden upward sys.modules dependency. Existing fourth Store->Service bridge unchanged17d.",
+    "marketdata_files_ast_read": 27,
+    "project_import_edges": 71,
+    "other_core_edges": [],
+    "parent_imports": "stdlib only, no eager child import. Only literal already-loaded own-package Universe/Session namespaces examined at fixed producer EOF.",
+    "origin_surface": "At most two records through four named zeroarg exported paths; private issued identity, actual ModuleType, completed object/class surface and original function Code/closure/default identity; no Hub/Tracker/Clock/Task instance registered, no native-ready/financial permission.",
+    "lifetime": "Old Service start/retained preparation/runtime/Clock/retirement bodies unchanged. Default caller retains one actual startup/public read, honors completed original failures, preserves pending None and PAPER_UNCOMPOSED/Admin READ; no LIVE composition manufactured."
+  },
+  "independent_inverse_proofs": {
+    "parent_whole_old_byte_prefix_exact": true,
+    "universe_whole_module_ast_inverse_remove_only_new_helper_and_EOF_call": true,
+    "session_whole_module_ast_inverse_remove_two_newhelpers_EOF_and_restore_changed_new_completion_helper": true,
+    "service_whole_module_ast_inverse_remove_newhelper_restore_two_changed_new_completion_helpers": true,
+    "bootstrap_whole_module_ast_inverse_remove_two_import_cofactors_and_first_ModuleType_guard": true,
+    "all_old11_consumer_test_and_helper_function_asts_exact": true,
+    "whole_test_ast_inverse_remove_only3newStrings_3newtests_and_restore_unused_cold_import": true,
+    "store_runtime_and_binding_bytes_exact17d": true,
+    "app_bytes_exact17d": true
+  },
+  "control_review": {
+    "old_cases": 21,
+    "new_cases": 15,
+    "total_literal_cases": 36,
+    "reserved_request_param": false,
+    "all_cold_script_AST_syntax_parsed_without_execution": true,
+    "cold_origin_matrix": "Universe->Session and Hub->Service x alias/Code/parentAlias/parentCode/completion/holder =12; target absent BEFORE donation/import; same actual original graph after restoration.",
+    "other_new": "ModuleType getter0/restoration2; incomplete+duplicate original declaration refusals + genuine actual read continuation1.",
+    "script_code_donation": "Actual original closure arity preserved when substituting test Code; no borrowed Source/Root success callback or fake native receipt.",
+    "status": "ALL36_NATIVE_UNRUN; no test assertions counted as passed."
+  },
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_key_selection_keeps_every_supported_listed_contract_not_reference_or_watch_limit",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_unsupported_universe_refuses_without_selecting_a_reference_fallback",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_owner_missing_public_graph_creates_no_paper_or_live_inputs",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cancelled_public_observer_keeps_same_original_readiness_until_physical_retirement",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_read_ops_refuse_foreign_receiver_or_clock_before_any_donated_getter",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores",
+      "cases": 12
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_defining_read_origins_refuse_before_first_downstream_import_and_restore_actual_graph",
+      "cases": 12
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_consumer_module_type_is_checked_before_descriptor_and_restores",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_bootstrap.py::test_only_two_completed_defining_origins_can_be_declared_once_and_actual_reads_continue",
+      "cases": 1
+    }
+  ],
+  "findings": [],
+  "checks": "Author reports Ruff/format/mypy7 GREEN in FIX1, exact actual source hashes independently match. Default PG NOT_RUN and no native from reviewer.",
+  "not_performed": [
+    "No source/test/HANDOFF edits",
+    "No imports of project/tests",
+    "No pytest/static rerun/defaultPG/native/Docker/router/SSH"
+  ],
+  "limits": [
+    "This closes bounded independent SOURCE review of same delivered supplier+consumer batch only.",
+    "Root current coherent union with Funding/current startup remains separately qualified; no native result transferred by source hash alone.",
+    "All36 new consumer tests are UNRUN. Existing34 distinct old Service development passes remain historical bounded evidence, not rerun/upgraded.",
+    "Genuine Service Funding age/startup RED, full default actor/Engine/OMS/Recon/ENTRY/journal/financial composition and phase gates remain OPEN with actual owners.",
+    "Prior OPEN reports and rejected Store placement retained; no SourceREADY/default/wholephase/merge acceptance claimed."
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "old_functions": 15,
+  "exact_function_names": [
+    "_methods",
+    "_transport_state",
+    "_bundle_reader",
+    "_check",
+    "_point",
+    "_snapshot",
+    "_forecast",
+    "_age",
+    "NativePaperFunding.__init__",
+    "NativePaperFunding._origin",
+    "NativePaperFunding.refresh",
+    "NativePaperFunding.require_source",
+    "NativePaperFunding.close"
+  ],
+  "exact_function_count": 13,
+  "old_function_relative_order_exact": true,
+  "capture_declared_inverse_exact": true,
+  "validate_declared_inverse_exact": true,
+  "Issued_added_pairs_only_inverse_exact": true,
+  "forecast12_BODY_AND_BYTES_EXACT": true,
+  "manifest": [
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_continuous_original_mark_advances_without_retimestamping_the_issued_cut",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_history_reference_and_entire_body_remain_sealed",
+      "cases": 9
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_real_same_material_rest_refresh_cannot_replace_the_issued_observation",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_native_connection_name_generation_and_full_record_cannot_drift",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_changed_real_stream_prediction_refuses_then_same_cut_restores_with_original_material",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_data_slots_refuse_before_a_donated_property_and_restore",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_changed_issued_snapshot_data_cannot_replace_the_original_clock_equality",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_funding_cut_currentness.py::test_real_original_four_second_cut_horizon_does_not_renew_with_new_marks",
+      "cases": 1
+    }
+  ],
+  "new_literal_functions": 8,
+  "whole_new_cases": 22,
+  "reserved_request_absent": true,
+  "product_sha256": "ae0cb052da6be935cb448909ace75b78fcb80a9a0c90711071b03c7ba972a91b",
+  "test_sha256": "f8a37971068e9458c856bcd459a87cfd82f499e228c0720f5b35172d453b7652",
+  "status": "ALL22_NATIVE_UNRUN_NO_PG_SOURCE_ONLY"
+}

@@ -1,0 +1,56 @@
+{
+  "results": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/sys/service/paper_funding.py",
+        "tests/unit/service/test_paper_funding_cut_currentness.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "seconds": 0.03562469989992678
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/paper_funding.py",
+        "tests/unit/service/test_paper_funding_cut_currentness.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": "",
+      "seconds": 0.031588800018653274
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--follow-imports=silent",
+        "src/trader/sys/service/paper_funding.py",
+        "tests/unit/service/test_paper_funding_cut_currentness.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": "",
+      "seconds": 0.8623062998522073
+    }
+  ],
+  "before": {
+    "src/trader/sys/service/paper_funding.py": "ae0cb052da6be935cb448909ace75b78fcb80a9a0c90711071b03c7ba972a91b",
+    "tests/unit/service/test_paper_funding_cut_currentness.py": "1f614480bb3f2b6f3c93b6085d932e328dce4f05f7ee96c3ecb234266ad2e2fc"
+  },
+  "after": {
+    "src/trader/sys/service/paper_funding.py": "ae0cb052da6be935cb448909ace75b78fcb80a9a0c90711071b03c7ba972a91b",
+    "tests/unit/service/test_paper_funding_cut_currentness.py": "1f614480bb3f2b6f3c93b6085d932e328dce4f05f7ee96c3ecb234266ad2e2fc"
+  },
+  "status": "GREEN2_STATIC_ONLY_NO_PG_NATIVE",
+  "historical_prep": [
+    "testRuff7/type7 prior",
+    "one redundantexpr typeprepRED preserved STATIC2_RED.json"
+  ]
+}

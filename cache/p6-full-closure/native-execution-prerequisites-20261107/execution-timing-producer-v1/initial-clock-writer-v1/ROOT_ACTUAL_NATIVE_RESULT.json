@@ -1,0 +1,351 @@
+{
+  "grade": "ACTUAL_NATIVE_RED_CALL_STRICT_TEARDOWN_CLEAN_TYPED_KIND_MEASURED_PREFIX",
+  "head": "d2118146071bcc9fe83ffc0622d39e40b6064487",
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "run_removed": true,
+  "pytest_stage_seconds": 102.4,
+  "outcomes": {
+    "error": 1,
+    "failed": 1
+  },
+  "raw_sha256": "a93ace170e547c309d4bc16fd97f10955ade21cd531e1170436114231b85dce4",
+  "clock": "Original initial setup returned and collector entered; C703R2 ClockSnapshot refusal NOT reproduced. No failed-clockframe, delta or actual writer join in this run; no repair/startup-acceptance inference.",
+  "boundary": "Later manual preparation original history/quality INPUT_MISSING before P4/PRIMARY, plus strict socket/transport teardown errors. No accepted order/durable order result/restart/fullphase.",
+  "paired_quality": {
+    "grade": "UNKNOWN"
+  },
+  "typed_kind_cost": {
+    "grade": "BOUNDED_SYNC_WINDOWS",
+    "complete_to_snapshot": true,
+    "scope_retired": false,
+    "overflow": false,
+    "thread_mismatch": false,
+    "bindings_changed": false,
+    "active_depth": 0,
+    "measurement": "elapsed; exclusive excludes nested tracked windows, not CPU self time",
+    "rows": [
+      {
+        "family": "COPY",
+        "kind": "CONNECTION",
+        "calls": 793,
+        "returned": 793,
+        "unwound": 0,
+        "inclusive_total_ns": 444746219,
+        "inclusive_max_ns": 3919000,
+        "exclusive_of_nested_tracked_cost_total_ns": 444746219,
+        "exclusive_of_nested_tracked_cost_max_ns": 3919000,
+        "linked_copy_calls": 793
+      },
+      {
+        "family": "COPY",
+        "kind": "INSTRUMENT",
+        "calls": 2933,
+        "returned": 2933,
+        "unwound": 0,
+        "inclusive_total_ns": 7906744532,
+        "inclusive_max_ns": 10479326,
+        "exclusive_of_nested_tracked_cost_total_ns": 7906744532,
+        "exclusive_of_nested_tracked_cost_max_ns": 10479326,
+        "linked_copy_calls": 2933
+      },
+      {
+        "family": "COPY",
+        "kind": "INVALIDATION",
+        "calls": 3,
+        "returned": 3,
+        "unwound": 0,
+        "inclusive_total_ns": 968780,
+        "inclusive_max_ns": 329771,
+        "exclusive_of_nested_tracked_cost_total_ns": 968780,
+        "exclusive_of_nested_tracked_cost_max_ns": 329771,
+        "linked_copy_calls": 3
+      },
+      {
+        "family": "COPY",
+        "kind": "LISTING",
+        "calls": 2,
+        "returned": 2,
+        "unwound": 0,
+        "inclusive_total_ns": 60368270,
+        "inclusive_max_ns": 32830183,
+        "exclusive_of_nested_tracked_cost_total_ns": 60368270,
+        "exclusive_of_nested_tracked_cost_max_ns": 32830183,
+        "linked_copy_calls": 2
+      },
+      {
+        "family": "COPY",
+        "kind": "OTHER_DIRECT",
+        "calls": 1,
+        "returned": 1,
+        "unwound": 0,
+        "inclusive_total_ns": 1811654,
+        "inclusive_max_ns": 1811654,
+        "exclusive_of_nested_tracked_cost_total_ns": 1811654,
+        "exclusive_of_nested_tracked_cost_max_ns": 1811654,
+        "linked_copy_calls": 0
+      },
+      {
+        "family": "COPY",
+        "kind": "QUALITY",
+        "calls": 16,
+        "returned": 16,
+        "unwound": 0,
+        "inclusive_total_ns": 935221507,
+        "inclusive_max_ns": 76162906,
+        "exclusive_of_nested_tracked_cost_total_ns": 935221507,
+        "exclusive_of_nested_tracked_cost_max_ns": 76162906,
+        "linked_copy_calls": 16
+      },
+      {
+        "family": "COPY",
+        "kind": "RISK_LISTING",
+        "calls": 1,
+        "returned": 1,
+        "unwound": 0,
+        "inclusive_total_ns": 48012970,
+        "inclusive_max_ns": 48012970,
+        "exclusive_of_nested_tracked_cost_total_ns": 48012970,
+        "exclusive_of_nested_tracked_cost_max_ns": 48012970,
+        "linked_copy_calls": 1
+      },
+      {
+        "family": "COPY",
+        "kind": "SCHEDULE",
+        "calls": 190,
+        "returned": 190,
+        "unwound": 0,
+        "inclusive_total_ns": 7542361034,
+        "inclusive_max_ns": 42642088,
+        "exclusive_of_nested_tracked_cost_total_ns": 7542361034,
+        "exclusive_of_nested_tracked_cost_max_ns": 42642088,
+        "linked_copy_calls": 190
+      },
+      {
+        "family": "COPY",
+        "kind": "SERIES",
+        "calls": 2,
+        "returned": 2,
+        "unwound": 0,
+        "inclusive_total_ns": 474865462,
+        "inclusive_max_ns": 238111559,
+        "exclusive_of_nested_tracked_cost_total_ns": 474865462,
+        "exclusive_of_nested_tracked_cost_max_ns": 238111559,
+        "linked_copy_calls": 2
+      },
+      {
+        "family": "COPY",
+        "kind": "WATCH",
+        "calls": 1,
+        "returned": 1,
+        "unwound": 0,
+        "inclusive_total_ns": 172145,
+        "inclusive_max_ns": 172145,
+        "exclusive_of_nested_tracked_cost_total_ns": 172145,
+        "exclusive_of_nested_tracked_cost_max_ns": 172145,
+        "linked_copy_calls": 1
+      },
+      {
+        "family": "PUBLISH",
+        "kind": "CONNECTION",
+        "calls": 793,
+        "returned": 793,
+        "unwound": 0,
+        "inclusive_total_ns": 558301529,
+        "inclusive_max_ns": 4065544,
+        "exclusive_of_nested_tracked_cost_total_ns": 113555310,
+        "exclusive_of_nested_tracked_cost_max_ns": 892873,
+        "linked_copy_calls": 793
+      },
+      {
+        "family": "PUBLISH",
+        "kind": "INSTRUMENT",
+        "calls": 2868,
+        "returned": 2868,
+        "unwound": 0,
+        "inclusive_total_ns": 8502069681,
+        "inclusive_max_ns": 10744324,
+        "exclusive_of_nested_tracked_cost_total_ns": 727624086,
+        "exclusive_of_nested_tracked_cost_max_ns": 1964159,
+        "linked_copy_calls": 2868
+      },
+      {
+        "family": "PUBLISH",
+        "kind": "MIXED",
+        "calls": 5,
+        "returned": 5,
+        "unwound": 0,
+        "inclusive_total_ns": 391015209,
+        "inclusive_max_ns": 108976037,
+        "exclusive_of_nested_tracked_cost_total_ns": 10383610,
+        "exclusive_of_nested_tracked_cost_max_ns": 5091970,
+        "linked_copy_calls": 73
+      },
+      {
+        "family": "PUBLISH",
+        "kind": "QUALITY",
+        "calls": 13,
+        "returned": 13,
+        "unwound": 0,
+        "inclusive_total_ns": 751238273,
+        "inclusive_max_ns": 76400198,
+        "exclusive_of_nested_tracked_cost_total_ns": 3012378,
+        "exclusive_of_nested_tracked_cost_max_ns": 250025,
+        "linked_copy_calls": 13
+      },
+      {
+        "family": "PUBLISH",
+        "kind": "RISK_LISTING",
+        "calls": 1,
+        "returned": 1,
+        "unwound": 0,
+        "inclusive_total_ns": 49035163,
+        "inclusive_max_ns": 49035163,
+        "exclusive_of_nested_tracked_cost_total_ns": 1022193,
+        "exclusive_of_nested_tracked_cost_max_ns": 1022193,
+        "linked_copy_calls": 1
+      },
+      {
+        "family": "PUBLISH",
+        "kind": "SCHEDULE",
+        "calls": 190,
+        "returned": 190,
+        "unwound": 0,
+        "inclusive_total_ns": 7581931455,
+        "inclusive_max_ns": 42861460,
+        "exclusive_of_nested_tracked_cost_total_ns": 39570421,
+        "exclusive_of_nested_tracked_cost_max_ns": 492263,
+        "linked_copy_calls": 190
+      },
+      {
+        "family": "PUBLISH",
+        "kind": "SERIES",
+        "calls": 2,
+        "returned": 2,
+        "unwound": 0,
+        "inclusive_total_ns": 475345512,
+        "inclusive_max_ns": 238353744,
+        "exclusive_of_nested_tracked_cost_total_ns": 480050,
+        "exclusive_of_nested_tracked_cost_max_ns": 242185,
+        "linked_copy_calls": 2
+      },
+      {
+        "family": "PUBLISH",
+        "kind": "WATCH",
+        "calls": 1,
+        "returned": 1,
+        "unwound": 0,
+        "inclusive_total_ns": 354224,
+        "inclusive_max_ns": 354224,
+        "exclusive_of_nested_tracked_cost_total_ns": 182079,
+        "exclusive_of_nested_tracked_cost_max_ns": 182079,
+        "linked_copy_calls": 1
+      },
+      {
+        "family": "QUALITY",
+        "kind": "QUALITY",
+        "calls": 16,
+        "returned": 16,
+        "unwound": 0,
+        "inclusive_total_ns": 4527503328,
+        "inclusive_max_ns": 344848719,
+        "exclusive_of_nested_tracked_cost_total_ns": 3587272632,
+        "exclusive_of_nested_tracked_cost_max_ns": 277029061,
+        "linked_copy_calls": 19
+      }
+    ]
+  },
+  "all_cost_windows": {
+    "COST_TYPED_COPY": [
+      3942,
+      17395191287,
+      238101133
+    ],
+    "COST_RISK_PUBLISH": [
+      3873,
+      18300301326,
+      238354171
+    ],
+    "COST_QUALITY_PASS": [
+      16,
+      4527336301,
+      344835666
+    ]
+  },
+  "original_trace_overflow": true,
+  "cost_open": [],
+  "cost_overlap": false,
+  "faults": [
+    [
+      9,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      7027406410
+    ],
+    [
+      10,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      8782953585
+    ],
+    [
+      6,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      11072984618
+    ],
+    [
+      7,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      17220199805
+    ],
+    [
+      11,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      17221418050
+    ],
+    [
+      8,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      23318518961
+    ],
+    [
+      11,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      26413536157
+    ],
+    [
+      10,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      31537023325
+    ],
+    [
+      12,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      31837934178
+    ],
+    [
+      9,
+      "CONNECT",
+      "TIMEOUT",
+      "deadline_expired",
+      31839886698
+    ]
+  ],
+  "interpretation": "Measured copy SCHEDULE190=7.542s +INSTRUMENT2933=7.907s in sampled prefix; QUALITY16=.935s. Publisher inclusive windows contain copy, never add them or call residual CPU selftime. Original trace overflow true; kindcollector bounded complete-to-snapshot only, scope_retired false. Observer overhead not quantified, OFFc83 failure retained; no CPU/TCP solecause or performance acceptance.",
+  "next": "Recon read exact actual SCHEDULE/INSTRUMENT copy/caller/source contract before Root releases any targeted remedy. Earlier quality-copy proposal remains HELD; no arbitrary cache/skippedpublication/shrunkuniverse/clock changes."
+}

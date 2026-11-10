@@ -1,0 +1,122 @@
+{
+  "reviewer": "/root/recon_takeover",
+  "status": "OPEN1_SOURCE_ONLY_SAME_FUNDING_BATCH_RAW_RECORD_REMEDY_DESIGN",
+  "head": "6b180acbbf3cd7111f43de333a9be4ffd46d9b51",
+  "tree": "0791d7ca14b308e108020a3dbd3dcbf10bfe8e67",
+  "packet_sha256": "d02b69e27c70c9b2d69d9b90fd419e22b2f20a353d74496ee82288d23adba9e2",
+  "frozen_sha256": "cf2f9d222645b238dc618b2920123b25db1c3391a64e4c836b839e9bfd79d8d5",
+  "proof_sha256": "7974612a23633b746c0466754266e0f03e64d6ed050256a84a429c05e76469e0",
+  "proof_script_sha256": "22b11024715cdfcb3e7b8b7f24ee75bee3fe390f75497519a0a7e4a1e872be54",
+  "static_sha256": "cdd80b3760d18732b574b4c4d6da6ba982a12a4880eb4f7454c1c80be1d49cb1",
+  "source_sha256": "ae0cb052da6be935cb448909ace75b78fcb80a9a0c90711071b03c7ba972a91b",
+  "test_sha256": "f8a37971068e9458c856bcd459a87cfd82f499e228c0720f5b35172d453b7652",
+  "scope_read": "Whole product delta, whole528line new test, unchanged original source _check/_point/_snapshot/_forecast/refresh and source proof script/output/static packet. No import/execute author proof or project/test modules.",
+  "findings": [
+    {
+      "id": "FUNDING-SEAL-ORIGIN-1",
+      "severity": "SOURCE_BLOCKING_NEW_EXECUTABLE_FOREIGN_SERIALIZER_CAPTURE",
+      "path": "src/trader/sys/service/paper_funding.py",
+      "nodes": [
+        "_RECORD_JSON",
+        "_pair_material",
+        "_complete_pair_data_classes"
+      ],
+      "cause": "_RECORD_JSON is taken from CURRENT ContractRecord.model_dump_json at Funding module import. New EOF census then records current same method/Code/globals. No earlier defining original witness exists (author confirmed). Pre-Funding-import ContractRecord alias or same-function Code donation can be adopted; _pair_material invokes that callable before this new record seal can establish original provenance. Post-import property controls prove warm mutation refusal, not cold origin.",
+      "scope_limit": "No actual native exploit/financial failure asserted. The inherited BaseModel.model_dump_json also serves OLD forecast serialization; changing its Code globally affects old paths. This finding/remedy must not claim to fix whole-library tampering."
+    }
+  ],
+  "bounded_other_review": {
+    "old13_functions_literal_and_AST_independently_exact": [
+      "_methods",
+      "_transport_state",
+      "_bundle_reader",
+      "_check",
+      "_point",
+      "_snapshot",
+      "_forecast",
+      "_age",
+      "NativePaperFunding.__init__",
+      "NativePaperFunding._origin",
+      "NativePaperFunding.refresh",
+      "NativePaperFunding.require_source",
+      "NativePaperFunding.close"
+    ],
+    "forecast12_body_exact": true,
+    "capture_validate_and_Issued_declared_inverse": "Author proof fully read/hash matched; exact allowed delta fits source diff.",
+    "history_seal": "Actual _History/Observation/Page/Request/rows tuple identity retained. Full request5fields, row6fields, bodySHA and mono chronology sealed. REST Decimal tuple representation preserved; body_available<=page_accepted<=cut0 retained. Later real REST refresh cannot replace old observation by equal bytes.",
+    "material": "Original source _snapshot and current 12-condition _forecast still run. Record + actual mark connection NAME + generation + predicted Decimal VALUE + next period compared independently of later STREAM event/receive time. Cut0UTC/MONO/forecast bytes unchanged.",
+    "guards": "New finite History/Issued/Pair/observation/page/request/rows class slots/Code checked before their new reads. Record class/property/serializer warm drift checked before new body read. Cold serializer origin remains OPEN as above.",
+    "oracles": "Real original HTTP/WS/SystemClock, later original1s mark, no quiet; mutation scoped/restored and SAME cut revalidated. Explicit ClockSnapshot equality and real4sage kept; setup failure cannot count as target refusal.",
+    "cases": 22,
+    "reserved_request": false,
+    "native": "ALL_UNRUN",
+    "other_findings": []
+  },
+  "root_preferred_minimal_raw_contract": {
+    "disposition": "Sufficient to close THIS NEW serializer-origin dependency if implemented exactly as DATA-only below; no new Domain/exporter/library role needed.",
+    "file_nodes": [
+      "SAME paper_funding.py::_pair_material record component",
+      "NEW private _record_body DATA helper and literal20-field/type/C-storage anchors",
+      "Existing new _complete_pair_data_classes only necessary C-storage checks/cofactor; all old13 methods/forecast12/refresh held",
+      "APPEND exact cold ContractRecord-only alias/property control plus raw-body donor0/type/missing/private/extra checks in same new test file"
+    ],
+    "remove": "Remove new executable _RECORD_JSON use; no model_dump_json/model_dump/model_validate/json/str/repr/caller converter in raw record material. Do not change old Forecast JSON serialization/guards.",
+    "c_storage": "Capture genuine BaseModel native __dict__ GetSetDescriptorType and __pydantic_extra__/__pydantic_private__ MemberDescriptorType from the actual ContractRecord MRO owner. Verify exact descriptor type, __objclass__, __name__, owner membership/current binding BEFORE __get__. A nearer class property/shadow must not substitute for these storage roles. Call those C __get__ operations directly, never instance/property getattr or object.__getattribute__ with a potentially shadowed __dict__ name.",
+    "types_and_order": {
+      "str_exact": [
+        "symbol",
+        "pair",
+        "contract_type_raw",
+        "status_raw",
+        "underlying_raw",
+        "base_asset",
+        "quote_asset",
+        "margin_asset"
+      ],
+      "enum_exact": {
+        "venue": "ContractVenue"
+      },
+      "decimal_exact": [
+        "tick_size",
+        "step_size",
+        "min_price",
+        "max_price"
+      ],
+      "optional_decimal_exact": [
+        "contract_size",
+        "percent_price_up",
+        "percent_price_down",
+        "min_notional",
+        "contract_value"
+      ],
+      "optional_int_exact": [
+        "delivery_ms",
+        "onboard_ms"
+      ]
+    },
+    "body_shape": "Fixed literal ordered tuple of20 native values, no dynamic model_fields/annotation/schema enumeration. Exact Decimal.as_tuple preserves sign/coefficient/exponent; None distinct from0. Exact enum value remains native scalar; no caller property serialization.",
+    "validation_order": [
+      "Exact ContractRecord instance/class/storage roles before instance getters.",
+      "C storage returns exactdict; reject nonstring keys BEFORE set/hash/membership operations; then literal20 exact keys, no missing/unknown keys.",
+      "C extra/private slots both exactlyNone; no bool conversion/repr/logged record.",
+      "Validate every actual value native type (bool is notint; subclasses/foreign values refuse before methods), then exact Decimal builtin conversion.",
+      "Pair body immutable, current record quantum changes differ; predicted-rate VALUE semantics stay unchanged."
+    ],
+    "controls_scope": [
+      "A ContractRecord-only model_dump_json alias/property BEFORE first Funding import must never execute in this NEW record-material path; old forecast serializer remains untouched so genuine setup is not poisoned by a whole BaseModel change.",
+      "Raw body comparison with actual native fullrecord20 values; missing/extra/private/foreign scalar/native C storage shadow refuses before getter and restores.",
+      "Keep existing22 payloads/oracles, including record_serializer warm refusal if its conservative metadata guard is retained; no test weakening.",
+      "Do NOT use a BaseModel-wide Code donor to claim whole capture works: that also attacks OLD forecastJSON and is outside this leaf remedy. Preserve that limitation explicitly."
+    ]
+  },
+  "not_performed": [
+    "No tracked source/test/HF edits",
+    "No project/test imports",
+    "No static/gates/native/Docker/router execution"
+  ],
+  "limits": [
+    "Review remains OPEN until immutable raw successor delta/source checks are inspected.",
+    "Original service/Funding native REDs and separate after-FULL ClockSnapshot/CODEC cause retained unknown/unfixed.",
+    "All22controls nativeUNRUN, PGnotrun; no SourceREADY/fullPAPER/default/phase acceptance."
+  ]
+}

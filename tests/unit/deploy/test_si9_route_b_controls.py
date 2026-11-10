@@ -32,10 +32,13 @@ import sys
 import time
 import tomllib
 from pathlib import Path
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 
 import pytest
 from deploy.router import adv12_keyowner, adv12_pins, sbox_health
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -1029,8 +1032,10 @@ ROUTE_B_STEPS: Final[tuple[tuple[str, str, str, dict[str, tuple[str, ...]]], ...
     ("O4", "si9b-observe", "O3->O4", _O4),
     ("O5", "si9b-observe", "O4->O5", _O5),
     ("O6", "si9b-observe", "O5->O6", _O6),
-    ("RETIRE", "si9b-retire", "", {}),
 )
+# RETIRE and U9 exist only after Root's disposition of the step-26 verdict (Q15): the separate
+# retire check judges them, never the pre-retire verdict. Label, native case, transition.
+ROUTE_B_RETIRE: Final = ("RETIRE", "si9b-retire", "O6->RETIRE")
 # Every entry not under a named rule must be ID9-equal to the previous observe (continuity_rules).
 # ID5_NEW: the named directory ID5-equal, its existing children ID9, new children allowed.
 # FRESH: (dev, ino, uid, gid) equal, mode as measured, new children allowed.
@@ -1046,6 +1051,8 @@ _SI9B_TRANSITIONS: Final[dict[str, dict[str, str]]] = {
         "si9b/link-sbox": "ID5_MTIME",
         "si9b/link-attest": "ID5_MTIME",
     },
+    # U9 removes only RouterOS config, the RouterOS tar copy and the run directory (no data side).
+    "O6->RETIRE": {},
 }
 _SI9B_OUTCOMES: Final = {
     "si9b-prepare": "PREPARED",
@@ -1158,6 +1165,21 @@ _SI9B_ACTS: Final[dict[str, dict[str, Any]]] = {
     },
 }
 _SI9B_PUBLIC_TEXTS: Final = ("PUBLIC-SI9-ROUTE-B-NOT-A-KEY",)
+# Every input of the step-26 verdict besides O0-O6 (Q6: a missing one is UNQUALIFIED, never a pass).
+_SI9B_PRE_RETIRE_ACTS: Final = ("U0", "U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8")
+_SI9B_FILES: Final = ("record", "census", "kit")
+# Shell census (census.sh) per act: (uid 0 required, SI9B-NS pair checked here). R4: the init and
+# import paths (U6, U7) run as uid 0; U7's pair is correlated by ROOT-INIT-E2E (_si9b_namespace).
+_SI9B_SHELL_ACTS: Final[dict[str, tuple[bool, bool]]] = {
+    "U3": (False, False),
+    "U6": (True, True),
+    "U7": (True, False),
+    "U8": (False, True),
+}
+_SI9B_UID0: Final = re.compile(r"uid=0\(root\) gid=0\(root\)(?: groups=\S+)?")
+_SI9B_HEX64: Final = re.compile(r"[0-9a-f]{64}")
+_SI9B_RECORD_FORMAT: Final = "claude.si9-route-b-image-build.v1"
+_SI9B_CENSUS_FORMAT: Final = "claude.si9-route-b-image-static-census.v1"
 
 
 def _si9b_mount_path(raw: str) -> str:
@@ -1237,10 +1259,157 @@ def _si9b_tokens(lines: list[str], token: str) -> list[str]:
     return [line[line.find(token) + len(token) :].rstrip() for line in lines if token in line]
 
 
-def _si9b_table_findings(  # noqa: C901, PLR0912, PLR0915 -- One closed per-list table judge.
-    u2: str, o0: dict[str, Any], record: dict[str, str] | None = None
+def _si9b_sha_rows(lines: list[str]) -> list[tuple[str, str]]:
+    """Sorted (path, sha256) of every SI9B-SHA line; a malformed line stays an unmatched row."""
+    rows = [row.split() for row in _si9b_tokens(lines, "SI9B-SHA ")]
+    return sorted((w[1], w[0]) if len(w) == 2 else (" ".join(w), "") for w in rows)
+
+
+def _si9b_ordered(lines: list[str], patterns: list[str]) -> list[str]:
+    """The full-line patterns, in order, that no later stripped line matches."""
+    position = 0
+    absent: list[str] = []
+    for pattern in patterns:
+        for index in range(position, len(lines)):
+            if re.fullmatch(pattern, lines[index].strip()):
+                position = index + 1
+                break
+        else:
+            absent.append(pattern)
+    return absent
+
+
+def _si9b_census_paths(tables: dict[str, Any]) -> list[str]:
+    """The paths (shell globs) census.sh hashes into its SI9B-SHA lines, from its pinned text."""
+    script: str = tables["tools"]["census.sh"]
+    for line in script.splitlines():
+        if line.startswith("sha256sum "):
+            return line.partition("|")[0].split()[1:]
+    return []
+
+
+def _si9b_image(  # noqa: C901, PLR0912 -- One closed record/census binding.
+    record_raw: bytes, census_raw: bytes, tables: dict[str, Any]
+) -> tuple[list[str], dict[str, Any] | None]:
+    """IMAGE_BUILD_RECORD bound by IMAGE_STATIC_CENSUS (Q6, Q9): the exported tar's sha256, size
+    and R8, and the in-image sha256 of every path census.sh hashes. The record holds no per-file
+    hashes; the census's merged view binds each path to its context file. None when unreadable."""
+    try:
+        record, census = json.loads(record_raw), json.loads(census_raw)
+        export = record["steps"]["7_export"]
+        image: dict[str, Any] = {
+            "sha256": export["sha256"],
+            "bytes": export["bytes"],
+            "r8": export["R8"],
+        }
+        checks = {check["name"]: check for check in census["checks"]}
+        green = census["verdict"] == "CENSUS_GREEN" and all(
+            check["result"] == "PASS" for check in census["checks"]
+        )
+        bound = census["inputs"]["record"]["sha256"]
+        tar = checks["tar_sha256_size"]["data"]
+        baked = checks["baked_paths_merged_view"]["data"]
+    except (ValueError, KeyError, TypeError):
+        return ["image: build record or static census unreadable"], None
+    if not isinstance(baked, dict):
+        return ["image: build record or static census unreadable"], None
+    findings: list[str] = []
+    if record.get("format") != _SI9B_RECORD_FORMAT or census.get("format") != _SI9B_CENSUS_FORMAT:
+        findings.append("image: not the route-b build record and static census")
+    if not green:
+        findings.append("image: the static census is not GREEN")
+    if bound != hashlib.sha256(record_raw).hexdigest() or census.get("head") != record.get("head"):
+        findings.append("image: the static census does not bind this build record")
+    sha = image["sha256"]
+    if not (
+        isinstance(sha, str)
+        and _SI9B_HEX64.fullmatch(sha)
+        and type(image["bytes"]) is int
+        and image["bytes"] > 0
+        and image["r8"] == sha[:8]
+    ):
+        findings.append("image: the build record's export is malformed")
+    if tar != {"bytes": image["bytes"], "sha256": sha}:
+        findings.append("image: the static census tar differs from the build record")
+    shas: dict[str, str] = {}
+    patterns = _si9b_census_paths(tables)
+    if not patterns:
+        findings.append("image: census.sh hashes no path")
+    for pattern in patterns:
+        regex = re.escape(pattern).replace(r"\*", "[^/]*")
+        hits = sorted(path for path in baked if re.fullmatch(regex, path))
+        if not hits:
+            findings.append(f"image: no baked path for {pattern}")
+        for path in hits:
+            row = baked[path]
+            value = row.get("image_sha256") if isinstance(row, dict) else None
+            if (
+                not isinstance(value, str)
+                or not _SI9B_HEX64.fullmatch(value)
+                or row.get("context_sha256") != value
+            ):
+                findings.append(f"image: {path} is not bound to its context file")
+            else:
+                shas[path] = value
+    image["shas"] = shas
+    image["basis"] = shas.get("/opt/sbox-bootstrap/source.json")
+    return findings, image
+
+
+def _si9b_transfer_findings(
+    receipt: dict[str, Any], image: dict[str, Any] | None, kit_raw: bytes, tables: dict[str, Any]
 ) -> list[str]:
-    """Step 13: the U2 probe tables of every list against O0, before any role start (B2)."""
+    """Design step 10's laptop check: prepare's native tar sha256/size equal the build record, its
+    kit sha256 equal KIT.json, and KIT.json names that same image."""
+    findings: list[str] = []
+    tar = receipt.get("tar")
+    if image is None:
+        findings.append("O0: no qualified build record to bind the transported tar")
+    elif not isinstance(tar, dict) or [tar.get("sha256"), tar.get("size")] != [
+        image["sha256"],
+        image["bytes"],
+    ]:
+        findings.append("O0: transported tar differs from the build record")
+    try:
+        kit = json.loads(kit_raw)
+        files = kit["files"]
+    except (ValueError, KeyError, TypeError):
+        return [*findings, "KIT.json unreadable"]
+    if not isinstance(files, dict):
+        return [*findings, "KIT.json unreadable"]
+    if sorted(name for name in files if str(name).endswith(".rsc")) != sorted(tables["kit"]):
+        findings.append("KIT.json does not list exactly the kit files")
+    if image is not None and [kit.get("image_sha256"), kit.get("image_bytes")] != [
+        image["sha256"],
+        image["bytes"],
+    ]:
+        findings.append("KIT.json names another image")
+    hashed = receipt.get("kit")
+    if (
+        not isinstance(hashed, dict)
+        or sorted(hashed) != sorted(tables["kit"])
+        or any(hashed[name] != files.get(name) for name in tables["kit"])
+    ):
+        findings.append("O0: transported kit differs from KIT.json")
+    return findings
+
+
+def _si9b_marker_findings(act: str, text: str, r8: str | None) -> list[str]:
+    """Every SI9B-MARK line of a transcript names the build record's run (R8)."""
+    lines = [line for line in text.splitlines() if "SI9B-MARK " in line]
+    marks = [line[line.find("SI9B-MARK ") :].split() for line in lines]
+    if r8 is None:
+        return [f"{act}: no qualified build record for the run markers"]
+    if any(len(words) < 3 or words[1] != r8 for words in marks):
+        return [f"{act}: a run marker names another image"]
+    return []
+
+
+def _si9b_table_findings(  # noqa: C901, PLR0912, PLR0915 -- One closed per-list table judge.
+    u2: str, o0: dict[str, Any], shas: dict[str, str] | None
+) -> list[str]:
+    """Step 13: the U2 probe tables of every list against O0, before any role start (B2); the
+    SI9B-SHA lines against the build record's in-image sha256 (``None``: no qualified record)."""
     findings: list[str] = []
     census = o0["census"]
     windows = _si9b_windows(u2)
@@ -1300,14 +1469,35 @@ def _si9b_table_findings(  # noqa: C901, PLR0912, PLR0915 -- One closed per-list
                 findings.append(f"{name}: {point} is not O0's {source}")
         if [" ".join(row.split()) for row in _si9b_tokens(lines, "SI9B-UIDMAP ")] != uid_map:
             findings.append(f"{name}: uid map differs from trader-test (PA-1)")
-        if record is not None:
-            shas = {
-                words[1]: words[0]
-                for words in (row.split() for row in _si9b_tokens(lines, "SI9B-SHA "))
-                if len(words) == 2
-            }
-            if shas != record:
-                findings.append(f"{name}: in-container sha256 differs from the build record")
+        if shas is None:
+            findings.append(f"{name}: no qualified build record for the SI9B-SHA lines")
+        elif _si9b_sha_rows(lines) != sorted(shas.items()):
+            findings.append(f"{name}: in-container sha256 differs from the build record")
+    return findings
+
+
+def _si9b_fresh_findings(u2: str, o1: dict[str, Any]) -> list[str]:
+    """C-WS-ADV12-6 precondition (design step 15): the probe's /data/si and /data/si-out on
+    si9b-fresh are O1's fresh/si and fresh/out by (dev, ino)."""
+    found = _si9b_windows(u2).get("U2 si9b-fresh")
+    stats: dict[str, list[str]] = {}
+    for row in _si9b_tokens(found[-1] if found else [], "SI9B-ST "):
+        parts = row.split(":")
+        if len(parts) == 7:
+            stats[parts[0]] = parts[1:]
+    findings: list[str] = []
+    for point, source in (("/data/si", "fresh/si"), ("/data/si-out", "fresh/out")):
+        seen, row = stats.get(point), o1["census"].get("si9b/" + source)
+        try:
+            same = (
+                seen is not None
+                and isinstance(row, dict)
+                and [int(value) for value in seen[3:5]] == row["id"][:2]
+            )
+        except (ValueError, KeyError, TypeError):
+            same = False
+        if not same:
+            findings.append(f"si9b-fresh: {point} is not O1's {source} (dev, ino)")
     return findings
 
 
@@ -1392,6 +1582,38 @@ def _si9b_act_findings(act: str, text: str, tables: dict[str, Any]) -> list[str]
     return findings
 
 
+def _si9b_shell_findings(act: str, text: str, shas: dict[str, str] | None) -> list[str]:
+    """The act's one shell census (census.sh) before its first ready line: SI9B-SHA lines equal
+    the build record's in-image sha256 (C-WS-ADV12-1, U26); uid 0 for the init and import paths
+    (R4); the SI9B-NS pair where it is a precondition (C-WS-ADV12-4, U8)."""
+    root, paired = _SI9B_SHELL_ACTS[act]
+    lines = [line.strip() for line in text.splitlines()]
+    findings: list[str] = []
+    ids = [index for index, line in enumerate(lines) if "SI9B-ID " in line]
+    ready = [index for index, line in enumerate(lines) if "SI9B-READY" in line]
+    if len(ids) != 1 or (ready and ids[0] > ready[0]):
+        findings.append(f"{act}: not exactly one shell census before the ready probe")
+    if shas is None:
+        findings.append(f"{act}: no qualified build record for the SI9B-SHA lines")
+    elif _si9b_sha_rows(lines) != sorted(shas.items()):
+        findings.append(f"{act}: in-container sha256 differs from the build record")
+    if root:
+        status = [row.split() for row in _si9b_tokens(lines, "SI9B-STATUS ")]
+        uid = [words[1:] for words in status if words[:1] == ["Uid:"]]
+        gid = [words[1:] for words in status if words[:1] == ["Gid:"]]
+        named = _si9b_tokens(lines, "SI9B-ID ")
+        if (
+            not named
+            or not all(_SI9B_UID0.fullmatch(row) for row in named)
+            or uid != [["0"] * 4]
+            or gid != [["0"] * 4]
+        ):
+            findings.append(f"{act}: the init/import shell is not uid 0")
+    if paired:
+        findings += _si9b_namespace(text, act)[0]
+    return findings
+
+
 def _si9b_kat_text() -> str:
     raw = (ROOT / _si9b_tables()["kat"][0]).read_text(encoding="utf-8")
     return str(json.loads(raw)["tvk1"]["text"])
@@ -1439,7 +1661,7 @@ def _si9b_init_findings(o5: dict[str, Any], namespace: str, basis: str | None) -
         findings.append("INIT_INTENT pins hash differs")
     if intent.get("basis_sha256") != sha("releases/INIT_BASIS"):
         findings.append("INIT_INTENT basis hash differs")
-    if basis is not None and sha("releases/INIT_BASIS") != basis:
+    if basis is None or sha("releases/INIT_BASIS") != basis:
         findings.append("INIT_BASIS is not the record's sbox-bootstrap/source.json")
     answer = {"state_id": intent.get("state_id"), "intent_sha256": sha("releases/INIT_INTENT")}
     if (
@@ -1466,14 +1688,58 @@ def _si9b_init_findings(o5: dict[str, Any], namespace: str, basis: str | None) -
     return findings
 
 
-def _si9b_judge(evidence: dict[str, Any], tables: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Step 26: printed words, exit codes and native observations only; missing evidence is
-    UNQUALIFIED (Q6), any finding RED; never READY, never native or phase acceptance."""
-    tables = _si9b_tables() if tables is None else tables
-    reports, transcripts = evidence.get("reports", {}), evidence.get("transcripts", {})
-    record = evidence.get("record")
-    findings: list[str] = []
+def _si9b_texts(
+    evidence: dict[str, Any], acts: tuple[str, ...]
+) -> tuple[dict[str, str], list[str], list[str]]:
+    """The verbatim archived transcripts (bytes) of ``acts`` decoded strictly as UTF-8: the texts,
+    the missing acts (absent or not bytes) and a finding per undecodable one."""
+    archived = evidence.get("transcripts", {})
+    texts: dict[str, str] = {}
     missing: list[str] = []
+    findings: list[str] = []
+    for act in acts:
+        raw = archived.get(act)
+        if not isinstance(raw, bytes):
+            missing.append(act)
+            continue
+        try:
+            texts[act] = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            findings.append(f"{act}: transcript is not UTF-8")
+    return texts, missing, findings
+
+
+def _si9b_bound(evidence: dict[str, Any], names: tuple[str, ...]) -> dict[str, str]:
+    """sha256 of every archived input a verdict read (Q6): the raw transcript and file bytes, and
+    each report's canonical receipt bytes (the _si9b_emit encoding)."""
+    bound: dict[str, str] = {}
+    for name in names:
+        value = evidence.get("reports", {}).get(name)
+        if isinstance(value, dict):
+            raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+            bound[name] = hashlib.sha256(raw.encode("ascii")).hexdigest()
+        value = evidence.get("transcripts", {}).get(name, evidence.get(name))
+        if isinstance(value, bytes):
+            bound[name] = hashlib.sha256(value).hexdigest()
+    return bound
+
+
+def _si9b_judge(  # noqa: C901, PLR0912, PLR0915 -- One closed step-26 verdict.
+    evidence: dict[str, Any], tables: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Step 26, the pre-retire verdict for Root's disposition (step 27): printed words, exit codes,
+    native observations and the image/kit binding only. Required: O0-O6, U0-U8 (archived bytes),
+    the build record, the static census and KIT.json; a missing one is UNQUALIFIED (Q6), any
+    finding RED; never READY, never native or phase acceptance. RETIRE and U9 come only after the
+    disposition (Q15) and are judged by _si9b_retire_judge, never here."""
+    tables = _si9b_tables() if tables is None else tables
+    reports = evidence.get("reports", {})
+    texts, missing, findings = _si9b_texts(evidence, _SI9B_PRE_RETIRE_ACTS)
+    missing += [name for name in _SI9B_FILES if not isinstance(evidence.get(name), bytes)]
+    image: dict[str, Any] | None = None
+    if "record" not in missing and "census" not in missing:
+        problems, image = _si9b_image(evidence["record"], evidence["census"], tables)
+        findings += problems
     observations: dict[str, dict[str, Any]] = {}
     previous = ""
     for label, case, transition, words in ROUTE_B_STEPS:
@@ -1486,13 +1752,13 @@ def _si9b_judge(evidence: dict[str, Any], tables: dict[str, Any] | None = None) 
             findings.append(f"{label}: outcome {receipt.get('outcome')!r}")
             previous = ""
             continue
-        if case == "si9b-retire":
-            if receipt.get("absent") != [True, True] or receipt.get("retained") != []:
-                findings.append(f"{label}: layout retained")
+        observation = receipt.get("observation")
+        if not isinstance(observation, dict) or not isinstance(observation.get("census"), dict):
+            findings.append(f"{label}: no observation")
+            previous = ""
             continue
-        observation = receipt["observation"]
         observed = _si9b_classify(tables, observation["census"])
-        if observed != observation["words"]:
+        if observed != observation.get("words"):
             findings.append(f"{label}: native words differ from the laptop classification")
         findings += [
             f"{label}: {name} {observed.get(name)}, expected {allowed}"
@@ -1504,26 +1770,105 @@ def _si9b_judge(evidence: dict[str, Any], tables: dict[str, Any] | None = None) 
             findings += [f"{transition}: {finding}" for finding in changed]
         observations[label] = observation
         previous = label
-    missing += [act for act in ("U2", "U3", "U4", "U5", "U6", "U7", "U8") if act not in transcripts]
-    sha = record.get("/opt/sbox-bootstrap/source.json") if isinstance(record, dict) else None
-    if "U2" in transcripts and "O0" in observations:
-        findings += _si9b_table_findings(transcripts["U2"], observations["O0"], record)
+    if isinstance(reports.get("O0"), dict) and "kit" not in missing:
+        findings += _si9b_transfer_findings(reports["O0"], image, evidence["kit"], tables)
+    r8 = None if image is None else str(image["r8"])
+    shas = None if image is None else image["shas"]
+    for act, text in texts.items():
+        if act != "U0":  # U0's read-only prints come before the kit exists
+            findings += _si9b_marker_findings(act, text, r8)
+    created = [rf"SI9B_CREATED_NOT_STARTED run {re.escape(str(r8))}: .*"]
+    if "U1" in texts and _si9b_ordered(texts["U1"].splitlines(), created):
+        findings.append(f"U1: no SI9B_CREATED_NOT_STARTED line of run {r8}")
+    if "U2" in texts and "O0" in observations:
+        findings += _si9b_table_findings(texts["U2"], observations["O0"], shas)
+    if "U2" in texts and "O1" in observations:
+        findings += _si9b_fresh_findings(texts["U2"], observations["O1"])
     for act in _SI9B_ACTS:
-        if act in transcripts:
-            findings += _si9b_act_findings(act, transcripts[act], tables)
-    if "U7" in transcripts and "O5" in observations:
-        problems, namespace = _si9b_namespace(transcripts["U7"], "U7")
-        findings += problems or _si9b_init_findings(observations["O5"], namespace, sha)
+        if act in texts:
+            findings += _si9b_act_findings(act, texts[act], tables)
+    for act in _SI9B_SHELL_ACTS:
+        if act in texts:
+            findings += _si9b_shell_findings(act, texts[act], shas)
+    if "U7" in texts and "O5" in observations:
+        problems, namespace = _si9b_namespace(texts["U7"], "U7")
+        basis = None if image is None else image["basis"]
+        findings += problems or _si9b_init_findings(observations["O5"], namespace, basis)
+    names = (*(label for label, *_ in ROUTE_B_STEPS), *_SI9B_PRE_RETIRE_ACTS, *_SI9B_FILES)
     verdict = "UNQUALIFIED" if missing else "RED" if findings else "GREEN"
     return {
+        "stage": "PRE_RETIRE",
         "verdict": verdict,
         "findings": findings,
         "missing": missing,
         "counts": {
-            "reports": len(reports),
-            "transcripts": len(transcripts),
+            "reports": len(observations),
+            "transcripts": len(texts),
             "findings": len(findings),
         },
+        "bound": _si9b_bound(evidence, names),
+        "ready_claimed": False,
+        "native_acceptance": "ROOT_DISPOSITION_REQUIRED",
+    }
+
+
+def _si9b_retire_judge(
+    evidence: dict[str, Any], tables: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Steps 29-30, the separate retire check after Root's disposition, U9 and si9b-retire (Q15):
+    U9 printed both removal lines of this run in order; the native retire census is classified
+    like the laptop does and ID9-continuous from O6 (U9 touches no data-side name); the layout is
+    absent with nothing retained. A missing U9, RETIRE, O6 or build record is UNQUALIFIED."""
+    tables = _si9b_tables() if tables is None else tables
+    reports = evidence.get("reports", {})
+    label, case, transition = ROUTE_B_RETIRE
+    texts, missing, findings = _si9b_texts(evidence, ("U9",))
+    missing += [name for name in ("O6", label) if not isinstance(reports.get(name), dict)]
+    if not isinstance(evidence.get("record"), bytes):
+        missing.append("record")
+    r8: str | None = None
+    if "record" not in missing:
+        try:
+            r8 = str(json.loads(evidence["record"])["steps"]["7_export"]["R8"])
+        except (ValueError, KeyError, TypeError):
+            findings.append("record unreadable")
+    retire = reports.get(label)
+    if isinstance(retire, dict):
+        if (
+            retire.get("case") != case
+            or retire.get("outcome") != _SI9B_OUTCOMES[case]
+            or retire.get("absent") != [True, True]
+            or retire.get("retained") != []
+        ):
+            findings.append(f"{label}: layout retained")
+        before = retire.get("before")
+        o6 = reports.get("O6")
+        last = o6.get("observation") if isinstance(o6, dict) else None
+        if not isinstance(before, dict) or not isinstance(before.get("census"), dict):
+            findings.append(f"{label}: no census before the removal")
+        elif _si9b_classify(tables, before["census"]) != before.get("words"):
+            findings.append(f"{label}: native words differ from the laptop classification")
+        elif isinstance(last, dict) and isinstance(last.get("census"), dict):
+            changed = _si9b_transition_findings(last, before, transition)
+            findings += [f"{transition}: {finding}" for finding in changed]
+        elif isinstance(o6, dict):
+            findings.append("O6: no observation")
+    if "U9" in texts:
+        findings += _si9b_marker_findings("U9", texts["U9"], r8)
+        removed = [
+            rf"SI9B_OWN_CONFIG_REMOVED run {re.escape(str(r8))}",
+            rf"SI9B_FILES_REMOVED run {re.escape(str(r8))}: .*",
+        ]
+        if _si9b_ordered(texts["U9"].splitlines(), removed):
+            findings.append(f"U9: the removal lines of run {r8} are missing or out of order")
+    verdict = "UNQUALIFIED" if missing else "RED" if findings else "GREEN"
+    return {
+        "stage": "RETIRE",
+        "verdict": verdict,
+        "findings": findings,
+        "missing": missing,
+        "counts": {"findings": len(findings)},
+        "bound": _si9b_bound(evidence, ("O6", label, "U9", "record")),
         "ready_claimed": False,
         "native_acceptance": "ROOT_DISPOSITION_REQUIRED",
     }
@@ -1565,6 +1910,12 @@ _BENCH: Final = "2b" * 32
 _BENCH_POS: Final = "3c" * 32
 _SBGK: Final = "1a" * 32
 _DEV: Final = 66306
+# Synthetic image/run identity of the DATA route (never the real tar 52a28134... or its record).
+_R8: Final = "52a28134"
+_TAR_SHA256: Final = _R8 + "9" * 56
+_TAR_BYTES: Final = 168735744
+_HEAD: Final = "4" * 40
+_NS: Final = "pid:[4026532001]"
 
 
 def _tree() -> ast.Module:
@@ -1834,7 +2185,10 @@ def test_native_functions_are_plain_uncollected_pinned_names_without_an_entry() 
     laptop = {"_si9b_mount_path", "_si9b_components", "_si9b_mount_verdicts", "_si9b_windows"}
     laptop |= {"_si9b_tokens", "_si9b_table_findings", "_si9b_transition_findings"}
     laptop |= {"_si9b_act_findings", "_si9b_kat_text", "_si9b_namespace", "_si9b_init_findings"}
-    laptop |= {"_si9b_judge"}
+    laptop |= {"_si9b_judge", "_si9b_retire_judge", "_si9b_texts", "_si9b_bound"}
+    laptop |= {"_si9b_sha_rows", "_si9b_ordered", "_si9b_census_paths", "_si9b_image"}
+    laptop |= {"_si9b_transfer_findings", "_si9b_marker_findings", "_si9b_fresh_findings"}
+    laptop |= {"_si9b_shell_findings"}
     assert native - laptop == _NATIVE
     nodes = [
         node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in _NATIVE
@@ -2114,7 +2468,7 @@ def test_route_transitions_accept_the_synthetic_route_and_the_judge_marks_missin
     judged = _si9b_judge({"reports": reports, "transcripts": {}}, _TEST_TABLES)
     assert judged["verdict"] == "UNQUALIFIED"
     assert judged["findings"] == []
-    assert judged["missing"] == ["RETIRE", "U2", "U3", "U4", "U5", "U6", "U7", "U8"]
+    assert judged["missing"] == [*_ACTS, "record", "census", "kit"]
     assert judged["ready_claimed"] is False
     reports["O3"] = reports["O3"] | {"outcome": "SI9B_STATE_UNCLASSIFIED"}
     assert _si9b_judge({"reports": reports, "transcripts": {}}, _TEST_TABLES)["findings"] == [
@@ -2183,24 +2537,29 @@ def _list_table(name: str) -> list[str]:
     return lines
 
 
-def _u2(o0: dict[str, Any]) -> str:
-    """A synthetic U2 transcript (RouterOS-like log prefixes) for every list (DATA only)."""
+def _u2(o0: dict[str, Any], shas: dict[str, str]) -> str:
+    """A synthetic U2 transcript (RouterOS-like log prefixes) for every list: its census.sh
+    SI9B-SHA lines and O1's fresh roots as the probe stats them (DATA only)."""
     out = ["[admin@router] > /import file-name=nvme1/test/data/si9b-xfer/kit/02-probe.rsc"]
     census = o0["census"]
+    fresh = _synthetic(1)["census"]
     for name, mounts in _SI9B_MOUNT_LISTS.items():
-        out.append(f" 12:00:00 script,info SI9B-MARK 52a28134 U2 {name}")
+        out.append(f" 12:00:00 script,info SI9B-MARK {_R8} U2 {name}")
         out += [
             " 12:00:01 container,info SI9B-PROBE-BEGIN",
             " 12:00:01 container,info SI9B-ID uid=0(root) gid=0(root)",
         ]
         out.append(" 12:00:01 container,info SI9B-UIDMAP          0      32768 1878523903")
+        out += [
+            f" 12:00:01 container,info SI9B-SHA {sha}  {path}" for path, sha in sorted(shas.items())
+        ]
         out += [f" 12:00:01 container,info SI9B-MI {line}" for line in _list_table(name)]
         out.append(" 12:00:01 container,info SI9B-ST /data:41ed:0:0:43:2:9")
         for point, (source, _mode) in (mounts | {"/mnt/si9b-tool": _TOOL}).items():
             if source.startswith("fresh/"):
-                out.append(
-                    f" 12:00:01 container,info SI9B-ST {point}:41ff:0:0:{_DEV}:9{len(source)}:2"
-                )
+                ident = fresh["si9b/" + source]["id"]
+                row = f"{point}:41ff:0:0:{ident[0]}:{ident[1]}:2"
+                out.append(" 12:00:01 container,info SI9B-ST " + row)
                 continue
             ident = census["si9b/" + source]["id"]
             row = f"{point}:{ident[2]:x}:{ident[3]}:{ident[4]}:{ident[0]}:{ident[1]}:2"
@@ -2212,8 +2571,9 @@ def _u2(o0: dict[str, Any]) -> str:
 
 def test_table_judge_accepts_every_probed_list_and_refuses_each_one_property_change() -> None:
     o0 = _synthetic(0)
-    text = _u2(o0)
-    assert _si9b_table_findings(text, o0) == []
+    shas = _image_shas()
+    text = _u2(o0, shas)
+    assert _si9b_table_findings(text, o0, shas) == []
     changes = {
         "si-out-ro": (
             "U2 si9b-ws",
@@ -2244,9 +2604,14 @@ def test_table_judge_accepts_every_probed_list_and_refuses_each_one_property_cha
         window, rest = tail.split("SI9B-MARK", 1) if "SI9B-MARK" in tail else (tail, "")
         damaged = head + marker + window.replace(old, new, 1) + ("SI9B-MARK" + rest if rest else "")
         assert damaged != text, name
-        assert _si9b_table_findings(damaged, o0), name
-    record = {"/usr/local/bin/trader-sbox-health": "e" * 64}
-    assert _si9b_table_findings(text, o0, record)  # no SI9B-SHA lines: differs from the record
+        assert _si9b_table_findings(damaged, o0, shas), name
+    other = shas | {"/usr/local/bin/trader-sbox-health": "e" * 64}
+    assert _si9b_table_findings(text, o0, other) == [
+        f"{name}: in-container sha256 differs from the build record" for name in _SI9B_MOUNT_LISTS
+    ]
+    assert _si9b_table_findings(text, o0, None) == [
+        f"{name}: no qualified build record for the SI9B-SHA lines" for name in _SI9B_MOUNT_LISTS
+    ]
 
 
 def _act(words: dict[str, list[str]], shell: list[str]) -> str:
@@ -2256,7 +2621,7 @@ def _act(words: dict[str, list[str]], shell: list[str]) -> str:
         '/log/print where message~"SI9B-|WORKSHOP_|SBOX_|SELFTEST_|CONSENT_|IMAGE |trader-si9b-"',
     ]
     for tag, found in words.items():
-        lines.append(f" 12:00:00 script,info SI9B-MARK 52a28134 {tag}")
+        lines.append(f" 12:00:00 script,info SI9B-MARK {_R8} {tag}")
         lines += [f" 12:00:30 container,info {word}" for word in found]
     return "\n".join(lines) + "\n"
 
@@ -2293,18 +2658,18 @@ def test_act_judge_counts_closed_role_words_and_ordered_shell_lines() -> None:
 
 def test_init_judge_correlates_the_o5_records_with_the_u7_namespace() -> None:
     o5 = _synthetic(5)
-    assert _si9b_init_findings(o5, "pid:[4026532001]", None) == []
     basis = o5["census"]["si9b/sb/releases/INIT_BASIS"]["sha256"]
     assert _si9b_init_findings(o5, "pid:[4026532001]", basis) == []
-    assert _si9b_init_findings(o5, "pid:[4026532001]", "f" * 64) == [
-        "INIT_BASIS is not the record's sbox-bootstrap/source.json"
-    ]
-    assert _si9b_init_findings(o5, "pid:[4026532002]", None)
+    for other in (None, "f" * 64):  # no qualified record never skips the INIT_BASIS binding
+        assert _si9b_init_findings(o5, "pid:[4026532001]", other) == [
+            "INIT_BASIS is not the record's sbox-bootstrap/source.json"
+        ]
+    assert _si9b_init_findings(o5, "pid:[4026532002]", basis)
     damaged = json.loads(json.dumps(o5))
     damaged["census"]["si9b/sb/trust/pins.json"]["text"] = adv12_pins.pins_bytes(
         _SBGK, _BENCH_POS
     ).decode()
-    assert _si9b_init_findings(damaged, "pid:[4026532001]", None)
+    assert _si9b_init_findings(damaged, "pid:[4026532001]", basis)
     assert _si9b_namespace("SI9B-NS pid:[1] pid:[1]\n", "U7") == ([], "pid:[1]")
     assert _si9b_namespace("SI9B-NS pid:[1] pid:[2]\n", "U7")[0]
 
@@ -2336,6 +2701,469 @@ def test_receipts_of_the_whole_route_fit_their_canonical_bound() -> None:
         <= tables["receipt_limit"]
     )
     assert len(_synthetic(6)["census"]) <= tables["census_limit"] // 4
+
+
+# --- the step-26 pre-retire verdict and the separate retire check (synthetic DATA route) --------
+
+_U7_SHELL: Final = (
+    "SI9B-READY UNRESTORED 3",
+    "SI9B-EXIT ready 0",
+    "entries: 0",
+    "SI9B-EXIT import 0",
+    "BOUND",
+    "SI9B-EXIT init 0",
+    "FINALIZED",
+    "SI9B-EXIT init2 78",
+)
+_VAULT: Final = "/usr/local/sbin/trader-vault"
+
+
+def _image_shas() -> dict[str, str]:
+    """In-image sha256 of every path census.sh hashes (synthetic; source.json = O5's INIT_BASIS)."""
+    names = ("adv12_keyowner", "adv12_pins", "safebox_state", "supervisor")
+    paths = [f"/usr/local/lib/trader-vps/{name}.py" for name in names]
+    paths += [
+        "/usr/local/sbin/trader-vps-entrypoint",
+        "/usr/local/sbin/trader-safebox",
+        _VAULT,
+        "/usr/local/bin/trader-sbox-health",
+    ]
+    shas = {path: hashlib.sha256(path.encode("ascii")).hexdigest() for path in paths}
+    basis = str(_synthetic(5)["census"]["si9b/sb/releases/INIT_BASIS"]["sha256"])
+    return shas | {"/opt/sbox-bootstrap/source.json": basis}
+
+
+def _image_files(shas: dict[str, str]) -> tuple[bytes, bytes]:
+    """A producer-shaped IMAGE_BUILD_RECORD and IMAGE_STATIC_CENSUS (only the fields read)."""
+    export = {"R8": _R8, "bytes": _TAR_BYTES, "sha256": _TAR_SHA256}
+    record = {"format": _SI9B_RECORD_FORMAT, "head": _HEAD, "steps": {"7_export": export}}
+    record_raw = json.dumps(record, indent=1).encode("ascii") + b"\n"
+    baked = dict(shas)
+    # Baked paths census.sh never hashes, one of them below its glob's directory.
+    for path in ("/usr/local/sbin/trader-ctl", "/usr/local/lib/trader-vps/keys/x.py"):
+        baked[path] = hashlib.sha256(path.encode("ascii")).hexdigest()
+    merged = {path: {"context_sha256": sha, "image_sha256": sha} for path, sha in baked.items()}
+    tar = {"bytes": _TAR_BYTES, "sha256": _TAR_SHA256}
+    census = {
+        "format": _SI9B_CENSUS_FORMAT,
+        "head": _HEAD,
+        "verdict": "CENSUS_GREEN",
+        "inputs": {"record": {"sha256": hashlib.sha256(record_raw).hexdigest()}},
+        "checks": [
+            {"name": "tar_sha256_size", "result": "PASS", "data": tar},
+            {"name": "baked_paths_merged_view", "result": "PASS", "data": merged},
+        ],
+    }
+    return record_raw, json.dumps(census, indent=1).encode("ascii") + b"\n"
+
+
+def _kit_hashes() -> dict[str, str]:
+    return {name: hashlib.sha256(name.encode("ascii")).hexdigest() for name in _TEST_TABLES["kit"]}
+
+
+def _kit_file(hashes: dict[str, str]) -> bytes:
+    """A KIT.json in the P0 hardware-kit form: the rendered files' sha256 and the image named."""
+    kit = {
+        "format": "claude.si9-route-b-kit.v1",
+        "image_sha256": _TAR_SHA256,
+        "image_bytes": _TAR_BYTES,
+        "files": hashes | {"KIT-SI9-ROUTE-B.md": "d" * 64},
+    }
+    return json.dumps(kit, indent=1).encode("ascii") + b"\n"
+
+
+def _shell_census(shas: dict[str, str]) -> list[str]:
+    """census.sh's lines as one uid-0 container shell prints them (synthetic DATA)."""
+    return [
+        "SI9B-ID uid=0(root) gid=0(root) groups=0(root)",
+        "SI9B-UIDMAP          0      32768 1878523903",
+        "SI9B-STATUS Uid:\t0\t0\t0\t0",
+        "SI9B-STATUS Gid:\t0\t0\t0\t0",
+        f"SI9B-NS {_NS} {_NS}",
+        *(f"SI9B-SHA {sha}  {path}" for path, sha in sorted(shas.items())),
+    ]
+
+
+def _route_evidence() -> dict[str, Any]:
+    """A complete pre-retire evidence set (synthetic DATA; never a native report, a RouterOS
+    transcript or the real image): archived bytes for U0-U8 and the files, receipts O0-O6."""
+    tables = _TEST_TABLES
+    shas = _image_shas()
+    record, census = _image_files(shas)
+    observations = [_synthetic(stage) for stage in range(7)]
+    reports: dict[str, Any] = {
+        label: {
+            "format": tables["receipt_format"],
+            "case": case,
+            "outcome": _SI9B_OUTCOMES[case],
+            "observation": observation,
+        }
+        for (label, case, _transition, _words), observation in zip(
+            ROUTE_B_STEPS, observations, strict=True
+        )
+    }
+    tar = {"sha256": _TAR_SHA256, "size": _TAR_BYTES, "mib_per_s": 210}
+    reports["O0"] |= {"tar": tar, "kit": _kit_hashes()}
+    census_lines = _shell_census(shas)
+    u1 = [
+        f" 12:00:00 script,info SI9B-MARK {_R8} U1 created",
+        (
+            f"SI9B_CREATED_NOT_STARTED run {_R8}: wait until all four trader-si9b containers"
+            " show stopped, then send the transcript"
+        ),
+    ]
+    u6 = [
+        *census_lines,
+        "SI9B-READY UNRESTORED 3",
+        "SI9B-EXIT ready 0",
+        "SBOX_INIT_PINS_HELD_BENCH_TRANSPORT_REFUSED",
+        "IMAGE operation refused",
+        "SI9B-EXIT init 78",
+    ]
+    u8 = [*census_lines, f"SI9B-READY {tables['w_bound']} 0", "SI9B-EXIT ready 0"]
+    texts = {
+        "U0": "[admin@router] > /system/resource/print\n   uptime: 3d2h\n",
+        "U1": "\n".join(u1) + "\n",
+        "U2": _u2(observations[0], shas),
+        "U3": _act(_SI9B_ACTS["U3"]["windows"], census_lines),
+        "U4": _act(_SI9B_ACTS["U4"]["windows"], []),
+        "U5": _act(_SI9B_ACTS["U5"]["windows"], []),
+        "U6": _act(_SI9B_ACTS["U6"]["windows"], u6),
+        "U7": _act(_SI9B_ACTS["U7"]["windows"], [*census_lines, *_U7_SHELL]),
+        "U8": _act(_SI9B_ACTS["U8"]["windows"], u8),
+    }
+    return {
+        "reports": reports,
+        "transcripts": {act: text.encode("utf-8") for act, text in texts.items()},
+        "record": record,
+        "census": census,
+        "kit": _kit_file(_kit_hashes()),
+    }
+
+
+def _retire_evidence() -> dict[str, Any]:
+    """The route plus U9 and the native retire receipt (synthetic DATA, after the disposition)."""
+    evidence = _route_evidence()
+    evidence["reports"]["RETIRE"] = {
+        "format": _TEST_TABLES["receipt_format"],
+        "case": "si9b-retire",
+        "outcome": "RETIRED",
+        "before": _synthetic(6),
+        "removed": 90,
+        "retained": [],
+        "absent": [True, True],
+    }
+    u9 = (
+        f"SI9B_OWN_CONFIG_REMOVED run {_R8}\n"
+        f"SI9B_FILES_REMOVED run {_R8}: the data-side layout is removed only by Root native"
+        " si9b-retire\n"
+    )
+    evidence["transcripts"]["U9"] = u9.encode("utf-8")
+    return evidence
+
+
+def _replace(evidence: dict[str, Any], act: str, old: str, new: str) -> None:
+    text = evidence["transcripts"][act].decode("utf-8")
+    assert old in text, (act, old)
+    evidence["transcripts"][act] = text.replace(old, new, 1).encode("utf-8")
+
+
+def _strip(evidence: dict[str, Any], act: str, token: str) -> None:
+    lines = evidence["transcripts"][act].decode("utf-8").splitlines(keepends=True)
+    kept = [line for line in lines if token not in line]
+    assert len(kept) < len(lines), (act, token)
+    evidence["transcripts"][act] = "".join(kept).encode("utf-8")
+
+
+def _edit_json(evidence: dict[str, Any], name: str, edit: Callable[[Any], object]) -> None:
+    value = json.loads(evidence[name])
+    edit(value)
+    evidence[name] = json.dumps(value, indent=1).encode("ascii") + b"\n"
+
+
+def _sha_line(path: str, sha: str | None = None) -> str:
+    return f"SI9B-SHA {_image_shas()[path] if sha is None else sha}  {path}"
+
+
+def _fresh_row(point: str, source: str, shift: int = 0) -> str:
+    ident = _synthetic(1)["census"]["si9b/" + source]["id"]
+    return f"SI9B-ST {point}:41ff:0:0:{ident[0]}:{ident[1] + shift}:"
+
+
+def _late_census(evidence: dict[str, Any]) -> None:
+    line = "SI9B-ID uid=0(root) gid=0(root) groups=0(root)\n"
+    _replace(evidence, "U7", line, "")
+    _replace(evidence, "U7", "SI9B-EXIT ready 0\n", "SI9B-EXIT ready 0\n" + line)
+
+
+def _baked(census: Any) -> Any:
+    return census["checks"][1]["data"]
+
+
+_SOURCE_JSON: Final = "/opt/sbox-bootstrap/source.json"
+_BASIS_FINDING: Final = "INIT_BASIS is not the record's sbox-bootstrap/source.json"
+_SHA_FINDING: Final = "in-container sha256 differs from the build record"
+_UID_FINDING: Final = "the init/import shell is not uid 0"
+_NS_FINDING: Final = "shell and PID 1 namespaces differ or are missing"
+_CENSUS_FINDING: Final = "not exactly one shell census before the ready probe"
+_TAR_FINDING: Final = "O0: transported tar differs from the build record"
+_KIT_FINDING: Final = "O0: transported kit differs from KIT.json"
+_OTHER_NS: Final = "pid:[4026531836]"
+# One damage of the complete route -> the exact finding it must produce (the verdict is RED).
+_JUDGE_DAMAGE: Final[dict[str, tuple[Callable[[dict[str, Any]], object], str]]] = {
+    "tar-sha": (lambda e: e["reports"]["O0"]["tar"].update(sha256="f" * 64), _TAR_FINDING),
+    "tar-size": (lambda e: e["reports"]["O0"]["tar"].update(size=_TAR_BYTES - 1), _TAR_FINDING),
+    "tar-absent": (lambda e: e["reports"]["O0"].update(tar=None), _TAR_FINDING),
+    "kit-receipt": (
+        lambda e: e["reports"]["O0"]["kit"].update({"02-probe.rsc": "e" * 64}),
+        _KIT_FINDING,
+    ),
+    "kit-json-sha": (
+        lambda e: _edit_json(e, "kit", lambda k: k["files"].update({"09-rollback.rsc": "e" * 64})),
+        _KIT_FINDING,
+    ),
+    "kit-json-extra": (
+        lambda e: _edit_json(e, "kit", lambda k: k["files"].update({"11-more.rsc": "e" * 64})),
+        "KIT.json does not list exactly the kit files",
+    ),
+    "kit-json-image": (
+        lambda e: _edit_json(e, "kit", lambda k: k.update(image_bytes=_TAR_BYTES + 1)),
+        "KIT.json names another image",
+    ),
+    "kit-unreadable": (lambda e: e.update(kit=b"[]"), "KIT.json unreadable"),
+    "record-unbound": (
+        lambda e: e.update(record=e["record"] + b" "),
+        "image: the static census does not bind this build record",
+    ),
+    "record-export": (
+        lambda e: _edit_json(e, "record", lambda r: r["steps"]["7_export"].update(R8="deadbeef")),
+        "image: the build record's export is malformed",
+    ),
+    "census-tar": (
+        lambda e: _edit_json(e, "census", lambda c: c["checks"][0]["data"].update(bytes=1)),
+        "image: the static census tar differs from the build record",
+    ),
+    "census-red": (
+        lambda e: _edit_json(e, "census", lambda c: c.update(verdict="CENSUS_RED")),
+        "image: the static census is not GREEN",
+    ),
+    "census-unreadable": (
+        lambda e: e.update(census=b"{}"),
+        "image: build record or static census unreadable",
+    ),
+    "census-context": (
+        lambda e: _edit_json(
+            e, "census", lambda c: _baked(c)[_VAULT].update(context_sha256="a" * 64)
+        ),
+        f"image: {_VAULT} is not bound to its context file",
+    ),
+    "basis-other": (
+        lambda e: _edit_json(
+            e,
+            "census",
+            lambda c: _baked(c)[_SOURCE_JSON].update(
+                context_sha256="a" * 64, image_sha256="a" * 64
+            ),
+        ),
+        _BASIS_FINDING,
+    ),
+    "basis-unbaked": (
+        lambda e: _edit_json(e, "census", lambda c: _baked(c).pop(_SOURCE_JSON)),
+        _BASIS_FINDING,
+    ),
+    "u1-created": (
+        lambda e: _replace(e, "U1", "SI9B_CREATED_NOT_STARTED", "SI9B_NOT_CREATED"),
+        f"U1: no SI9B_CREATED_NOT_STARTED line of run {_R8}",
+    ),
+    "u4-marker": (
+        lambda e: _replace(e, "U4", f"SI9B-MARK {_R8}", "SI9B-MARK deadbeef"),
+        "U4: a run marker names another image",
+    ),
+    "u2-sha": (
+        lambda e: _replace(e, "U2", _sha_line(_VAULT), _sha_line(_VAULT, "0" * 64)),
+        f"si9b-ws: {_SHA_FINDING}",
+    ),
+    "u3-sha": (
+        lambda e: _replace(e, "U3", _sha_line(_VAULT), _sha_line(_VAULT, "0" * 64)),
+        f"U3: {_SHA_FINDING}",
+    ),
+    "u6-sha-gone": (lambda e: _strip(e, "U6", "SI9B-SHA "), f"U6: {_SHA_FINDING}"),
+    "u7-sha": (
+        lambda e: _replace(e, "U7", _sha_line(_SOURCE_JSON), _sha_line(_SOURCE_JSON, "0" * 64)),
+        f"U7: {_SHA_FINDING}",
+    ),
+    "u8-sha-extra": (
+        lambda e: _replace(
+            e, "U8", _sha_line(_VAULT), _sha_line(_VAULT) + "\n" + _sha_line(_VAULT)
+        ),
+        f"U8: {_SHA_FINDING}",
+    ),
+    "u6-uid": (
+        lambda e: _replace(
+            e, "U6", "SI9B-ID uid=0(root) gid=0(root)", "SI9B-ID uid=1010(sbox) gid=1010(sbox)"
+        ),
+        f"U6: {_UID_FINDING}",
+    ),
+    "u7-status-uid": (
+        lambda e: _replace(e, "U7", "Uid:\t0\t0\t0\t0", "Uid:\t0\t1010\t0\t0"),
+        f"U7: {_UID_FINDING}",
+    ),
+    "u7-no-status": (lambda e: _strip(e, "U7", "SI9B-STATUS "), f"U7: {_UID_FINDING}"),
+    "u6-ns": (
+        lambda e: _replace(e, "U6", f"SI9B-NS {_NS} {_NS}", f"SI9B-NS {_NS} {_OTHER_NS}"),
+        f"U6: {_NS_FINDING}",
+    ),
+    "u8-ns": (
+        lambda e: _replace(e, "U8", f"SI9B-NS {_NS} {_NS}", f"SI9B-NS {_OTHER_NS} {_NS}"),
+        f"U8: {_NS_FINDING}",
+    ),
+    "u8-ns-gone": (lambda e: _strip(e, "U8", "SI9B-NS "), f"U8: {_NS_FINDING}"),
+    "u7-census-late": (_late_census, f"U7: {_CENSUS_FINDING}"),
+    "u6-census-twice": (
+        lambda e: _replace(
+            e, "U6", "SI9B-ID uid=0", "SI9B-ID uid=0(root) gid=0(root)\nSI9B-ID uid=0"
+        ),
+        f"U6: {_CENSUS_FINDING}",
+    ),
+    "fresh-si-ino": (
+        lambda e: _replace(
+            e, "U2", _fresh_row("/data/si", "fresh/si"), _fresh_row("/data/si", "fresh/si", 1)
+        ),
+        "si9b-fresh: /data/si is not O1's fresh/si (dev, ino)",
+    ),
+    "fresh-out-dev": (
+        lambda e: _replace(
+            e,
+            "U2",
+            _fresh_row("/data/si-out", "fresh/out"),
+            _fresh_row("/data/si-out", "fresh/out").replace(f":{_DEV}:", f":{_DEV + 1}:"),
+        ),
+        "si9b-fresh: /data/si-out is not O1's fresh/out (dev, ino)",
+    ),
+    "u3-not-utf8": (lambda e: e["transcripts"].update(U3=b"\xff"), "U3: transcript is not UTF-8"),
+}
+# The design's step-26 inputs (Q6), written out: never derived from the judge's own constants.
+_ACTS: Final = ("U0", "U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8")
+_REQUIRED: Final = ("O0", "O1", "O2", "O3", "O4", "O5", "O6", *_ACTS, "record", "census", "kit")
+
+
+def test_pre_retire_judge_is_green_on_the_complete_route_and_binds_every_input() -> None:
+    evidence = _route_evidence()
+    judged = _si9b_judge(evidence, _TEST_TABLES)
+    assert judged["findings"] == []
+    assert judged["missing"] == []
+    assert judged["verdict"] == "GREEN"
+    assert judged["stage"] == "PRE_RETIRE"
+    assert judged["ready_claimed"] is False
+    assert judged["counts"] == {"reports": 7, "transcripts": 9, "findings": 0}
+    assert sorted(judged["bound"]) == sorted(_REQUIRED)
+    assert judged["bound"]["U2"] == hashlib.sha256(evidence["transcripts"]["U2"]).hexdigest()
+    assert judged["bound"]["census"] == hashlib.sha256(evidence["census"]).hexdigest()
+    receipt = json.dumps(evidence["reports"]["O5"], sort_keys=True, separators=(",", ":"))
+    assert judged["bound"]["O5"] == hashlib.sha256(receipt.encode("ascii")).hexdigest()
+    problems, image = _si9b_image(evidence["record"], evidence["census"], _TEST_TABLES)
+    assert problems == []
+    assert image is not None
+    assert image["shas"] == _image_shas()  # baked paths census.sh never hashes stay out
+    assert image["basis"] == _image_shas()[_SOURCE_JSON]
+
+
+@pytest.mark.parametrize("name", _REQUIRED)
+def test_pre_retire_judge_is_unqualified_without_any_one_required_input(name: str) -> None:
+    evidence = _route_evidence()
+    evidence["reports"].pop(name, None)
+    evidence["transcripts"].pop(name, None)
+    evidence.pop(name, None)
+    judged = _si9b_judge(evidence, _TEST_TABLES)
+    assert judged["missing"] == [name]
+    assert judged["verdict"] == "UNQUALIFIED"
+    assert name not in judged["bound"]
+
+
+def test_pre_retire_judge_counts_a_transcript_that_is_not_archived_bytes_as_missing() -> None:
+    evidence = _route_evidence()
+    evidence["transcripts"]["U5"] = evidence["transcripts"]["U5"].decode("utf-8")
+    judged = _si9b_judge(evidence, _TEST_TABLES)
+    assert judged["missing"] == ["U5"]
+    assert judged["verdict"] == "UNQUALIFIED"
+
+
+@pytest.mark.parametrize("damage", sorted(_JUDGE_DAMAGE))
+def test_pre_retire_judge_names_each_damaged_binding_census_or_shell(damage: str) -> None:
+    evidence = _route_evidence()
+    mutate, expected = _JUDGE_DAMAGE[damage]
+    mutate(evidence)
+    judged = _si9b_judge(evidence, _TEST_TABLES)
+    assert judged["missing"] == []
+    assert judged["verdict"] == "RED"
+    assert expected in judged["findings"], judged["findings"]
+
+
+def test_retire_check_is_separate_from_the_pre_retire_verdict_and_requires_its_evidence() -> None:
+    route = _route_evidence()
+    pending = _si9b_retire_judge(route, _TEST_TABLES)
+    assert pending["missing"] == ["U9", "RETIRE"]
+    assert pending["verdict"] == "UNQUALIFIED"
+    evidence = _retire_evidence()
+    judged = _si9b_retire_judge(evidence, _TEST_TABLES)
+    assert judged["findings"] == []
+    assert judged["missing"] == []
+    assert judged["verdict"] == "GREEN"
+    assert judged["stage"] == "RETIRE"
+    assert sorted(judged["bound"]) == ["O6", "RETIRE", "U9", "record"]
+    # The pre-retire verdict never reads RETIRE or U9: a retained retirement leaves it unchanged.
+    evidence["reports"]["RETIRE"]["retained"] = ["si9b/sb"]
+    assert _si9b_judge(evidence, _TEST_TABLES) == _si9b_judge(route, _TEST_TABLES)
+    assert _si9b_retire_judge(evidence, _TEST_TABLES)["verdict"] == "RED"
+    for name in ("O6", "record"):
+        partial = _retire_evidence()
+        partial["reports"].pop(name, None)
+        partial.pop(name, None)
+        assert _si9b_retire_judge(partial, _TEST_TABLES)["missing"] == [name]
+
+
+_RETIRE_FINDING: Final = f"U9: the removal lines of run {_R8} are missing or out of order"
+_RETIRE_DAMAGE: Final[dict[str, tuple[Callable[[dict[str, Any]], object], str]]] = {
+    "retained": (
+        lambda e: e["reports"]["RETIRE"].update(
+            outcome="SI9B_RETIRE_RETAINED", retained=["si9b/sb"]
+        ),
+        "RETIRE: layout retained",
+    ),
+    "present": (
+        lambda e: e["reports"]["RETIRE"].update(absent=[True, False]),
+        "RETIRE: layout retained",
+    ),
+    "words": (
+        lambda e: e["reports"]["RETIRE"]["before"].update(words={}),
+        "RETIRE: native words differ from the laptop classification",
+    ),
+    "changed-after-o6": (
+        lambda e: e["reports"]["RETIRE"]["before"].update(uidmap="0 0 4294967295\n"),
+        "O6->RETIRE: uid map changed",
+    ),
+    "u9-order": (
+        lambda e: e["transcripts"].update(
+            U9=b"".join(reversed(e["transcripts"]["U9"].splitlines(keepends=True)))
+        ),
+        _RETIRE_FINDING,
+    ),
+    "u9-other-run": (
+        lambda e: _replace(e, "U9", f"run {_R8}\n", "run deadbeef\n"),
+        _RETIRE_FINDING,
+    ),
+}
+
+
+@pytest.mark.parametrize("damage", sorted(_RETIRE_DAMAGE))
+def test_retire_check_names_each_retained_or_unbound_retirement(damage: str) -> None:
+    evidence = _retire_evidence()
+    mutate, expected = _RETIRE_DAMAGE[damage]
+    mutate(evidence)
+    judged = _si9b_retire_judge(evidence, _TEST_TABLES)
+    assert judged["missing"] == []
+    assert judged["verdict"] == "RED"
+    assert expected in judged["findings"], judged["findings"]
 
 
 # --- Linux-only DATA: mount judge parity and the step-4 x86 qualification (critique B1, Q11) ----

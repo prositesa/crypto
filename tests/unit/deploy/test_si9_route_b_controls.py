@@ -4874,7 +4874,7 @@ def _fake_native(fs: _FakeOs) -> dict[str, Any]:
     return namespace
 
 
-def _fake_route() -> tuple[_FakeOs, dict[str, Any]]:
+def _fake_route(*, opaque_retired: bool = True) -> tuple[_FakeOs, dict[str, Any], dict[str, Any]]:
     """trader-test /data with the user's transfer, the pinned si9b-prepare's own run (PREPARED,
     its creation record written by the original owner) and the accepted transitions to O6 as
     the roles and RouterOS leave them (producer-shaped names, FRESH's measured mode)."""
@@ -4886,11 +4886,17 @@ def _fake_route() -> tuple[_FakeOs, dict[str, Any]]:
     fs.put(box, stat.S_IFDIR | 0o755, transfer)
     fs.put(box + "/" + tables["tar"], stat.S_IFREG | 0o644, transfer, b"tar" * 64)
     fs.put(box + "/kit", stat.S_IFDIR | 0o755, transfer)
-    for name in tables["kit"]:
+    for name in tables["kit_stage1"]:
         fs.put(box + "/kit/" + name, stat.S_IFREG | 0o644, transfer, b"# " + name.encode() + b"\n")
     native = _fake_native(fs)
     prepared = native["_si9b_prepare"](tables)
     assert prepared["outcome"] == "PREPARED", prepared["failure"]
+    for name in tables["kit"]:
+        if name not in tables["kit_stage1"]:
+            fs.put(
+                box + "/kit/" + name, stat.S_IFREG | 0o644, transfer, b"# " + name.encode() + b"\n"
+            )
+    transfer_capture = native["_si9b_gather"](tables)
     six = _synthetic(6, socket_left=True)["census"]
     for rel in sorted(six, key=lambda item: (item.count("/"), item)):
         row = six[rel]
@@ -4900,23 +4906,42 @@ def _fake_route() -> tuple[_FakeOs, dict[str, Any]]:
             ident = row["id"]
             body = row["text"].encode("ascii") if "text" in row else bytes(ident[6])
             fs.put("/data/" + rel, ident[2], (ident[3], ident[4]), body * stat.S_ISREG(ident[2]))
-    fresh = fs.lookup("/data/si9b/fresh")
-    fresh.mode, fresh.ctime = six["si9b/fresh"]["id"][2], fs.tick()  # RouterOS /file/add (FRESH)
     observed = native["_si9b_gather"](tables)
     assert observed["words"] == {name: allowed[-1] for name, allowed in _O6.items()}
-    assert native["_si9b_owned"](tables, observed) == []
+    # The actuator unit receives an already authenticated channel at its caller boundary.
+    # These are actual original fake-native captures, not a boolean or a native/operator ACK.
+    acceptance = {
+        "phase": "RETIRE_O6",
+        "owned_sha256": hashlib.sha256(
+            observed["census"]["si9b/owned.json"]["text"].encode()
+        ).hexdigest(),
+        "transfer": native["_si9b_capture_ids"](transfer_capture),
+        "o6": native["_si9b_capture_ids"](observed),
+        "kit_json": json.dumps(
+            {
+                "files": {
+                    name: hashlib.sha256(b"# " + name.encode() + b"\n").hexdigest()
+                    for name in tables["kit"]
+                }
+            }
+        ),
+    }
+    assert native["_si9b_owned"](tables, observed, acceptance) == []
+    if opaque_retired:
+        # User/KIT cleanup is a separate owner: this models its exact known absence only.
+        fs.drop(fs.lookup("/data"), tables["opaque_root"])
     fs.effects.clear()
-    return fs, native
+    return fs, native, acceptance
 
 
 def test_retire_removes_the_genuine_owned_route_after_joining_prepares_record() -> None:
     """Positive control: prepare's own tree with every accepted transition to O6 retires."""
-    fs, native = _fake_route()
+    fs, native, acceptance = _fake_route()
     before = native["_si9b_gather"](_TEST_TABLES)
     present = sorted(rel for rel, row in before["census"].items() if row is not None)
-    body = native["_si9b_retire"](_TEST_TABLES)
+    body = native["_si9b_retire"](_TEST_TABLES, acceptance)
     assert (body["outcome"], body["foreign"], body["retained"]) == ("RETIRED", [], [])
-    assert body["absent"] == [True, True]
+    assert body["absent"] == [True, True, True]
     assert body["before"] == before
     assert body["removed"] == len(present)
     assert fs.lookup("/data").children == {}
@@ -4927,7 +4952,7 @@ def test_retire_removes_the_genuine_owned_route_after_joining_prepares_record() 
 
 def test_retire_refuses_a_same_shape_replacement_before_any_effect_and_keeps_it() -> None:
     """Hostile control (RB-SOURCE-1): ws-out replaced by a same-shape tree before retire."""
-    fs, native = _fake_route()
+    fs, native, acceptance = _fake_route()
     shape = native["_si9b_gather"](_TEST_TABLES)
     layout, data = fs.lookup("/data/si9b"), fs.lookup("/data")
     original = fs.drop(layout, "ws-out")
@@ -4940,12 +4965,12 @@ def test_retire_refuses_a_same_shape_replacement_before_any_effect_and_keeps_it(
     assert replaced["words"] == shape["words"]  # the same shape: a classifier alone adopts it
     assert replaced["census"]["si9b/ws-out"]["id"][1] != shape["census"]["si9b/ws-out"]["id"][1]
     kept = fs.snapshot()
-    body = native["_si9b_retire"](_TEST_TABLES)
+    body = native["_si9b_retire"](_TEST_TABLES, acceptance)
     assert body["outcome"] == "SI9B_RETIRE_REFUSED"
     assert body["foreign"] == ["si9b", "si9b/ws-out", "si9b/ws-out/bench.identity"]
     assert body["removed"] == 0
     assert body["retained"] == sorted(r for r, row in replaced["census"].items() if row is not None)
-    assert body["absent"] == [False, False]
+    assert body["absent"] == [False, False, True]
     assert body["before"] == replaced
     assert fs.effects == []  # no unlink, rmdir, create, write, chown, chmod or fsync
     assert fs.snapshot() == kept  # the foreign tree and the original aside exactly as found
@@ -5101,3 +5126,73 @@ def test_u2_complete_original_log_windows_refuse_each_loss_and_restore(damage: s
         lines.pop()
     assert _si9b_u2_log_windows("\n".join(lines))[1]
     assert _si9b_u2_log_windows(text) == (windows, [])
+
+
+@pytest.mark.parametrize("damage", ["late_leaf", "no_capture", "opaque_present"])
+def test_native_retire_preserves_late_foreign_or_uncertain_objects_before_first_effect(
+    damage: str,
+) -> None:
+    fs, native, acceptance = _fake_route(opaque_retired=damage != "opaque_present")
+    if damage == "late_leaf":
+        parent = fs.lookup("/data/si9b/ws-out")
+        original = fs.drop(parent, "bench.identity")
+        fs.put(
+            "/data/si9b/ws-out/bench.identity",
+            original.mode,
+            (original.uid, original.gid),
+            bytes(original.data),
+        )
+    before = fs.snapshot()
+    fs.effects.clear()
+    body = native["_si9b_retire"](_TEST_TABLES, None if damage == "no_capture" else acceptance)
+    assert body["outcome"] == "SI9B_RETIRE_REFUSED"
+    assert body["removed"] == 0
+    assert body["foreign"]
+    assert fs.effects == []
+    assert fs.snapshot() == before
+
+
+@pytest.mark.parametrize(
+    "damage", ["healthy", "nonzero", "killed", "missing", "multiple", "extra_error"]
+)
+def test_actual_probe_wrapper_waits_its_owned_child_and_refuses_bad_completion(damage: str) -> None:
+    from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: PLC0415 -- Existing functional bound, not a runtime policy.
+    from tests.unit.scaffold.test_hypothesis import run_bounded  # noqa: PLC0415 -- Existing own-session child reap; no new runner.
+
+    original = _si9b_tables()["tools"]["probe.sh"]
+    start = original.index("(\n") + 2
+    stop = original.index(") &\nprobe_pid=$!")
+    # Only the child workload is isolated here; the actual source-owned PID/wait/report suffix
+    # runs unchanged. Full original metadata/sleep content is pinned separately, not exercised here.
+    child = "printf 'SI9B-PROBE-BEGIN\\nSI9B-PROBE-END\\n'\n"
+    child += "exit 23\n" if damage == "nonzero" else "exit 0\n"
+    if damage == "extra_error":
+        child = "printf 'SI9B-PROBE-BEGIN\\nUNEXPECTED ERROR\\nSI9B-PROBE-END\\n'\nexit 0\n"
+    if damage == "killed":
+        child = "exec sleep 60\n"
+    program = original[:start] + child + original[stop:]
+    if damage == "killed":
+        program = program.replace("probe_pid=$!\n", 'probe_pid=$!\nkill -TERM "$probe_pid"\n', 1)
+    elif damage == "missing":
+        program = program.replace('printf "SI9B-PROBE-RESULT child %s\\n" "$probe_rc"', ":", 1)
+    elif damage == "multiple":
+        line = 'printf "SI9B-PROBE-RESULT child %s\\n" "$probe_rc"'
+        program = program.replace(line, line + "\n" + line, 1)
+    result = run_bounded(
+        ["/bin/sh", "-c", program],
+        cwd=ROOT,
+        env=dict(os.environ),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    findings = _si9b_probe_result_findings(result.stdout.splitlines())
+    if damage == "healthy":
+        assert result.returncode == 0
+        assert findings == []
+    else:
+        assert findings
+        if damage == "nonzero":
+            assert result.returncode == 23
+            assert "SI9B-PROBE-RESULT child 23" in result.stdout
+        elif damage == "killed":
+            assert result.returncode != 0
+            assert "SI9B-PROBE-RESULT child 0" not in result.stdout

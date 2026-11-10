@@ -6683,6 +6683,9 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: C901
             "EXPORTED",
             "PREPARED_EMPTY",
             "ROS_FRESH",
+            "PRECREATED_UNSAFE",
+            "TRANSFER_STAGE1",
+            "OPAQUE_DIRS_ONLY",
             "SBGK_READY",
             "INIT_BOUND",
             "BOUND_SERVED",
@@ -6692,7 +6695,7 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: C901
             "ABSENT",
         }
         subtrees = {"layout", "tool", "ws", "ws-si2", "wsx-pos", "wsx", "fresh", "sb"}
-        subtrees |= {"oldvault", "link-sbox", "link-attest", "xfer"}
+        subtrees |= {"oldvault", "link-sbox", "link-attest", "xfer", "opaque"}
         if (
             not isinstance(words, dict)
             or set(words) != subtrees

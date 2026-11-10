@@ -2896,6 +2896,33 @@ def test_adv12_report_keeps_exact_boundaries_and_never_claims_route_b(
 _ROUTE_B: tuple[str, ...] = ("si9b-prepare", "si9b-observe", "si9b-retire")
 
 
+def _route_b_ack(case: str) -> str:
+    """Outer job codec DATA only; the native issuer separately checks every actual binding."""
+    if case != "si9b-retire":
+        return ""
+    body = dict.fromkeys(
+        (
+            "source",
+            "prepare_sha256",
+            "owned_sha256",
+            "record_sha256",
+            "tar",
+            "stage1_kit_json",
+            "kit_json",
+            "u1_sha256",
+            "transfer",
+            "o6",
+            "pre_retire_json",
+            "cleanup_json",
+        )
+    )
+    return json.dumps(
+        body | {"format": gate.SI9B_ACCEPTANCE_FORMAT, "phase": "RETIRE_O6"},
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+
+
 def _route_b_observation() -> dict[str, Any]:
     """A closed-schema observation (DATA: no native, RouterOS or state fact)."""
     words = {
@@ -2905,12 +2932,13 @@ def _route_b_observation() -> dict[str, Any]:
         "ws-si2": "EMPTY",
         "wsx-pos": "EMPTY",
         "wsx": "PREPARED_EMPTY",
-        "fresh": "PREPARED_EMPTY",
+        "fresh": "PRECREATED_UNSAFE",
         "sb": "EMPTY",
         "oldvault": "KAT_FIXTURE",
         "link-sbox": "EMPTY",
         "link-attest": "EMPTY",
-        "xfer": "TRANSFER",
+        "xfer": "TRANSFER_STAGE1",
+        "opaque": "OPAQUE_DIRS_ONLY",
     }
     return {
         "data": [66306, 2, stat.S_IFDIR | 0o750, 1000, 1000, 9, 4096, 3, 3],
@@ -2950,7 +2978,7 @@ def _route_b_result(case: str) -> dict[str, Any]:
             "removed": 64,
             "retained": [],
             "foreign": [],
-            "absent": [True, True],
+            "absent": [True, True, True],
         },
     }
     source = (gate.ROOT / control.ROUTE_B_SOURCE).read_bytes()
@@ -2973,12 +3001,16 @@ def _route_b_result(case: str) -> dict[str, Any]:
         "wait_status": 0,
         "reaped": True,
         "receipt": {"format": control.ROUTE_B_RECEIPT_FORMAT, "case": case, **receipts[case]},
+        "acceptance_sha256": hashlib.sha256(_route_b_ack(case).encode()).hexdigest()
+        if case == "si9b-retire"
+        else None,
     }
     return {
         "machine": "aarch64",
         "steps": {name: {"exit": 0} for name in ("snapshot", "root-control", "snapshot-after")},
         "root_control_source": pins,
         "root_control": report,
+        "root_control_acceptance_sha256": report["acceptance_sha256"],
     }
 
 
@@ -2987,7 +3019,7 @@ def test_route_b_cases_are_closed_root_controls_without_pytest_args(
     tmp_path: Path, case: str
 ) -> None:
     for leg in ("A", "B"):
-        job = RouterJob("pytest", leg, root_control=case)
+        job = RouterJob("pytest", leg, root_control=case, si9b_acceptance_json=_route_b_ack(case))
         assert job.step == f"pytest-{leg}"
         document = gate.job_document(LABEL, job, venv=KEY) | {"files": 2}
         target = tmp_path / f"job-{leg}.json"
@@ -3006,9 +3038,16 @@ def test_route_b_cases_are_closed_root_controls_without_pytest_args(
 
 
 @pytest.mark.parametrize("case", _ROUTE_B)
-def test_route_b_router_entry_names_each_case_only_with_a_leg(case: str) -> None:
-    parsed = gate._parser().parse_args(["router-pytest", "--leg", "A", "--root-control", case])
-    assert gate._router_job_of(parsed) == RouterJob("pytest", "A", root_control=case)
+def test_route_b_router_entry_names_each_case_only_with_a_leg(tmp_path: Path, case: str) -> None:
+    argv = ["router-pytest", "--leg", "A", "--root-control", case]
+    if case == "si9b-retire":
+        accepted = tmp_path / "accepted.json"
+        accepted.write_text(_route_b_ack(case), encoding="ascii")
+        argv += ["--si9b-acceptance", str(accepted)]
+    parsed = gate._parser().parse_args(argv)
+    assert gate._router_job_of(parsed) == RouterJob(
+        "pytest", "A", root_control=case, si9b_acceptance_json=_route_b_ack(case)
+    )
     with pytest.raises(SystemExit) as refused:
         gate._parser().parse_args(["router-pytest", "--root-control", case])
     assert refused.value.code == 2
@@ -3039,7 +3078,11 @@ def test_route_b_simple_dispatch_runs_only_the_fixed_root_entry(tmp_path: Path, 
 
     result = gate._router_job(
         base,
-        (RouterJob("pytest", "A", root_control=case), 2, KEY),
+        (
+            RouterJob("pytest", "A", root_control=case, si9b_acceptance_json=_route_b_ack(case)),
+            2,
+            KEY,
+        ),
         venvs=tmp_path / "venvs",
         private=tmp_path / "private",
         build=no_build,
@@ -3053,7 +3096,7 @@ def test_route_b_simple_dispatch_runs_only_the_fixed_root_entry(tmp_path: Path, 
 @pytest.mark.parametrize("case", _ROUTE_B)
 def test_route_b_findings_accept_only_the_exact_closed_observation_report(case: str) -> None:
     result = _route_b_result(case)
-    job = RouterJob("pytest", "A", root_control=case)
+    job = RouterJob("pytest", "A", root_control=case, si9b_acceptance_json=_route_b_ack(case))
     assert gate.router_findings(job, result) == []
     assert gate.root_control_findings(result) == []
     assert result["root_control"]["qualification"] == "ROUTE_B_NATIVE_OBSERVATION_ONLY"
@@ -3137,3 +3180,61 @@ def test_route_b_findings_need_every_source_and_native_step(step: str) -> None:
     result = _route_b_result("si9b-observe")
     result["root_control_source"] = {"linux_gate.py": "a" * 64}
     assert gate.root_control_findings(result)
+
+
+@pytest.mark.parametrize(
+    "damage", ["missing", "phase", "unknown", "duplicate", "oversize", "prepare"]
+)
+def test_route_b_job_acceptance_is_closed_and_missing_retirement_never_dispatches(
+    damage: str,
+) -> None:
+    raw = _route_b_ack("si9b-retire")
+    assert (
+        RouterJob(
+            "pytest", "A", root_control="si9b-retire", si9b_acceptance_json=raw
+        ).si9b_acceptance_json
+        == raw
+    )
+    case = "si9b-retire"
+    if damage == "missing":
+        raw = ""
+    elif damage == "phase":
+        raw = raw.replace("RETIRE_O6", "READY")
+    elif damage == "unknown":
+        body = json.loads(raw)
+        body["approved"] = True
+        raw = json.dumps(body, sort_keys=True, separators=(",", ":"))
+    elif damage == "duplicate":
+        raw = raw[:-1] + ',"phase":"RETIRE_O6"}'
+    elif damage == "oversize":
+        raw += " " * gate.SI9B_ACCEPTANCE_LIMIT
+    else:
+        case = "si9b-prepare"
+    with pytest.raises(UsageError):
+        RouterJob("pytest", "A", root_control=case, si9b_acceptance_json=raw)
+
+
+def test_route_b_acceptance_file_is_read_once_and_refuses_replaced_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "accepted.json"
+    raw = _route_b_ack("si9b-retire")
+    target.write_text(raw, encoding="ascii")
+    assert gate._read_si9b_acceptance(target, "si9b-retire") == raw
+    original = Path.open
+    reads = 0
+
+    def replaced(path: Path, *args: Any, **kwargs: Any) -> Any:
+        nonlocal reads
+        opened = original(path, *args, **kwargs)
+        if path == target:
+            reads += 1
+            replacement = tmp_path / "replacement.json"
+            replacement.write_text(raw, encoding="ascii")
+            replacement.replace(target)
+        return opened
+
+    monkeypatch.setattr(Path, "open", replaced)
+    with pytest.raises(UsageError, match="changed during its one read"):
+        gate._read_si9b_acceptance(target, "si9b-retire")
+    assert reads == 1

@@ -32,7 +32,9 @@ def storage(tmp_path: Path) -> Iterator[tuple[EmergencyJournal, ControlFiles, Re
     owner = EmergencyJournal(
         directory, "test-boot", clock(), owner_uid=os.geteuid(), prealloc_mb=1, spare_files=0
     )
-    ControlFiles.create(owner, timeout_ms=500)
+    ControlFiles.create(  # guard-ok: ManualClock fsync budget
+        owner, timeout_ms=500
+    )
     # Initialize one valid codec record on real files before the held reader opens.
     # This is fixture DATA, not an assertion about append/commit durability.
     head = cast("dict[str, object]", loads_strict((directory / HEAD).read_bytes()))
@@ -50,7 +52,9 @@ def storage(tmp_path: Path) -> Iterator[tuple[EmergencyJournal, ControlFiles, Re
     (directory / HEAD).write_bytes(
         canonical_bytes({**head, "seq": 1, "head": row["hash"], "end": len(raw)}) + b"\n"
     )
-    fallback = ControlFiles(owner, timeout_ms=500)
+    fallback = ControlFiles(  # guard-ok: ManualClock fsync budget
+        owner, timeout_ms=500
+    )
     try:
         yield owner, fallback, RecordingAudit()
     finally:
@@ -125,10 +129,14 @@ def test_corrupt_partial_or_unsafe_files_refuse_without_repair(
 
     before = inventory()
     with pytest.raises(SinkFailureError, match="CONTROL_FALLBACK_UNAVAILABLE"):
-        ControlFiles(owner, timeout_ms=500)
+        ControlFiles(  # guard-ok: ManualClock fsync budget
+            owner, timeout_ms=500
+        )
     assert inventory() == before
     with pytest.raises(SinkFailureError, match="CONTROL_PROVISION_REFUSED"):
-        ControlFiles.create(owner, timeout_ms=500)
+        ControlFiles.create(  # guard-ok: ManualClock fsync budget
+            owner, timeout_ms=500
+        )
 
 
 def test_lifetime_flock_refuses_a_distinct_process_and_releases_after_close(
@@ -138,7 +146,9 @@ def test_lifetime_flock_refuses_a_distinct_process_and_releases_after_close(
     pid = os.fork()
     if pid == 0:
         try:
-            ControlFiles(owner, timeout_ms=500)
+            ControlFiles(  # guard-ok: ManualClock fsync budget
+                owner, timeout_ms=500
+            )
         except SinkFailureError:
             os._exit(0)
         os._exit(1)
@@ -146,7 +156,9 @@ def test_lifetime_flock_refuses_a_distinct_process_and_releases_after_close(
     assert waited == pid
     assert os.waitstatus_to_exitcode(status) == 0
     fallback.close()
-    subsequent = ControlFiles(owner, timeout_ms=500)
+    subsequent = ControlFiles(  # guard-ok: ManualClock fsync budget
+        owner, timeout_ms=500
+    )
     subsequent.close()
 
 

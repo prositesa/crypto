@@ -48,7 +48,9 @@ def _read_subject(current: NativeFillRig) -> Iterator[NativeFillRig]:
     Build the real OMS with its own original budget capture. No private-field
     seed, shared fixture change, write budget increase or oracle change occurs.
     """
-    journal = DbJournal(current.fill.journal.owner, timeout_ms=500)
+    journal = DbJournal(  # guard-ok: 500ms read is subject
+        current.fill.journal.owner, timeout_ms=500
+    )
     oms = OMS(journal)
     fill = replace(current.fill, journal=journal, oms=oms)
     yield NativeFillRig(current.risk, fill, NativeOmsPublication(oms, current.risk.durable))

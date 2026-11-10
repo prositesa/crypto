@@ -1450,7 +1450,9 @@ def test_native_default_public_reads_survive_missing_execution_without_effect_au
             if cancel_pending:
                 service.cancel()
                 for _ in range(32):
-                    await asyncio.sleep(0)
+                    await asyncio.sleep(  # guard-ok: 32 turns; cleanup held
+                        0
+                    )
                 assert not service.done()
                 assert not http.closed
                 assert not streams.closed

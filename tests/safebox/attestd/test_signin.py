@@ -611,7 +611,9 @@ def test_a_control_after_the_relay_ended_on_its_own_never_interrupts_its_cleanup
 
         waiter = asyncio.create_task(control_now())
         for _ in range(5):
-            await asyncio.sleep(0)
+            await asyncio.sleep(  # guard-ok: 5 turns; cleanup held
+                0
+            )
         assert not process.held
         assert not waiter.done()  # it waits for the SAME cleanup receipt
         process.gate.set()
@@ -674,11 +676,15 @@ def test_a_cancelled_control_waiter_never_forwards_its_cancellation_into_the_cle
         async with asyncio.timeout(2):
             await process.cleanup_started.wait()  # "control": this handler's cancel began it
         for _ in range(5):
-            await asyncio.sleep(0)
+            await asyncio.sleep(  # guard-ok: 5 turns; cleanup held
+                0
+            )
         assert not handler.done()
         handler.cancel()  # what _OwnedServer.close_connections does to every connection task
         for _ in range(5):
-            await asyncio.sleep(0)
+            await asyncio.sleep(  # guard-ok: 5 turns; cleanup held
+                0
+            )
         assert not process.held
         assert not handler.done()  # a cancelled handler still waits for the SAME receipt
         assert pool.snapshot().total == 1

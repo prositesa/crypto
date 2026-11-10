@@ -223,6 +223,23 @@ C:/Users/NSDAA/CRYPTO/
   tests/{unit,contract,integration,sim,probes,security,soak,architecture}/    tools/ (probe runners, document checks)
 ```
 
+E17 retained native-history role (engineering clarification, 2026-11-09). The Step1b
+registry, bootstrap and strict loader remain pure configuration code. The existing
+`config/native_runtime.py` is the separately retained E17 startup history owner,
+placed here by the Nov7 lower-owner decision to avoid a Sys/admin sibling cycle.
+It consumes only original Store configuration history and its same durable financial
+owner, and builds detached validated Settings. It is not a current-generation observer,
+HUMAN/configuration publisher or LIVE permission; `read_for` remains unavailable
+without its original generation producer. SQL stays in Store. The finite architecture
+contract pins the original eleven import statements and imported names (including
+only `_Root` under TYPE_CHECKING), and permits asyncio only for the original
+constructor's `get_running_loop` refusal on the event-loop thread. No scheduling,
+network/process/credential/SQL-library imports, aliases, dynamic imports, late imports,
+or Sys/admin backedges are admitted. Every other config module retains the full
+Step1b import ban; this role must satisfy its positive contract as well as its exact
+five retained boundary imports. Moving it requires the original H1-H5 preflight,
+not a rename or a filename exclusion.
+
 AR-R-02 (review finding F5, 2026-10-09; Step 1b departures from the tree above, entered here so that the layout test checks the document and not a private list). (a) `Config` lives in its own package `src/trader/config/` and not in `sys/`: the schema, registry and loader are 13 modules with their own lifecycle and `Sys` (Phases 2 and 19) imports them; `sys/` is an empty placeholder until then. Package placement is the placeholder level of Q-AR-04 and changes no process boundary: `config` belongs to `core` (AR-R-01 applies unchanged). (b) Directories and files the first listing did not carry: `scripts/` (project tooling that is not a probe runner: `lock.py` generates and verifies the lock files offline, `vp08_import_check.py` is the VP-08 import report), `deps/` (the per-process locks of the groups `core`, `dash`, `shim`, `harness`, `ctl` and `lab`, `lock-manifest.json`, `release-ages.json`; the optional `ui-shell` lock left on 2026-10-15 with the `ui-shell` group), `config/settings/` (generated defaults, never a settings file: DP-05), `requirements-dev.lock` (the union lock with the tooling; `requirements.lock` stays the runtime union) and `tests/architecture/` (the boundary test of AR-P-01: import contracts, process boundaries, tripwires). `tools/` stays the home of probe runners and document checks and is empty in Step 1b (the first runners arrive with Phase 2). `tests/unit/scaffold/test_layout.py` reads this section and fails when the tree and this listing disagree.
 
 AR-R-02 (c) (Phase 2 read side, 2026-10-09; placement departures, entered here so that the document and the tree agree). (1) The `HttpTransport` seam of AR-D-06, its two implementations, the read-request signer and the secret and scrubber types live in `src/trader/adapters/base/transport/`, not in `adapters/binance` as AR-D-06 words it: the interface knows no Binance path, `adapters/base` is where the skeleton named it, and `BinanceAdapter` only imports it (contract AR-D-06-SEAM; the scope tripwire allows sockets, TLS and `httpx2` in that package alone). (2) The exchange read models and the outcome taxonomy are `src/trader_domain/exchange_models.py` and `outcomes.py` (L0), because engines must consume them and AR-R-01-ENG forbids engines to import `trader.adapters`; the `ExchangeAdapter` Protocol stays in `trader.adapters.base`, so whether an engine may import it is still open (NOT_YET_ENFORCED "AR-R-01-ENG scope", Phase 5). (3) The Vault and the key and secret commands are `src/trader/admin/vault/`; the `exchange` commands are `src/trader/admin/ctl/` with the interim in-process entry `python -m trader.admin.ctl`, because `trader_ctl` may import neither `trader` (AR-R-01) nor a credential library (AR-B-01-NOCRED) and the AdminApi is Phase 5; the read-side preflight is `src/trader/sys/preflight/` (section 6 places the preflight in `Sys`). No `tools/` probe runner was written: the `ctl` commands are the runners of Phase 2. (4) The Step 1b scope tripwires were narrowed by exact, documented grants (`tests/architecture/rules/scope.py`, `PHASE_2_GRANTS`), not by widening a table.

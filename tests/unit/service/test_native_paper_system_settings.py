@@ -397,6 +397,7 @@ def _actual_system_worker_controls(  # noqa: C901, PLR0915 -- One retained origi
             issued = tuple(binding.economic.issued.values())
             assert len(issued) == 1
             operation = issued[0][0]
+            assert type(operation) is source_module._EconomicOperation
             writer = paper.owner._writer
             assert writer is not None
             assert economic_parent(operation, writer) is result

@@ -52,6 +52,8 @@ def settings() -> Settings:
 
 # name -> (expected default, decision it comes from)
 USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
+    "exec.recv_window_write_ms": (3000, "P5 C-04/E3 sections 6/13"),
+    "exec.acceptance_margin_ms": (1000, "P5 E3 sections 6/13"),
     "exec.report_wait_ms": (8000, "P5 E11, EX-03"),
     "exec.gate.read_timeout_ms": (6000, "P5 AMENDMENT 5 section 6"),
     "exec.gate.write_timeout_ms": (6000, "P5 AMENDMENT 5 section 6"),

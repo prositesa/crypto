@@ -338,7 +338,7 @@ assert called == []
 """
     prefix = "ROOT_PATHS = " + repr([str(root / "src"), str(root)]) + "\n"
     prefix += "COMPONENT = " + json.dumps(component) + "\n"
-    completed = subprocess.run(
+    completed = subprocess.run(  # guard-ok: cold metadata only; no Runtime start
         [sys.executable, "-I", "-c", prefix + script],
         capture_output=True,
         text=True,

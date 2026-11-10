@@ -1461,3 +1461,5 @@ Defining read origins (2026-11-10, same-fix prevention): validate original defin
 
 
 Defining absence identity (2026-11-10, native collection failure): preserve one original missing-field marker across snapshot capture and comparison when extracting helpers. Different object() sentinels refuse unchanged genuine classes. Keep every surface/Code/closure check, and qualify a supported original healthy import before native collection. Old source review is historical/refuted when an actual execution exposes a missed cause; never relabel zero collected tests as passes.
+
+Cold first-import controls must keep the entire fixture import graph cold, including test-helper dependencies that import app or execution bootstrap. Use a finite import-safe physical fixture; never delete sys.modules entries, remove the absent-module assertion, or substitute fake owners. Loopback origins must receive their explicit test-only plaintext flag while constructing validated HTTP/stream settings, before an original transport factory; a factory wrapper cannot repair settings already rejected. Production flags, origin checks and defining-original guards remain unchanged.

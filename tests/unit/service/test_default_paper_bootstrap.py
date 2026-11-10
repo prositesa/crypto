@@ -58,6 +58,7 @@ if TYPE_CHECKING:
     from types import CodeType
 
     from tests.unit.binance_read.rig import LoopbackRig
+    from trader.adapters.binance.settings import BinanceReadSettings
     from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.marketdata.universe import UniverseTracker
     from trader_domain.clock import Clock
@@ -241,6 +242,7 @@ def _declared_peer_inputs(
     """Change only external origins/plaintext DATA; use both original factories."""
     original_http = create_transport
     original_stream = create_stream_transport
+    original_read_settings = type(owner._read).transport_settings
     read = owner._read
     data = {name: getattr(read, name) for name in type(read).model_fields}
     data.update(
@@ -277,8 +279,36 @@ def _declared_peer_inputs(
         raw["allow_plaintext_loopback"] = True
         return original_stream(StreamSettings.model_validate(raw, strict=True), clock, scrubber)
 
+    def read_transport_settings(
+        actual: BinanceReadSettings,
+        *,
+        trust_anchor_file: Path | None = None,
+        allow_plaintext_loopback: bool = False,
+    ) -> TransportSettings:
+        assert actual is owner._read
+        assert type(allow_plaintext_loopback) is bool
+        return original_read_settings(
+            actual, trust_anchor_file=trust_anchor_file, allow_plaintext_loopback=True
+        )
+
+    def declared_stream_settings(
+        *,
+        allowed_origins: frozenset[str],
+        allow_plaintext_loopback: bool,
+        compression: bool,
+    ) -> StreamSettings:
+        assert allowed_origins == frozenset(streams.origins.values())
+        assert allow_plaintext_loopback is False
+        return StreamSettings(
+            allowed_origins=allowed_origins,
+            allow_plaintext_loopback=True,
+            compression=compression,
+        )
+
     with monkeypatch.context() as patch:
         patch.setattr(bootstrap_module, "create_transport", http)
+        patch.setattr(type(owner._read), "transport_settings", read_transport_settings)
+        patch.setattr(bootstrap_module, "StreamSettings", declared_stream_settings)
         patch.setattr(bootstrap_module, "create_stream_transport", stream)
         patch.setattr(bootstrap_module, "PRODUCTION_STREAM_ORIGINS", streams.origins)
         yield
@@ -429,7 +459,7 @@ import asyncio
 from pathlib import Path
 import sys
 sys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]
-from tests.unit.service.test_native_paper_financial_source import (
+from tests.support.native_paper_cold import (
     actual_core,actual_unstarted_public_source)
 from trader.sys.service import paper_service
 from trader.admin.ctl import paper_clock_binding
@@ -716,7 +746,7 @@ from pathlib import Path
 import sys
 from types import ModuleType
 sys.path[:0]=[sys.argv[1],str(Path(sys.argv[1])/'src')]
-from tests.unit.service.test_native_paper_financial_source import actual_core
+from tests.support.native_paper_cold import actual_core
 from trader.sys.service import paper_service
 from trader.admin.ctl import paper_clock_binding
 from trader.store import runtime

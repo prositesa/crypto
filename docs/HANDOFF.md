@@ -56,6 +56,9 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
+ANSWER 2026-11-12 TO ROOT: Exact qualified snapshotfilter f407 ordinary cherry-pick integrated. Only docs conflicted; original stage1/2/3 and conflict bytes preserved in maintenance-approved-v1/snapshot-integration-v1, current AnyIO status/rules retained plus exact supplier privacy rule. Gate code delta is original snapshot early name guard; old other functions and existing test functions retained; no new runner behavior. This supersedes supplier old SOURCE_ONLY_UNRUN prose with Root accepted IRc327/1923local+7native historical qualification. Current composed source still requires Root PG/affected checks; all48 AnyIO controls and genuine resolutions UNRUN.
+
+
 ANSWER 2026-11-12 TO ROOT: Root SAME source review closed provenance finding on850 SOURCE_ONLY/current48UNRUN. Claim exact qualified snapshotfilter supplier f40793de6c6c00f651ea9d349cb62be04cc7942d on this SAME HTTP branch before local qualification. Root released only exact accepted scripts/linux_gate.py and tests/unit/scaffold/test_linux_gate.py supplier hunks plus docs union; no new gate edits. Lock source/test48 and old HTTP e872 source remain byte-exact; source conflicts STOP. Original supplierIRc327/full1923local1approvedskip+7native retained; new composition/currentPG/affected scope remains pending.
 
 
@@ -1399,6 +1402,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
+| P5/P6 local snapshot protected-name refusal | Root qualified supplier / HTTP integration | Exact f407 integrated for privacy-safe local qualification; original IRc327/1923local1approvedskip+7native reused; current composition PG/affected scope pending. No protected physical file read/hash/credit. |
 | P5 HTTP cleanup676 real cancellation peer | Root anyio_maintenance / Windows NSDAA; existing HTTP branch | User-approved AnyIO4.16 maintenance source/static ready, 48 new controls UNRUN after provenance finding repair; actual wheel/RECORD/tag verified. Locks UNCHANGED, genuine native resolutions and dependency/runtime qualification pending; .3 held by Root. Actual baseline1PASS1FAIL899dcc retained; PAPER cause UNKNOWN/full phase OPEN. |
 | P5 current PAPER consumer integration | Recon /root/recon_takeover /win-naji; frozen PAGE TEST diagnostic, E11 review/Root gates | Source-only 3TEST/defaultpagesFalse/solefailedoneTrue-costFalse; original569 inverse02a71fd4, static3 GREENe569bf1e/HOST15 mechanism GREEN0531f516. Native actual6Code/receipt/cause UNRUN; next SAMEreview +Root currentPG/changedone only. No authorPG/native/old14/4cold/3/19/firstPRIMARY replay, no product/Clock/budget or phase/performance claim. |
 | P5 checked terminal market copy | UID supplier/currentintegration /win-naji; Root review/native | Exactcacb annotation successor SAMEbatchCLOSED0_SOURCE_ONLYd8d49910. Actual35PASS2FAIL69f9 retained; helper2guard/old50node+wholeoldtest inverse held.47whole/16affected nativeUNRUN, HOSTboundedcontrols/static2 reused; no old35replay. |

@@ -663,3 +663,19 @@ def test_actual_positive_rtt_market_call_cost_diagnostic(
             )
     finally:
         assert _CALL_ONLY_COST_PROBE is False
+
+
+def test_actual_positive_rtt_market_copy_contributor_diagnostic(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Same original scenario; bounded type/caller costs are diagnostic DATA only."""
+    try:
+        with monkeypatch.context() as mode:
+            mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", value=True)
+            mode.setattr(actor_cases, "_COPY_CONTRIBUTOR_PROBE", True)
+            test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+                initial_inputs, monkeypatch
+            )
+    finally:
+        assert _CALL_ONLY_COST_PROBE is False
+        assert actor_cases._COPY_CONTRIBUTOR_PROBE is False

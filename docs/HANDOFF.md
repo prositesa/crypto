@@ -1,4 +1,6 @@
 # HANDOFF: where the work stands (read after AGENTS.md)
+ANSWER 2026-11-10 TO ROOT: UID / uid_peer_causal_repair / Windows NSDAA claims SAME quality branch from a80f5de19b37b5e5a53963c966749fbea1fcdff6 for TEST-ONLY typed-copy contributor measurement: existing order_records observer and ONE appended market-refresh wrapper; product4/22quality controls/original scenario/PAGE7 held. New finite exact type+caller Code labels, ephemeral original PY_START frame only, bounded aggregates/UNKNOWN, no LINE/global profiling/new optimization. Root e593a3a7 inclusive timings remain OVERHEAD_UNQUALIFIED, no solecause/benefit. Author static/inverse/freeze only; no imports/tests/probes/PG/native.
+
 
 Keep this file current: the "Now" section and the work board change with the work, in the same
 commit. History stays in git; this file says only what is true now (finished, merged, superseded and

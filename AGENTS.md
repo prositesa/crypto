@@ -806,3 +806,5 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
 - A no-environment-output guard distinguishes broad container detail from an exact no-detail census. Preserve a correctly generated bundle when a validation guard itself fails; correct the narrow guard and verify the same immutable bytes rather than regenerate completed output.
 
 - Inline Python subprocess fixture strings are not type-checked as executable code by Mypy. Before their first run, compile them and validate concrete method owners, method names and keyword arguments against the actual Source AST; a similarly named issuer from another boundary does not share its API.
+
+- A capability observation on an image that lacks the tested feature does not qualify adoption of that feature from a different image. Join actual carrier/config identity to target config; when only created-stopped target rows can measure inherited defaults, require those original U1 fields before any start. Never replace an unmeasured healthcheck with a guessed disable or always-healthy command.

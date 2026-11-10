@@ -32,6 +32,7 @@ from tests.contract.transport.fake_server import (
     silence,
     slow_respond,
 )
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from trader.adapters.base.transport import (
     FaultClass,
     FaultPhase,
@@ -486,7 +487,7 @@ async def _httpx2_retirement_outcome(
     server: LoopbackServer,
     peer_eof: threading.Event,
     termination: str,
-) -> tuple[bool, bool, int]:
+) -> tuple[bool, bool | None, int]:
     loop = asyncio.get_running_loop()
     original = cast(
         "Callable[..., Awaitable[tuple[asyncio.Transport, asyncio.BaseProtocol]]]",
@@ -508,9 +509,16 @@ async def _httpx2_retirement_outcome(
     monkeypatch.setattr(loop, "create_connection", connect)
     transport = _httpx2(httpx2_harness, server.origin)
     try:
-        caller = asyncio.create_task(
-            transport.send(get(server.origin), deadlines(read_ms=9_000, total_ms=500))
+        limits = (
+            deadlines(read_ms=9_000, total_ms=500)
+            if termination == "total_deadline"
+            else deadlines(
+                connect_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                read_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                total_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
         )
+        caller = asyncio.create_task(transport.send(get(server.origin), limits))
         if termination == "caller_cancel":
             with pytest.raises(asyncio.CancelledError):
                 await caller
@@ -525,8 +533,12 @@ async def _httpx2_retirement_outcome(
             assert response.body == b'{"ok":true}'
         # Original close must retire the actual client, not just set idle/closed.
         await transport.aclose()
+        eof = (
+            None
+            if termination == "response"
+            else await asyncio.to_thread(peer_eof.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+        )
         closed = all(item.is_closing() for item in connected)
-        eof = termination == "response" or await asyncio.to_thread(peer_eof.wait, BOUNDED_WAIT_S)
         return closed, eof, len(connected)
     finally:
         if caller is not None and not caller.done():
@@ -555,6 +567,7 @@ def test_httpx2_real_connection_is_retired_before_request_completion(
 
     def await_eof(conn: Conn) -> None:
         try:
+            conn.sock.settimeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
             while conn.sock.recv(4096):
                 pass
             peer_eof.set()
@@ -570,5 +583,8 @@ def test_httpx2_real_connection_is_retired_before_request_completion(
     )
     assert count == 1
     assert closed, "original request/client close left its real connection open"
-    assert eof, "original request/client close did not deliver EOF to its real peer"
+    if termination == "response":
+        assert eof is None  # The healthy server initiates close; no peer-EOF claim.
+    else:
+        assert eof is True, "original request/client close did not deliver EOF to its real peer"
     assert server.connections == 1

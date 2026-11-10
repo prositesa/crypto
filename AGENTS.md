@@ -804,3 +804,5 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
 - RouterOS command text containing quotes or dollar variables must be authored in a standalone UTF-8 workflow/data file, never nested inside PowerShell inline Python. Compile the workflow before running it and preserve parse failures; a parser error is not an executed router action.
 
 - A no-environment-output guard distinguishes broad container detail from an exact no-detail census. Preserve a correctly generated bundle when a validation guard itself fails; correct the narrow guard and verify the same immutable bytes rather than regenerate completed output.
+
+- Inline Python subprocess fixture strings are not type-checked as executable code by Mypy. Before their first run, compile them and validate concrete method owners, method names and keyword arguments against the actual Source AST; a similarly named issuer from another boundary does not share its API.

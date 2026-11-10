@@ -772,6 +772,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 (83) After stopping an exactly identified owned Docker job, distinguish running state from retained stopped-container metadata. A successful stop does not prove removal; inspect running state, then join the original owner cleanup result before claiming retired. Never repeat a stop or touch another job because docker ps -a still lists a stopped container.
 
+(84) A source snapshot applies the existing secret-name refusal to relative NAME strings BEFORE constructing, statting or reading any file Path, and prunes protected directories before descending. Keep the same policy in Docker and native packing, with a synthetic no-filesystem sentinel and healthy public-file controls. A run lacking that exclusion retains its real outcomes but gains no private-input qualification.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

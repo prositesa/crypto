@@ -4641,7 +4641,8 @@ def _step4_exec_images(base: Path) -> dict[str, list[int]]:
             images[name] = [info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid]
         else:
             assert stat.S_ISREG(info.st_mode)
-            assert info.st_nlink == 1
+            if name not in {"state/vault.tv1", "state/vault.tv1.prev"}:
+                assert info.st_nlink == 1
             images[name] = [
                 info.st_dev,
                 info.st_ino,

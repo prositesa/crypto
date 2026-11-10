@@ -1884,6 +1884,77 @@ def _single(job: str, spec: ContainerSpec, label: str, timeout_s: int) -> int:
 # =================================================================================================
 
 
+SI9B_ACCEPTANCE_LIMIT: Final = 65_536
+SI9B_ACCEPTANCE_FORMAT: Final = "linux-gate.si9b-acceptance.v1"
+
+
+def _si9b_job_acceptance(raw: str, case: str) -> str:
+    """One closed Root-authored DATA document, never a remote path or command."""
+    if type(raw) is not str:
+        raise UsageError("si9b acceptance must be canonical text")
+    if not raw:
+        if case == "si9b-retire":
+            raise UsageError("si9b-retire requires Root accepted O6")
+        return raw
+    try:
+        body = json.loads(raw, object_pairs_hook=_role_record_pairs)
+        valid = (
+            type(raw) is str
+            and len(raw.encode("ascii")) <= SI9B_ACCEPTANCE_LIMIT
+            and type(body) is dict
+            and set(body)
+            == {
+                "format",
+                "phase",
+                "source",
+                "prepare_sha256",
+                "owned_sha256",
+                "record_sha256",
+                "tar",
+                "stage1_kit_json",
+                "kit_json",
+                "u1_sha256",
+                "transfer",
+                "o6",
+                "pre_retire_json",
+                "cleanup_json",
+            }
+            and body["format"] == SI9B_ACCEPTANCE_FORMAT
+            and (case, body["phase"])
+            in {
+                ("si9b-observe", "PRE_U2_KIT"),
+                ("si9b-retire", "RETIRE_O6"),
+            }
+            and _role_canonical(body).decode("ascii") == raw
+        )
+    except (ValueError, UnicodeError, InfraError) as error:
+        raise UsageError("invalid closed si9b acceptance") from error
+    if not valid:
+        raise UsageError("invalid closed si9b acceptance")
+    return raw
+
+
+def _read_si9b_acceptance(path: Path | None, case: str) -> str:
+    """Read Root's immutable ACK once; the tool never writes or invents an acceptance."""
+    if path is None:
+        return _si9b_job_acceptance("", case)
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode) or before.st_size > SI9B_ACCEPTANCE_LIMIT:
+        raise UsageError("si9b acceptance must be a bounded original regular file")
+    with path.open("rb") as source:
+        opened = os.fstat(source.fileno())
+        raw = source.read(SI9B_ACCEPTANCE_LIMIT + 1)
+        after = os.fstat(source.fileno())
+    fields = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")
+    if len(raw) > SI9B_ACCEPTANCE_LIMIT or any(
+        tuple(getattr(state, name) for name in fields)
+        != tuple(getattr(before, name) for name in fields)
+        for state in (opened, after, path.lstat())
+    ):
+        raise UsageError("si9b acceptance changed during its one read")
+    return _si9b_job_acceptance(raw.decode("ascii"), case)
+
+
 @dataclass(frozen=True, slots=True)
 class RouterJob:
     """What one router run does: ``pytest`` (one leg with ``args``), ``arm64`` (the spot check)
@@ -1893,6 +1964,7 @@ class RouterJob:
     leg: str = ""
     args: tuple[str, ...] = ()
     root_control: str = ""
+    si9b_acceptance_json: str = ""
 
     def __post_init__(self) -> None:
         """Refuse a job the router runner cannot do."""
@@ -1903,6 +1975,7 @@ class RouterJob:
         if self.mode != "pytest" and (self.leg or self.args):
             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
         validate_router_pytest_args(self.args)
+        _si9b_job_acceptance(self.si9b_acceptance_json, self.root_control)
         if self.root_control and (
             self.root_control
             not in {
@@ -1999,6 +2072,7 @@ def job_document(label: str, job: RouterJob, *, venv: str) -> dict[str, Any]:
         "args": list(job.args),
         "venv": validate_venv_key(venv),
         **({"root_control": job.root_control} if job.root_control else {}),
+        **({"si9b_acceptance_json": job.si9b_acceptance_json} if job.si9b_acceptance_json else {}),
     }
 
 
@@ -2016,7 +2090,12 @@ def load_job(path: Path) -> tuple[RouterJob, int, str]:
     root_control = document.get("root_control", "")
     if not isinstance(root_control, str):
         raise UsageError("invalid Root control")
-    job = RouterJob(str(document.get("mode")), str(document.get("leg")), tuple(args), root_control)
+    acceptance = document.get("si9b_acceptance_json", "")
+    if type(acceptance) is not str:
+        raise UsageError("invalid si9b acceptance field")
+    job = RouterJob(
+        str(document.get("mode")), str(document.get("leg")), tuple(args), root_control, acceptance
+    )
     return job, files, validate_venv_key(str(document.get("venv")))
 
 
@@ -6444,6 +6523,8 @@ def _router_root_control(
     }
     argv = [ROUTER_PYTHON, "-I", str(work / "scripts/linux_si9_root_control.py"), job.root_control]
     environment = {"PATH": ROUTER_SYSTEM_PATH, "LANG": "C.UTF-8"}
+    if job.si9b_acceptance_json:
+        environment["SI9B_ACCEPTANCE_JSON"] = job.si9b_acceptance_json
     code, report, tail = child(argv, environment, base, keep_fds)
     steps["root-control"] = {"exit": code, "tail": tail}
     after = check_unpacked(work, files)
@@ -6453,6 +6534,11 @@ def _router_root_control(
         "steps": steps,
         "root_control": (report or {}).get("root_control"),
         "root_control_source": pins,
+        "root_control_acceptance_sha256": hashlib.sha256(
+            job.si9b_acceptance_json.encode("ascii")
+        ).hexdigest()
+        if job.si9b_acceptance_json
+        else None,
         "complete": code == 0 and report is not None and after.get("exit") == 0,
     }
 
@@ -6500,7 +6586,22 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: C901
             "wait_status",
             "reaped",
             "receipt",
+            "acceptance_sha256",
         }:
+            return failure
+        acceptance_sha = report.get("acceptance_sha256")
+        if (
+            acceptance_sha != result.get("root_control_acceptance_sha256")
+            or (case == "si9b-retire" and acceptance_sha is None)
+            or (case == "si9b-prepare" and acceptance_sha is not None)
+            or (
+                acceptance_sha is not None
+                and (
+                    type(acceptance_sha) is not str
+                    or re.fullmatch("[0-9a-f]{64}", acceptance_sha) is None
+                )
+            )
+        ):
             return failure
         outcome, seconds = cases[case]
         names = (
@@ -6559,7 +6660,7 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: C901
         ):
             return failure
         if case == "si9b-retire" and (
-            receipt.get("absent") != [True, True]
+            receipt.get("absent") != [True, True, True]
             or receipt.get("retained") != []
             or type(receipt.get("removed")) is not int
         ):
@@ -7139,6 +7240,9 @@ def _parser() -> argparse.ArgumentParser:
         ),
         default="",
     )
+    router_pytest.add_argument(
+        "--si9b-acceptance", type=Path, help="Root-authored immutable RouteB accepted capture"
+    )
     router_pytest.add_argument("rest", nargs=argparse.REMAINDER)
     router_gate = commands.add_parser("router-gate", help="both complete legs on the router")
     router_gate.add_argument("--label", required=True)
@@ -7221,7 +7325,13 @@ def _router_job_of(args: argparse.Namespace) -> RouterJob | None:
         return RouterJob("arm64")
     if args.command == "router-pytest":
         return RouterJob(
-            "pytest", args.leg, tuple(_rest(args.rest)), getattr(args, "root_control", "")
+            "pytest",
+            args.leg,
+            tuple(_rest(args.rest)),
+            getattr(args, "root_control", ""),
+            _read_si9b_acceptance(
+                getattr(args, "si9b_acceptance", None), getattr(args, "root_control", "")
+            ),
         )
     if args.command == "router-gate":
         return RouterJob("legs")

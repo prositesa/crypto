@@ -2059,6 +2059,16 @@ ROUTE_B_SOURCE = "tests/unit/deploy/test_si9_route_b_controls.py"
 ROUTE_B_ORACLE_NAMES = frozenset(
     {
         "_si9b_tables",
+        "_si9b_opaque_census",
+        "_si9b_capture_ids",
+        "_si9b_accepted_capture",
+        "_si9b_acceptance_document",
+        "_si9b_accepted_kits",
+        "_si9b_cleanup_binding",
+        "_si9b_acceptance",
+        "_si9b_transfer_foreign",
+        "_si9b_pre_u2_foreign",
+        "_si9b_o6_foreign",
         "_si9b_stat",
         "_si9b_entries",
         "_si9b_dir",
@@ -2077,8 +2087,8 @@ ROUTE_B_ORACLE_NAMES = frozenset(
         "_root_si9b_retire",
     }
 )
-ROUTE_B_ORACLE_AST_SHA256 = "d8a6a15cafb9437dfac8e4c3f90389859a51b276350ffae360ff0581b52fe151"
-ROUTE_B_NATIVE_ASSERTIONS = 53
+ROUTE_B_ORACLE_AST_SHA256 = "0f9fc39432a81f50f912658b98dc269ed3975732c50b6bd395d2ceb7c3ad8af2"
+ROUTE_B_NATIVE_ASSERTIONS = 135
 ROUTE_B_LAYOUT = ("/data/si9b", "/data/si9b-xfer")
 # Each case its own literal timer (ROOT Q6), never enlarged without a measurement.
 ROUTE_B_SECONDS = {"si9b-prepare": 600, "si9b-observe": 90, "si9b-retire": 180}
@@ -2091,7 +2101,7 @@ ROUTE_B_KAT = (
 ROUTE_B_TOOL_SHA256 = {
     "census.sh": "87c6eabcd9e0528c2532abc065febb7adad69ad82677774faa77eb6ddc591ce5",
     "hc.sh": "c9f8011cb803cdd17617b4c38c8375323e88ec8109ffa9d56a4be9dee5a09824",
-    "probe.sh": "465088cdab43097f1e90a3d0f2bdf6bf9299d82168fefb48e7252f015702e227",
+    "probe.sh": "0d9974cdb6d02127161a631f887f86fab353895fea27ad21787538372fbf462a",
     "ready.sh": "4d8be7a6603c8144a6d10da81660eac23c4a5685b17ffd0fe6cc610873b8b71a",
 }
 # Step-4 DATA pins (ROOT Q11), never READY; None is UNMEASURED and refuses every state needing it.
@@ -2254,6 +2264,16 @@ def run_route_b(case: str) -> dict[str, Any]:
     pins = {name: protected_hash(root / name) for name in names}
     namespace, source, kat = _route_b_oracle(work)
     entry = namespace["_root_" + case.replace("-", "_")]
+    acceptance_raw = os.environ.get("SI9B_ACCEPTANCE_JSON", "")
+    acceptance = namespace["_si9b_acceptance"](
+        acceptance_raw,
+        case,
+        {
+            ROUTE_B_SOURCE: source,
+            "scripts/linux_si9_root_control.py": pins["linux_si9_root_control.py"],
+            "scripts/linux_gate.py": pins["linux_gate.py"],
+        },
+    )
     reader = writer = timer = -1
     pid = 0
     reaped = False
@@ -2280,7 +2300,7 @@ def run_route_b(case: str) -> dict[str, Any]:
             try:
                 os.close(timer)
                 os.close(reader)
-                entry(writer)
+                entry(writer, *(() if acceptance is None else (acceptance,)))
                 sys.stdout.flush()
                 sys.stderr.flush()
                 status = 0
@@ -2303,6 +2323,9 @@ def run_route_b(case: str) -> dict[str, Any]:
             "format": ROUTE_B_FORMAT,
             "case": case,
             "qualification": ROUTE_B_QUALIFICATION,
+            "acceptance_sha256": hashlib.sha256(acceptance_raw.encode("ascii")).hexdigest()
+            if acceptance_raw
+            else None,
             "source": pins,
             "oracle_source_sha256": source,
             "kat_sha256": kat,

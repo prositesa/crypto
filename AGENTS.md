@@ -639,6 +639,8 @@ they stay where Claude Code keeps them and on claude.ai.
   verify its reported running state. Do not count queued messages, pending initialization or completed
   agents as active progress. Resume the same ownership and reuse existing evidence.
 
+- Root confirmation after a preview must bind the existing immutable request ID in the same conditional database write; a reusable display code alone cannot identify the earlier preview. Keep internal references/tokens out of terminal output, preserve legacy web semantics, and report uncertain replies without resubmitting the decision.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

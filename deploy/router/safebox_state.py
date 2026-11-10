@@ -106,6 +106,15 @@ _MOUNT_IDENTITY_FIELDS = 4
 _HEX32 = re.compile(r"[0-9a-f]{32}\Z")
 _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 
+_PAIR_DISPLAY = re.compile(
+    r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
+)
+_PAIR_REFERENCE = re.compile(r"prq_[0-9a-f]{16}\Z")
+_PAIR_SOURCES = frozenset({"10.77.0.2", "192.168.0.100"})
+_PAIR_DECISION_WORDS = 3
+_PAIR_DEVICE_MAX = 40
+_PAIR_PENDING_MAX = 3
+
 
 class ImportControlError(ValueError):
     """Fixed local refusal; no key, payload or native error text escapes."""
@@ -1503,3 +1512,264 @@ def open_init_metadata() -> tuple[int, int, int] | None:
     finally:
         _close_owned([fd for fd in descriptors if returned is None or fd not in returned])
     return returned
+
+
+class PairControlError(ValueError):
+    """A fixed Root pairing client refusal; never a raw frame or private value."""
+
+
+def _pair_arguments(arguments: Sequence[str]) -> tuple[str, str | None]:
+    words = tuple(arguments)
+    if any(type(word) is not str for word in words):
+        raise PairControlError("pair arguments refused")
+    if words == ("pair", "list"):
+        return "pair.list", None
+    if (
+        len(words) == _PAIR_DECISION_WORDS
+        and words[0] == "pair"
+        and words[1] in {"approve", "reject"}
+        and _PAIR_DISPLAY.fullmatch(words[2]) is not None
+    ):
+        return "pair." + words[1], words[2]
+    raise PairControlError("pair arguments refused")
+
+
+def _pair_public_row(row: Mapping[str, object]) -> dict[str, object]:
+    display_id, source, device = row.get("display_id"), row.get("source"), row.get("device")
+    if (
+        type(display_id) is not str
+        or _PAIR_DISPLAY.fullmatch(display_id) is None
+        or type(source) is not str
+        or source not in _PAIR_SOURCES
+        or type(device) is not str
+        or not 0 < len(device) <= _PAIR_DEVICE_MAX
+        or not device.isascii()
+        or not device.isprintable()
+    ):
+        raise PairControlError("pair public reply refused")
+    return {"display_id": display_id, "source": source, "device": device}
+
+
+def _pair_rows(payload: Mapping[str, object]) -> tuple[dict[str, object], ...]:
+    if type(payload) is not dict or set(payload) != {"pending"}:
+        raise PairControlError("pair list refused")
+    pending = payload["pending"]
+    if type(pending) is not list or len(pending) > _PAIR_PENDING_MAX:
+        raise PairControlError("pair list refused")
+    result: list[dict[str, object]] = []
+    codes: set[str] = set()
+    references: set[str] = set()
+    for row in pending:
+        if type(row) is not dict or set(row) != {
+            "display_id",
+            "source",
+            "device",
+            "age_s",
+            "expected_ref",
+        }:
+            raise PairControlError("pair list fields refused")
+        public = _pair_public_row(row)
+        age, reference, code = row["age_s"], row["expected_ref"], row["display_id"]
+        if (
+            type(age) is not int
+            or age < 0
+            or type(reference) is not str
+            or _PAIR_REFERENCE.fullmatch(reference) is None
+            or type(code) is not str
+            or code in codes
+            or reference in references
+        ):
+            raise PairControlError("pair list identity refused")
+        codes.add(code)
+        references.add(reference)
+        result.append({**public, "age_s": age, "expected_ref": reference})
+    return tuple(result)
+
+
+def _pair_decision(
+    payload: Mapping[str, object], verb: str, preview: Mapping[str, object]
+) -> dict[str, object]:
+    if (
+        type(payload) is not dict
+        or type(verb) is not str
+        or verb not in {"pair.approve", "pair.reject"}
+    ):
+        raise PairControlError("pair decision refused")
+    if set(payload) == {"refused"}:
+        if type(payload["refused"]) is not str or payload["refused"] not in {"UNKNOWN", "ARGS"}:
+            raise PairControlError("pair refusal refused")
+        return dict(payload)
+    if set(payload) != {"decision", "display_id", "source", "device"}:
+        raise PairControlError("pair decision fields refused")
+    public = _pair_public_row(payload)
+    expected = "APPROVED" if verb == "pair.approve" else "REJECTED"
+    if (
+        type(payload["decision"]) is not str
+        or payload["decision"] != expected
+        or any(public[name] != preview[name] for name in public)
+    ):
+        raise PairControlError("pair decision identity refused")
+    return {"decision": expected, **public}
+
+
+def _pair_exchange(
+    channel: socket.socket, payload: Mapping[str, object], clock: Clock, verb: str
+) -> dict[str, object]:
+    """One plain Root frame: no descriptor transfer, retry or EOF wait on the persistent server."""
+    if (
+        type(payload) is not dict
+        or type(verb) is not str
+        or verb not in {"pair.list", "pair.approve", "pair.reject"}
+    ):
+        raise PairControlError("pair exchange refused")
+    if (verb == "pair.list" and payload) or (
+        verb != "pair.list"
+        and (
+            set(payload) != {"display_id", "expected_ref"}
+            or type(payload["display_id"]) is not str
+            or _PAIR_DISPLAY.fullmatch(payload["display_id"]) is None
+            or type(payload["expected_ref"]) is not str
+            or _PAIR_REFERENCE.fullmatch(payload["expected_ref"]) is None
+        )
+    ):
+        raise PairControlError("pair decision arguments refused")
+    body = canonical({"v": 1, "verb": verb, "payload": payload})[:-1]
+    if not 0 < len(body) <= FRAME_LIMIT:
+        raise PairControlError("pair frame refused")
+    frame = len(body).to_bytes(4, "big") + body
+    previous = _now(clock)
+    deadline = previous + FRAME_NS
+    sent = 0
+    while sent < len(frame):
+        now = _now(clock, previous)
+        if now >= deadline:
+            raise PairControlError("pair frame deadline")
+        previous = now
+        channel.settimeout((deadline - now) / 1_000_000_000)
+        count = channel.send(frame[sent:])
+        if count <= 0:
+            raise PairControlError("pair frame incomplete")
+        sent += count
+    if _now(clock, previous) >= deadline:
+        raise PairControlError("pair frame deadline")
+    channel.settimeout(IDLE_SECONDS)
+    first = _reply_piece(channel, 1)
+    if not first:
+        raise PairControlError("pair outcome unconfirmed")
+    reader = _ReplyReader(channel, clock, _now(clock))
+    size = int.from_bytes(first + reader.exact(3), "big")
+    if not 0 < size <= FRAME_LIMIT:
+        raise PairControlError("pair reply size refused")
+    value = parse(reader.exact(size) + b"\n")
+    if (
+        set(value) != {"v", "verb", "payload"}
+        or type(value["v"]) is not int
+        or value["v"] != 1
+        or type(value["verb"]) is not str
+        or value["verb"] != verb
+        or type(value["payload"]) is not dict
+    ):
+        raise PairControlError("pair reply refused")
+    return value["payload"]
+
+
+def _pair_current(
+    live_role: Callable[[], Mapping[str, object]],
+    role: Mapping[str, object],
+    root: Mapping[str, object],
+    mount: list[str],
+) -> None:
+    if (
+        dict(live_role()) != role
+        or _stamp(os.getpid(), ROOT_UID) != root
+        or _state_mount() != mount
+    ):
+        raise PairControlError("pair owner changed")
+
+
+def _pair_call(
+    verb: str,
+    payload: dict[str, object],
+    *,
+    clock: Clock,
+    live_role: Callable[[], Mapping[str, object]],
+    role: Mapping[str, object],
+    custody: tuple[Mapping[str, object], list[str]],
+    daemon: Mapping[str, object] | None,
+) -> tuple[dict[str, object], dict[str, object]]:
+    root, mount = custody
+    _pair_current(live_role, role, root, mount)
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as channel:
+        channel.settimeout(IDLE_SECONDS)
+        channel.connect(ADDRESS)
+        observed = _peer(channel, role)
+        if root["namespace"] != observed["namespace"] or (
+            daemon is not None and observed != daemon
+        ):
+            raise PairControlError("pair daemon changed")
+        answer = _pair_exchange(channel, payload, clock, verb)
+        _pair_current(live_role, role, root, mount)
+        if _peer(channel, role) != observed:
+            raise PairControlError("pair daemon changed")
+    return answer, observed
+
+
+def run_pair(
+    arguments: Sequence[str],
+    *,
+    clock: Clock,
+    live_role: Callable[[], Mapping[str, object]],
+    basis: bytes,
+) -> int:
+    """Preview public pairing DATA, then decide only that original request after Root's y/n."""
+    verb, display_id = _pair_arguments(arguments)
+    if sys.platform != "linux" or os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0):
+        raise PairControlError("pair operator refused")
+    _basis_bytes(basis)
+    role, root, mount = dict(live_role()), _stamp(os.getpid(), ROOT_UID), _state_mount()
+    try:
+        raw, daemon = _pair_call(
+            "pair.list",
+            {},
+            clock=clock,
+            live_role=live_role,
+            role=role,
+            custody=(root, mount),
+            daemon=None,
+        )
+        rows = _pair_rows(raw)
+        if verb == "pair.list":
+            public = [
+                {key: value for key, value in row.items() if key != "expected_ref"} for row in rows
+            ]
+            sys.stdout.write(canonical({"pending": public}).decode("ascii"))
+            return 0
+        found = [row for row in rows if row["display_id"] == display_id]
+        if len(found) != 1:
+            sys.stderr.write("PAIR_REQUEST_UNAVAILABLE\n")
+            return 78
+        preview = found[0]
+        sys.stdout.write(canonical(_pair_public_row(preview)).decode("ascii"))
+        sys.stdout.write("Confirm [y/n]: ")
+        sys.stdout.flush()
+        if sys.stdin.readline(3) not in {"y\n", "Y\n", "y\r\n", "Y\r\n"}:
+            sys.stdout.write("CANCELLED\n")
+            return 1
+        raw, _same = _pair_call(
+            verb,
+            {"display_id": preview["display_id"], "expected_ref": preview["expected_ref"]},
+            clock=clock,
+            live_role=live_role,
+            role=role,
+            custody=(root, mount),
+            daemon=daemon,
+        )
+        answer = _pair_decision(raw, verb, preview)
+        if "refused" in answer:
+            sys.stderr.write("PAIR_REQUEST_UNAVAILABLE\n")
+            return 78
+        sys.stdout.write(canonical(answer).decode("ascii"))
+    except (OSError, ValueError, RuntimeError):
+        sys.stderr.write("PAIR_RESULT_UNCONFIRMED\n")
+        return 78
+    return 0

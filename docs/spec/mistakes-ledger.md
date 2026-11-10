@@ -289,3 +289,7 @@ The first call-cost probe added a default underscore keyword to an existing pyte
 ### 2026-11-10 Root/UID/Recon: rendered kit prose retained an old image tag
 
 Current record/manifests correctly bound c4/9d92, but the reused renderer hardcoded old8e in the README Image binding. Root found it after source-only review9e; no operator ACK/transport occurred. Preserved originalZIP261e/draft. Root successor derives prose from pinned record.tag and checks README/stage1/final/record agreement before ZIP. Only metadata/output path changed; all14RSC raw bytes and16 renderer functions remain exact. NewZIP15b107/stage1raw3f8e/final0499/proof741e; no code/test/image/native replay or execution grant.
+
+### 2026-11-10 Root: measure RouterOS getter types and restrict output
+
+U0 container detail unexpectedly included env-current; later broad detail was replaced before execution by allowlisted identity/path getters. No private key or secret value was copied to this ledger. The kit example status getter was tested and RouterOS refused it; actual completion and values instead show running=true and stopped=nil on the same running carrier. Actual directory file ID is opaque and differs from container HEX IDs. Results and failed getter retained in ignored structured U0 projection; health blank is not a pass. Subsequent kit must use measured fields/types, preserve stopped U1 requirement and maintain log4096 floor despite actual1000. No Root ACK, transport or RouterOS change occurred.

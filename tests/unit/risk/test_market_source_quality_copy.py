@@ -396,24 +396,71 @@ def test_actual_store_invocation_winner_does_not_publish_the_displaced_candidate
     assert previous_invocation is not None
     assert previous is not None
     finance = world.finance()
+    displaced: list[quality_source._ProducerInvocation] = []
 
     def displace() -> None:
-        assert store._quality_source_invocation is not previous_invocation
+        current = store._quality_source_invocation
+        assert type(current) is quality_source._ProducerInvocation
+        assert current is not previous_invocation
+        # The genuine new pass closes old provenance BEFORE this hostile
+        # ended-invocation displacement. It is not a genuine financial winner.
+        closed = world.bundle.repository._capture_root().market
+        assert closed is not None
+        assert closed.observations.quality is None
+        assert owned_source._market_blocked(closed, _SourceFamily.QUALITY, ("PASS",))
+        displaced.append(current)
         store._quality_source_invocation = previous_invocation
 
-    with _watch_copies(displace):
+    with _watch_copies(displace) as observed:
         world.hub._publisher.run_pass()
     displaced_market = world.bundle.repository._capture_root().market
     assert displaced_market is not None
-    assert displaced_market.observations.quality is previous
+    assert displaced_market.observations.quality is None
+    assert owned_source._market_blocked(displaced_market, _SourceFamily.QUALITY, ("PASS",))
+    fence = displaced_market.fences
+    assert type(fence) is owned_source._MarketFence
+    assert (fence.closed, fence.kind is quality_source.MarketControlKind.QUALITY_CLOSED) == (
+        True,
+        True,
+    )
+    assert (
+        observed.starts,
+        observed.calls,
+        observed.returns,
+        observed.terminal,
+        observed.unexpected,
+    ) == (1, 0, [], False, False)
+    assert len(displaced) == 1
+    assert (previous_invocation.ended, displaced[0].aborted, displaced[0].ended) == (
+        True,
+        True,
+        True,
+    )
     assert world.finance() == finance
     assert store._quality_candidate is None
     assert store._source_operations._active == 0
     assert all(slot.pending is None for slot in store._source_operations._slots.values())
-    world.hub._publisher.run_pass()
+    assert store._source_operations._slots[(_SourceFamily.QUALITY, ("PASS",))].closed
+    with _watch_copies() as recovered:
+        world.hub._publisher.run_pass()
     restored_market = world.bundle.repository._capture_root().market
     assert restored_market is not None
+    assert restored_market.observations.quality is not None
     assert restored_market.observations.quality is not previous
+    assert not owned_source._market_blocked(restored_market, _SourceFamily.QUALITY, ("PASS",))
+    assert (recovered.calls, recovered.returns, recovered.unexpected) == (
+        ORIGINAL_WINDOW_COPIES,
+        [MarketSourcePublishStatus.PUBLISHED],
+        False,
+    )
+    assert type(store._quality_source_invocation) is quality_source._ProducerInvocation
+    assert (
+        store._quality_source_invocation is not previous_invocation,
+        store._quality_source_invocation.ended,
+        store._quality_source_invocation.aborted,
+    ) == (True, True, False)
+    assert not store._source_operations._slots[(_SourceFamily.QUALITY, ("PASS",))].closed
+    assert world.finance() == finance
 
 
 _COLD_QUALITY_ORIGIN = r"""

@@ -24,7 +24,7 @@ from trader.recon.recovery import (
 )
 from trader.risk.memory_store import PreparedStateEvents
 from trader.risk.native_paper import NativePaperMachineSnapshot
-from trader.store.repos.paper import _NativeFlatHistory
+from trader.store.repos.paper import _DECLARE_NATIVE_OPERATING_RECOVERY, _NativeFlatHistory
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import TERMINAL, OrderRecord, PendingOp
@@ -40,6 +40,7 @@ if TYPE_CHECKING:
     import asyncio
     from collections.abc import Callable
 
+    from trader.adapters.paper.venue import PaperVenue
     from trader.recon.recovery import BookFacts
     from trader.risk.memory_store import AdmissionStamp
     from trader.risk.native_paper import NativePaperRiskRepository
@@ -139,7 +140,7 @@ class NativePaperRecoveryCut:
     controller: object
     clock: Clock
     configuration: object
-    venues: tuple[object, ...]
+    venues: tuple[PaperVenue, ...]
     venue_inputs: tuple[tuple[object, ...], ...]
     observation: NativePaperRecoveryObservation
     unit_json: bytes
@@ -414,3 +415,18 @@ def prepare_operating_recovery(cut: NativePaperRecoveryCut) -> PreparedStateEven
     return PreparedStateEvents(
         observed.expected, tuple(row.state for row in transitions), tuple(records)
     )
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class NativePaperRecoveryOperations:
+    """Only the Store defining completion authenticates these finite DATA operations."""
+
+    observation: type[NativePaperRecoveryObservation]
+    cut: type[NativePaperRecoveryCut]
+    prepare: Callable[[NativePaperRecoveryCut], PreparedStateEvents]
+    check: Callable[[object], None]
+    fields: tuple[str, ...]
+    observation_fields: tuple[str, ...]
+
+
+_NATIVE_OPERATING_RECOVERY_COMPLETION = _DECLARE_NATIVE_OPERATING_RECOVERY()

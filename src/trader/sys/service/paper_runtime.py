@@ -12,6 +12,7 @@ import weakref
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from threading import Event, Thread
+from types import FunctionType
 from typing import TYPE_CHECKING, cast
 
 from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
@@ -459,6 +460,34 @@ class NativePaperRuntime:
         self._current()
         return cast("tuple[RiskState, ...]", result)
 
+    async def restore_operating_risk(self, *, deadline_ns: int) -> tuple[RiskState, ...]:
+        """Ask the original Source for current physical recovery, never a ready flag."""
+        _require_native_paper_system_execution(
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
+        )()
+        self._current()
+        self.require_started_repository()
+        paper = self._paper
+        if type(paper) is not PaperRepository or paper._native_flat_ports is None:  # noqa: SLF001 -- Same defining-issued original Source declaration.
+            raise RuntimeError("PAPER_RUNTIME_ORIGINAL_OPERATING_SOURCE_REQUIRED")
+        ports = paper._native_flat_ports  # noqa: SLF001
+        _NATIVE_FLAT_PORTS_CANONICAL(ports)
+        for name, fn, code, namespace, bound in tuple.__getitem__(ports, 4):
+            if (
+                type(fn) is not FunctionType
+                or fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                or (vars(tuple.__getitem__(ports, 0)).get(name) if bound else namespace.get(name))
+                is not fn
+            ):
+                raise RuntimeError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        tuple.__getitem__(ports, 1)(self._open_source)
+        result = await dict(tuple.__getitem__(ports, 3))["restore_operating_state"](
+            self._open_source, self, deadline_ns=deadline_ns
+        )
+        self._current()
+        return cast("tuple[RiskState, ...]", result)
+
     async def _observe(  # noqa: C901, PLR0912, PLR0915 -- Keep original retained-job capture and its single physical failure boundary; SYSTEM adds one typed horizon.
         self,
         operation: Callable[[], object],
@@ -486,6 +515,13 @@ class NativePaperRuntime:
             bound = work._capture.read_deadline_ns  # noqa: SLF001
             if bound is not None:
                 deadline = min(deadline, bound)
+        elif type(work) is NativePaperWork and work._kind is NativePaperWorkKind.STATE:  # noqa: SLF001 -- An operating cut may only restrict the existing registered report window.
+            work._issued()  # noqa: SLF001 -- Original registered capture before reading its optional bound.
+            if work._capture.operating_state is not None:  # noqa: SLF001
+                bound = work._capture.operating_deadline_ns  # noqa: SLF001
+                if type(bound) is not int:
+                    raise RuntimeError("PAPER_OPERATING_STATE_ISSUED_HORIZON_REQUIRED")
+                deadline = min(deadline, bound)
         if work is not None:
             repository = self.repository
             if repository is None or repository._publisher is None:  # noqa: SLF001 -- Original issued work/Store receipt custody.
@@ -499,6 +535,29 @@ class NativePaperRuntime:
                 _require_native_paper_system_execution(
                     _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_bind_system_execution"
                 )(work, self)
+            except BaseException:
+                self._revoke_exposure()
+                self._begin_retirement()
+                raise
+            finally:
+                gate.set()
+        elif (
+            type(work) is NativePaperWork
+            and work._kind is NativePaperWorkKind.STATE  # noqa: SLF001 -- Distinct original registered STATE, never a SYSTEM execution loan.
+            and work._capture.operating_state is not None  # noqa: SLF001
+        ):
+            self._check_system_workers()
+            gate = Event()
+            self._job.start(
+                lambda: self._run_operating(work, operation, gate), deadline_ns=deadline
+            )
+            try:
+                # Existing defining completion checks the exact Work class,
+                # new methods and Code BEFORE selecting its STATE-only binder.
+                _require_native_paper_system_execution(
+                    _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_system_execution_current"
+                )
+                NativePaperWork._bind_operating_execution(work, self)  # noqa: SLF001 -- Caller-only binding of this actual pending job.
             except BaseException:
                 self._revoke_exposure()
                 self._begin_retirement()
@@ -587,6 +646,20 @@ class NativePaperRuntime:
                     _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_leave_system_execution"
                 )(token)
         except BaseException as failure:  # noqa: BLE001 -- Original physical error transported to its actual observer.
+            return _Outcome(error=failure)
+
+    @staticmethod
+    def _run_operating(
+        work: NativePaperWork, operation: Callable[[], object], gate: Event
+    ) -> _Outcome:
+        gate.wait()
+        try:
+            _require_native_paper_system_execution(
+                _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_system_execution_current"
+            )
+            NativePaperWork._operating_execution_current(work)  # noqa: SLF001 -- No copied Context or SYSTEM grant; actual retained STATE worker only.
+            return NativePaperRuntime._run(operation)
+        except BaseException as failure:  # noqa: BLE001 -- Preserve the actual physical exception for its original observer.
             return _Outcome(error=failure)
 
     @staticmethod
@@ -766,3 +839,9 @@ _NATIVE_FLAT_RUNTIME_DECLARATION = (
 
 # Defining-module completion: no caller-supplied type, callback or horizon.
 _NATIVE_PAPER_PREPARATION_METADATA = _declare_native_paper_preparation_runtime()
+
+
+# Capture the original issued metadata body at its actual defining EOF.
+_NATIVE_OPERATING_RUNTIME_COMPLETION = _require_native_paper_system_execution(
+    _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_declare_operating_runtime"
+)()

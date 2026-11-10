@@ -66,15 +66,18 @@ from trader.risk.native_paper import (
     _JOURNAL_ISSUER_CLASS,
     _NATIVE_PAPER_JOURNAL_ORIGINALS,
     _NATIVE_PAPER_READ_ORIGINALS,
+    _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION,
     _economic_backend_originals,
     _journal_issuer_definition,
     _journal_repository_definition,
     _native_paper_issuer,
     _OriginCheck,
+    _require_native_paper_system_execution,
 )
 from trader.risk.paper_config import _native_configuration_source
 from trader.risk.paper_prepared import _entry_plan_metadata, _runtime_capture, _surface
 from trader.risk.prepared import _fingerprint
+from trader.store.repos.base import RepositoryError
 from trader.store.repos.paper import (
     _DECLARE_NATIVE_FLAT_SOURCE,
     _NATIVE_FLAT_CHECK_HISTORY,
@@ -92,6 +95,7 @@ from trader.store.runtime import (
     ConfigurationGeneration,
     ExecutionStoreRuntime,
 )
+from trader.sys.service import paper_recovery
 from trader.sys.service.paper_configuration import (
     _SETTINGS_VALUE_IDENTITY,
     NativePaperConfiguration,
@@ -178,17 +182,20 @@ if TYPE_CHECKING:
     from trader.execution.engine import ExecEngine
     from trader.execution.intake import IntakeResult
     from trader.execution.settings_writes import SettingAuditEntry
+    from trader.risk.memory_store import _Root
     from trader.risk.native_paper import (
         NativePaperMachineSnapshot,
         NativePaperRiskRepository,
         NativePaperWork,
         PaperPrimaryEffectDebt,
     )
+    from trader.risk.paper_prepared import _RuntimeMetadata
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_financial import PaperFinancialRepository
     from trader.store.writer_thread import WriterThread
     from trader.sys.service.paper_order_records import _ActorOwner, _SystemStage
     from trader.sys.service.paper_plans import _Owners
+    from trader.sys.service.retained_job import RetainedJob
     from trader_domain.risk_records import RiskEventRecord, RiskStateRecord
 
 
@@ -304,6 +311,27 @@ class _RuntimeBinding:
     economic: _EconomicBinding | None = None
     restored_history: _NativeFlatHistory | None = None
     restored_cut: NativePaperFundingCut | None = None
+    operating_pending: dict[
+        asyncio.Task[object], tuple[_OperatingRecoveryPending, tuple[object, ...]]
+    ] = field(default_factory=dict)
+    operating_cuts: dict[paper_recovery.NativePaperRecoveryCut, tuple[object, ...]] = field(
+        default_factory=dict
+    )
+
+
+@dataclass(slots=True)
+class _OperatingRecoveryPending:
+    """Retained preparation/Writer debt, separate from every economic grant."""
+
+    runtime: NativePaperRuntime
+    caller: asyncio.Task[object]
+    deadline_ns: int
+    metadata: _RuntimeMetadata
+    storage: dict[str, object]
+    job: object
+    resources: AsyncExitStack = field(default_factory=AsyncExitStack)
+    revoked: bool = False
+    error: BaseException | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -3601,11 +3629,504 @@ class NativePaperFinancialSource:
         _NATIVE_FLAT_CHECK_HISTORY(_paper(binding), cut.history, writer)
         return TypeAdapter(PreparedStateEvents).validate_json(cut.unit_json, strict=True)
 
+    @staticmethod
+    def _operating_definition(
+        source: NativePaperFinancialSource, *, allow_closed: bool = False
+    ) -> paper_recovery.NativePaperRecoveryOperations:
+        """The existing physical issuer authenticates the Store guard BEFORE invocation."""
+        _economic_backend_originals()
+        _require_native_paper_system_execution(
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
+        )()
+        if allow_closed:
+            origin = _CHECK_SOURCE(source, allow_closed=True)
+            if len(origin.bound) != 1:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED"
+                )
+            binding = origin.bound[0]
+        else:
+            _origin, binding = _bound(source)
+        paper = _paper(binding)
+        issuer = _native_paper_issuer()
+        if type(paper) is not issuer.kind:
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        backend = object.__getattribute__(paper, "__dict__").get("_native_backend")
+        issuer._authenticate(paper, backend, _OriginCheck.PHYSICAL)
+        original = next(
+            (
+                fn
+                for name, fn, _code, _globals, bound in issuer.economic
+                if name == "_NATIVE_OPERATING_RECOVERY_CANONICAL" and not bound
+            ),
+            None,
+        )
+        module = sys.modules.get("trader.sys.service.paper_recovery")
+        if (
+            type(original) is not FunctionType
+            or type(module) is not ModuleType
+            or module is not paper_recovery
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        try:
+            return cast(
+                "paper_recovery.NativePaperRecoveryOperations",
+                original(vars(module).get("_NATIVE_OPERATING_RECOVERY_COMPLETION")),
+            )
+        except RepositoryError as error:
+            raise NativePaperFinancialUnavailableError(str(error)) from error
+
+    @staticmethod
+    def _operating_pending_current(
+        source: NativePaperFinancialSource, pending: _OperatingRecoveryPending
+    ) -> None:
+        _economic_originals()
+        _require_native_paper_system_execution(
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
+        )()
+        origin, binding = _task(source)
+        task = asyncio.current_task()
+        if task is None:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            )
+        NativePaperFinancialSource._operating_pending_issued(binding, task, pending)
+        if (
+            pending.runtime is not binding.runtime()
+            or pending.revoked
+            or pending.error is not None
+            or origin.clock.monotonic_ns() >= pending.deadline_ns
+            or pending.caller.cancelled()
+            or pending.caller.cancelling()
+        ):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            )
+
+    @staticmethod
+    def _operating_pending_issued(
+        binding: _RuntimeBinding, task: asyncio.Task[object], pending: _OperatingRecoveryPending
+    ) -> None:
+        _economic_originals()
+        row = binding.operating_pending.get(task)
+        if (
+            type(pending) is not _OperatingRecoveryPending
+            or row is None
+            or row[0] is not pending
+            or any(
+                left is not right
+                for left, right in zip(
+                    row[1],
+                    (
+                        pending.runtime,
+                        pending.caller,
+                        pending.deadline_ns,
+                        pending.metadata,
+                        pending.storage,
+                        pending.job,
+                        pending.resources,
+                    ),
+                    strict=True,
+                )
+            )
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+
+    @staticmethod
+    def _operating_observed(task: asyncio.Task[tuple[RiskState, ...]]) -> None:
+        # Retrieve an orphaned original outcome; no retry or synthetic success.
+        if not task.cancelled():
+            task.exception()
+
+    async def restore_operating_state(
+        self, runtime: NativePaperRuntime, *, deadline_ns: int
+    ) -> tuple[RiskState, ...]:
+        """Retain the actual census/STATE task; cancellation never releases its locks."""
+        _economic_originals()
+        NativePaperFinancialSource._operating_definition(self)
+        origin, binding = _bound(self)
+        caller = asyncio.current_task()
+        if (
+            binding.runtime() is not runtime
+            or asyncio.get_running_loop() is not binding.loop
+            or caller is None
+            or type(deadline_ns) is not int
+            or origin.clock.monotonic_ns() >= deadline_ns
+            or binding.task is not None
+            or binding.initial_cuts
+            or binding.operating_pending
+            or binding.operating_cuts
+            or (
+                binding.economic is not None
+                and (
+                    binding.economic.operations
+                    or binding.economic.market_pending
+                    or binding.economic.issued
+                )
+            )
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        repository = runtime.require_started_repository()
+        _kind, capture, _storage, _check = _require_native_paper_system_execution(
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
+        )()
+        actual, metadata, storage, *_rest = capture(repository)
+        if actual is not runtime:
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        pending = _OperatingRecoveryPending(
+            runtime,
+            cast("asyncio.Task[object]", caller),
+            deadline_ns,
+            metadata,
+            storage,
+            storage["_job"],
+        )
+        task = asyncio.create_task(self._restore_operating_owned(pending))
+        binding.operating_pending[task] = (
+            pending,
+            (runtime, caller, deadline_ns, metadata, storage, pending.job, pending.resources),
+        )
+        task.add_done_callback(NativePaperFinancialSource._operating_observed)
+        try:
+            return await asyncio.shield(task)
+        except BaseException:
+            pending.revoked = True
+            raise
+
+    def _issue_operating_cut(
+        self,
+        pending: _OperatingRecoveryPending,
+        history: _NativeFlatHistory,
+        read_result: tuple[
+            WriterConnection,
+            NativePaperMachineSnapshot,
+            tuple[PaperPrimaryEffectDebt, ...],
+            tuple[DispatchKey, ...],
+        ],
+        before: _Root,
+    ) -> paper_recovery.NativePaperRecoveryCut:
+        _economic_originals()
+        origin, binding = _task(self)
+        NativePaperFinancialSource._operating_pending_current(self, pending)
+        runtime = pending.runtime
+        repository = runtime.require_started_repository()
+        _journal_repository_definition(repository)
+        task = asyncio.current_task()
+        if task is None:
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        writer, machine, effects, unresolved = read_result
+        if repository.machine_snapshot() is not machine:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            )
+        for venue, saved in zip(binding.venues, history.latest, strict=True):
+            _initial_local_state(venue, saved)
+        now = RepositoryClock(repository).now_utc_ns()
+        if now is None or repository._capture_root() is not before:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            )
+        book = before.books[RiskBook.PAPER]
+        operations = NativePaperFinancialSource._operating_definition(self)
+        observation = operations.observation(
+            history,
+            machine,
+            repository._current(before, RiskBook.PAPER),
+            book.states,
+            tuple(book.cash_holds),
+            effects,
+            unresolved,
+            now,
+        )
+        arguments = (
+            self,
+            runtime,
+            repository,
+            before,
+            task,
+            writer,
+            repository._clock_controller,
+            origin.clock,
+            repository._configuration,
+            tuple(binding.venues),
+            tuple(_initial_venue_inputs(venue) for venue in binding.venues),
+            observation,
+        )
+        candidate = operations.cut(*arguments, b"", pending.deadline_ns)
+        unit = operations.prepare(candidate)
+        raw = canonical_bytes(
+            TypeAdapter(PreparedStateEvents).dump_python(
+                unit, mode="json", exclude_computed_fields=True
+            )
+        )
+        cut = operations.cut(*arguments, raw, pending.deadline_ns)
+        # Authenticate class/slots/hash BEFORE registry membership or fields.
+        operations.check(cut)
+        binding.operating_cuts[cut] = (
+            tuple(getattr(cut, name) for name in operations.fields),
+            tuple(getattr(observation, name) for name in operations.observation_fields),
+        )
+        return cut
+
+    async def _retire_operating_recovery(
+        self, pending: _OperatingRecoveryPending, cut: paper_recovery.NativePaperRecoveryCut | None
+    ) -> None:
+        _economic_originals()
+        origin = _CHECK_SOURCE(self, allow_closed=True)
+        if len(origin.bound) != 1:
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        binding = origin.bound[0]
+        task = asyncio.current_task()
+        if task is None:
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        NativePaperFinancialSource._operating_pending_issued(binding, task, pending)
+        runtime, paper = pending.runtime, _paper(binding)
+        kind, _capture, storage_operation, check_metadata = _require_native_paper_system_execution(
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
+        )()
+        if type(pending.metadata) is not kind:
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        storage = storage_operation(pending.metadata, runtime)
+        check_metadata(pending.metadata)
+        if storage is not pending.storage or storage.get("_job") is not pending.job:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            )
+        surfaces = pending.metadata.system_worker
+        if surfaces is None or type(pending.job) is not surfaces[0].cls:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            )
+        for surface in surfaces:
+            surface.check()
+        job = cast("RetainedJob[object]", pending.job)
+        # A terminal callback is not executor reap. On withdrawal the
+        # original retirement owns that barrier before these locks release.
+        if (storage.get("_closed") is True or job.uncollected) and not job.physical_reaped:
+            retire = dict(pending.metadata.runtime.slots).get("_begin_retirement")
+            if type(retire) is not FunctionType:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED"
+                )
+            await asyncio.shield(retire(runtime))
+            if not job.physical_reaped:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_RECOVERY_PHYSICAL_RETIREMENT_DEBT"
+                )
+        await paper.owner.run(lambda writer: _economic_barrier(paper, writer))
+        operations = NativePaperFinancialSource._operating_definition(self, allow_closed=True)
+        if cut is not None:
+            operations.check(cut)
+        await pending.resources.aclose()
+        if cut is not None:
+            binding.operating_cuts.pop(cut, None)
+        binding.task = None
+        binding.operating_pending.pop(task, None)
+
+    async def _read_operating_recovery(
+        self, pending: _OperatingRecoveryPending
+    ) -> paper_recovery.NativePaperRecoveryCut:
+        _economic_originals()
+        origin, binding = _task(self)
+        NativePaperFinancialSource._operating_pending_current(self, pending)
+        runtime = pending.runtime
+        paper = _paper(binding)
+        repository = runtime.require_started_repository()
+        NativePaperFinancialSource._operating_pending_current(self, pending)
+        await pending.resources.enter_async_context(repository.admission(RiskBook.PAPER))
+        NativePaperFinancialSource._operating_pending_current(self, pending)
+        await _core_generation(origin)
+        expected_scopes = tuple(row.scope for row in origin.settings_by_scope)
+        if tuple(venue.scope for venue in binding.venues) != expected_scopes:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            )
+        for venue in binding.venues:
+            _initial_venue_inputs(venue)
+            _venue(self, venue)
+            await pending.resources.enter_async_context(venue._lock)
+            NativePaperFinancialSource._operating_pending_current(self, pending)
+            _venue(self, venue)
+        history = await _NATIVE_FLAT_HISTORY(paper)
+        NativePaperFinancialSource._operating_pending_current(self, pending)
+        _journal_repository_definition(repository)
+        before = repository._capture_root()
+
+        def read(
+            writer: WriterConnection,
+        ) -> tuple[
+            WriterConnection,
+            NativePaperMachineSnapshot,
+            tuple[PaperPrimaryEffectDebt, ...],
+            tuple[DispatchKey, ...],
+        ]:
+            machine, effects, unresolved = _economic_store_method(
+                paper, "_read_native_operating_recovery"
+            )(paper, writer, history, repository)
+            return writer, machine, effects, unresolved
+
+        writer, machine, effects, unresolved = await paper.owner.run(read)
+        NativePaperFinancialSource._operating_pending_current(self, pending)
+        _economic_originals()
+        return NativePaperFinancialSource._issue_operating_cut(
+            self, pending, history, (writer, machine, effects, unresolved), before
+        )
+
+    async def _restore_operating_owned(
+        self, pending: _OperatingRecoveryPending
+    ) -> tuple[RiskState, ...]:
+        _economic_originals()
+        # close() retains this exact pending binding. Even withdrawal before
+        # the first admission await must reach the original cleanup/barrier.
+        origin = _CHECK_SOURCE(self, allow_closed=True)
+        if len(origin.bound) != 1:
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        binding = origin.bound[0]
+        task = asyncio.current_task()
+        if task is None:
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        NativePaperFinancialSource._operating_pending_issued(binding, task, pending)
+        runtime = pending.runtime
+        binding.task = weakref.ref(cast("asyncio.Task[object]", task))
+        cut = None
+        result = None
+        error = None
+        try:
+            _economic_originals()
+            cut = await NativePaperFinancialSource._read_operating_recovery(self, pending)
+            repository = runtime.require_started_repository()
+            NativePaperFinancialSource._operating_pending_current(self, pending)
+            _journal_repository_definition(repository)
+            result = await repository._restore_operating_async(cut, deadline_ns=pending.deadline_ns)
+            NativePaperFinancialSource._operating_pending_current(self, pending)
+            await _core_generation(origin)
+        except BaseException as failure:  # noqa: BLE001 -- Retain the original interrupt/outcome until the actual physical barrier retires.
+            error = failure
+        try:
+            _economic_originals()
+            await NativePaperFinancialSource._retire_operating_recovery(self, pending, cut)
+        except BaseException as cleanup_error:  # noqa: BLE001 -- A cleanup failure remains debt; never masks the original physical outcome.
+            pending.error = cleanup_error
+            if error is None:
+                error = cleanup_error
+        if error is not None:
+            raise error
+        if result is None:
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ACTUAL_STATE_FULL_REQUIRED")
+        return result.states_after
+
+    def operating_state_unit(
+        self, cut: object, work: NativePaperWork, writer: WriterConnection
+    ) -> PreparedStateEvents:
+        """Same issued physical census on the real Writer, before calculation and FULL."""
+        _economic_originals()
+        operations = NativePaperFinancialSource._operating_definition(self)
+        try:
+            operations.check(cut)
+        except RepositoryError as error:
+            raise NativePaperFinancialUnavailableError(str(error)) from error
+        origin, binding = _bound(self)
+        if type(cut) is not operations.cut:
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ISSUED_CUT_REQUIRED")
+        original = binding.operating_cuts.get(cut)
+        if original is None:
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ISSUED_CUT_REQUIRED")
+        actual = tuple(getattr(cut, name) for name in operations.fields)
+        observed = cut.observation
+        if (
+            type(observed) is not operations.observation
+            or any(
+                left is not right
+                for left, right in zip(cast("tuple[object, ...]", original[0]), actual, strict=True)
+            )
+            or any(
+                left is not right
+                for left, right in zip(
+                    cast("tuple[object, ...]", original[1]),
+                    tuple(getattr(observed, name) for name in operations.observation_fields),
+                    strict=True,
+                )
+            )
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        captured = cut
+        pending_entry = binding.operating_pending.get(captured.task)
+        if pending_entry is None:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            )
+        pending = pending_entry[0]
+        NativePaperFinancialSource._operating_pending_issued(binding, captured.task, pending)
+        if (
+            pending.revoked
+            or pending.error is not None
+            or captured.source is not self
+            or binding.runtime() is not captured.runtime
+            or binding.task is None
+            or binding.task() is not captured.task
+            or captured.repository is not work._owner
+            or captured.before is not work._before
+            or captured.task is not work._task
+            or captured.writer is not writer
+            or captured.controller is not work._controller
+            or captured.clock is not work._clock
+            or captured.clock is not origin.clock
+            or captured.configuration is not work._config
+            or work._capture.operating_state is not cut
+            or work._capture.operating_deadline_ns != captured.deadline_ns
+            or origin.clock.monotonic_ns() >= captured.deadline_ns
+            or not _paper(binding).owner.audit_connection_is_owned(writer)
+            or tuple(binding.venues) != captured.venues
+        ):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            )
+        work.check(caller=False)
+        for venue, inputs, saved in zip(
+            captured.venues, captured.venue_inputs, captured.observation.history.latest, strict=True
+        ):
+            current = _initial_venue_inputs(venue)
+            if (
+                any(left is not right for left, right in zip(inputs, current, strict=True))
+                or not venue._lock.locked()
+            ):
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+                )
+            _initial_local_state(venue, saved)
+        paper = _paper(binding)
+        _economic_store_method(paper, "_check_native_operating_recovery")(
+            paper,
+            writer,
+            captured.observation.history,
+            captured.repository,
+            captured.observation.machine,
+            captured.observation.pending_effects,
+            captured.observation.unresolved_dispatches,
+        )
+        unit = operations.prepare(captured)
+        raw = canonical_bytes(
+            TypeAdapter(PreparedStateEvents).dump_python(
+                unit, mode="json", exclude_computed_fields=True
+            )
+        )
+        if raw != captured.unit_json:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            )
+        return unit
+
     async def quiesce_economic(self) -> None:
         _economic_originals()
         origin = _CHECK_SOURCE(self, allow_closed=True)
         if len(origin.bound) != 1:
             return
+        binding = origin.bound[0]
+        operating_tasks = tuple(binding.operating_pending)
+        if operating_tasks:
+            await asyncio.gather(*(asyncio.shield(task) for task in operating_tasks))
+        if binding.operating_pending or binding.operating_cuts:
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_PHYSICAL_RETIREMENT_DEBT")
         economic = origin.bound[0].economic
         if economic is None:
             return
@@ -3621,6 +4142,13 @@ class NativePaperFinancialSource:
         origin.closed[0] = True
         retained = False
         for binding in origin.bound:
+            for operating_pending, _witness in binding.operating_pending.values():
+                if type(operating_pending) is not _OperatingRecoveryPending:
+                    raise NativePaperFinancialUnavailableError(
+                        "PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED"
+                    )
+                operating_pending.revoked = True
+            retained = retained or bool(binding.operating_pending or binding.operating_cuts)
             economic = binding.economic
             if economic is not None:
                 for operation in economic.operations.values():
@@ -4820,6 +5348,7 @@ _ECONOMIC_HOLDERS = tuple(
     for name, kind in (
         ("_SourceOrigin", _SourceOrigin),
         ("_RuntimeBinding", _RuntimeBinding),
+        ("_OperatingRecoveryPending", _OperatingRecoveryPending),
         ("_EconomicBinding", _EconomicBinding),
         ("_EconomicOperation", _EconomicOperation),
         ("_MarketOperation", _MarketOperation),

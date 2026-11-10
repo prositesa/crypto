@@ -38,7 +38,13 @@ from contextvars import Context, copy_context
 from dataclasses import dataclass, field
 from decimal import Decimal
 from hashlib import sha256
-from types import BuiltinFunctionType, FunctionType, MethodDescriptorType, ModuleType
+from types import (
+    BuiltinFunctionType,
+    FunctionType,
+    MemberDescriptorType,
+    MethodDescriptorType,
+    ModuleType,
+)
 from typing import TYPE_CHECKING, Any, Final, cast
 
 from pydantic import TypeAdapter
@@ -138,8 +144,9 @@ from trader.store.repos.paper_risk import (
 )
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord, note_payload
-from trader_domain.exec_machine import EvidenceSource, LocalAction, OrderRecord
+from trader_domain.exec_machine import TERMINAL, EvidenceSource, LocalAction, OrderRecord, PendingOp
 from trader_domain.paper_config import native_paper_configuration_bytes
 from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec
@@ -592,6 +599,185 @@ def _make_native_flat_declaration_factory() -> Callable[[], _NativeFlatSourcePor
 _DECLARE_NATIVE_FLAT_SOURCE = _make_native_flat_declaration_factory()
 
 
+def _make_native_operating_recovery_completion() -> tuple[
+    Callable[[], object], Callable[[object], object]
+]:
+    """One fixed defining DATA module; never caller registration or a financial grant."""
+    issued: list[
+        tuple[object, dict[str, Any], tuple[Any, ...], tuple[Any, ...], tuple[Any, ...]]
+    ] = []
+
+    def canonical(candidate: object) -> object:
+        module = sys.modules.get("trader.sys.service.paper_recovery")
+        if type(module) is not ModuleType or len(issued) != 1 or candidate is not issued[0][0]:
+            raise RepositoryError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        result, namespace, classes, functions, members = issued[0]
+        if (
+            vars(module) is not namespace
+            or namespace.get("_NATIVE_OPERATING_RECOVERY_COMPLETION") is not result
+            or any(
+                type(kind) is not type
+                or kind.__mro__ != mro
+                or namespace.get(name) is not kind
+                or any(vars(kind).get(key) is not value for key, value in layout)
+                or any(
+                    key not in dict(layout)
+                    and not (
+                        key == "__slotnames__"
+                        and type(value) is list
+                        and tuple(value) == tuple(dict(layout).get("__slots__", ()))
+                    )
+                    for key, value in vars(kind).items()
+                )
+                for name, kind, mro, layout in classes
+            )
+        ):
+            raise RepositoryError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        if any(
+            (name is not None and namespace.get(name) is not fn)
+            or fn.__code__ is not code
+            or fn.__globals__ is not scope
+            or fn.__closure__ is not closure
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), cells, strict=True)
+            )
+            or fn.__defaults__ is not defaults
+            or fn.__kwdefaults__ is not kwdefaults
+            for name, fn, code, scope, closure, cells, defaults, kwdefaults in functions
+        ):
+            raise RepositoryError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        if any(slot.__get__(result, type(result)) is not original for slot, original in members):
+            raise RepositoryError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        return result
+
+    def declare() -> object:
+        module = sys.modules.get("trader.sys.service.paper_recovery")
+        if type(module) is not ModuleType or issued:
+            raise RepositoryError("PAPER_RECOVERY_DEFINING_COMPLETION_REQUIRED_ONCE")
+        namespace = vars(module)
+        names = (
+            "NativePaperRecoveryObservation",
+            "NativePaperRecoveryCut",
+            "NativePaperRecoveryOperations",
+        )
+        candidates = tuple(namespace.get(name) for name in names)
+        helpers = (
+            "_original_recovery_math",
+            "_joined_flat_census",
+            "_saved_income",
+            "_flow_income",
+            "_income",
+            "recovery_book_facts",
+            "prepare_operating_recovery",
+        )
+        if (
+            "_NATIVE_OPERATING_RECOVERY_COMPLETION" in namespace
+            or any(
+                type(kind) is not type or kind.__module__ != "trader.sys.service.paper_recovery"
+                for kind in candidates
+            )
+            or any(
+                type(namespace.get(name)) is not FunctionType
+                or namespace[name].__globals__ is not namespace
+                for name in helpers
+            )
+        ):
+            raise RepositoryError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        kinds = cast("tuple[type[Any], ...]", candidates)
+        classes = tuple(
+            (name, kind, kind.__mro__, tuple(vars(kind).items()))
+            for name, kind in zip(names, kinds, strict=True)
+        )
+        functions = tuple(
+            (
+                name,
+                fn,
+                fn.__code__,
+                fn.__globals__,
+                fn.__closure__,
+                tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+                fn.__defaults__,
+                fn.__kwdefaults__,
+            )
+            for name, fn in (
+                *((name, namespace[name]) for name in helpers),
+                *(
+                    (None, fn)
+                    for kind in kinds
+                    for fn in vars(kind).values()
+                    if type(fn) is FunctionType
+                ),
+            )
+        )
+        observation, cut, operations = kinds
+        fields = tuple(vars(cut)["__annotations__"])
+        observation_fields = tuple(vars(observation)["__annotations__"])
+        if any(
+            type(slot) is not MemberDescriptorType
+            or slot.__objclass__ is not kind
+            or slot.__name__ != name
+            for kind in kinds
+            for name in vars(kind)["__annotations__"]
+            for slot in (vars(kind).get(name),)
+        ):
+            raise RepositoryError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+
+        def check(value: object) -> None:
+            canonical(result)
+            if type(value) is not cut:
+                raise RepositoryError("PAPER_RECOVERY_ISSUED_CUT_REQUIRED")
+            # Canonical class/slot/hash checks dominate every field and any
+            # later Source dictionary lookup. DATA still does not issue a cut.
+
+        result = operations(
+            observation,
+            cut,
+            namespace["prepare_operating_recovery"],
+            check,
+            fields,
+            observation_fields,
+        )
+        members = tuple(
+            (vars(operations)[name], value)
+            for name, value in zip(
+                vars(operations)["__annotations__"],
+                (
+                    observation,
+                    cut,
+                    namespace["prepare_operating_recovery"],
+                    check,
+                    fields,
+                    observation_fields,
+                ),
+                strict=True,
+            )
+        )
+        functions = (
+            *functions,
+            (
+                None,
+                check,
+                check.__code__,
+                check.__globals__,
+                check.__closure__,
+                tuple(cell.cell_contents for cell in check.__closure__ or ()),
+                check.__defaults__,
+                check.__kwdefaults__,
+            ),
+        )
+        issued.append((result, namespace, classes, functions, members))
+        return result
+
+    return declare, canonical
+
+
+_DECLARE_NATIVE_OPERATING_RECOVERY, _NATIVE_OPERATING_RECOVERY_CANONICAL = (
+    _make_native_operating_recovery_completion()
+)
+del _make_native_operating_recovery_completion
+
+
 def _native_flat_source_ports(
     source: object, policy: PaperFinancialPolicy
 ) -> _NativeFlatSourcePorts:
@@ -854,6 +1040,121 @@ class PaperRepository:
             )
         ):
             raise RepositoryConflictError("PAPER_NATIVE_RESTORE_FINAL_JOIN_CHANGED")
+        self._check_native_flat_history(history, writer)
+
+    def _read_native_operating_recovery(
+        self,
+        writer: WriterConnection,
+        history: _NativeFlatHistory,
+        repository: NativePaperRiskRepository,
+    ) -> tuple[
+        NativePaperMachineSnapshot, tuple[PaperPrimaryEffectDebt, ...], tuple[DispatchKey, ...]
+    ]:
+        """Read the complete original committed census; no effect is acknowledged here."""
+        self._check_native_restored_history(writer, history, repository)
+        journal = self._risk
+        if journal is None:
+            raise RepositoryConflictError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+        machine = repository.machine_snapshot()
+        actual = self._capture_machine_pending(writer, journal.current_digest(writer))
+        if actual != machine:
+            raise RepositoryConflictError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+        effects = self._native_primary_effects(writer, machine)
+        orders = dict(machine.orders)
+        states = dict(machine.dispatch_states)
+        unresolved = []
+        for key, _body in machine.dispatches:
+            state = states.get(key)
+            if key.purpose is DispatchPurpose.PRIMARY:
+                raw = orders.get(key)
+                if raw is None:
+                    unresolved.append(key)
+                    continue
+                order = TypeAdapter(OrderRecord).validate_json(raw, strict=True)
+                if (
+                    order.state not in TERMINAL
+                    or order.pending_op is not PendingOp.NONE
+                    or state not in {"SENT", "NOT_SENT"}
+                ):
+                    unresolved.append(key)
+            elif state not in {"OUTCOME", "NOT_SENT"}:
+                unresolved.append(key)
+        result = tuple(unresolved)
+        self._check_native_operating_recovery(writer, history, repository, machine, effects, result)
+        return machine, effects, result
+
+    def _check_native_operating_recovery(
+        self,
+        writer: WriterConnection,
+        history: _NativeFlatHistory,
+        repository: NativePaperRiskRepository,
+        expected_machine: NativePaperMachineSnapshot,
+        expected_effects: tuple[PaperPrimaryEffectDebt, ...],
+        expected_unresolved: tuple[DispatchKey, ...],
+    ) -> None:
+        """Recheck original physical DATA inside or outside the original FULL transaction."""
+        _native_system_return_owner(self)
+        _journal_repository_definition(repository)
+        backend = self._native_backend
+        if type(backend) is not NativePaperBackend:
+            raise RepositoryConflictError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+        NativePaperBackend.check_metadata(backend)
+        if (
+            self._native_owner is not repository
+            or repository._store is not backend  # noqa: SLF001 -- Exact original physical owner, never a supplied STATE grant.
+            or backend._source is not self  # noqa: SLF001
+            or not self.owner.audit_connection_is_owned(writer)
+        ):
+            raise RepositoryConflictError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+        self._check_native_flat_history(history, writer)
+        journal, publication, cut = self._risk, self._risk_publication, self._financial_cut
+        if (
+            journal is None
+            or publication is None
+            or cut is None
+            or history.financial is None
+            or history.risk is None
+        ):
+            raise RepositoryConflictError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+        # These original selectors are transaction-safe. restore_snapshot,
+        # capture_source and _native_primary_effects are committed-only and
+        # must never be called from this pre-FULL boundary.
+        digest = journal.current_digest(writer)
+        machine = self._capture_machine_pending(writer, digest)
+        effects = journal.primary_effects_pending(writer, publication)
+        orders, states = dict(machine.orders), dict(machine.dispatch_states)
+        unresolved = []
+        for key, _body in machine.dispatches:
+            state = states.get(key)
+            if key.purpose is DispatchPurpose.PRIMARY:
+                raw = orders.get(key)
+                if raw is None:
+                    unresolved.append(key)
+                    continue
+                order = TypeAdapter(OrderRecord).validate_json(raw, strict=True)
+                if (
+                    order.state not in TERMINAL
+                    or order.pending_op is not PendingOp.NONE
+                    or state not in {"SENT", "NOT_SENT"}
+                ):
+                    unresolved.append(key)
+            elif state not in {"OUTCOME", "NOT_SENT"}:
+                unresolved.append(key)
+        if (
+            machine != expected_machine
+            or repository.machine_snapshot() is not expected_machine
+            or effects != expected_effects
+            or tuple(unresolved) != expected_unresolved
+            or history.risk.risk_publication_id != publication.event_id
+            or repository._digest != digest  # noqa: SLF001 -- Original graph SHA and publication ID remain separate.
+            or repository._source != history.risk  # noqa: SLF001
+            or encode_financial(cut) != encode_financial(history.financial)
+            or any(
+                (chain := self._chains.get(_scope(scope))) is None or chain.latest is not saved
+                for scope, saved in zip(history.scopes, history.latest, strict=True)
+            )
+        ):
+            raise RepositoryConflictError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
         self._check_native_flat_history(history, writer)
 
     def native_binding(self) -> NativePaperBackend:
@@ -1842,19 +2143,38 @@ class PaperRepository:
             elif work._kind is NativePaperWorkKind.STATE:  # noqa: SLF001
                 if initial_ports is None or financial is None:
                     raise RepositoryError("PAPER_NATIVE_INITIAL_SOURCE_REQUIRED")
-                if (
-                    current.value.operation != "GENESIS"
-                    or current.machine.dispatches
-                    or current.machine.orders
-                    or current.machine.dispatch_states
-                ):
-                    raise RepositoryConflictError("PAPER_NATIVE_INITIAL_MACHINE_NOT_PRISTINE")
-                state_unit = dict(tuple.__getitem__(initial_ports, 3))["initial_state_unit"](
-                    financial.source,
-                    work._initial_state,  # noqa: SLF001 -- Original Source-issued work/cut.
-                    work,
-                    writer,
-                )
+                operating = work._capture.operating_state  # noqa: SLF001 -- Original immutable registered STATE variant.
+                if operating is not None:
+                    for name, fn, code, namespace, bound in tuple.__getitem__(initial_ports, 4):
+                        if (
+                            type(fn) is not FunctionType
+                            or fn.__code__ is not code
+                            or fn.__globals__ is not namespace
+                            or (
+                                vars(tuple.__getitem__(initial_ports, 0)).get(name)
+                                if bound
+                                else namespace.get(name)
+                            )
+                            is not fn
+                        ):
+                            raise RepositoryError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+                    state_unit = dict(tuple.__getitem__(initial_ports, 3))["operating_state_unit"](
+                        financial.source, operating, work, writer
+                    )
+                else:
+                    if (
+                        current.value.operation != "GENESIS"
+                        or current.machine.dispatches
+                        or current.machine.orders
+                        or current.machine.dispatch_states
+                    ):
+                        raise RepositoryConflictError("PAPER_NATIVE_INITIAL_MACHINE_NOT_PRISTINE")
+                    state_unit = dict(tuple.__getitem__(initial_ports, 3))["initial_state_unit"](
+                        financial.source,
+                        work._initial_state,  # noqa: SLF001 -- Original Source-issued work/cut.
+                        work,
+                        writer,
+                    )
                 calculated = prepare_native_paper_states(
                     work._before,  # noqa: SLF001 -- Original immutable native root.
                     state_unit,
@@ -1942,12 +2262,35 @@ class PaperRepository:
                         if initial_ports is None or financial is None:
                             raise RepositoryError("PAPER_NATIVE_INITIAL_SOURCE_REQUIRED")
                         _NATIVE_FLAT_PORTS_CANONICAL(initial_ports)
-                        dict(tuple.__getitem__(initial_ports, 3))["initial_state_unit"](
-                            financial.source,
-                            work._initial_state,  # noqa: SLF001 -- Original Source-issued work/cut.
-                            work,
-                            writer,
-                        )
+                        operating = work._capture.operating_state  # noqa: SLF001 -- Same issued STATE cut, rechecked before FULL.
+                        if operating is not None:
+                            for name, fn, code, namespace, bound in tuple.__getitem__(
+                                initial_ports, 4
+                            ):
+                                if (
+                                    type(fn) is not FunctionType
+                                    or fn.__code__ is not code
+                                    or fn.__globals__ is not namespace
+                                    or (
+                                        vars(tuple.__getitem__(initial_ports, 0)).get(name)
+                                        if bound
+                                        else namespace.get(name)
+                                    )
+                                    is not fn
+                                ):
+                                    raise RepositoryError(
+                                        "PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED"
+                                    )
+                            dict(tuple.__getitem__(initial_ports, 3))["operating_state_unit"](
+                                financial.source, operating, work, writer
+                            )
+                        else:
+                            dict(tuple.__getitem__(initial_ports, 3))["initial_state_unit"](
+                                financial.source,
+                                work._initial_state,  # noqa: SLF001 -- Original Source-issued work/cut.
+                                work,
+                                writer,
+                            )
                     if executable:
                         if type(configured) is not NativePaperConfigurationOwner:
                             raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")

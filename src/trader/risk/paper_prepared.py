@@ -1041,3 +1041,17 @@ def _entry_loan_type() -> type[_EntryLoan]:
     if _EntryLoan is not _ENTRY_LOAN_SURFACE.cls:
         raise InvalidCommit("PAPER_ENTRY_ORIGINAL_LOAN_DEFINITION_REQUIRED")
     return _EntryLoan
+
+
+# Operating STATE consumes this fixed defining completion; old entry code stays exact.
+_operating_native_module = _module("trader.risk.native_paper")
+_operating_native_require = vars(_operating_native_module).get(
+    "_require_native_paper_system_execution"
+)
+if type(_operating_native_require) is not FunctionType:
+    raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+_NATIVE_OPERATING_PREPARATION_COMPLETION = _operating_native_require(
+    vars(_operating_native_module).get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION"),
+    "_declare_operating_preparation",
+)()
+del _operating_native_module, _operating_native_require

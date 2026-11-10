@@ -17,8 +17,16 @@ from enum import Enum
 from fractions import Fraction
 from functools import update_wrapper
 from operator import is_
+from sys import _getframe
 from threading import Lock, RLock, current_thread, get_ident
-from types import FunctionType, MappingProxyType, MethodType, ModuleType
+from types import (
+    BuiltinFunctionType,
+    FunctionType,
+    MappingProxyType,
+    MemberDescriptorType,
+    MethodType,
+    ModuleType,
+)
 from typing import TYPE_CHECKING, Any, ClassVar, Final, Literal, cast
 from weakref import ReferenceType, WeakKeyDictionary, WeakSet, ref
 
@@ -131,7 +139,7 @@ if TYPE_CHECKING:
 
     from trader.risk.paper_config import PaperConfigurationOwner
     from trader.risk.paper_guard import PaperGuardOwner
-    from trader.risk.paper_prepared import _EntryLoan
+    from trader.risk.paper_prepared import _EntryLoan, _RuntimeMetadata
     from trader.risk.reservations import LifecycleEvent
     from trader.risk.virtual_account import VirtualAccount
     from trader_domain.risk_reservations import ReservationLedger, ReservationTransition
@@ -2265,6 +2273,9 @@ class _WorkCapture:
     system: object | None = None
     system_owners: tuple[object, ...] = ()
     system_execution: tuple[object, ...] | None = None
+    operating_state: object | None = None
+    operating_deadline_ns: int | None = None
+    operating_execution: tuple[object, ...] | None = None
 
 
 _SYSTEM_WORK: ContextVar[NativePaperWork | None] = ContextVar(
@@ -2389,8 +2400,32 @@ def _make_system_execution_originals() -> tuple[
             "_enter_system_execution",
             "_leave_system_execution",
             "_require_system_execution",
+            "_operating_work_inputs",
+            "_declare_operating_preparation",
+            "_declare_operating_runtime",
+            "_operating_runtime_operations",
+            "_operating_preparation_current",
+            "_operating_preparation_data",
+            "_operating_runtime_baseline",
         )
         for operation in (cast("FunctionType", namespace[name]),)
+    )
+    operating_closures = tuple(
+        (
+            fn,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for name, fn, _code, _globals in operations
+        if name
+        in {
+            "_declare_operating_preparation",
+            "_declare_operating_runtime",
+            "_operating_runtime_operations",
+            "_operating_preparation_current",
+        }
     )
     for kind in (NativePaperWork, _WorkCapture):
         vars(copyreg)["_slotnames"](kind)
@@ -2442,6 +2477,16 @@ def _make_system_execution_originals() -> tuple[
                 or fn.__globals__ is not scope
                 for name, fn, expected, scope in operations
             )
+            or any(
+                fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or any(
+                    cell.cell_contents is not value
+                    for cell, value in zip(closure or (), cells, strict=True)
+                )
+                for fn, closure, cells, defaults, kwdefaults in operating_closures
+            )
         ):
             raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATIONS_REQUIRED")
 
@@ -2473,6 +2518,308 @@ def _make_system_execution_originals() -> tuple[
     return token, check, require
 
 
+def _operating_work_inputs(cut: object, deadline_ns: object, conflicts: tuple[object, ...]) -> bool:
+    """Validate only the new optional STATE variant, before capture or registration."""
+    if cut is None:
+        raise InvalidCommit("PAPER_OPERATING_STATE_ISSUED_HORIZON_REQUIRED")
+    if (
+        any(value is not None for value in conflicts)
+        or type(deadline_ns) is not int
+        or deadline_ns <= 0
+    ):
+        raise InvalidCommit("PAPER_OPERATING_STATE_DISTINCT_WORK_REQUIRED")
+    return True
+
+
+def _operating_preparation_data(
+    namespace: dict[str, Any], publisher_functions: tuple[Any, ...]
+) -> tuple[Any, ...]:
+    module = sys.modules.get("trader.risk.paper_prepared")
+    if type(module) is not ModuleType or vars(module) is not namespace:
+        raise InvalidCommit("PAPER_OPERATING_PREPARATION_DEFINING_EOF_REQUIRED")
+    kinds = tuple(namespace.get(name) for name in ("_RuntimeMetadata", "_Surface"))
+    names = (
+        "_runtime_capture",
+        "_runtime_storage",
+        "_runtime_metadata_issued",
+        "_module",
+        "_configuration_association",
+        "_PUBLISHER_CHECK",
+    )
+    if (
+        any(type(kind) is not type for kind in kinds)
+        or any(type(namespace.get(name)) is not FunctionType for name in names)
+        or "_NATIVE_OPERATING_PREPARATION_COMPLETION" in namespace
+        or any(
+            fn.__code__ is not code or fn.__globals__ is not scope or fn.__closure__ is not closure
+            for fn, code, scope, closure in publisher_functions
+        )
+    ):
+        raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+    metadata_kind, surface_kind = cast("tuple[type[Any], type[Any]]", kinds)
+    metadata_fields = (
+        "runtime",
+        "settings",
+        "storage",
+        "get",
+        "values",
+        "versions",
+        "key",
+        "declaration",
+        "started",
+        "store",
+        "store_origin",
+        "system_worker",
+    )
+    surface_fields = ("cls", "mro", "slots", "functions")
+    # These are actual native dataclass storage roles, never arbitrary getters.
+    slots = tuple(
+        (kind, name, vars(kind).get(name))
+        for kind, fields in ((metadata_kind, metadata_fields), (surface_kind, surface_fields))
+        for name in fields
+    )
+    if any(
+        type(slot) is not MemberDescriptorType
+        or slot.__objclass__ is not kind
+        or slot.__name__ != name
+        for kind, name, slot in slots
+    ):
+        raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_STORAGE_REQUIRED")
+    classes = tuple(
+        (name, kind, kind.__mro__, tuple(vars(kind).items()))
+        for name, kind in (("_RuntimeMetadata", metadata_kind), ("_Surface", surface_kind))
+    )
+    contained = namespace["_runtime_metadata_issued"]
+    nested = dict(
+        zip(
+            contained.__code__.co_freevars,
+            (cell.cell_contents for cell in contained.__closure__ or ()),
+            strict=True,
+        )
+    ).get("system_snapshot")
+    if type(nested) is not FunctionType:
+        raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+    functions = tuple(
+        (
+            name,
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for name, fn in (
+            *((name, namespace[name]) for name in names),
+            (None, nested),
+            *(
+                (None, fn)
+                for kind in kinds
+                for fn in vars(kind).values()
+                if type(fn) is FunctionType
+            ),
+        )
+    )
+    metadata_slots = tuple(slot for kind, _name, slot in slots if kind is metadata_kind)
+    surface_slots = tuple(slot for kind, _name, slot in slots if kind is surface_kind)
+    publisher_surface = namespace.get("_PUBLISHER_SURFACE")
+    if type(publisher_surface) is not surface_kind:
+        raise InvalidCommit("PAPER_OPERATING_ORIGINAL_PUBLISHER_SURFACE_REQUIRED")
+    values = tuple(slot.__get__(publisher_surface, surface_kind) for slot in surface_slots)
+    return (
+        namespace,
+        classes,
+        functions,
+        metadata_kind,
+        metadata_slots,
+        surface_kind,
+        surface_slots,
+        publisher_surface,
+        values,
+    )
+
+
+def _operating_runtime_baseline(row: tuple[Any, ...], namespace: dict[str, Any]) -> tuple[Any, ...]:
+    module = sys.modules.get("trader.sys.service.paper_runtime")
+    if type(module) is not ModuleType or vars(module) is not namespace:
+        raise InvalidCommit("PAPER_OPERATING_RUNTIME_DEFINING_EOF_REQUIRED")
+    metadata = namespace.get("_NATIVE_PAPER_PREPARATION_METADATA")
+    # Exact class/layout/hash were checked before the ORIGINAL issued-origin helper.
+    if type(metadata) is not row[4] or not row[1]["_runtime_metadata_issued"](metadata):
+        raise InvalidCommit("PAPER_OPERATING_ISSUED_RUNTIME_METADATA_REQUIRED")
+    values = tuple(slot.__get__(metadata, row[4]) for slot in row[5])
+    surfaces = (values[0], values[1], *(values[-1] or ()))
+    if any(type(surface) is not row[6] for surface in surfaces):
+        raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_SURFACE_REQUIRED")
+    nested = tuple(
+        (surface, tuple(slot.__get__(surface, row[6]) for slot in row[7])) for surface in surfaces
+    )
+    return namespace, metadata, values, nested
+
+
+def _make_operating_runtime_declaration() -> tuple[
+    Callable[[], object],
+    Callable[[], object],
+    Callable[[], tuple[Any, ...]],
+    Callable[[], tuple[Any, ...]],
+]:
+    """Only two actual defining EOFs complete this finite STATE metadata bridge."""
+    prepared: list[tuple[Any, ...]] = []
+    runtime: list[tuple[Any, ...]] = []
+    frame = _getframe
+    if (
+        type(frame) is not BuiltinFunctionType
+        or frame.__name__ != "_getframe"
+        or frame.__self__ is not sys
+    ):
+        raise InvalidCommit("PAPER_OPERATING_ORIGINAL_DEFINING_FRAME_REQUIRED")
+    publisher_kind = NativePaperPublisher
+    publisher_layout = tuple(vars(publisher_kind).items())
+    publisher_check = vars(publisher_kind)["check"]
+    publisher_source = vars(publisher_kind)["_source"]
+    publisher_functions = tuple(
+        (fn, fn.__code__, fn.__globals__, fn.__closure__)
+        for fn in vars(publisher_kind).values()
+        if type(fn) is FunctionType
+    )
+
+    def preparation_current() -> tuple[Any, ...]:
+        module = sys.modules.get("trader.risk.paper_prepared")
+        if type(module) is not ModuleType or len(prepared) != 1:
+            raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+        row = prepared[0]
+        namespace, classes, functions = row[1:4]
+        if (
+            vars(module) is not namespace
+            or namespace.get("_NATIVE_OPERATING_PREPARATION_COMPLETION") is not row[0]
+            or any(
+                type(kind) is not type
+                or kind.__mro__ != mro
+                or namespace.get(name) is not kind
+                or any(vars(kind).get(key) is not value for key, value in layout)
+                or any(
+                    key not in dict(layout)
+                    and not (
+                        key == "__slotnames__"
+                        and type(value) is list
+                        and all(type(item) is str for item in value)
+                        and tuple(value)
+                        == tuple(
+                            item
+                            for item in dict(layout).get("__slots__", ())
+                            if item not in {"__weakref__", "__dict__"}
+                        )
+                    )
+                    for key, value in vars(kind).items()
+                )
+                for name, kind, mro, layout in classes
+            )
+            or any(
+                (name is not None and namespace.get(name) is not fn)
+                or fn.__code__ is not code
+                or fn.__globals__ is not scope
+                or fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or any(
+                    cell.cell_contents is not value
+                    for cell, value in zip(closure or (), cells, strict=True)
+                )
+                for name, fn, code, scope, closure, cells, defaults, kwdefaults in functions
+            )
+            or any(vars(publisher_kind).get(name) is not value for name, value in publisher_layout)
+            or any(
+                fn.__code__ is not code
+                or fn.__globals__ is not scope
+                or fn.__closure__ is not closure
+                for fn, code, scope, closure in publisher_functions
+            )
+            or namespace.get("NativePaperPublisher") is not publisher_kind
+            or namespace.get("_PUBLISHER_CHECK") is not publisher_check
+            or namespace.get("_PUBLISHER_SOURCE") is not publisher_source
+            or namespace.get("_PUBLISHER_SURFACE") is not row[8]
+            or any(
+                slot.__get__(row[8], row[6]) is not value
+                for slot, value in zip(row[7], row[9], strict=True)
+            )
+        ):
+            raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+        return row
+
+    def declare_prepared() -> object:
+        module = sys.modules.get("trader.risk.paper_prepared")
+        caller = frame(1)  # Fixed defining EOF only; never retained or used as permission.
+        if (
+            type(module) is not ModuleType
+            or prepared
+            or caller.f_globals is not vars(module)
+            or caller.f_code.co_name != "<module>"
+            or caller.f_code.co_filename != vars(module).get("__file__")
+        ):
+            raise InvalidCommit("PAPER_OPERATING_PREPARATION_DEFINING_EOF_REQUIRED")
+        data = _require_native_paper_system_execution(
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_preparation_data"
+        )(vars(module), publisher_functions)
+        token = object()
+        prepared.append((token, *data))
+        return token
+
+    def declare_runtime() -> object:
+        row = preparation_current()
+        module = sys.modules.get("trader.sys.service.paper_runtime")
+        caller = frame(1)  # Original module EOF, not a caller-supplied declaration.
+        if (
+            type(module) is not ModuleType
+            or runtime
+            or caller.f_globals is not vars(module)
+            or caller.f_code.co_name != "<module>"
+            or caller.f_code.co_filename != vars(module).get("__file__")
+        ):
+            raise InvalidCommit("PAPER_OPERATING_RUNTIME_DEFINING_EOF_REQUIRED")
+        data = _require_native_paper_system_execution(
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_baseline"
+        )(row, vars(module))
+        token = object()
+        runtime.append((token, *data))
+        return token
+
+    def operations() -> tuple[Any, ...]:
+        row = preparation_current()
+        module = sys.modules.get("trader.sys.service.paper_runtime")
+        if type(module) is not ModuleType or len(runtime) != 1:
+            raise InvalidCommit("PAPER_OPERATING_ISSUED_RUNTIME_METADATA_REQUIRED")
+        original = runtime[0]
+        if (
+            vars(module) is not original[1]
+            or original[1].get("_NATIVE_OPERATING_RUNTIME_COMPLETION") is not original[0]
+            or original[1].get("_NATIVE_PAPER_PREPARATION_METADATA") is not original[2]
+            or any(
+                slot.__get__(original[2], row[4]) is not value
+                for slot, value in zip(row[5], original[3], strict=True)
+            )
+            or any(
+                slot.__get__(surface, row[6]) is not value
+                for surface, values in original[4]
+                for slot, value in zip(row[7], values, strict=True)
+            )
+        ):
+            raise InvalidCommit("PAPER_OPERATING_RUNTIME_METADATA_CHANGED")
+        vars(row[4])["check"](original[2])
+        return row[4], row[1]["_runtime_capture"], row[1]["_runtime_storage"], vars(row[4])["check"]
+
+    return declare_prepared, declare_runtime, operations, preparation_current
+
+
+(
+    _declare_operating_preparation,
+    _declare_operating_runtime,
+    _operating_runtime_operations,
+    _operating_preparation_current,
+) = _make_operating_runtime_declaration()
+del _make_operating_runtime_declaration
+
+
 class NativePaperWork:
     """One actual caller Task/root operation, strongly retained by its native job."""
 
@@ -2489,6 +2836,8 @@ class NativePaperWork:
         journal: object | None = None,
         system: object | None = None,
         read_deadline_ns: int | None = None,
+        operating_state: object | None = None,
+        operating_deadline_ns: int | None = None,
     ) -> None:
         task = asyncio.current_task()
         if (
@@ -2501,7 +2850,19 @@ class NativePaperWork:
             raise InvalidCommit("native PAPER original task operation required")
         _stamp(expected)  # Original strict coordinates; retain original capture identity below.
         before = owner._capture_root()  # noqa: SLF001 -- Exact original native owner/work custody.
-        if unit is None and expected != owner._current(before, RiskBook.PAPER):  # noqa: SLF001 -- Source reads require the exact current stamp; decision kernel preserves original Stale/duplicate semantics.
+        if (
+            (unit is None and expected != owner._current(before, RiskBook.PAPER))  # noqa: SLF001 -- Original current-stamp condition, preserved for every original work kind.
+            or (
+                (operating_state is not None or operating_deadline_ns is not None)
+                and not _require_native_paper_system_execution(
+                    _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_work_inputs"
+                )(
+                    operating_state,
+                    operating_deadline_ns,
+                    (unit, expiry, initial_state, entry, journal, system, read_deadline_ns),
+                )
+            )
+        ):
             raise InvalidCommit("native PAPER operation captures another current stamp")
         if expiry is not None and (
             type(expiry) is not _ExpiryCut
@@ -2579,7 +2940,7 @@ class NativePaperWork:
             else NativePaperWorkKind.ENTRY
             if entry is not None
             else NativePaperWorkKind.STATE
-            if initial_state is not None
+            if initial_state is not None or operating_state is not None
             else NativePaperWorkKind.EXPIRY
             if expiry is not None
             else NativePaperWorkKind.READ
@@ -2598,6 +2959,9 @@ class NativePaperWork:
         if initial_state is not None and (expiry is not None or unit is not None):
             raise InvalidCommit("native PAPER state work cannot alias another operation")
         self._initial_state = initial_state
+        self._operating_state = operating_state
+        self._operating_deadline_ns = operating_deadline_ns
+        self._operating_execution: tuple[object, ...] | None = None
         self._owner, self._before, self._task = owner, before, task
         self._backend, self._config = owner._store, owner._configuration  # noqa: SLF001 -- Exact original native owner/work custody.
         self._clock = owner._store._clock  # noqa: SLF001 -- Exact original native owner/work custody.
@@ -2644,6 +3008,8 @@ class NativePaperWork:
             kind=self._kind,
             expiry=expiry,
             initial_state=initial_state,
+            operating_state=operating_state,
+            operating_deadline_ns=operating_deadline_ns,
             entry=entry,
             journal=journal,
             journal_owners=journal_owners,
@@ -2717,6 +3083,10 @@ class NativePaperWork:
             or self._kind is not captured.kind
             or self._expiry is not captured.expiry
             or self._initial_state is not captured.initial_state
+            or self._operating_state is not captured.operating_state
+            or type(self._operating_deadline_ns) is not type(captured.operating_deadline_ns)
+            or self._operating_deadline_ns != captured.operating_deadline_ns
+            or self._operating_execution is not captured.operating_execution
             or self._entry is not captured.entry
             or self._journal is not captured.journal
             or self._journal_owners is not captured.journal_owners
@@ -2757,6 +3127,151 @@ class NativePaperWork:
         self._deadline_ns, self._capture = deadline_ns, captured
         self._owner._works[self] = captured  # noqa: SLF001 -- Original issued work/Store receipt custody.
 
+    def _bind_operating_execution(self, runtime: object) -> None:
+        """Bind the original pending STATE job ON its caller, never from worker DATA."""
+        _system_execution_originals()
+        _metadata_kind, capture, _storage, _check = _require_native_paper_system_execution(
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
+        )()
+        self._issued()
+        self.check(caller=True)
+        captured = self._capture
+        if (
+            captured.kind is not NativePaperWorkKind.STATE
+            or captured.operating_state is None
+            or captured.operating_execution is not None
+        ):
+            raise InvalidCommit("PAPER_OPERATING_STATE_EXECUTION_BOUND_ONCE")
+        actual, metadata, storage, *_rest = capture(captured.owner)
+        operation = dict(metadata.runtime.slots).get("_capture_system_execution")
+        if actual is not runtime or type(operation) is not FunctionType:
+            raise InvalidCommit("PAPER_OPERATING_STATE_ORIGINAL_RUNTIME_REQUIRED")
+        execution = operation(runtime)
+        if (
+            type(execution) is not tuple
+            or len(execution)
+            != len(
+                (
+                    "runtime",
+                    "job",
+                    "future",
+                    "pool",
+                    "retained",
+                    "writer_pool",
+                    "writer_thread",
+                    "retained_id",
+                    "writer_id",
+                )
+            )
+            or execution[0] is not runtime
+            or storage.get("_job") is not execution[1]
+        ):
+            raise InvalidCommit("PAPER_OPERATING_STATE_ORIGINAL_EXECUTION_REQUIRED")
+        witness = (runtime, metadata, storage, *execution[1:])
+        replacement = replace(captured, operating_execution=witness)
+        self._operating_execution, self._capture = witness, replacement
+        captured.registry[self] = replacement
+
+    def _operating_execution_current(self) -> None:
+        """Only the retained or same Writer native thread may consume this issued STATE."""
+        _system_execution_originals()
+        metadata_kind, _capture, runtime_storage, _check = _require_native_paper_system_execution(
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
+        )()
+        self._issued()
+        captured = self._capture
+        execution = captured.operating_execution
+        if (
+            captured.kind is not NativePaperWorkKind.STATE
+            or captured.operating_state is None
+            or type(execution) is not tuple
+            or len(execution)
+            != len(
+                (
+                    "runtime",
+                    "metadata",
+                    "storage",
+                    "job",
+                    "future",
+                    "pool",
+                    "retained",
+                    "writer_pool",
+                    "writer_thread",
+                    "retained_id",
+                    "writer_id",
+                )
+            )
+        ):
+            raise InvalidCommit("PAPER_OPERATING_STATE_ISSUED_EXECUTION_REQUIRED")
+        (
+            runtime,
+            metadata,
+            storage,
+            job,
+            future,
+            pool,
+            retained,
+            writer_pool,
+            writer_thread,
+            retained_id,
+            writer_id,
+        ) = execution
+        if type(metadata) is not metadata_kind:
+            raise InvalidCommit("PAPER_OPERATING_STATE_ORIGINAL_METADATA_REQUIRED")
+        metadata = cast("_RuntimeMetadata", metadata)
+        current = runtime_storage(metadata, runtime)
+        if type(storage) is not dict:
+            raise InvalidCommit("PAPER_OPERATING_STATE_ORIGINAL_STORAGE_REQUIRED")
+        storage = cast("dict[str, object]", storage)
+        if metadata.system_worker is None:
+            raise InvalidCommit("PAPER_OPERATING_STATE_ORIGINAL_WORKER_SURFACES_REQUIRED")
+        surfaces = metadata.system_worker
+        for surface in surfaces:
+            surface.check()
+        if (
+            len(surfaces) != len(("job", "future", "pool", "event", "thread"))
+            or type(job) is not surfaces[0].cls
+            or type(future) is not surfaces[1].cls
+            or type(pool) is not surfaces[2].cls
+            or type(writer_pool) is not surfaces[2].cls
+            or type(retained) is not surfaces[4].cls
+            or type(writer_thread) is not surfaces[4].cls
+        ):
+            raise InvalidCommit("PAPER_OPERATING_STATE_ORIGINAL_WORKER_REQUIRED")
+        future_methods = dict(surfaces[1].slots)
+        done, running = future_methods.get("done"), future_methods.get("running")
+        if type(done) is not FunctionType or type(running) is not FunctionType:
+            raise InvalidCommit("PAPER_OPERATING_STATE_ORIGINAL_FUTURE_REQUIRED")
+        writer = captured.backend._writer  # noqa: SLF001 -- Same original physical Store/Writer captured by the registered Work.
+        job_state = object.__getattribute__(job, "__dict__")
+        if (
+            current is not storage
+            or current.get("_closed") is not False
+            or current.get("repository") is not captured.owner
+            or current.get("_backend") is not captured.backend
+            or current.get("_job") is not job
+            or current.get("_writer") is not writer
+            or job_state.get("_native") is not future
+            or job_state.get("_pool") is not pool
+            or done(future)
+            or not running(future)
+            or object.__getattribute__(writer, "__dict__").get("_executor") is not writer_pool
+            or retained not in object.__getattribute__(pool, "__dict__").get("_threads", ())
+            or writer_thread
+            not in object.__getattribute__(writer_pool, "__dict__").get("_threads", ())
+            or type(retained_id) is not int
+            or type(writer_id) is not int
+            or _SYSTEM_NATIVE_IDENT() not in (retained_id, writer_id)
+            or not (
+                (_SYSTEM_NATIVE_IDENT() == retained_id and _SYSTEM_CURRENT_THREAD() is retained)
+                or (
+                    _SYSTEM_NATIVE_IDENT() == writer_id
+                    and _SYSTEM_CURRENT_THREAD() is writer_thread
+                )
+            )
+        ):
+            raise InvalidCommit("PAPER_OPERATING_STATE_PHYSICAL_EXECUTION_CHANGED")
+
     def entry(self, *, caller: bool) -> _EntryLoan:
         from trader.risk.paper_prepared import _check_native_paper_entry  # noqa: PLC0415 -- Original Risk-only closed loan registry.
 
@@ -2775,6 +3290,8 @@ class NativePaperWork:
 
     def check(self, *, caller: bool) -> None:
         self._issued()
+        if self._capture.operating_state is not None and not caller:
+            self._operating_execution_current()
         if self._kind is NativePaperWorkKind.ENTRY:
             self.entry(caller=caller)
         if self._kind is NativePaperWorkKind.JOURNAL:
@@ -2827,6 +3344,11 @@ class NativePaperWork:
         ):
             raise InvalidCommit("native PAPER original restrictive READ horizon expired")
         # The registered observation horizon is captured once, never renewed.
+        if (
+            self._capture.operating_deadline_ns is not None
+            and self._controller._clock.monotonic_ns() >= self._capture.operating_deadline_ns  # noqa: SLF001 -- Source-bound restrictive STATE horizon, never renewed.
+        ):
+            raise InvalidCommit("PAPER_OPERATING_STATE_ORIGINAL_HORIZON_EXPIRED")
         if (
             self._deadline_ns is not None
             and self._controller._clock.monotonic_ns() >= self._deadline_ns  # noqa: SLF001 -- Original retained owner/Clock.
@@ -3698,6 +4220,58 @@ class NativePaperRiskRepository:
         else:
             return result.result
 
+    async def _restore_operating_async(
+        self, cut: object, *, deadline_ns: int
+    ) -> StateEventsCommitted:
+        """Publish only a Source-authenticated operating cut through original STATE FULL."""
+        publisher = self._publisher
+        if (
+            cut is None
+            or type(deadline_ns) is not int
+            or deadline_ns <= 0
+            or self._closed
+            or self._works
+            or type(publisher) is not NativePaperPublisher
+        ):
+            raise InvalidCommit("PAPER_OPERATING_STATE_PUBLISHER_REQUIRED")
+        publisher.check(self)
+        before = self._capture_root()
+        work = NativePaperWork(
+            self,
+            self._current(before, RiskBook.PAPER),
+            None,
+            seal=_NATIVE_PAPER_WORK_SEAL,
+            operating_state=cut,
+            operating_deadline_ns=deadline_ns,
+        )
+        self._works[work] = work._capture  # noqa: SLF001 -- Same original retained work registry.
+        try:
+            result = await publisher._publish(work)  # noqa: SLF001 -- Original retained worker and STATE FULL algorithm.
+            work._issued()  # noqa: SLF001
+            self._store._returned(work, result)  # noqa: SLF001
+            work.check(caller=True)
+            publisher.check(self)
+            self._store._current(work)  # noqa: SLF001
+            receipt = work._physical_commit  # noqa: SLF001
+            if (
+                type(result) is not PaperStateCalculation
+                or result.before is not before
+                or type(receipt) is not NativePaperPhysicalCommit
+                or receipt.calculation is not result
+                or work._accounted_root is None  # noqa: SLF001
+                or self._digest != receipt.digest
+            ):
+                raise InvalidCommit("PAPER_OPERATING_STATE_ACTUAL_FULL_REQUIRED")  # noqa: TRY301 -- Same original retained outcome boundary.
+            receipt.capture.backend.verify_physical(work, receipt)
+            work._consumed = True  # noqa: SLF001
+            self._store._retire(work, receipt)  # noqa: SLF001
+            del self._works[work]
+        except BaseException:
+            self._closed = True
+            raise
+        else:
+            return result.result
+
     async def _restore_initial_async(self, cut: object) -> StateEventsCommitted:
         """Only the actual Source-issued cut may pass the Store publication boundary."""
         publisher = self._publisher
@@ -3880,7 +4454,7 @@ class _NativePaperIssuer:
                     raise InvalidCommit("native PAPER original economic operation changed")
                 original_code = code[0]
                 actual = actual.__func__
-            elif name == "_native_system_context":
+            elif name in {"_native_system_context", "_NATIVE_OPERATING_RECOVERY_CANONICAL"}:
                 if type(operation) is not FunctionType:
                     raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_CONTEXT_FUNCTION_REQUIRED")
                 if type(code) is not tuple or len(code) != len(("code", "closure", "contents")):
@@ -3968,6 +4542,8 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         ("retire_economic_operation", True),
         ("_native_system_origin", True),
         ("_check_native_restored_history", True),
+        ("_read_native_operating_recovery", True),
+        ("_check_native_operating_recovery", True),
         ("_publish_native_primary_observed", True),
         ("_native_event_window", True),
         ("_native_event_cursor", True),
@@ -3985,6 +4561,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         ("_native_economic_source_for", False),
         ("_economic_receipt_originals", False),
         ("_NATIVE_FLAT_PORTS_CANONICAL", False),
+        ("_NATIVE_OPERATING_RECOVERY_CANONICAL", False),
     ):
         operation = vars(kind).get(name) if method else namespace.get(name)
         descriptor = operation
@@ -3997,7 +4574,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         code: object = operation.__code__
         if name == "_home":
             code = (code, descriptor)
-        elif name == "_native_system_context":
+        elif name in {"_native_system_context", "_NATIVE_OPERATING_RECOVERY_CANONICAL"}:
             closure = operation.__closure__
             if closure is None:
                 raise InvalidCommit("PAPER_SYSTEM_DEFINING_CLOSED_CONTEXT_REQUIRED")
@@ -4708,6 +5285,7 @@ _NATIVE_PAPER_JOURNAL_ORIGINALS = tuple(
     (name, operation, operation.__code__, operation.__globals__)
     for name in (
         "machine_snapshot",
+        "_restore_operating_async",
         "commit_journal_async",
         "commit_primary_observed_async",
         "commit_system_async",

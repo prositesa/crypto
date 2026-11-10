@@ -170,6 +170,154 @@ def test_actual_genesis_census_cannot_stand_in_for_completed_order_recovery(
     asyncio.run(scenario())
 
 
+_COLD_OPERATING_CAPTURE = r"""
+import sys
+from dataclasses import replace
+from trader.store.repos import paper as store
+from trader.sys.service import paper_recovery as recovery
+from trader.risk.native_paper import _economic_backend_originals, _native_paper_issuer
+from trader.risk.memory_store import InvalidCommit
+from trader.store.repos.base import RepositoryError
+
+mode = sys.argv[1]
+calls = []
+original_completion = recovery._NATIVE_OPERATING_RECOVERY_COMPLETION
+original_kind = recovery.NativePaperRecoveryCut
+original_init = vars(original_kind)['__init__']
+original_observation = vars(recovery.NativePaperRecoveryObservation)['history']
+original_hash = vars(original_kind).get('__hash__')
+original_prepare = recovery.prepare_operating_recovery
+original_prepare_code = original_prepare.__code__
+original_guard = store._NATIVE_OPERATING_RECOVERY_CANONICAL
+original_ops_prepare = original_completion.prepare
+
+def donor(*args, **kwargs):
+    calls.append('executed')
+    raise AssertionError('donated operating capture executed')
+
+def checked():
+    _economic_backend_originals()
+    issuer = _native_paper_issuer()
+    issuer.check(current=False)
+    operation = next(fn for name, fn, code, scope, bound in issuer.economic
+        if name == '_NATIVE_OPERATING_RECOVERY_CANONICAL' and not bound)
+    return operation(recovery._NATIVE_OPERATING_RECOVERY_COMPLETION)
+
+try:
+    if mode == 'cut_kind':
+        class Foreign:
+            __init__ = donor
+        recovery.NativePaperRecoveryCut = Foreign
+    elif mode == 'cut_constructor':
+        original_kind.__init__ = donor
+    elif mode == 'observation_slot':
+        recovery.NativePaperRecoveryObservation.history = property(donor)
+    elif mode == 'cut_hash':
+        original_kind.__hash__ = donor
+    elif mode == 'prepare_code':
+        original_prepare.__code__ = donor.__code__
+    elif mode == 'completion_copy':
+        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion)
+    elif mode == 'completion_pair':
+        recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = replace(original_completion, check=donor)
+    elif mode == 'operations_field':
+        object.__setattr__(original_completion, 'prepare', donor)
+    elif mode == 'store_guard_alias':
+        store._NATIVE_OPERATING_RECOVERY_CANONICAL = donor
+    else:
+        raise AssertionError(mode)
+    # Source is a later consumer. Its import must not redefine the original
+    # module/ctor/Code/slot or turn paired counterfeit exports into an origin.
+    from trader.sys.service import paper_financial_source
+    try:
+        checked()
+    except InvalidCommit as error:
+        assert str(error) == 'native PAPER original economic operation changed', str(error)
+        assert mode == 'store_guard_alias'
+    except RepositoryError as error:
+        assert str(error) == 'PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED', str(error)
+        assert mode != 'store_guard_alias'
+    else:
+        raise AssertionError('donated operating capture was accepted')
+    assert calls == []
+finally:
+    recovery.NativePaperRecoveryCut = original_kind
+    original_kind.__init__ = original_init
+    recovery.NativePaperRecoveryObservation.history = original_observation
+    if original_hash is None:
+        if '__hash__' in vars(original_kind):
+            del original_kind.__hash__
+    else:
+        original_kind.__hash__ = original_hash
+    original_prepare.__code__ = original_prepare_code
+    recovery._NATIVE_OPERATING_RECOVERY_COMPLETION = original_completion
+    object.__setattr__(original_completion, 'prepare', original_ops_prepare)
+    store._NATIVE_OPERATING_RECOVERY_CANONICAL = original_guard
+
+restored = checked()
+assert restored is original_completion
+assert restored.cut is original_kind
+assert restored.prepare is original_prepare
+assert calls == []
+print('PAPER_OPERATING_CAPTURE_ORIGINAL_OK', mode)
+"""
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "cut_kind",
+        "cut_constructor",
+        "observation_slot",
+        "cut_hash",
+        "prepare_code",
+        "completion_copy",
+        "completion_pair",
+        "operations_field",
+        "store_guard_alias",
+    ],
+)
+def test_operating_capture_defining_origin_before_source_consumer(mutation: str) -> None:
+    project = Path(__file__).resolve().parents[3]
+    environment = dict(os.environ)
+    environment["PYTHONPATH"] = str(project / "src")
+    result = run_bounded(
+        [sys.executable, "-c", _COLD_OPERATING_CAPTURE, mutation],
+        cwd=project,
+        env=environment,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert f"PAPER_OPERATING_CAPTURE_ORIGINAL_OK {mutation}" in result.stdout
+
+
+def test_actual_operating_bridge_reads_genesis_without_inventing_completed_primary(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
+            before = await physical_census(case)
+            root = case.owner._capture_root()
+            machine = case.owner.machine_snapshot()
+            deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            with pytest.raises(
+                NativePaperRecoveryUnavailableError,
+                match=r"^PAPER_RECOVERY_COMPLETED_PRIMARY_REQUIRED$",
+            ):
+                await case.runtime.restore_operating_risk(deadline_ns=deadline)
+            assert case.owner._capture_root() is root
+            assert case.owner.machine_snapshot() is machine
+            assert await physical_census(case) == before
+            assert not case.owner._works
+            assert not case.paper._native_commits
+            binding = case.financial._origin.bound[0]
+            assert not binding.operating_pending
+            assert not binding.operating_cuts
+            assert binding.task is None
+
+    asyncio.run(scenario())
+
+
 @pytest.mark.parametrize(
     "unknown_field", ["pending_effects", "unresolved_dispatches", "cash_holds"]
 )
@@ -247,3 +395,142 @@ def test_actual_source_refuses_unissued_recovery_before_donated_fields(
             assert not case.paper._native_commits
 
     asyncio.run(scenario())
+
+
+_COLD_OPERATING_RUNTIME = r"""
+import sys
+from trader.risk import native_paper as native
+from trader.risk.memory_store import InvalidCommit
+
+mode = sys.argv[1]
+calls = []
+
+def require(name):
+    return native._require_native_paper_system_execution(
+        native._NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, name
+    )
+
+if mode == 'early':
+    assert 'trader.risk.paper_prepared' not in sys.modules
+    try:
+        require('_declare_operating_preparation')()
+    except InvalidCommit as error:
+        assert str(error) == 'PAPER_OPERATING_PREPARATION_DEFINING_EOF_REQUIRED'
+    else:
+        raise AssertionError('early completion issued')
+
+from trader.risk import paper_prepared as prepared
+from trader.sys.service import paper_runtime as runtime
+originals = require('_operating_runtime_operations')()
+metadata = runtime._NATIVE_PAPER_PREPARATION_METADATA
+completion = prepared._NATIVE_OPERATING_PREPARATION_COMPLETION
+capture = prepared._runtime_capture
+storage = prepared._runtime_storage
+storage_code = storage.__code__
+runtime_slot = vars(prepared._RuntimeMetadata)['runtime']
+runtime_surface = metadata.runtime
+original_cls = runtime_surface.cls
+prepared._OPERATING_TEST_CALLS = calls
+
+def donor(*args, **kwargs):
+    _OPERATING_TEST_CALLS.append('executed')
+    raise AssertionError('donated runtime metadata executed')
+
+class Foreign:
+    @property
+    def __mro__(self):
+        calls.append('getter')
+        raise AssertionError('donated MRO getter executed')
+
+    @property
+    def check(self):
+        calls.append('getter')
+        raise AssertionError('donated surface getter executed')
+
+try:
+    if mode == 'foreign':
+        operation = lambda: require('_declare_operating_runtime')()
+        expected = 'PAPER_OPERATING_RUNTIME_DEFINING_EOF_REQUIRED'
+    elif mode == 'duplicate':
+        # Even real module globals/filename cannot issue the completed origin twice.
+        operation = lambda: exec(compile(
+            '_require_native_paper_system_execution('
+            '_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_declare_operating_runtime")()',
+            runtime.__file__, 'exec'), vars(runtime))
+        expected = 'PAPER_OPERATING_RUNTIME_DEFINING_EOF_REQUIRED'
+    elif mode == 'joint_alias':
+        prepared._runtime_capture = donor
+        prepared._NATIVE_OPERATING_PREPARATION_COMPLETION = object()
+        operation = lambda: require('_operating_runtime_operations')()
+        expected = 'PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED'
+    elif mode == 'function_code':
+        storage.__code__ = donor.__code__
+        operation = lambda: require('_operating_runtime_operations')()
+        expected = 'PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED'
+    elif mode == 'metadata_slot':
+        prepared._RuntimeMetadata.runtime = property(donor)
+        operation = lambda: require('_operating_runtime_operations')()
+        expected = 'PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED'
+    elif mode == 'metadata_member':
+        object.__setattr__(metadata, 'runtime', Foreign())
+        operation = lambda: require('_operating_runtime_operations')()
+        expected = 'PAPER_OPERATING_RUNTIME_METADATA_CHANGED'
+    elif mode == 'surface_member':
+        object.__setattr__(runtime_surface, 'cls', Foreign())
+        operation = lambda: require('_operating_runtime_operations')()
+        expected = 'PAPER_OPERATING_RUNTIME_METADATA_CHANGED'
+    elif mode == 'early':
+        operation = lambda: require('_operating_runtime_operations')()
+        expected = None
+    else:
+        raise AssertionError(mode)
+    if expected is None:
+        assert operation() == originals
+    else:
+        try:
+            operation()
+        except InvalidCommit as error:
+            assert str(error) == expected, str(error)
+        else:
+            raise AssertionError('changed runtime completion accepted')
+    assert calls == []
+finally:
+    prepared._runtime_capture = capture
+    prepared._NATIVE_OPERATING_PREPARATION_COMPLETION = completion
+    storage.__code__ = storage_code
+    prepared._RuntimeMetadata.runtime = runtime_slot
+    object.__setattr__(metadata, 'runtime', runtime_surface)
+    object.__setattr__(runtime_surface, 'cls', original_cls)
+    del prepared._OPERATING_TEST_CALLS
+
+assert require('_operating_runtime_operations')() == originals
+assert calls == []
+print('PAPER_OPERATING_RUNTIME_ORIGINAL_OK', mode)
+"""
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "early",
+        "foreign",
+        "duplicate",
+        "joint_alias",
+        "function_code",
+        "metadata_slot",
+        "metadata_member",
+        "surface_member",
+    ],
+)
+def test_operating_runtime_defining_completion_before_callbacks(mutation: str) -> None:
+    project = Path(__file__).resolve().parents[3]
+    environment = dict(os.environ)
+    environment["PYTHONPATH"] = str(project / "src")
+    result = run_bounded(
+        [sys.executable, "-c", _COLD_OPERATING_RUNTIME, mutation],
+        cwd=project,
+        env=environment,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert f"PAPER_OPERATING_RUNTIME_ORIGINAL_OK {mutation}" in result.stdout

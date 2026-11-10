@@ -3081,9 +3081,48 @@ def manifest_file(ctx: Context) -> Path:
     return ctx.repo / ".cache" / ROUTER_DIR / "manifest.json"
 
 
-def load_manifest(ctx: Context) -> Manifest | None:
+def selected_manifest_file(ctx: Context, selected: str | None) -> Path:
+    """An explicit deploy JSON inside the canonical checkout's router cache only.
+
+    Unsafe spellings are rejected before filesystem inspection. The selection
+    belongs to one deploy invocation; it never replaces the default manifest.
+    """
+    if selected is None:
+        return manifest_file(ctx)
+    if type(selected) is not str:
+        raise ManifestError("deploy manifest must be a JSON path under .cache/sync-router")
+    raw = selected.replace("\\", "/")
+    prefix = f"{ctx.repo.as_posix().rstrip('/')}/.cache/{ROUTER_DIR}/"
+    compare, expected = (
+        (raw.casefold(), prefix.casefold()) if ctx.case_insensitive else (raw, prefix)
+    )
+    if compare.startswith(expected):
+        relative = raw[len(prefix) :]
+    elif raw.startswith(f".cache/{ROUTER_DIR}/"):
+        relative = raw.removeprefix(f".cache/{ROUTER_DIR}/")
+    else:
+        raise ManifestError("deploy manifest must be a JSON path under .cache/sync-router")
+    parts = relative.split("/")
+    if (
+        not relative.endswith(".json")
+        or any(part in {"", ".", ".."} for part in parts)
+        or windows_name_problem(relative)
+    ):
+        raise ManifestError("deploy manifest must be a JSON path under .cache/sync-router")
+    folder = ctx.repo / ".cache" / ROUTER_DIR
+    try:
+        anchor = ctx.repo.resolve() / ".cache" / ROUTER_DIR
+        path = folder.joinpath(*parts).resolve()
+        if folder.resolve() != anchor or not path.is_relative_to(anchor):
+            raise ManifestError("deploy manifest must stay inside canonical .cache/sync-router")
+    except OSError as exc:
+        raise ManifestError("deploy manifest path could not be verified") from exc
+    return path
+
+
+def load_manifest(ctx: Context, selected: str | None = None) -> Manifest | None:
     """The manifest, or None when the file does not exist; an invalid file raises ManifestError."""
-    path = manifest_file(ctx)
+    path = selected_manifest_file(ctx, selected)
     if not path.is_file():
         return None
     try:
@@ -3334,13 +3373,16 @@ class DeployOptions:
     yes: bool = False
     dry_run: bool = False
     only: tuple[str, ...] = ()
+    manifest: str | None = None
 
 
 def deploy(ctx: Context, options: DeployOptions, confirm: Confirm) -> tuple[int, list[str]]:
     """The deploy command (inside the lock): plan, confirm, deploy each entry, then sync."""
-    manifest = load_manifest(ctx)
+    manifest = load_manifest(ctx, options.manifest)
     if manifest is None:
-        return EXIT_FAILED, [f"deploy: no manifest at {manifest_file(ctx)}"]
+        return EXIT_FAILED, [
+            f"deploy: no manifest at {selected_manifest_file(ctx, options.manifest)}"
+        ]
     plan = deploy_plan(ctx, manifest, options.only)
     lines = [f"refused: {reason}" for reason in plan.refused]
     lines += [
@@ -3665,6 +3707,9 @@ def build_parser() -> argparse.ArgumentParser:
     deploy_parser.add_argument("--yes", action="store_true")
     deploy_parser.add_argument("--dry-run", action="store_true")
     deploy_parser.add_argument("--only", nargs="+", default=[], metavar="NAME")
+    deploy_parser.add_argument(
+        "--manifest", help="deploy JSON under the canonical repository's .cache/sync-router"
+    )
     router = commands.add_parser("router", parents=[common], help="router commands")
     router.add_argument("action", choices=["inventory"])
     watch_parser = commands.add_parser("watch", parents=[common], help="sync in a loop")
@@ -3714,7 +3759,11 @@ def locked_command(ctx: Context, args: argparse.Namespace, host: Host) -> tuple[
     if args.command == "status":
         return EXIT_OK, status_lines(ctx)
     if args.command == "deploy":
-        return deploy(ctx, DeployOptions(args.yes, args.dry_run, tuple(args.only)), host.confirm)
+        return deploy(
+            ctx,
+            DeployOptions(args.yes, args.dry_run, tuple(args.only), args.manifest),
+            host.confirm,
+        )
     if args.command == "router":
         router = router_step(ctx, write=True)
         line = Report(ctx.machine, router=router).router_line()

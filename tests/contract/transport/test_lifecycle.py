@@ -17,8 +17,11 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import cast
 
+import anyio
 import httpcore2
 import pytest
+from anyio._core._eventloop import get_async_backend
+from anyio.abc import SocketStream
 
 from tests.contract.transport.conftest import (
     Harness,
@@ -818,3 +821,84 @@ def test_httpx2_cancel_handoff_records_real_peer_terminal_before_cleanup(
     assert closed, "original request/client close left its real connection open"
     assert eof is True, "original request/client close did not deliver EOF to its real peer"
     assert server.connections == 1
+
+
+async def _anyio_winning_connection_case(
+    harness: Harness, monkeypatch: pytest.MonkeyPatch, *, cancel_after_connect: bool
+) -> None:
+    """Cancel only after the actual original TCP backend produced its winning socket."""
+    peer = _Httpx2CancelPeer(SystemClock())
+    server = harness.server(peer)
+    backend = get_async_backend()
+    original = cast("Callable[..., Awaitable[SocketStream]]", backend.connect_tcp)
+    connected: list[SocketStream] = []
+    scope = anyio.CancelScope()
+    returned: SocketStream | None = None
+    closed_before_cleanup = False
+
+    async def connect(*args: object, **kwargs: object) -> SocketStream:
+        stream = await original(*args, **kwargs)
+        connected.append(stream)
+        if cancel_after_connect:
+            scope.cancel()
+        return stream
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(backend, "connect_tcp", connect)
+            with anyio.fail_after(FUNCTIONAL_JOURNAL_WAIT_MS / 1_000), scope:
+                returned = await anyio.connect_tcp("127.0.0.1", server.port)
+        assert backend.connect_tcp == original
+        assert len(connected) == 1
+        assert scope.cancelled_caught is cancel_after_connect
+        if cancel_after_connect:
+            assert returned is None
+            # A live winner must not escape an outer cancellation before the
+            # internal connection task group has handed ownership to its caller.
+            try:
+                await connected[0].send(b"x")
+            except anyio.ClosedResourceError:
+                closed_before_cleanup = True
+        else:
+            assert returned is connected[0]
+            await returned.send(b"x")
+            await returned.aclose()
+        eof_before_cleanup = await asyncio.to_thread(
+            peer.eof.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000
+        )
+        if cancel_after_connect:
+            assert closed_before_cleanup, ("winning stream remained usable", eof_before_cleanup)
+        assert eof_before_cleanup, "winning stream did not deliver peer EOF before owned cleanup"
+        assert server.connections == 1
+    finally:
+        primary = sys.exception()
+        try:
+            # Retire exactly the handles returned by the original backend. This
+            # corrective cleanup never changes the pre-cleanup subject assertion.
+            await asyncio.wait_for(
+                asyncio.gather(*(stream.aclose() for stream in connected)),
+                FUNCTIONAL_JOURNAL_WAIT_MS / 1_000,
+            )
+            assert await asyncio.to_thread(peer.finished.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
+            # A real peer TIMEOUT is not retroactively an EOF after fallback.
+            # finished is set only after its exact accepted socket was closed.
+            assert peer.sock is not None
+            assert peer.sock.fileno() == -1
+        except BaseException as cleanup:
+            if primary is not None:
+                raise BaseExceptionGroup(
+                    "winning connection assertion and owned cleanup both failed", [primary, cleanup]
+                ) from None
+            raise
+
+
+@pytest.mark.parametrize("cancel_after_connect", [False, True])
+def test_anyio_winning_connection_is_closed_if_outer_scope_cancels_before_handoff(
+    httpx2_harness: Harness, monkeypatch: pytest.MonkeyPatch, cancel_after_connect: bool
+) -> None:
+    """A genuine noncancelled positive and the locked dependency's winner-cancel boundary."""
+    run(
+        _anyio_winning_connection_case(
+            httpx2_harness, monkeypatch, cancel_after_connect=cancel_after_connect
+        )
+    )

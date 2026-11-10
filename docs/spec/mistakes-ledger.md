@@ -265,3 +265,7 @@ Entry counts (an entry shared by two or three assistants counts once for each):
 - Kimi: 6 entries (3 shared, 1 subscription event).
 - Gemini: 1 entry (access limitation).
 - unknown: 9 entries.
+
+## Router diagnostic presentation flag refused before dispatch (2026-11-10)
+
+Root carried the local -rP presentation option into the first ARM exec4 command without validating the frozen router closed flag contract. The canonical tool correctly refused it (exit2/CLEAN/zero tests) before RouterJob execution; no ARM success/remote run/cleanup result exists. UID recorder then expected a summary and hit a separate preserved preparation assertion. Both are retained in ROOT_EXEC4_E277_ARM_ACTUAL_RESULT.json d17a33f4. The finite correction uses the SAME frozen e277 four cases with no extra display option and a NEW label, after actual original argument validation. Tool flags/source/pins/guards/oracles remain unchanged; successful capture may omit native FD scalar values, so they stay UNMEASURED instead of being fabricated or inferred from x86. Recorders must qualify the wrapper exit/result existence before parsing a run summary.

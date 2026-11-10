@@ -727,6 +727,10 @@ they stay where Claude Code keeps them and on claude.ai.
   Archive identity must match before AND after the run; a source-identity failure is
   nonzero/unqualified even when pytest itself passes. Preserve earlier collection/proof failures and run
   only the uncollected, changed, failed or concretely affected scope.
+  Also preflight every proposed router pytest option through the frozen original
+  validate_router_pytest_args closed contract; a local presentation flag is not an accepted
+  router flag. On exit2 before dispatch, preserve USAGE with zero tests, check whether result
+  files exist before parsing them, and never infer a native run or cleanup receipt.
 
 - UTF-8 on Windows: read and write project text, JSON, plans, evidence and memory with explicit
   encoding="utf-8" in Python. Never rely on Python 3.14 Windows defaults when comparing ASTs or

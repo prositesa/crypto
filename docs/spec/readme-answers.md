@@ -1935,3 +1935,6 @@ The user to Claude (session 85437152): «بما تكون ٩٨٪ من الحد ا
 ## 2026-11-10 - Reduce dependence on Claude while finishing Phases 5 and 6
 
 The user said: «خفف اعتمادك على كلاودي شوي». Decision REDUCE-CLAUDE-LOAD-20261110: Codex/Root and his own helpers perform their Phase5/6 implementation, diagnosis, checks, integration and closure work instead of assigning additional Root work to Claude. Claude continues his existing actively claimed work; live coordination and disjoint ownership remain required, and any transferred work is preserved with exact source/evidence before takeover. The one final train, full phase acceptance and STOP98 handoff requirements remain unchanged.
+
+
+P17 migration acceptance includes visual parity of representative existing/new pages across Arabic RTL, English LTR, mobile and keyboard/accessibility, preserving semantic stale/UNKNOWN/error/risk-control states. Any accessibility/responsive refinement stays consistent with the chosen style; a new visual direction needs a later explicit decision. React/framework/Lightweight Charts, static router serving, P18-20 qualification and original CSP/local assets/financial authority remain as approved. No change to phases5/6, no product code/install/gate replay or new source lease in this reaffirmation.

@@ -802,3 +802,12 @@ def native_paper_market_owned_reader(value: NativePaperClockBundle) -> _OwnedExc
 
 # One completed defining-module declaration; never a type/callback registration.
 _NATIVE_PAPER_CLOCK_PORTS = _DECLARE_NATIVE_PAPER_CLOCK()
+
+
+def _complete_paper_service_clock() -> object:
+    from trader.admin.ctl.paper_clock_binding import _DECLARE_PAPER_SERVICE_CLOCK  # noqa: PLC0415 -- Exact defining completion after original clock bodies/ports.
+
+    return _DECLARE_PAPER_SERVICE_CLOCK()
+
+
+_PAPER_SERVICE_CLOCK_ORIGINALS = _complete_paper_service_clock()

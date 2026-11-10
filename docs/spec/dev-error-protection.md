@@ -73,6 +73,9 @@
 
 تاريخ الإضافة: 2026-10-27 (بطلب المستخدم).
 
+
+تاريخ الإضافة: 2026-10-27 (بطلب المستخدم).
+
 - PRIMARY PAPER observation lesson (2026-11-09): stored PaperDelivery is scheduled DATA, not received STREAM. Preserve original Venue.events due/drop/duplicate/reception and cursor CAS; every scalar effect prefix must have actual FULL accounting before acknowledgement. Durable effect JSON remains debt until its real receiver completes it.
 
 - PAPER Core DATA boundary (2026-11-09): retain the authoritative full request/envelope in its real Source/TX1-TX2/ENTRY and original Saved input digest. Only an authenticated original Source operation may project envelope=None for pure Core storage; every other typed/canonical field must match and restored history must rejoin both. Venue NEW maps to original E2 ACKED, not a new enum or evidence of a fill.
@@ -86,3 +89,12 @@
 - Registration metadata prevention (2026-11-09): qualify independent default-decision/type-oracle tables and glossary namespace parsing with the key producer. Keep the oracle independent and all original assertions. An unrelated existing configuration-layer import failure remains RED until its authoritative architectural scope or source is corrected; never exempt it just to obtain GREEN.
 
 Finite history-owner prevention (2026-11-09): package-wide pure-loader assumptions must be reconciled with the retained, explicitly owned E17 startup role through exact positive AST constraints and independent hostile fixtures. Pin imported names/TYPE-only context and the sole original loop refusal, keep every-file assertions and all other import bans; no bare filename exclusion or product authority follows.
+- Transport boundary prevention (2026-11-09): concrete exchange transport classes stay inside the original transport implementation/factory package. Consumers use the protocol plus a finite readonly defining-origin checker before getters. Preserve original kind/Class/Code/globals/bound-owner guards; do not disguise a class alias, add a factory site or relax H3 to pass. Run the actual affected funding controls and the original failed H3 contract.
+
+Default PAPER composition (2026-11-09): public Hub readiness is DATA, not MD16 freshness or financial admission. Use the original linked Hub/Tracker read definitions at one actual SystemClock mono, retain ALL supported listed members, and hold the entire startup on stale/unknown facts. Authenticate the defining Service/Store bridge before every constructor/getter/callback; preserve one startup/service and join actual Source/Hub/Clock/Runtime retirement before borrowed HTTP/Store. Keep original unsigned warm-up task/errors visible and distinct from unchanged LIVE execution. No fixture status/account adapter or None result becomes production readiness.
+
+
+Defining read origins (2026-11-10, same-fix prevention): validate original defining completion before a cold downstream import can adopt current exported functions. Keep marketdata provenance inside its lawful lower layer; never repair origin with a forbidden Store/Core backedge or a disguised sys.modules lookup. Check exact module kind before fields, and assert cold-module absence before importing it. Metadata gives no financial/readiness grant.
+
+
+Defining absence identity (2026-11-10, native collection failure): preserve one original missing-field marker across snapshot capture and comparison when extracting helpers. Different object() sentinels refuse unchanged genuine classes. Keep every surface/Code/closure check, and qualify a supported original healthy import before native collection. Old source review is historical/refuted when an actual execution exposes a missed cause; never relabel zero collected tests as passes.

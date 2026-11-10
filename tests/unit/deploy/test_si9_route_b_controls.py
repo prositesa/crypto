@@ -5196,3 +5196,40 @@ def test_actual_probe_wrapper_waits_its_owned_child_and_refuses_bad_completion(d
         elif damage == "killed":
             assert result.returncode != 0
             assert "SI9B-PROBE-RESULT child 0" not in result.stdout
+
+
+@pytest.mark.parametrize(
+    "damage", ["healthy", "unknown_slot", "previous", "owner", "mode", "unaccepted"]
+)
+def test_extra_q3_capture_requires_original_previous_and_accepted_transfer(damage: str) -> None:
+    evidence = _route_evidence()
+    captured = _synthetic(0)
+    final_rows = _synthetic(1)["census"]
+    captured["census"].update(
+        {name: row for name, row in final_rows.items() if name.startswith(_TEST_TABLES["xfer"])}
+    )
+    captured["words"] = _si9b_classify(_TEST_TABLES, captured["census"])
+    receipt = {
+        "format": _TEST_TABLES["receipt_format"],
+        "case": "si9b-observe",
+        "outcome": "OBSERVED",
+        "observation": captured,
+    }
+    evidence["reports"]["Q3-U2"] = receipt
+    original = _si9b_judge(evidence, _TEST_TABLES)
+    assert original["verdict"] == "GREEN", original
+    assert "Q3-U2" in original["bound"]
+    if damage == "healthy":
+        return
+    if damage == "unknown_slot":
+        evidence["reports"]["Q3-U10"] = evidence["reports"].pop("Q3-U2")
+    elif damage == "previous":
+        del evidence["reports"]["O0"]
+    elif damage == "owner":
+        captured["census"]["si9b-xfer/kit/02-probe.rsc"]["id"][1] += 1
+    elif damage == "mode":
+        captured["census"]["si9b-52a28134"]["id"][2] = stat.S_IFDIR | 0o777
+        captured["words"] = _si9b_classify(_TEST_TABLES, captured["census"])
+    else:
+        del evidence["acceptance_json"]
+    assert _si9b_judge(evidence, _TEST_TABLES)["verdict"] != "GREEN"

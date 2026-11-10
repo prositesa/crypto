@@ -12,15 +12,20 @@ import sys
 from _thread import get_ident
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
+import trader_domain as quality_parent
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.binance_market.rest_support import raw_body
 from tests.unit.binance_read.scripted import response
 from tests.unit.ctl.market_source_support import BTC, NativeWorld, native_world
+from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader.admin.ctl import market_source as bridge
 from trader.risk import market_source as owned_source
+from trader_domain import market_source as quality_source
 from trader_domain import quality_publication as quality
 from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_source import MarketSourcePublishStatus, _SourceFamily
@@ -32,9 +37,10 @@ if TYPE_CHECKING:
     from trader_domain.market_quality import SymbolVerdict
 
 
-ORIGINAL_WINDOW_COPIES = 2
+ORIGINAL_WINDOW_COPIES = 1
 MAX_WINDOW_COPIES = 64
 MONITOR_NAME = "quality-copy-original-baseline"
+_QUALITY_TEST_DONOR_CALLS: list[object] = []
 
 
 @dataclass
@@ -261,3 +267,317 @@ def test_foreign_quality_candidate_refuses_before_any_donated_getter(damage: str
     assert store._source_operations._active == 0
     assert all(slot.pending is None for slot in store._source_operations._slots.values())
     assert store._source_operations._slots[(_SourceFamily.QUALITY, ("PASS",))].closed
+
+
+@pytest.mark.parametrize(
+    "damage", ["slot", "constructor", "constructor-code", "lookup", "annotation"]
+)
+def test_new_quality_record_metadata_refuses_before_donor_and_restores(
+    damage: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = _captured_world()
+    finance = world.finance()
+    calls: list[str] = []
+    kind = quality_source._QualityPassUpdate
+    annotations = kind.__annotations__
+    original = annotations["publication"]
+
+    def donor(*_args: object, **_kwargs: object) -> object:
+        calls.append(damage)
+        raise AssertionError("new quality metadata donor executed")
+
+    with monkeypatch.context() as patch:
+        if damage == "slot":
+            patch.setattr(kind, "publication", property(donor))
+        elif damage == "constructor":
+            patch.setattr(kind, "__init__", donor)
+        elif damage == "constructor-code":
+            constructor = vars(kind)["__init__"]
+            original_code = constructor.__code__
+            assert len(original_code.co_freevars) == 1
+
+            def close_code(cell: object) -> object:
+                def changed(self: object, publication: object) -> None:
+                    _held = (cell, self)
+                    _QUALITY_TEST_DONOR_CALLS.append(publication)
+                    raise AssertionError("new constructor code donor executed")
+
+                return changed
+
+            changed = cast("Any", close_code(None))
+            patch.setattr(quality_source, "_QUALITY_TEST_DONOR_CALLS", calls, raising=False)
+            patch.setattr(constructor, "__code__", changed.__code__)
+        elif damage == "lookup":
+            patch.setattr(kind, "__getattribute__", donor)
+        else:
+            annotations = kind.__annotations__
+            original = annotations["publication"]
+            annotations["publication"] = object()
+        try:
+            with pytest.raises((TypeError, RuntimeError), match=r"original|defining"):
+                world.hub._publisher.run_pass()
+        finally:
+            if damage == "annotation":
+                annotations["publication"] = original
+    assert calls == []
+    assert world.finance() == finance
+    assert world.capture().quality is None
+    world.hub._publisher.run_pass()
+    assert world.capture().quality is not None
+    assert world.finance() == finance
+
+
+def test_new_quality_record_foreign_payload_is_not_a_copy_or_publication_grant() -> None:
+    world = _captured_world()
+    world.hub._publisher.run_pass()
+    publication = world.hub._store._quality.publication
+    assert publication is not None
+    root = world.bundle.repository._capture_root()
+    finance = world.finance()
+    operations = quality_parent._require_quality_copy_origin()
+    assert type(operations) is quality_source._QualityPassOperations
+    prepared = operations.prepare(publication)
+    assert prepared.publication is publication
+    calls: list[str] = []
+
+    class Donor:
+        def __getattribute__(self, name: str) -> object:
+            calls.append(name)
+            raise AssertionError("foreign quality payload getter executed")
+
+    object.__setattr__(prepared, "publication", Donor())
+    with pytest.raises(TypeError, match="exact QualityPassPublication"):
+        operations.copy(prepared)
+    with pytest.raises(TypeError, match="issued quality copy completion"):
+        quality_source._require_quality_pass_update(object())
+    with pytest.raises(TypeError, match="exact _QualityPassUpdate"):
+        operations.copy(Donor())
+    assert calls == []
+    assert world.bundle.repository._capture_root() is root
+    assert world.finance() == finance
+    object.__setattr__(prepared, "publication", publication)
+    copied = operations.copy(prepared)
+    assert copied.publication == publication
+    assert copied.publication is not publication
+    assert world.bundle.repository._capture_root() is root
+
+
+@pytest.mark.parametrize("damage", ["duplicate-row", "strict-bool"])
+def test_original_terminal_quality_codec_still_refuses_damaged_store_data(damage: str) -> None:
+    world = _captured_world()
+    finance = world.finance()
+
+    def corrupt() -> None:
+        candidate = world.hub._store._quality_candidate
+        assert type(candidate) is quality.QualityPassPublication
+        if damage == "duplicate-row":
+            object.__setattr__(candidate, "rows", (*candidate.rows, candidate.rows[0]))
+        else:
+            object.__setattr__(candidate.rows[0].final, "gate_open", "true")
+
+    with pytest.raises((TypeError, ValueError)), _watch_copies(corrupt):
+        world.hub._publisher.run_pass()
+    assert world.finance() == finance
+    assert world.capture().quality is None
+    assert world.hub._store._quality_candidate is None
+    assert world.hub._store._source_operations._active == 0
+    assert all(slot.pending is None for slot in world.hub._store._source_operations._slots.values())
+
+
+def test_actual_store_invocation_winner_does_not_publish_the_displaced_candidate() -> None:
+    world = _captured_world()
+    world.hub._publisher.run_pass()
+    store = world.hub._store
+    previous_invocation = store._quality_source_invocation
+    previous_market = world.bundle.repository._capture_root().market
+    assert previous_market is not None
+    previous = previous_market.observations.quality
+    assert previous_invocation is not None
+    assert previous is not None
+    finance = world.finance()
+
+    def displace() -> None:
+        assert store._quality_source_invocation is not previous_invocation
+        store._quality_source_invocation = previous_invocation
+
+    with _watch_copies(displace):
+        world.hub._publisher.run_pass()
+    displaced_market = world.bundle.repository._capture_root().market
+    assert displaced_market is not None
+    assert displaced_market.observations.quality is previous
+    assert world.finance() == finance
+    assert store._quality_candidate is None
+    assert store._source_operations._active == 0
+    assert all(slot.pending is None for slot in store._source_operations._slots.values())
+    world.hub._publisher.run_pass()
+    restored_market = world.bundle.repository._capture_root().market
+    assert restored_market is not None
+    assert restored_market.observations.quality is not previous
+
+
+_COLD_QUALITY_ORIGIN = r"""
+import importlib
+import sys
+import trader_domain as parent
+from trader_domain import market_source as source
+edge, damage = sys.argv[1:]
+original = source._require_quality_pass_update
+completion = source._QUALITY_PASS_UPDATE_COMPLETION
+source._quality_donor_calls = []
+def donor(candidate):
+    source._quality_donor_calls.append(candidate)
+    raise AssertionError("cold quality donor executed")
+def donor_factory(a, b, c, d):
+    def donated(candidate):
+        (a, b, c, d)
+        _quality_donor_calls.append(candidate)
+        raise AssertionError("cold quality code donor executed")
+    return donated
+original_code = original.__code__
+if damage == "joint":
+    source._require_quality_pass_update = donor
+    source._QUALITY_PASS_UPDATE_COMPLETION = object()
+else:
+    replacement = donor_factory(None, None, None, None).__code__
+    assert len(original_code.co_freevars) == len(replacement.co_freevars)
+    original.__code__ = replacement
+try:
+    module = importlib.import_module(edge)
+    try:
+        module._quality_operations()
+    except (TypeError, RuntimeError) as error:
+        assert "QUALITY_COPY_DEFINING_ORIGIN_REQUIRED" in str(error)
+    else:
+        raise AssertionError("cold defining-origin donation accepted")
+    assert source._quality_donor_calls == []
+finally:
+    source._require_quality_pass_update = original
+    source._QUALITY_PASS_UPDATE_COMPLETION = completion
+    original.__code__ = original_code
+operations = module._quality_operations()
+assert type(operations) is source._QualityPassOperations
+assert operations is parent._require_quality_copy_origin()
+assert source._quality_donor_calls == []
+print("QUALITY_ORIGIN_DONOR0_RESTORED")
+"""
+
+
+@pytest.mark.parametrize("edge", ["trader.admin.ctl.market_source", "trader.risk.market_source"])
+@pytest.mark.parametrize("damage", ["joint", "code"])
+def test_cold_quality_child_origin_refuses_before_consumer_callback(edge: str, damage: str) -> None:
+    root = Path(__file__).resolve().parents[3]
+    bootstrap = "import sys; sys.path[:0] = " + repr([str(root / "src"), str(root)]) + "; "
+    result = run_bounded(
+        [sys.executable, "-I", "-B", "-c", bootstrap + _COLD_QUALITY_ORIGIN, edge, damage],
+        cwd=root,
+        env=None,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout == "QUALITY_ORIGIN_DONOR0_RESTORED\n"
+    assert result.stderr == ""
+
+
+def test_original_actual_quality_completion_cannot_be_replayed_or_restaged() -> None:
+    world = _captured_world()
+    completed: list[quality_source._ProducerCompletion] = []
+    code = quality_source._SourceOperations._claim.__code__
+    thread = get_ident()
+    tool = next(item for item in range(6) if sys.monitoring.get_tool(item) is None)
+
+    def returned(actual: CodeType, _offset: int, value: object) -> None:
+        if (
+            get_ident() == thread
+            and actual is code
+            and type(value) is quality_source._ProducerCompletion
+        ):
+            completed.append(value)
+
+    sys.monitoring.use_tool_id(tool, "quality-original-completion")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, returned)
+        sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_RETURN)
+        world.hub._publisher.run_pass()
+    finally:
+        sys.monitoring.set_local_events(tool, code, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
+        sys.monitoring.free_tool_id(tool)
+    assert len(completed) == 1
+    completion = completed[0]
+    assert completion.claimed
+    assert completion.invocation.ended
+    assert not completion.invocation.operations._valid(completion)
+    assert world.capture().quality is not None
+    before = world.bundle.repository._capture_root()
+    finance = world.finance()
+    expected = completion.invocation.expected_root
+    assert expected is not None
+    result = world.source._controller._publish(
+        world.source,
+        expected,
+        quality_source._MarketDelta(completion, completion.updates),
+    )
+    assert result is MarketSourcePublishStatus.STALE
+    assert (
+        completion.invocation.operations._stage(completion.invocation, completion.updates) is None
+    )
+    assert world.bundle.repository._capture_root() is before
+    assert world.finance() == finance
+    assert sys.monitoring.get_tool(tool) is None
+
+
+_COLD_QUALITY_DECLARATION = r"""
+import sys
+from types import ModuleType
+import trader_domain as parent
+calls = []
+def donor(candidate):
+    calls.append(candidate)
+    raise AssertionError("foreign declaration callback executed")
+try:
+    parent._declare_quality_copy_origin()
+except RuntimeError as error:
+    assert str(error) == "QUALITY_COPY_DEFINING_ORIGIN_REQUIRED"
+else:
+    raise AssertionError("early declaration accepted")
+foreign = ModuleType("trader_domain.market_source")
+foreign._QualityPassOperations = type("ForeignOperations", (), {})
+foreign._QUALITY_PASS_UPDATE_COMPLETION = object()
+foreign._require_quality_pass_update = donor
+sys.modules[foreign.__name__] = foreign
+try:
+    try:
+        parent._declare_quality_copy_origin()
+    except RuntimeError as error:
+        assert str(error) == "QUALITY_COPY_DEFINING_ORIGIN_REQUIRED"
+    else:
+        raise AssertionError("foreign declaration accepted")
+    assert calls == []
+finally:
+    del sys.modules[foreign.__name__]
+from trader_domain import market_source as source
+operations = parent._require_quality_copy_origin()
+assert type(operations) is source._QualityPassOperations
+try:
+    parent._declare_quality_copy_origin()
+except RuntimeError as error:
+    assert str(error) == "QUALITY_COPY_DEFINING_ORIGIN_REQUIRED"
+else:
+    raise AssertionError("duplicate declaration accepted")
+assert calls == []
+print("QUALITY_DECLARATION_DONOR0_RESTORED")
+"""
+
+
+def test_cold_quality_declaration_rejects_early_foreign_and_duplicate_child() -> None:
+    root = Path(__file__).resolve().parents[3]
+    bootstrap = "import sys; sys.path[:0] = " + repr([str(root / "src"), str(root)]) + "; "
+    result = run_bounded(
+        [sys.executable, "-I", "-B", "-c", bootstrap + _COLD_QUALITY_DECLARATION],
+        cwd=root,
+        env=None,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout == "QUALITY_DECLARATION_DONOR0_RESTORED\n"
+    assert result.stderr == ""

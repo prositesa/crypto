@@ -5,6 +5,7 @@ operations and the existing repository's private root own source association.
 Raw host REST times remain unmapped; no capture renews a receipt or judgment.
 """
 
+import sys as _quality_sys
 from _thread import LockType
 from collections.abc import Callable
 from dataclasses import dataclass, field, fields, is_dataclass
@@ -12,7 +13,7 @@ from decimal import Decimal
 from enum import Enum, StrEnum
 from math import isfinite
 from threading import Lock
-from types import FunctionType, GetSetDescriptorType, UnionType
+from types import FunctionType, GetSetDescriptorType, ModuleType, UnionType
 from typing import (
     Annotated,
     Any,
@@ -29,6 +30,7 @@ from typing import (
 
 from pydantic import BaseModel
 
+import trader_domain as _quality_parent
 from trader_domain.candles import Candle, CandleGap, Timeframe
 from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_models import (
@@ -583,6 +585,13 @@ class _QualityUpdate:
 
 
 @dataclass(frozen=True, slots=True)
+class _QualityPassUpdate:
+    """Store-prepared DATA; producer completion supplies all publication authority."""
+
+    publication: QualityPassPublication
+
+
+@dataclass(frozen=True, slots=True)
 class _NativeQualityUpdate:
     publication: NativeQualityPassPublication
     post_history: _NativeQualityHistory
@@ -607,6 +616,7 @@ type _MarketUpdate = (
     | _WatchUpdate
     | _SeriesBindingUpdate
     | _QualityUpdate
+    | _QualityPassUpdate
     | _NativeQualityUpdate
     | _InvalidationUpdate
 )
@@ -1213,3 +1223,215 @@ def _make_checked_market_copy() -> tuple[Callable[[object, type[object]], object
 
 
 _CHECKED_MARKET_COPY = _make_checked_market_copy()
+
+
+@dataclass(frozen=True, slots=True)
+class _QualityPassOperations:
+    prepare: Callable[[QualityPassPublication], _QualityPassUpdate]
+    copy: Callable[[object], _QualityUpdate]
+
+
+def _complete_quality_pass_update() -> tuple[object, Callable[[object], _QualityPassOperations]]:
+    kinds = (
+        _QualityPassUpdate,
+        _QualityUpdate,
+        _QualityPassOperations,
+        QualityPassPublication,
+        SymbolVerdict,
+        GlobalVerdict,
+    )
+    tuple(get_type_hints(kind) for kind in kinds)
+    definitions = tuple(_checked_market_class_definition(cast("Any", kind)) for kind in kinds)
+    require_class = _require_checked_market_class
+    copier = _copy_market_value
+    namespace = globals()
+    functions = (
+        ("_require_checked_market_class", require_class),
+        ("_copy_market_value", copier),
+        ("_clone", _clone),
+        ("_typed", _typed),
+        ("copy_quality_pass", copy_quality_pass),
+        ("copy_symbol_verdict", copy_symbol_verdict),
+        ("copy_global_verdict", copy_global_verdict),
+        *((None, vars(kind)["__init__"]) for kind in kinds),
+        *((None, vars(kind)["__post_init__"]) for kind in (QualityPassPublication,)),
+    )
+    roles = tuple(_checked_market_function_role(binding, fn) for binding, fn in functions)
+    bindings = tuple((kind.__name__, kind) for kind in kinds)
+    slot = vars(_QualityPassUpdate)["publication"]
+    completion = object()
+
+    def current() -> None:
+        for binding, fn, code, home, cells, contents, defaults, kwdefaults, kwitems in roles:
+            if (
+                any(namespace.get(name) is not kind for name, kind in bindings)
+                or type(fn) is not FunctionType
+                or fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or len(fn.__closure__ or ()) != len(contents)
+                or any(
+                    c.cell_contents is not v
+                    for c, v in zip(fn.__closure__ or (), contents, strict=True)
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or any(type(n) is not str for n in fn.__kwdefaults__ or {})
+                or len(fn.__kwdefaults__ or {}) != len(kwitems)
+                or any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems)
+                or (binding is not None and namespace.get(binding) is not fn)
+            ):
+                raise TypeError("the defining quality copy function is required")
+        for definition in definitions:
+            require_class(definition)
+
+    def prepare(publication: QualityPassPublication) -> _QualityPassUpdate:
+        current()
+        result = _QualityPassUpdate(publication)
+        current()
+        return result
+
+    def copy(value: object) -> _QualityUpdate:
+        current()
+        if type(value) is not _QualityPassUpdate:
+            raise TypeError("an exact _QualityPassUpdate is required")
+        publication = copier(slot.__get__(value, _QualityPassUpdate), QualityPassPublication)
+        verdicts = tuple(
+            (row.final.symbol, copier(row.final, SymbolVerdict))
+            for row in publication.rows
+            if not row.final.excluded
+        )
+        global_verdict = copier(publication.global_verdict, GlobalVerdict)
+        result = _QualityUpdate(publication, verdicts, global_verdict)
+        current()
+        return result
+
+    current()
+    operations = _QualityPassOperations(prepare, copy)
+    operation_roles = tuple(
+        _checked_market_function_role(None, fn) for fn in (current, prepare, copy)
+    )
+
+    def require(candidate: object) -> _QualityPassOperations:
+        for (
+            _binding,
+            fn,
+            code,
+            home,
+            cells,
+            contents,
+            defaults,
+            kwdefaults,
+            kwitems,
+        ) in operation_roles:
+            if (
+                candidate is not completion
+                or type(fn) is not FunctionType
+                or fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or len(fn.__closure__ or ()) != len(contents)
+                or any(
+                    c.cell_contents is not v
+                    for c, v in zip(fn.__closure__ or (), contents, strict=True)
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or any(type(n) is not str for n in fn.__kwdefaults__ or {})
+                or len(fn.__kwdefaults__ or {}) != len(kwitems)
+                or any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems)
+            ):
+                raise TypeError(
+                    "the issued quality copy completion is required"
+                    if candidate is not completion
+                    else "the defining quality copy operation is required"
+                )
+        current()
+        return operations
+
+    return completion, require
+
+
+_QUALITY_PASS_UPDATE_COMPLETION, _require_quality_pass_update = _complete_quality_pass_update()
+
+
+if (
+    type(_quality_parent) is not ModuleType
+    or _quality_sys.modules.get("trader_domain") is not _quality_parent
+):
+    raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+_quality_home = vars(_quality_parent)
+_quality_operation = None
+for _quality_table_name, _quality_names in (
+    (
+        "_QUALITY_COPY_ORIGIN_OPERATIONS",
+        {"_declare_quality_copy_origin", "_require_quality_copy_origin"},
+    ),
+    (
+        "_QUALITY_COPY_ORIGIN_DEFINITIONS",
+        {
+            "_quality_copy_function_role",
+            "_quality_copy_check_role",
+            "_quality_copy_parent_current",
+            "_quality_copy_declare",
+            "_quality_copy_require",
+        },
+    ),
+):
+    _quality_table = _quality_home.get(_quality_table_name)
+    if type(_quality_table) is not tuple or len(_quality_table) != len(_quality_names):
+        raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+    _quality_seen = set()
+    for _quality_row in _quality_table:
+        if (
+            type(_quality_row) is not tuple
+            or len(_quality_row) != len(("name", "role"))
+            or type(_quality_row[0]) is not str
+        ):
+            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+        _quality_name, _quality_role = _quality_row
+        if (
+            _quality_name not in _quality_names
+            or _quality_name in _quality_seen
+            or type(_quality_role) is not tuple
+            or len(_quality_role)
+            != len(("fn", "code", "home", "cells", "contents", "defaults", "kwdefaults", "kwitems"))
+        ):
+            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+        _quality_seen.add(_quality_name)
+        (
+            _quality_fn,
+            _quality_code,
+            _quality_namespace,
+            _quality_cells,
+            _quality_values,
+            _quality_defaults,
+            _quality_kwdefaults,
+            _quality_kwitems,
+        ) = _quality_role
+        if (
+            type(_quality_fn) is not FunctionType
+            or _quality_fn.__code__ is not _quality_code
+            or _quality_fn.__globals__ is not _quality_namespace
+            or _quality_namespace is not _quality_home
+            or _quality_fn.__closure__ is not _quality_cells
+            or type(_quality_values) is not tuple
+            or len(_quality_fn.__closure__ or ()) != len(_quality_values)
+            or any(
+                c.cell_contents is not v
+                for c, v in zip(_quality_fn.__closure__ or (), _quality_values, strict=True)
+            )
+            or _quality_fn.__defaults__ is not _quality_defaults
+            or _quality_fn.__kwdefaults__ is not _quality_kwdefaults
+            or type(_quality_kwitems) is not tuple
+            or any(type(n) is not str for n in _quality_fn.__kwdefaults__ or {})
+            or len(_quality_fn.__kwdefaults__ or {}) != len(_quality_kwitems)
+            or any((_quality_fn.__kwdefaults__ or {}).get(n) is not v for n, v in _quality_kwitems)
+            or _quality_home.get(_quality_name) is not _quality_fn
+        ):
+            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+        if _quality_name == "_declare_quality_copy_origin":
+            _quality_operation = _quality_fn
+if _quality_operation is None:
+    raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+_QUALITY_PASS_UPDATE_ORIGIN = _quality_operation()

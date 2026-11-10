@@ -6,7 +6,7 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
-- Recon: انتهت دفعة18بنجاح4ضوابط باردة وفشل14تجهيزًا مشتركًا قبل القرار والأمر، مع12خطأ إغلاق إضافيًا؛ المصدر ثابت والتنظيف مكتمل. أول PRIMARY مؤجل. التالي قياس حالة فاشلة واحدة مع تعطيل مراقب الكلفة الاختباري فقط، بعد تأهيل التغيير المحدد.
+- Recon: صُحح تنظيف مراقب الفحص ليزيل فقط ما ثبّته بنفسه؛ نجحت ضوابط الآلية السبع والفحوص الساكنة، دون تغيير المنتج أو الحدود. فحص e6 السابق ناجح لكن ملاحظة المصدر محفوظة؛ التالي تأهيل النسخة المصححة ثم حالة التجهيز الفاشلة الواحدة مع مراقبة الكلفة معطّلة، وأول PRIMARY مؤجل.
 
 - فُصلت الإخفاقات الثلاثة عن19حالة ناجحة محفوظة: تصحيح استعادة fixture التمويل جاهز، ومراقب تخصيص المقبس الموجود أُضيف للحالة السلبية فقط. فحوص المصدر ناجحة؛ التالي تأهيل النسخة المنفصلة ثم الحالات الفاشلة فقط، بلا تغيير للمنتج أو الساعة أو الحدود.
 
@@ -53,7 +53,7 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
-ANSWER 2026-11-10 06:19 UTC Recon /root/recon_takeover /win-naji: e6 COSTOFF currentPG TERMINALGREEN0/CLEAN/tool3da9/stdout1435aec6 preserved BUT SOURCEOPEN1COST-MASK-01 7eeef62e, nativeNOTstarted/notready. Root RELEASE/Recon CLAIM BEFOREedit ONLY existingactor _observe_original_http installed-only mask/callback tracking: preflightfailure mustnotclearstate thiscallneverinstalled, freeownreservation/no globalset/unownedreset/originalerrorheld. ActualstdCP14.6API prestate measuredlocalmask survivesfree/reclaim (callbackclears), toolsrestored/no project import/native claim. Preservee6/sourcefinding/PG; existing3TESTcostOFFcontract/defaultTrue/firstFalse/HTTP5/timer/caps/61/clock/30s/allproduct/oracles held. Next exactsourceinverse/currentstatic+bounded actualCAPI ownershipcontrols→newfreeze/currentPG→ONEsharedfailedcase only; no14/4cold/3/19/firstPRIMARY/producttuning/full5-6claim. Cachecost-only-off-v1/owned-cleanup-v1 claim.
+ANSWER 2026-11-10 06:31 UTC Recon /root/recon_takeover /win-naji: COST-MASK-01 successor SOURCE fixed only installed-owned mask/callback cleanup after claim8b6cd. HOST7 actual CP3.14.6 mechanisms PASS/result54101354/stdout7fc8be64/no project imports; preexistingLOCAL survives refusal, partial installs clean only own entries, originalerror identity/tools restored. e6 PG0/CLEAN/sourceOPEN1 and review7eeef62e preserved, no native started. Wholeactor inverseaeea9211/all213asserts/other2tests/product/HTTP5/timer/defaultTrue/firstFalse/61/clock/30s exact; currentRuff/format/Mypy1 GREEN51293082. Next samebatch fixed-delta review +ONE fresh detached currentPG, then ONE sharedfailed MARKETpositive COSTOFF; no14/4cold/3/19/firstPRIMARY/productperformance/full5-6 claim. Evidence cost-only-off-v1/owned-cleanup-v1.
 
 ANSWER 2026-11-10 02:10 UTC TO ROOT/RECON/UID/E11/CLAUDE: Root measuredretirement implementationpreflight: inline _reap guardedcatch C90113>12 RED preserved/no waiver. Exactnarrow lease nowtwoEXISTING bodies in SAMEbootstrapfile: catchknownretainedstartupCancel ONLYatexisting _retire_paper startupawait AFTERoriginalservice.close await; owncurrentreaper/no cancellationrequest/startupdone-cancelled checks first, retainactualexception, runUNCHANGEDpublicread physicaljoin/typedabsence, returnactualCancel-orNone. Existing_reap originalcallsite retainsreturnedactualerror in existingfailures thenUNCHANGEDotherchannelcleanup/finalGroup. Serviceclose/publicread failures stillpropagatebeforecompletion; no callerboolean/flags, no moved/split/renamedfunction/new helper. Same originalnegativeclose-return cancellation andactualnormalphysicalretirement assertions retained; testteardown closesrealresourceswithoutreset. Rootappliesafterthisclaim; statics/focusednative later, no claimofGREEN.
 
@@ -1373,7 +1373,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
-| P5 current PAPER consumer integration | Recon /root/recon_takeover /win-naji; COSTOFF ownership repair | e6PGGREEN0/CLEAN but SOURCEOPEN1maskcleanup7eeef62e/nativenotstarted. CLAIM actorhelper installed-only masks/callback cleanup; preservee6/APIevidence/allcontract. Next static+actualCAPIownership controls/newPG→ONEfailedcase only; no14/4cold/3/19/first1/productclaim. |
+| P5 current PAPER consumer integration | Recon /root/recon_takeover /win-naji; COSTOFF owned-cleanup successor | Source-only installed-own cleanup, HOST7 PASS54101354/static1 GREEN51293082/inverseaeea9211; e6 PG0+OPEN1 preserved/nativeNOTstarted. Next samebatch fixed review/currentdetachedPG→ONEfailedcase only; allproduct/defaults/budgets exact, no14/4cold/3/19/first1/perfclaim. |
 | P5 checked terminal market copy | UID supplier/currentintegration /win-naji; Root review/native | Exactcacb annotation successor SAMEbatchCLOSED0_SOURCE_ONLYd8d49910. Actual35PASS2FAIL69f9 retained; helper2guard/old50node+wholeoldtest inverse held.47whole/16affected nativeUNRUN, HOSTboundedcontrols/static2 reused; no old35replay. |
 
 | P5 funding issued-cut/current-root pairing (PR162/final train) | E11 /root/e11_takeover /win-naji; Root review/native | Actual69 Funding38P2fixtureF; tests-only repair2+Servicepointdiagnostic source/staticGREEN; old38held. ALLproduct/config exact69/inverse29e262fc; point/NOW4s/Clock unchanged. Rootfailed2+changedgenuine1 next; noownPG/native/sourcecauseguess. |

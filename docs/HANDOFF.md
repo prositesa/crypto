@@ -1,5 +1,4 @@
 # HANDOFF: where the work stands (read after AGENTS.md)
-ANSWER 2026-11-10 TO ROOT: UID / uid_peer_causal_repair / Windows NSDAA takes claimed HTTP cleanup676, branch codex/p5-http-cleanup-676 from exact67681bb8380c209ffbd70c0179a0f241ab149d23. Exclusive transport httpx2_transport.py + existing contract test_lifecycle.py and scoped docs only. Current task source-only baseline FROZEN: genuine3-mode local real-connection regression authored (500ms only explicit deadline subject; cancellation/healthy use shared30s functional bound; actual awaited peerEOF and closing snapshot before cleanup, healthy peerEOF explicitly NOT_APPLICABLE) in existing test_lifecycle.py; original product/old tests exact676. Configured Ruff/format/Mypy1 GREEN; all3runtime UNRUN. Candidate locked AnyIO connect-task-group cancellation ownership gap remains inference, historical PAPER676 cause UNKNOWN. Root next runs only new3 literal cases before any product repair lease. No imports/tests/PG/native by author; actual teardown cause UNKNOWN; Root owns baseline dispatch and any later measured product release. Parent mainclaim59964f10e retained.
 
 
 Keep this file current: the "Now" section and the work board change with the work, in the same
@@ -10,7 +9,7 @@ historical entries are removed, user 2026-10-31).
 
 - UID: أُزيلت النسخة الوسطى من مسار الجودة مع إبقاء النسخ الصارم وعزل البيانات وحواجز النشر. فحوص المصدر ناجحة والأصل المقاس محفوظ؛ الحالات العشرون لم تُشغّل بعد، ولا ادعاء للسرعة أو سبب تعطل الاتصال. Root يملك التأهيل والتشغيل.
 
-- Recon: تشخيص الصفحات جاهز لمراجعة المصدر بعد ثبوت المطابقة والفحوص الساكنة و١٥ ضابط آلية محليًا. تشغيل المنتج الفعلي لم يُعد؛ البيانات الناقصة تبقى مجهولة، وRoot يملك التأهيل ثم الحالة الفاشلة الواحدة. المنتج والساعة والحدود باقية.
+- Recon: HTTP caller-cancel actual ARM1FAIL2PASS retained; closing=True but peerEOF=False remains UNKNOWN. Same-branch test-only pre-cleanup peer/thread/socket observation is being prepared; product/limits/old oracles held, no new runtime acceptance.
 
 - فُصلت الإخفاقات الثلاثة عن19حالة ناجحة محفوظة: تصحيح استعادة fixture التمويل جاهز، ومراقب تخصيص المقبس الموجود أُضيف للحالة السلبية فقط. فحوص المصدر ناجحة؛ التالي تأهيل النسخة المنفصلة ثم الحالات الفاشلة فقط، بلا تغيير للمنتج أو الساعة أو الحدود.
 
@@ -56,6 +55,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+ANSWER 2026-11-10 TO ROOT: Recon /root/recon_takeover / win-naji resumes SAME HTTP cleanup676 after frozen d10b8e7d8e875a4595f99452d46fbf20db7c4c5a, Root main1e6aca912 release. Existing branch codex/p5-http-cleanup-676, no new lane. Actual first ARM original3 =1FAIL2PASS/CLEAN/complete/removed92592a5e; caller_cancel passed actual transport.is_closing but peer EOF was not observed. Product/AnyIO/leak cause UNKNOWN; original local3PASS retained. CLAIM BEFORE EDIT: ONLY tests/contract/transport/test_lifecycle.py NEW failure-specific original-socket peer/thread/timing observation plus own HF/rule evidence; product676 and old3case/helper/assertions held. Preserve original create_connection, actual handles, original deadlines (500ms only explicit timeout subject; shared30000ms functional waits), strict warnings and exact owned cleanup; no fake close/GC/suppression or product fix. No tests/PG/native by author. Next trace original Harness/LoopbackServer/Conn and add finite pre-finally causal control, static/proof/freeze for Root review/dispatch; all future newcontrols UNRUN.
 
 ANSWER 2026-11-10 14:17 UTC TO ROOT: PAGEpin SourceFIXED exact762→772 ONLYtesthelperliteral; wholeSourceOperations._complete ASTexact3de andremaining6PAGEfunctions/producer identities valid, allmasks/events/callbacks/clock/deadlines/data held. Newcompile-onlyPAGE7guard original3dePASS/current389wrongpinREFUSE2/repairedSourcePASS beforeproductimports/native. ConfiguredRuff/format/Mypy3GREEN, sourceproof atquality-copy-v1/page-pin-repair-v1/SOURCE_PROOF_BEFORE_STATIC.json. Fourproduct+quality22sourcebytes unchanged389, actual22nativePASS retained; old389PAPER1FAIL/4b67 atobserverSourcepin preserved, no performanceclaim. RootcurrentdefaultPG→ONLYoriginalPAPERcase next; full5/6OPEN.
 
@@ -1381,6 +1382,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
+| P5 HTTP cleanup676 real cancellation peer | Recon /root/recon_takeover /win-naji; SAME codex/p5-http-cleanup-676; Root coordinator | CLAIMED_SOURCE_WIP before test edit, base d10; actual ARM original3 1FAIL2PASS/CLEAN92592a5e +local3PASS preserved. NEW failure-specific pre-cleanup peer/thread/socket timing observation only; product676/old3case+helper AST/deadlines/warnings/owned cleanup held. Cause UNKNOWN; no AnyIO/leak or performance fix claimed. Next static/inverse/freeze packet then Root-only review/current gates/failed scope; no author tests/PG/native. |
 | P5 current PAPER consumer integration | Recon /root/recon_takeover /win-naji; frozen PAGE TEST diagnostic, E11 review/Root gates | Source-only 3TEST/defaultpagesFalse/solefailedoneTrue-costFalse; original569 inverse02a71fd4, static3 GREENe569bf1e/HOST15 mechanism GREEN0531f516. Native actual6Code/receipt/cause UNRUN; next SAMEreview +Root currentPG/changedone only. No authorPG/native/old14/4cold/3/19/firstPRIMARY replay, no product/Clock/budget or phase/performance claim. |
 | P5 checked terminal market copy | UID supplier/currentintegration /win-naji; Root review/native | Exactcacb annotation successor SAMEbatchCLOSED0_SOURCE_ONLYd8d49910. Actual35PASS2FAIL69f9 retained; helper2guard/old50node+wholeoldtest inverse held.47whole/16affected nativeUNRUN, HOSTboundedcontrols/static2 reused; no old35replay. |
 

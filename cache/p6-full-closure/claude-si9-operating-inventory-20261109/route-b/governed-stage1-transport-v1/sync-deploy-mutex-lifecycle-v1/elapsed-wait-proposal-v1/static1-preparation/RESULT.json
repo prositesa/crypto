@@ -1,0 +1,20 @@
+{
+  "status": "STATIC_PREPARATION_REFUSAL_ONLY_NO_TEST",
+  "exit_codes": {
+    "ruff": 1,
+    "format": 1,
+    "mypy": 1
+  },
+  "findings": [
+    "acquire_lock complexity13 exceeds12 and branches13 exceeds12",
+    "five composite pytest assertions",
+    "pytest.raises OSError needsmatch",
+    "two files needformat",
+    "three mypy source threading import-export references"
+  ],
+  "files": {
+    "scripts/sync_state.py": "15ab3666394bc1653849321b6314a21ca52be02d41fe9805aed35b78e28ab8fe",
+    "tests/unit/scaffold/test_sync_state.py": "feb86210d9e3ac6b90d53e3dcfe8df4f97525d1a45d71c11c4b76d291bb353d9"
+  },
+  "original_tool_output": "Retained conversation tool da36f5; no raw log file claimed"
+}

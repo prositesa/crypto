@@ -1,0 +1,50 @@
+{
+  "status": "SOURCE_PREPARATION_ONLY_RUNTIME_UNRUN",
+  "base": "3bd64d42e0147cd92269b4f8872df09995c22b68",
+  "claim": "8d66865f5dd96ba88f0b223bd1e436ec8b88af55",
+  "whole_domain_inverse": "EXACT after removing one new selected branch, factory, binding only",
+  "old_two_copy_factory_and_helper_bodies": "EXACT_AST",
+  "old126_test_nodes": "EXACT_AST",
+  "new_cases": 50,
+  "selectors": [
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_calls_same_strict_constructor_once_and_detaches_every_child",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal",
+      "cases": 6
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_authenticates_selected_metadata_before_any_donor_and_restores",
+      "cases": 38
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_metadata_groups_do_not_adopt_the_other_unused_kind",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_old_checked_copiers_do_not_depend_on_new_unused_nested_group",
+      "cases": 2
+    }
+  ],
+  "page_inverse": "EXACT_TEXT except compile-measured803-to828",
+  "new_copy_freevars": [
+    "bindings",
+    "definitions",
+    "groups",
+    "namespace",
+    "require_class",
+    "roles"
+  ],
+  "held_public_files": {
+    "src/trader_domain/__init__.py": "0edb7a1f63780a07930d6964bdf193754fe1069e071994de79f55d4266aaf90b",
+    "src/trader_domain/quality_publication.py": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "src/trader/admin/ctl/market_source.py": "58db097fac2271a4ede62c99efae12033698cadad22d4eb8f0e2455be8dd2f30",
+    "src/trader/risk/market_source.py": "ef68fc4d1d002dfd8e8924eb28222f99e24599bd0ee0644775ac294aaa5ab09d",
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782"
+  },
+  "protected_name": "NOT_OPENED_OR_STATTED; no generic physical inventory",
+  "runtime": "UNRUN; Root owns current qualification and native execution",
+  "performance_or_readiness": "UNPROVEN"
+}

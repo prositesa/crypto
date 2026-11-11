@@ -1,0 +1,40 @@
+{
+ "label": "PRE-P6-PARENTD1B-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-10T22:04:30.978789+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 68580,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 40.4,
+   "tail": "{\"files\": 2489, \"directories\": 203, \"skipped\": 0}",
+   "files": 2489,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 4.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 10
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

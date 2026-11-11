@@ -1,0 +1,119 @@
+{
+  "status": "FROZEN_SAME_FINDING_SOURCE_REPAIR_RUNTIME_UNRUN",
+  "head": "f4883ec74d486bd263b0baf794dcdc3cd1556787",
+  "tree": "c7c36568f56e2d9b9254750f11c4f7a49cf663ff",
+  "branch": "codex/p5-quality-copy-baseline",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-quality-copy-baseline",
+  "root_lease": "ed3ab9afa154d0f5b9f7c5377b31e9c729ee193b",
+  "claim": "314e661f6",
+  "source_base": "3bd64d42e0147cd92269b4f8872df09995c22b68",
+  "reviewed_failed_source": "942f836c5815ad5402d201940f82025f4c99931b",
+  "review_finding": "NESTED-COPY-ORIGIN-1; SAME8d61516e review must disposition current repair; no independent closure claimed by author",
+  "clean": true,
+  "remote_verified": "f4883ec74d486bd263b0baf794dcdc3cd1556787",
+  "git_metadata_count": 2564,
+  "public_name_count": 2563,
+  "protected_name": "deploy/router/bootstrap.toml",
+  "protected_oid": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+  "protected_physical": "UNREAD_UNQUALIFIED; no physical path/stat/read/hash",
+  "changed_since942": {
+    "AGENTS.md": {
+      "worktree_sha256": "ace56a7bed682dfdbb07f49f630c4b91557410ece8f59d4d504775f857fa9fc5",
+      "git_blob_oid": "e4fc630907c4a0193df43706e62e67f186d8e306"
+    },
+    "docs/HANDOFF.md": {
+      "worktree_sha256": "1181dac0ad836dd9059ab35a91adfe6515a0ec6994af0078c07a8c0f5d72fd5b",
+      "git_blob_oid": "6b1d3507eb7c90903d35ac205be6f828a20505ab"
+    },
+    "docs/spec/mistakes-ledger.md": {
+      "worktree_sha256": "dada52b032c9dd245a24a43c8d2b3153bebf5cf3faacdb18f3f7fd1c0de9246d",
+      "git_blob_oid": "901efa687503284732de0c55839d7443fd47c89c"
+    },
+    "src/trader/marketdata/candle_store.py": {
+      "worktree_sha256": "d7bb488c4fe4e731b0d9669b85416b3baa00d8947eb09e744dee7d0b384aa2cf",
+      "git_blob_oid": "83a821a4be06aa6a70d6eee2bc0eed1ae8c9da71"
+    },
+    "src/trader_domain/market_source.py": {
+      "worktree_sha256": "3615980f5150700ae6901a24f98e317d175a1446c43b4c84868c416ef17c381e",
+      "git_blob_oid": "6da2a5f1c57868bf56d038db3b7e10aa530e0819"
+    },
+    "tests/unit/risk/test_market_source_quality_copy.py": {
+      "worktree_sha256": "3b9bd1bc4ea93fe9ad0d28b658fb2ee9187f8a90f48907cefe5ca4bd1495d533",
+      "git_blob_oid": "b8d7a95ff1ebce6e3a6badb668bc064d684103f3"
+    },
+    "tests/unit/service/test_native_paper_contract_prices.py": {
+      "worktree_sha256": "64dff78a475bb60cbc34d115479a549b6c743cd9e72362626328d8fc57172827",
+      "git_blob_oid": "8f282f479ddd0cdf49b421d63a1088c0e6f4c54b"
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "worktree_sha256": "533e836885a2ac2b207e515877cd413bf1ab224f08a8fa939a9bd787922350a8",
+      "git_blob_oid": "ec01492f03e400f2a9fd726572b057e147f5bace"
+    }
+  },
+  "source_proof": {
+    "file": "ORIGIN_SOURCE_FINAL.json",
+    "sha256": "9681a352711010eef842c02c0d9bf4e2183ba09f86c689a1ce21bbeb72215e3b"
+  },
+  "statics": {
+    "ruff_format_check": "all5 configured pass by unchanged-pass reuse plus changed2/quality payload rechecks; no waiver",
+    "mypy": "all5 checked; first10 findings in2 files fixed, failed2 only rechecked0; other3 unchanged. Later cold payload DATA-only causal ordering change compiled; typed function nodes held.",
+    "page_compile7": "PASS; original3bd803 restored, whole observer file exact3bd",
+    "entry_compile": {
+      "argcount": 1,
+      "freevars": [
+        "bindings",
+        "clone",
+        "definitions",
+        "generic_role",
+        "groups",
+        "namespace",
+        "original",
+        "require_class",
+        "roles"
+      ],
+      "no_variadic_or_async_generator": true
+    }
+  },
+  "current_scopes": {
+    "quality_old_held_cases": 126,
+    "new_quality": 57,
+    "quality_whole": 183,
+    "new_actual_candle_contract": 5,
+    "new_total": 62,
+    "all_current_runtime": "UNRUN"
+  },
+  "new_selectors": [
+    "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_calls_same_strict_constructor_once_and_detaches_every_child",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_authenticates_selected_metadata_before_any_donor_and_restores",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_metadata_groups_do_not_adopt_the_other_unused_kind",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_old_checked_copiers_do_not_depend_on_new_unused_nested_group",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_cold_direct_market_frame_copy_cannot_adopt_joint_global_copier_and_witness",
+    "tests/unit/service/test_native_paper_contract_prices.py::test_actual_candle_contract_refuses_changed_nested_clone_entry_witness_before_read"
+  ],
+  "evidence": {
+    "ORIGIN_SOURCE_INVERSE.json": "2b700a7b40c378d36aa5986e6ef54f988bf140f4b8e10ec11a6391a0f067d71e",
+    "ORIGIN_SOURCE_INVERSE_FIXED2.json": "c9356d7285a8dc4b4c729428a2530ce71af587dcbc5c6f76a24f1849592e4e3f",
+    "ORIGIN_SOURCE_FINAL.json": "9681a352711010eef842c02c0d9bf4e2183ba09f86c689a1ce21bbeb72215e3b",
+    "PREPARATION_FINDINGS.json": "704a0e3537db0ee0e9897c681b17972d3fe3b5201bb5239fafd7eb510cb2f091",
+    "MYPY5_RESULT.json": "f6ed224fa7336a31537d6303219d4404a2ad436be28a4b15d56aa5966e26c284",
+    "MYPY5.stdout.log": "913bbe930a3c38f6954b41ac31265eee4682c75f843b8d07f300be590b4375bb",
+    "MYPY_FAILED2_RESULT.json": "08f5aa406e62376b971726b9e5fbe5b14212a38583b0ef0765e52f019fc1e7ed",
+    "MYPY_FAILED2.stdout.log": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "PAGE_COMPILE7_RESULT.json": "e9c8e8e663c22d1eaf5a4c73dd5c573dd0325d5744ef004a88c8d4ca2298fb0a",
+    "NEW62_SELECTORS.json": "7cb0207f5d10bf3f663976d2d59ded1ddef2c10940e9c9257a1f3b204242e3ff"
+  },
+  "invariants": [
+    "original3bd generic body literal",
+    "old2 factory bodies/dependencies held",
+    "whole Domain inverse exact except newfactory/binding and five-name metadata completion",
+    "candle module inverse exact except actual role validation generator",
+    "old126 and all old contract test function/class AST held",
+    "parent4cell unchanged",
+    "no late factory, global dispatched pair, new authority/cache, limits/clock/money/dependencies change"
+  ],
+  "next": "Root same integrated review, current PG actual affected scope including hardening, required native when P6exclusivewindow ends, then original financial case after controls qualify",
+  "no_author_tests_imports_gates_native_or_ssh": true,
+  "no_runtime_or_performance_acceptance": true,
+  "created_utc": "2026-11-11T00:50:57.325072+00:00"
+}

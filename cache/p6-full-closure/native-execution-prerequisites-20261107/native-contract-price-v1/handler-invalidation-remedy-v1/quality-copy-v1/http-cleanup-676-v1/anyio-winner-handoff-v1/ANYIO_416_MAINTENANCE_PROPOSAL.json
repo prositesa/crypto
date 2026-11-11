@@ -1,0 +1,87 @@
+{
+  "status": "CONCRETE_MAINTENANCE_CANDIDATE_PREPARED_NOT_ADOPTED",
+  "prepared_utc": "2026-11-11T00:19:04.490338+00:00",
+  "task": "P5 original HTTP cancellation leak",
+  "source_head": "e872efb497431c7f4799a969863b6d7f1c9c26ec",
+  "native_baseline": {
+    "sha256": "899dcc730b28146192a38bf551fd64f696caa6869f00a269fb43159caab3d117",
+    "outcomes": {
+      "passed": 1,
+      "failed": 1
+    },
+    "failure": "Real winning TCP stream remained usable and no peer EOF before corrective cleanup on outer cancellation",
+    "scope": "Bounded dependency reproduction; historical PAPER causal link not yet proven"
+  },
+  "candidate": {
+    "name": "anyio",
+    "from": "4.15.1",
+    "to": "4.16.0",
+    "filename": "anyio-4.16.0-py3-none-any.whl",
+    "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+    "bytes": 134521,
+    "uploaded_utc": "2026-11-01T11:20:05.590351Z",
+    "requires_python": ">=3.10",
+    "license": "MIT",
+    "yanked": false,
+    "metadata_url": "https://pypi.org/pypi/anyio/4.16.0/json",
+    "source_url": "https://github.com/agronholm/anyio/releases/tag/4.16.0",
+    "fix_url": "https://github.com/agronholm/anyio/pull/1367",
+    "tag_source": "https://raw.githubusercontent.com/agronholm/anyio/4.16.0/src/anyio/_core/_sockets.py"
+  },
+  "review": [
+    "Official released tag has BaseException handler around winning TCP task group that closes connected_stream before rethrow",
+    "Pinned Python3.14 satisfies requires_python; pure wheel supports both architecture names",
+    "Existing typing-extensions4.16.0 and idna satisfy published dependencies; no other package version bump requested",
+    "New release changes cancellation/socket lifecycle beyond the five-line fix, so current affected qualification and final train remain mandatory",
+    "Release is more than3days old at2026-11-11; existing3day minimum held and reference/cutoff evidence must move together"
+  ],
+  "existing_affected_locks": [
+    {
+      "path": "requirements.lock",
+      "before_sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+    },
+    {
+      "path": "requirements-dev.lock",
+      "before_sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    {
+      "path": "deps/locks/core.lock",
+      "before_sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88"
+    },
+    {
+      "path": "deps/locks/dash.lock",
+      "before_sha256": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6"
+    },
+    {
+      "path": "deps/locks/harness.lock",
+      "before_sha256": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e"
+    },
+    {
+      "path": "deps/locks/shim.lock",
+      "before_sha256": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4"
+    }
+  ],
+  "implementation_scope_after_approval": [
+    "One AnyIO pin move, every unrelated version and wheel hash held",
+    "Generated lock metadata, release-age evidence, source decisions and relevant regression controls move together",
+    "No vendor patch, live venv patch, runtime monkeypatch, emulated arm64 or product deployment"
+  ],
+  "qualification_required": [
+    "Verify downloaded wheel against declared SHA before any install",
+    "Original lock verifier and dependency closure for both Linux architectures; no fabricated resolution evidence",
+    "Current canonical pre-gate and actual affected development leg",
+    "Same failing cancellation boundary plus actual transport cleanup and PAPER scenario on router",
+    "One final integration train before any merge/release/production adoption"
+  ],
+  "approval_basis": {
+    "path": "pyproject.toml:7",
+    "rule": "No dependency is added or bumped without human-approved maintenance (SC section 11).",
+    "security_path": "docs/SECURITY.md:348"
+  },
+  "not_claimed": [
+    "New version downloaded or installed",
+    "New version tested on project",
+    "Dependency adoption or final approval",
+    "PAPER or phase acceptance"
+  ]
+}

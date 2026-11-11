@@ -1,0 +1,70 @@
+{
+  "head": "3a8771be7fa963469f81c6db77ff1698cd00fc8e",
+  "tree": "93a63c712f55d710f829d1b08dd789bc25c95dd4",
+  "label": "PRE-P6-LOCK3A8-A",
+  "scope": {
+    "base": "06add968e5ae974cafa82b1bfdfe6585fe7a7469",
+    "delta": false,
+    "required": [
+      "tests/architecture",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_sync_state.py",
+      "tests/unit/test_laptop_consolidation.py"
+    ]
+  },
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "verdict": "GREEN",
+  "outcomes": {
+    "passed": 1914
+  },
+  "deselected": 0,
+  "failures": [],
+  "skips": {},
+  "seconds": 394.6,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 3243,
+      "sha256": "cc1c40f3a3dbcddd8930bbc24c999dc2a752fbf2f41b3bbf2a7f10e9d804a873"
+    },
+    "summary.json": {
+      "bytes": 749,
+      "sha256": "92d88bbcc23e13d3f64165eabf15b17bfa9096ef0c78a43540812b688ad5d865"
+    },
+    "receipt.json": {
+      "bytes": 1441,
+      "sha256": "90a09cec88760dc8313c0c1471b79d9e8a41dcad940e6950ee20fba0b66c2f81"
+    },
+    "ROOT_START.json": {
+      "bytes": 2559,
+      "sha256": "6ef6aff5b6bbd35c2b9ce88ac4dc46865c2371144723135f323a6e2112493408"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 754408,
+      "sha256": "4d56f5c01c5723833476aa0d4c6ec2bcdf2fe96084ad15565ac514a2eaf329da"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 754408,
+      "sha256": "4d56f5c01c5723833476aa0d4c6ec2bcdf2fe96084ad15565ac514a2eaf329da"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 457,
+      "sha256": "1dcccc4f5554db2c3e0b2689e485b82d7d0d68ddf11348c75292388578cc2e9c"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3096,
+      "sha256": "93afc8f38e24df658cf18c8aab70a893614f1529ce293a5fbd14aa1694766ed8"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

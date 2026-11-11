@@ -1,0 +1,34 @@
+{
+  "status": "CLOSED0_SOURCE_ONLY",
+  "reviewer": "Root, nonauthor of source and new controls",
+  "reviewed_utc": "2026-11-11T00:28:31.442575+00:00",
+  "head": "3a8771be7fa963469f81c6db77ff1698cd00fc8e",
+  "tree": "93a63c712f55d710f829d1b08dd789bc25c95dd4",
+  "frozen_packet_sha256": "d10e8c73501cf0ef8a2207a3ffe8ba6e71d04f781c2d146d388e9cec7c3c1113",
+  "whole_source_inverse": "Only three named function bodies/signatures, math import and5s constant; all other AST exact",
+  "changed_functions": [
+    "acquire_lock",
+    "holder_alive",
+    "pid_alive"
+  ],
+  "whole_old_test_AST_prefix_held": true,
+  "new_test_functions": 8,
+  "new_literal_cases": 20,
+  "findings": [],
+  "assessed": [
+    "Timer/Event counts elapsed polling interval without host clock reads; explicit final-probe and local-I/O/scheduling overrun is honest, not hard deadline or FIFO",
+    "Windows probe forwards original runner timeout5s; runner maps TimeoutExpired/OSError to nonzero Done and pid_alive treats unknown as alive",
+    "Spent check before liveness and after its return prevents final expired absence answer from triggering stale takeover",
+    "Successful exclusive original create returns token; original token-checked release, stale safeguards, deploy/watch/copy/rollback code unchanged",
+    "Zero wait creates no Timer and retains immediate and bounded original stale attempts",
+    "Finally cancels owned Timer and joins after successful start on tested success/create-error/busy paths; no process manipulation",
+    "New fake-expiration controls test before/during/poll stages; real Timer object lifecycle measured with cancellation/join assertions, no claim of a wall-clock performance benchmark"
+  ],
+  "not_claimed": [
+    "Tests executed",
+    "FIFO/fair handoff guarantee",
+    "Live owner stale or stuck",
+    "Actual deployment permission or transfer",
+    "Final gate or phase acceptance"
+  ]
+}

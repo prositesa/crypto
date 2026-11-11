@@ -1,0 +1,67 @@
+{
+  "head": "d1b51a108fbb8ebe8db69961a63ce69531cfe8a0",
+  "tree": "38218512f8818dd95d940536fb2fd63c06f44cb6",
+  "label": "PRE-P6-PARENTD1B-A",
+  "scope": {
+    "base": "f65a5d2b15b01f15bb7f6f2646aa9991fb8db2bf",
+    "delta": false,
+    "required": [
+      "tests/unit/deploy/test_brain_worker_parent_death.py"
+    ]
+  },
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "verdict": "GREEN",
+  "outcomes": {
+    "passed": 10
+  },
+  "deselected": 0,
+  "failures": [],
+  "skips": {},
+  "seconds": 4.7,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 1052,
+      "sha256": "c3cf69b176f5009679f8b9bd130070e39fc29d3f02b616a8d5cc685417da084f"
+    },
+    "summary.json": {
+      "bytes": 746,
+      "sha256": "62a1fb5f1b902f00e6349047550f5db41c281e4647a8f990cec7616ea8192cfe"
+    },
+    "receipt.json": {
+      "bytes": 1226,
+      "sha256": "5f5d33752e906fc95cdf53bfbe62529352484d332e4e1ebc5f86f6cec01b6c2d"
+    },
+    "ROOT_START.json": {
+      "bytes": 834,
+      "sha256": "32b3ac82a45a04ca0433fab43fa1fe06d3c7cd1e719f186d434f70ff81914143"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 754722,
+      "sha256": "18a03a0017cf0b8f3ddf056be540cbe68d77fd02e7f76b6c0a7cb5cbd4bd7794"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 754722,
+      "sha256": "18a03a0017cf0b8f3ddf056be540cbe68d77fd02e7f76b6c0a7cb5cbd4bd7794"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 459,
+      "sha256": "8dc7b60d853a95e8b30cb5ae108ed26f48d93aed1cf510db63ad0cc366c4fb87"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 1161,
+      "sha256": "739953214990bfd7defb3e2e43e445d25f9db6f580454ecd204bd9ca9bde59ee"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

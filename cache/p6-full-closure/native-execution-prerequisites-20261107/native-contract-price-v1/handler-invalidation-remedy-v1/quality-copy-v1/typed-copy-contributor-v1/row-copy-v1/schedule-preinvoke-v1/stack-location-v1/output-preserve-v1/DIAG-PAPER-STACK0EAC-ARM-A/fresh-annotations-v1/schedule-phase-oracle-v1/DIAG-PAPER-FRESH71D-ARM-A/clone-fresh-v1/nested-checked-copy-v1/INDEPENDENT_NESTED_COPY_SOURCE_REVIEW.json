@@ -1,0 +1,69 @@
+{
+  "status": "OPEN1_SOURCE_ONLY",
+  "reviewer": "/root/p6_parent_archive independent nonauthor",
+  "reviewed_utc": "2026-11-11T00:26:30.669284+00:00",
+  "head": "942f836c5815ad5402d201940f82025f4c99931b",
+  "tree": "8ea7a6c979493f13d4e95a607657d0fba9236747",
+  "base": "3bd64d42e0147cd92269b4f8872df09995c22b68",
+  "packet_sha256": "a92e55c68c4f2fa872034138144a713151ae0cc313eeaf32c6d979e57d405bf5",
+  "whole_delta_reviewed": [
+    "src/trader_domain/market_source.py",
+    "tests/unit/risk/test_market_source_quality_copy.py",
+    "tests/unit/service/test_native_paper_order_records.py",
+    "AGENTS.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "original_contracts_read": [
+    "actual _clone/_typed/_checked_fields and selected strict dataclass constructors",
+    "existing class/function/Field/lazy-annotation guards and old checked copier",
+    "_complete_row_pass_copy, _make_row_pass_metadata, _complete_quality_pass_update and parent fixed origin",
+    "risk market source public detached path and terminal _SeriesUpdate copy",
+    "existing monitoring and Code mutation helpers"
+  ],
+  "mechanical_proof": {
+    "whole_product_module_AST_inverse": "EXACT after removing only selected new _clone branch, new factory and one module assignment",
+    "all_old_product_classes_and_functions_except_explicit_clone_insertion": "HELD",
+    "old_quality_test_module_AST": "EXACT after removing two explicit fixture imports and appended helpers/five tests",
+    "old_126_test_cases": "literal old test AST held; actual prior126 result reused, not rerun",
+    "new_cases_by_function": {
+      "test_nested_checked_copy_calls_same_strict_constructor_once_and_detaches_every_child": 2,
+      "test_nested_checked_copy_preserves_missing_and_malformed_original_refusal": 6,
+      "test_nested_checked_copy_authenticates_selected_metadata_before_any_donor_and_restores": 38,
+      "test_nested_checked_metadata_groups_do_not_adopt_the_other_unused_kind": 2,
+      "test_old_checked_copiers_do_not_depend_on_new_unused_nested_group": 2
+    },
+    "PAGE": "whole original text held except803->828; actual compiled _SourceOperations._complete.co_firstlineno828; compile only, no exec/import",
+    "git_metadata_count": 2564,
+    "public_name_count": 2563,
+    "protected": "Git NAME/OID metadata only; no physical Path/stat/read/hash of protected NAME"
+  },
+  "findings": [
+    {
+      "id": "NESTED-COPY-ORIGIN-1",
+      "severity": "HIGH_SOURCE_ACCEPTANCE_BLOCKER",
+      "location": "src/trader_domain/market_source.py:208-233",
+      "title": "New copier operation and its identity witness can be jointly replaced",
+      "actual_source_path": "For original OwnedSession or OwnedSeries, _clone unpacks both operation and role from mutable module global _CHECKED_NESTED_MARKET_COPY, verifies operation against that same supplied role, and immediately calls operation(value, kind). Existing original _clone Code checks only prove its Code/global-dictionary identity; no retained role anchors this new pair outside that replaceable global.",
+      "counterexample_source_only": "Replace _CHECKED_NESTED_MARKET_COPY with (donor, _checked_market_function_role(None, donor)[1:]). Every new equality/Code/globals/closure/default check is self-consistent with donor, so the unchanged _clone reaches donor before the new copy closure can run its selected class and constructor guards. No attack was executed.",
+      "impact": "An arbitrary copier can execute or return the original unchanged, bypassing same-original strict constructor/deep detachment on this newly introduced path. This is executable-provenance/copy correctness, not evidence that PAPER financial readiness or authority was obtained.",
+      "test_gap": "operation-alias replaces only operation while retaining original role; operation-code changes only original Code. Neither tests replacing both operation and role coherently.",
+      "existing_origin_analysis": "Parent _quality_copy_require authenticates original quality completion/require and roles. _complete_quality_pass_update.require preserves four-cell ABI and validates operation_roles/current. current and _make_row_pass_metadata check original _clone function identity/Code/globals/closure but do not retain/check _CHECKED_NESTED_MARKET_COPY. _complete_row_pass_copy alone does not dominate direct _copy_market_value(MarketSourceFrame)->generic _clone->OwnedSeries, including risk._detached; a row-only pin would leave that path open.",
+      "required_correction": "Use an already authenticated defining closure/origin to retain and validate the exact original nested copier pair before every selected _clone invocation, including direct and nested series/session routes. Preserve existing four-cell parent ABI and old-kind metadata dependencies; Root approves precise finite amendment before source changes. Add coherent joint operation+role donor-zero/refusal/restore controls and genuine deep-copy restoration, with actual original paths. Do not merely add another freely replaceable global witness."
+    }
+  ],
+  "accepted_source_properties": [
+    "Only exact OwnedSession and OwnedSeries select new copier; no new allowed value kind or authority",
+    "Separate finite selected metadata groups and old two-copier bodies remain intact",
+    "Once reached authentically, copy validates shared original helper/ctor roles and all selected class/Field/annotation metadata before raw getters, then invokes same strict ctor once",
+    "Malformed raw input still reaches original strict _checked_fields/_typed validation; no unchecked allocation, value cache, policy/clock/finance changes",
+    "New count test monitors original constructor Code on actual nonempty child count and compares unchanged generic pretyped-plus-strict-constructor recipe; no hardcoded page length",
+    "Deep children and repeated independent copies remain asserted; genuine controls do not grant Source or readiness"
+  ],
+  "not_done": [
+    "Finding NESTED-COPY-ORIGIN-1 unresolved",
+    "Runtime new50/full affected/native/original financial target controlled by Root, not performed by reviewer",
+    "Reduced duplicate work is source fact; runtime speed/readiness/fullphase acceptance unproven",
+    "Integrated final whole gates, merges, deployment and phases5/6 closure remain open"
+  ],
+  "tests_imports_ssh_source_edits_by_reviewer": false
+}

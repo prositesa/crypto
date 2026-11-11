@@ -1,0 +1,84 @@
+{
+  "status": "FROZEN_SOURCE_STATIC_ONLY_NO_RUNTIME_QUALIFICATION",
+  "head": "942f836c5815ad5402d201940f82025f4c99931b",
+  "tree": "8ea7a6c979493f13d4e95a607657d0fba9236747",
+  "branch": "codex/p5-quality-copy-baseline",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-quality-copy-baseline",
+  "root_release": "ef8909a99864b84a6363c14632204f24e1865f9a",
+  "claim": "8d66865f5",
+  "base": "3bd64d42e0147cd92269b4f8872df09995c22b68",
+  "clean": true,
+  "pushed_head_verified": "942f836c5815ad5402d201940f82025f4c99931b",
+  "git_metadata_count": 2564,
+  "public_name_count": 2563,
+  "protected_name": "deploy/router/bootstrap.toml",
+  "protected_oid": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+  "protected_physical": "UNREAD_UNQUALIFIED; no path/stat/read/hash constructed",
+  "changed_files": {
+    "AGENTS.md": {
+      "worktree_sha256": "b7b6545de0bdeea88400c2f4b67625c5d42e8eaee68273f11f04700fcd1a1e84",
+      "git_blob_oid": "9b9d77f97e13fe47884a48bf81a584a568c7cf9d"
+    },
+    "docs/HANDOFF.md": {
+      "worktree_sha256": "51ec81ced06925c523bc559485fae83d4f3d252dfcff34bd6c0a272131da84e9",
+      "git_blob_oid": "b8d79554b2d151ead8f7a6df5db6bd546d1c1a3a"
+    },
+    "docs/spec/mistakes-ledger.md": {
+      "worktree_sha256": "77d3559f8bc417341a3cf672c6c47c7226b1165fb9cdce01490dee4274537c43",
+      "git_blob_oid": "d6a77358c471f47b5fd21af376c55d6988c57ed7"
+    },
+    "src/trader_domain/market_source.py": {
+      "worktree_sha256": "eab1fe27fd2b69195ece345d1c424e69ae85e90f9b5ddf6ebc04b0c2ba5b7646",
+      "git_blob_oid": "0c9fbc1c0bc295f1774918b799b44f31f978b095"
+    },
+    "tests/unit/risk/test_market_source_quality_copy.py": {
+      "worktree_sha256": "f2077bc139327a8be68f0a9d77ce6095d40497bdaa0777c4e64bcd00a32e9519",
+      "git_blob_oid": "a8a5e55e01564e8d1b00e851544a8a010a4977a0"
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "worktree_sha256": "7c67d2646d4575943de0cd763bd004bc7c08b8625bb43daf8906fa3f9fea9f9b",
+      "git_blob_oid": "ce3dfd1523d5f2b43866e5a13940410c15c79496"
+    }
+  },
+  "source_proof": {
+    "file": "SOURCE_INVERSE_PROOF.json",
+    "sha256": "e3d2001d4c2c409ce1edb6bc27b1c42ad86281d7ad0a92ccde19c2054f585bf9"
+  },
+  "statics": {
+    "ruff_format_and_check": "configured all3 pass; changed test-only retry after explicit import repair passed",
+    "mypy": "initial3 checked with1new-test export error; failed test only repaired/rechecked0; other2 unchanged",
+    "page_compile7": "PASS; only actual803-to828 source pin"
+  },
+  "evidence": {
+    "PREPARATION_FAILURES.json": "6c6e6402d52c4711c8477be8be07ffab6d477720741fa27edf8ba5eb2d009504",
+    "MYPY_RESULT.json": "186380f63a2cef351dbf984cb704288b84494b3351dacd2b7b228d5cfa08bdfd",
+    "MYPY.stdout.log": "f0d563fcbee726cc6c459f1e6282b5dea91e29fda900e5f6b5628bda405782d5",
+    "MYPY_FAILED_TEST_ONLY2_RESULT.json": "2dd8aded02ac8878a1444a9e1e399a070ee79729e056691d6a85d7a5b5d8a846",
+    "MYPY_FAILED_TEST_ONLY2.stdout.log": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "PAGE_COMPILE7_RESULT.json": "f255933fd660605e84279134479235a234f9228f4416440fcb2a8ab17a10ffe8",
+    "PAGE_COMPILE7.stdout.log": "14e8ff5c1472e7979a253a7fbe5655ba944b3c5805eadede3adacafa0d80121a",
+    "NEW50_SELECTORS.json": "9a4bc221a02e268c6d565b91823a25f897e89a4b87e6b2f2e369ff6fb005c630"
+  },
+  "old_cases": 126,
+  "new_cases": 50,
+  "whole_declared_cases": 176,
+  "new_selectors": [
+    "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_calls_same_strict_constructor_once_and_detaches_every_child",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_authenticates_selected_metadata_before_any_donor_and_restores",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_metadata_groups_do_not_adopt_the_other_unused_kind",
+    "tests/unit/risk/test_market_source_quality_copy.py::test_old_checked_copiers_do_not_depend_on_new_unused_nested_group"
+  ],
+  "runtime": "ALL current176 UNRUN; prior3bd126PASS retained, oldfinancial1FAIL1ERROR retained. Root owns current PG/full affected/native and unchanged original financial case after qualified controls.",
+  "boundaries": [
+    "same original strict constructor once",
+    "no unchecked/value/schema cache or authority",
+    "old2 copier bodies/dependencies held",
+    "separate fixed selected metadata groups",
+    "independent Store and Root copies preserved",
+    "no clock/limit/money/dependency change"
+  ],
+  "source_duplicate": "proven original pretyped-plus-strict-constructor recursion; runtime savings/readiness unproven",
+  "no_author_tests_or_imports_or_gates_or_native_or_ssh": true,
+  "created_utc": "2026-11-11T00:22:23.546526+00:00"
+}

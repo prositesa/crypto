@@ -1,0 +1,30 @@
+{
+  "evidence_path_first": {
+    "error": "WinError3/206/123 before evidence directory/source checks",
+    "cause": "extended path literal encoded only one leading backslash",
+    "fix": "explicit two-backslash prefix and canonical cache containment before any file I/O",
+    "before_script_preserved": "_wf/codex-01a187fc/p5_nested_resume_source_proof_before_pathfix.py"
+  },
+  "ruff_first": {
+    "exit": 1,
+    "errors": 6,
+    "scope": "new test composite assert PT018 only",
+    "fixed": "split each conjunction into separate exact assertions; no waiver"
+  },
+  "page_measurement": {
+    "exit": 1,
+    "expected": 803,
+    "actual": 828,
+    "scope": "compile-only measurement before moving only measured pin"
+  },
+  "ruff_current_actual": {
+    "exit": 0,
+    "stdout": "3 files left unchanged\nAll checks passed!\n",
+    "command_scope": [
+      "src/trader_domain/market_source.py",
+      "tests/unit/risk/test_market_source_quality_copy.py",
+      "tests/unit/service/test_native_paper_order_records.py"
+    ],
+    "configured_full_rules": true
+  }
+}

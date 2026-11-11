@@ -1,0 +1,38 @@
+{
+  "status": "SOURCE_ONLY_NO_RUNTIME_CLAIM",
+  "base": "a1192b1d8364f3e8b42bc551f5a9e80c85705950",
+  "three_modified_definitions": [
+    "acquire_lock",
+    "holder_alive",
+    "pid_alive"
+  ],
+  "other_top_level_definitions_AST_held": 199,
+  "source_whole_module_declared_inverse_exact": true,
+  "original_test_whole_prefix_AST_held": 167,
+  "new_test_functions": 8,
+  "new_declared_cases": 20,
+  "selectors": [
+    "tests/unit/scaffold/test_sync_state.py::test_lock_budget_refuses_invalid_wait_before_filesystem_or_timer",
+    "tests/unit/scaffold/test_sync_state.py::test_windows_liveness_probe_timeout_is_explicit_and_unknown_is_alive",
+    "tests/unit/scaffold/test_sync_state.py::test_elapsed_lock_budget_expiring_during_probe_never_steals_or_retries",
+    "tests/unit/scaffold/test_sync_state.py::test_elapsed_lock_budget_expiring_before_probe_starts_no_liveness_call",
+    "tests/unit/scaffold/test_sync_state.py::test_elapsed_lock_budget_wakes_poll_and_never_starts_another_attempt",
+    "tests/unit/scaffold/test_sync_state.py::test_elapsed_lock_budget_retires_its_real_timer_on_every_outcome",
+    "tests/unit/scaffold/test_sync_state.py::test_zero_lock_budget_keeps_original_immediate_and_stale_semantics",
+    "tests/unit/scaffold/test_sync_state.py::test_zero_lock_budget_without_contention_has_no_timer_or_probe"
+  ],
+  "source_sha256": {
+    "scripts/sync_state.py": "c44407389db93327916a6e7ccef3b42aa13f8dbc0c624372ee80b35a05d31247",
+    "tests/unit/scaffold/test_sync_state.py": "bfa4c2d5687b4837301d512c2e2bd5e2b12d816e4b16bd58c3cdd55b8d23477a"
+  },
+  "static_result_sha256": "9dc7280e6f986289096cf7d42f62eaeb82aaa509ff8a7dce382c85c075635cfb",
+  "git_metadata_count": 2487,
+  "protected_name": "ABSENT; no physical target accessed",
+  "not_claimed": [
+    "Runtime tests",
+    "Authoritative pre-gate/affected/native acceptance",
+    "Fairness/FIFO",
+    "Hard deadline",
+    "Actual lock or deployment"
+  ]
+}

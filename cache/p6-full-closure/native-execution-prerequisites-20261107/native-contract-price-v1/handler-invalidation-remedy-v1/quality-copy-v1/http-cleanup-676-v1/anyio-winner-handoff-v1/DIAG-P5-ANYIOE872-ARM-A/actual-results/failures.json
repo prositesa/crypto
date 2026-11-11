@@ -1,0 +1,17 @@
+{
+ "label": "DIAG-P5-ANYIOE872-ARM-A",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/contract/transport/test_lifecycle.py::test_anyio_winning_connection_is_closed_if_outer_scope_cancels_before_handoff[True]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "4a6909f3f614b1e6c8387f4f87bf2f08d62d07063e8a8c01398f1ddd3a2d746b",
+   "lines": [
+    "E               AssertionError: ('winning stream remained usable', False)",
+    "E               assert False"
+   ]
+  }
+ ]
+}

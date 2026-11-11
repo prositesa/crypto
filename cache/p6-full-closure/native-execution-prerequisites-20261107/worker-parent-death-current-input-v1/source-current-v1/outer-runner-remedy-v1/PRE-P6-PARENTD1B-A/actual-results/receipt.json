@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-parentd1b-affected-a",
+ "label": "PRE-P6-PARENTD1B-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P6-PARENTD1B-A",
+  "--",
+  "tests/unit/deploy/test_brain_worker_parent_death.py"
+ ],
+ "before": {
+  "utc": "2026-11-10T22:04:05Z",
+  "head": "d1b51a108fbb8ebe8db69961a63ce69531cfe8a0",
+  "tree": "38218512f8818dd95d940536fb2fd63c06f44cb6",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "aa1e21cf8d5391608ca3f36c9b515bec57c568f117e73630721d637ceaab9277"
+ },
+ "after": {
+  "utc": "2026-11-10T22:05:19Z",
+  "head": "d1b51a108fbb8ebe8db69961a63ce69531cfe8a0",
+  "tree": "38218512f8818dd95d940536fb2fd63c06f44cb6",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "aa1e21cf8d5391608ca3f36c9b515bec57c568f117e73630721d637ceaab9277"
+ },
+ "scope": {
+  "base": "f65a5d2b15b01f15bb7f6f2646aa9991fb8db2bf",
+  "delta": false,
+  "required": [
+   "tests/unit/deploy/test_brain_worker_parent_death.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6-PARENTD1B-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

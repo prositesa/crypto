@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-parentd1b-arm",
+ "label": "DIAG-P6-PARENTD1B-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-PARENTD1B-ARM-A",
+  "--",
+  "tests/unit/deploy/test_brain_worker_parent_death.py"
+ ],
+ "before": {
+  "utc": "2026-11-11T00:16:42Z",
+  "head": "d1b51a108fbb8ebe8db69961a63ce69531cfe8a0",
+  "tree": "38218512f8818dd95d940536fb2fd63c06f44cb6",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "aa1e21cf8d5391608ca3f36c9b515bec57c568f117e73630721d637ceaab9277"
+ },
+ "after": {
+  "utc": "2026-11-11T00:17:03Z",
+  "head": "d1b51a108fbb8ebe8db69961a63ce69531cfe8a0",
+  "tree": "38218512f8818dd95d940536fb2fd63c06f44cb6",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "aa1e21cf8d5391608ca3f36c9b515bec57c568f117e73630721d637ceaab9277"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-PARENTD1B-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 10}; .cache/linux-gate/DIAG-P6-PARENTD1B-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

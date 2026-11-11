@@ -1,0 +1,11 @@
+src\trader_domain\market_source.py:1361: error: Incompatible types in assignment (expression has type "Callable[[object], object]", variable has type "def _clone(value: object) -> object")  [assignment]
+tests\unit\service\test_native_paper_contract_prices.py:1363: error: Too few arguments  [call-arg]
+tests\unit\service\test_native_paper_contract_prices.py:1363: error: Argument 2 has incompatible type "str"; expected "_Sym"  [arg-type]
+tests\unit\service\test_native_paper_contract_prices.py:1390: error: Too few arguments  [call-arg]
+tests\unit\service\test_native_paper_contract_prices.py:1390: error: Argument 2 has incompatible type "str"; expected "_Sym"  [arg-type]
+tests\unit\service\test_native_paper_contract_prices.py:1396: error: Too few arguments  [call-arg]
+tests\unit\service\test_native_paper_contract_prices.py:1396: error: Argument 2 has incompatible type "str"; expected "_Sym"  [arg-type]
+tests\unit\service\test_native_paper_contract_prices.py:1399: error: Too few arguments  [call-arg]
+tests\unit\service\test_native_paper_contract_prices.py:1399: error: Argument 2 has incompatible type "str"; expected "_Sym"  [arg-type]
+tests\unit\service\test_native_paper_contract_prices.py:1402: error: Item "tuple[object, ...]" of "OwnedContractPrice | tuple[OwnedContractPrice, tuple[object, ...], object]" has no attribute "open_time_ms"  [union-attr]
+Found 10 errors in 2 files (checked 5 source files)

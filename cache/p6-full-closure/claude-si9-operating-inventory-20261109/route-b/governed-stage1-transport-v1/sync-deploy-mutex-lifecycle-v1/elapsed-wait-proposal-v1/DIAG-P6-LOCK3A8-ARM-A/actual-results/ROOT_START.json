@@ -1,0 +1,30 @@
+{
+  "head": "3a8771be7fa963469f81c6db77ff1698cd00fc8e",
+  "tree": "93a63c712f55d710f829d1b08dd789bc25c95dd4",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-lock3a8-arm",
+  "label": "DIAG-P6-LOCK3A8-ARM-A",
+  "command": [
+    "router-pytest",
+    "--leg",
+    "A",
+    "--label",
+    "DIAG-P6-LOCK3A8-ARM-A",
+    "--",
+    "tests/unit/scaffold/test_sync_state.py::test_lock_budget_refuses_invalid_wait_before_filesystem_or_timer",
+    "tests/unit/scaffold/test_sync_state.py::test_windows_liveness_probe_timeout_is_explicit_and_unknown_is_alive",
+    "tests/unit/scaffold/test_sync_state.py::test_elapsed_lock_budget_expiring_during_probe_never_steals_or_retries",
+    "tests/unit/scaffold/test_sync_state.py::test_elapsed_lock_budget_expiring_before_probe_starts_no_liveness_call",
+    "tests/unit/scaffold/test_sync_state.py::test_elapsed_lock_budget_wakes_poll_and_never_starts_another_attempt",
+    "tests/unit/scaffold/test_sync_state.py::test_elapsed_lock_budget_retires_its_real_timer_on_every_outcome",
+    "tests/unit/scaffold/test_sync_state.py::test_zero_lock_budget_keeps_original_immediate_and_stale_semantics",
+    "tests/unit/scaffold/test_sync_state.py::test_zero_lock_budget_without_contention_has_no_timer_or_probe"
+  ],
+  "selectors_literal_AST_validated": true,
+  "directory_AST_inputs": {},
+  "no_reserved_literal_request": true,
+  "page_source_pin_preflight": null,
+  "pregate_result_sha256": "5c605cd9868eaa404607efae64f4ada89969bda98e9352f957d9512ddcc9a6f7",
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "protected_physical": null
+}

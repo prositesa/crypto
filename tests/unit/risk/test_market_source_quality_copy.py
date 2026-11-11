@@ -23,6 +23,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.binance_market.rest_support import raw_body
 from tests.unit.binance_read.scripted import response
 from tests.unit.ctl.market_source_support import BTC, NativeWorld, native_world
+from tests.unit.domain.candle_support import FETCH_MS, candles_of
 from tests.unit.marketdata.support import receipt_at, run_async, top_event
 from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader.admin.ctl import market_source as bridge
@@ -33,6 +34,7 @@ from trader_domain import market_source as quality_source
 from trader_domain import quality_publication as quality
 from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_ports import SessionEvent
+from trader_domain.market_quality import BarLookup, SeriesFacts
 from trader_domain.market_source import MarketSourcePublishStatus, _SourceFamily
 from trader_domain.venues import InstrumentKey
 
@@ -1659,4 +1661,290 @@ def test_actual_nested_clone_metadata_damage_refuses_before_getter_and_restores(
     assert result.value is not None
     _drive_row(world, row)
     _assert_row_detachment(world, row)
+    assert world.finance() == finance
+
+
+def _nested_checked_original(
+    row: str,
+) -> tuple[NativeWorld, quality_source.OwnedSession | quality_source.OwnedSeries]:
+    world = _captured_world()
+    if row == "session":
+        _drive_row(world, "schedule")
+        schedule = world.capture().schedule
+        assert schedule is not None
+        assert schedule.selected_sessions
+        return world, schedule.selected_sessions[0]
+    assert row == "series"
+    bars = tuple(
+        candle for candle in candles_of("btcusdt_1m", closed_before_ms=FETCH_MS) if candle.closed
+    )
+    assert bars
+    first, last = bars[0], bars[-1]
+    facts = SeriesFacts(
+        timeframe=first.timeframe,
+        latest_closed_open_ms=last.open_time_ms,
+        lookup=BarLookup.NOT_ASKED,
+        hole_since_mono_ns=None,
+        rest_mismatch=False,
+    )
+    # Complete captured closed-bar DATA, never a Source or readiness grant.
+    return world, quality_source.OwnedSeries(
+        key=InstrumentKey(ContractVenue.USD_M, first.symbol),
+        timeframe=first.timeframe,
+        closed=bars,
+        count=len(bars),
+        first_open_ms=first.open_time_ms,
+        last_open_ms=last.open_time_ms,
+        gaps=(),
+        incomplete=False,
+        facts=facts,
+        original_observed_mono_ns=world.clock.monotonic_ns(),
+    )
+
+
+def _nested_checked_children(
+    value: quality_source.OwnedSession | quality_source.OwnedSeries,
+) -> tuple[object, ...]:
+    if type(value) is quality_source.OwnedSession:
+        return (value.state,)
+    assert type(value) is quality_source.OwnedSeries
+    return value.closed
+
+
+@contextmanager
+def _watch_nested_checked_constructors(
+    outer: type[object],
+    inner: type[object],
+) -> Iterator[dict[str, int]]:
+    codes = tuple(vars(kind)["__init__"].__code__ for kind in (outer, inner))
+    assert codes[0] is not codes[1]
+    counts = {"outer": 0, "inner": 0}
+    owner = get_ident()
+    monitor = sys.monitoring
+    tool = next((i for i in range(5, -1, -1) if monitor.get_tool(i) is None), None)
+    assert tool is not None
+    monitor.use_tool_id(tool, "nested-strict-copy-constructor-count")
+    assert monitor.get_events(tool) == 0
+    assert all(monitor.get_local_events(tool, code) == 0 for code in codes)
+
+    def entered(code: CodeType, _offset: int) -> None:
+        if get_ident() == owner:
+            if code is codes[0]:
+                counts["outer"] += 1
+            elif code is codes[1]:
+                counts["inner"] += 1
+
+    previous = monitor.register_callback(tool, monitor.events.PY_START, entered)
+    try:
+        for code in codes:
+            monitor.set_local_events(tool, code, monitor.events.PY_START)
+        yield counts
+    finally:
+        for code in codes:
+            monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, previous)
+        monitor.free_tool_id(tool)
+
+
+@pytest.mark.parametrize("row", ["session", "series"])
+def test_nested_checked_copy_calls_same_strict_constructor_once_and_detaches_every_child(
+    row: str,
+) -> None:
+    world, original = _nested_checked_original(row)
+    finance = world.finance()
+    children = _nested_checked_children(original)
+    assert children
+    kind, child_kind = type(original), type(children[0])
+    # The unchanged old generic recipe is the counterfactual, with the SAME
+    # original helpers and constructor; no fenced callable is replaced.
+    with _watch_nested_checked_constructors(kind, child_kind) as before:
+        hints = dict(kind.__annotations__)
+        raw = {
+            item.name: quality_source._typed(getattr(original, item.name), hints[item.name])
+            for item in fields(kind)
+        }
+        baseline = cast("Callable[..., Any]", kind)(**raw)
+    assert before == {"outer": 1, "inner": 2 * len(children)}
+    with _watch_nested_checked_constructors(kind, child_kind) as after:
+        copied = cast("Any", quality_source._clone(original))
+    assert after == {"outer": 1, "inner": len(children)}
+    assert baseline == copied == original
+    assert baseline is not copied
+    assert copied is not original
+    copied_children = _nested_checked_children(copied)
+    assert len(copied_children) == len(children)
+    assert all(
+        result is not retained and type(result) is type(retained) and result == retained
+        for result, retained in zip(copied_children, children, strict=True)
+    )
+    # A second independent copy still owns its own complete detached graph.
+    again = cast("Any", quality_source._clone(original))
+    assert all(
+        left is not right
+        for left, right in zip(copied_children, _nested_checked_children(again), strict=True)
+    )
+    assert world.finance() == finance
+
+
+@pytest.mark.parametrize("row", ["session", "series"])
+@pytest.mark.parametrize("damage", ["missing", "malformed-child", "malformed-scalar"])
+def test_nested_checked_copy_preserves_missing_and_malformed_original_refusal(
+    row: str,
+    damage: str,
+) -> None:
+    world, original = _nested_checked_original(row)
+    finance = world.finance()
+    if damage == "missing":
+        shell = object.__new__(type(original))
+        with pytest.raises(ValueError, match="original declared dataclass field is missing"):
+            quality_source._clone(shell)
+    else:
+        name = (
+            ("state" if row == "session" else "closed")
+            if damage == "malformed-child"
+            else ("received_mono_ns" if row == "session" else "count")
+        )
+        retained = getattr(original, name)
+        object.__setattr__(original, name, None if damage == "malformed-child" else True)
+        try:
+            with pytest.raises(TypeError, match="exact original"):
+                quality_source._clone(original)
+        finally:
+            object.__setattr__(original, name, retained)
+    copied = quality_source._clone(original)
+    assert copied == original
+    assert copied is not original
+    assert world.finance() == finance
+
+
+def _nested_copier_code_donor() -> Callable[..., object]:
+    bindings = definitions = groups = namespace = require_class = roles = None
+
+    def changed(*args: object, **_kwargs: object) -> object:
+        _held = (bindings, definitions, groups, namespace, require_class, roles)
+        _ROW_PASS_CALLBACK_CALLS.append(args)
+        raise AssertionError("nested copier Code donor executed")
+
+    return changed
+
+
+@pytest.mark.parametrize("row", ["session", "series"])
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "operation-alias",
+        "operation-code",
+        "outer-alias",
+        "inner-alias",
+        "constructor",
+        "constructor-code",
+        "nested-constructor",
+        "nested-constructor-code",
+        "checked-alias",
+        "checked-code",
+        "typed-alias",
+        "typed-code",
+        "fields-alias",
+        "fields-code",
+        "hints-alias",
+        "hints-code",
+        "annotations",
+        "field-name",
+        "getter",
+    ],
+)
+def test_nested_checked_copy_authenticates_selected_metadata_before_any_donor_and_restores(
+    row: str,
+    damage: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world, original = _nested_checked_original(row)
+    finance = world.finance()
+    kind = type(original)
+    child_kind = type(_nested_checked_children(original)[0])
+    calls: list[object] = []
+
+    def donor(*args: object, **_kwargs: object) -> object:
+        calls.append(args)
+        raise AssertionError("nested checked-copy donor executed")
+
+    error: TypeError | None = None
+    with monkeypatch.context() as patch:
+        if damage.startswith("operation-"):
+            operation, role = quality_source._CHECKED_NESTED_MARKET_COPY
+            if damage == "operation-code":
+                _taint_row_function_code(patch, operation, _nested_copier_code_donor(), calls)
+            else:
+                patch.setattr(quality_source, "_CHECKED_NESTED_MARKET_COPY", (donor, role))
+        elif damage in ("outer-alias", "inner-alias"):
+            target = kind if damage == "outer-alias" else child_kind
+            patch.setattr(quality_source, target.__name__, type("ForeignNestedOriginal", (), {}))
+        elif damage.startswith(("constructor", "nested-constructor")):
+            target = child_kind if damage.startswith("nested-") else kind
+            _taint_row_constructor(patch, target, damage, calls, donor)
+        elif damage.startswith(("checked-", "typed-", "fields-", "hints-")):
+            binding = {
+                "checked": "_checked_fields",
+                "typed": "_typed",
+                "fields": "fields",
+                "hints": "get_type_hints",
+            }[damage.split("-", 1)[0]]
+            function = vars(quality_source)[binding]
+            if damage.endswith("-code"):
+                _taint_row_function_code(patch, function, _row_helper_code_donor, calls)
+            else:
+                patch.setattr(quality_source, binding, donor)
+        elif damage == "annotations":
+            patch.setitem(kind.__annotations__, "extra", int)
+        elif damage == "field-name":
+            patch.setattr(fields(kind)[0], "name", "foreign")
+        else:
+            assert damage == "getter"
+            patch.setattr(kind, "__getattribute__", donor)
+        try:
+            quality_source._clone(original)
+        except TypeError as caught:
+            error = caught
+    assert calls == []
+    assert error is not None
+    assert "original" in str(error) or "defining" in str(error)
+    result = quality_source._clone(original)
+    assert result == original
+    assert result is not original
+    _drive_row(world, "schedule")
+    _assert_row_detachment(world, "schedule")
+    assert world.finance() == finance
+
+
+@pytest.mark.parametrize("row", ["session", "series"])
+def test_nested_checked_metadata_groups_do_not_adopt_the_other_unused_kind(
+    row: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world, original = _nested_checked_original(row)
+    unused = quality_source.OwnedSeries if row == "session" else quality_source.OwnedSession
+    finance = world.finance()
+    with monkeypatch.context() as patch:
+        patch.setitem(unused.__annotations__, "foreign", int)
+        copied = quality_source._clone(original)
+    assert copied == original
+    assert copied is not original
+    assert world.finance() == finance
+
+
+@pytest.mark.parametrize("row", ["instrument", "schedule"])
+def test_old_checked_copiers_do_not_depend_on_new_unused_nested_group(
+    row: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = _captured_world()
+    _drive_row(world, row)
+    original, _detached, _stored = _row_points(world, row)
+    unused = quality_source.OwnedSession if row == "instrument" else quality_source.OwnedSeries
+    finance = world.finance()
+    with monkeypatch.context() as patch:
+        patch.setitem(unused.__annotations__, "foreign", int)
+        copied = quality_source._clone(original)
+    assert copied == original
+    assert copied is not original
     assert world.finance() == finance

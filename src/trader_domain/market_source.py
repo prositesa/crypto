@@ -204,31 +204,6 @@ def _clone(value: object) -> object:  # noqa: C901, PLR0911, PLR0912 - closed na
         ):
             raise TypeError("the defining checked market copier is required")
         return operation(value, kind)
-    if kind is OwnedSession or kind is OwnedSeries:
-        operation, role = _CHECKED_NESTED_MARKET_COPY
-        function, code, namespace, cells, contents, defaults, kwdefaults, kwitems = role
-        if (
-            operation is not function
-            or type(function) is not FunctionType
-            or function.__code__ is not code
-            or function.__globals__ is not namespace
-            or function.__closure__ is not cells
-            or len(function.__closure__ or ()) != len(contents)
-            or any(
-                cell.cell_contents is not original
-                for cell, original in zip(function.__closure__ or (), contents, strict=True)
-            )
-            or function.__defaults__ is not defaults
-            or function.__kwdefaults__ is not kwdefaults
-            or any(type(name) is not str for name in function.__kwdefaults__ or {})
-            or len(function.__kwdefaults__ or {}) != len(kwitems)
-            or any(
-                (function.__kwdefaults__ or {}).get(name) is not original
-                for name, original in kwitems
-            )
-        ):
-            raise TypeError("the defining nested market copier is required")
-        return operation(value, kind)
     if value is None or kind in (str, int, bool):
         return value
     if kind is Decimal:
@@ -1013,17 +988,6 @@ _CONTRACT_SOURCE_OPERATIONS = tuple(
     for operation in (cast("FunctionType", vars(_SourceOperations)[name]),)
 )
 
-_CONTRACT_VALUE_ROLES = tuple(
-    (name, operation, operation.__code__, operation.__globals__)
-    for name in (
-        "_copy_market_value",
-        "_clone",
-        "_typed",
-        "_checked_fields",
-        "_series_with_contract_price",
-    )
-    for operation in (cast("FunctionType", globals()[name]),)
-)
 
 _CONTRACT_DATA_ROLES = tuple(
     (kind, name, operation, operation.__code__, operation.__globals__)
@@ -1278,14 +1242,9 @@ def _make_checked_market_copy() -> tuple[Callable[[object, type[object]], object
     return copy, role
 
 
-_CHECKED_MARKET_COPY = _make_checked_market_copy()
-
-
-def _make_checked_nested_market_copy() -> tuple[
-    Callable[[object, type[object]], object], tuple[Any, ...]
-]:
-    # Each selected original has its own finite dependency group. Neither new
-    # group expands the old Instrument/Schedule copier's metadata surface.
+def _complete_nested_market_clone() -> Callable[..., object]:
+    original = _clone
+    generic_role = _checked_market_function_role(None, original)[1:]
     groups = (
         (OwnedSession, SessionState),
         (OwnedSeries, InstrumentKey, Candle, CandleGap, SeriesFacts, OwnedContractPrice),
@@ -1297,7 +1256,6 @@ def _make_checked_nested_market_copy() -> tuple[
     )
     shared = (
         ("_require_checked_market_class", _require_checked_market_class),
-        ("_clone", _clone),
         ("_typed", _typed),
         ("_checked_fields", _checked_fields),
         ("fields", fields),
@@ -1323,15 +1281,43 @@ def _make_checked_nested_market_copy() -> tuple[
     namespace = globals()
     require_class = _require_checked_market_class
 
-    def copy(value: object, kind: type[object]) -> object:
+    def clone(value: object) -> object:
+        # The original generic body is captured at this defining completion,
+        # independently of any later module alias or caller-supplied witness.
+        function, code, home, cells, contents, defaults, kwdefaults, kwitems = generic_role
+        if (
+            type(namespace) is not dict
+            or original is not function
+            or type(function) is not FunctionType
+            or function.__code__ is not code
+            or function.__globals__ is not home
+            or namespace is not home
+            or namespace.get("_clone") is not clone
+            or function.__closure__ is not cells
+            or len(function.__closure__ or ()) != len(contents)
+            or any(
+                cell.cell_contents is not retained
+                for cell, retained in zip(function.__closure__ or (), contents, strict=True)
+            )
+            or function.__defaults__ is not defaults
+            or function.__kwdefaults__ is not kwdefaults
+            or any(type(name) is not str for name in function.__kwdefaults__ or {})
+            or len(function.__kwdefaults__ or {}) != len(kwitems)
+            or any(
+                (function.__kwdefaults__ or {}).get(name) is not retained
+                for name, retained in kwitems
+            )
+        ):
+            raise TypeError("the defining original market clone is required")
+        kind = type(value)
         if kind is groups[0][0]:
             index = 0
         elif kind is groups[1][0]:
             index = 1
         else:
-            raise TypeError("the exact original nested market value is required")
-        if type(value) is not kind or any(
-            namespace.get(name) is not original for name, original in bindings[index]
+            return original(value)
+        if require_class is not roles[index][0][1] or any(
+            namespace.get(name) is not retained for name, retained in bindings[index]
         ):
             raise TypeError("the exact original nested market value is required")
         for binding, function, code, home, cells, contents, defaults, kwdefaults, kwitems in roles[
@@ -1344,34 +1330,51 @@ def _make_checked_nested_market_copy() -> tuple[
                 or function.__closure__ is not cells
                 or len(function.__closure__ or ()) != len(contents)
                 or any(
-                    cell.cell_contents is not original
-                    for cell, original in zip(function.__closure__ or (), contents, strict=True)
+                    cell.cell_contents is not retained
+                    for cell, retained in zip(function.__closure__ or (), contents, strict=True)
                 )
                 or function.__defaults__ is not defaults
                 or function.__kwdefaults__ is not kwdefaults
                 or any(type(name) is not str for name in function.__kwdefaults__ or {})
                 or len(function.__kwdefaults__ or {}) != len(kwitems)
                 or any(
-                    (function.__kwdefaults__ or {}).get(name) is not original
-                    for name, original in kwitems
+                    (function.__kwdefaults__ or {}).get(name) is not retained
+                    for name, retained in kwitems
                 )
                 or (binding is not None and namespace.get(binding) is not function)
             ):
                 raise TypeError("the original nested market constructor is required")
         for definition in definitions[index]:
             require_class(definition)
-        # The same strict constructor performs every nested validation and copy.
-        # Raw reads here remove only the duplicate preclone inside this ONE copy.
         try:
             raw = {item.name: getattr(value, item.name) for item in fields(kind)}
         except AttributeError as error:
             raise ValueError("an original declared dataclass field is missing") from error
         return cast("Callable[..., object]", kind)(**raw)
 
-    return copy, _checked_market_function_role(None, copy)[1:]
+    return clone
 
 
-_CHECKED_NESTED_MARKET_COPY = _make_checked_nested_market_copy()
+# Complete the fixed entry before any old checked/row/quality roles capture it.
+# The original generic function body above stays unchanged and remains private
+# in the entry's defining closure; there is no globally dispatched copier pair.
+_clone = _complete_nested_market_clone()
+
+
+_CONTRACT_VALUE_ROLES = tuple(
+    (name, *_checked_market_function_role(None, operation)[1:])
+    for name in (
+        "_copy_market_value",
+        "_clone",
+        "_typed",
+        "_checked_fields",
+        "_series_with_contract_price",
+    )
+    for operation in (cast("FunctionType", globals()[name]),)
+)
+
+
+_CHECKED_MARKET_COPY = _make_checked_market_copy()
 
 
 @dataclass(frozen=True, slots=True)

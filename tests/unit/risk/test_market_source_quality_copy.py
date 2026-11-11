@@ -1817,15 +1817,31 @@ def test_nested_checked_copy_preserves_missing_and_malformed_original_refusal(
     assert world.finance() == finance
 
 
-def _nested_copier_code_donor() -> Callable[..., object]:
-    bindings = definitions = groups = namespace = require_class = roles = None
-
-    def changed(*args: object, **_kwargs: object) -> object:
-        _held = (bindings, definitions, groups, namespace, require_class, roles)
-        _ROW_PASS_CALLBACK_CALLS.append(args)
-        raise AssertionError("nested copier Code donor executed")
-
-    return changed
+def _taint_nested_original(
+    patch: pytest.MonkeyPatch,
+    damage: str,
+    donor: Callable[..., object],
+    calls: list[object],
+) -> None:
+    entry = quality_source._clone
+    assert type(entry) is FunctionType
+    assert entry.__closure__ is not None
+    cell = entry.__closure__[entry.__code__.co_freevars.index("original")]
+    operation = cell.cell_contents
+    if damage == "operation-metadata-alias":
+        target = entry.__closure__[entry.__code__.co_freevars.index("require_class")]
+        patch.setattr(target, "cell_contents", donor)
+    elif damage == "operation-namespace":
+        target = entry.__closure__[entry.__code__.co_freevars.index("namespace")]
+        foreign = type("ForeignCloneHome", (dict,), {"get": donor})()
+        patch.setattr(target, "cell_contents", foreign)
+    elif damage == "operation-code":
+        _taint_row_function_code(patch, operation, _row_helper_code_donor, calls)
+    elif damage == "operation-defaults":
+        patch.setattr(operation, "__defaults__", (donor,))
+    else:
+        assert damage == "operation-alias"
+        patch.setattr(cell, "cell_contents", donor)
 
 
 @pytest.mark.parametrize("row", ["session", "series"])
@@ -1834,6 +1850,9 @@ def _nested_copier_code_donor() -> Callable[..., object]:
     [
         "operation-alias",
         "operation-code",
+        "operation-defaults",
+        "operation-metadata-alias",
+        "operation-namespace",
         "outer-alias",
         "inner-alias",
         "constructor",
@@ -1871,11 +1890,7 @@ def test_nested_checked_copy_authenticates_selected_metadata_before_any_donor_an
     error: TypeError | None = None
     with monkeypatch.context() as patch:
         if damage.startswith("operation-"):
-            operation, role = quality_source._CHECKED_NESTED_MARKET_COPY
-            if damage == "operation-code":
-                _taint_row_function_code(patch, operation, _nested_copier_code_donor(), calls)
-            else:
-                patch.setattr(quality_source, "_CHECKED_NESTED_MARKET_COPY", (donor, role))
+            _taint_nested_original(patch, damage, donor, calls)
         elif damage in ("outer-alias", "inner-alias"):
             target = kind if damage == "outer-alias" else child_kind
             patch.setattr(quality_source, target.__name__, type("ForeignNestedOriginal", (), {}))
@@ -1948,3 +1963,76 @@ def test_old_checked_copiers_do_not_depend_on_new_unused_nested_group(
     assert copied == original
     assert copied is not original
     assert world.finance() == finance
+
+
+_COLD_NESTED_ORIGIN = r"""
+import sys
+from dataclasses import replace
+from types import FunctionType
+from tests.unit.risk.test_market_source_quality_copy import _nested_checked_original
+from trader_domain import market_source as source
+world, original = _nested_checked_original("series")
+frame = replace(world.capture(), series=(original,))
+assert frame.series and frame.series[0].closed
+finance = world.finance()
+calls = []
+def donor(*args, **kwargs):
+    calls.append(args)
+    raise AssertionError("jointly donated copier called")
+role = (donor, donor.__code__, donor.__globals__, donor.__closure__, (),
+        donor.__defaults__, donor.__kwdefaults__, ())
+absent = object()
+previous_pair = vars(source).get("_CHECKED_NESTED_MARKET_COPY", absent)
+source._CHECKED_NESTED_MARKET_COPY = (donor, role)
+try:
+    # The old942 counterexample is inert now: no global pair dispatch exists.
+    # Full genuine copying must still happen, not an early unrelated refusal.
+    copied = source._copy_market_value(frame, source.MarketSourceFrame)
+    assert copied == frame and copied is not frame
+    assert copied.series[0] is not frame.series[0]
+    assert all(a is not b for a, b in zip(copied.series[0].closed,
+                                       frame.series[0].closed, strict=True))
+    assert calls == []
+    entry = source._clone
+    assert type(entry) is FunctionType and entry.__closure__ is not None
+    cell = entry.__closure__[entry.__code__.co_freevars.index("original")]
+    retained = cell.cell_contents
+    try:
+        # A matching global witness cannot replace the independently captured
+        # original body. This active alias donation must refuse before donor.
+        cell.cell_contents = donor
+        try:
+            source._copy_market_value(frame, source.MarketSourceFrame)
+        except TypeError as error:
+            assert str(error) == "the defining original market clone is required"
+        else:
+            raise AssertionError("donated original body accepted")
+        assert calls == []
+    finally:
+        cell.cell_contents = retained
+finally:
+    if previous_pair is absent:
+        del source._CHECKED_NESTED_MARKET_COPY
+    else:
+        source._CHECKED_NESTED_MARKET_COPY = previous_pair
+healthy = source._copy_market_value(frame, source.MarketSourceFrame)
+assert healthy == frame and healthy is not frame
+assert world.finance() == finance
+assert calls == []
+assert previous_pair is absent
+print("NESTED_FIXED_ORIGIN_JOINT_DONOR_ZERO_FULL_COPY_RESTORED")
+"""
+
+
+def test_cold_direct_market_frame_copy_cannot_adopt_joint_global_copier_and_witness() -> None:
+    root = Path(__file__).resolve().parents[3]
+    bootstrap = "import sys; sys.path[:0] = " + repr([str(root / "src"), str(root)]) + "; "
+    result = run_bounded(
+        [sys.executable, "-I", "-B", "-W", "error", "-c", bootstrap + _COLD_NESTED_ORIGIN],
+        cwd=root,
+        env=None,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout == "NESTED_FIXED_ORIGIN_JOINT_DONOR_ZERO_FULL_COPY_RESTORED\n"
+    assert result.stderr == ""

@@ -1009,7 +1009,7 @@ class _OriginalHttpObservation:
                 "PAGE_ADD",
                 events.PY_START | events.PY_RETURN | events.LINE,
             ),
-            (_SourceOperations, "_complete", 828, "PAGE_PUBLISH", 0),
+            (_SourceOperations, "_complete", 803, "PAGE_PUBLISH", 0),
         )
         masks = {}
         for kind, name, line, label, mask in specs:

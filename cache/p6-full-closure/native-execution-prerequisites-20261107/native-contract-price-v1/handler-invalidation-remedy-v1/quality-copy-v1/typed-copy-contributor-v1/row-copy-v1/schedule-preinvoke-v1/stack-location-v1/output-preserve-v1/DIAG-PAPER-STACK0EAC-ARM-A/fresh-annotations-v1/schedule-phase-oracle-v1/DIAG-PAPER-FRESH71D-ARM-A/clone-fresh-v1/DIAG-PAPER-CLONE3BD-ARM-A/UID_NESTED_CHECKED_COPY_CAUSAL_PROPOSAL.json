@@ -1,0 +1,45 @@
+{
+  "status": "READONLY_NEXT_CAUSAL_PRODUCT_PROPOSAL_NOT_IMPLEMENTED",
+  "head": "3bd64d42e0147cd92269b4f8872df09995c22b68",
+  "actual_result_sha256": "643294e9c8b90981eec94d2633f105132834b90f2a7540b9f9423f5eef82c26d",
+  "actual_frontier_sha256": "d7207001c4127d170a76b6c88e02eb68aba216e9c589595496206f3aec351112",
+  "held_facts": "Native126PASS/CLEAN proves36annotation equivalence andalias. Originalfinancialcase still1FAIL1teardownERROR89.2s/coverage0;4pagesPUBLISHED, failedsnapshot, looplag/clockinvalid. FourvsTwo pages is NOT performance or causal evidence. Root owns HTTPcleanup independently.",
+  "remaining_source_work": {
+    "remaining_checked_fields": "_checked_fields295-309 still general get_type_hints for9 original_CheckedValue subclasses; actual36equivalence already covers all11classes, but changing those resolvers alone would be another unmeasured metadata microchange, so not the preferred next repair.",
+    "quality": "quality_publication374-408 reconstructs allrows/global and recomputes aggregate_global +provisional/final aggregate_symbol to validate retained operands. Storestate269-286 independentlycopy_quality_pass,legacySymbolVerdicts,globalVerdict; terminalDomaincopy1567+ repeats its own required detachedgraph. These are integrity/independence contracts, NOT safely deletable merely from snapshot5/6. No codec/aggregate/Store copy removal proposed.",
+    "concrete_duplicate": "For any original_CheckedValue kind other than OwnedInstrument/Schedule: generic_clone277-285 first applies _typed to everyfield; then kind(**raw) invokes original_CheckedValue.__post_init__315 -> _checked_fields -> _typed to EVERYfield again. Thus nested value construction is duplicated inside ONEcopy, separately from independent Store-vs-Root copies. Currentchecked2 specialization1186-1253 already avoids this duplicate by native rawfieldreads thenone originalstrictCtor.",
+    "target_paths": [
+      "OwnedSchedule terminalCtor -> _checked_fields.selected_sessions -> _typed tuple -> _clone(OwnedSession) -> precloneSessionState -> OwnedSessionCtor -> _checked_fields -> cloneSessionState AGAIN",
+      "_SeriesUpdate genericclone -> _typed(OwnedSeries) -> _clone(OwnedSeries) -> preclone eachCandle -> OwnedSeriesCtor -> _checked_fields -> clone eachCandle AGAIN"
+    ]
+  },
+  "preferred_exact_repair": {
+    "scope": "Apply the EXISTING checked-constructor copy pattern ONLY to OwnedSession andOwnedSeries in addition to current2; preserve old2copier/functionbody literally by using a separate finite new selectedmetadata/copy operation for these2. Do not widen old2 metadata dependencies to unusedkinds.",
+    "files_nodes": [
+      "src/trader_domain/market_source.py::_clone: exact2new-kind selection plusfixedoriginaloperation authentication beforecall",
+      "src/trader_domain/market_source.py: one additive finite2-kind definingcopier completion, sameRole/nativeclassguard pattern as existing_checked_market_copy; ONLYnewfunctionality, no oldfunctionmove/split",
+      "tests/unit/risk/test_market_source_quality_copy.py: originalCode nestedcopy count/refusal/detachment/counterfactual controls; existing126literalheld",
+      "PAGE7constants only compile-proven line movement, if any; no callback/scenariochange"
+    ],
+    "operation": "Validate actualselectedkind/ClassMRO/namespace/slots/Field/annotations/virtualannotator +original_ctor/_CheckedValue.__post_init__/_checked_fields/_typed/_clone/fields/get_type_hints Code/globals/closure/defaults BEFORE any fieldgetter or constructor. Read native fields without precloning. Invoke SAME original strictkind(**raw) exactlyonce; its original _checked_fields still validates+copies EVERYnestedfield. No object.__new__/model_construct/uncheckedcopy/newkind/authority.",
+    "guard_scope": "New2 metadata groups must remain isolated from original2 and fromeachother; no genericregistry/schema/valuecache. Capture actualdefiningkinds, fail altered operation/Code/closure/defaults and aliases BEFOREgetter; retain original generic fallback/error handling for every other kind.",
+    "preserve": "Original36allowlist/3bd freshannotations/_typed checks/strictCtor/OwnedSeriesCandle semantics/financialRoot/CAS/Source lifetime/quality6/Store+terminal independentcopies/Clock/deadlines/61peers/OMSdebt. _checked_fields resolver behaviour itself stays3bd, avoiding combining optimizations."
+  },
+  "causal_controls_before_acceptance": [
+    "Capture genuineoriginal OwnedSession/OwnedSeries DATA through existingtestproducers or originalstrict constructors with realtypedCandleDATA; these are DATA, not Sourcegrants",
+    "Use sys.monitoring original SessionState/Candle ctor Code entries without replacingfencedhelpers: oldgeneric pre-typed+strictCtor reference genuinely performs2 nestedconstructions perinput; newfixedcopier requires1 perinput withsameoriginalouterCtor anddeepdetachment/equality",
+    "Do not hardcode499 as a count: assert fromactual nonempty retainedCandle sequence length; each independent Store/Root copy retains itsown one-per-input strictcopy",
+    "Counterfactual skipCtor/skiptyped/alias+Code/Field+annotation/getter donor0/unissued shell/malformednested mustrefuse; exactrestorehealthyrealpublication andfinance/currentroot controlsheld",
+    "Actual126currentcontrols are affected by constructor input change, qualification Root decision; sameoriginalcostOFF financialcase remains actual14page readiness target"
+  ],
+  "limits": "Static source establishes duplicated computation, NOT its runtime dominant share or sufficiency. Originalstack snapshot2 had truncatedkind; unknown1232returns stayUNKNOWN. No newobserver/test/run/source/HF/imports/PG/native/SSH performed. W3bd remainsimmutable.",
+  "why_not_offloop": "Same synchronous Store/SourceOps completion andpublication CAS cannot borrow existingPaper retainedjob orWriter; rejectedexistingworkerproposal unchanged.",
+  "source_sha256": {
+    "src/trader_domain/market_source.py": "c834f47e886243d5afa764324338f4e29a63391af76ca4d603a3b3cf0cefce65",
+    "src/trader_domain/quality_publication.py": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "src/trader/risk/market_source.py": "ef68fc4d1d002dfd8e8924eb28222f99e24599bd0ee0644775ac294aaa5ab09d",
+    "src/trader/admin/ctl/market_source.py": "58db097fac2271a4ede62c99efae12033698cadad22d4eb8f0e2455be8dd2f30"
+  },
+  "owner_scope": "Root HTTPcleanup disjoint; E11P6active untouched; no protectedNAMEread"
+}

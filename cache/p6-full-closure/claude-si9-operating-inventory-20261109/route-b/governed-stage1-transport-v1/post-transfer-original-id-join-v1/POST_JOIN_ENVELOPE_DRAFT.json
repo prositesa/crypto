@@ -1,0 +1,52 @@
+{
+  "format": "si9b.post-transfer-original-id-join-envelope-DRAFT.v1",
+  "status": "DRAFT_HOLD_ROOT_REVIEW_AND_SUCCESSFUL_ORIGINAL_COPY_REQUIRED",
+  "target": "trader@172.31.0.3:22",
+  "argv": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-T",
+    "-p",
+    "22",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=8",
+    "-o",
+    "StrictHostKeyChecking=accept-new",
+    "--",
+    "trader@172.31.0.3",
+    "python3 -I - '{\"data\":[66304,22549396,1000,1000,488],\"kit\":[66304,27399924,1000,1000,493],\"xfer\":[66304,27399923,1000,1000,493]}'"
+  ],
+  "stdin_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\post-transfer-original-id-join-v1\\post_transfer_original_ids_DRAFT.py",
+  "stdin_sha256": "b471c114b7b9be2ccd2a9a2484ff4aea79b2b7426fc2c8da2d2448b43265804f",
+  "outer_timeout_seconds": 120.0,
+  "original_bootstrap_receipt_sha256": "9c9c67aab9fa8bfa39d365158bb7c0227e8981f85c8603f9a70b2d4dde9fa2d2",
+  "original_directory_ids": {
+    "data": [
+      66304,
+      22549396,
+      1000,
+      1000,
+      488
+    ],
+    "xfer": [
+      66304,
+      27399923,
+      1000,
+      1000,
+      493
+    ],
+    "kit": [
+      66304,
+      27399924,
+      1000,
+      1000,
+      493
+    ]
+  },
+  "file_effects": [],
+  "tar": "168741376 metadata only, no read/hash; local expected9d92 is not a measured remote digest",
+  "rsc": "15257 strict metadata + bounded15258 read/hash c76, no body or execution",
+  "operation": "Root only after actual original copy success; script DATA output is not role/health/phase approval",
+  "prior_sync_state": "85453 terminal0 now Root-confirmed; latest60419 LOCK_HELD; no current-holder inference"
+}

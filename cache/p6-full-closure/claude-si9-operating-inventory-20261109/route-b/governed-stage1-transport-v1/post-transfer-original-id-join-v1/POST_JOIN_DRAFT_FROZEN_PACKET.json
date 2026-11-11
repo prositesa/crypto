@@ -1,0 +1,114 @@
+{
+  "format": "recon.si9b.post-transfer-original-id-join-draft.v1",
+  "status": "FROZEN_DRAFT_HOLD_ROOT_REVIEW_AND_ACTUAL_COPY_SUCCESS_REQUIRED",
+  "created_utc": "2026-11-10T22:01:19.405082+00:00",
+  "owner": "Recon draft source only; Root actualreview/operation/acceptance",
+  "files": [
+    {
+      "name": "post_transfer_original_ids_DRAFT.py",
+      "sha256": "b471c114b7b9be2ccd2a9a2484ff4aea79b2b7426fc2c8da2d2448b43265804f",
+      "bytes": 7597
+    },
+    {
+      "name": "POST_JOIN_ENVELOPE_DRAFT.json",
+      "sha256": "e3e4dbd5b352a354bddf01e48cf08a4fb56c59017c2e6f0781d5d02d1c80b82a",
+      "bytes": 1789
+    },
+    {
+      "name": "prove_post_join_stdlib.py",
+      "sha256": "3a164cb270f1923414a2fe48f5a7d1073eaaee862ea3efa02829478111802bb3",
+      "bytes": 10598
+    },
+    {
+      "name": "STDLIB_SYNTHETIC_METADATA_PROOF.json",
+      "sha256": "651cf5fc38e5836f05911fc4dd4d54cce66b38946d417b64ecdaac94131b9b0c",
+      "bytes": 25078
+    }
+  ],
+  "source_guard_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\post-transfer-original-id-join-v1\\POST_JOIN_SOURCE_GUARD_PROOF.json",
+    "sha256": "6da1a7fb2b04930bd03ae073f66a6529313e75bcd0515dd8ed0dabee89c43f7b",
+    "bytes": 2552
+  },
+  "actual_stdlib_tool_result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\post-transfer-original-id-join-v1\\STDLIB_SYNTHETIC_EXEC_TOOL_RESULT.json",
+    "sha256": "e1b1b77b17e38755e0b9638688c9152f2994c49c4db1c2066811f4dc2052c55c",
+    "bytes": 828
+  },
+  "original_ids": {
+    "data": [
+      66304,
+      22549396,
+      1000,
+      1000,
+      488
+    ],
+    "xfer": [
+      66304,
+      27399923,
+      1000,
+      1000,
+      493
+    ],
+    "kit": [
+      66304,
+      27399924,
+      1000,
+      1000,
+      493
+    ]
+  },
+  "original_bootstrap_receipt_sha256": "9c9c67aab9fa8bfa39d365158bb7c0227e8981f85c8603f9a70b2d4dde9fa2d2",
+  "remote_argv": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-T",
+    "-p",
+    "22",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=8",
+    "-o",
+    "StrictHostKeyChecking=accept-new",
+    "--",
+    "trader@172.31.0.3",
+    "python3 -I - '{\"data\":[66304,22549396,1000,1000,488],\"kit\":[66304,27399924,1000,1000,493],\"xfer\":[66304,27399923,1000,1000,493]}'"
+  ],
+  "stdin_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\post-transfer-original-id-join-v1\\post_transfer_original_ids_DRAFT.py",
+  "stdin_sha256": "b471c114b7b9be2ccd2a9a2484ff4aea79b2b7426fc2c8da2d2448b43265804f",
+  "outer_timeout_seconds": 120.0,
+  "expected_data_only_output": "format si9b.post-transfer-original-id-join.v1/status ORIGINAL_IDS_FILES_JOINED_DATA_ONLY; exact directories_before/after anddata_before/after original; tar metadataONLY; smallRSCactual boundedSHA; all4 sidecarsabsent",
+  "tar_sha_boundary": "Expected local asset9d92eeda... is NOTmeasured remotely; report expressly NOT_READ_OR_HASHED_METADATA_ONLY. Full remote tar hash stays later governed nativeprepare.",
+  "after_hook_boundary": "Existing afterhooks capture call-local identities. They do NOT independently join original bootstrapIDs; Rootmustvalidate this separatepost observation afteractual successfulcopy.",
+  "stdio_scope": "Remote outputs public IDs/metadata/hash/status/failuretype only; no RSCbody/KAT/key/token/env/PID; readonly file/FD operations only.",
+  "proof_scope": {
+    "cases": 26,
+    "assertions": 574,
+    "kind": "STDLIB_SYNTHETIC_METADATA_AND_ENVELOPE_ONLY",
+    "no_actual_remote_currentness_or_file_hash_credit": true,
+    "negative_cases": [
+      "originaldata/xfer/kitID mismatch",
+      "tar mode/symlink/nlink/size/owner",
+      "RSCmode/size/short/long/hash mismatch",
+      "extra namespaces/si9b/four sidecars",
+      "namedxfer/tarreplacement/tarFDmetadatachange",
+      "closefailure andinvalidIDsbeforeopen"
+    ],
+    "synthetic_hash_detail": "Only proof DATA namespace uses its known real synthetic-body digest for healthy full path; deployed fixedc76 source remains held. Unmodified c76 correctly rejects synthetic bytes. No fake actual c76/native success claim."
+  },
+  "latest_Root_reported_live_state_not_remeasured_by_author": {
+    "normal_sync85453": "terminal0 perRoot",
+    "latest_manual60419": "LOCK_HELD perRoot",
+    "actual_adapter276": "Root exec69950/PID278900 running samehold underACK075bdb5b; acquire/copy/result UNKNOWNuntilRootactualterminal",
+    "reviewer_actions": "No SSH/lock/native/probe/operation; ordinary.3 reserved toRoot"
+  },
+  "limits": [
+    "No actualtransfer or originaldirectory/file continuity accepted by this draft/proof",
+    "Source postchecks are sequential metadata snapshots, not an atomic filesystem transaction or perpetual freshness guarantee",
+    "Any missing/changedname/metadata/ID/size/hash/namespace/failedclose returnsHOLD; no deletion/adoption/retry",
+    "No RoleRoot/RouterOS/RSCexec/probe/start/health/operator/phasepermission",
+    "No existing9pins/adapter276/RootACK/mainHF/sourceCLI/sharedtools changed",
+    "Protectedpath neverconstructed/stat/read/hash; no fulltreephysicalclaim"
+  ],
+  "next": "Root source-reviews frozenremote/envelope and invokes readonly observation ONLYafteractual originalcopy succeeds, then validates alloriginal3IDjoins andfilefacts from actualoutput. Rootownsrawarchive/status/disposition."
+}

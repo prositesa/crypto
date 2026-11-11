@@ -1,0 +1,165 @@
+{
+  "format": "e11.si9b.post-transfer-original-id-join.source-review.v1",
+  "created_utc": "2026-11-10T22:07:06.807286+00:00",
+  "status": "CLOSED0_SOURCE_ONLY",
+  "open_findings": 0,
+  "scope": "Whole fixed remote184line source, fixed local envelope, guard proof and standalone synthetic proof source/results; no operational approval",
+  "inputs": {
+    "packet_sha256": "bce6fec98dccaad6cef8a0feb9a6298bb9666ffb35494ef2797912c691a740a4",
+    "files": [
+      {
+        "name": "post_transfer_original_ids_DRAFT.py",
+        "sha256": "b471c114b7b9be2ccd2a9a2484ff4aea79b2b7426fc2c8da2d2448b43265804f",
+        "bytes": 7597
+      },
+      {
+        "name": "POST_JOIN_ENVELOPE_DRAFT.json",
+        "sha256": "e3e4dbd5b352a354bddf01e48cf08a4fb56c59017c2e6f0781d5d02d1c80b82a",
+        "bytes": 1789
+      },
+      {
+        "name": "prove_post_join_stdlib.py",
+        "sha256": "3a164cb270f1923414a2fe48f5a7d1073eaaee862ea3efa02829478111802bb3",
+        "bytes": 10598
+      },
+      {
+        "name": "STDLIB_SYNTHETIC_METADATA_PROOF.json",
+        "sha256": "651cf5fc38e5836f05911fc4dd4d54cce66b38946d417b64ecdaac94131b9b0c",
+        "bytes": 25078
+      }
+    ],
+    "source_guard_proof_sha256": "6da1a7fb2b04930bd03ae073f66a6529313e75bcd0515dd8ed0dabee89c43f7b",
+    "retained_stdlib_tool_result_sha256": "e1b1b77b17e38755e0b9638688c9152f2994c49c4db1c2066811f4dc2052c55c",
+    "original_NoOp_sha256": "dcd917417194dc94dcb97363c05bea72e173a1affd26b111197f63d925cffe83",
+    "adapter276_sha256": "276b470893adae770c60ef6d6daf5be85631ce0af5577ec203fe0e7dfe0769fa",
+    "nine_public_pins": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy6e9e-affected-a\\scripts\\sync_state.py",
+        "sha256": "dcc3856912c0690c37bf5688e61e87463cdc634d168387a175f603b35fefbd2e",
+        "bytes": 155658
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\si9b-stage1-9d92eeda.json",
+        "sha256": "f04d3e6120721af1585f26e400e6c796c810954255062d7520d6c4226602f019",
+        "bytes": 9857
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\manifest.json",
+        "sha256": "31f9a1d26ad9aeceaab1f04351b2f213017d6e0ccbde8626328946f531bf8f9c",
+        "bytes": 6735
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\pre_transfer_readonly_DRAFT.py",
+        "sha256": "dcd917417194dc94dcb97363c05bea72e173a1affd26b111197f63d925cffe83",
+        "bytes": 4651
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\ROOT_ACTUAL_DIRECTORY_BOOTSTRAP.json",
+        "sha256": "9c9c67aab9fa8bfa39d365158bb7c0227e8981f85c8603f9a70b2d4dde9fa2d2",
+        "bytes": 1410
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\ASSET_INPUTS.json",
+        "sha256": "bc80a663b35b4401555ff4c92e97bb5d17b06b29dea42fbe7245cb872b935835",
+        "bytes": 2090
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\local_asset_check.py",
+        "sha256": "19dfbb084056365eb7fc7efd4883a6156c87be76ffe2df211cd796d1ac688c1f",
+        "bytes": 2959
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\after_tar_readonly.py",
+        "sha256": "41557ce0ee65fbb7597ace55bf800bb4e134a805a6ad635ad1beb6fe263af4b1",
+        "bytes": 3977
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\governed-stage1-transport-v1\\after_rsc_readonly.py",
+        "sha256": "1d7019519837a1d4bf1d6ba29a2a7f37e453338b546e630351d8fc7407c2f302",
+        "bytes": 4481
+      }
+    ]
+  },
+  "independent_checks": {
+    "five_original_helper_raw_AST_identity": {
+      "identity": {
+        "raw_AST_exact": true,
+        "sha256": "f51e90f48af3c6d933f6c6163e920c63401fd042c6ff6412c89426d49b40b812"
+      },
+      "header": {
+        "raw_AST_exact": true,
+        "sha256": "d1490cb80222fcd2e57fa51edd8c6eb275216a981999796ab2b04962fedb6fdc"
+      },
+      "data_current": {
+        "raw_AST_exact": true,
+        "sha256": "72cbb1540532b36c3a14625086e571c18a9151d5900e5e5090e67274ec1b4c85"
+      },
+      "directory": {
+        "raw_AST_exact": true,
+        "sha256": "59d5582a12feabdeaceea2ab5c8f8267d30d5399611678b58c183d31b65f117d"
+      },
+      "absent": {
+        "raw_AST_exact": true,
+        "sha256": "cbab8a987a256c195bec6c7db80c5d6044282a72062f9e10b694ffb9f7b4b2fd"
+      }
+    },
+    "fixed_source_SHA_and_envelope_stdin_SHA_agree": true,
+    "envelope_original3_ID_JSON_agrees_with_bootstrap_packet": true,
+    "one_bounded_content_read_only_small_rsc": true,
+    "source_no_write_delete_rename_process_environment_access": true
+  },
+  "source_assessment": [
+    {
+      "nodes": "header12-18; main127-142",
+      "result": "Exact Linux/aarch64/Python3.14.8/trader-test/real+effective+saved UID/GID1000 checks precede IO. Exact argument keyset and native-int5field rows required; fixed envelope provides original3 IDs, not fresh filesystem adoption."
+    },
+    {
+      "nodes": "original_directories52-61; main135-153; finally165-173",
+      "result": "Original data identity/mode through heldFD and named /data checked before/after. xfer/kit retained nofollow directoryFDs and nofollow names must both match original IDs. Final original-directory check remains before FD retirement; mismatch/error setsHOLD."
+    },
+    {
+      "nodes": "exact_names64-74; namespace_current77-82",
+      "result": "At most expected+1 nonrecursive directory entries per directory; exact tar+kit and01 names plus four explicit sidecar absences and si9b absence. Checks occur before and after file observation."
+    },
+    {
+      "nodes": "regular90-95; open_original_file98-104; file_current107-110; main144-150",
+      "result": "Both files require regular,nlink1,UID/GID1000,0644, exactsize; named nofollow metadata matches retained openedFD, followed by full identity/size/nlink/mtime/ctime comparison across observation. Symlink/name/FD substitution refuses."
+    },
+    {
+      "nodes": "small_rsc_digest113-119; main144-159",
+      "result": "Tar FD is used only by stat/fstat/close; no tar content read or remote digest claimed. The only content reader receives rsc, uses one15258 bound, requires exact15257 bytes and pinnedc76 SHA. Body/KAT never emitted or executed."
+    },
+    {
+      "nodes": "main162-181",
+      "result": "Failures yield only fixed public failure type andHOLD; all tracked originalFD close attempts proceed in reverse even after closeerror; duplicated RSCstream uses context manager. Failed final directory check/close cannot retain success status. Stdout is one compact DATA JSON; nonzero onHOLD."
+    },
+    {
+      "nodes": "POST_JOIN_ENVELOPE_DRAFT.json",
+      "result": "Fixed Windows OpenSSH, -T/22/BatchMode/ConnectTimeout8/hostkey flag/.3 only; python3-I- with originalIDs, pinnedstdin body, existing120s outerlimit. Local envelope is inert JSON, no new adapter/ACK/main entry or manual file transfer."
+    }
+  ],
+  "stdlib_API_source_check": {
+    "reference": "https://raw.githubusercontent.com/python/cpython/v3.14.8/Modules/posixmodule.c",
+    "nodes": "ScandirIterator_closedir15315-15331 and ScandirIterator_exit15397-15401",
+    "result": "Primary CPython3.14.8 source rewinds an FD-backed scandir stream before closing its duplicated descriptor; the script uses context-managed scandir, so repeated namespace enumeration has no proved inherited-end-offset blocker. This is published implementation inspection, not target-binary or runtime qualification."
+  },
+  "retained_proof_assessment": {
+    "status": "STDLIB_SYNTHETIC_METADATA_AND_ENVELOPE_ONLY",
+    "cases": 26,
+    "checks": 574,
+    "reviewer_executed": false,
+    "meaningful_scope": "Original ID mismatch, file metadata/type/link/size/hash, namespace/sidecars, directory/name/fileFD changes, invalid input beforeopen and closefailure refusals are represented. Healthyfullpath uses only a DATA-namespace synthetic digest; unmodified fixedc76 rejects that synthetic body. No actual native file/hash/FD/currentness credit."
+  },
+  "unchanged_custody": "Post source/envelope perform no local writes and do not consume or alter existing9pins, adapter276 or Root ACK. Named ninepublic inputs+adapter rechecked exact here. Actual ACK file/current operational execution is Root-owned and was not reread or inferred.",
+  "limits": [
+    "SOURCE_ONLY review; no actual import/execution/test/SSH/NoOp/lock/probe/deploy/native action by reviewer. Public CPython source read only to qualify scandir descriptor semantics.",
+    "No actual target file/hash/directory/close measurement. Success requires original successful two-file deploy and Root validation of actual raw postproduceroutput/exit/stdout/stderr against exact envelope and original3 IDs.",
+    "Postchecks are sequential snapshots, not an atomic transaction, perpetual currentness or continuity proof against unrestricted external mutation.",
+    "Tar metadata-only observation cannot prove remote9d92 digest. Fulltar hash remains exclusive to later governed nativeprepare.",
+    "No SourceRole, RouterOS/RSC execution, healthcheck, Root permission, new nativewindow, operator or phase acceptance from this report.",
+    "No asset tar/entrysrc/privatekey/protected bootstrap Path/stat/read/hash. No source/mainHF/frozenW/ACK modifications.",
+    "Root latest copyoperation69950 status was INFLIGHT when assigned; no acquire/copy/result inference or polling by reviewer."
+  ],
+  "writes": "This one independent cache review JSON only.",
+  "next": "Root owns operation status and any actual post-join producer invocation after actualcopy success, raw archival and originalID/output validation."
+}

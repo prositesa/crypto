@@ -1,0 +1,44 @@
+{
+  "status": "SOURCE_ONLY_NO_RUNTIME_ACCEPTANCE",
+  "remote_source": {
+    "name": "post_transfer_original_ids_DRAFT.py",
+    "sha256": "b471c114b7b9be2ccd2a9a2484ff4aea79b2b7426fc2c8da2d2448b43265804f",
+    "bytes": 7597
+  },
+  "origin": "Exact five dcd917 NoOp helper bodies reused; new bounded post-copy DATA validation only",
+  "original_helper_inverses": {
+    "identity": {
+      "raw_and_AST_exact": true,
+      "source_sha256": "f51e90f48af3c6d933f6c6163e920c63401fd042c6ff6412c89426d49b40b812"
+    },
+    "header": {
+      "raw_and_AST_exact": true,
+      "source_sha256": "d1490cb80222fcd2e57fa51edd8c6eb275216a981999796ab2b04962fedb6fdc"
+    },
+    "data_current": {
+      "raw_and_AST_exact": true,
+      "source_sha256": "72cbb1540532b36c3a14625086e571c18a9151d5900e5e5090e67274ec1b4c85"
+    },
+    "directory": {
+      "raw_and_AST_exact": true,
+      "source_sha256": "59d5582a12feabdeaceea2ab5c8f8267d30d5399611678b58c183d31b65f117d"
+    },
+    "absent": {
+      "raw_and_AST_exact": true,
+      "source_sha256": "cbab8a987a256c195bec6c7db80c5d6044282a72062f9e10b694ffb9f7b4b2fd"
+    }
+  },
+  "original_after_hook_constraints": {
+    "tar_source_sha256": "41557ce0ee65fbb7597ace55bf800bb4e134a805a6ad635ad1beb6fe263af4b1",
+    "rsc_source_sha256": "1d7019519837a1d4bf1d6ba29a2a7f37e453338b546e630351d8fc7407c2f302",
+    "both": "regular,nlink1,UID/GID1000,0644; snapshots identity/size/nlink/mtime_ns/ctime_ns",
+    "tar": "168741376; no content read/hash",
+    "rsc": "15257; at most15258 read/hash fixed c76; no body output or execution"
+  },
+  "new_join": "Expected original9c9c data+xfer+kit identities from exact envelope; retained nofollow directoryFD and named paths before/after; no fresh same-shaped directory adoption",
+  "names": "xfer exactly tar+kit, kit exactly01; four sidecars absent; si9b absent; bounded expected+1 enumeration before/after",
+  "file_lifetime": "No-follow named metadata beforeopen, retainedFD metadata matches name, before/after full file snapshot across boundedRSCread; no metadata-based claim of tar content digest",
+  "retirement": "All successfully opened ownFDs tracked immediately; duplicated small stream closes; finally retries no deletion, attempts alloriginalFD closes inreverse; any failedclose or finaldirectorycheck=>HOLD/exit1",
+  "nine_existing_inputs_and_adapter276": "NO writes; source reused read-only. No activeoperation inputs altered.",
+  "no_actualoperation": "No actual remote FD/SSH/copy/lock or CLI import, no stat/read/hash of protected path/credential/key/env/PID files"
+}

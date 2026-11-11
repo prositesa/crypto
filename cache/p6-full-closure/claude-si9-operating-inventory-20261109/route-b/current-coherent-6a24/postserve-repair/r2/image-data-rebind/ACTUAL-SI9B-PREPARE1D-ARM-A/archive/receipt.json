@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-image1d-diag-arm",
+ "label": "ACTUAL-SI9B-PREPARE1D-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "ACTUAL-SI9B-PREPARE1D-ARM-A",
+  "--root-control",
+  "si9b-prepare"
+ ],
+ "before": {
+  "utc": "2026-11-11T01:15:08Z",
+  "head": "1d1d08a8f9aa0c4bda2a0d2bba749451450e63ea",
+  "tree": "d6c0a47fe1359a09617b5c43b9a33e155cdbc46b",
+  "status_porcelain": [],
+  "tracked_files": 2512,
+  "tracked_index_sha256": "2e4f75f3a643a17bb03ca2f99a67ef265cd8f80b336881d2eb5b718a476dc023"
+ },
+ "after": {
+  "utc": "2026-11-11T01:15:19Z",
+  "head": "1d1d08a8f9aa0c4bda2a0d2bba749451450e63ea",
+  "tree": "d6c0a47fe1359a09617b5c43b9a33e155cdbc46b",
+  "status_porcelain": [],
+  "tracked_files": 2512,
+  "tracked_index_sha256": "2e4f75f3a643a17bb03ca2f99a67ef265cd8f80b336881d2eb5b718a476dc023"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN ACTUAL-SI9B-PREPARE1D-ARM-A: router pytest-A: strict checks passed; ; .cache/linux-gate/ACTUAL-SI9B-PREPARE1D-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

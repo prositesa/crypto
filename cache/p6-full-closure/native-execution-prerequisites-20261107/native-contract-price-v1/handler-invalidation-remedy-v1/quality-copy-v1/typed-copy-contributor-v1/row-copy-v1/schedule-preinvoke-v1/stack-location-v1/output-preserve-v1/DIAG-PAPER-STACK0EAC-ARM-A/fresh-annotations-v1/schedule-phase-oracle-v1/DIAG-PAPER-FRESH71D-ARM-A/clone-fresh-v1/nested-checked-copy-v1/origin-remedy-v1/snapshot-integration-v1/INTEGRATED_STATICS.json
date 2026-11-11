@@ -1,0 +1,30 @@
+{
+  "status": "CONFIGURED_CHANGED_RUNNER_TEST_STATICS_GREEN",
+  "commands": [
+    {
+      "command": "ruff check scripts/linux_gate.py tests/unit/scaffold/test_linux_gate.py",
+      "chunk_id": "3dcd12",
+      "wall_time_seconds": 4.3574324,
+      "exit_code": 0,
+      "original_token_count": 5,
+      "output": "All checks passed!\n"
+    },
+    {
+      "command": "ruff format --check scripts/linux_gate.py tests/unit/scaffold/test_linux_gate.py",
+      "chunk_id": "9051f1",
+      "wall_time_seconds": 4.3282337,
+      "exit_code": 0,
+      "original_token_count": 7,
+      "output": "2 files already formatted\n"
+    },
+    {
+      "command": "python -I -B -X utf8 -m mypy scripts/linux_gate.py tests/unit/scaffold/test_linux_gate.py",
+      "chunk_id": "e6d48f",
+      "wall_time_seconds": 1.08e-05,
+      "exit_code": 0,
+      "original_token_count": 11,
+      "output": "Success: no issues found in 2 source files\r\n"
+    }
+  ],
+  "no_imports_tests_PG_native_SSH_build": true
+}

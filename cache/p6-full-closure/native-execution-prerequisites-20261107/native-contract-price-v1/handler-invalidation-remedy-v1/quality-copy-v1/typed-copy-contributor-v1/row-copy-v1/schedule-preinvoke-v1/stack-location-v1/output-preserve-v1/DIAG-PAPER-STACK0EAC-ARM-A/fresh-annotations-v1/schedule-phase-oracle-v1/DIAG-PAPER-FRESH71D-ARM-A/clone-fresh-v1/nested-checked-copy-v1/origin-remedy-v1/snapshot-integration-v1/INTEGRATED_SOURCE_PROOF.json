@@ -1,0 +1,35 @@
+{
+  "status": "SOURCE_ONLY_INTEGRATION_IDENTITY_PROVEN",
+  "base_quality": "f4883ec74d486bd263b0baf794dcdc3cd1556787",
+  "source_prerequisite": "f40793de6c6c00f651ea9d349cb62be04cc7942d",
+  "changed_paths_vs_quality": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py"
+  ],
+  "both_code_deltas_exact_isolated_qualified_patch": true,
+  "all_other_tracked_modes_OIDs_exact_f488": 2560,
+  "physical_public_files_exact_index": 2563,
+  "protected": {
+    "name": "deploy/router/bootstrap.toml",
+    "git_mode_oid": [
+      "100644",
+      "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
+    ],
+    "physical": "UNREAD_UNQUALIFIED"
+  },
+  "all_f488_other_product_test_bytes_held": true,
+  "unrelated_runner_bytes_exact_f488_after_snapshot_inverse": true,
+  "old_scaffold_test_definitions_exact": 92,
+  "new7": {
+    "test_local_snapshot_refuses_names_before_file_join_stat_or_read": 4,
+    "test_local_snapshot_prunes_secret_directories_before_scandir": 2,
+    "test_local_and_router_snapshots_agree_on_public_bytes_modes_and_modification_times": 1
+  },
+  "new_test_reserved_request": false,
+  "compile_only_changed2": "PASS_NO_IMPORTS",
+  "public_manifest_sha256": "2bb569b65e060d42a808ecbb1b058b598be876a8e5a33981cacb281a77028263",
+  "new62quality_contract": "SOURCE_UNCHANGED_AND_UNRUN",
+  "runtime": "No tests/PG/native/SSH/build/deploy by author; Root current defaultPG/full affected localA remains required."
+}

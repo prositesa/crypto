@@ -1,0 +1,22 @@
+{
+  "status": "ORIGINAL_PRODUCER_SUCCESS_POST_ORIGINAL_ID_JOIN_PENDING",
+  "source_sha256": "9db271ab1308e796853a03c16f3a9c627ab7b021a455ef41eaf38babd5c4ef92",
+  "ack_sha256": "bcdeb221647a4f21f17affb5e7c2b8210db79a229aac64f27a789e7731963d3a",
+  "roles_rsc_start_ack": false,
+  "post_original_id_join": "PENDING_NOT_PERFORMED",
+  "exit": 0,
+  "lines": [
+    "plan: cache/router/si9b-upload-c4cfe124/trader-vps-si9b-arm64.tar -> trader@172.31.0.3:/data/si9b-xfer/trader-vps-si9b-arm64.tar (0644)",
+    "plan: cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/current-coherent-6a24/postserve-repair/r2/image-data-rebind/stage1-actual-u0-prepared-9d92eeda/01-setup.rsc -> trader@172.31.0.3:/data/si9b-xfer/kit/01-setup.rsc (0644)",
+    "si9b-stage1-tar: deployed to /data/si9b-xfer/trader-vps-si9b-arm64.tar",
+    "si9b-stage1-rsc: deployed to /data/si9b-xfer/kit/01-setup.rsc",
+    "sync win-naji: main at e72a59d6",
+    "code: integrated nothing; pushed nothing; wip 4; backup 283",
+    "state: up 202, down 0, conflicts 0, skipped 56250",
+    "router: reachable, drift 5 files",
+    "skipped: 29669 excluded suffix, 14694 possible secret (private key), 9552 possible secret (secret assignment), 1494 excluded directory, 698 secret name, 121 secret directory, 6 too large, 3 unsafe name, 2 possible secret (slack token), 2 possible secret (aws key), 2 case collision, 1 symlink, 1 possible secret (anthropic key), 1 possible secret (github token), 1 possible secret (google key), 1 possible secret (openai key), 1 possible secret (wireguard key), 1 ChangedWhileReadingError",
+    "refused 18447 local deletions (more than 100); run sync --allow-deletions to propagate them"
+  ],
+  "public_source_candidate_default_before_after_held": true,
+  "ended_utc": "2026-11-11T01:10:16.647222+00:00"
+}

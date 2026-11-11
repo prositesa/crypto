@@ -1,0 +1,408 @@
+{
+  "status": "READ_ONLY_SOURCE_PREPARATION_NO_RUNTIME_ACCEPTANCE",
+  "quality": "f4883ec74d486bd263b0baf794dcdc3cd1556787",
+  "claim": "484a54219270678bc16412e3b387ddb256c58e5e",
+  "qualified_filter": "f40793de6c6c00f651ea9d349cb62be04cc7942d",
+  "PR171": {
+    "base_at_metadata_read": "612dbd759c14dc5fbdf8ae343a968d95a2102ca4",
+    "head_at_metadata_read": "2e7f96937bb7b7a531101912c71a582917eceb63",
+    "commits": [
+      "2dc4c694ba1588b32564fe1b577eef08a35fd37a",
+      "f40793de6c6c00f651ea9d349cb62be04cc7942d",
+      "2e7f96937bb7b7a531101912c71a582917eceb63"
+    ],
+    "only_source_commit": "f40793de6c6c00f651ea9d349cb62be04cc7942d",
+    "other_two": "HANDOFF-only claim/result; do not import whole lineage"
+  },
+  "merge_bases": [
+    "3283c60561edc092c552e0882e00fbf5f9a6cbc0",
+    "0957a7ae5d71803b80798ad12d191be2e4527437",
+    "8bc0a96ed397ee34605542d6b701c1c892122429"
+  ],
+  "integration": "Root authorized ordinary cherry-pick only f407 after CLAIM. Keep f488 product/test source, adapt AGENTS/HANDOFF deliberately. No criss-cross whole merge or merge-tree.",
+  "required_inputs_AST_exact_to_qualified_parent": [
+    "snapshot",
+    "snapshot_refusal",
+    "write_pack",
+    "SECRET_NAMES",
+    "SECRET_DIRS",
+    "PRUNED_DIRECTORIES",
+    "_InnerRun"
+  ],
+  "preexisting_runner_difference_nodes_vs_qualified": [
+    "RouterJob",
+    "_InstalledRoleControl",
+    "_ROLE_HELPER_IMPORTS",
+    "_RootRoleFence",
+    "_dispatch",
+    "_parser",
+    "_role_fresh_artifacts",
+    "_role_metadata_artifact",
+    "_role_packet_files",
+    "_role_prepare_courier",
+    "_root_role_initial_owner",
+    "_router_role_run",
+    "_run_serial",
+    "gate_main",
+    "root_role_findings",
+    "router_main",
+    "router_role_inner_main",
+    "router_role_main"
+  ],
+  "preexisting_runner_difference_scope": "Older serial and installed-metadata command lineage; unrelated, must remain current quality bytes. No extra prerequisite to snapshot patch.",
+  "patch_checks": {
+    "scripts/linux_gate.py": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "AGENTS.md": {
+      "exit": 1,
+      "stderr": "error: patch failed: AGENTS.md:810\nerror: AGENTS.md: patch does not apply\n"
+    },
+    "docs/HANDOFF.md": {
+      "exit": 1,
+      "stderr": "error: patch failed: docs/HANDOFF.md:6\nerror: docs/HANDOFF.md: patch does not apply\n"
+    }
+  },
+  "expected_code": {
+    "scripts/linux_gate.py": {
+      "git_oid": "534733402ddc29acef2c2d1d1eec0829f40489e3",
+      "sha256": "485646fcb982502086e874f2596266da0a61dbbe5b1820425fd81bfccb12e3c5",
+      "bytes": 241635
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "git_oid": "b56a98be063092d70aee11b043f75f394dac865a",
+      "sha256": "f7e72aa846943a593c76bb3c072f27de2ffd66b9a2b45418c8359cf807ad2854",
+      "bytes": 62203
+    }
+  },
+  "source_delta": "Only original snapshot function receives qualified docstring, pre-descent SECRET_DIRS pruning and pre-Path relative string predicate; test file exactly f407 new7. All other runner bytes remain f488.",
+  "protected": {
+    "name": "deploy/router/bootstrap.toml",
+    "metadata_oid": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+    "physical": "UNREAD_UNQUALIFIED"
+  },
+  "baseline_evidence": "f488 SAME104a CLOSED0_SOURCE and Root-reported PG0/207 retained pre-integration. f407 actual local1923PASS+1approvedskip and native diagnostic7PASS retained on their original source, not borrowed as current whole gate.",
+  "gate_condition": "Root may launch formal full affected localA only AFTER actual ordinary integration, exact source/static proof, freeze and current default PG. Diagnostic selector map cannot reduce official affected scope or substitute for it; no full whole gate here.",
+  "selector_counts": {
+    "new_UNRUN": 62,
+    "unchanged_tested_path": 42,
+    "affected_existing": 92
+  },
+  "selector_scope": "New62 + affected old89quality/3contract =154 targeted cases. Old37quality/5shellclock tested paths unchanged. All old126quality and8contract AST exact; actual authoritative full-file/architecture/affected selection governs regardless. No runtime controls executed by author.",
+  "impact_map": [
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_captured_quality_pass_has_two_full_copies_before_root_install",
+      "cases": 1,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_genuine_financial_winner_during_terminal_quality_copy_is_not_rebased",
+      "cases": 1,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_producer_and_two_public_captures_keep_independent_quality_graphs",
+      "cases": 1,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_foreign_quality_candidate_refuses_before_any_donated_getter",
+      "cases": 2,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_record_metadata_refuses_before_donor_and_restores",
+      "cases": 5,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_record_foreign_payload_is_not_a_copy_or_publication_grant",
+      "cases": 1,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_terminal_quality_codec_still_refuses_damaged_store_data",
+      "cases": 2,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_store_invocation_winner_does_not_publish_the_displaced_candidate",
+      "cases": 1,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_cold_quality_child_origin_refuses_before_consumer_callback",
+      "cases": 4,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_actual_quality_completion_cannot_be_replayed_or_restaged",
+      "cases": 1,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_cold_quality_declaration_rejects_early_foreign_and_duplicate_child",
+      "cases": 1,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_quality_fields_dependency_refuses_before_metadata_callback_and_restores",
+      "cases": 2,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_row_producer_copies_once_at_terminal_and_detaches_every_public_graph",
+      "cases": 2,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_row_financial_winner_refuses_old_candidate_and_does_not_rebase",
+      "cases": 2,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_completed_row_delta_cannot_be_replayed_or_donated",
+      "cases": 2,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_row_schedule_clear_preserves_original_none_semantics_without_publication_grant",
+      "cases": 3,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_new_row_metadata_refuses_before_donor_and_restores",
+      "cases": 20,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_issued_holder_callback_slot_donation_refuses_before_callback_and_restores",
+      "cases": 5,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters",
+      "cases": 2,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_unused_row_metadata_does_not_veto_old_quality_or_the_other_row",
+      "cases": 2,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_row_terminal_key_validation_keeps_original_reducer_and_no_data_publication_grant",
+      "cases": 1,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_unlisted_actual_store_top_keeps_original_no_update_branch_and_finance",
+      "cases": 1,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_session_producer_without_keeper_schedule_publishes_original_clear_only",
+      "cases": 1,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_malformed_row_terminal_aborts_staged_invocation_and_fresh_producer_recovers",
+      "cases": 1,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_row_key_method_code_is_original_before_terminal_key_use",
+      "cases": 2,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_primed_actual_schedule_session_constructor_is_checked_before_invocation_and_restores",
+      "cases": 4,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_issued_schedule_session_metadata_slot_rejects_callback_donation_before_return",
+      "cases": 1,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_owned_fresh_annotations_match_full_hints_and_avoid_repeated_resolution",
+      "cases": 2,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_owned_annotation_fast_path_keeps_pregetter_metadata_refusal_and_restoration",
+      "cases": 8,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_owned_fresh_annotations_keep_strict_nested_fields_and_missing_shell_refusal",
+      "cases": 2,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_all_original_clone_dataclasses_have_fresh_complete_resolved_own_hints",
+      "cases": 36,
+      "old3bd_AST_held": true,
+      "classification": "unchanged_tested_path",
+      "reason": "Unchanged fresh annotations/PEP695 data query; no clone entry, changed origin witness or CandleStore current call. Existing evidence reusable; whole authoritative scope still governs."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_original_book_level_alias_is_not_expanded_by_full_hint_resolution",
+      "cases": 1,
+      "old3bd_AST_held": true,
+      "classification": "unchanged_tested_path",
+      "reason": "Unchanged fresh annotations/PEP695 data query; no clone entry, changed origin witness or CandleStore current call. Existing evidence reusable; whole authoritative scope still governs."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_nested_row_clone_avoids_hint_resolution_without_skipping_strict_copy",
+      "cases": 2,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_nested_clone_metadata_damage_refuses_before_getter_and_restores",
+      "cases": 4,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual producer/capture/copy or old origin/row completion now captures or invokes the lexical clone entry; old function AST alone does not preserve dependency behavior."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_calls_same_strict_constructor_once_and_detaches_every_child",
+      "cases": 2,
+      "old3bd_AST_held": false,
+      "classification": "new_UNRUN",
+      "reason": "New fixed-origin nested-copy or actual CandleStore entry-witness control; UNRUN."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal",
+      "cases": 6,
+      "old3bd_AST_held": false,
+      "classification": "new_UNRUN",
+      "reason": "New fixed-origin nested-copy or actual CandleStore entry-witness control; UNRUN."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_authenticates_selected_metadata_before_any_donor_and_restores",
+      "cases": 44,
+      "old3bd_AST_held": false,
+      "classification": "new_UNRUN",
+      "reason": "New fixed-origin nested-copy or actual CandleStore entry-witness control; UNRUN."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_metadata_groups_do_not_adopt_the_other_unused_kind",
+      "cases": 2,
+      "old3bd_AST_held": false,
+      "classification": "new_UNRUN",
+      "reason": "New fixed-origin nested-copy or actual CandleStore entry-witness control; UNRUN."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_old_checked_copiers_do_not_depend_on_new_unused_nested_group",
+      "cases": 2,
+      "old3bd_AST_held": false,
+      "classification": "new_UNRUN",
+      "reason": "New fixed-origin nested-copy or actual CandleStore entry-witness control; UNRUN."
+    },
+    {
+      "selector": "tests/unit/risk/test_market_source_quality_copy.py::test_cold_direct_market_frame_copy_cannot_adopt_joint_global_copier_and_witness",
+      "cases": 1,
+      "old3bd_AST_held": false,
+      "classification": "new_UNRUN",
+      "reason": "New fixed-origin nested-copy or actual CandleStore entry-witness control; UNRUN."
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+      "cases": 1,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual raw-price or genuine native graph latest reaches CandleStore published/current with expanded defining closure witness."
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_contract_prices.py::test_defining_private_clock_operations_refuse_changes_before_first_price_import",
+      "cases": 5,
+      "old3bd_AST_held": true,
+      "classification": "unchanged_tested_path",
+      "reason": "Cold shell clock/source rejection before any real CandleStore current or market copy; binding/private-clock functions unchanged. No new causal concern for this five-case subject; full-file authoritative selection still governs."
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_contract_prices.py::test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph",
+      "cases": 2,
+      "old3bd_AST_held": true,
+      "classification": "affected_existing",
+      "reason": "Actual raw-price or genuine native graph latest reaches CandleStore published/current with expanded defining closure witness."
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_contract_prices.py::test_actual_candle_contract_refuses_changed_nested_clone_entry_witness_before_read",
+      "cases": 5,
+      "old3bd_AST_held": false,
+      "classification": "new_UNRUN",
+      "reason": "New fixed-origin nested-copy or actual CandleStore entry-witness control; UNRUN."
+    }
+  ],
+  "not_done": "No tests/imports/PG/native/SSH/build/deploy; original financial failure and current62UNRUN preserved; full phases5/6 open."
+}

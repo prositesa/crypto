@@ -1,0 +1,32 @@
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index 020da99f8..bf8ee9cea 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -1267,16 +1267,24 @@ class _Stopwatch:
+ 
+ def snapshot(source: Path, target: Path) -> dict[str, int]:
+     """Copy the tree into ``target``: pruned directories left out, files 0644, directories
+-    0755, modification times kept (the mypy cache depends on them). Only regular files are
+-    copied; anything else is counted as skipped."""
++    0755, modification times kept (the mypy cache depends on them). Secret directories are
++    pruned before descent; the shared router name policy runs before file path access.
++    Only regular public files are copied; refused names and nonregular files count as skipped."""
+     files = skipped = 0
+     directories: list[tuple[Path, os.stat_result]] = []
+     for current, subdirectories, names in source.walk(top_down=True):
+-        subdirectories[:] = sorted(set(subdirectories) - PRUNED_DIRECTORIES)
++        subdirectories[:] = sorted(
++            name
++            for name in set(subdirectories) - PRUNED_DIRECTORIES
++            if name.lower() not in SECRET_DIRS
++        )
+         destination = target / current.relative_to(source)
+         destination.mkdir(mode=DIRECTORY_MODE, exist_ok=True)
+         destination.chmod(DIRECTORY_MODE)
+         for name in sorted(names):
++            if snapshot_refusal("/".join((*current.relative_to(source).parts, name))) is not None:
++                skipped += 1
++                continue
+             path = current / name
+             status = path.lstat()
+             if not stat.S_ISREG(status.st_mode):

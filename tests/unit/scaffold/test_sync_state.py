@@ -2541,3 +2541,258 @@ def test_selected_manifest_internal_links_are_refused_before_read_and_restore(
         link.mkdir()
         (link / "x.json").write_text(body, encoding="utf-8")
     assert sync.load_manifest(ctx, selected) == healthy
+
+
+@dataclass
+class _LockBudgetTimer:
+    """Controlled expiration; the real Timer lifecycle has a separate physical control."""
+
+    interval: float
+    function: Callable[[], None]
+    daemon: bool = False
+    started: bool = False
+    cancelled: bool = False
+    joined: bool = False
+
+    def start(self) -> None:
+        self.started = True
+
+    def cancel(self) -> None:
+        self.cancelled = True
+
+    def join(self) -> None:
+        assert self.started
+        assert self.cancelled
+        self.joined = True
+
+    def expire(self) -> None:
+        assert self.started
+        assert not self.cancelled
+        self.function()
+
+
+def _controlled_lock_timers(monkeypatch: pytest.MonkeyPatch) -> list[_LockBudgetTimer]:
+    timers: list[_LockBudgetTimer] = []
+
+    def create(interval: float, function: Callable[[], None]) -> _LockBudgetTimer:
+        timer = _LockBudgetTimer(interval, function)
+        timers.append(timer)
+        return timer
+
+    monkeypatch.setattr(threading, "Timer", create)
+    return timers
+
+
+def _owned_lock_fixture(ctx: Context) -> tuple[Path, bytes, int]:
+    """A test-owned file; the Windows runner below supplies its liveness answer."""
+    ctx.state_dir.mkdir(parents=True, exist_ok=True)
+    path = ctx.state_dir / "lock"
+    pid = os.getpid() + 1
+    raw = json.dumps({"pid": pid, "token": "held", "image": "python.exe"}).encode()
+    path.write_bytes(raw)
+    return path, raw, pid
+
+
+@pytest.mark.parametrize(
+    "wait_s",
+    [-1.0, float("nan"), float("inf"), float("-inf"), True, threading.TIMEOUT_MAX * 2],
+)
+def test_lock_budget_refuses_invalid_wait_before_filesystem_or_timer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, wait_s: float
+) -> None:
+    timers = _controlled_lock_timers(monkeypatch)
+    runner = FakeRunner()
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    with pytest.raises(sync.UsageError, match="finite and nonnegative"):
+        sync.acquire_lock(ctx, wait_s)
+    assert not ctx.state_dir.exists()
+    assert runner.calls == []
+    assert timers == []
+
+
+@pytest.mark.parametrize("probe_code", [sync.TIMEOUT_CODE, sync.MISSING_TOOL_CODE, 1])
+def test_windows_liveness_probe_timeout_is_explicit_and_unknown_is_alive(
+    tmp_path: Path, probe_code: int
+) -> None:
+    runner = FakeRunner(answers=lambda _argv: Done(probe_code))
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    assert sync.holder_alive(ctx, {"pid": os.getpid() + 1}, timeout=2.5)
+    assert runner.timeouts == [2.5]
+    assert len(runner.tool_calls("tasklist")) == 1
+
+
+@pytest.mark.parametrize("probe_code", [sync.TIMEOUT_CODE, 0])
+def test_elapsed_lock_budget_expiring_during_probe_never_steals_or_retries(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, probe_code: int
+) -> None:
+    timers = _controlled_lock_timers(monkeypatch)
+
+    def expire_probe(_argv: Sequence[str]) -> Done:
+        timers[0].expire()
+        # Even a final authoritative "absent" answer cannot extend the expired budget.
+        return Done(probe_code)
+
+    runner = FakeRunner(answers=expire_probe)
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    path, before, _pid = _owned_lock_fixture(ctx)
+    with pytest.raises(LockBusyError):
+        sync.acquire_lock(ctx, 0.25)
+    assert path.read_bytes() == before
+    assert sorted(item.name for item in ctx.state_dir.iterdir()) == ["lock"]
+    assert runner.timeouts == [sync.LOCK_PROBE_TIMEOUT_S]
+    assert runner.timeouts == [5.0]
+    assert len(timers) == 1
+    timer = timers[0]
+    assert timer.interval == 0.25
+    assert timer.daemon
+    assert timer.started
+    assert timer.cancelled
+    assert timer.joined
+
+
+def test_elapsed_lock_budget_expiring_before_probe_starts_no_liveness_call(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    timers = _controlled_lock_timers(monkeypatch)
+    runner = FakeRunner()
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    path, before, _pid = _owned_lock_fixture(ctx)
+    original = sync._lock_holder
+
+    def read_and_expire(candidate: Path) -> dict[str, object] | None:
+        holder = original(candidate)
+        timers[0].expire()
+        return holder
+
+    monkeypatch.setattr(sync, "_lock_holder", read_and_expire)
+    with pytest.raises(LockBusyError):
+        sync.acquire_lock(ctx, float(TIMEOUT_S))
+    assert path.read_bytes() == before
+    assert runner.calls == []
+    assert timers[0].cancelled
+    assert timers[0].joined
+
+
+def test_elapsed_lock_budget_wakes_poll_and_never_starts_another_attempt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    timers = _controlled_lock_timers(monkeypatch)
+    waits: list[float | None] = []
+
+    class ExpiringEvent(threading.Event):
+        def wait(self, timeout: float | None = None) -> bool:
+            waits.append(timeout)
+            timers[0].expire()
+            return super().wait(timeout)
+
+    monkeypatch.setattr(threading, "Event", ExpiringEvent)
+    runner = FakeRunner()
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    path, before, pid = _owned_lock_fixture(ctx)
+    runner.answers = lambda _argv: Done(0, f"python.exe {pid}".encode())
+    attempts: list[Path] = []
+    original_create = sync._create_lock
+
+    def create(candidate: Path, payload: bytes) -> bool:
+        attempts.append(candidate)
+        return original_create(candidate, payload)
+
+    monkeypatch.setattr(sync, "_create_lock", create)
+    with pytest.raises(LockBusyError):
+        sync.acquire_lock(ctx, float(TIMEOUT_S))
+    assert path.read_bytes() == before
+    assert attempts == [path]
+    assert waits == [sync.LOCK_POLL_S]
+    assert runner.timeouts == [sync.LOCK_PROBE_TIMEOUT_S]
+    assert timers[0].cancelled
+    assert timers[0].joined
+
+
+@pytest.mark.parametrize("outcome", ["success", "error", "busy"])
+def test_elapsed_lock_budget_retires_its_real_timer_on_every_outcome(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, outcome: str
+) -> None:
+    original_timer = threading.Timer
+    timers: list[threading.Timer] = []
+
+    def create(interval: float, function: Callable[[], None]) -> threading.Timer:
+        timer = original_timer(interval, function)
+        timers.append(timer)
+        return timer
+
+    monkeypatch.setattr(threading, "Timer", create)
+    runner = FakeRunner()
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    original_error = OSError("owned creation failure")
+
+    def fail(_path: Path, _payload: bytes) -> bool:
+        raise original_error
+
+    def expire(_argv: Sequence[str]) -> Done:
+        timers[0].function()
+        return Done(sync.TIMEOUT_CODE)
+
+    if outcome == "error":
+        monkeypatch.setattr(sync, "_create_lock", fail)
+        with pytest.raises(OSError, match="owned creation failure") as caught:
+            sync.acquire_lock(ctx, float(TIMEOUT_S))
+        assert caught.value is original_error
+    elif outcome == "busy":
+        path, before, _pid = _owned_lock_fixture(ctx)
+        runner.answers = expire
+        with pytest.raises(LockBusyError):
+            sync.acquire_lock(ctx, float(TIMEOUT_S))
+        assert path.read_bytes() == before
+    else:
+        token = sync.acquire_lock(ctx, float(TIMEOUT_S))
+        path = ctx.state_dir / "lock"
+        assert json.loads(path.read_bytes())["token"] == token
+        sync.release_lock(ctx, "foreign")
+        assert path.exists()
+        sync.release_lock(ctx, token)
+        assert not path.exists()
+    assert len(timers) == 1
+    assert timers[0].ident is not None
+    assert timers[0].daemon
+    assert timers[0].finished.is_set()
+    assert not timers[0].is_alive()
+
+
+@pytest.mark.parametrize("probe_kind", ["alive", "unknown", "stale"])
+def test_zero_lock_budget_keeps_original_immediate_and_stale_semantics(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, probe_kind: str
+) -> None:
+    timers = _controlled_lock_timers(monkeypatch)
+    runner = FakeRunner()
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    path, before, pid = _owned_lock_fixture(ctx)
+    answers = {
+        "alive": Done(0, f"python.exe {pid}".encode()),
+        "unknown": Done(sync.TIMEOUT_CODE),
+        "stale": Done(0, b"INFO: No tasks are running."),
+    }
+    runner.answers = lambda _argv: answers[probe_kind]
+    if probe_kind == "stale":
+        token = sync.acquire_lock(ctx, 0.0)
+        assert json.loads(path.read_bytes())["token"] == token
+        sync.release_lock(ctx, token)
+        assert not path.exists()
+    else:
+        with pytest.raises(LockBusyError):
+            sync.acquire_lock(ctx, 0.0)
+        assert path.read_bytes() == before
+    assert runner.timeouts == [sync.LOCK_PROBE_TIMEOUT_S]
+    assert timers == []
+
+
+def test_zero_lock_budget_without_contention_has_no_timer_or_probe(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    timers = _controlled_lock_timers(monkeypatch)
+    runner = FakeRunner()
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    token = sync.acquire_lock(ctx, 0.0)
+    sync.release_lock(ctx, token)
+    assert not (ctx.state_dir / "lock").exists()
+    assert runner.calls == []
+    assert timers == []

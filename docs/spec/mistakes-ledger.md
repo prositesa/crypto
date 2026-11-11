@@ -309,3 +309,23 @@ The final index proof initially assumed the protected bootstrap NAME was tracked
 The independent PR170 source review DEPLOY-MANIFEST-LINK-01 found that the new selected path helper correctly refused escaping links but still accepted file/directory links whose target remained inside the cache. Root confirmed that the governed optional selector must reject the entire symlink/junction chain, including internal links. This is a configuration-scope mismatch, not a claimed runtime exploit or native RED. The fix checks each component from canonical .cache through sync-router to the target after lexical validation and before resolution/JSON read, retaining original containment and the old external-refusal message. DefaultNone returns before the new guard.
 
 Exactly two new causal internal file/directory controls are authored with a healthy regular-file read, refusal before any JSON read, and restoration to ordinary storage of the same JSON. They have NOT run. Original28 controls/raw prefix, original default12 manifest31f9, schema, tests-before-copy, self-check/rollback/restart, lock/watch/inventory remain held. Configured Ruff/format/Mypy2 are GREEN; the same integrated review and Root actual tests/gates/merge/transfer remain due. Old7cd/018d packet and immutable pregate are historical inputs, not current-source acceptance. No protected bootstrap, default configuration, process/lock override, deploy, Source import or native action occurred.
+
+
+## 2026-11-11: sync lock poll count was not an elapsed budget
+
+The original acquire_lock counted one-second polling waits while each Windows tasklist query could independently
+take120seconds. Three governed file-transfer attempts ended LockBusyError; a later read-only observation found the
+live watcher owned the current lock for more than76minutes, and one actual tasklist query took4.3686seconds. These
+facts do not prove a stuck or stale owner and do not permit its removal. The 120poll budget also was not120elapsed
+seconds; merely raising it could wait many hours.
+
+Under Root83dfd2b2, the same PR170 producer now owns one Timer/Event for a positive elapsed polling budget, bounds
+each Windows liveness call to5seconds, checks expiration before/after queries and retires its Timer in finally.
+The honest limit is wait_s plus at most one final probe and local filesystem/scheduling overhead; no hard deadline,
+FIFO, host-clock exception, priority registry or watch intervention is claimed. Zero retains its immediate attempt
+and bounded stale-owner checks. Unknown and timeout remain alive. Original tokens, exclusive creation, race-safe
+stale takeover, release and deployment controls stay unchanged. Lesson90 and new refusal/actual Timer controls
+prevent this class. Source-only preparation and tests are not runtime acceptance; Root qualifies the frozen source
+before any separately released long acquisition or transfer. All three original failed attempts remain preserved.
+
+Static preparation first refused complexity13/limit12, composite test assertions, missing error match, formatting and imported threading export references. Those source bytes and the refusal summary remain in elapsed-wait-proposal-v1/static1-preparation; no runtime ran. The repair keeps all three original functions in place, uses the expiration condition before the liveness call and accesses threading through its actual declaring module in tests. Current configured Ruff/format/Mypy2 pass. Final source also rejects finite waits above threading.TIMEOUT_MAX before any timer can silently fail. Exactly20 new cases remain UNRUN; no static pass substitutes for runtime qualification.

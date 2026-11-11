@@ -682,6 +682,11 @@ they stay where Claude Code keeps them and on claude.ai.
   CENSUS-S1 controls set 'healthy_dirty_is_1_not_infra' = 'ok' without running diff-index 0/1 (Root found it). The
   pre-gate now flags a literal pass word assigned to a subscript in ADDED test lines outside a try success path, and
   `pregate.py --check-controls FILE...` checks untracked producers/controls the same way.
+  (90) A lock wait is an elapsed budget, not a count of sleeps: every blocking liveness query has its own finite
+  timeout, an unknown/failed/timed-out query still means alive, and expiration never authorizes takeover. Without
+  host-clock reads, the sync tool owns and retires a Timer/Event; document the final bounded probe overrun rather
+  than claiming a hard deadline or FIFO. Tests must expire the budget before/during a query and during the wait,
+  keep the original lock intact, preserve zero-wait stale handling, and prove its real Timer is joined on every exit.
 - User exception SOLO-NO-CLAUDE-POLL-20261110: while Claude and the other external coding assistants are stopped and Root is continuing alone, suspend Claude inbox watcher/poll/ACK work. Preserve its pending state and implementation; never seed or mark unread requests handled. Root continues all inherited work without waiting for a message. Resume live coordination when another assistant actually returns. Internal disjoint helpers may continue the already-authorized Root tasks.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it

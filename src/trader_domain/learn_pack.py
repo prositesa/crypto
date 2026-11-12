@@ -11,8 +11,8 @@ Learning PLAN LE11 "Pack sections (B2 amendment)": every section is typed, cappe
     lessons        VALIDATED lessons only (learn_memory.Lesson) that are not stale at the pack's
                    exchange time ``at_ns`` (a lesson unobserved for learn_memory.LESSON_EXPIRY_NS
                    is skipped: the ladder may only expire it), at most 300 characters each
-                   (brain_pack.MAX_LESSON_CHARS, read, never edited) and at most
-                   brain_pack.MAX_LESSONS of them;
+                   (brain_pack.MAX_LESSON_CHARS; stripped and fenced, never cut in this section)
+                   and at most brain_pack.MAX_LESSONS of them;
     cards          at most 5 knowledge cards (brain plan AMENDMENT 2), at most 80 words each and
                    at most 8 KiB in total.
 
@@ -45,13 +45,31 @@ SelfReview section (e) (learning PLAN AMENDMENT 2026-10-15, brain plan AMENDMENT
 learns from its own mistakes. ``LessonTie`` says which roles a lesson concerns and which brains'
 own episodes it came from; ``self_review_lessons`` returns, for one brain called in one role, the
 VALIDATED and not stale lessons tied to that role or to that brain, ordered by recency and
-reference (``Lesson`` carries no typed validation strength yet), capped at MAX_LESSONS, each in
-its fenced form of at most 300 characters (``brain_pack.LessonText``; ``self_review_text``). A
-brain is identified by (provider, model), the identity ``learn_records.RoleBrainRecord`` records;
-that record has no account, while the brain plan builds the SelfReview per (provider, account,
-role), so a per-account tie needs a field Core does not record yet. Core joins the ties from the
-AI autopsy's voiced-by brain; this module does not import the autopsy. The shared lessons section
-above is unchanged and reaches every brain alike.
+reference (``Lesson`` carries no typed validation strength yet, so the brain plan's "ranked by
+validation strength, then recency" is an open owner decision, not done here), capped at
+MAX_LESSONS, each in its fenced form of at most 300 characters (``brain_pack.LessonText``;
+``self_review_text``).
+
+Beyond the stripping both lesson sections apply, section (e) EDITS lesson text in one way only:
+the two fence marks take 44 of the 300 characters, so a body longer than 256 canonical JSON
+characters (a quote or a backslash counts 2) is cut and ends with CUT_MARK. A legal 257-300
+character lesson is therefore never shown whole in section (e); capping new lessons at 256 or
+fencing the section once is an open owner decision.
+
+Size: MAX_LESSONS fenced lessons are at most 4 x 302 canonical JSON bytes, so they fit the 2 KiB
+SelfReview whatever they hold ONLY when sections (a)-(d) are INSUFFICIENT_DATA. With filled
+sections (a)-(d) (tests/unit/brain/test_pack.py fills the 2 KiB with them and three lessons) they
+may not: Core B8 takes the longest prefix of the returned tuple (already in priority order) that
+fits the remaining SelfReview budget.
+
+A local model (brain_catalog ProviderFamily.LOCAL, provider OLLAMA) holds LOCAL_ROLES only
+(FORECASTER, SCREENER; brain_ensemble enforces it as mutation M43), so a SelfReview for it in
+another role is refused, never built. A brain is identified by (provider, model), the identity
+``learn_records.RoleBrainRecord`` records; that record has no account, while the brain plan
+builds the SelfReview per (provider, account, role), so a per-account tie needs a field Core
+does not record yet. Core joins the ties from the AI autopsy's voiced-by brain; this module does
+not import the autopsy. The shared lessons section above is unchanged and reaches every brain
+alike.
 
 The Core pack integration (brain_pack.py / brain_packs.py and the B8 prompt assembly) is NOT part
 of this module and stays blocked on its owner; these are the sections Core will place.
@@ -68,7 +86,7 @@ from typing import Annotated, Final, Literal, Self
 
 from pydantic import Field, StrictBool, StrictInt, StrictStr, model_validator
 
-from trader_domain.brain_catalog import ProviderId, Role
+from trader_domain.brain_catalog import FAMILY_OF, LOCAL_ROLES, ProviderFamily, ProviderId, Role
 from trader_domain.brain_ids import ModelId
 from trader_domain.brain_pack import MAX_LESSON_CHARS, MAX_LESSONS, LessonText
 from trader_domain.canonical_json import canonical_bytes
@@ -653,11 +671,21 @@ class LessonTie(LabModel):
 
 
 class _Target(LabModel):
-    """The brain a SelfReview is built for, called in one role."""
+    """The brain a SelfReview is built for, called in one role.
+
+    A local model is called in brain_catalog.LOCAL_ROLES only (brain plan C21): any other role is
+    refused, the way brain_ensemble refuses it (mutation M43).
+    """
 
     role: Role
     provider: ProviderId
     model: ModelId
+
+    @model_validator(mode="after")
+    def _seat(self) -> Self:
+        if FAMILY_OF[self.provider] is ProviderFamily.LOCAL and self.role not in LOCAL_ROLES:
+            raise ValueError(f"the local model holds FORECASTER and SCREENER only, not {self.role}")
+        return self
 
 
 def _concerns(tie: LessonTie, target: _Target) -> bool:
@@ -704,10 +732,12 @@ def _json_chars(text: str) -> int:
 def self_review_text(text: FencedText) -> LessonText:
     """The fenced form of one self-review lesson: at most MAX_LESSON_CHARS characters.
 
-    The two LESSON marks take their fixed 44 characters; the body keeps the rest, counted in
-    canonical JSON characters so MAX_LESSONS bodies always fit the 2 KiB self-review whatever
-    they hold. A longer body is cut at that length and ends with CUT_MARK; the cut reads the
-    length only and never decides which lesson is shown.
+    The two LESSON marks take their fixed 44 characters; the body keeps the other 256, counted in
+    canonical JSON characters (a quote or a backslash counts 2), so one fenced lesson is at most
+    302 canonical JSON bytes. A longer body is cut at that length and ends with CUT_MARK, the one
+    edit section (e) adds to the stripping; the cut reads the length only and never decides which
+    lesson is shown. MAX_LESSONS such lessons fit the 2 KiB self-review only when sections (a)-(d)
+    are INSUFFICIENT_DATA; Core B8 takes the longest priority prefix that fits (module docstring).
     """
     checked = FencedText.model_validate(text)
     if checked.kind is not FreeTextKind.LESSON:

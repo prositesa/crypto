@@ -229,6 +229,12 @@ class LongLesson(Lesson):
     text: Annotated[StrictStr, Field(min_length=1, max_length=301)]
 
 
+class AnyTextLesson(Lesson):
+    """Mutant model: brain_pack.LessonText's printable-ASCII rule is dropped."""
+
+    text: Annotated[StrictStr, Field(min_length=1, max_length=300)]
+
+
 def cap_control(model: type[Lesson]) -> tuple[bool, bool]:
     """(300 characters accepted, 301 characters accepted)."""
     results = []
@@ -249,17 +255,55 @@ def cap_control(model: type[Lesson]) -> tuple[bool, bool]:
 
 
 def test_lesson_cap_is_brain_packs_300_rule() -> None:
-    caps = [getattr(item, "max_length", None) for item in Lesson.model_fields["text"].metadata]
+    metadata = Lesson.model_fields["text"].metadata
+    caps = [getattr(item, "max_length", None) for item in metadata]
     assert brain_pack.MAX_LESSON_CHARS in caps
     assert brain_pack.MAX_LESSON_CHARS == 300
+    # Lesson.text IS brain_pack.LessonText: its own printable-ASCII validator, not a local copy.
+    assert brain_pack._printable_ascii in [getattr(item, "func", None) for item in metadata]
     assert cap_control(Lesson) == (True, False)
     assert cap_control(LongLesson) == (True, True)
+    with pytest.raises(ValidationError, match="at most 300 characters"):
+        make_lesson(S.CANDIDATE, text="a" * 301)
 
 
-@pytest.mark.parametrize("text", ["café lesson", "two\nlines", "tab\there", "", "\x00"])
+NOT_PRINTABLE: Final = ("café lesson", "two\nlines", "tab\there", "\x00")
+ASCII_MESSAGE: Final = "self-review text is printable ASCII only"
+"""The message brain_pack.LessonText raises (brain_pack._printable_ascii)."""
+
+
+def ascii_control(model: type[Lesson]) -> list[str]:
+    """The NOT_PRINTABLE texts the model accepts."""
+    accepted: list[str] = []
+    for text in NOT_PRINTABLE:
+        try:
+            model(
+                lesson_ref="ascii",
+                text=text,
+                state=S.CANDIDATE,
+                created_ns=0,
+                last_observed_ns=0,
+            )
+        except ValidationError:
+            continue
+        accepted.append(text)
+    return accepted
+
+
+@pytest.mark.parametrize("text", NOT_PRINTABLE)
 def test_lesson_text_is_printable_ascii(text: str) -> None:
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError, match=ASCII_MESSAGE):
         make_lesson(S.CANDIDATE, text=text)
+
+
+def test_empty_lesson_text_is_refused() -> None:
+    with pytest.raises(ValidationError, match="at least 1 character"):
+        make_lesson(S.CANDIDATE, text="")
+
+
+def test_the_ascii_control_catches_a_dropped_rule() -> None:
+    assert ascii_control(Lesson) == []
+    assert ascii_control(AnyTextLesson) == list(NOT_PRINTABLE)
 
 
 INJECTION_CORPUS: Final = (
@@ -662,6 +706,132 @@ def test_family_refuses_duplicate_patterns() -> None:
         discover_patterns([candidate("same"), candidate("same")], policy())
 
 
+# --- V1 uses the exact mean ----------------------------------------------------------------------
+
+EXACT_MEAN: Final = D("0.5000000000006")
+"""The exact discovery and confirmation mean below; its 13th decimal is 6."""
+ROUNDED_MEAN: Final = D("0.500000000001")
+"""EXACT_MEAN at the 1e-12 output quantum (ROUND_HALF_EVEN): ABOVE the exact mean."""
+
+
+def tied_baseline(ties: int) -> tuple[Decimal, ...]:
+    """``ties`` draws exactly at EXACT_MEAN (below ROUNDED_MEAN), the rest -1."""
+    return (EXACT_MEAN,) * ties + (D(-1),) * (BASELINE_DRAWS - ties)
+
+
+def last_raised(count: int, last: Decimal) -> Callable[[int, RegimeBucket], Decimal]:
+    """Outcome 0.5 for every event but the last of ``count``, which is ``last``."""
+    return lambda index, _regime: last if index == count - 1 else D("0.5")
+
+
+def exact_mean_candidate(confirm_ties: int) -> PatternCandidate:
+    """Both means are exactly EXACT_MEAN: (11 x 0.5 + 0.5000000000072) / 12 for discovery and
+    (5 x 0.5 + 0.5000000000036) / 6 for confirmation; 10 discovery draws equal it."""
+    return PatternCandidate(
+        pattern_ref=f"exact-{confirm_ties}",
+        registered_ns=REGISTERED,
+        discovery=events(12, start_hour=1, outcome_of=last_raised(12, D("0.5000000000072"))),
+        discovery_baseline=tied_baseline(10),
+        confirmation=events(
+            6, start_hour=101, prefix="c", outcome_of=last_raised(6, D("0.5000000000036"))
+        ),
+        confirmation_baseline=tied_baseline(confirm_ties),
+    )
+
+
+def exact_mean_control() -> tuple[tuple[object, ...], ...]:
+    """(verdict, stage, discovery p, confirmation p, both stored means) for 10 and 50 tied
+    confirmation draws."""
+    rows: list[tuple[object, ...]] = []
+    for ties in (10, 50):
+        result = discover_patterns([exact_mean_candidate(ties)], policy())[0]
+        assert result.discovery_p is not None
+        assert result.confirmation_p is not None
+        rows.append(
+            (
+                result.verdict,
+                result.stage,
+                result.discovery_p.fraction(),
+                result.confirmation_p.fraction(),
+                result.discovery_mean_r,
+                result.confirmation_mean_r,
+            )
+        )
+    return tuple(rows)
+
+
+EXACT_MEAN_GOLDEN: Final = (
+    # Every draw equal to the exact mean counts: p = (1 + 10) / 1001 twice.
+    (PatternVerdict.VALIDATED, "V5", F(11, 1001), F(11, 1001), ROUNDED_MEAN, ROUNDED_MEAN),
+    # 51/1001 > 0.05 = 50.05/1001: the 50 tied confirmation draws keep it NOT_CONFIRMED.
+    (PatternVerdict.NOT_CONFIRMED, "V3", F(11, 1001), F(51, 1001), ROUNDED_MEAN, ROUNDED_MEAN),
+)
+"""Only the stored means are quantized (ROUNDED_MEAN)."""
+
+
+def test_v1_counts_a_draw_equal_to_the_exact_mean() -> None:
+    assert exact_mean_control() == EXACT_MEAN_GOLDEN
+    # Mutant: V1 compares with the quantized mean, which lies above every tied draw, so p falls
+    # to 1/1001 (anti-conservative) and the 50-tie candidate is wrongly confirmed.
+    row = (PatternVerdict.VALIDATED, "V5", F(1, 1001), F(1, 1001), ROUNDED_MEAN, ROUNDED_MEAN)
+    with patched("_exact_mean", learn_memory._mean):
+        assert exact_mean_control() == (row, row)
+
+
+def test_empirical_p_compares_the_exact_value() -> None:
+    assert empirical_p(F(5_000_000_000_006, 10**13), tied_baseline(10)) == F(11, 1001)
+    assert empirical_p(EXACT_MEAN, tied_baseline(10)) == F(11, 1001)
+    assert empirical_p(ROUNDED_MEAN, tied_baseline(10)) == F(1, 1001)
+    with pytest.raises(TypeError, match="native Decimal"):
+        empirical_p("0.5", tied_baseline(10))  # type: ignore[arg-type]
+
+
+# --- V0 independence across the registration boundary --------------------------------------------
+
+
+def boundary_candidate(gap_ns: int) -> PatternCandidate:
+    """SOLUSDT's last discovery event is at 99 h and its first confirmation event ``gap_ns`` later.
+
+    Discovery: BTC 88, 91, 94, 97 h; ETH 89 to 98 h; SOL 90 to 99 h (registration at 100 h).
+    Confirmation: SOL at 99 h + ``gap_ns``, then BTC 104, ETH 105, SOL 106, BTC 107, ETH 108,
+    SOL 109 h; BTC and ETH are 7 h after their last discovery event.
+    """
+    first = PatternEvent(
+        event_ref="c-sol",
+        symbol="SOLUSDT",
+        at_ns=99 * HOUR + gap_ns,
+        outcome_r=D("0.5"),
+        regime=RegimeBucket.UP_NORMAL,
+    )
+    return PatternCandidate(
+        pattern_ref=f"boundary-{gap_ns}",
+        registered_ns=REGISTERED,
+        discovery=events(12, start_hour=88),
+        discovery_baseline=baseline(10),
+        confirmation=(first, *events(6, start_hour=104, prefix="c")),
+        confirmation_baseline=baseline(10),
+    )
+
+
+def boundary_control() -> tuple[tuple[PatternVerdict, str], ...]:
+    """(verdict, stage) at a boundary gap of exactly min_spacing_ns (2 h) and of one ns less."""
+    rows: list[tuple[PatternVerdict, str]] = []
+    for gap_ns in (2 * HOUR, 2 * HOUR - 1):
+        result = discover_patterns([boundary_candidate(gap_ns)], policy())[0]
+        rows.append((result.verdict, result.stage))
+    return tuple(rows)
+
+
+def test_independence_spans_the_registration_boundary() -> None:
+    assert boundary_control() == (
+        (PatternVerdict.VALIDATED, "V5"),
+        (PatternVerdict.NOT_INDEPENDENT, "V3"),
+    )
+    # Mutant: the confirmation check sees the confirmation events only (the boundary is unchecked).
+    with patched("_spaced_across", lambda *_args: True):
+        assert boundary_control() == ((PatternVerdict.VALIDATED, "V5"),) * 2
+
+
 # --- MemoryRecord --------------------------------------------------------------------------------
 
 
@@ -739,43 +909,101 @@ class LaxWindow(WindowEstimate):
         return self
 
 
-def forged_window_control(model: type[WindowEstimate]) -> int:
-    """How many of three forged windows the model refuses."""
-    forgeries = (
-        {
-            "n_eff": D(29),
-            "mean_r": D("0.2"),
-            "lower_r": D("0.1"),
-            "upper_r": D("0.3"),
-            "status": MemoryStatus.ESTIMATED,
-        },
-        {
-            "n_eff": D(40),
-            "mean_r": D("0.2"),
-            "lower_r": D("-0.4"),
-            "upper_r": D("0.8"),
-            "status": MemoryStatus.ESTIMATED,
-        },
-        {
-            "n_eff": D(10),
-            "mean_r": D("0.2"),
-            "lower_r": None,
-            "upper_r": None,
-            "status": MemoryStatus.INSUFFICIENT_DATA,
-        },
-    )
-    refused = 0
-    for forged in forgeries:
+FORGED_WINDOWS: Final[tuple[dict[str, object], ...]] = (
+    {
+        "n_eff": D(29),
+        "mean_r": D("0.2"),
+        "lower_r": D("0.1"),
+        "upper_r": D("0.3"),
+        "status": MemoryStatus.ESTIMATED,
+    },
+    {
+        "n_eff": D(40),
+        "mean_r": D("0.2"),
+        "lower_r": D("-0.4"),
+        "upper_r": D("0.8"),
+        "status": MemoryStatus.ESTIMATED,
+    },
+    {
+        "n_eff": D(10),
+        "mean_r": D("0.2"),
+        "lower_r": None,
+        "upper_r": None,
+        "status": MemoryStatus.INSUFFICIENT_DATA,
+    },
+    # Off-centre: contains its mean, half-width 0.355, but 0.01 below and 0.7 above the mean.
+    {
+        "n_eff": D(40),
+        "mean_r": D("0.2"),
+        "lower_r": D("0.19"),
+        "upper_r": D("0.9"),
+        "status": MemoryStatus.ESTIMATED,
+    },
+    # An n_eff learn_stats.n_eff never writes: off its 1e-12 output grid.
+    {
+        "n_eff": D("10.0000000000001"),
+        "mean_r": None,
+        "lower_r": None,
+        "upper_r": None,
+        "status": MemoryStatus.INSUFFICIENT_DATA,
+    },
+)
+
+
+def forged_window_control(model: type[WindowEstimate]) -> list[int]:
+    """Indices of FORGED_WINDOWS the model refuses."""
+    refused: list[int] = []
+    for index, forged in enumerate(FORGED_WINDOWS):
         try:
             model.model_validate({"window": MemoryWindow.LONG, **forged})
         except ValidationError:
-            refused += 1
+            refused.append(index)
     return refused
 
 
 def test_forged_window_is_refused() -> None:
-    assert forged_window_control(WindowEstimate) == 3
-    assert forged_window_control(LaxWindow) == 0
+    assert forged_window_control(WindowEstimate) == [0, 1, 2, 3, 4]
+    assert forged_window_control(LaxWindow) == []
+    with patched("_centred", lambda *_args: True):
+        assert forged_window_control(WindowEstimate) == [0, 1, 2, 4]
+    with patched("_on_grid", lambda _value: True):
+        assert forged_window_control(WindowEstimate) == [0, 1, 2, 3]
+
+
+def genuine_skewed_window() -> WindowEstimate:
+    """window_estimate at the largest skew a genuine window has (MAX_CENTRE_SKEW_QUANTA).
+
+    The mean 0.2000000000005 rounds DOWN to 0.200000000000 (half-even); w = 1.2816 x 6.25E-10 =
+    8.01E-10 exactly; mean - w = 0.1999999991995 and mean + w = 0.2000000008015 both lie on a half
+    quantum and round UP, to 0.199999999200 and 0.200000000802: 8.02E-10 above against 8.00E-10
+    below, a skew of 2E-12.
+    """
+    return window_estimate(
+        MemoryWindow.LONG,
+        weights=[D(1)] * 40,
+        deff=D(1),
+        hac=D(1),
+        mean_r=D("0.2000000000005"),
+        standard_error_r=D("6.25E-10"),
+    )
+
+
+def test_a_genuine_window_at_the_largest_skew_is_accepted() -> None:
+    got = genuine_skewed_window()
+    assert (got.status, got.n_eff) == (MemoryStatus.ESTIMATED, D(40))
+    lower, mean, upper = got.lower_r, got.mean_r, got.upper_r
+    assert lower is not None
+    assert mean is not None
+    assert upper is not None
+    assert (lower, mean, upper) == (D("0.199999999200"), D("0.2"), D("0.200000000802"))
+    assert (upper - mean) - (mean - lower) == D("2E-12")
+    # Mutant: one quantum less (or exact symmetry) refuses this genuine producer output.
+    for quanta in (1, 0):
+        with (
+            patched("MAX_CENTRE_SKEW_QUANTA", quanta),
+            pytest.raises(ValidationError, match="centred on its mean"),
+        ):
+            genuine_skewed_window()
 
 
 def windows(long_n: int) -> tuple[WindowEstimate, WindowEstimate, WindowEstimate]:
@@ -928,3 +1156,81 @@ def test_tiny_sample_never_shows_certainty() -> None:
     with pytest.raises(ValidationError, match=r"n_eff never exceeds the record's sample size"):
         build_record(40, sample_size=39, wins=20)
     assert build_record(40, sample_size=40, wins=20).status is MemoryStatus.ESTIMATED
+
+
+# --- the LONG-window ties are trusted caller facts -----------------------------------------------
+
+
+class TiedRecord(MemoryRecord):
+    """Mutant model: adds the two LONG-window ties that a genuine record can break."""
+
+    @model_validator(mode="after")
+    def _long_ties(self) -> Self:
+        long = self.windows[0]
+        for item in self.windows[1:]:
+            if item.n_eff is not None and long.n_eff is not None and item.n_eff > long.n_eff:
+                raise ValueError("a MEDIUM or RECENT n_eff above the LONG n_eff")
+        average, lower, upper = self.average_return_r, long.lower_r, long.upper_r
+        if (
+            average is not None
+            and lower is not None
+            and upper is not None
+            and not lower <= average <= upper
+        ):
+            raise ValueError("an average return outside the LONG interval")
+        return self
+
+
+def deff_window(window: MemoryWindow, count: int, deff: str) -> WindowEstimate:
+    return window_estimate(
+        window,
+        weights=[D(1)] * count,
+        deff=D(deff),
+        hac=D(1),
+        mean_r=D("0.2"),
+        standard_error_r=D("0.1"),
+    )
+
+
+def tie_breaking_records() -> tuple[MemoryRecord, MemoryRecord]:
+    """Two genuine records, built only through window_estimate and memory_record.
+
+    0: LONG 200 weights with design effect 4 (n_eff 50) beside MEDIUM 90 weights with design
+       effect 1 (n_eff 90): the MEDIUM n_eff is the larger.
+    1: a raw average return 0.5 beside the LONG window's mean 0.2 (interval 0.07184 to 0.32816).
+    """
+    larger_medium = build_record(
+        40,
+        sample_size=200,
+        wins=120,
+        windows=(
+            deff_window(MemoryWindow.LONG, 200, "4"),
+            deff_window(MemoryWindow.MEDIUM, 90, "1"),
+            deff_window(MemoryWindow.RECENT, 5, "1"),
+        ),
+    )
+    outside_average = build_record(40, average_return_r=D("0.5"))
+    return larger_medium, outside_average
+
+
+def trusted_tie_control(model: type[MemoryRecord]) -> list[int]:
+    """Indices of the tie_breaking_records the model refuses."""
+    refused: list[int] = []
+    for index, record in enumerate(tie_breaking_records()):
+        try:
+            model.model_validate(record.model_dump())
+        except ValidationError:
+            refused.append(index)
+    return refused
+
+
+def test_long_window_ties_are_trusted_caller_facts() -> None:
+    larger_medium, outside_average = tie_breaking_records()
+    assert [item.n_eff for item in larger_medium.windows] == [D(50), D(90), D(5)]
+    assert larger_medium.status is MemoryStatus.ESTIMATED
+    upper = outside_average.windows[0].upper_r
+    assert upper is not None
+    assert outside_average.average_return_r == D("0.5") > upper
+    # The real model never refuses a genuine output; a model adding either tie would.
+    assert trusted_tie_control(MemoryRecord) == []
+    assert trusted_tie_control(TiedRecord) == [0, 1]

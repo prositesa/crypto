@@ -1546,3 +1546,10 @@ Quality PAPER stack diagnostic: own finite Event/thread dump_traceback only; pre
 
 
 Default S9 restore selection (2026-11-12): a persisted service must not unconditionally run pristine initial recovery. Select INITIAL versus OPERATING only after the original Source has joined the complete same-Writer disk history and current RAM machine; missing or altered inventory never means initial. Selection is DATA, not a restore grant: the chosen original operation independently recaptures and validates before FULL. No catch-and-fallback, retry-as-other-mode, reset, or donated readiness flag. Retain a canceled selector's actual Writer task and physical barrier in the existing Source retirement registry, and join it before borrowed Source/Store shutdown. Cover pristine, completed real NOT_SENT restart, altered census, post-selection drift and cancellation without labeling a flat canceled order as a protected fill.
+
+Retained protection preparation lesson (2026-11-12): read the defining module and
+actual model fields before introducing a cross-package import, codec, or member
+call. An AST parse cannot qualify an integration ABI. Generate leased-file shadow
+hunks from the exact Git base and type-check the complete proposed graph before
+calling it importable or dispatching any runtime; preserve prep errors and mark
+incomplete source WIP while required fields/operations are absent.

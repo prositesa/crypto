@@ -1,0 +1,931 @@
+"""Distinct debt-bound native PAPER Source custody for protection.
+
+No supplied approval, readiness flag, fabricated position, or completed-effect
+ACK enters this boundary. The original SYSTEM publisher owns TX1/TX2/O2 and the
+original economic Source owns the subsequent paired PAPER/financial FULL.
+"""
+
+from __future__ import annotations
+
+# ruff: noqa: SLF001 -- Concrete same-Source retained operation composition.
+import asyncio
+import weakref
+from contextlib import AsyncExitStack
+from dataclasses import dataclass, field
+from types import FunctionType
+from typing import TYPE_CHECKING, Any, cast
+
+from trader.adapters.paper.venue import PaperVenue, _NATIVE_FLAT_VENUE_DECLARATION
+from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
+from trader.risk.memory_store import InvalidCommit
+from trader.risk.native_paper import _journal_repository_definition
+from trader.risk.paper_prepared import _runtime_capture, _surface
+from trader.risk.prepared import _fingerprint
+from trader.execution.system import SystemReport
+from trader.store.repos.paper import _NativeEconomicCommit
+from trader.store.repos.paper_risk import PaperRiskPublication
+from trader.store.repos.paper_protection import PaperProtectionOrigin
+from trader.sys.service import paper_financial_source as source_module
+from trader.sys.service import paper_protection_records as records_module
+from trader.sys.service.paper_contract_prices import NativePaperContractPrices
+from trader.sys.service.paper_plans import (
+    _HUB,
+    _MARKET,
+    _MARKET_HUB,
+    _MARKET_LINKS,
+    _MARKET_RISK_LINKS,
+    _REPOSITORY_MARKET,
+    _original,
+)
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.venue_ports import DispatchToken
+from trader_domain.exec_journal import DispatchRecord
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_models import AlgoRequest, CancelRequest, OrderRequest, VenueResult
+from trader_domain.venue_write_binding import WriteOperation
+
+if TYPE_CHECKING:
+    from trader.admin.ctl.market_source import BinanceMarketSource
+    from trader.execution.engine import ExecEngine
+    from trader.risk.native_paper import NativePaperRiskRepository
+    from trader.store.connection import WriterConnection
+    from trader.execution.protection import Cover, ProtectionDesk
+    from trader.marketdata.session import MarketHub
+    from trader.sys.service.paper_clock import NativePaperClockBundle
+    from trader.sys.service.paper_financial_source import (
+        NativePaperFinancialSource,
+        _EconomicBinding,
+        _EconomicOperation,
+        _RuntimeBinding,
+    )
+    from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
+    from trader_domain.paper_ports import PaperSaved
+    from trader_domain.venue_models import VenueAlgo, VenueOrder, VenueScope
+
+
+@dataclass(frozen=True, slots=True)
+class _ProtectionPlanOwners:
+    """Only the original market/clock fields consumed by economic price checks."""
+
+    market: BinanceMarketSource
+    clock_bundle: NativePaperClockBundle
+    hub: MarketHub
+    binding: _RuntimeBinding
+    repository: NativePaperRiskRepository
+
+
+@dataclass(slots=True)
+class _ProtectionBinding:
+    source: NativePaperFinancialSource
+    records: NativePaperProtectionRecords
+    prices: NativePaperContractPrices
+    owners: _ProtectionPlanOwners
+    economic: _EconomicBinding
+    stages: dict[asyncio.Task[object], _ProtectionStage] = field(default_factory=dict)
+    failures: list[BaseException] = field(default_factory=list)
+    closing: bool = False
+    revoked: weakref.WeakSet[asyncio.Task[object]] = field(default_factory=weakref.WeakSet)
+
+
+@dataclass(slots=True)
+class _ProtectionStage:
+    binding: _ProtectionBinding
+    caller: asyncio.Task[object]
+    origin: PaperProtectionOrigin
+    deadline_ns: int
+    cover: Cover | None
+    desk: ProtectionDesk
+    request: AlgoRequest | OrderRequest | CancelRequest | None = None
+    revoked: bool = False
+    reads: int = 0
+    outcome: _ProtectionOutcome | None = None
+
+
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+class _Checkpoint:
+    stage: _ProtectionStage
+    image: bytes
+    payload: dict[str, Any]
+    payload_bytes: bytes
+    root: object
+    machine: object
+
+
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+class _ProtectionOutcome:
+    stage: _ProtectionStage
+    record: DispatchRecord
+    saved: PaperSaved
+    payload: str
+
+
+_CHECKPOINTS: weakref.WeakKeyDictionary[_Checkpoint, tuple[object, ...]] = weakref.WeakKeyDictionary()
+_OUTCOMES: weakref.WeakKeyDictionary[_ProtectionOutcome, tuple[object, ...]] = weakref.WeakKeyDictionary()
+_ORIGINS: dict[int, tuple[PaperProtectionOrigin, _ProtectionBinding]] = {}
+
+
+_BINDINGS: weakref.WeakKeyDictionary[
+    NativePaperFinancialSource, dict[VenueScope, _ProtectionBinding]
+] = weakref.WeakKeyDictionary()
+_PENDING: weakref.WeakKeyDictionary[
+    NativePaperFinancialSource, dict[asyncio.Task[object], tuple[object, ...]]
+] = weakref.WeakKeyDictionary()
+
+
+def bind_protection(
+    records: NativePaperProtectionRecords,
+    *,
+    clock_bundle: NativePaperClockBundle,
+    market: BinanceMarketSource,
+    scope: VenueScope,
+) -> _ProtectionBinding:
+    """Bind one genuine market/Clock/Store graph without requiring ENTRY admission."""
+    _originals()
+    owner = records_module._owned(records)
+    source = owner.storage.get("_open_source")
+    if type(source) is not source_module.NativePaperFinancialSource:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_SOURCE_REQUIRED")
+    origin, binding = source_module._economic_bound(source)
+    values = native_paper_market_bundle_values(clock_bundle)
+    _original(market, _MARKET)
+    hub = _MARKET_HUB(market)
+    _original(hub, _HUB)
+    if (
+        binding.runtime() is not owner.runtime
+        or values["_runtime"] is not owner.runtime
+        or values["_repository"] is not owner.repository
+        or values["_clock"] is not owner.clock
+        or market._bundle is not clock_bundle
+        or market._controller is not _REPOSITORY_MARKET(owner.repository)
+        or hub._clock is not owner.clock
+        or source is not owner.storage.get("_open_source")
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_MARKET_CLOCK_STORE_REQUIRED")
+    _MARKET_LINKS(market, hub)
+    _MARKET_RISK_LINKS(market)
+    venues = tuple(venue for venue in binding.venues if venue.scope == scope)
+    if len(venues) != 1 or scope.book is not RiskBook.PAPER:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OWNED_VENUE_REQUIRED")
+    venue = venues[0]
+    source_module._economic_venue_binding(source, venue)
+    known = _BINDINGS.setdefault(source, {})
+    if scope in known:
+        raise InvalidCommit("PAPER_PROTECTION_ONCE_BOUND_SCOPE_REQUIRED")
+    prices = NativePaperContractPrices(market, clock_bundle=clock_bundle)
+    owners = _ProtectionPlanOwners(market, clock_bundle, hub, binding, owner.repository)
+    economic = source_module._EconomicBinding(
+        weakref.ref(records),
+        weakref.ref(records),
+        owners,
+        weakref.ref(prices),
+        venue,
+        origin.funding,
+    )
+    result = _ProtectionBinding(source, records, prices, owners, economic)
+    known[scope] = result
+    try:
+        source_module._economic_prices(economic)
+    except BaseException:
+        del known[scope]
+        prices.close()
+        raise
+    # Actual original producers replace only the pre-bootstrap refusing DATA ports.
+    venue.market.view = hub._view
+    venue.market.exchange_time = clock_bundle._reader
+    venue.wire.samples = clock_bundle._window
+    return result
+
+
+def protection_stage(records: NativePaperProtectionRecords) -> _ProtectionStage:
+    _originals()
+    owner = records_module._retiring_owned(records)
+    source = owner.storage.get("_open_source")
+    if type(source) is not source_module.NativePaperFinancialSource:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_SOURCE_REQUIRED")
+    task = asyncio.current_task()
+    matches = tuple(
+        stage
+        for binding in _BINDINGS.get(source, {}).values()
+        for caller, stage in binding.stages.items()
+        if binding.records is records and caller is task
+    )
+    if len(matches) != 1 or task is None:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_DEBT_STAGE_REQUIRED")
+    stage = matches[0]
+    _stage_current(stage)
+    return stage
+
+
+def _stage_current(stage: _ProtectionStage, *, cleanup: bool = False) -> None:
+    _originals()
+    _STAGE_SURFACE.check()
+    binding = stage.binding
+    source_module._CHECK_SOURCE(binding.source, allow_closed=cleanup)
+    if (
+        _BINDINGS.get(binding.source, {}).get(binding.economic.venue.scope) is not binding
+        or binding.stages.get(stage.caller) is not stage
+        or stage.desk._checkpoint_owner is not binding.records
+        or (stage.cover is not None and stage.desk.cover(stage.origin.trade_id) is not stage.cover)
+        or (not cleanup and (stage.revoked or stage.caller in binding.revoked or binding.closing or stage.caller.done()))
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_STAGE_CHANGED")
+    if not cleanup:
+        owner = records_module._cleanup_owned(binding.records)
+        if owner.clock.monotonic_ns() >= stage.deadline_ns:
+            raise InvalidCommit("PAPER_PROTECTION_STAGE_HORIZON_EXPIRED")
+
+
+def select_economic(
+    source: NativePaperFinancialSource,
+    operation: object | None = None,
+    *, saved: PaperSaved | None = None,
+) -> _EconomicBinding | None:
+    """Select only an already issued own operation; ordinary ENTRY keeps its binding."""
+    _originals()
+    origin = source_module._CHECK_SOURCE(source, allow_closed=operation is not None)
+    if len(origin.bound) != 1:
+        raise InvalidCommit("PAPER_PROTECTION_ONE_SOURCE_BINDING_REQUIRED")
+    if operation is not None:
+        matches = tuple(
+            binding.economic
+            for binding in _BINDINGS.get(source, {}).values()
+            if binding.economic.issued.get(id(operation), (None,))[0] is operation
+        )
+    elif saved is not None:
+        matches = tuple(
+            binding for binding in economic_bindings(source)
+            if any(
+                type(issued.phase.physical) is _NativeEconomicCommit
+                and issued.phase.physical.full.saved is saved
+                for issued, _witness in binding.issued.values()
+            )
+        )
+    else:
+        task = asyncio.current_task()
+        matches = tuple(
+            binding.economic
+            for binding in _BINDINGS.get(source, {}).values()
+            if task in binding.stages or task in binding.economic.operations
+        )
+    if len(matches) > 1:
+        raise InvalidCommit("PAPER_PROTECTION_AMBIGUOUS_OPERATION_OWNER")
+    return matches[0] if matches else origin.bound[0].economic
+
+
+def economic_bindings(source: NativePaperFinancialSource) -> tuple[_EconomicBinding, ...]:
+    _originals()
+    origin = source_module._CHECK_SOURCE(source, allow_closed=True)
+    if len(origin.bound) != 1:
+        raise InvalidCommit("PAPER_PROTECTION_ONE_SOURCE_BINDING_REQUIRED")
+    first = origin.bound[0].economic
+    return (() if first is None else (first,)) + tuple(
+        binding.economic for binding in _BINDINGS.get(source, {}).values()
+    )
+
+
+def actor_operations(
+    binding: _EconomicBinding,
+) -> tuple[object, ExecEngine, dict[str, FunctionType]] | None:
+    """Fixed original protection actor path; never a settings/ENTRY role alias."""
+    _originals()
+    issuer = records_module._NATIVE_PAPER_PROTECTION_ISSUER
+    issuer.check()
+    if type(binding.records) is not issuer.actor:
+        return None
+    actor = cast("NativePaperProtectionRecords", binding.records)
+    owner = records_module._cleanup_owned(actor)
+    engine = records_module._engine(actor, owner)
+    if engine._writes is not binding.venue:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_VENUE_WRITER_REQUIRED")
+    return (
+        owner,
+        engine,
+        {name: operation for name, operation, _code, _globals in issuer.operations},
+    )
+
+
+async def read_origin(
+    binding: _ProtectionBinding,
+    publication_id: str,
+    event_ordinal: int,
+    *,
+    deadline_ns: int,
+) -> PaperProtectionOrigin:
+    """Real same-Writer observation; the parent retained task must survive its waiter."""
+    _originals()
+    source = binding.source
+    origin, runtime_binding = source_module._economic_bound(source)
+    owner = records_module._owned(binding.records)
+    caller = asyncio.current_task()
+    pending = _PENDING.setdefault(source, {})
+    if (
+        caller is None
+        or pending
+        or runtime_binding.operating_pending
+        or runtime_binding.operating_cuts
+        or binding.stages
+        or binding.closing
+        or caller in binding.revoked
+        or type(deadline_ns) is not int
+        or origin.clock.monotonic_ns() >= deadline_ns
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_EXCLUSIVE_ORIGINAL_READ_REQUIRED")
+    paper = source_module._paper(runtime_binding)
+    method = source_module._economic_store_method(paper, "_read_native_protection_origin")
+    root, machine = owner.repository._capture_root(), owner.repository.machine_snapshot()
+    pending[caller] = (binding, root, machine, deadline_ns)
+    try:
+        async with owner.repository.admission(RiskBook.PAPER):
+            result = await paper.owner.run(
+                lambda writer: method(paper, writer, publication_id, event_ordinal)
+            )
+        if (
+            owner.repository._capture_root() is not root
+            or owner.repository.machine_snapshot() is not machine
+            or type(result) is not PaperProtectionOrigin
+            or result.current_publication_id != machine.publication_id
+            or origin.clock.monotonic_ns() >= deadline_ns
+            or caller in binding.revoked
+        ):
+            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_READ_RETURN_CHANGED")
+        _ORIGINS[id(result)] = result, binding
+        return result
+    finally:
+        # Actual queue barrier, even on cancellation; parent never cancels this
+        # retained task merely because its observer withdrew.
+        await paper.owner.run(lambda writer: source_module._economic_barrier(paper, writer))
+        del pending[caller]
+
+
+def require_protection_envelope(
+    source: NativePaperFinancialSource,
+    venue: PaperVenue,
+    token: DispatchToken,
+    request: AlgoRequest | OrderRequest | CancelRequest,
+    deadline_ns: int,
+) -> None:
+    _originals()
+    operation = source_module._economic_operation_current(source, venue)
+    stage = operation.protection
+    if type(stage) is not _ProtectionStage:
+        raise InvalidCommit("PAPER_PROTECTION_ISSUED_ECONOMIC_STAGE_REQUIRED")
+    _stage_current(stage)
+    if (
+        type(token) is not DispatchToken
+        or operation.token is not token
+        or operation.request is not request
+        or operation.deadline_ns != deadline_ns
+        or stage.request is not request
+        or operation.setting is not None
+        or type(operation.record) is not DispatchRecord
+        or canonical_bytes(request.model_dump(mode="json")) != operation.request_bytes
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_COMMAND_REQUIRED")
+    records_module.check_reducing_dispatch(operation.record, request, stage.origin)
+
+
+def protection_in_task(
+    source: NativePaperFinancialSource,
+    venue: PaperVenue,
+    token: DispatchToken,
+    request: AlgoRequest | OrderRequest | CancelRequest,
+    deadline_ns: int,
+) -> bool:
+    _originals()
+    economic = select_economic(source)
+    task = asyncio.current_task()
+    operation = None if economic is None or task is None else economic.operations.get(task)
+    return (
+        type(operation) is source_module._EconomicOperation
+        and type(operation.protection) is _ProtectionStage
+        and economic is not None and economic.venue is venue
+        and operation.token is token
+        and operation.request is request
+        and operation.deadline_ns == deadline_ns
+    )
+
+
+def protection_algo_data(
+    source: NativePaperFinancialSource,
+    venue: PaperVenue,
+    token: DispatchToken,
+    request: AlgoRequest,
+    deadline_ns: int,
+) -> AlgoRequest:
+    require_protection_envelope(source, venue, token, request, deadline_ns)
+    original = canonical_bytes(request.model_dump(mode="json"))
+    expected = request.model_dump(mode="python")
+    expected["envelope"] = None
+    projected = AlgoRequest.model_validate(expected, strict=True)
+    encoded = loads_strict(original)
+    if type(encoded) is not dict:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_ALGO_DATA_REQUIRED")
+    encoded["envelope"] = None
+    if (
+        canonical_bytes(projected.model_dump(mode="json")) != canonical_bytes(encoded)
+        or canonical_bytes(request.model_dump(mode="json")) != original
+        or projected.envelope is not None
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_EXACT_ALGO_PROJECTION_REQUIRED")
+    return projected
+
+
+async def submit_protection(
+    source: NativePaperFinancialSource,
+    venue: PaperVenue,
+    token: DispatchToken,
+    request: AlgoRequest | OrderRequest | CancelRequest,
+    *,
+    deadline_ns: int,
+) -> VenueResult[VenueAlgo | VenueOrder]:
+    """Actual TX2 handoff into the original retained economic transaction worker."""
+    _originals()
+    origin, runtime_binding = source_module._economic_bound(source)
+    economic = select_economic(source)
+    if economic is None or economic.venue is not venue:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_ECONOMIC_BINDING_REQUIRED")
+    actor = cast("NativePaperProtectionRecords", economic.records)
+    stage = protection_stage(actor)
+    owner = records_module._owned(actor)
+    engine = records_module._engine(actor, owner)
+    caller, lease = records_module._task(actor, owner, engine)
+    if (
+        economic.operations
+        or economic.issued
+        or economic.failures
+        or runtime_binding.operating_pending
+        or runtime_binding.operating_cuts
+        or type(token) is not DispatchToken
+        or token.key != request.dispatch_key
+        or stage.request is not request
+        or caller is not stage.caller
+        or type(deadline_ns) is not int
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_TX2_TASK_REQUIRED")
+    machine = owner.repository.machine_snapshot()
+    body = dict(machine.dispatches).get(token.key)
+    if body is None or dict(machine.dispatch_states).get(token.key) != "SENT":
+        raise InvalidCommit("PAPER_PROTECTION_ACTUAL_TX2_REQUIRED")
+    record = DispatchRecord.from_body(loads_strict(body.encode("ascii")))
+    records_module.check_reducing_dispatch(record, request, stage.origin)
+    if dict(lease.entries).get(record.key) != canonical_bytes(record.body()):
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_TX1_TASK_REQUIRED")
+    originals = source_module._economic_dispatch_originals()
+    verb = (
+        WriteOperation.ALGO_NEW
+        if isinstance(request, AlgoRequest)
+        else (
+            WriteOperation.ORDER_NEW
+            if isinstance(request, OrderRequest)
+            else (
+                WriteOperation.ALGO_CANCEL
+                if request.store.value == "ALGO"
+                else WriteOperation.ORDER_CANCEL
+            )
+        )
+    )
+    row = engine._row(verb, record.scope.segment)
+    if originals["_bind"](verb, row, request, record, venue, engine._boot_id) != request:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_BINDING_CHANGED")
+    _handoff, sign = originals["send_window"](record, engine.bounds)
+    deadline = min(deadline_ns, sign, stage.deadline_ns)
+    read_deadline = min(deadline, origin.clock.monotonic_ns() + origin.read_wait_ns)
+    resources, transferred = AsyncExitStack(), False
+    try:
+        await resources.enter_async_context(owner.repository.admission(RiskBook.PAPER))
+        _stage_current(stage)
+        snapshot = owner.repository.read(RiskBook.PAPER)
+        if snapshot is None or origin.clock.monotonic_ns() >= read_deadline:
+            raise InvalidCommit("PAPER_PROTECTION_CURRENT_FINANCIAL_ROOT_REQUIRED")
+        read_source = await owner.repository.capture_source_async(
+            snapshot.stamp, deadline_ns=read_deadline
+        )
+        _runtime, _metadata, _storage, _clock, _wait, _pins, _publisher, configured = (
+            _runtime_capture(owner.repository)
+        )
+        before = owner.repository._capture_root()
+        machine = owner.repository.machine_snapshot()
+        if (
+            dict(machine.dispatches).get(record.key) != body
+            or dict(machine.dispatch_states).get(record.key) != "SENT"
+            or records_module._task(actor, owner, engine) != (caller, lease)
+        ):
+            raise InvalidCommit("PAPER_PROTECTION_TX2_CHANGED_DURING_READ")
+        # This is the historical original entry receipt retained by the same
+        # Root, not a new entry approval and not an unexpired-entry requirement.
+        known = source_module._economic_known(before, stage.origin.dispatch)
+        if known.answer.approval != stage.origin.approval:
+            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_SEALED_PARENT_REQUIRED")
+        for key in origin.keys:
+            await source_module._FUNDING["refresh"](
+                origin.funding, key, deadline_ns=read_deadline, max_age_ns=origin.max_age_ns
+            )
+        await resources.enter_async_context(venue._lock)
+        _stage_current(stage)
+        funding = source_module._FUNDING["capture"](origin.funding, max_age_ns=origin.max_age_ns)
+        phase = source_module._EconomicPhase(resources=resources, funding=funding)
+        operation = source_module._EconomicOperation(
+            weakref.ref(source),
+            economic,
+            caller,
+            lease,
+            actor,
+            engine,
+            economic.prices,
+            before,
+            owner.repository._digest,
+            machine,
+            owner.repository._store,
+            configured,
+            owner.repository._configuration,
+            record,
+            request,
+            canonical_bytes(request.model_dump(mode="json")),
+            token,
+            known,
+            _fingerprint(known),
+            read_source,
+            deadline,
+            phase,
+            protection=stage,
+        )
+        ready = asyncio.Event()
+        retained = runtime_binding.loop.create_task(source._run_economic(operation, ready))
+        phase.task = retained
+        economic.operations[retained] = operation
+        witness = tuple(
+            getattr(operation, name) for name in source_module._ECONOMIC_OPERATION_FIELDS
+        )
+        economic.issued[id(operation)] = operation, witness
+        source_module._ECONOMIC_ORIGINS[operation] = witness
+        transferred = True
+        ready.set()
+        try:
+            outcome = await asyncio.shield(retained)
+            _originals()
+        except BaseException:
+            phase.revoked = True
+            raise
+        if outcome.error is not None:
+            raise outcome.error
+        if type(outcome.value) is not VenueResult:
+            raise InvalidCommit("PAPER_PROTECTION_ACTUAL_VENUE_RESULT_REQUIRED")
+        return cast("VenueResult[VenueAlgo | VenueOrder]", outcome.value)
+    finally:
+        if not transferred:
+            await resources.aclose()
+
+
+async def begin_stage(
+    binding: _ProtectionBinding, origin: PaperProtectionOrigin, desk: ProtectionDesk,
+    *, deadline_ns: int, verify_deadline_ms: int,
+) -> _ProtectionStage:
+    _originals()
+    caller = asyncio.current_task()
+    witness = _ORIGINS.get(id(origin))
+    if (
+        caller is None or witness is None or witness[0] is not origin or witness[1] is not binding
+        or binding.stages or desk._checkpoint_owner is not binding.records
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OBSERVED_ORIGIN_REQUIRED")
+    stage = _ProtectionStage(binding, caller, origin, deadline_ns, None, desk)
+    binding.stages[caller] = stage
+    del _ORIGINS[id(origin)]
+    paper = source_module._paper(source_module._CHECK_SOURCE(binding.source).bound[0])
+    method = source_module._economic_store_method(paper, "_read_native_protection_checkpoint")
+    previous = await paper.owner.run(lambda writer: method(paper, writer, origin))
+    if previous is not None:
+        actor = records_module._owned(binding.records)
+        engine = records_module._engine(binding.records, actor)
+        cover = records_module.decode_cover(
+            previous[1], origin, current_boot_id=engine._boot_id,
+            verify_deadline_ms=verify_deadline_ms,
+        )
+        if desk._covers and desk._covers.get(origin.trade_id) is not None:
+            if records_module.cover_bytes(desk.cover(origin.trade_id)) != previous[1]:
+                raise InvalidCommit("PAPER_PROTECTION_IN_MEMORY_CHECKPOINT_CHANGED")
+        desk._covers[origin.trade_id] = cover
+        stage.cover = cover
+    _stage_current(stage)
+    return stage
+
+
+async def checkpoint_protection(
+    records: NativePaperProtectionRecords, desk: ProtectionDesk, trade_id: str,
+) -> None:
+    from hashlib import sha256  # noqa: PLC0415 -- Canonical DATA digest, no filesystem input.
+
+    stage = protection_stage(records)
+    if desk is not stage.desk or trade_id != stage.origin.trade_id:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_DESK_CHECKPOINT_REQUIRED")
+    cover = desk.cover(trade_id)
+    if stage.cover is None:
+        stage.cover = cover
+    _stage_current(stage)
+    image = records_module.cover_bytes(cover)
+    owner = records_module._owned(records)
+    source = stage.binding.source
+    paper = source_module._paper(source_module._CHECK_SOURCE(source).bound[0])
+    read = source_module._economic_store_method(paper, "_read_native_protection_checkpoint")
+    previous = await paper.owner.run(lambda writer: read(paper, writer, stage.origin))
+    current = owner.repository.machine_snapshot()
+    payload = {
+        "format": "trader.native-paper-protection-checkpoint.v1",
+        "primary_publication_id": stage.origin.publication_id,
+        "event_ordinal": stage.origin.event_ordinal,
+        "source_publication_id": current.publication_id,
+        "trade_id": trade_id, "boot_id": stage.origin.original_boot_id,
+        "cover_json": image.decode("ascii"), "cover_sha256": sha256(image).hexdigest(),
+        "previous_cover_sha256": None if previous is None else previous[0],
+    }
+    capture = _Checkpoint(stage, image, payload, canonical_bytes(payload), owner.repository._capture_root(), current)
+    _CHECKPOINTS[capture] = tuple(getattr(capture, name) for name in _Checkpoint.__dataclass_fields__)
+    method = source_module._economic_store_method(paper, "_publish_native_protection_checkpoint")
+    try:
+        result = await paper.owner.run(lambda writer: method(paper, writer, capture))
+        if result != payload["cover_sha256"]:
+            raise InvalidCommit("PAPER_PROTECTION_ACTUAL_CHECKPOINT_RETURN_REQUIRED")
+    finally:
+        await paper.owner.run(lambda writer: source_module._economic_barrier(paper, writer))
+        _CHECKPOINTS.pop(capture, None)
+
+
+def require_protection_checkpoint(source: NativePaperFinancialSource, captured: object, writer: WriterConnection) -> dict[str, Any]:
+    _originals()
+    if type(captured) is not _Checkpoint:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_CHECKPOINT_CAPTURE_REQUIRED")
+    witness = _CHECKPOINTS.get(captured)
+    if witness is None or any(
+        getattr(captured, name) is not value
+        for name, value in zip(_Checkpoint.__dataclass_fields__, witness, strict=True)
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_CHECKPOINT_CAPTURE_CHANGED")
+    stage = captured.stage
+    _stage_current(stage)
+    owner = records_module._cleanup_owned(stage.binding.records)
+    paper = source_module._paper(source_module._CHECK_SOURCE(source).bound[0])
+    if (
+        stage.binding.source is not source
+        or not paper.owner.audit_connection_is_owned(writer)
+        or owner.repository._capture_root() is not captured.root
+        or owner.repository.machine_snapshot() is not captured.machine
+        or stage.cover is None
+        or records_module.cover_bytes(stage.cover) != captured.image
+        or canonical_bytes(captured.payload) != captured.payload_bytes
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_CURRENT_CHECKPOINT_OWNER_CHANGED")
+    return dict(captured.payload)
+
+
+def prepare_request(stage: _ProtectionStage, request: object) -> None:
+    _stage_current(stage)
+    if type(request) not in (AlgoRequest, OrderRequest, CancelRequest) or stage.request is not None or stage.cover is None:
+        raise InvalidCommit("PAPER_PROTECTION_ACTUAL_DESK_REQUEST_REQUIRED")
+    stage.request = cast("AlgoRequest | OrderRequest | CancelRequest", request)
+
+
+def retain_outcome(operation: _EconomicOperation, result: object) -> None:
+    """Retain the actual installed Source FULL, including an uncertain observed reply."""
+    _originals()
+    stage = operation.protection
+    if type(stage) is not _ProtectionStage or type(operation.record) is not DispatchRecord:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OUTCOME_OPERATION_REQUIRED")
+    receipt = operation.phase.physical
+    if receipt is None:
+        return
+    if type(receipt) is not _NativeEconomicCommit or not operation.phase.installed:
+        raise InvalidCommit("PAPER_PROTECTION_ACTUAL_INSTALLED_FULL_REQUIRED")
+    source = stage.binding.source
+    paper = source_module._paper(source_module._CHECK_SOURCE(source).bound[0])
+    source_module._economic_store_method(paper, "verify_economic_commit")(paper, receipt)
+    if type(receipt.publication) is not PaperRiskPublication or type(result) is not VenueResult:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_PUBLICATION_RESULT_REQUIRED")
+    saved = receipt.full.saved
+    if saved.transition.operation_id != operation.binding.venue._dispatch_id(operation.record.key):
+        raise InvalidCommit("PAPER_PROTECTION_ACTUAL_SAVED_DISPATCH_CHANGED")
+    from pydantic import TypeAdapter  # noqa: PLC0415 -- Typed original result DATA only.
+    from trader_domain.paper_ports import encode_transition  # noqa: PLC0415
+    from hashlib import sha256  # noqa: PLC0415
+
+    payload = canonical_bytes({
+        "format": "trader.native-paper-protection-outcome.v1",
+        "transition_event_id": saved.event_id,
+        "transition_audit_sequence": saved.audit_sequence,
+        "transition_sha256": sha256(encode_transition(saved.transition)).hexdigest(),
+        "publication_id": receipt.publication.event_id,
+        "reply_kind": saved.transition.reply_kind,
+        "reply_json": saved.transition.reply_json,
+        "observed_result_json": canonical_bytes(loads_strict(TypeAdapter(type(result)).dump_json(result))).decode("ascii"),
+    }).decode("ascii")
+    proof = _ProtectionOutcome(stage, operation.record, saved, payload)
+    _OUTCOMES[proof] = (stage, operation.record, saved, payload, operation, result, receipt)
+    stage.outcome = proof
+
+
+def outcome_payload(records: NativePaperProtectionRecords, proof: object) -> str:
+    _originals()
+    if type(proof) is not _ProtectionOutcome:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OUTCOME_PROOF_REQUIRED")
+    witness = _OUTCOMES.get(proof)
+    if (
+        witness is None or any(getattr(proof, name) is not value for name, value in zip(
+            ("stage", "record", "saved", "payload"), witness[:4], strict=True,
+        )) or proof.stage.binding.records is not records or proof.stage.outcome is not proof
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_ACTUAL_OUTCOME_PROOF_CHANGED")
+    _stage_current(proof.stage)
+    return proof.payload
+
+
+async def finish_dispatch(stage: _ProtectionStage, report: object) -> None:
+    _stage_current(stage)
+    if stage.outcome is not None:
+        witness = _OUTCOMES.get(stage.outcome)
+        if (
+            type(report) is not SystemReport or witness is None
+            or report.key != stage.outcome.record.key or report.result is not witness[5]
+        ):
+            raise InvalidCommit("PAPER_PROTECTION_ACTUAL_REPORT_RESULT_CHANGED")
+        await stage.binding.records.record_outcome()
+
+
+def retire_request(stage: _ProtectionStage) -> None:
+    _stage_current(stage, cleanup=True)
+    # A retained economic operation or journal capture still owns its original
+    # request/proof; no observer's finally block can release it early.
+    if stage.binding.economic.operations or records_module._retiring_owned(stage.binding.records).state.captures:
+        stage.revoked = True
+        return
+    if stage.outcome is not None:
+        _OUTCOMES.pop(stage.outcome, None)
+    stage.outcome = None
+    stage.request = None
+
+
+async def retire_stage(binding: _ProtectionBinding, stage: _ProtectionStage | None) -> None:
+    if stage is None:
+        caller = asyncio.current_task()
+        stage = None if caller is None else binding.stages.get(caller)
+    paper = source_module._paper(source_module._CHECK_SOURCE(binding.source, allow_closed=True).bound[0])
+    tasks = tuple(binding.economic.operations)
+    if tasks:
+        await asyncio.gather(*(asyncio.shield(task) for task in tasks), return_exceptions=True)
+    await paper.owner.run(lambda writer: source_module._economic_barrier(paper, writer))
+    if binding.economic.operations or binding.economic.issued or records_module._retiring_owned(binding.records).state.captures:
+        raise InvalidCommit("PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT")
+    if stage is not None:
+        retire_request(stage)
+        binding.stages.pop(stage.caller, None)
+
+
+def revoke(binding: _ProtectionBinding, task: asyncio.Task[object]) -> None:
+    _originals()
+    binding.revoked.add(task)
+    stage = binding.stages.get(task)
+    if stage is not None:
+        stage.revoked = True
+    for operation in binding.economic.operations.values():
+        operation.phase.revoked = True
+
+
+async def quiesce(source: NativePaperFinancialSource) -> None:
+    _originals()
+    for binding in _BINDINGS.get(source, {}).values():
+        binding.closing = True
+        stages = tuple(dict.fromkeys((*binding.stages, *(
+            task for task, entry in _PENDING.get(source, {}).items() if entry[0] is binding
+        ))))
+        for task in stages:
+            revoke(binding, task)
+        if stages:
+            await asyncio.gather(*(asyncio.shield(task) for task in stages), return_exceptions=True)
+        if binding.stages or binding.economic.operations or binding.economic.issued:
+            raise InvalidCommit("PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT")
+
+
+class ProtectionReads:
+    """The original five PaperVenue reads consumed by the unchanged Desk."""
+
+    def __init__(self, binding: _ProtectionBinding) -> None:
+        self._binding = binding
+
+    @property
+    def scope(self) -> VenueScope:
+        _READS_SURFACE.check()
+        return self._binding.economic.venue.scope
+
+    async def positions(self, key: object, *, deadline_ns: int) -> object:
+        return await self._read("positions", (key,), deadline_ns)
+
+    async def working_orders(self, key: object, *, deadline_ns: int) -> object:
+        return await self._read("working_orders", (key,), deadline_ns)
+
+    async def working_algos(self, key: object, *, deadline_ns: int) -> object:
+        return await self._read("working_algos", (key,), deadline_ns)
+
+    async def algo_by_client_id(self, key: object, client_id: str, *, deadline_ns: int) -> object:
+        return await self._read("algo_by_client_id", (key, client_id), deadline_ns)
+
+    async def order_by_client_id(self, key: object, client_id: str, *, deadline_ns: int) -> object:
+        return await self._read("order_by_client_id", (key, client_id), deadline_ns)
+
+    async def _read(self, name: str, args: tuple[object, ...], deadline_ns: int) -> object:
+        _originals()
+        _READS_SURFACE.check()
+        stage = protection_stage(self._binding.records)
+        venue = self._binding.economic.venue
+        source_module._economic_venue_binding(self._binding.source, venue)
+        source_module._declaration(venue, _NATIVE_FLAT_VENUE_DECLARATION)
+        methods = dict(_NATIVE_FLAT_VENUE_DECLARATION[1])
+        operation = methods.get(name)
+        if type(operation) is not FunctionType or stage.reads:
+            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_METHOD_REQUIRED")
+        stage.reads += 1
+        try:
+            result = await operation(venue, *args, deadline_ns=min(deadline_ns, stage.deadline_ns))
+            _stage_current(stage)
+            if type(result) is not VenueResult:
+                raise InvalidCommit("PAPER_PROTECTION_ACTUAL_QUERY_RESULT_REQUIRED")
+            return result
+        finally:
+            stage.reads -= 1
+
+
+def query_current(source: NativePaperFinancialSource, venue: PaperVenue) -> _ProtectionStage | None:
+    _originals()
+    task = asyncio.current_task()
+    for binding in _BINDINGS.get(source, {}).values():
+        stage = None if task is None else binding.stages.get(task)
+        if stage is not None and stage.reads and binding.economic.venue is venue:
+            _stage_current(stage)
+            return stage
+    return None
+
+
+async def query_latest(source: NativePaperFinancialSource, venue: PaperVenue) -> PaperSaved:
+    stage = query_current(source, venue)
+    if stage is None:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_LOAN_REQUIRED")
+    owner = records_module._owned(stage.binding.records)
+    paper = source_module._paper(source_module._CHECK_SOURCE(source).bound[0])
+    before, machine = owner.repository._capture_root(), owner.repository.machine_snapshot()
+    method = source_module._economic_store_method(paper, "latest")
+    result = await paper.owner.run(lambda _writer: method(paper, venue.scope))
+    _stage_current(stage)
+    if (
+        result is None or owner.repository._capture_root() is not before
+        or owner.repository.machine_snapshot() is not machine
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_SAVED_REQUIRED")
+    return result
+
+
+async def query_install(source: NativePaperFinancialSource, venue: PaperVenue, saved: PaperSaved) -> None:
+    stage = query_current(source, venue)
+    if stage is None:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_LOAN_REQUIRED")
+    paper = source_module._paper(source_module._CHECK_SOURCE(source).bound[0])
+    method = source_module._economic_store_method(paper, "latest")
+
+    def install(writer: WriterConnection) -> None:
+        if not paper.owner.audit_connection_is_owned(writer) or method(paper, venue.scope) != saved:
+            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_INSTALL_REQUIRED")
+        source_module._declaration(venue, _NATIVE_FLAT_VENUE_DECLARATION)
+        venue._install(saved)
+
+    await paper.owner.run(install)
+    _stage_current(stage)
+
+
+def _originals() -> None:
+    for name, operation, code, namespace in _FUNCTIONS:
+        if (
+            globals().get(name) is not operation
+            or operation.__code__ is not code
+            or operation.__globals__ is not namespace
+        ):
+            raise InvalidCommit("PAPER_PROTECTION_SOURCE_DEFINITION_CHANGED")
+    for kind, surface in _SURFACES:
+        if globals().get(kind.__name__) is not kind:
+            raise InvalidCommit("PAPER_PROTECTION_SOURCE_HOLDER_CHANGED")
+        surface.check()
+
+
+_STAGE_SURFACE = _surface(_ProtectionStage)
+_READS_SURFACE = _surface(ProtectionReads)
+_SURFACES = tuple(
+    (kind, _surface(kind))
+    for kind in (
+        _ProtectionPlanOwners,
+        _ProtectionBinding,
+        _ProtectionStage,
+        _Checkpoint,
+        _ProtectionOutcome,
+        ProtectionReads,
+    )
+)
+_FUNCTIONS = tuple(
+    (name, value, value.__code__, value.__globals__)
+    for name, value in tuple(globals().items())
+    if type(value) is FunctionType and value.__globals__ is globals()
+)

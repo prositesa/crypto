@@ -925,5 +925,83 @@
    "None for this finding. Every test in test_release_tool_cli.py stays UNRUN-PENDING-LINUX until the coordinator runs the Linux legs after Root applies the hunks, which is held under release (c).",
    "Note for the coordinator: the earlier worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_c4c5a6fd-5f1-4 still has claude/p07-cli-intake-release-r4c checked out at the old head 89eb847e9 (it was not touched here). Remote origin/claude/p07-cli-intake-release-r4c is now 14eeb83f6."
   ]
+ },
+ "review:p07:r4:p07-cli-install-image-r4b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install.py.patch (and RECORD-r4b-brain-cli-install.md, INSTALL_PARENT row)",
+    "issue": "The named mutant for INSTALL_PARENT does not bite. Its control (_native_parent_refusals, case 1) sets the bin root to 0775. In brain_cli_install._directory, every component, the last one included, is already checked inside the loop against _ANCESTOR_MODES {0711, 0755}, so 0775 is refused there before the final `_check_directory(current, _PARENT_MODES, ...)` runs. The RECORD says the mutant 'drop the final 0755 check' sends the 0775 root on to tree_sha256, ending in INSTALL_TREE_DIGEST. In fact the code stays INSTALL_PARENT and the control stays GREEN: an equivalent mutant (lesson 46). As a result, the exact-0755 guard (_PARENT_MODES) has no control at all, either for /data/bin in _directory or for /data/bin/<provider> in _provider. The provider control only tests a foreign owner. The mutant `_PARENT_MODES = _ANCESTOR_MODES` survives every test. A 0711 /data/bin or provider directory would then install, because tree_sha256's _root_parents also admits 0711. This leaves the slice requirement 'each code with one named mutant that turns it RED' false for this code (lesson 81).",
+    "fix": "Add native controls for a 0711 bin root (install_tree must raise INSTALL_PARENT and list_installed LIST_PARENT, with zero effects) and for a 0711 root-owned provider directory (INSTALL_PARENT, with the directory left empty). Name the mutant `_PARENT_MODES = _ANCESTOR_MODES`, which turns both RED. For the 0775 or symlink rows, name a mutant that bites, for example dropping O_NOFOLLOW from _DIRECTORY_FLAGS: the symlinked bin root is then followed and the install proceeds. Correct the RECORD table row and the census accordingly, and keep the 0775 case."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "docs/evidence/phase-7/hunks/RECORD-r4b-brain-cli-install.md (Verification section, 'Stdlib-only probe' bullet)",
+    "issue": "The RECORD cites a probe run on the Windows host as evidence for three parser assumptions. These are: tarfile USTAR regular members leave devmajor/devminor, uname, gname and prefix NUL; the GzipFile header is 1f8b08000000000002ff; and a gzip stream cut by nine bytes inflates the whole payload with eof False. The tree-pin re-derivation is cited the same way. NO-WINDOWS-TESTS-20261112 (readme-answers line 1983) says no Windows run is ever reported or cited as evidence; Windows is limited to git, editors and the static pre-gate. The probe also contradicts the RECORD's own opening line, 'nothing was run on this Windows host except the static checks'. The probe ran against C:/Python314 3.14.6 with zlib-ng, while the Linux legs and the router use system zlib (report.md round 2 measured that the deflate output differs). The GZIP_TRUNCATED premise in particular ('the cut stream inflated the whole tar') is therefore a host-dependent zlib behaviour that was measured on the wrong host.",
+    "fix": "Remove the Windows probe as evidence. Mark the three assumptions and the pin re-derivation UNMEASURED-PENDING-LINUX, and point to the Linux tests that measure them: test_mutation_helpers_are_identities_on_the_built_bundle (repack/regzip identity and header bytes), test_gzip_is_one_complete_member (the cut stream) and test_production_row_binds_builder_pins_report_and_decider_profile (tree-pin re-derivation). Reword the GZIP_TRUNCATED mutant outcome so it does not depend on the zlib build (either the whole tar verifies or TAR_DIGEST; RED in both cases)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/deploy__router__brain_cli_install.py.patch (_measure / _publish existing-target path)",
+    "issue": "The RECORD says an existing target with 'anything else (other digest, symlink, foreign owner, refused measurement)' is INSTALL_TARGET_DIFFERS. However, _measure catches only helper.HelperError. An OSError raised while measuring an existing target (for example a FileNotFoundError race inside tree_sha256) becomes INSTALL_IO. _listed, by contrast, treats OSError as REFUSED. The code and the record disagree.",
+    "fix": "Either catch OSError in _measure, mapping it to the passed code (INSTALL_TARGET_DIFFERS / INSTALL_TREE_DIGEST), or state in the RECORD that an I/O failure during measurement is INSTALL_IO."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/deploy__router__brain_cli_install.py.patch (list_installed)",
+    "issue": "A crash or power loss between the first mkdir and the rename leaves a .staging-<version>-<hex> tree of about 250 MB under /data/bin/<provider>. Nothing ever reports or reclaims it: cleanup runs only in-process, and list_installed lists only approved rows. The sibling r4c intake reports its crash stages as HOLD UNPUBLISHED_INTAKE, so the two halves of the same handoff are inconsistent.",
+    "fix": "Make list_installed report stale .staging-* names under the approved provider directories as read-only HOLD/INCOMPLETE rows, without adopting or removing them. Alternatively, record this as an explicit census follow-up for the next round."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install.py.patch",
+    "issue": "The IMAGE by-path loading branch has no control on either the uid-1000 or the native leg. That branch is _load_image of the helper and then the policy, with policy.helper being the same instance as helper, so that `except helper.HelperError` in _measure catches the policy's errors. test_installer_measures_with_the_protected_policy_sibling only checks the package-import identity, which holds trivially. The slice explicitly claims this loading (precedent: brain_startup's loader is untested too).",
+    "fix": "In the native root mode, copy the three IMAGE siblings plus brain_account_homes into a root-owned 0755 directory and run `python -I <copy>/brain_cli_install.py list`. Assert the exit code and the JSON output, and assert that a group-writable sibling refuses with 'unprotected IMAGE installer sibling'."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/RECORD-r4b-brain-cli-install.md (mutant table, further controls)",
+    "issue": "Several wording inaccuracies in the RECORD. (1) ELF_HEADER: 'drop the ident check: ... verifies' is wrong. With artifact_sha256 re-pinned, the manifest still names the original digest, so the mutant yields MANIFEST_BINDING. It is still RED, but the stated outcome is wrong, and it is inconsistent with the ELF_TARGET row. (2) The production-row control is described as binding 'report.md literals', but the test hardcodes the two values and never reads report.md, so it pins a pin. (3) The parser is described as a 'strict USTAR parse', but it does not check that the padding between members is zero. Only the pinned tar digest covers that, and the lane verifier has the same gap.",
+    "fix": "Correct the ELF_HEADER outcome. Either read report.md's round-2 section in the test and assert that both literals appear there, or reword the RECORD as 'literal copies of report.md'. Either check that the bytes [end, offset) are zero in _members (with a re-pinned control and a TAR_TRAILING_DATA or TAR_TRUNCATED code), or state that padding is covered only by the tar digest."
+   }
+  ],
+  "tests_rerun": "None run (no pytest on the Windows host). Pre-gate `pregate.py \"$PWD\" --base 095e090c4` on 49f3e6bae: GREEN (static), 3 changed files, 0 .py, PREGATE-AFFECTED []. `pregate.py --check-controls` on the applied test file (scratch worktree; both patches applied cleanly, blobs ee593f104a/1a56951c99 and file SHA256s matching the RECORD): CONTROLS-CHECK GREEN 0. Scratch worktree removed; review worktree clean at 49f3e6bae."
+ },
+ "rereview:p07:r4:p07-cli-intake-release-r4c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/README.md",
+    "issue": "The 'Dependency order for Root' entry 1 says the r4b root installer 'reads the intake contract below'. That is not what r4b ships. On origin/claude/p07-cli-install-image-r4b (49f3e6bae), RECORD-r4b-brain-cli-install.md says install_from_handoff() and main([\"install\"]) refuse with CLI_INSTALL_HANDOFF_HELD, and that where root receives a deployed bundle is a Root decision. Nothing in r4b reads /data/releases/cli-intake/<provider>/<version>/. The same record also states that r4b's test hunk imports scripts.deploy.build_claude_bundle and scripts.deploy.verify_claude_bundle. Applied to bare origin/main it fails collection and mypy. The Root order given here leaves that prerequisite out. The r4b rows also still read 'origin/main at r4b's build', although r4b recorded base bde66fb9e, 25 functions and 71 cases.",
+    "fix": "Restate entry 1: r4b's handoff seam is HELD (CLI_INSTALL_HANDOFF_HELD). The step from this intake to install_tree is still a Root decision, so r4b does not consume the intake yet. Add that r4b's test hunk needs the lane builder and verifier (scripts/deploy/build_claude_bundle.py and verify_claude_bundle.py) on the base first. Fill the r4b rows from r4b's published record: base bde66fb9e, test counts."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/tests__unit__deploy__test_release_tool_cli.py.patch",
+    "issue": "The collision control says the mutant 'drop the bundle_sha256 comparison in _cli_existing' makes the call return the earlier record as ALREADY_RECEIVED. Read against the source, that is wrong. The next line of _cli_existing hashes the stored bundle, PAYLOAD, and compares it with OTHER's hash, so the call raises CLI_INTAKE_CHANGED. The control still goes RED, because match=\"CLI_VERSION_COLLISION\" does not match, but the named mechanism is false. Round 4 fixed exactly this kind of misdescribed mutant.",
+    "fix": "Change the comment: under the mutant, _cli_existing's stored-digest check raises CLI_INTAKE_CHANGED, so the match on CLI_VERSION_COLLISION fails. Optionally add a positive assertion that the error code is exactly CLI_VERSION_COLLISION and not CLI_INTAKE_CHANGED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/README.md",
+    "issue": "The README says the test patch has '20 test functions, 52 items'. A static AST count of the applied file (blob c7cd149ee, parametrize list lengths) gives 20 functions and 53 items: 3+14+3+1+1+7+1+1+1+1+8+3+1+1+1+1+1+1+1+2. The README's own controls table (3, 14, 3, 7, 8, 3 and 2 rows, plus 13 single tests) also adds up to 53.",
+    "fix": "Correct the count to 53 items, copied from a recount (lesson 55: counts come from the measured source)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/tests__unit__deploy__test_release_tool_cli.py.patch",
+    "issue": "Under 'Write once', the README claims that a failure before the rename removes only that stage, through _remove. No control exercises that path. _cli_write has two cleanup branches: the except-BaseException _remove, and the _remove after a ReleaseError from _rename_new. A mutant that deletes either _remove call turns no test RED. test_release_tool.py already has the pattern for this: test_failed_stage_open_does_not_poison_subsequent_install.",
+    "fix": "Add a control that monkeypatches release.Directory.write to fail on CLI_RECORD. Assert the provider directory holds no stage-* afterwards and that a later cli_install of the same bytes returns RECEIVED. Name the mutant: the _remove call in _cli_write's except branch dropped."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/deploy__router__trader_release.py.patch",
+    "issue": "CLI_GZIP_HEADER is a literal copy of scripts/deploy/verify_claude_bundle.py GZIP_HEADER, and no test binds the two. The new test checks it against a literal and against CPython's gzip.compress output, not against the verifier constant. The verifier is absent from origin/main, which this hunk is built against, so a binding test cannot be added in this hunk. If the builder's envelope ever changes, every real bundle is refused with CLI_BUNDLE_REFUSED. That fails closed, but nothing catches the drift (rule 6, pins move with their files).",
+    "fix": "Record a cross-binding test as a census-round follow-up in the README, to run once the lane builder and this hunk share a base: assert trader_release.CLI_GZIP_HEADER == verify_claude_bundle.GZIP_HEADER."
+   }
+  ],
+  "tests_rerun": "No tests were run on this Windows host. Checks run: (1) the pre-gate, `C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 095e090c4`, gave PREGATE GREEN (static), 3 changed files, 0 .py files, affected set []. (2) `pregate.py --check-controls` on the new test file, extracted from the patch to the scratchpad, gave CONTROLS-CHECK GREEN 0. The extracted file's git hash-object is c7cd149eefad3e81005ced0f225295ea9fd68691, matching the README. (3) `git apply --check -v` of both patches on HEAD 14eeb83f6, whose trader_release.py is blob 4286f1cc, the same as origin/main 715900d76: OK. (4) Patch counts: 193 lines added (177 non-empty, 16 empty), 0 removed, 8 hunks. (5) d8243a266 and cd6b0db55 both hold blob 4286f1cc, and d8243a266 is an ancestor of origin/main. (6) Spot-checked 3 of the 11 codex/p5-* branches: each holds blob 4286f1cc. (7) Every source reference in the README matches the current code: Dockerfile:127, sshd_config:60-61, supervisor_image.py:3632-3637, entrypoint.sh:374, build_image_context.py ROUTER_FILES 44-66, .dockerignore, verify_claude_bundle.py GZIP_HEADER:53, and test_release_tool.py 576-598. (8) The isolation mutant CLI_INTAKE='0cli_intake' was traced through the source, not run. release_manifest._VERSION and _NAME both accept the name, so _records opens it as a release and _record's read of receipt.json raises FileNotFoundError. That makes all three isolation controls RED. The status/list control gets exit 78 and REFUSED through the OSError handler. The round-4 MAJOR is fixed."
  }
 }

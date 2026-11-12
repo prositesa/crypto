@@ -1,0 +1,14 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/tests/unit/lab/test_replay_merge.py b/tests/unit/lab/test_replay_merge.py
+index 501971aee..5f3013723 100644
+--- a/tests/unit/lab/test_replay_merge.py
++++ b/tests/unit/lab/test_replay_merge.py
+@@ -91,6 +91,8 @@ DUPLICATE_INSIDE: Label = (
+ BACKWARDS: Label = ("ReplayClockError", "the replay clock never moves backwards")
+ BAD_TIME: Label = ("ReplayClockError", "replay time is a nonnegative integer of nanoseconds")
+ NOT_REPLAY_CLOCK: Label = ("ReplayClockError", "a replay merge is driven by a ReplayClock only")
++# The real ChunkStream's own refusal of a row past its last one (chunk_stream.py, row()).
++STREAM_FAILED: Label = ("ValueError", "row index lies inside the chunk")
+ 
+ # Connected path: 19 one-minute bars over midnight with minute 1438 missing, so the chunk has
+ # two day blocks and one gap. Statistics become available at the very instant of some bars (a

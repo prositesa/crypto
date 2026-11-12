@@ -544,5 +544,41 @@
    }
   ],
   "tests_rerun": "No test was run (Windows host, lesson 82). The only check run was the static pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base be4aaacf3fb1cb4a646ef2dceb93f97de162aaaf on the clean detached HEAD 04066f8f05e7ceb70f6a39b965395e30568abfd5. Result: 5 changed .py files, PREGATE GREEN (static). Affected set: tests/architecture, tests/safebox/attestd/test_answer.py, tests/safebox/attestd/test_live_watch.py, tests/safebox/attestd/test_signin.py, tests/unit/brain, tests/unit/deploy/test_brain_account_operation_policy.py. All touched tests remain UNRUN-PENDING-LINUX. I reviewed the controls against the source by reading only. For each named mutant (the old first-match-wins branch; each half of the new and-not guards; _codex_usage reading reasoning_tokens or cached_tokens), the new assertions turn RED. The S01/S02 literals match the fixture JSON and the cached captures (sha256 98cc700d... and 45903c2a...)."
+ },
+ "review:p08:r2:p08-codex-copilot-evidence-r2b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch",
+    "issue": "The hunk leaves a stale CAPTURED provenance pointer in the same CODEX_SPEC, and after the patch that pointer contradicts the new text. CODEX_ERROR_TEXTS row 2 (brain_specs.py:670, Provenance.CAPTURED) gives its source as `case2-exec-success.txt (2026-10-24: the stored token was revoked ...)`. Measured on the canonical capture folder: `case2-exec-success.txt` (sha256 98cc700d) contains 0 occurrences of 'workspace routing discovery unauthorized' and 0 of 'token_revoked'. The 401 text is in `case2-exec-dead-token.txt` (sha256 2687ec35, 13 and 5 matches), which is also the source fixture s10 cites. Cause: both files have mtime 18:03 local, so the dead-token stream was renamed after 2d9dc1dc9 (16:47 local) wrote row 670. Once the patch is applied, the spec says twice (unverified entry 1 and the docstring) that `case2-exec-success.txt` is the 14:30Z success stream, while its CAPTURED error row still says that file holds the revoked-token 401 text. Neither codex-copilot.md (which claims the full blocker census) nor the hunk README mentions it; the only src reference to either case2 file name is :670.",
+    "fix": "Add a 4th hunk in the same disjoint region (line 670 is far from line 66) that changes the ErrorText source to `/case2-exec-dead-token.txt (2026-10-24T13:32Z: ...)`. Then recompute the result blob, the patch sha256 and size, the hunk headers and the `git diff --stat` expectation in the README. Alternatively, keep the patch as it is and add an explicit census item plus a README note naming brain_specs.py:670 as stale, with this measured cause."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-8/hunks/codex-copilot/README.md",
+    "issue": "The commands in the README cannot be run exactly as written, and the router step drops the receipt rule the README itself states. (a) Step 1 runs 'from a clean, detached worktree of the target base' (origin/main d8243a266) but uses the relative path docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch, which does not exist in that tree. (b) Step 4 runs `scripts/linux_gate.py router-pytest` directly, without `_wf/claude-85437152/run_with_receipt.py` and without naming a target container. The README text above requires 'both router legs, each with a source receipt' (lessons 12, 73; TEST CAPACITY: each run names its target).",
+    "fix": "Give the patch as an absolute path or a `git show <lane-commit>:docs/...patch > <scratch>` step. Wrap the router legs in run_with_receipt.py, as the x86 legs already are, and require the target (trader-test, test2 or test3, never trader-vps) to be named in HANDOFF."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-8/hunks/codex-copilot/README.md",
+    "issue": "Who applies the patch, and why it is a hunk at all, are both stated loosely. (1) The README says the patch is for 'the coordinator (Root)' and cites Root's 18:51 hunk route. That route covers only the listed HELD files (trader_release.py ... deciders.toml, keys.py) and asks for 'exact additive hunks'. brain_specs.py is not HELD, and this patch replaces lines rather than adding them. (2) The one-writer reason says 'each of the 11 changes only line 66'. Measured with a two-dot diff against origin/main, 10 of the 11 heads carry exactly main's blob 372aea042 and differ in nothing; only codex/p5-native-async-publication differs, at line 66. The three-dot measurement overstates the conflict.",
+    "fix": "Name who actually applies the patch (the Claude lane coordinator, or Root only with a recorded HANDOFF request and ANSWER for a non-HELD file). Say that the patch replaces lines rather than adding them. Restate the branch measurement: two-dot, 1 branch differs, at line 66 only, so the region is disjoint."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch",
+    "issue": "No test pins the corrected facts. test_specs_codex.py:263-268 and test_specs.py:424-427 check only the step markers and five keywords, so if someone reverted the patch to the stale 'not captured' text the suite would stay GREEN. The README's mutant controls are a static AST script that is not delivered. Root's hunk-route note asks for tests as new-file diffs.",
+    "fix": "Deliver a small test as a new-file diff, e.g. tests/unit/brain/test_specs_codex_captures.py. It would assert that no CODEX_SPEC.unverified entry says the success shape or the schema enforcement is 'not captured', and that the entries cite case2-exec-success.txt/s01 and case3-exec-schema-unsatisfiable.txt/s02. Check one mutant that turns it RED (lesson 81). If the decision is that no test is wanted, say so explicitly in the README."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-8/codex-copilot.md",
+    "issue": "Two citation and census defects. (a) Section 9 cites the stale HANDOFF board row as line 2063 on 6485e752e. Measured: line 2063 there is the 'Brain logical worker identity' row, and the 'Phase 8 Gemini provider continuation' row is at line 2059 (line 2081 on current origin/main 95a0bca7f). (b) Census item 13 (Copilot O2) does not record that the capture kit runs `BIN=$(command -v copilot)`, i.e. whatever copilot is on trader-vps PATH, not the pinned 1.0.95 artifact. A capture taken that way would not qualify the pinned version.",
+    "fix": "Correct the line number to 2059 on 6485e752e, or cite the row by name only. Add to item 13 that the kit must run the pinned 1.0.95 binary and record its --version (case 05) as the pin check, so the capture qualifies the pinned artifact."
+   }
+  ],
+  "tests_rerun": "No tests were run on this Windows host (lesson 82, NO-WINDOWS-TESTS-20261112). Static checks only, all read-only:\n- Pre-gate on the review head e29d4a897 with --base be4aaacf3: 4 changed files (0 .py), PREGATE-AFFECTED [], PREGATE GREEN (static).\n- Pre-gate re-run on the lane base be4aaacf3 with --base 8e709fbb: 14 changed files (12 .py), the hardening note, the same 10 affected paths the record lists, PREGATE GREEN (static). My worktree was returned to e29d4a897 afterwards and is clean.\n- Patch: `git apply --check` passes on the worktree (blob 372aea042). Applied to a scratch copy with `patch -p1`, the result blob is 72c1f35dc21a232d5dd2cc96f184ad824eaab863; it parses with ast.parse; ruff check and ruff format --diff on it are clean.\n- Patch file sha256 8f6c6d66... and size 2810 bytes match the README.\n- Every cited line range, commit origin, fixture count (7 CAPTURED, 21 SYNTHETIC), test-function count (9 and 22), builder constant and PROVENANCE.json figure checked against source matches, except the HANDOFF line (finding 5)."
  }
 }

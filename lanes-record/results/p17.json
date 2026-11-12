@@ -1281,5 +1281,29 @@
    "Every test is UNRUN-PENDING-LINUX. The coordinator still has to run the focused Linux Docker legs A and B and the router legs on tests/architecture and tests/unit/domain/test_portal_candle_reads.py at b3c765dcf.",
    "The later FN1 market.candles handler, outside this slice, must compute page_closed with candles.is_bar_closed on the exchange clock and pass it to both plan_candle_read and insert. The insert() and plan_candle_read() signatures now require it."
   ]
+ },
+ "rereview:p17:r3:p17-candle-reads-r3a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_candle_reads.py",
+    "issue": "The forming-page rule is still a boolean the handler supplies. The rule (every bar the page can hold is closed by candles.is_bar_closed or last_closed_open_ms on the exchange clock, with its uncertainty) is pure arithmetic of before_ms, tf, exchange_now_ms and uncertainty_ms. Today it is only prose here, and nothing tests it until the unwritten FN1 handler exists. The kernel structurally blocks only before_ms null. Also, Fetch does not carry the page_closed it was planned with, so nothing ties insert(..., page_closed=...) to that plan-time value. A handler that recomputes page_closed when the response arrives (after the bar closed) would cache a page fetched while its last bar was still forming. The docstring says 'with the same page_closed', but the API does not enforce it.",
+    "fix": "Either add a pure L0 helper (e.g. page_is_closed(key, exchange_now_ms, uncertainty_ms) built on candles.last_closed_open_ms, with a boundary test and a mutant), or carry the planned flag on Fetch (e.g. Fetch.cacheable) and have the handler pass fetch.cacheable to insert, so the value cached is the one the read was planned with. Either can wait for the FN1 handler slice if this is recorded there."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_candle_reads.py",
+    "issue": "The docstring does not name the clock that now_ms must come from. Every path refuses a now_ms below the last admitted charge with ValueError (as the spec asks). So a handler that feeds a wall/UTC clock that steps back would get ValueError on every market.candles read until the clock passes the last charge (up to one window). page_closed uses the exchange clock, so two clock domains meet in one call.",
+    "fix": "State in the module docstring that now_ms is a monotonic millisecond reading (the injected Clock's monotonic source), separate from the exchange clock behind page_closed."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_candle_reads.py",
+    "issue": "No named fault in FAULTS removes the new native-bool guard on page_closed (type(page_closed) is not bool) or the older store_covers type guard. The flag loop in check_newest_page_never_cached would go RED if the page_closed guard were dropped, but no mutant shows it (lesson 81 asks for a demonstrated mutant per guarded case).",
+    "fix": "Optionally add a fault such as ('    if type(page_closed) is not bool:\\n', '    if False:\\n') mapped to check_newest_page_never_cached."
+   }
+  ],
+  "tests_rerun": "No test was run (lesson 82: Windows host); every test stays UNRUN-PENDING-LINUX. Static pre-gate on detached b3c765dcf with --base 5ec1d60eb: GREEN (affected: tests/architecture and tests/unit/domain/test_portal_candle_reads.py). A static check (AST read of the test, compile() only, nothing executed) confirmed that each of the 20 mutant anchors occurs exactly once in the source and that all 20 single and 3 combined mutants compile. I traced every check by hand against the real source and against each mapped mutant, including the 4 new cache-guard faults and the lesson-46 single-fault survivors: each GREEN on the real module and RED under its fault. Scope: only the 2 owned new files changed; admin_wire.py and portal_rows.py are untouched; no noqa, and files are read and written with explicit utf-8. Contracts checked against the source: MarketCandlesRequest fields and strictness, _CandleLimit, _Nat, PortalRefusalCode.RATE_CAPPED/LIMIT, kline_weight tiers, SHARED_POOL_WEIGHT_PER_MINUTE 2400, ReferenceSymbol rules, the Hypothesis profiles' deadline None, and the plan FN1 text at PLAN.md lines 837-855."
  }
 }

@@ -37,9 +37,10 @@ numbers are ``Decimal``.
   ``alpha = 1 - promo.ci_level``) are computed when the policy is read, so a value the exact
   context cannot hold is refused the same way, naming its key, before dwell and grading. The
   dwell and the cooldown in nanoseconds and ``promo.persistence_windows`` are bounded by the
-  int64 time domain, ``2**63 - 1`` (the analogy is ``market_models.MAX_INT64``; not imported),
-  with exact ``Decimal`` comparisons made before ``int()``: a value beyond it is refused the
-  same way, naming its key, and is never expanded into an unbounded integer.
+  int64 domain, ``2**63 - 1``, of the nanosecond times and of the window count (the analogy is
+  ``market_models.MAX_INT64``; not imported), with exact ``Decimal`` comparisons made before
+  ``int()``: a value beyond it is refused the same way, naming its key, and is never expanded
+  into an unbounded integer.
 * Domains. COUNT is an integral value of at least 0, NONNEGATIVE a value of at least 0,
   FRACTION a value in [0, 1] and ANY any finite value. FRACTION holds a probability or a share:
   ``baseline_p`` (the p-value of the random-entry permutation test, LR 6.2, plan 5.9),

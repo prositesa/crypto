@@ -14,6 +14,11 @@ TIGHTEN put into ``before`` refused, the challenger cap, the summed live-share b
 boundary, the fail-closed policy (SYS.POLICY_INCOMPLETE per key), a static scan of the module's
 imports and names, and one guard control per mutant that runs the real kernel and turns RED on a
 source mutant (lesson 81).
+
+Tests added or changed in round r5b are UNRUN-PENDING-LINUX: no test runs on the Windows host
+(``test_a_held_raise_with_the_old_policy_in_before_is_hold_at_every_evaluation_of_the_event``,
+its guard control ``M11-larger-c-not-a-raise`` and the docstring of
+``test_an_installed_raise_waits_for_the_release``).
 """
 
 import ast

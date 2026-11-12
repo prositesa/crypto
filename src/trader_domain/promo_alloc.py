@@ -228,8 +228,8 @@ class ShareView:
     applies, so every evaluation inside the loss event is HOLD with ``loss_event_inactive``
     FAILED, as LR-47 reads it. A ``before`` built under the raised policy while the raise waits
     is a caller error that ``share_in_force`` cannot detect (``applied`` is at most the c of such
-    a ``before``): c stays clamped either way and only the row differs (PASSED, the move then
-    being no raise).
+    a ``before``): only the hold differs (held False, verdict None, row PASSED: the move is then
+    no raise).
     """
 
     policy: AllocPolicy
@@ -386,9 +386,9 @@ def share_in_force(
     evaluation inside the loss event is HOLD with ``loss_event_inactive`` FAILED, as LR-47 reads
     it, and the new c applies at the first evaluation after the release. A ``before`` built under
     the raised policy while the raise waits is a caller error this function cannot detect
-    (``applied`` is at most the c of such a ``before``): c stays clamped either way and only the
-    row differs (PASSED, the move then being no raise). ``applied`` is the c in force before this
-    evaluation as the caller persisted it, never recomputed from ``before``. The row is FAILED
+    (``applied`` is at most the c of such a ``before``): only the hold differs (held False,
+    verdict None, row PASSED: the move is then no raise). ``applied`` is the c in force before
+    this evaluation as the caller persisted it, never recomputed from ``before``. The row is FAILED
     only when the move is held. Template 1.00 / 1.00 / 0.5 with a daily latch: the Champion at
     FULL_LIVE in handover (c 0.5) demoted to CONTROLLED_LIVE (cap 1.00) is at CONTROLLED_LIVE at
     once with c 0.5, and every later evaluation inside the same event keeps c 0.5 because the

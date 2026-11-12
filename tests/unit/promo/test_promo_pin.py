@@ -11,8 +11,8 @@ Two readings of this module are not in the LR-32 table and wait for an owner dec
 module docstring): the ``noworse_metrics`` members cannot be waived (M§37), and the approval tap
 ``promo.require_user_approval`` has an ORDERED row with ON as the tightest member.
 
-Tests added or changed in rounds r3a, r4a and r5b are UNRUN-PENDING-LINUX: no test runs on the
-Windows host.
+Tests added or changed in rounds r3a, r4a, r5b and r6d are UNRUN-PENDING-LINUX: no test runs on
+the Windows host.
 """
 
 import sys
@@ -1214,9 +1214,11 @@ def test_a_waiver_refusal_counts_only_for_the_key_it_names() -> None:
     the test, where the helper of 23cd45a75 (any ``WaiverRefusedError`` counted) classed the
     waivable key as refused. Mutants: the ``pytest.fail`` guard removed (the helper then
     silently returns ``named == key``, False for the foreign key, so the
-    ``pytest.raises(pytest.fail.Exception)`` expectation below turns RED); the helper of
-    23cd45a75 put back (any ``WaiverRefusedError`` returns True without ``pytest.fail``: the same
-    expectation turns RED)."""
+    ``pytest.raises(pytest.fail.Exception)`` expectation below turns RED); the logic of the
+    23cd45a75 helper (any ``WaiverRefusedError`` counted as True) adapted to the ``base``
+    parameter (it returns True for the foreign refusal without ``pytest.fail``: the same
+    expectation turns RED). The verbatim 23cd45a75 helper takes ``(gate, key)`` only, so the
+    three-argument call below would raise ``TypeError`` instead: that is not the mutant named."""
     gate = Gate.PAPER_TO_SHADOW
     protected = "promo.gate.paper_to_shadow.min_trades"
     probed = "promo.gate.paper_to_shadow.max_drawdown_fraction"

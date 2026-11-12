@@ -6,9 +6,11 @@ missing. Its best verdict is READY_FOR_HARDENING: V20 comes next, then the secti
 round and the user's own approval. LIVE is never opened, authorized or implied by this module,
 and a READY_FOR_HARDENING result is DATA, not permission.
 
-The seven items are the plan's GO LIVE deployment checklist (P17 PLAN, FN35), in plan order,
-as the later P17 amendments change them. This is not yet the complete amended checklist: one
-amended clause, the paired-device table (the last paragraph below), is open with Root.
+There are eight items. Items 1-7 are the plan's GO LIVE deployment checklist (P17 PLAN FN35
+:1603-1610), in plan order, as the later P17 amendments change them. Item 8 is the paired-device
+assertion of SI28-R (si-design :2537), appended after them so the seven FN35 items keep their
+plan order. Items 3 and 8 follow the stricter, fail-closed reading; both wait for Root's
+confirmation, and relaxing either needs his recorded decision.
 
 1. 0.3.x in every container. The FN35 text says "both containers"; that two-container prose is
    historical where superseded (P17 PLAN, ROOT/Kimi note). M§79 keeps the separate vps, brain,
@@ -24,34 +26,50 @@ amended clause, the paired-device table (the last paragraph below), is open with
    sbox.sock verb ``mail.send`` to the recipient of sbox's mail identity, and core never sets an
    address (si-design mail identity and the core peer verbs). The core fact therefore means that
    the test message core asked sbox to send was received.
-3. The off-router exports downloaded AND one restore drill passed. P17 AMENDMENT 3 (FN32; si-design
-   backup and C18) adds sbox's own sealed export beside the .tbk1 export, and the vault, with
-   every exchange key in it, now travels only in the sbox export, so both must be downloaded.
-   The plan keeps one restore drill fact. Whether that drill must also exercise
-   ``trader-safebox restore`` is not stated by the amended text and is not decided here.
+3. The off-router exports downloaded AND a restore drill passed for each of them. P17 AMENDMENT 3
+   (FN32 :1942; si-design backup :370 and C18) adds sbox's own sealed export beside the .tbk1
+   export, and the vault, with every exchange key in it, now travels only in the sbox export,
+   so both must be downloaded. The two exports are restored by different routes. A .tbk1 goes
+   through the root wrapper ``trader-vault backup restore <file>`` (P17 :556, :1551; the
+   ``trader-vault`` wrappers run in trader-sbox, si-design :376). The sbox sealed export, which
+   alone carries the vault and every exchange key, goes only through ``trader-safebox
+   restore`` plus his act on the safe-box page (:1942, si-design :370). A drill on one route
+   proves nothing about the other, so both ``tbk1_restore_drill_passed`` and
+   ``sbox_restore_drill_passed`` are required. FN35 itself says "one restore drill passed"
+   (:1606), written when there was one export; requiring one drill per export is the stricter
+   reading, pending Root's confirmation, and relaxing it to one drill needs his recorded
+   decision.
 4. RS8 done or explicitly declined (Q2): ``wizard_model.PeerRecreationState``; PENDING never
    satisfies.
 5. RS7 taken.
 6. NTP synchronized.
 7. The active release hash equals the approved one: both are required, each exactly 64
    lowercase hex characters, compared by exact equality.
+8. The paired-device table holds only his phone (``paired_devices_only_his_phone``). SI28-R
+   (si-design :2537, ADV-12) approves and rejects one SAFE_BOX release on 844 with a test
+   device paired through the root wrapper and then revoked, and says that "the checklist
+   asserts that, before the hardening round, the paired-device table holds only his phone".
+   si-design calls SI28's own record "the exit report" (:2528, written by SI-V :2552), never
+   "the checklist". The checklist evaluated just before the hardening round is this FN35 one
+   (V20 :1602, acceptance :1611), and FN35 runs together with SI28 (P17 AMENDMENT 3 :1951).
+   So this model holds the fact and blocks while any other device, such as a leftover test
+   device that could approve a SAFE_BOX release, is still paired. This fail-closed reading
+   waits for Root's confirmation; if he moves the clause to the SI28 exit report, only this
+   stricter fact is removed.
 
-The drill record holds DR-1..DR-8 and the D1-D6 deployment drills (FN35: "He runs DR-1..DR-8
-and the D1-D6 deployment drills; the results are recorded"). The codes are closed. The plan
-names D4-D6 only inside "D1-D6 deployment drills", so no meaning is attached to any drill code
-here. Every drill appears exactly once; NOT_RUN and FAILED both block.
+The drill record holds DR-1..DR-8 and the D1-D6 deployment drills (FN35 :1601: "He runs
+DR-1..DR-8 and the D1-D6 deployment drills; the results are recorded"). The codes are closed.
+The plan names D4-D6 only inside "D1-D6 deployment drills", so no meaning is attached to any
+drill code here. Every drill appears exactly once; NOT_RUN and FAILED both block.
 
-DR-9 is replaced by DR-9-V (P17 AMENDMENT 2, FN29; MV29). DR-9-V is not a member and is never
-recorded or requested here. FN35 runs together with SI28 (P17 AMENDMENT 3); SI28's drills are
-SI28's own record, not members of this one.
-
-Open with Root, not modelled here: SI28-R (si-design, ADV-12) approves and rejects one SAFE_BOX
-release on 844 with a test device paired through the root wrapper and then revoked, and says
-that "the checklist asserts that, before the hardening round, the paired-device table holds
-only his phone". The amended text does not say whether that is an assertion of this FN35
-checklist (the only checklist set before the hardening round) or SI28-R's own exit record.
-Until Root decides, this model holds no paired-device fact, and a READY_FOR_HARDENING result
-says nothing about the paired-device table: a leftover test device is not excluded by it.
+DR-9 is replaced by DR-9-V (P17 AMENDMENT 2 :1929, FN29; MV29). DR-9-V is not a member and is
+never recorded or requested here. DrillCode D1-D6 are only FN35's "D1-D6 deployment drills":
+DR-9-V's own steps D0-D8 (mv-design :1920-1929; P17 AMENDMENT 2 :1929) are neither recorded
+nor accepted here, although their labels overlap. P17 AMENDMENT 4 (KRAKEN, kr-design
+:2415-2434, which exists only in kr-design) adds "FN35: the rehearsal with four venues" and
+"FN29: DR-9-V for Kraken"; they belong to the rehearsal and to FN29, and neither is a
+checklist item or a drill code here. FN35 runs together with SI28 (P17 AMENDMENT 3 :1951);
+SI28's drills are SI28's own record (its exit report), not members of this one.
 """
 
 from dataclasses import dataclass
@@ -72,7 +90,10 @@ _VERSION_PART_MAX_DIGITS: Final = 5
 
 
 class ChecklistItem(StrEnum):
-    """The seven GO LIVE deployment checklist items; fixed codes, no free text."""
+    """The eight checklist items: FN35's seven in plan order, then SI28-R's paired-device item.
+
+    Fixed codes, no free text.
+    """
 
     RELEASE_0_3_IN_EVERY_CONTAINER = "RELEASE_0_3_IN_EVERY_CONTAINER"
     ROUTER_SCRIPTS_AND_TEST_EMAILS = "ROUTER_SCRIPTS_AND_TEST_EMAILS"
@@ -81,6 +102,7 @@ class ChecklistItem(StrEnum):
     RS7_TAKEN = "RS7_TAKEN"
     NTP_SYNCHRONIZED = "NTP_SYNCHRONIZED"
     ACTIVE_HASH_IS_APPROVED = "ACTIVE_HASH_IS_APPROVED"
+    PAIRED_DEVICES_ONLY_HIS_PHONE = "PAIRED_DEVICES_ONLY_HIS_PHONE"
 
 
 CHECKLIST_ORDER: Final[tuple[ChecklistItem, ...]] = (
@@ -91,6 +113,7 @@ CHECKLIST_ORDER: Final[tuple[ChecklistItem, ...]] = (
     ChecklistItem.RS7_TAKEN,
     ChecklistItem.NTP_SYNCHRONIZED,
     ChecklistItem.ACTIVE_HASH_IS_APPROVED,
+    ChecklistItem.PAIRED_DEVICES_ONLY_HIS_PHONE,
 )
 
 
@@ -200,12 +223,14 @@ class DeployChecklistFacts:
     core_test_email_received: bool
     tbk1_export_downloaded: bool
     sbox_export_downloaded: bool
-    restore_drill_passed: bool
+    tbk1_restore_drill_passed: bool
+    sbox_restore_drill_passed: bool
     peer_recreation: PeerRecreationState
     rs7_taken: bool
     ntp_synchronized: bool
     active_release_hash: str
     approved_release_hash: str
+    paired_devices_only_his_phone: bool
 
     def __post_init__(self) -> None:
         for name in _VERSION_FIELDS:
@@ -231,9 +256,11 @@ _BOOL_FIELDS: Final = (
     "core_test_email_received",
     "tbk1_export_downloaded",
     "sbox_export_downloaded",
-    "restore_drill_passed",
+    "tbk1_restore_drill_passed",
+    "sbox_restore_drill_passed",
     "rs7_taken",
     "ntp_synchronized",
+    "paired_devices_only_his_phone",
 )
 _HASH_FIELDS: Final = ("active_release_hash", "approved_release_hash")
 
@@ -334,8 +361,12 @@ def _scripts_and_emails(facts: DeployChecklistFacts) -> bool:
 
 
 def _exports_and_restore(facts: DeployChecklistFacts) -> bool:
+    """Both exports downloaded and one passed restore drill per export, on its own route."""
     return (
-        facts.tbk1_export_downloaded and facts.sbox_export_downloaded and facts.restore_drill_passed
+        facts.tbk1_export_downloaded
+        and facts.sbox_export_downloaded
+        and facts.tbk1_restore_drill_passed
+        and facts.sbox_restore_drill_passed
     )
 
 
@@ -355,6 +386,10 @@ def _hash_approved(facts: DeployChecklistFacts) -> bool:
     return facts.active_release_hash == facts.approved_release_hash
 
 
+def _paired_devices(facts: DeployChecklistFacts) -> bool:
+    return facts.paired_devices_only_his_phone
+
+
 _CHECKS: Final = MappingProxyType(
     {
         ChecklistItem.RELEASE_0_3_IN_EVERY_CONTAINER: _release_in_every_container,
@@ -364,6 +399,7 @@ _CHECKS: Final = MappingProxyType(
         ChecklistItem.RS7_TAKEN: _rs7,
         ChecklistItem.NTP_SYNCHRONIZED: _ntp,
         ChecklistItem.ACTIVE_HASH_IS_APPROVED: _hash_approved,
+        ChecklistItem.PAIRED_DEVICES_ONLY_HIS_PHONE: _paired_devices,
     }
 )
 

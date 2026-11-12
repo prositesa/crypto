@@ -408,6 +408,42 @@
    "Host tests/architecture on Windows is not clean, for causes outside this change. The sampled measurement showed PermissionError on the --basetemp directory and ModuleNotFoundError for fcntl in the Linux-only src/trader/admin/ctl/market_render_observe.py. Only the Linux legs can qualify it."
   ]
  },
+ "review:p14:r2:p14-rollback-triggers-r2b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/learn_rollback.py",
+    "issue": "In _targets (lines 565-569), RB5 EXECUTION_CHANGES adds the component itself whenever layer is COST_MODEL and it is in probation, whatever its direction. PLAN line 288 defines an L8 TIGHTEN as raising a cost. So when realised cost exceeds 1.5x the model, a probation-stage cost RAISE (Direction.TIGHTEN) is rolled back, which lowers the cost model again, and in the same decision raise_cost_model=True asks for a raise. That contradicts PLAN 5.7 ('ROLLBACK the execution-related change and raise L8'; 'A rollback is a TIGHTEN'): the rollback here is a LOOSEN, and the decision is self-contradictory. The test test_rb5_slippage_part_fires_and_a_cost_model_component_is_its_own_target (tests/unit/learn/test_learn_rollback.py lines 347-358) asserts this wrong behaviour with direction=Direction.TIGHTEN, cost_ratio=2 and rollback_refs == (CHANGE,).",
+    "fix": "Add the COST_MODEL component to the RB5 targets only when it is a cost LOWER, that is a LOOSEN in probation (or more generally, never let RB5 roll back a TIGHTEN). Change the test so a TIGHTEN cost-model component is NOT in rollback_refs while raise_cost_model stays True. Add a LOOSEN cost-model golden that is rolled back, with a mutant that drops the direction check and turns RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_rollback.py",
+    "issue": "ProbationFacts does not refuse inconsistent list membership. If change_ref appears in all_probation_loosens or scope_probation_loosens while its direction is not LOOSEN, or while in_probation is False, the facts are still accepted. RB6/RB7 then roll back the component and give it component_action ROLLBACK even though it is a TIGHTEN or is no longer in probation. Only the converse case (a LOOSEN in probation missing from its scope list) is checked.",
+    "fix": "Refuse change_ref in either LOOSEN list unless direction is LOOSEN and in_probation is True. Likewise refuse change_ref in execution_changes_in_probation when in_probation is False. Add a refusal case per rule, each next to a valid neighbour."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_rollback.py",
+    "issue": "RollbackDecision.complete says 'True only when no fact needed by an applicable trigger was absent'. When one part of RB5 or RB8 fires while its sibling fact is None, _either returns FIRED and the decision is complete=True even though a fact was absent (the test at lines 425-428 confirms this). The behaviour is defensible because the absent fact cannot change the outcome, but the docstring and the decision.missing semantics overstate it.",
+    "fix": "Reword the docstring to 'no applicable trigger's outcome depended on an absent fact'. Alternatively, record the absent part facts separately (for example a missing_facts tuple) so a caller can see them."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_rollback.py",
+    "issue": "quarantine_after_rollbacks only counts events in the trailing window ending at now_ns. PLAN 5.7 quarantines a vector rolled back twice within 30 days 'until its cooldown ends'. A query more than 30 days after the first of the two rollbacks returns quarantined=False even if Core's cooldown is still running. The docstring defers the cooldown to Core, but a False verdict can be misread as 'not quarantined'.",
+    "fix": "Rename or document the verdict as 'quarantine triggered at now', or detect any two same-hash events within 30 days of each other in history (pairwise span) so a later query still reports the quarantine event, leaving its expiry to Core."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/learn/test_learn_rollback.py",
+    "issue": "Only P(rollback | worse by 0.15R) >= 0.95 is in the gate test. The author's own off-suite measurement puts P(false rollback | better by 0.10R) at 0.0825 for sd 0.63 and 0.1175 for sd 0.8, which misses the PLAN acceptance of <= 0.10 at the top of the PLAN's 0.5-0.8R range. The slice allows handing this to LH1, but it is a real acceptance risk that must not be lost. The rows also carry no ReasonCode (ROLLBACK_PAIRED/CUSUM/INCIDENT/TRIP/RUNAWAY, PLAN line 861), although learn_vocab ReasonCode was listed as a contract to read.",
+    "fix": "Record the sd 0.8 false-rollback miss (0.1175 > 0.10) and its parameters in HANDOFF/LH1 as an open acceptance item. Consider mapping each FIRED row to its closed ReasonCode, now or in the LE10 Core slice."
+   }
+  ],
+  "tests_rerun": "Import-origin proof: trader and trader_domain.learn_rollback both resolve inside worktree wf_741a4312-39c-10 at HEAD 5ece13289. pytest tests/unit/learn/test_learn_rollback.py tests/unit/learn/test_learn_static.py: 128 passed in 6.83s. Pre-gate with --base fc30ef24d: GREEN (static); affected set is tests/architecture plus tests/unit/learn/test_learn_rollback.py. The tests/architecture host run, excluding test_ctl_risk_scope.py, gave 1 failed, 1081 passed, 35 deselected, 118 errors. Of the errors, 118 are WinError 5 PermissionError on the scratch basetemp and 1 is a missing fcntl module (Windows host). The 1 failure is in test_venue_static, on a binance mapping. No failure or error mentions learn_rollback, so the host architecture leg is inconclusive and its focused leg still needs the Linux receipt run. No Docker, router or network was used, and nothing was committed."
+ },
  "review:p14:r2:p14-gate-properties-r2c": {
   "verdict": "FINDINGS",
   "findings": [
@@ -443,5 +479,41 @@
    }
   ],
   "tests_rerun": "Import origin: C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_741a4312-39c-11\\src\\trader\\__init__.py (worktree). pytest tests/unit/learn/test_learn_properties_adapt.py: 10 passed in 40.00s (55 s wall). Pre-gate base fc30ef24d to HEAD 24a036d5c: GREEN (static), with 1 affected path. Probe of the actual values: CC1 eb 0.0075, lcb 0.5125, capped True. MT1 split 0, with 5 unsplit cells crossed; the largest cell log-e is 3.13 and the largest reachable in 12 obs is 4.25, against thresholds 3.00/4.09/4.79. CC2 power 0.57 against computed 0.578; unsplit 0.8675 against 0.869. IND1 by episode 0, by trade 0.21; the largest reachable log-e in 10 obs is 3.50."
+ },
+ "review:p14:r2:p14-learn-memory-r2d": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/learn_memory.py",
+    "issue": "MemoryRecord never ties sample_size and wins to the LONG window's n_eff, so a record built from a tiny sample shows numbers as if it were certain. M§41 says 'If sample insufficient: INSUFFICIENT DATA. Do not pretend certainty', and the author says the validator 'refuses forged estimates'. Measured: build_record(40, sample_size=2, wins=2), which goes through memory_record() and MemoryRecord validation, is accepted as status ESTIMATED with win_rate 1.000000000000, confidence_lower 0.549 and LONG n_eff 40. The status comes only from windows[0].status, whose n_eff comes from caller weights that have no link to sample_size. A Kish n_eff can never be larger than the number of observations.",
+    "fix": "In MemoryRecord._honest (and so in memory_record), refuse ESTIMATED when sample_size < MIN_MEMORY_N_EFF, or require every window's n_eff to be <= sample_size, or both. Or make the record INSUFFICIENT_DATA when either rule fails. Add a forged-record control row (sample 2, LONG n_eff 40) that the real model refuses and the lax mutant accepts."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_memory.py",
+    "issue": "V1 computes the p-value from a mean that _mean already rounded to 1e-12, but compares it with the draws at full precision. When rounding goes up, a draw that equals the true mean is no longer counted as >= the mean, so p comes out slightly too small (anti-conservative). This only happens at sub-1e-12 ties, but V1 is called exact.",
+    "fix": "Compute the discovery and confirmation means for empirical_p exactly (Fraction, or LEARN_CTX without quantize), and quantize only the value that goes into PatternResult."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_memory.py",
+    "issue": "V0 independence only checks events of the same symbol. Events on different symbols at the same timestamp count as independent (for example a BTC, ETH and SOL move at the same instant), even though M§43 says correlated crypto moves are not independent. The independence check is also never applied across the discovery/confirmation boundary.",
+    "fix": "Record this limitation in the docstring, or add a cross-symbol clustering rule set by the caller (for example a minimum spacing across all symbols), and check spacing across the registration boundary."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_memory.py",
+    "issue": "_lesson_text and the Lesson.text annotation re-implement brain_pack.LessonText (StrictStr, 1..MAX_LESSON_CHARS, AfterValidator(_printable_ascii)) instead of reusing it. The two can drift apart if brain_pack's lesson rule changes.",
+    "fix": "Annotate Lesson.text with brain_pack.LessonText and drop the local _lesson_text and _PRINTABLE_* constants. Keep the 300/301 cap control and the ASCII controls."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_memory.py",
+    "issue": "For an ESTIMATED window, WindowEstimate._honest only checks lower <= mean <= upper and the half-width. A forged interval that is not centred on the mean is accepted (for example mean 0.2, lower 0.19, upper 0.9 with n_eff 40). It is also never checked that n_eff is None or a number when the status is INSUFFICIENT_DATA.",
+    "fix": "Require upper - mean == mean - lower (both are quantized by bounds()), or document that the caller supplies the interval as is."
+   }
+  ],
+  "tests_rerun": "Import origin: trader.__file__ points to the worktree, C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_741a4312-39c-12\\src\\trader\\__init__.py. Host pytest of tests/unit/learn/test_learn_memory.py and tests/unit/learn/test_learn_static.py: 64 passed. Pre-gate with --base fc30ef24d: GREEN (static); affected set: tests/architecture and tests/unit/learn/test_learn_memory.py. Host tests/architecture on Windows: 1113 passed, 2 failed, 120 errors. The 2 failures and 120 errors look environmental. Measured: test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter fails with ModuleNotFoundError 'fcntl' (src/trader/store/writer_lock.py); the earlier -x run stopped on a PermissionError in pathlib. Neither failure touches the two new files. Not measured: why test_venue_static's binance-mapping test failed, and the 120 errors. The architecture leg must run on the Linux legs. Probe for the MAJOR finding: build_record(40, sample_size=2, wins=2) gives ESTIMATED with win_rate 1.000000000000."
  }
 }

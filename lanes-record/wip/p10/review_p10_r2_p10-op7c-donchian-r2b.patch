@@ -1,0 +1,17 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/scan_features.py b/src/trader_domain/scan_features.py
+index b28218fdf..1b54e77ac 100644
+--- a/src/trader_domain/scan_features.py
++++ b/src/trader_domain/scan_features.py
+@@ -1596,9 +1596,9 @@ def _donchian_window(
+     price kind, opening exactly one bar length apart and ending at the evaluated bar.
+     """
+     head = [bar for bar in bars if bar.open_time_ms <= evaluated_open_ms]
+-    if len(head) < DONCHIAN_BARS + 1:
++    if len(head) < DONCHIAN_BARS:
+         return None
+-    window = tuple(head[-(DONCHIAN_BARS + 1) :])
++    window = tuple(head[-(DONCHIAN_BARS) :])
+     evaluated = window[-1]
+     length = timeframe.milliseconds
+     for offset, bar in enumerate(reversed(window)):

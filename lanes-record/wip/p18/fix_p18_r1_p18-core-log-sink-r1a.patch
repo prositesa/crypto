@@ -1,4 +1,29 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
+From 49b735f5b138daf0122d175328c6e1adc6bd1df8 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 18:42:07 +0300
+Subject: [PATCH] fix(obs): reentrant writer lock so a same-thread nested
+ diagnostic cannot deadlock
+
+Measured cause: RedactingWriter.write held a non-reentrant threading.Lock around
+stream.write/flush. A diagnostic raised on the same thread inside that write (an
+unraisable __del__ collected by GC inside the write, or a warning logged by the
+stream) re-entered writer.write and blocked on the same Lock forever. The review
+repro and the new test's faulthandler dump both show log_sink.py 'with self._lock'
+in the nested unraisablehook/emit called from inside the outer self._stream.write.
+
+Fix: threading.RLock, as the stdlib logging handlers use.
+
+Test: test_a_same_thread_diagnostic_inside_the_stream_write_does_not_deadlock
+[unraisable, log] runs a child through run_bounded with a test-owned faulthandler
+watchdog. Host (Windows): RED with Lock (2 failed, dump at the lock), GREEN with
+RLock; tests/security/test_log_sink.py 325 passed. Linux legs not run here.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader/obs/log_sink.py      |  6 +++-
+ tests/security/test_log_sink.py | 50 +++++++++++++++++++++++++++++++++
+ 2 files changed, 55 insertions(+), 1 deletion(-)
+
 diff --git a/src/trader/obs/log_sink.py b/src/trader/obs/log_sink.py
 index 045d412a7..d4ce8a6b3 100644
 --- a/src/trader/obs/log_sink.py
@@ -74,9 +99,12 @@ index fbf11b202..c1573611f 100644
 +    assert "WARNING outer: outer-record\n" in written
 +    nested = "RuntimeError: nested-unraisable" if mode == "unraisable" else "nested: nested-log"
 +    assert nested in written
-diff --git a/tmpaeaeep2o b/tmpaeaeep2o
+-- 
+2.56.0.windows.3
+
+diff --git a/tmpf57dfq3i b/tmpf57dfq3i
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpvtsacnwc b/tmpvtsacnwc
+diff --git a/tmpy4lfr_a0 b/tmpy4lfr_a0
 new file mode 100644
 index 000000000..e69de29bb

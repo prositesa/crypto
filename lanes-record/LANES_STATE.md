@@ -1,6 +1,6 @@
 # Claude 85437152 agent lanes: state record
 
-Refreshed 2026-11-12 15:38 UTC. 195 agents finished, 39 running or cut off, 69 branches on origin. P5 PRIMARY receiver branch `claude/p5-primary-receiver` on origin: `068af6d7f2bf95856a541e90602cf1da5a7828f7`.
+Refreshed 2026-11-12 15:49 UTC. 212 agents finished, 34 running or cut off, 79 branches on origin. P5 PRIMARY receiver branch `claude/p5-primary-receiver` on origin: `068af6d7f2bf95856a541e90602cf1da5a7828f7`.
 
 This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How to read it and how to continue a lane from its exact stopping point: README.md in this folder. Evidence level of every lane: Windows host pytest and the pre-gate static part only; nothing merged to main, no Docker leg, no native run.
 
@@ -30,6 +30,7 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
 
 ## p7  (runs wf_1bf8a0ce-214, wf_b7dd4c06-4ce)
 - Lane branch `claude/p07-lane` on origin: `a4f6a98b7a7c513fc056a50cda0bfb471fdc2f8c`
+  - slice branch `claude/p07-b12-runbook-r2b` `c1888dceac25`
   - slice branch `claude/p07-bundle-bindings-r1a` `b96c633711aa`
   - slice branch `claude/p07-bundle-verify-r1b` `0597ffa884cd`
 - `plan:p07:r1`: DONE
@@ -53,7 +54,8 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
 - `integrate:p07:r1`: DONE; pushed=True; merged=['claude/p07-bundle-bindings-r1a', 'claude/p07-bundle-verify-r1b']
 - `plan:p07:r2`: DONE
 - `build:p07:r2:p07-bundle-identity-r2a`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_b7dd4c06-4ce-4 (exists=True)
-- `build:p07:r2:p07-b12-runbook-r2b`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_b7dd4c06-4ce-5 (exists=True)
+- `build:p07:r2:p07-b12-runbook-r2b`: DONE; branch=claude/p07-b12-runbook-r2b; head_sha=c1888dceac250c97560c20ec2ec02053338b8697; pushed=True
+- `review:p07:r2:p07-b12-runbook-r2b`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_b7dd4c06-4ce-6 (exists=True)
 - Latest planner status: Lane claude/p07-lane is at a4f6a98b7 (round-1 merges 7a17d9c6b r1a and a4f6a98b7 r1b on base 1739fe179). Compared with main, the lane adds only scripts/deploy/build_claude_bundle.py (Codex e8679f09a, sha256 d556f39f), scripts/deploy/verify_claude_bundle.py (ba1148336 + 0597ffa88), their two test modules and docs/evidence/phase-7/report.md (the AGENTS/HANDOFF/spec differences are main moving ahead). Delivered and host-measured on Windows only: the fixed-pin offline builder; producer-to-B5-spec and producer-to-safe-box-decider bindings; a real offline two-build proof (bundle_sha256 927905999a..., identical twice, Windows x86_64 host only); and the offline verifier (74 host passes; with the builder tests 103 passed and 2 failed, the existing symlink tests test_symlink_inputs_are_refused[manifest|artifact] failing with WinError 1314). The L0 Claude pieces are already on main: brain_cli parse
   - remaining [BUILDABLE_NOW] B10 bundle identity: the builder reports the encoder-independent tar_bytes/tar_sha256 that the verifier already uses, and the logical trader.cli-tree.v1 mode 0755 vs installed 0555 mismatch is measured and resolved or recorded; the report records the verifier and the cross-zlib finding | blocked by: 
   - remaining [BUILDABLE_NOW] B12 dress-rehearsal and rollout runbook draft plus user-act checklist (BR0-BR5, Claude bundle 250,798,072 B already downloaded, sign-in, enable, model, ramp), reconciled with the later rule that forbids emulated arm64 (AGENTS.md 'Testing on the router') and with SOLO/target-container rules; kept as  | blocked by: 
@@ -92,7 +94,7 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
   - remaining [BLOCKED] COMPONENT-PHASE-EXIT-20261108 obligations, full x86/ARM gates, integrated review, merge, release, formal Phase 8 acceptance | blocked by: Every item above plus accepted Phases 5, 6 and 7; gates, merge and deployment are not part of this lane
 
 ## p9  (runs wf_44d42c90-935, wf_d02b348a-16c)
-- Lane branch `claude/p09-lane` on origin: `8e709fbb4537e9b49193ec1258cde959422e87a1`
+- Lane branch `claude/p09-lane` on origin: `4d99736c9184055370ede09994d6c979f09d3f9a`
   - slice branch `claude/p09-discussion-material-r1d` `60bb7ee8411e`
   - slice branch `claude/p09-family-voting-units-r1c` `6ce5cc86b1c3`
   - slice branch `claude/p09-outcome-labels-r1a` `b1e2d2491912`
@@ -203,9 +205,12 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
 ## p11  (runs wf_56aceace-d02, wf_4816961f-339)
 - Lane branch `claude/p11-lane` on origin: `8f1bd405ee2e2e75f98ea56e476dfc12d7d8cb7a`
   - slice branch `claude/p11-cluster-binding-r1c` `45cf6e58d41e`
+  - slice branch `claude/p11-entry-profile-r2c` `22f0aced424e`
   - slice branch `claude/p11-exit-scenarios-r1d` `81f59e34073b`
+  - slice branch `claude/p11-facts-assembly-r2a` `4f3f7665196f`
   - slice branch `claude/p11-liq-binding-r1a` `0b5acc57b240`
   - slice branch `claude/p11-manage-params-r1b` `75c6f0b406a8`
+  - slice branch `claude/p11-review-v1-r2b` `7ea5d066306f`
 - `plan:p11:r1`: DONE
 - `build:p11:r1:p11-liq-binding-r1a`: DONE; branch=claude/p11-liq-binding-r1a; head_sha=0b5acc57b240c86a874273dca8dd3cc062a9ade9; pushed=True
 - `build:p11:r1:p11-manage-params-r1b`: DONE; branch=claude/p11-manage-params-r1b; head_sha=bf805af05; pushed=True
@@ -250,10 +255,13 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
   - finding MINOR: Linked COIN-M detection relies on the P4 row shape (delta != notional, documented on Exposure), not on the instrument's quantity_unit. This is correct for every current P4 producer (book_exposures, risk_aggregate/risk_verify scale both fields identically). If a future producer rescales delta on a POSITION row, a linear leg would be silently treated as linked, which is safe but would lose reduction
 - `integrate:p11:r1`: DONE; pushed=True; merged=['claude/p11-liq-binding-r1a (0b5acc57b)', 'claude/p11-manage-params-r1b (75c6f0b40)', 'claude/p11-cluster-binding-r1c (45cf6e58d)', 'claude/p11-exit-scenarios-r1d (81f59e340)']
 - `plan:p11:r2`: DONE
-- `build:p11:r2:p11-facts-assembly-r2a`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-6 (exists=True)
-- `build:p11:r2:p11-review-v1-r2b`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-7 (exists=True)
-- `build:p11:r2:p11-entry-profile-r2c`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-8 (exists=True)
+- `build:p11:r2:p11-facts-assembly-r2a`: DONE; branch=claude/p11-facts-assembly-r2a; head_sha=4f3f7665196f5f5c2a9fb3f676e42eeec11bb279; pushed=True
+- `build:p11:r2:p11-review-v1-r2b`: DONE; branch=claude/p11-review-v1-r2b; head_sha=7ea5d066306fd4bef71b0d6dee4bdaa3c61487b3; pushed=True
+- `build:p11:r2:p11-entry-profile-r2c`: DONE; branch=claude/p11-entry-profile-r2c; head_sha=22f0aced424e95ac9bdb7313e1de112fcd43b4e4; pushed=True
 - `build:p11:r2:p11-campaign-paths-r2d`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-9 (exists=True)
+- `review:p11:r2:p11-review-v1-r2b`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-10 (exists=True)
+- `review:p11:r2:p11-entry-profile-r2c`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-11 (exists=True)
+- `review:p11:r2:p11-facts-assembly-r2a`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-12 (exists=True)
 - Latest planner status: Lane head 8f1bd405e merges the four round-1 slices onto the PR28 base a578b26f4 (codex/p11-position-management, an ancestor of the head): - r1a: liquidation binding plus M10-43 (manage_liquidation.py). - r1b: ParamSpecs for 5 of the 11 numeric keys (manage_params.py). - r1c: PM-7/PP-9 from P4 BookMetrics (manage_cluster.py). - r1d: OP16 exit-scenario goldens and mutants through PositionManager's ports (test_manager_scenarios.py).  OP15 L0 is substantially built: - PP-1..PP-9 exist (test_position_properties.py, test_cluster_binding.py). - Every mutation M10-29..M10-44 has a named test (grep of tests/unit/position). - The M22/M23 pins are in test_manage_vocab.py.  OP16 exists as PositionManager (src/trader/positions/manager.py), with the runtime and scenario goldens. What is not built: anything that assembles ManageFacts from P4 and market inputs. ManagementEvent.facts is caller-supplied (
   - remaining [BUILDABLE_NOW] OP15/OP16: assemble ManageFacts from P4 and market inputs. A producer calls liquidation_reading/liquidation_after_funding and bind_cluster, and fails closed when an isolated-futures liquidation reading or the cluster binding is unknown. M10-43 at runtime: a FUNDING event through PositionManager reco | blocked by: 
   - remaining [BUILDABLE_NOW] OP17: an L0 ReviewV1 parser/validator (plan 6.10, PLAN.md:1495-1500) that maps onto manage_vocab.ReviewDirective. It refuses ADD, widening, a horizon field, an unknown or stale pack_ref (M10-42) and an unknown trade_ref. | blocked by: 
@@ -272,8 +280,11 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
 
 ## p12  (runs wf_1113ccb0-cc2, wf_fa724d37-ce8)
 - Lane branch `claude/p12-lane` on origin: `8d87c81bc64d39c4146c54c4a4eaa5777fc2cbe9`
+  - slice branch `claude/p12-cost-table-r2c` `38a9fcdf0006`
   - slice branch `claude/p12-epochs-r2d` `e9dde608f1d0`
+  - slice branch `claude/p12-fill-model-r2a` `50406f160f08`
   - slice branch `claude/p12-import-plan-r1c` `a15727e01ddf`
+  - slice branch `claude/p12-importer-r2b` `7a3fba53e37d`
   - slice branch `claude/p12-lab-gate-r1a` `f25c61e24607`
   - slice branch `claude/p12-lab-static-r1d` `4e4f5a9c96d6`
   - slice branch `claude/p12-replay-loop-r1b` `54152b30702f`
@@ -321,10 +332,18 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
 - `integrate:p12:r1`: DONE; pushed=True; merged=['claude/p12-lab-gate-r1a', 'claude/p12-import-plan-r1c']
 - `plan:p12:r2`: DONE
 - `build:p12:r2:p12-fill-model-r2a`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_fa724d37-ce8-5 (exists=True)
-- `build:p12:r2:p12-importer-r2b`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_fa724d37-ce8-6 (exists=True)
-- `build:p12:r2:p12-cost-table-r2c`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_fa724d37-ce8-7 (exists=True)
+- `build:p12:r2:p12-importer-r2b`: DONE; branch=claude/p12-importer-r2b; head_sha=7a3fba53e37ddd52a1a5b1da23ce7c64445cb7da; pushed=True
+- `build:p12:r2:p12-cost-table-r2c`: DONE; branch=claude/p12-cost-table-r2c; head_sha=38a9fcdf0006a31b4d85e9623a346e8bffeac5ef; pushed=True
 - `build:p12:r2:p12-epochs-r2d`: DONE; branch=claude/p12-epochs-r2d; head_sha=e9dde608f1d0514631b0309be673cec8b3be565d; pushed=True
-- `review:p12:r2:p12-epochs-r2d`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_fa724d37-ce8-9 (exists=True)
+- `review:p12:r2:p12-epochs-r2d`: DONE; verdict=CLEAN
+  - finding MINOR: A facts-only key without onboard_ns is silently dropped from the output, including a SETTLING (delisted) listing, and _bounds returns None. A delisted exchangeInfo row with no archive folder therefore vanishes with no refusal. That is a silent survivorship hole of the M12-10 kind, even though real Binance rows normally carry onboardDate. Probe: build_epochs((), (ListingFacts(..., SETTLING, observe
+  - finding MINOR: The docstring and summary say inconsistent inputs are refused with EpochError. But native_decimal raises TypeError for a non-Decimal volume, close or multiplier (probe: BarSummary(0, 1.0, 1, D(1)) raised TypeError), and that error escapes as TypeError. NaN raises ValueError, which is not EpochError.
+  - finding MINOR: build_epochs accepts exactly one ListingFacts row per key and emits at most one epoch per key. PLAN 4.7 defines the universe as the union of exchangeInfo snapshots (daily snapshots), and DataManifest allows several non-overlapping epochs per key. The caller must reduce many snapshots to one row, and nothing says which row. A same-name relist after a known delivery is clipped away rather than given
+  - finding MINOR: onboardDate is ignored whenever traded bars exist. The code never checks that onboard_ns is consistent with the first traded bar: a first trade before onboardDate is accepted silently. The plan reads 'first bar with volume > 0 (or onboardDate)'.
+  - finding MINOR: Two of the six mutants change inputs or outputs from the test side instead of changing a guard of the subject. The determinism mutant wraps build_epochs and reorders its output. The first SETTLED mutant merges folders before calling the subject. Removing either sort inside build_epochs alone is an equivalent mutant, because the key iteration is already sorted by key.text, which is the epoch_id pre
+  - finding MINOR: The plan's LA-7 test reads 'selected when its rule fires'. The test only checks membership in universe_at while the symbol is listed; no selection rule is exercised. That is acceptable for this epoch slice, but LA-7 is not fully closed by it.
+- `review:p12:r2:p12-importer-r2b`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_fa724d37-ce8-10 (exists=True)
+- `review:p12:r2:p12-cost-table-r2c`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_fa724d37-ce8-11 (exists=True)
 - Latest planner status: Lane head 8d87c81bc (origin/claude/p12-lane) holds the PR28 base: BT1 vocabulary (replay_events with AvailabilityPolicy and event_order_key, data_manifest, lab_rng, lab_records, lab_spec), BT2 (bar_chunk, archive_paths, parse_archive with tests/unit/binance/test_parse_archive.py), BT3 tape_import, the BT6 read-only universe lookup and coverage_estimate, BT7 lab_stats and lab_splits, and the BT9 L0 cost_model and latency_model. On top of that it has the round-1 merges: BT13 L0 lab_gate (f25c61e24, merged in 32ac87147, review CLEAN) and the BT5 pure DownloadPlan (f068fff09 + a15727e01, merged in 8d87c81bc).  Two branches are not merged: - claude/p12-replay-loop-r1b (54152b307, the BT11 ReplayLoop) is RED on tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty, because trader_lab is a closed package. Opening it needs edits to scope.py and test_tripwires.py, 
   - remaining [BLOCKED] BT0 rest: PHASE_12/13_PACKAGES and grants in scope.py, PINNED_PHASE_12/13_RESTRICTED in test_tripwires.py, pyproject contracts AR-D-01-L0-NONUMPY / AR-P-12-LAB-NONET / LAB-EXACT / SIM / AR-P-13-SHADOW with fixtures in contracts.py, docs/ARCHITECTURE.md AR-R-02(e)/AR-P-12/13/AR-S-21/22 rows | blocked by: shared/forbidden files: tests/architecture/rules/scope.py, test_tripwires.py and contracts.py are changed on open codex/p5-* branches (open_branch_files.txt); pyproject.toml is forbidden; architecture
   - remaining [BLOCKED] BT0 LAB-1/3/5/6 static rules (claude/p12-lab-static-r1d, 844c7af19 + 4e4f5a9c9): review and merge into claude/p12-lane | blocked by: lane integration step, not a build: needs the r1d review verdict, which round 1 did not record here. Its rules have no trader_lab subject until the package is opened
@@ -349,7 +368,7 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
   - remaining [BLOCKED] Phase 12 acceptance: x86 full gate, router A/B, mutations, integrated review, merge to main | blocked by: not part of this lane (router/native runs, merges and user acts are excluded); needs the Phase 5/6 closure first
 
 ## p13  (runs wf_f0e9d059-599, wf_8c5ca986-6d4)
-- Lane branch `claude/p13-lane` on origin: `a98aaf3d6cede39e3219c00a5f4e577632540a85`
+- Lane branch `claude/p13-lane` on origin: `1c9ce903961014bad3764fe8c5b5df2482626768`
   - slice branch `claude/p13-bt17-latency-kernel-r1a` `d2bcf49bf597`
   - slice branch `claude/p13-bt19-fill-calibration-kernel-r1b` `62695c22a6eb`
   - slice branch `claude/p13-bt21-live-ladder-kernel-r1d` `6b03d76ddc5d`
@@ -376,7 +395,8 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
   - finding MINOR: RECON_CLEAN is only the span from recon_clean_since_exchange_ms to recon_last_clean_exchange_ms. Nothing ties that run to the current paper window: a clean run that ended weeks before last_paper_activity_exchange_ms still passes. The same gap applies to activity_day_indexes, which are never checked against the first/last paper activity span.
   - finding MINOR: ReadinessItemResult does not validate the types of its fields. Plain str values pass the verdict's order and reason checks, because StrEnum compares equal to str. A forged verdict of str rows comes out as UNKNOWN, never PASS, so this fails safe, but the record accepts values outside its enums.
   - finding MINOR: The facts carry no flag saying the LCB95 input was computed at calibrated costs, so the plan's 'LCB95 >= 0 at calibrated costs' condition is a caller convention only. The module also defines its own EXCHANGE_DAY_MS (86_400_000) next to the existing trader_domain.brain_targets.DAY_MS and clock.SECONDS_PER_DAY.
-- `integrate:p13:r1`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-6 (exists=True)
+- `integrate:p13:r1`: DONE; pushed=True; merged=['claude/p13-bt17-latency-kernel-r1a', 'claude/p13-bt19-fill-calibration-kernel-r1b', 'claude/p13-bt21-readiness-kernel-r1c', 'claude/p13-bt21-live-ladder-kernel-r1d']
+- `plan:p13:r2`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-7 (exists=True)
 - Latest planner status: Round 1 setup done: origin/claude/p13-lane did not exist; created from origin/main a98aaf3d6 and pushed (verified by ls-remote). No saved Phase 13 branch exists (git log --all finds no commit for any of the four proposed files; ls-remote claude/p13* was empty before).  Phase 13 (BT17-BT22 + BH1-BH7, PLAN.md:1219-1360 and section 7) has nothing on main and nothing on the lane. The scout seed was verified against source: src/trader/learn holds only __init__.py; src/trader_lab only __init__.py/py.typed; src/trader/adapters/paper has only the v1 files (gap_replay, market, settings, state, venue, wire); contracts the kernels read exist on main (market_quality.py:973 nearest_rank_percentile, :1122 corrected_lag_ms; clock.py:35 NS_PER_MS, :376 OffsetEstimate, :399 usable_for_signing; canonical_json.py:139/157). Prerequisites not on main: Phase 12 L0 (latency_model.py, cost_model.py, lab_*.py) a
   - remaining [BUILDABLE_NOW] BT17a: L0 write-path and stream-lag measurement kernel (probe sample validation, schedule/weight accounting, offset-corrected lag in exact ns, nearest-rank summaries, measurement digest) | blocked by: 
   - remaining [BUILDABLE_NOW] BT19a: L0 fill-calibration kernel (bucket key, signed residual in bps, haircut=max(0,UCB95) from 30 fills with UCB supplied as input, TIGHTEN-at-once, lowering rule >=200 fills / CS upper bound below model / max -10% per 7 days, label transitions UNCALIBRATED->CALIBRATED_PRELIVE->CALIBRATED_LIVE, ah | blocked by: 
@@ -419,15 +439,27 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
 - `build:p14:r2:p14-rollback-triggers-r2b`: DONE; branch=claude/p14-rollback-triggers-r2b; head_sha=5ece13289de6f57bf1a62172900ec1b7d25f69bd; pushed=True
 - `build:p14:r2:p14-gate-properties-r2c`: DONE; branch=claude/p14-gate-properties-r2c; head_sha=24a036d5c57742ed6b14d805a5179d454a4e37a4; pushed=True
 - `build:p14:r2:p14-learn-memory-r2d`: DONE; branch=claude/p14-learn-memory-r2d; head_sha=ad7d7966e7fb84a0236e9a002a939a1c7b94a151; pushed=True
-- `review:p14:r2:p14-rollback-triggers-r2b`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-10 (exists=True)
+- `review:p14:r2:p14-rollback-triggers-r2b`: DONE; verdict=FINDINGS
+  - finding MAJOR: In _targets (lines 565-569), RB5 EXECUTION_CHANGES adds the component itself whenever layer is COST_MODEL and it is in probation, whatever its direction. PLAN line 288 defines an L8 TIGHTEN as raising a cost. So when realised cost exceeds 1.5x the model, a probation-stage cost RAISE (Direction.TIGHTEN) is rolled back, which lowers the cost model again, and in the same decision raise_cost_model=Tru
+  - finding MINOR: ProbationFacts does not refuse inconsistent list membership. If change_ref appears in all_probation_loosens or scope_probation_loosens while its direction is not LOOSEN, or while in_probation is False, the facts are still accepted. RB6/RB7 then roll back the component and give it component_action ROLLBACK even though it is a TIGHTEN or is no longer in probation. Only the converse case (a LOOSEN in
+  - finding MINOR: RollbackDecision.complete says 'True only when no fact needed by an applicable trigger was absent'. When one part of RB5 or RB8 fires while its sibling fact is None, _either returns FIRED and the decision is complete=True even though a fact was absent (the test at lines 425-428 confirms this). The behaviour is defensible because the absent fact cannot change the outcome, but the docstring and the 
+  - finding MINOR: quarantine_after_rollbacks only counts events in the trailing window ending at now_ns. PLAN 5.7 quarantines a vector rolled back twice within 30 days 'until its cooldown ends'. A query more than 30 days after the first of the two rollbacks returns quarantined=False even if Core's cooldown is still running. The docstring defers the cooldown to Core, but a False verdict can be misread as 'not quaran
+  - finding MINOR: Only P(rollback | worse by 0.15R) >= 0.95 is in the gate test. The author's own off-suite measurement puts P(false rollback | better by 0.10R) at 0.0825 for sd 0.63 and 0.1175 for sd 0.8, which misses the PLAN acceptance of <= 0.10 at the top of the PLAN's 0.5-0.8R range. The slice allows handing this to LH1, but it is a real acceptance risk that must not be lost. The rows also carry no ReasonCode
 - `review:p14:r2:p14-gate-properties-r2c`: DONE; verdict=FINDINGS
   - finding MAJOR: Gate-profile budget is broken, and the author admits it. The docstring measures about 112,000 EB updates (CC1 40,000 + CC2 53,953) plus 20,000 e-LOND advances. My rerun of this file alone took 40.0 s of calls (55 s wall). The slice goal requires 'about 50,000 kernel updates per leg', citing sizes.py and PLAN section 14. PLAN line 1594 puts kernel statistics at about 5-15 s, and line 1599 targets a
   - finding MAJOR: The MT1 split case cannot really fail, so it does not test multiplicity over 200 null cells. Measured: each cell is the max log-e over only 12 observations. The largest log-e possible in 12 observations (all x=1) is 4.25, while the e-LOND thresholds are ln(20)=3.00 at j=1, 4.09 at j=2 and 4.79 at j=3. Positions 3-200 can therefore never pass whatever the budget does. Over all 400 pool cells the ac
   - finding MAJOR: The IND1 passing case is close to vacuous, and its mutant comparison mixes up horizon with dependence. The by-episode world has only 10 observations. The largest log-e reachable in 10 steps (all x=1) is 3.50, barely above the alpha_1 threshold of 3.00, and the measured rate is 0. Almost any process, including one that mishandles the clustering, would pass. The LM07 mutant (by trade, measured 0.21)
   - finding MINOR: The CC1 limit is hardcoded at 0.08, and sizes.WorldSizes.eb_null_limit is ignored. Under the thorough profile (eb_null_limit 0.06, 4,000 reps), the test still asserts the gate limit.
   - finding MINOR: CC2 compares against a figure the author derived from a Brownian approximation plus a Siegmund overshoot, not against a plan or product figure. The author disclosed this. Measured: power 0.57 against a computed 0.578, and the LM08 mutant gives 0.8675. The plan's paired SIM median (about 110) is not reproduced; the measured value is about 144. That discrepancy is not recorded anywhere in the plan o
-- `review:p14:r2:p14-learn-memory-r2d`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-12 (exists=True)
+- `review:p14:r2:p14-learn-memory-r2d`: DONE; verdict=FINDINGS
+  - finding MAJOR: MemoryRecord never ties sample_size and wins to the LONG window's n_eff, so a record built from a tiny sample shows numbers as if it were certain. M§41 says 'If sample insufficient: INSUFFICIENT DATA. Do not pretend certainty', and the author says the validator 'refuses forged estimates'. Measured: build_record(40, sample_size=2, wins=2), which goes through memory_record() and MemoryRecord validat
+  - finding MINOR: V1 computes the p-value from a mean that _mean already rounded to 1e-12, but compares it with the draws at full precision. When rounding goes up, a draw that equals the true mean is no longer counted as >= the mean, so p comes out slightly too small (anti-conservative). This only happens at sub-1e-12 ties, but V1 is called exact.
+  - finding MINOR: V0 independence only checks events of the same symbol. Events on different symbols at the same timestamp count as independent (for example a BTC, ETH and SOL move at the same instant), even though M§43 says correlated crypto moves are not independent. The independence check is also never applied across the discovery/confirmation boundary.
+  - finding MINOR: _lesson_text and the Lesson.text annotation re-implement brain_pack.LessonText (StrictStr, 1..MAX_LESSON_CHARS, AfterValidator(_printable_ascii)) instead of reusing it. The two can drift apart if brain_pack's lesson rule changes.
+  - finding MINOR: For an ESTIMATED window, WindowEstimate._honest only checks lower <= mean <= upper and the half-width. A forged interval that is not centred on the mean is accepted (for example mean 0.2, lower 0.19, upper 0.9 with n_eff 40). It is also never checked that n_eff is None or a number when the status is INSUFFICIENT_DATA.
 - `fix:p14:r2:p14-gate-properties-r2c`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-13 (exists=True)
+- `fix:p14:r2:p14-learn-memory-r2d`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-14 (exists=True)
+- `fix:p14:r2:p14-rollback-triggers-r2b`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-15 (exists=True)
 - Latest planner status: The lane head is fc30ef24d (origin/claude/p14-lane, checked with git rev-parse). Round 1 built only the pure S1 part of LE10. It added src/trader_domain/learn_gate.py with GatePolicy, PairedEpisode, paired_d/paired_x, next_variants, robustness and evaluate_study. Commits 353bacbb8 and c44ae4219, merged as fc30ef24d. Host only: tests/unit/learn gave 544 passed. The plan's LE10 file list (.cache/learning-design/PLAN.md lines 1303-1344) still has these pure pieces left: the S2 PAPER stage, rollback_triggers (PLAN 5.7, lines 568-590), the change-point exception and the bound-neighbour case of the robustness checks, and the CC1/CC2/MT1/IND1 property tests. LE11 (PLAN lines 1346-1378) has pure pieces that are BUILDABLE as new L0 modules: the lesson ladder, the V0-V5 pattern-discovery statistics and a MemoryRecord model. The rest of LE10/LE11 is BLOCKED by earlier phases or other owners. Blocke
   - remaining [BUILDABLE_NOW] LE10 learn_gate part 2: S2 PAPER stage verdict (PLAN 5.5 table, lines ~523-529), the change-point exception of the long/recent check, the plateau case at a grid bound, and the ESTIMATE-feature 2x episode rule (PLAN 5.6 last line) | blocked by: 
   - remaining [BUILDABLE_NOW] LE10 rollback_triggers RB1-RB10 as a pure evaluator over supplied facts (PLAN 5.7), with component-wise ROLLBACK/THROTTLE/OFF/PAUSE actions and the twice-in-30-days quarantine-by-hash rule | blocked by: 
@@ -476,7 +508,10 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
 - `rereview:p15:r1:p15-retune-schedule-r1b`: DONE; verdict=CLEAN
   - finding MINOR: The year-9999 upper bound is checked against itself. The refusal tests use the imported MAX_TS_UTC_NS (MAX_TS_UTC_NS + 1 is refused), so changing the constant to 253_402_300_800 * NS_PER_S (one ns past what utc_datetime_from_ns can express) still passes all 81 tests. I measured this as a surviving mutant on a scratch copy. The current value is correct: utc_datetime_from_ns(MAX) gives 9999-12-31T23
   - finding MINOR: The function cannot check that new_trades was counted at the slot start, which the fix relies on. Both the TRADES clause and the missed-slot catch-up depend on the caller passing that count. A caller that passes a live count makes a slot due in the middle of the week, which is the same class of error the QUIET_DAYS fix removed. The docstring states the contract, but nothing enforces it at this lay
-- `rereview:p15:r1:p15-retune-grid-r1a`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e6b42096-5d4-7 (exists=True)
+- `rereview:p15:r1:p15-retune-grid-r1a`: DONE; verdict=CLEAN
+  - finding MINOR: RetuneGridPolicy fields are never validated. A caller policy can widen the grid past the plan's bound: RetuneGridPolicy(max_params=5, max_candidates=243) gives 243 candidates from 5 axes (measured). radius=True passes the radius != 1 check because True == 1. Only the default policy is pinned to the plan's numbers.
+  - finding MINOR: _EXACT is a module-level mutable decimal.Context, and every _EXACT.add/multiply/scaleb call writes its flags. This is shared mutable global state across threads. It does no harm today because the flags are never read and the traps do not depend on them. The tripwire tests did not flag it.
+- `integrate:p15:r1`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e6b42096-5d4-8 (exists=True)
 - Latest planner status: Lane branch claude/p15-lane created this round from origin/main 8e709fbb4 and pushed (no saved P15 branch exists; `git ls-remote origin 'claude/p15*'` was empty before). origin/main differs from the scout's base b2f16c74d only under docs/.  Scout seed verified against source: - Nothing of LE12 is on main: src/trader_lab holds only __init__.py and py.typed; no lab_retune / lab_stats / lab_splits / learn_* in src/trader_domain on main. - LE12's prerequisites are all unmerged: BT7 kernel (lab_stats.py, lab_splits.py) on PR28 codex/p11-position-management (DRAFT/FROZEN, HANDOFF board row line 1748), LE1/LE2 on PR44 claude/le1-le2; BT8 TrialLedger, BT11-BT15 and LE10 are not built. - Plan LE12 (.cache/learning-design/PLAN.md:1380-1415; config rows 746-747) confirmed: Sunday 01:00 UTC weekly schedule with 100 trades / 30 days / THROTTLE, +/-1 grid on at most 4 parameters (81 candidates), plate
   - remaining [BUILDABLE_NOW] LE12a-grid: RetuneAxis, +/-1 grid (1-4 axes, at most 81 candidates, deterministic ids/order, status quo once, out-of-bounds dropped), radius-1 neighbours, plateau scores from neighbour mean | blocked by: 
   - remaining [BUILDABLE_NOW] LE12a-schedule: retune_due predicate over UTC ns (Sunday 01:00 UTC slot, >=100 new trades or >=30 days, THROTTLE at once, already-run slot not due) | blocked by: 
@@ -495,8 +530,10 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
 
 ## p16  (runs wf_7b7dfe27-168, wf_ce09ce6c-75e)
 - Lane branch `claude/p16-lane` on origin: `8e709fbb4537e9b49193ec1258cde959422e87a1`
+  - slice branch `claude/p16-alloc-handover-r2d` `5ce86c202e0a`
   - slice branch `claude/p16-demotion-kernel-r1c` `20de751bb682`
   - slice branch `claude/p16-direction-pin-r1b` `3822e2a941c7`
+  - slice branch `claude/p16-gate-criteria-r2b` `553b4923789e`
   - slice branch `claude/p16-stage-ladder-r2c` `33b3c2850b3d`
   - slice branch `claude/p16-verdict-kernel-r1a` `2967f9d30851`
   - slice branch `claude/p16-verdict-sign-r2a` `d6fdbfad9388`
@@ -547,11 +584,14 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
   - finding MINOR: The host leg of tests/architecture on Windows gave 3 failed and 131 errors, all from the environment: ModuleNotFoundError for fcntl in src/trader/store/writer_lock.py and src/trader_safebox/gate/server.py, plus one basetemp PermissionError. None is caused by this diff, which adds only promo_pin.py and its test, but the architecture rules (AR-D-01, scope.py) were not effectively proven for the new 
 - `plan:p16:r2`: DONE
 - `build:p16:r2:p16-verdict-sign-r2a`: DONE; branch=claude/p16-verdict-sign-r2a; head_sha=d6fdbfad938871b38cf3ffca013636bed044d387; pushed=True
-- `build:p16:r2:p16-gate-criteria-r2b`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-10 (exists=True)
+- `build:p16:r2:p16-gate-criteria-r2b`: DONE; branch=claude/p16-gate-criteria-r2b; head_sha=553b49237; pushed=True
 - `build:p16:r2:p16-stage-ladder-r2c`: DONE; branch=claude/p16-stage-ladder-r2c; head_sha=33b3c2850b3d2e39c2ca032126d56ef3ff875eb7; pushed=True
 - `build:p16:r2:p16-alloc-handover-r2d`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-12 (exists=True)
-- `review:p16:r2:p16-verdict-sign-r2a`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-13 (exists=True)
+- `review:p16:r2:p16-verdict-sign-r2a`: DONE; verdict=CLEAN
+  - finding MINOR: The slice says to keep all existing tests unchanged, but the existing test test_each_veto_passes_at_exactly_the_margin_and_fails_one_step_beyond was edited. For a negative drawdown reference it now returns early through a refusal branch. The edit is needed because the behaviour changed, but those parametrized cases no longer test the at-margin and one-step-beyond bound for drawdown; that bound is 
+  - finding MINOR: The mutant control _module_from runs exec on a modified copy of promo_gate under new sys.modules names. It shows that the kernel without the guard grades the measured case PASSED. It does not run test_a_negative_drawdown_is_refused_not_compared itself against the mutant; the comment only claims that test would turn RED. This is acceptable under lesson 81, since the control runs the subject on conc
 - `review:p16:r2:p16-stage-ladder-r2c`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-14 (exists=True)
+- `review:p16:r2:p16-gate-criteria-r2b`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-15 (exists=True)
 - Latest planner status: The lane integration branch origin/claude/p16-lane (8e709fbb4) has no Phase 16 code yet. Its diff against origin/main is empty, and src/trader/learn holds only __init__.py. Round 1 left three unmerged kernel branches, all pure stdlib L0 in trader_domain: - r1a origin/claude/p16-verdict-kernel-r1a (c509529f0 plus 2967f9d30, promo_gate.py with 152 tests). Not ready. One finding is still open: NicheMetrics accepts a negative drawdown, and the lower-is-better veto then flips (-0.5 vs -0.1 gives DRAWDOWN PASSED, the LM24 failure). - r1b origin/claude/p16-direction-pin-r1b (c81d534dc plus 3822e2a94, promo_pin.py: the LR-32 direction register and the LR-44 demotion pin). Not ready. Its review status was cut off in the task text. - r1c origin/claude/p16-demotion-kernel-r1c (9a0a8487b plus 20de751bb, promo_demote.py: the 5.9 demotion table, retirement, re-promotion cooldown). Its review status wa
   - remaining [BUILDABLE_NOW] Close the r1a review finding: drawdown sign convention in promo_gate NicheMetrics (negative drawdown inverts the M§37 veto, LM24) | blocked by: 
   - remaining [BUILDABLE_NOW] Finish the review of r1b promo_pin (findings beyond round 1 not supplied) and r1c promo_demote (review status not supplied), then mark them ready for lane integration | blocked by: 
@@ -674,6 +714,7 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
   - slice branch `claude/p19-on-battery-r2d` `022c9180fb43`
   - slice branch `claude/p19-power-hardening` `dc3b7313bb4d`
   - slice branch `claude/p19-restart-classify-r1b` `c9c89432f045`
+  - slice branch `claude/p19-resume-gap-r2c` `58db3c1fea9d`
 - `plan:p19:r1`: DONE
 - `build:p19:r1:p19-alive-record-r1a`: DONE; branch=claude/p19-alive-record-r1a; head_sha=47f64ee2cca3b00f59df42437ca0de59249bd713; pushed=True
 - `build:p19:r1:p19-restart-classify-r1b`: DONE; branch=claude/p19-restart-classify-r1b; head_sha=c9c89432f045e7eb49157d8e0e9d9aad7e1eb0a8; pushed=True
@@ -709,10 +750,18 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
 - `plan:p19:r2`: DONE
 - `build:p19:r2:p19-alive-loop-r2a`: DONE; branch=claude/p19-alive-loop-r2a; head_sha=b01256717a85a4f70f75f30b751a1951eed4c43d; pushed=True
 - `build:p19:r2:p19-crash-log-r2b`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_62d2dfa6-c5b-7 (exists=True)
-- `build:p19:r2:p19-resume-gap-r2c`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_62d2dfa6-c5b-8 (exists=True)
+- `build:p19:r2:p19-resume-gap-r2c`: DONE; branch=claude/p19-resume-gap-r2c; head_sha=58db3c1fea9d527a6310c095d520298558d43e71; pushed=True
 - `build:p19:r2:p19-on-battery-r2d`: DONE; branch=claude/p19-on-battery-r2d; head_sha=022c9180fb43921d58228653def0299d6bd3b471; pushed=True
-- `review:p19:r2:p19-on-battery-r2d`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_62d2dfa6-c5b-10 (exists=True)
-- `review:p19:r2:p19-alive-loop-r2a`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_62d2dfa6-c5b-11 (exists=True)
+- `review:p19:r2:p19-on-battery-r2d`: DONE; verdict=CLEAN
+  - finding MINOR: In test_each_mutant_turns_its_control_red (line 215), `mutant(name)` is evaluated inside `pytest.raises((AssertionError, ...))`. If an anchor in mutated_source drifted, its `assert source.count(old) == 1` would raise AssertionError, and this test would pass even though no mutant ran. The sibling test test_each_mutant_changes_the_subject_and_still_round_trips would still go RED in that case, so tod
+  - finding MINOR: CLOCK_TOLERANCE_NS reuses OUTAGE_PRECISION_NS (10 s, the heartbeat/outage precision) as the backwards-clock tolerance. That is a semantic coupling: if the outage precision changes, the battery refusal threshold changes silently. Also, a `since` up to 10 s in the future is accepted, with elapsed time counted as zero. The slice text says only that a future since 'raises a refusal'. The author docume
+  - finding MINOR: test_the_proposed_default_is_thirty_minutes pins a literal docstring sentence. That checks documentation text, not the behaviour that exits and protection are never blocked. The return type (bool, the entry bit only) is the real guarantee, and it is acceptable for a pure decision function.
+- `review:p19:r2:p19-alive-loop-r2a`: DONE; verdict=CLEAN
+  - finding MINOR: After a write failure, the loop is left re-runnable. _running goes back to False and _stopped stays clear, so a caller can call run() again and write again. Nothing enforces that a failed fsync ends the heartbeat for good. The spec only requires that the loop stops and re-raises, which it does.
+  - finding MINOR: In _pause, if the injected sleeper ends cancelled on its own (cancelled() is true and stop was not set), the loop treats it as a normal tick and goes on silently.
+  - finding MINOR: The asyncio.Event is created in __init__ and binds to the first event loop that waits on it. Running the same AliveLoop under a second event loop (for example, a second asyncio.run) would raise RuntimeError. This does not matter for a single service run.
+  - finding MINOR: Environment note, not a code defect. Using the prescribed --basetemp under the session scratchpad gave PermissionError (WinError 5) from os.mkdir(mode=0o700) at the setup of every tmp_path test: the 4 new mutant tests here and 4 tests already in test_alive.py. With sandbox disabled and the default pytest temp root, all 52 tests passed.
+- `review:p19:r2:p19-resume-gap-r2c`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_62d2dfa6-c5b-12 (exists=True)
 - Latest planner status: Lane claude/p19-lane at ed9db45f8 holds two merged round-1 slices on top of main 8e709fbb4. Slice 47f64ee2c adds alive.json (PowerAlive, AliveRecorder and read_power_alive in src/trader/sys/power/alive.py, plus the kill -9 loop). Its 22 POSIX tests have never run, because they are Linux-only and the host is Windows. Slice c9c89432f adds restart classification (src/trader/sys/power/restart.py; checked_bounds was extracted in outage.py) and is host-tested. The FN23 slice is on branch claude/p19-data-volume-anchor-r1c (head 29d80a258) and is NOT ready. That head dropped the hand-written HKDF install-id derivation, so derive_install_id needs a home outside trader.sys that may use cryptography. Its tests only ran under a diagnostic import stub, because trader.store cannot be imported on Windows. It is not merged into the lane. The pure domain models already on main are outage_model.py, resume
   - remaining [BUILDABLE_NOW] FN24 alive.json heartbeat loop: async periodic writer of PowerAlive at the caller-supplied interval, using injected clocks and boot id, plus glue from PowerAlive to classify_restart to RestartEvidence (no wiring) | blocked by: 
   - remaining [BUILDABLE_NOW] FN25 crash-loop evidence: durable private start/clean-stop log in sys/power giving crashes_in_hour for ResumeFacts, with clock-jump refusal, on a generic private-record file helper | blocked by: 
@@ -937,4 +986,10 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
   - finding MINOR: Served custody relies on object identity across separate Writer calls ('chain.latest is data.served' in the FULL, and 'is loan.served' in the twin). Store objects stay identical only while the replay stays trusted. Any write to paper.db outside the Store changes the fingerprint and forces a non-incremental _reset, which rebuilds every PaperSaved. The in-FULL check then fails, and an in-FULL refusa
   - finding MINOR: Source.close is said to count a HELD stage as 'retained', but a HELD stage is DATA with no physical work. Counting it skips origin.bound.clear(), so binding references stay alive after a clean close. Replay verification also re-derives PaperOrderFacts.normal from historical Saved with no format version. A later change to that projection would make _consume refuse every historical completion row, a
   - finding MINOR: Whether the venue can read before bind_entry decides every positive result, but it is only listed as a measurement. Before bind_entry, the venue market uses origin.market._bundle._reader. bind_entry rewires it to the Service clock only after S9, and calibrate_adapter calibrates the Service clock. capture_clock raises unless the estimate is usable_for_signing. If that reader is unusable at the rece
-- `challenge2:3`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4743f86f-4b8-8 (exists=True)
+- `challenge2:3`: DONE; verdict=NEEDS_CHANGES
+  - finding BLOCKING: Slice S1 (P-M, the producer that gates every positive) cannot work as a mirror of the unchanged originals. On 04e every original it names refuses a _MarketOperation, and the durable PRIMARY_OBSERVED contract refuses any observation hosted by a MARKET FULL. M6 also says the join is missing, which is wrong: the unchanged cursor-window reception of the next SUBMIT_ORDER economic operation already jou
+  - finding MAJOR: The census contract the design builds on is stale, and it nests WriterConnection.read_budget. §6.2(ii) runs `_read_native_operating_recovery` with its 04e three-argument, three-result contract inside `writer.read_budget(check)`, and §7.3 step 8 does the same for the read-back. Root's current proposed integration of these same Claude files gives that function its own inner read budgets, and read_bu
+  - finding MAJOR: The design never places the decoder checkpoints it relies on. M12 says read_budget checks the deadline "on SQL progress and decoder checkpoints", but checkpoints are explicit check_read_budget calls made by the caller, and none is specified. Root's binding residual (14:43) says SQL cancellation alone does not bound growth-dependent loops.
+  - finding MAJOR: No genuine terminal no-fill PRIMARY producer is named. P-E says the rig intent type is unmeasured, yet the source pins it, and the zero-fill terminals that do exist are reachable only with a different intent and a reception host.
+  - finding MINOR: The read admission predicate copies S9's dispatch set {SENT, NOT_SENT}. A NOT_SENT order has no venue row, so reading it yields not-found, which §9 classifies as an incident that stops startup.
+  - finding MINOR: The RECEIVER loan role requested from the protection author is under-specified. 8ba query_latest takes its root and machine identities from the protection binding's records, and query_current matches on the economic binding, but the receiver has neither.

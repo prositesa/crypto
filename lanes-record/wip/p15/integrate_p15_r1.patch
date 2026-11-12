@@ -1,0 +1,1916 @@
+From a3e9adcae48e9ab697280b1589bd1d126741e752 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 14:04:33 +0300
+Subject: [PATCH 1/6] feat(p15): LE12 re-tune schedule predicate (L0, pure)
+
+Add src/trader_domain/lab_retune_schedule.py: RetuneSchedulePolicy (plan
+values interval_days 7, min_new_trades 100, quiet_days 30, Sunday 01:00 UTC),
+latest_slot_ns (integer arithmetic over UTC ns) and retune_due (THROTTLE at
+once; otherwise an open slot with >= min_new_trades or >= quiet_days since the
+last run). No clock read; stdlib plus trader_domain.clock only.
+
+Decisions the plan leaves open are documented in the module docstring:
+a never-run lineage is due on trades only (no start instant for "30 days"),
+a missed slot stays open until run, interval_days is a whole number of weeks.
+
+Host (Windows, evidence only): tests/unit/domain/test_lab_retune_schedule.py
+79 passed; 18 of 18 single mutants of the module killed by that file; ruff,
+ruff format and mypy clean on both files. tests/architecture plus
+tests/unit/scaffold/test_layout.py with the new file: 5 failed, 1419 passed,
+135 errors, none naming the new files; measured causes on a focused rerun:
+ModuleNotFoundError fcntl (Windows host), PermissionError WinError 5 at
+tmp_path setup under the basetemp, and transient tmp* directories in the tree
+root seen by the section-6 layout test.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/lab_retune_schedule.py      | 221 +++++++++
+ tests/unit/domain/test_lab_retune_schedule.py | 431 ++++++++++++++++++
+ 2 files changed, 652 insertions(+)
+ create mode 100644 src/trader_domain/lab_retune_schedule.py
+ create mode 100644 tests/unit/domain/test_lab_retune_schedule.py
+
+diff --git a/src/trader_domain/lab_retune_schedule.py b/src/trader_domain/lab_retune_schedule.py
+new file mode 100644
+index 000000000..84d25cd46
+--- /dev/null
++++ b/src/trader_domain/lab_retune_schedule.py
+@@ -0,0 +1,221 @@
++"""When a lineage's bounded Lab re-tune is due: a pure predicate over UTC nanosecond integers.
++
++Owner document: .cache/learning-design/PLAN.md, task LE12 "Lab bridge", line "Schedule" ("a weekly
++    bounded re-tune per lineage (Sunday 01:00 UTC) when at least 100 new trades or 30 days have
++    passed, or at once on a THROTTLE"), and its config row ``lab.retune.interval_days`` 7,
++    ``lab.retune.min_new_trades`` 100.
++Filled in: Phase 15 (LE12).
++
++This module is DATA and arithmetic only (``trader_domain``, L0). It never reads a clock: the caller
++passes the instant ``at_ns`` it took from its own injected ``Clock``. It starts nothing, stores
++nothing and grants nothing; a ``due`` answer is a fact about the calendar and two counters, never
++permission to run a study, to write a ledger or to activate a result.
++
++The rule, as this module reads the plan line:
++
++* A THROTTLE makes the re-tune due at once, at any instant, whatever the slot and the counters say.
++* Otherwise the calendar is a grid of slots: every ``interval_days`` days, on ``slot_weekday`` at
++  ``slot_hour``:00:00 UTC. The latest slot at or before ``at_ns`` is OPEN while no run happened at
++  or after its start (``last_run_ns`` is ``None`` or earlier than the slot start). A run at any
++  instant, a THROTTLE run included, uses up the slot it falls in: nothing more is due on the
++  calendar until the next slot starts.
++* An open slot is due only when ``new_trades >= min_new_trades`` (reason TRADES, which wins when
++  both clauses hold) or at least ``quiet_days`` full days passed since ``last_run_ns`` (QUIET_DAYS).
++
++Decisions the plan leaves open, and what this module does until the plan's owner decides:
++
++1. The never-run case (``last_run_ns is None``). "30 days have passed" has no start instant when
++   a lineage was never re-tuned, and this module invents none (not the epoch, not a creation
++   time it was not given). So for a never-run lineage only the trades clause can make an open slot
++   due; with fewer than ``min_new_trades`` the answer is NOT_ENOUGH however old the lineage is.
++2. A missed slot stays open (catch-up): the plan names the slot's start, not a window that closes.
++   A re-tune that could not run on Sunday 01:00 is still due on Monday, once, for that same slot.
++3. ``interval_days`` must be a whole number of weeks, because the slot is a weekday; the grid is
++   anchored at the first ``slot_weekday`` ``slot_hour`` on or after 1970-01-01T00:00:00Z.
++"""
++
++from dataclasses import dataclass
++from enum import StrEnum
++from typing import Final
++
++from trader_domain.clock import NS_PER_S, SECONDS_PER_DAY
++
++DAYS_PER_WEEK: Final = 7
++HOURS_PER_DAY: Final = 24
++NS_PER_HOUR: Final = 3_600 * NS_PER_S
++NS_PER_DAY: Final = SECONDS_PER_DAY * NS_PER_S
++# ``datetime.weekday()`` numbering: Monday is 0, Sunday is 6.
++SUNDAY: Final = 6
++# 1970-01-01 was a Thursday.
++_EPOCH_WEEKDAY: Final = 3
++# 9999-12-31T23:59:59.999999999Z, the last instant ``clock.utc_datetime_from_ns`` can express.
++MAX_TS_UTC_NS: Final = 253_402_300_800 * NS_PER_S - 1
++MAX_INTERVAL_DAYS: Final = 364
++MAX_QUIET_DAYS: Final = 3_650
++MAX_MIN_NEW_TRADES: Final = 1_000_000
++MAX_NEW_TRADES: Final = 1_000_000_000_000
++
++
++def _require_int(name: str, value: object, low: int, high: int) -> int:
++    """Return ``value`` when it is exactly an ``int`` (a ``bool`` is refused) in ``low..high``."""
++    if type(value) is not int:
++        raise TypeError(f"{name} must be an int, not {type(value).__name__}")
++    if not low <= value <= high:
++        raise ValueError(f"{name} must be in {low}..{high}")
++    return value
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class RetuneSchedulePolicy:
++    """The schedule numbers of LE12. The defaults are the plan's values."""
++
++    interval_days: int = 7
++    min_new_trades: int = 100
++    quiet_days: int = 30
++    slot_weekday: int = SUNDAY
++    slot_hour: int = 1
++
++    def __post_init__(self) -> None:
++        _require_int("interval_days", self.interval_days, DAYS_PER_WEEK, MAX_INTERVAL_DAYS)
++        if self.interval_days % DAYS_PER_WEEK != 0:
++            raise ValueError("interval_days must be a whole number of weeks")
++        _require_int("min_new_trades", self.min_new_trades, 1, MAX_MIN_NEW_TRADES)
++        _require_int("quiet_days", self.quiet_days, 1, MAX_QUIET_DAYS)
++        _require_int("slot_weekday", self.slot_weekday, 0, DAYS_PER_WEEK - 1)
++        _require_int("slot_hour", self.slot_hour, 0, HOURS_PER_DAY - 1)
++
++    @property
++    def first_slot_ns(self) -> int:
++        """The first slot start on or after 1970-01-01T00:00:00Z."""
++        days = (self.slot_weekday - _EPOCH_WEEKDAY) % DAYS_PER_WEEK
++        return days * NS_PER_DAY + self.slot_hour * NS_PER_HOUR
++
++    @property
++    def interval_ns(self) -> int:
++        """The distance between two slot starts."""
++        return self.interval_days * NS_PER_DAY
++
++
++class RetuneReason(StrEnum):
++    """Why a re-tune is, or is not, due. The first three are due; the last three are not."""
++
++    THROTTLE = "THROTTLE"
++    TRADES = "TRADES"
++    QUIET_DAYS = "QUIET_DAYS"
++    NOT_SLOT = "NOT_SLOT"
++    SLOT_ALREADY_RUN = "SLOT_ALREADY_RUN"
++    NOT_ENOUGH = "NOT_ENOUGH"
++
++
++DUE_REASONS: Final = frozenset(
++    {RetuneReason.THROTTLE, RetuneReason.TRADES, RetuneReason.QUIET_DAYS}
++)
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class RetuneDue:
++    """The answer of ``retune_due``.
++
++    ``slot_start_ns`` is the latest slot start at or before the asked instant, or ``None`` when
++    the instant is before the first slot of the grid (reason NOT_SLOT, or a THROTTLE there).
++    """
++
++    due: bool
++    reason: RetuneReason
++    slot_start_ns: int | None
++
++    def __post_init__(self) -> None:
++        if type(self.due) is not bool:
++            raise TypeError("due must be a bool")
++        if type(self.reason) is not RetuneReason:
++            raise TypeError("reason must be a RetuneReason")
++        if self.due != (self.reason in DUE_REASONS):
++            raise ValueError("due does not match the reason")
++        if self.slot_start_ns is None:
++            if self.reason not in {RetuneReason.THROTTLE, RetuneReason.NOT_SLOT}:
++                raise ValueError("only THROTTLE and NOT_SLOT can have no slot")
++        else:
++            _require_int("slot_start_ns", self.slot_start_ns, 0, MAX_TS_UTC_NS)
++            if self.reason is RetuneReason.NOT_SLOT:
++                raise ValueError("NOT_SLOT has no slot")
++
++
++def _require_policy(policy: object) -> RetuneSchedulePolicy:
++    if type(policy) is not RetuneSchedulePolicy:
++        raise TypeError("policy must be a RetuneSchedulePolicy")
++    return policy
++
++
++def _slot_or_none(at_ns: int, policy: RetuneSchedulePolicy) -> int | None:
++    first = policy.first_slot_ns
++    if at_ns < first:
++        return None
++    return first + (at_ns - first) // policy.interval_ns * policy.interval_ns
++
++
++def latest_slot_ns(at_ns: int, policy: RetuneSchedulePolicy) -> int:
++    """The most recent slot start at or before ``at_ns`` (Sunday 01:00:00 UTC by default).
++
++    Raises:
++        TypeError: ``at_ns`` is not exactly an ``int`` or ``policy`` is not the policy class.
++        ValueError: ``at_ns`` is negative, beyond year 9999, or before the first slot of the grid.
++    """
++    _require_policy(policy)
++    _require_int("at_ns", at_ns, 0, MAX_TS_UTC_NS)
++    slot = _slot_or_none(at_ns, policy)
++    if slot is None:
++        raise ValueError("at_ns is before the first slot of the grid")
++    return slot
++
++
++def _open_slot_reason(
++    at_ns: int, last_run_ns: int | None, new_trades: int, policy: RetuneSchedulePolicy
++) -> RetuneReason:
++    """The reason for an OPEN slot: the trades clause first, then the quiet-days clause."""
++    if new_trades >= policy.min_new_trades:
++        return RetuneReason.TRADES
++    # Open decision 1 of the module docstring: a never-run lineage has no quiet-days start.
++    if last_run_ns is not None and at_ns - last_run_ns >= policy.quiet_days * NS_PER_DAY:
++        return RetuneReason.QUIET_DAYS
++    return RetuneReason.NOT_ENOUGH
++
++
++def retune_due(
++    *,
++    at_ns: int,
++    last_run_ns: int | None,
++    new_trades: int,
++    throttle: bool,
++    policy: RetuneSchedulePolicy,
++) -> RetuneDue:
++    """Is the lineage's re-tune due at ``at_ns``? See the module docstring for the rule.
++
++    ``last_run_ns`` is the instant of the lineage's last re-tune (``None``: never run) and
++    ``new_trades`` the number of its trades closed since then.
++
++    Raises:
++        TypeError: a number is not exactly an ``int`` (a ``bool`` is refused), ``throttle`` is
++            not exactly a ``bool``, or ``policy`` is not the policy class.
++        ValueError: a negative or out-of-range instant, negative trades, or ``at_ns`` earlier
++            than ``last_run_ns``.
++    """
++    _require_policy(policy)
++    _require_int("at_ns", at_ns, 0, MAX_TS_UTC_NS)
++    if last_run_ns is not None:
++        _require_int("last_run_ns", last_run_ns, 0, MAX_TS_UTC_NS)
++        if at_ns < last_run_ns:
++            raise ValueError("at_ns is earlier than last_run_ns")
++    _require_int("new_trades", new_trades, 0, MAX_NEW_TRADES)
++    if type(throttle) is not bool:
++        raise TypeError("throttle must be a bool")
++
++    slot = _slot_or_none(at_ns, policy)
++    if throttle:
++        reason = RetuneReason.THROTTLE
++    elif slot is None:
++        reason = RetuneReason.NOT_SLOT
++    elif last_run_ns is not None and last_run_ns >= slot:
++        reason = RetuneReason.SLOT_ALREADY_RUN
++    else:
++        reason = _open_slot_reason(at_ns, last_run_ns, new_trades, policy)
++    return RetuneDue(due=reason in DUE_REASONS, reason=reason, slot_start_ns=slot)
+diff --git a/tests/unit/domain/test_lab_retune_schedule.py b/tests/unit/domain/test_lab_retune_schedule.py
+new file mode 100644
+index 000000000..a662be9be
+--- /dev/null
++++ b/tests/unit/domain/test_lab_retune_schedule.py
+@@ -0,0 +1,431 @@
++"""LE12 re-tune schedule predicate (.cache/learning-design/PLAN.md, LE12 line "Schedule").
++
++Every instant is a fixed literal built from a known UTC date; no clock is read and nothing sleeps.
++Each boundary control shows the adjacent value that gives the other answer.
++"""
++
++from dataclasses import FrozenInstanceError, replace
++from datetime import UTC, datetime
++
++import pytest
++
++from trader_domain.clock import NS_PER_S, ns_from_utc_datetime, utc_datetime_from_ns
++from trader_domain.lab_retune_schedule import (
++    DUE_REASONS,
++    MAX_TS_UTC_NS,
++    NS_PER_DAY,
++    NS_PER_HOUR,
++    SUNDAY,
++    RetuneDue,
++    RetuneReason,
++    RetuneSchedulePolicy,
++    latest_slot_ns,
++    retune_due,
++)
++
++POLICY = RetuneSchedulePolicy()
++WEEK_NS = 7 * NS_PER_DAY
++# 2026-01-01T00:00:00Z, a Thursday (the same literal as tests/unit/domain/test_clock.py).
++EPOCH_2026_NS = 1_767_225_600 * NS_PER_S
++# 2026-01-04T01:00:00Z, the first Sunday 01:00 UTC of 2026.
++SLOT_NS = 1_767_488_400 * NS_PER_S
++NEXT_SLOT_NS = SLOT_NS + WEEK_NS
++# 2026-01-07T12:00:00Z, a Wednesday inside the week of SLOT_NS.
++WEDNESDAY_NS = SLOT_NS + 3 * NS_PER_DAY + 11 * NS_PER_HOUR
++# 2025-12-30T09:00:00Z, a Tuesday before SLOT_NS (a run in the previous slot's week).
++EARLIER_RUN_NS = SLOT_NS - 4 * NS_PER_DAY - 16 * NS_PER_HOUR
++
++
++def _due(
++    at_ns: int,
++    last_run_ns: int | None,
++    new_trades: int,
++    *,
++    throttle: bool = False,
++    policy: RetuneSchedulePolicy = POLICY,
++) -> RetuneDue:
++    return retune_due(
++        at_ns=at_ns,
++        last_run_ns=last_run_ns,
++        new_trades=new_trades,
++        throttle=throttle,
++        policy=policy,
++    )
++
++
++def test_the_literal_instants_are_the_utc_dates_they_claim() -> None:
++    assert utc_datetime_from_ns(EPOCH_2026_NS) == datetime(2026, 1, 1, tzinfo=UTC)
++    slot = utc_datetime_from_ns(SLOT_NS)
++    assert slot == datetime(2026, 1, 4, 1, tzinfo=UTC)
++    assert slot.weekday() == SUNDAY
++    assert utc_datetime_from_ns(WEDNESDAY_NS) == datetime(2026, 1, 7, 12, tzinfo=UTC)
++    assert utc_datetime_from_ns(EARLIER_RUN_NS) == datetime(2025, 12, 30, 9, tzinfo=UTC)
++    assert SLOT_NS - 3 * NS_PER_DAY - NS_PER_HOUR == EPOCH_2026_NS
++
++
++def test_the_policy_defaults_equal_the_plan_values() -> None:
++    # PLAN.md config row: lab.retune.interval_days 7, lab.retune.min_new_trades 100;
++    # LE12 "Schedule": Sunday 01:00 UTC, 100 new trades or 30 days.
++    default = RetuneSchedulePolicy()
++    assert default == RetuneSchedulePolicy(
++        interval_days=7, min_new_trades=100, quiet_days=30, slot_weekday=6, slot_hour=1
++    )
++    assert (POLICY.interval_days, POLICY.min_new_trades, POLICY.quiet_days) == (7, 100, 30)
++    assert (POLICY.slot_weekday, POLICY.slot_hour) == (SUNDAY, 1)
++    assert replace(POLICY, min_new_trades=101) != POLICY
++    assert POLICY.interval_ns == WEEK_NS
++    # 1970-01-04T01:00:00Z, the first Sunday 01:00 after the epoch.
++    assert POLICY.first_slot_ns == 3 * NS_PER_DAY + NS_PER_HOUR
++    assert utc_datetime_from_ns(POLICY.first_slot_ns) == datetime(1970, 1, 4, 1, tzinfo=UTC)
++
++
++def test_the_policy_and_the_answer_are_frozen() -> None:
++    with pytest.raises(FrozenInstanceError):
++        POLICY.min_new_trades = 1  # type: ignore[misc]
++    answer = _due(SLOT_NS, None, 100)
++    with pytest.raises(FrozenInstanceError):
++        answer.due = False  # type: ignore[misc]
++
++
++@pytest.mark.parametrize(
++    ("field", "value", "error"),
++    [
++        ("interval_days", 0, ValueError),
++        ("interval_days", 6, ValueError),
++        ("interval_days", 8, ValueError),
++        ("interval_days", 371, ValueError),
++        ("interval_days", True, TypeError),
++        ("interval_days", 7.0, TypeError),
++        ("min_new_trades", 0, ValueError),
++        ("min_new_trades", -1, ValueError),
++        ("min_new_trades", 1_000_001, ValueError),
++        ("min_new_trades", True, TypeError),
++        ("quiet_days", 0, ValueError),
++        ("quiet_days", 3_651, ValueError),
++        ("quiet_days", "30", TypeError),
++        ("slot_weekday", -1, ValueError),
++        ("slot_weekday", 7, ValueError),
++        ("slot_weekday", False, TypeError),
++        ("slot_hour", -1, ValueError),
++        ("slot_hour", 24, ValueError),
++        ("slot_hour", True, TypeError),
++    ],
++)
++def test_the_policy_refuses_a_value_outside_its_domain(
++    field: str, value: object, error: type[Exception]
++) -> None:
++    with pytest.raises(error):
++        RetuneSchedulePolicy(**{field: value})  # type: ignore[arg-type]
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("interval_days", 7),
++        ("interval_days", 14),
++        ("interval_days", 364),
++        ("min_new_trades", 1),
++        ("min_new_trades", 1_000_000),
++        ("quiet_days", 1),
++        ("quiet_days", 3_650),
++        ("slot_weekday", 0),
++        ("slot_weekday", 6),
++        ("slot_hour", 0),
++        ("slot_hour", 23),
++    ],
++)
++def test_the_policy_accepts_the_edges_of_its_domain(field: str, value: int) -> None:
++    assert getattr(RetuneSchedulePolicy(**{field: value}), field) == value
++
++
++@pytest.mark.parametrize(
++    ("at_ns", "expected"),
++    [
++        (SLOT_NS, SLOT_NS),
++        (SLOT_NS + 1, SLOT_NS),
++        (WEDNESDAY_NS, SLOT_NS),
++        (NEXT_SLOT_NS - 1, SLOT_NS),
++        (NEXT_SLOT_NS, NEXT_SLOT_NS),
++        (SLOT_NS - 1, SLOT_NS - WEEK_NS),
++        (EPOCH_2026_NS, SLOT_NS - WEEK_NS),
++        # Sunday 00:59:59.999999999 belongs to the previous week's slot.
++        (SLOT_NS - NS_PER_HOUR, SLOT_NS - WEEK_NS),
++    ],
++)
++def test_latest_slot_is_the_most_recent_sunday_0100_utc(at_ns: int, expected: int) -> None:
++    slot = latest_slot_ns(at_ns, POLICY)
++    assert slot == expected
++    moment = utc_datetime_from_ns(slot)
++    assert (moment.weekday(), moment.hour, moment.minute, moment.second) == (SUNDAY, 1, 0, 0)
++    assert slot % NS_PER_S == 0
++    assert slot <= at_ns < slot + WEEK_NS
++
++
++def test_latest_slot_agrees_with_calendar_dates_across_a_year_and_a_leap_day() -> None:
++    # 2028-02-29 is a Tuesday; the Sunday before it is 2028-02-27.
++    leap_day = ns_from_utc_datetime(datetime(2028, 2, 29, 23, 59, 59, tzinfo=UTC))
++    assert utc_datetime_from_ns(latest_slot_ns(leap_day, POLICY)) == datetime(
++        2028, 2, 27, 1, tzinfo=UTC
++    )
++    # 2027-01-01 is a Friday; its slot is in the previous year.
++    new_year = ns_from_utc_datetime(datetime(2027, 1, 1, tzinfo=UTC))
++    assert utc_datetime_from_ns(latest_slot_ns(new_year, POLICY)) == datetime(
++        2026, 12, 27, 1, tzinfo=UTC
++    )
++
++
++def test_latest_slot_follows_the_policy_weekday_hour_and_interval() -> None:
++    wednesday_15 = RetuneSchedulePolicy(slot_weekday=2, slot_hour=15)
++    # 2026-01-07T15:00:00Z is a Wednesday; WEDNESDAY_NS is three hours before it.
++    assert utc_datetime_from_ns(latest_slot_ns(WEDNESDAY_NS, wednesday_15)) == datetime(
++        2025, 12, 31, 15, tzinfo=UTC
++    )
++    assert utc_datetime_from_ns(
++        latest_slot_ns(WEDNESDAY_NS + 3 * NS_PER_HOUR, wednesday_15)
++    ) == datetime(2026, 1, 7, 15, tzinfo=UTC)
++    fortnight = RetuneSchedulePolicy(interval_days=14)
++    first = latest_slot_ns(SLOT_NS, fortnight)
++    assert utc_datetime_from_ns(first).weekday() == SUNDAY
++    assert latest_slot_ns(first + 2 * WEEK_NS - 1, fortnight) == first
++    assert latest_slot_ns(first + 2 * WEEK_NS, fortnight) == first + 2 * WEEK_NS
++
++
++def test_latest_slot_refusals() -> None:
++    first = POLICY.first_slot_ns
++    assert latest_slot_ns(first, POLICY) == first
++    with pytest.raises(ValueError, match="before the first slot"):
++        latest_slot_ns(first - 1, POLICY)
++    with pytest.raises(ValueError, match="at_ns"):
++        latest_slot_ns(-1, POLICY)
++    assert latest_slot_ns(MAX_TS_UTC_NS, POLICY) <= MAX_TS_UTC_NS
++    with pytest.raises(ValueError, match="at_ns"):
++        latest_slot_ns(MAX_TS_UTC_NS + 1, POLICY)
++    with pytest.raises(TypeError):
++        latest_slot_ns(at_ns=True, policy=POLICY)
++    with pytest.raises(TypeError):
++        latest_slot_ns(float(SLOT_NS), POLICY)  # type: ignore[arg-type]
++    with pytest.raises(TypeError):
++        latest_slot_ns(SLOT_NS, None)  # type: ignore[arg-type]
++
++
++@pytest.mark.parametrize(
++    ("at_ns", "last_run_ns", "new_trades"),
++    [
++        (WEDNESDAY_NS, None, 0),
++        # the slot of this week was already run, and nothing else is due
++        (WEDNESDAY_NS, SLOT_NS + 5, 0),
++        (SLOT_NS - 1, EARLIER_RUN_NS, 0),
++        # before the first slot of the grid
++        (0, None, 0),
++        (WEDNESDAY_NS, WEDNESDAY_NS, 0),
++    ],
++)
++def test_a_throttle_is_due_at_once_at_any_instant(
++    at_ns: int, last_run_ns: int | None, new_trades: int
++) -> None:
++    answer = _due(at_ns, last_run_ns, new_trades, throttle=True)
++    assert (answer.due, answer.reason) == (True, RetuneReason.THROTTLE)
++    # the adjacent value: the same inputs without the THROTTLE are not due
++    calm = _due(at_ns, last_run_ns, new_trades)
++    assert calm.due is False
++    assert calm.reason is not RetuneReason.THROTTLE
++    assert calm.slot_start_ns == answer.slot_start_ns
++
++
++def test_sunday_0100_with_100_new_trades_is_due_and_99_is_not() -> None:
++    answer = _due(SLOT_NS, EARLIER_RUN_NS, 100)
++    assert answer == RetuneDue(due=True, reason=RetuneReason.TRADES, slot_start_ns=SLOT_NS)
++    short = _due(SLOT_NS, EARLIER_RUN_NS, 99)
++    assert short == RetuneDue(due=False, reason=RetuneReason.NOT_ENOUGH, slot_start_ns=SLOT_NS)
++
++
++def test_one_ns_before_the_slot_the_previous_slot_decides() -> None:
++    # The run at EARLIER_RUN_NS is inside the previous slot's week: one ns before Sunday 01:00
++    # that slot is already used, and at Sunday 01:00 exactly the new slot is open.
++    before = _due(SLOT_NS - 1, EARLIER_RUN_NS, 100)
++    assert before == RetuneDue(
++        due=False, reason=RetuneReason.SLOT_ALREADY_RUN, slot_start_ns=SLOT_NS - WEEK_NS
++    )
++    assert _due(SLOT_NS, EARLIER_RUN_NS, 100).due is True
++
++
++def test_99_trades_and_29_days_is_not_due_and_30_days_with_no_trade_is_due() -> None:
++    last_run_ns = EARLIER_RUN_NS
++    at_30_days = last_run_ns + 30 * NS_PER_DAY
++    slot = latest_slot_ns(at_30_days, POLICY)
++    assert last_run_ns < slot
++    assert _due(at_30_days, last_run_ns, 0) == RetuneDue(
++        due=True, reason=RetuneReason.QUIET_DAYS, slot_start_ns=slot
++    )
++    # one ns short of 30 days, same slot: not due even with 99 trades
++    assert latest_slot_ns(at_30_days - 1, POLICY) == slot
++    assert _due(at_30_days - 1, last_run_ns, 99) == RetuneDue(
++        due=False, reason=RetuneReason.NOT_ENOUGH, slot_start_ns=slot
++    )
++    at_29_days = last_run_ns + 29 * NS_PER_DAY
++    answer = _due(at_29_days, last_run_ns, 99)
++    assert (answer.due, answer.reason) == (False, RetuneReason.NOT_ENOUGH)
++    # the trades clause alone turns the 29-day case due
++    assert _due(at_29_days, last_run_ns, 100).reason is RetuneReason.TRADES
++
++
++def test_trades_win_over_quiet_days_when_both_hold() -> None:
++    at_ns = EARLIER_RUN_NS + 45 * NS_PER_DAY
++    assert _due(at_ns, EARLIER_RUN_NS, 100).reason is RetuneReason.TRADES
++    assert _due(at_ns, EARLIER_RUN_NS, 99).reason is RetuneReason.QUIET_DAYS
++
++
++def test_a_slot_already_run_is_not_due_until_the_next_sunday_0100() -> None:
++    # A run exactly at the slot start, or anywhere in its week, uses the slot up.
++    for last_run_ns in (SLOT_NS, SLOT_NS + 1, WEDNESDAY_NS):
++        for at_ns in (WEDNESDAY_NS, NEXT_SLOT_NS - 1):
++            answer = _due(at_ns, last_run_ns, 5_000)
++            assert answer == RetuneDue(
++                due=False, reason=RetuneReason.SLOT_ALREADY_RUN, slot_start_ns=SLOT_NS
++            )
++        rolled = _due(NEXT_SLOT_NS, last_run_ns, 5_000)
++        assert rolled == RetuneDue(due=True, reason=RetuneReason.TRADES, slot_start_ns=NEXT_SLOT_NS)
++    # the adjacent value: a run one ns before the slot start leaves the slot open
++    assert _due(WEDNESDAY_NS, SLOT_NS - 1, 5_000).reason is RetuneReason.TRADES
++
++
++def test_week_rollover_opens_a_new_slot_but_still_needs_trades_or_quiet_days() -> None:
++    rolled = _due(NEXT_SLOT_NS, WEDNESDAY_NS, 99)
++    assert rolled == RetuneDue(
++        due=False, reason=RetuneReason.NOT_ENOUGH, slot_start_ns=NEXT_SLOT_NS
++    )
++    assert _due(NEXT_SLOT_NS, WEDNESDAY_NS, 100).due is True
++    # a throttle run on Wednesday used the first slot; four slots later the quiet clause is short
++    # of 30 days (2026-02-01T01:00Z is 24.5 days after the run) and the fifth slot reaches it
++    assert _due(SLOT_NS + 4 * WEEK_NS, WEDNESDAY_NS, 0).reason is RetuneReason.NOT_ENOUGH
++    assert _due(SLOT_NS + 5 * WEEK_NS, WEDNESDAY_NS, 0).reason is RetuneReason.QUIET_DAYS
++
++
++def test_a_missed_slot_stays_open_and_is_due_once() -> None:
++    # Open decision 2: the slot of Sunday is still due on Wednesday, then used up by that run.
++    assert _due(WEDNESDAY_NS, EARLIER_RUN_NS, 100).reason is RetuneReason.TRADES
++    assert _due(WEDNESDAY_NS + 1, WEDNESDAY_NS, 100).reason is RetuneReason.SLOT_ALREADY_RUN
++
++
++def test_a_never_run_lineage_is_due_on_trades_only() -> None:
++    # Open decision 1: no start instant for "30 days", so quiet days never apply to None.
++    assert _due(WEDNESDAY_NS, None, 100) == RetuneDue(
++        due=True, reason=RetuneReason.TRADES, slot_start_ns=SLOT_NS
++    )
++    assert _due(WEDNESDAY_NS, None, 99) == RetuneDue(
++        due=False, reason=RetuneReason.NOT_ENOUGH, slot_start_ns=SLOT_NS
++    )
++    # the adjacent value: a known run 30 days old turns the same 99 trades due
++    assert _due(WEDNESDAY_NS, WEDNESDAY_NS - 30 * NS_PER_DAY, 99).reason is (
++        RetuneReason.QUIET_DAYS
++    )
++
++
++def test_before_the_first_slot_of_the_grid_nothing_is_due_without_a_throttle() -> None:
++    first = POLICY.first_slot_ns
++    assert _due(first - 1, None, 5_000) == RetuneDue(
++        due=False, reason=RetuneReason.NOT_SLOT, slot_start_ns=None
++    )
++    assert _due(first, None, 5_000) == RetuneDue(
++        due=True, reason=RetuneReason.TRADES, slot_start_ns=first
++    )
++    assert _due(first - 1, None, 0, throttle=True) == RetuneDue(
++        due=True, reason=RetuneReason.THROTTLE, slot_start_ns=None
++    )
++
++
++def test_the_policy_numbers_drive_the_answer() -> None:
++    strict = RetuneSchedulePolicy(min_new_trades=101, quiet_days=31)
++    at_30_days = EARLIER_RUN_NS + 30 * NS_PER_DAY
++    assert _due(at_30_days, EARLIER_RUN_NS, 100).reason is RetuneReason.TRADES
++    assert _due(at_30_days, EARLIER_RUN_NS, 100, policy=strict).reason is RetuneReason.NOT_ENOUGH
++    assert _due(at_30_days, EARLIER_RUN_NS, 101, policy=strict).reason is RetuneReason.TRADES
++    assert (
++        _due(at_30_days + NS_PER_DAY, EARLIER_RUN_NS, 0, policy=strict).reason
++        is RetuneReason.QUIET_DAYS
++    )
++
++
++@pytest.mark.parametrize(
++    ("kwargs", "error", "match"),
++    [
++        ({"at_ns": -1}, ValueError, "at_ns"),
++        ({"at_ns": MAX_TS_UTC_NS + 1}, ValueError, "at_ns"),
++        ({"at_ns": True}, TypeError, "at_ns"),
++        ({"at_ns": float(WEDNESDAY_NS)}, TypeError, "at_ns"),
++        ({"at_ns": None}, TypeError, "at_ns"),
++        ({"last_run_ns": -1}, ValueError, "last_run_ns"),
++        ({"last_run_ns": False}, TypeError, "last_run_ns"),
++        ({"last_run_ns": float(SLOT_NS)}, TypeError, "last_run_ns"),
++        ({"last_run_ns": WEDNESDAY_NS + 1}, ValueError, "earlier than last_run_ns"),
++        ({"new_trades": -1}, ValueError, "new_trades"),
++        ({"new_trades": True}, TypeError, "new_trades"),
++        ({"new_trades": 100.0}, TypeError, "new_trades"),
++        ({"new_trades": 1_000_000_000_001}, ValueError, "new_trades"),
++        ({"throttle": 1}, TypeError, "throttle"),
++        ({"throttle": None}, TypeError, "throttle"),
++        ({"policy": None}, TypeError, "policy"),
++        ({"policy": (7, 100, 30, 6, 1)}, TypeError, "policy"),
++    ],
++)
++def test_retune_due_refuses_bad_input(
++    kwargs: dict[str, object], error: type[Exception], match: str
++) -> None:
++    good: dict[str, object] = {
++        "at_ns": WEDNESDAY_NS,
++        "last_run_ns": EARLIER_RUN_NS,
++        "new_trades": 100,
++        "throttle": False,
++        "policy": POLICY,
++    }
++    # the complete valid call reaches the predicate; only the one changed field is refused
++    assert retune_due(**good).reason is RetuneReason.TRADES  # type: ignore[arg-type]
++    with pytest.raises(error, match=match):
++        retune_due(**{**good, **kwargs})  # type: ignore[arg-type]
++
++
++def test_the_refusals_hold_under_a_throttle_too() -> None:
++    with pytest.raises(ValueError, match="earlier than last_run_ns"):
++        _due(SLOT_NS, SLOT_NS + 1, 0, throttle=True)
++    assert _due(SLOT_NS, SLOT_NS, 0, throttle=True).due is True
++    with pytest.raises(ValueError, match="new_trades"):
++        _due(SLOT_NS, None, -1, throttle=True)
++
++
++def test_a_subclass_of_the_policy_is_refused() -> None:
++    class Loose(RetuneSchedulePolicy):
++        pass
++
++    with pytest.raises(TypeError, match="policy"):
++        _due(WEDNESDAY_NS, None, 100, policy=Loose())
++    with pytest.raises(TypeError, match="policy"):
++        latest_slot_ns(WEDNESDAY_NS, Loose())
++
++
++def test_the_reason_set_is_closed_and_the_answer_refuses_a_contradiction() -> None:
++    assert [reason.value for reason in RetuneReason] == [
++        "THROTTLE",
++        "TRADES",
++        "QUIET_DAYS",
++        "NOT_SLOT",
++        "SLOT_ALREADY_RUN",
++        "NOT_ENOUGH",
++    ]
++    due_reasons = DUE_REASONS
++    assert due_reasons == {RetuneReason.THROTTLE, RetuneReason.TRADES, RetuneReason.QUIET_DAYS}
++    for reason in RetuneReason:
++        slot = None if reason is RetuneReason.NOT_SLOT else SLOT_NS
++        good = RetuneDue(due=reason in DUE_REASONS, reason=reason, slot_start_ns=slot)
++        assert good.due is (reason in DUE_REASONS)
++        with pytest.raises(ValueError, match="does not match"):
++            RetuneDue(due=reason not in DUE_REASONS, reason=reason, slot_start_ns=slot)
++    with pytest.raises(ValueError, match="NOT_SLOT has no slot"):
++        RetuneDue(due=False, reason=RetuneReason.NOT_SLOT, slot_start_ns=SLOT_NS)
++    with pytest.raises(ValueError, match="no slot"):
++        RetuneDue(due=True, reason=RetuneReason.TRADES, slot_start_ns=None)
++    with pytest.raises(TypeError, match="due"):
++        RetuneDue(due=1, reason=RetuneReason.TRADES, slot_start_ns=SLOT_NS)  # type: ignore[arg-type]
++    with pytest.raises(TypeError, match="reason"):
++        RetuneDue(due=True, reason="TRADES", slot_start_ns=SLOT_NS)  # type: ignore[arg-type]
++    with pytest.raises(TypeError, match="slot_start_ns"):
++        RetuneDue(due=True, reason=RetuneReason.TRADES, slot_start_ns=True)
+-- 
+2.56.0.windows.3
+
+
+From fa3b926ebc4dde6afd754b9e10451443aaee0c01 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 15:29:18 +0300
+Subject: [PATCH 2/6] feat(p15): LE12 re-tune candidate grid, neighbours and
+ plateau scores (L0)
+
+Adds src/trader_domain/lab_retune_grid.py, a pure L0 module (decimal, fractions,
+dataclasses, itertools and trader_domain.canonical_json only):
+- RetuneGridPolicy (max_params 4, max_candidates 81, radius 1), pinned to the plan;
+- RetuneAxis with validation (Decimal only, step > 0, lower <= current <= upper);
+- retune_grid: 3^k points, out-of-bounds points dropped (never clamped), one flagged
+  status quo, ids by content_id over the name-sorted (name, value) pairs, ids and
+  order independent of the axis order;
+- grid_neighbours: radius-1, symmetric, clipped neighbours absent;
+- plateau_scores: exact Fraction mean over the CLOSED neighbourhood (decision the
+  plan leaves open, recorded in the module docstring); a missing J gives None;
+  plateau_ranking (score descending, then id) and quantize_plateau_score (1E-12).
+
+Host (Windows, HOST evidence only), tree of this commit:
+- tests/unit/domain/test_lab_retune_grid.py: 43 passed; 13 single mutants of the
+  module each turn it RED, the unmutated control stays 43 passed.
+- prescribed venv run (new file + tests/architecture + scaffold/test_layout.py):
+  5 failed, 1383 passed, 135 errors. Measured causes, none in the new files: the venv
+  python.exe is denied writes outside the worktree on this host (PermissionError
+  WinError 5 on --basetemp; tempfile falls back to the cwd, which leaves tmp*
+  directories that test_section_6 sees) and fcntl does not exist on Windows (4).
+- same paths with C:/Python314/python.exe + the venv site-packages (basetemp
+  writable): 134 failed, 1389 passed; 130 are nested interpreters without
+  importlinter (ModuleNotFoundError), 4 are fcntl.
+- those five import-contract/process files again with the venv python and a
+  writable basetemp: 1 failed, 328 passed (CRLF fixture bytes on Windows,
+  test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ src/trader_domain/lab_retune_grid.py      | 298 ++++++++++++++
+ tests/unit/domain/test_lab_retune_grid.py | 462 ++++++++++++++++++++++
+ 2 files changed, 760 insertions(+)
+ create mode 100644 src/trader_domain/lab_retune_grid.py
+ create mode 100644 tests/unit/domain/test_lab_retune_grid.py
+
+diff --git a/src/trader_domain/lab_retune_grid.py b/src/trader_domain/lab_retune_grid.py
+new file mode 100644
+index 000000000..196ea4d76
+--- /dev/null
++++ b/src/trader_domain/lab_retune_grid.py
+@@ -0,0 +1,298 @@
++"""The re-tune candidate grid of the Lab bridge: candidates, neighbours and plateau scores (L0).
++
++Owner document: the learning plan of 2026-10-15, task LE12 ("Candidates: +/-1 grid step on at
++    most 4 parameters, so at most 81 candidates"; "plateau selection on the neighbour mean";
++    "Output: ORDERED proposals (priority = plateau score)"), its e-LOND numbering rule ("the Lab
++    plateau score, then id") and its settings row ``lab.retune.max_candidates`` = 81;
++    LEARNING_RESEARCH.md (parameter stability: the grid neighbourhood of radius
++    ``lab.stability.radius`` = 1 grid step; an isolated peak fails); the Phase 12 plan,
++    resolution C8 (every number that decides a gate is computed by an exact L0 kernel).
++Filled in: Phase 15 (LE12), the re-tune grid slice.
++
++"Which candidates does one bounded re-tune evaluate, which of them are neighbours, and how good
++is the neighbourhood of each?" The answer is DATA only:
++
++* ``retune_grid`` builds, for 1 to 4 axes, every combination of ``current - step``, ``current``
++  and ``current + step`` (3^k points), drops a point when any of its values leaves the closed
++  bounds of its axis, and flags the one point that is the status quo. A candidate id is
++  ``content_id`` over the (name, value) pairs sorted by name, so it does not depend on the order
++  in which the axes were given, and neither does the order of the candidates (axes sorted by
++  name, each axis from ``-step`` to ``+step``, the first axis slowest).
++* ``grid_neighbours`` gives the radius-1 neighbours of every candidate: the candidates that
++  differ on exactly one axis by exactly one step. The relation is symmetric; a neighbour that
++  the bounds dropped is simply absent.
++* ``plateau_scores`` gives the neighbourhood mean of the objective J as an exact ``Fraction``;
++  ``plateau_ranking`` orders the scored candidates by score (highest first), then id.
++
++Everything is exact: values are ``Decimal`` sums formed under a context that traps ``Inexact``,
++scores are ``Fraction``. No float, no rounding inside the ranking. A value that cannot be formed
++is refused with ``RetuneGridError``; a J that was not supplied gives ``None`` for every score
++that needs it. Nothing here returns a default number.
++
++Decisions the plan leaves open, taken here (each only tightens or is neutral):
++
++* The neighbourhood of the plateau score is CLOSED: the mean is over the candidate's own J and
++  the J of its radius-1 neighbours. The plan says only "the neighbour mean". With an open
++  neighbourhood (the neighbours alone) a score would ignore the candidate it ranks, so a hole
++  between good neighbours would outrank them, and a candidate whose neighbours were all dropped
++  by the bounds would have no score at all. With the closed one an isolated peak is still pulled
++  down by its neighbours (the LEARNING_RESEARCH rule that it fails), and every candidate of a
++  grid has a defined score.
++* A score needs EVERY J of its neighbourhood. One missing J (the key absent, or ``None``) makes
++  the score ``None``; the mean is never taken over the values that happen to exist, because that
++  would let a failed neighbour raise a score.
++* A J for an id that is not a candidate of the grid is refused (it cannot belong to this study).
++* A point outside the bounds of any one of its axes is dropped whole; no value is clamped to a
++  bound (a clamped value would be a candidate off the grid).
++* Two axis values that are numerically equal give the same id (``1.50`` and ``1.5``): the id is
++  formed from the canonical decimal text.
++* ``quantize_plateau_score`` (1E-12, half even) exists only to WRITE a score into a record; the
++  ranking always compares the exact fractions.
++
++No I/O, no clock read, no randomness.
++"""
++
++from collections.abc import Iterable, Mapping
++from dataclasses import dataclass
++from decimal import Context, Decimal, DecimalException, DivisionByZero, Inexact, InvalidOperation
++from decimal import Overflow as DecimalOverflow
++from fractions import Fraction
++from itertools import product
++from types import MappingProxyType
++from typing import Final
++
++from trader_domain.canonical_json import CanonicalJsonError, content_id
++
++CANDIDATE_ID_PREFIX: Final = "rtc_"
++"""Engineering name, no document id: the prefix of a re-tune candidate id."""
++
++GRID_OFFSETS: Final = (-1, 0, 1)
++"""LE12: "+/-1 grid step": the steps taken on one axis, in candidate order."""
++
++PLATEAU_SCORE_QUANTUM: Final = Decimal("0.000000000001")
++"""1E-12, the quantum at which a statistic crosses into a record (the D-21 quantum of Phase 4)."""
++
++_SCORE_SCALE: Final = 10**12
++_EXACT: Final = Context(
++    prec=120, traps=[InvalidOperation, Inexact, DecimalOverflow, DivisionByZero]
++)
++
++
++class RetuneGridError(ValueError):
++    """An axis, a grid or an objective value that this module refuses."""
++
++
++@dataclass(frozen=True, slots=True)
++class RetuneGridPolicy:
++    """The bounds of one re-tune grid (LE12 and ``lab.retune.max_candidates``).
++
++    ``radius`` is ``lab.stability.radius`` in grid steps; only 1 is implemented, and any other
++    value is refused by ``retune_grid`` rather than silently treated as 1.
++    """
++
++    max_params: int = 4
++    max_candidates: int = 81
++    radius: int = 1
++
++
++RETUNE_GRID_POLICY: Final = RetuneGridPolicy()
++
++
++def _finite_decimal(value: object, what: str) -> Decimal:
++    if type(value) is not Decimal:
++        raise RetuneGridError(f"{what} must be a Decimal, not {type(value).__name__}")
++    if not value.is_finite():
++        raise RetuneGridError(f"{what} must be finite")
++    return value
++
++
++@dataclass(frozen=True, slots=True)
++class RetuneAxis:
++    """One tunable parameter: where it is now, its grid step and its closed bounds."""
++
++    name: str
++    current: Decimal
++    step: Decimal
++    lower: Decimal
++    upper: Decimal
++
++    def __post_init__(self) -> None:
++        if type(self.name) is not str or not self.name:
++            raise RetuneGridError("an axis name must be non-empty text")
++        current = _finite_decimal(self.current, f"{self.name}.current")
++        step = _finite_decimal(self.step, f"{self.name}.step")
++        lower = _finite_decimal(self.lower, f"{self.name}.lower")
++        upper = _finite_decimal(self.upper, f"{self.name}.upper")
++        if step <= 0:
++            raise RetuneGridError(f"{self.name}.step must be greater than zero")
++        if not lower <= current <= upper:
++            raise RetuneGridError(f"{self.name}: lower <= current <= upper does not hold")
++
++
++@dataclass(frozen=True, slots=True)
++class RetuneCandidate:
++    """One grid point. ``params`` and ``offsets`` follow the axes sorted by name."""
++
++    candidate_id: str
++    params: tuple[tuple[str, Decimal], ...]
++    offsets: tuple[int, ...]
++    is_status_quo: bool
++
++
++@dataclass(frozen=True, slots=True)
++class RetuneGrid:
++    """The axes (sorted by name) and the candidates that are inside every bound, in grid order."""
++
++    axes: tuple[RetuneAxis, ...]
++    candidates: tuple[RetuneCandidate, ...]
++
++    @property
++    def status_quo(self) -> RetuneCandidate:
++        """The candidate whose every value is the current one."""
++        found = [candidate for candidate in self.candidates if candidate.is_status_quo]
++        if len(found) != 1:
++            raise RetuneGridError("a grid holds exactly one status quo candidate")
++        return found[0]
++
++
++def _axis_value(axis: RetuneAxis, offset: int) -> Decimal:
++    try:
++        return _EXACT.add(axis.current, _EXACT.multiply(axis.step, Decimal(offset)))
++    except DecimalException as error:
++        raise RetuneGridError(f"{axis.name}: the grid value cannot be formed exactly") from error
++
++
++def _candidate_id(params: tuple[tuple[str, Decimal], ...]) -> str:
++    try:
++        return content_id(CANDIDATE_ID_PREFIX, [[name, value] for name, value in params])
++    except CanonicalJsonError as error:
++        raise RetuneGridError(f"a candidate has no canonical id: {error}") from error
++
++
++def _sorted_axes(axes: Iterable[RetuneAxis], policy: RetuneGridPolicy) -> tuple[RetuneAxis, ...]:
++    if type(policy) is not RetuneGridPolicy or policy.radius != 1:
++        raise RetuneGridError("only a RetuneGridPolicy of radius 1 is implemented")
++    given = tuple(axes)
++    if any(type(axis) is not RetuneAxis for axis in given):
++        raise RetuneGridError("every axis must be a RetuneAxis")
++    if not 1 <= len(given) <= policy.max_params:
++        raise RetuneGridError(f"a grid has 1 to {policy.max_params} axes, not {len(given)}")
++    if len({axis.name for axis in given}) != len(given):
++        raise RetuneGridError("two axes have the same name")
++    return tuple(sorted(given, key=lambda axis: axis.name))
++
++
++def retune_grid(
++    axes: Iterable[RetuneAxis], policy: RetuneGridPolicy = RETUNE_GRID_POLICY
++) -> RetuneGrid:
++    """Every in-bounds combination of ``current - step``, ``current``, ``current + step``.
++
++    Raises:
++        RetuneGridError: no axis or more than ``policy.max_params``, a repeated name, a policy
++            whose radius is not 1, more candidates than ``policy.max_candidates``, or a value
++            that has no exact or canonical form.
++    """
++    ordered = _sorted_axes(axes, policy)
++    candidates: list[RetuneCandidate] = []
++    for offsets in product(GRID_OFFSETS, repeat=len(ordered)):
++        values = tuple(
++            _axis_value(axis, offset) for axis, offset in zip(ordered, offsets, strict=True)
++        )
++        if any(
++            not axis.lower <= value <= axis.upper
++            for axis, value in zip(ordered, values, strict=True)
++        ):
++            continue
++        params = tuple((axis.name, value) for axis, value in zip(ordered, values, strict=True))
++        candidates.append(
++            RetuneCandidate(
++                candidate_id=_candidate_id(params),
++                params=params,
++                offsets=offsets,
++                is_status_quo=not any(offsets),
++            )
++        )
++    if len(candidates) > policy.max_candidates:
++        raise RetuneGridError(
++            f"{len(candidates)} candidates exceed the bound of {policy.max_candidates}"
++        )
++    if len({candidate.candidate_id for candidate in candidates}) != len(candidates):
++        raise RetuneGridError("two candidates have the same id")
++    return RetuneGrid(axes=ordered, candidates=tuple(candidates))
++
++
++def _is_one_step(left: tuple[int, ...], right: tuple[int, ...]) -> bool:
++    if len(left) != len(right):
++        raise RetuneGridError("two candidates of one grid have different axis counts")
++    return sum(abs(a - b) for a, b in zip(left, right, strict=True)) == 1
++
++
++def grid_neighbours(grid: RetuneGrid) -> Mapping[str, tuple[str, ...]]:
++    """For every candidate id, the ids (in grid order) one step away on exactly one axis."""
++    neighbours = {
++        candidate.candidate_id: tuple(
++            other.candidate_id
++            for other in grid.candidates
++            if _is_one_step(candidate.offsets, other.offsets)
++        )
++        for candidate in grid.candidates
++    }
++    if len(neighbours) != len(grid.candidates):
++        raise RetuneGridError("two candidates have the same id")
++    return MappingProxyType(neighbours)
++
++
++def _objective(j_by_id: Mapping[str, Decimal | None], candidate_id: str) -> Fraction | None:
++    value = j_by_id.get(candidate_id)
++    if value is None:
++        return None
++    return Fraction(_finite_decimal(value, f"J of {candidate_id}"))
++
++
++def plateau_scores(
++    grid: RetuneGrid, j_by_id: Mapping[str, Decimal | None]
++) -> Mapping[str, Fraction | None]:
++    """The exact mean of J over each candidate and its radius-1 neighbours (closed neighbourhood).
++
++    A score is ``None`` when the J of the candidate or of any one of its neighbours is missing
++    (absent or ``None``).
++
++    Raises:
++        RetuneGridError: a J that is not a finite ``Decimal``, or a J for an id that is not a
++            candidate of ``grid``.
++    """
++    neighbours = grid_neighbours(grid)
++    unknown = sorted(str(key) for key in j_by_id if key not in neighbours)
++    if unknown:
++        raise RetuneGridError(f"J was given for an id outside the grid: {unknown[0][:40]!r}")
++    objective = {candidate_id: _objective(j_by_id, candidate_id) for candidate_id in neighbours}
++    scores: dict[str, Fraction | None] = {}
++    for candidate_id, near in neighbours.items():
++        values = [objective[candidate_id], *(objective[other] for other in near)]
++        known = [value for value in values if value is not None]
++        scores[candidate_id] = (
++            sum(known, Fraction(0)) / len(known) if len(known) == len(values) else None
++        )
++    return MappingProxyType(scores)
++
++
++def plateau_ranking(scores: Mapping[str, Fraction | None]) -> tuple[str, ...]:
++    """The ids that have a score, best first: the highest score, then the id (LE12 priority).
++
++    A candidate whose score is ``None`` is not ranked at all; it is never placed last with a
++    stand-in number.
++    """
++    scored = [(score, candidate_id) for candidate_id, score in scores.items() if score is not None]
++    for score, candidate_id in scored:
++        if type(score) is not Fraction or type(candidate_id) is not str:
++            raise RetuneGridError("a plateau score is a Fraction keyed by a candidate id")
++    return tuple(
++        candidate_id for score, candidate_id in sorted(scored, key=lambda row: (-row[0], row[1]))
++    )
++
++
++def quantize_plateau_score(score: Fraction) -> Decimal:
++    """``score`` at ``PLATEAU_SCORE_QUANTUM`` (half even), for a record; never for the ranking."""
++    if type(score) is not Fraction:
++        raise RetuneGridError("a plateau score is a Fraction")
++    return Decimal(round(score * _SCORE_SCALE)).scaleb(-12)
+diff --git a/tests/unit/domain/test_lab_retune_grid.py b/tests/unit/domain/test_lab_retune_grid.py
+new file mode 100644
+index 000000000..7bb51f1a0
+--- /dev/null
++++ b/tests/unit/domain/test_lab_retune_grid.py
+@@ -0,0 +1,462 @@
++"""LE12 re-tune grid: candidates, radius-1 neighbours and exact plateau scores."""
++
++from collections.abc import Mapping
++from dataclasses import FrozenInstanceError
++from decimal import Decimal
++from fractions import Fraction
++from itertools import permutations
++
++import pytest
++
++from trader_domain.canonical_json import content_id
++from trader_domain.lab_retune_grid import (
++    CANDIDATE_ID_PREFIX,
++    GRID_OFFSETS,
++    PLATEAU_SCORE_QUANTUM,
++    RETUNE_GRID_POLICY,
++    RetuneAxis,
++    RetuneCandidate,
++    RetuneGrid,
++    RetuneGridError,
++    RetuneGridPolicy,
++    grid_neighbours,
++    plateau_ranking,
++    plateau_scores,
++    quantize_plateau_score,
++    retune_grid,
++)
++
++
++def axis(
++    name: str,
++    current: str = "10",
++    step: str = "1",
++    lower: str = "0",
++    upper: str = "100",
++) -> RetuneAxis:
++    return RetuneAxis(name, Decimal(current), Decimal(step), Decimal(lower), Decimal(upper))
++
++
++def grid_3x3() -> RetuneGrid:
++    return retune_grid([axis("a"), axis("b", current="50", step="10", upper="1000")])
++
++
++def by_offsets(grid: RetuneGrid) -> dict[tuple[int, ...], RetuneCandidate]:
++    return {candidate.offsets: candidate for candidate in grid.candidates}
++
++
++def j_table(grid: RetuneGrid, values: Mapping[tuple[int, ...], str]) -> dict[str, Decimal | None]:
++    where = by_offsets(grid)
++    return {where[offsets].candidate_id: Decimal(text) for offsets, text in values.items()}
++
++
++# --- policy -------------------------------------------------------------------------------------
++
++
++def test_the_policy_is_the_plan_numbers() -> None:
++    # The plan of LE12 says one grid step either way on at most 4 parameters, hence at most 81
++    # candidates; the settings rows give 81 candidates and a stability radius of one grid step.
++    assert RetuneGridPolicy() == RetuneGridPolicy(max_params=4, max_candidates=81, radius=1)
++    assert RetuneGridPolicy() == RETUNE_GRID_POLICY
++    assert (RETUNE_GRID_POLICY.max_params, RETUNE_GRID_POLICY.max_candidates) == (4, 81)
++    assert RETUNE_GRID_POLICY.radius == 1
++    assert len(GRID_OFFSETS) ** RETUNE_GRID_POLICY.max_params == RETUNE_GRID_POLICY.max_candidates
++    assert GRID_OFFSETS == (-1, 0, 1)
++    with pytest.raises(FrozenInstanceError):
++        RETUNE_GRID_POLICY.max_candidates = 82  # type: ignore[misc]
++
++
++# --- axis validation ----------------------------------------------------------------------------
++
++
++def test_a_valid_axis_keeps_its_values_and_may_sit_on_a_bound() -> None:
++    made = RetuneAxis("k", Decimal("1.5"), Decimal("0.5"), Decimal("1.5"), Decimal("1.5"))
++    assert (made.name, made.current, made.step) == ("k", Decimal("1.5"), Decimal("0.5"))
++    assert (made.lower, made.upper) == (Decimal("1.5"), Decimal("1.5"))
++
++
++@pytest.mark.parametrize(
++    ("fields", "message"),
++    [
++        (("k", Decimal(10), Decimal(0), Decimal(0), Decimal(100)), r"step must be greater"),
++        (("k", Decimal(10), Decimal(-1), Decimal(0), Decimal(100)), r"step must be greater"),
++        (("k", Decimal(10), Decimal(1), Decimal(11), Decimal(100)), r"lower <= current <= upper"),
++        (("k", Decimal(10), Decimal(1), Decimal(0), Decimal(9)), r"lower <= current <= upper"),
++        (("", Decimal(10), Decimal(1), Decimal(0), Decimal(100)), r"non-empty text"),
++        ((7, Decimal(10), Decimal(1), Decimal(0), Decimal(100)), r"non-empty text"),
++        (("k", 10, Decimal(1), Decimal(0), Decimal(100)), r"k\.current must be a Decimal, not int"),
++        (
++            ("k", Decimal(10), 1.0, Decimal(0), Decimal(100)),
++            r"k\.step must be a Decimal, not float",
++        ),
++        (("k", Decimal(10), Decimal(1), Decimal("NaN"), Decimal(100)), r"k\.lower must be finite"),
++        (
++            ("k", Decimal(10), Decimal(1), Decimal(0), Decimal("Infinity")),
++            r"k\.upper must be finite",
++        ),
++    ],
++)
++def test_an_invalid_axis_is_refused(fields: tuple[object, ...], message: str) -> None:
++    with pytest.raises(RetuneGridError, match=message):
++        RetuneAxis(*fields)  # type: ignore[arg-type]
++
++
++# --- grid ---------------------------------------------------------------------------------------
++
++
++@pytest.mark.parametrize(("count", "expected"), [(1, 3), (2, 9), (3, 27), (4, 81)])
++def test_k_axes_give_three_to_the_k_candidates(count: int, expected: int) -> None:
++    grid = retune_grid([axis(name) for name in "abcd"[:count]])
++    assert len(grid.candidates) == expected
++    assert len({candidate.candidate_id for candidate in grid.candidates}) == expected
++    assert len({candidate.params for candidate in grid.candidates}) == expected
++    assert all(len(candidate.params) == count for candidate in grid.candidates)
++
++
++def test_the_values_are_current_minus_step_current_and_current_plus_step() -> None:
++    grid = retune_grid([axis("a", current="0.30", step="0.05", lower="0", upper="1")])
++    assert [candidate.params for candidate in grid.candidates] == [
++        (("a", Decimal("0.25")),),
++        (("a", Decimal("0.30")),),
++        (("a", Decimal("0.35")),),
++    ]
++    assert [candidate.offsets for candidate in grid.candidates] == [(-1,), (0,), (1,)]
++
++
++def test_no_axis_five_axes_and_a_repeated_name_are_refused() -> None:
++    with pytest.raises(RetuneGridError, match=r"1 to 4 axes, not 0"):
++        retune_grid([])
++    with pytest.raises(RetuneGridError, match=r"1 to 4 axes, not 5"):
++        retune_grid([axis(name) for name in "abcde"])
++    with pytest.raises(RetuneGridError, match=r"same name"):
++        retune_grid([axis("a"), axis("a", current="20")])
++    with pytest.raises(RetuneGridError, match=r"must be a RetuneAxis"):
++        retune_grid(["a"])  # type: ignore[list-item]
++
++
++def test_the_policy_bounds_are_enforced_and_only_radius_one_exists() -> None:
++    four = [axis(name) for name in "abcd"]
++    with pytest.raises(RetuneGridError, match=r"81 candidates exceed the bound of 80"):
++        retune_grid(four, RetuneGridPolicy(max_candidates=80))
++    with pytest.raises(RetuneGridError, match=r"1 to 2 axes, not 3"):
++        retune_grid(four[:3], RetuneGridPolicy(max_params=2))
++    with pytest.raises(RetuneGridError, match=r"radius 1"):
++        retune_grid(four[:1], RetuneGridPolicy(radius=2))
++    assert (
++        len(retune_grid(four[:2], RetuneGridPolicy(max_params=2, max_candidates=9)).candidates) == 9
++    )
++
++
++def test_out_of_bounds_points_are_dropped_and_never_clamped() -> None:
++    # a: 10 with upper 10 loses its +step column; b: lower 45 loses its -step row (50 - 10 = 40).
++    grid = retune_grid(
++        [axis("a", upper="10"), axis("b", current="50", step="10", lower="45", upper="1000")]
++    )
++    assert [candidate.offsets for candidate in grid.candidates] == [
++        (-1, 0),
++        (-1, 1),
++        (0, 0),
++        (0, 1),
++    ]
++    assert [candidate.params for candidate in grid.candidates] == [
++        (("a", Decimal(9)), ("b", Decimal(50))),
++        (("a", Decimal(9)), ("b", Decimal(60))),
++        (("a", Decimal(10)), ("b", Decimal(50))),
++        (("a", Decimal(10)), ("b", Decimal(60))),
++    ]
++    # a value exactly on a bound stays (closed bounds)
++    on_bound = retune_grid([axis("a", lower="9", upper="11")])
++    assert [candidate.offsets for candidate in on_bound.candidates] == [(-1,), (0,), (1,)]
++    # both steps out: only the status quo is left
++    alone = retune_grid([axis("a", lower="9.5", upper="10.5")])
++    assert [candidate.offsets for candidate in alone.candidates] == [(0,)]
++    assert alone.candidates[0].is_status_quo
++
++
++@pytest.mark.parametrize("count", [1, 2, 3, 4])
++def test_the_status_quo_is_present_exactly_once_and_flagged(count: int) -> None:
++    axes = [axis(name, current=str(10 + index)) for index, name in enumerate("abcd"[:count])]
++    grid = retune_grid(axes)
++    flagged = [candidate for candidate in grid.candidates if candidate.is_status_quo]
++    assert len(flagged) == 1
++    assert flagged[0] is grid.status_quo
++    assert flagged[0].params == tuple((made.name, made.current) for made in axes)
++    assert flagged[0].offsets == (0,) * count
++    current = tuple((made.name, made.current) for made in axes)
++    assert [candidate.params == current for candidate in grid.candidates].count(True) == 1
++
++
++def test_the_status_quo_survives_clipping() -> None:
++    grid = retune_grid([axis("a", lower="10", upper="10"), axis("b", lower="10", upper="10")])
++    assert len(grid.candidates) == 1
++    assert grid.status_quo.params == (("a", Decimal(10)), ("b", Decimal(10)))
++
++
++def test_a_candidate_id_is_the_content_id_of_the_sorted_pairs() -> None:
++    grid = retune_grid([axis("b", current="2.5", step="0.5"), axis("a")])
++    for candidate in grid.candidates:
++        assert [name for name, _ in candidate.params] == ["a", "b"]
++        pairs = [[name, value] for name, value in candidate.params]
++        assert candidate.candidate_id == content_id("rtc_", pairs)
++        assert candidate.candidate_id.startswith(CANDIDATE_ID_PREFIX)
++        assert len(candidate.candidate_id) == len("rtc_") + 26
++    # the canonical decimal text decides: 2.50 and 2.5 are one value
++    same = retune_grid([axis("a"), axis("b", current="2.50", step="0.50")])
++    assert [c.candidate_id for c in same.candidates] == [c.candidate_id for c in grid.candidates]
++    # a different value or a different name is a different id
++    moved = retune_grid([axis("a"), axis("b", current="2.6", step="0.5")])
++    assert {c.candidate_id for c in moved.candidates}.isdisjoint(
++        {c.candidate_id for c in grid.candidates}
++    )
++    renamed = retune_grid([axis("a"), axis("c", current="2.5", step="0.5")])
++    assert {c.candidate_id for c in renamed.candidates}.isdisjoint(
++        {c.candidate_id for c in grid.candidates}
++    )
++
++
++def test_ids_and_order_do_not_depend_on_the_axis_order() -> None:
++    axes = [
++        axis("gamma", current="3", step="0.25"),
++        axis("alpha", current="7"),
++        axis("beta", current="50", step="10", lower="45", upper="1000"),
++        axis("delta", current="0.5", step="0.1", upper="0.5"),
++    ]
++    reference = retune_grid(axes)
++    assert [made.name for made in reference.axes] == ["alpha", "beta", "delta", "gamma"]
++    assert len(reference.candidates) == 3 * 2 * 2 * 3
++    orders = list(permutations(axes))
++    assert len(orders) == 24
++    for order in orders:
++        grid = retune_grid(order)
++        assert grid == reference
++        assert [c.candidate_id for c in grid.candidates] == [
++            c.candidate_id for c in reference.candidates
++        ]
++    # the order itself: the first sorted axis is the slowest, each axis from -step to +step
++    small = retune_grid([axis("b"), axis("a")])
++    assert [candidate.offsets for candidate in small.candidates] == [
++        (-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 0), (0, 1), (1, -1), (1, 0), (1, 1),
++    ]  # fmt: skip
++
++
++def test_a_value_with_no_exact_or_canonical_form_is_refused() -> None:
++    huge = RetuneAxis("a", Decimal("1E+200"), Decimal("1E-200"), Decimal(0), Decimal("1E+201"))
++    with pytest.raises(RetuneGridError, match=r"cannot be formed exactly"):
++        retune_grid([huge])
++    wide = RetuneAxis("a", Decimal("1E+60"), Decimal(1), Decimal(0), Decimal("1E+61"))
++    with pytest.raises(RetuneGridError, match=r"no canonical id"):
++        retune_grid([wide])
++
++
++# --- neighbours ---------------------------------------------------------------------------------
++
++
++def test_three_by_three_neighbour_counts_are_centre_4_edge_3_corner_2() -> None:
++    grid = grid_3x3()
++    neighbours = grid_neighbours(grid)
++    where = by_offsets(grid)
++    counts = {
++        offsets: len(neighbours[candidate.candidate_id]) for offsets, candidate in where.items()
++    }
++    assert counts == {
++        (-1, -1): 2, (-1, 0): 3, (-1, 1): 2,
++        (0, -1): 3, (0, 0): 4, (0, 1): 3,
++        (1, -1): 2, (1, 0): 3, (1, 1): 2,
++    }  # fmt: skip
++    centre = where[(0, 0)].candidate_id
++    assert neighbours[centre] == tuple(
++        where[offsets].candidate_id for offsets in [(-1, 0), (0, -1), (0, 1), (1, 0)]
++    )
++    corner = where[(-1, -1)].candidate_id
++    assert neighbours[corner] == (where[(-1, 0)].candidate_id, where[(0, -1)].candidate_id)
++    # a diagonal point and a point two steps away are not neighbours
++    assert where[(1, 1)].candidate_id not in neighbours[centre]
++    assert where[(1, -1)].candidate_id not in neighbours[corner]
++    assert set(neighbours) == {candidate.candidate_id for candidate in grid.candidates}
++
++
++@pytest.mark.parametrize("count", [1, 2, 3, 4])
++def test_the_neighbour_relation_is_symmetric_and_irreflexive(count: int) -> None:
++    grid = retune_grid([axis(name) for name in "abcd"[:count]])
++    neighbours = grid_neighbours(grid)
++    for candidate_id, near in neighbours.items():
++        assert candidate_id not in near
++        assert len(set(near)) == len(near)
++        for other in near:
++            assert candidate_id in neighbours[other]
++    # the status quo of a full grid has two neighbours per axis; a full corner has one per axis
++    where = by_offsets(grid)
++    assert len(neighbours[where[(0,) * count].candidate_id]) == 2 * count
++    assert len(neighbours[where[(1,) * count].candidate_id]) == count
++    assert sum(len(near) for near in neighbours.values()) == 2 * (2 * count * 3 ** (count - 1))
++
++
++def test_a_clipped_grid_omits_the_missing_neighbours() -> None:
++    grid = retune_grid(
++        [axis("a", upper="10"), axis("b", current="50", step="10", lower="45", upper="1000")]
++    )
++    neighbours = grid_neighbours(grid)
++    where = by_offsets(grid)
++    assert set(where) == {(-1, 0), (-1, 1), (0, 0), (0, 1)}
++    quo = where[(0, 0)].candidate_id
++    assert neighbours[quo] == (where[(-1, 0)].candidate_id, where[(0, 1)].candidate_id)
++    assert {len(near) for near in neighbours.values()} == {2}
++    for candidate_id, near in neighbours.items():
++        assert all(candidate_id in neighbours[other] for other in near)
++    alone = retune_grid([axis("a", lower="10", upper="10")])
++    assert dict(grid_neighbours(alone)) == {alone.status_quo.candidate_id: ()}
++
++
++def test_the_neighbour_map_is_read_only() -> None:
++    neighbours = grid_neighbours(grid_3x3())
++    with pytest.raises(TypeError):
++        neighbours["x"] = ()  # type: ignore[index]
++
++
++# --- plateau scores -----------------------------------------------------------------------------
++
++_ONE_TO_NINE: dict[tuple[int, ...], str] = {
++    (-1, -1): "1", (-1, 0): "2", (-1, 1): "3",
++    (0, -1): "4", (0, 0): "5", (0, 1): "6",
++    (1, -1): "7", (1, 0): "8", (1, 1): "9",
++}  # fmt: skip
++
++
++def test_the_three_by_three_plateau_oracle_computed_by_hand() -> None:
++    grid = grid_3x3()
++    where = by_offsets(grid)
++    scores = plateau_scores(grid, j_table(grid, _ONE_TO_NINE))
++    # closed neighbourhood: the candidate's own J and its radius-1 neighbours
++    expected = {
++        (-1, -1): Fraction(1 + 2 + 4, 3),
++        (-1, 0): Fraction(2 + 1 + 3 + 5, 4),
++        (-1, 1): Fraction(3 + 2 + 6, 3),
++        (0, -1): Fraction(4 + 1 + 7 + 5, 4),
++        (0, 0): Fraction(5 + 2 + 4 + 6 + 8, 5),
++        (0, 1): Fraction(6 + 3 + 9 + 5, 4),
++        (1, -1): Fraction(7 + 4 + 8, 3),
++        (1, 0): Fraction(8 + 7 + 9 + 5, 4),
++        (1, 1): Fraction(9 + 8 + 6, 3),
++    }
++    assert {offsets: scores[where[offsets].candidate_id] for offsets in where} == expected
++    assert scores[where[(-1, -1)].candidate_id] == Fraction(7, 3)
++    assert scores[where[(0, 0)].candidate_id] == Fraction(5)
++    assert all(type(score) is Fraction for score in scores.values())
++    assert list(scores) == [candidate.candidate_id for candidate in grid.candidates]
++
++
++def test_the_scores_are_exact_for_decimal_objectives() -> None:
++    grid = retune_grid([axis("a")])
++    where = by_offsets(grid)
++    scores = plateau_scores(grid, j_table(grid, {(-1,): "0.1", (0,): "0.2", (1,): "0.4"}))
++    assert scores[where[(-1,)].candidate_id] == Fraction(3, 20)
++    assert scores[where[(0,)].candidate_id] == Fraction(7, 30)
++    assert scores[where[(1,)].candidate_id] == Fraction(3, 10)
++    assert quantize_plateau_score(Fraction(7, 30)) == Decimal("0.233333333333")
++    assert quantize_plateau_score(Fraction(2, 3)) == Decimal("0.666666666667")
++    assert quantize_plateau_score(Fraction(-7, 3)) == Decimal("-2.333333333333")
++    assert quantize_plateau_score(Fraction(1, 2 * 10**12)) == Decimal("0E-12")  # half to even
++    assert quantize_plateau_score(Fraction(3, 2 * 10**12)) == Decimal("2E-12")
++    assert quantize_plateau_score(Fraction(5)).as_tuple().exponent == -12
++    assert Decimal("1E-12") == PLATEAU_SCORE_QUANTUM
++    with pytest.raises(RetuneGridError, match=r"is a Fraction"):
++        quantize_plateau_score(Decimal(1))  # type: ignore[arg-type]
++
++
++def test_an_isolated_peak_ranks_below_a_flat_plateau() -> None:
++    peak_grid = grid_3x3()
++    peak_centre = peak_grid.status_quo.candidate_id
++    peak_j: dict[str, Decimal | None] = {
++        candidate.candidate_id: Decimal("1.0") if candidate.is_status_quo else Decimal(-1)
++        for candidate in peak_grid.candidates
++    }
++    peak_score = plateau_scores(peak_grid, peak_j)[peak_centre]
++    assert peak_score == Fraction(1 - 4, 5)
++
++    flat_grid = retune_grid([axis("p"), axis("q")])
++    flat_centre = flat_grid.status_quo.candidate_id
++    flat_j: dict[str, Decimal | None] = {
++        candidate.candidate_id: Decimal("0.5") for candidate in flat_grid.candidates
++    }
++    flat_scores = plateau_scores(flat_grid, flat_j)
++    assert set(flat_scores.values()) == {Fraction(1, 2)}
++
++    # the peak has the higher raw J (1.0 > 0.5) and still ranks below the plateau
++    assert peak_j[peak_centre] == Decimal("1.0")
++    assert flat_j[flat_centre] == Decimal("0.5")
++    ranking = plateau_ranking({peak_centre: peak_score, flat_centre: flat_scores[flat_centre]})
++    assert ranking == (flat_centre, peak_centre)
++
++
++def test_the_ranking_is_score_descending_then_id() -> None:
++    grid = grid_3x3()
++    where = by_offsets(grid)
++    scores = plateau_scores(grid, j_table(grid, _ONE_TO_NINE))
++    ranking = plateau_ranking(scores)
++    assert [next(o for o, c in where.items() if c.candidate_id == cid) for cid in ranking] == [
++        (1, 1), (1, 0), (1, -1), (0, 1), (0, 0), (0, -1), (-1, 1), (-1, 0), (-1, -1),
++    ]  # fmt: skip
++    # equal scores fall back to the id, whatever the order of the mapping
++    assert plateau_ranking({"rtc_B": Fraction(1), "rtc_A": Fraction(1), "rtc_C": Fraction(2)}) == (
++        "rtc_C",
++        "rtc_A",
++        "rtc_B",
++    )
++    assert plateau_ranking({"rtc_A": Fraction(1), "rtc_B": Fraction(1), "rtc_C": Fraction(2)}) == (
++        "rtc_C",
++        "rtc_A",
++        "rtc_B",
++    )
++    # an unscored candidate is not ranked
++    assert plateau_ranking({"rtc_A": None, "rtc_B": Fraction(-3)}) == ("rtc_B",)
++    assert plateau_ranking({"rtc_A": None}) == ()
++    with pytest.raises(RetuneGridError, match=r"Fraction keyed by"):
++        plateau_ranking({"rtc_A": Decimal(1)})  # type: ignore[dict-item]
++
++
++@pytest.mark.parametrize("as_none", [False, True])
++def test_a_missing_j_gives_none_for_every_score_that_needs_it(as_none: bool) -> None:
++    grid = grid_3x3()
++    where = by_offsets(grid)
++    table = j_table(grid, _ONE_TO_NINE)
++    corner = where[(1, 1)].candidate_id
++    if as_none:
++        table[corner] = None
++    else:
++        del table[corner]
++    scores = plateau_scores(grid, table)
++    affected = {(1, 1), (1, 0), (0, 1)}  # the corner itself and its two neighbours
++    assert {offsets for offsets, c in where.items() if scores[c.candidate_id] is None} == affected
++    # the others keep exactly their full-table value: nothing is averaged over what is left
++    full = plateau_scores(grid, j_table(grid, _ONE_TO_NINE))
++    for offsets, candidate in where.items():
++        if offsets not in affected:
++            assert scores[candidate.candidate_id] == full[candidate.candidate_id]
++            assert scores[candidate.candidate_id] is not None
++    assert corner not in plateau_ranking(scores)
++    assert len(plateau_ranking(scores)) == 6
++
++
++def test_no_j_at_all_scores_nothing_and_a_lone_candidate_scores_its_own_j() -> None:
++    grid = grid_3x3()
++    assert set(plateau_scores(grid, {}).values()) == {None}
++    alone = retune_grid([axis("a", lower="10", upper="10")])
++    quo = alone.status_quo.candidate_id
++    assert dict(plateau_scores(alone, {quo: Decimal("0.75")})) == {quo: Fraction(3, 4)}
++    assert dict(plateau_scores(alone, {})) == {quo: None}
++
++
++def test_a_float_a_nan_and_a_foreign_id_are_refused() -> None:
++    grid = grid_3x3()
++    quo = grid.status_quo.candidate_id
++    with pytest.raises(RetuneGridError, match=r"must be a Decimal, not float"):
++        plateau_scores(grid, {quo: 0.5})  # type: ignore[dict-item]
++    with pytest.raises(RetuneGridError, match=r"must be a Decimal, not int"):
++        plateau_scores(grid, {quo: 1})  # type: ignore[dict-item]
++    with pytest.raises(RetuneGridError, match=r"must be finite"):
++        plateau_scores(grid, {quo: Decimal("NaN")})
++    with pytest.raises(RetuneGridError, match=r"outside the grid"):
++        plateau_scores(grid, {"rtc_NOT_IN_THIS_GRID": Decimal(1)})
++    other = retune_grid([axis("z")])
++    with pytest.raises(RetuneGridError, match=r"outside the grid"):
++        plateau_scores(grid, {other.status_quo.candidate_id: Decimal(1)})
+-- 
+2.56.0.windows.3
+
+
+From 62e202ccae3133465e9f29550dae48ff1e79f11f Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 17:12:59 +0300
+Subject: [PATCH 3/6] p15: quantize_plateau_score scales in the exact context,
+ not the ambient one
+
+Measured cause (reviewer MAJOR, reproduced on the host before the change):
+Decimal(n).scaleb(-12) rounded under the thread's ambient decimal context.
+With localcontext(prec=5), quantize_plateau_score(Fraction(7, 30)) returned
+Decimal('0.23333'); under the default prec 28, 1E20 + 1/3 returned
+Decimal('100000000000000000000.3333333') (digits dropped, exponent -7).
+
+Fix: scaleb(-12, _EXACT) (prec 120, Inexact/Overflow trapped) mapped to
+RetuneGridError, plus an exponent == -12 check, because a value that only
+loses trailing zeros (1E120) raises Rounded, not Inexact, and would
+otherwise silently move the exponent.
+
+Tests: a low local context (prec 5) and a large score both give the exact
+1E-12 value; 1E107 is accepted at exponent -12; 1E120 + 1 and 1E120 are
+refused. Mutants: ambient scaleb turns both new tests RED; dropping the
+exponent check turns the refusal test RED.
+
+Host (Windows, HOST evidence only): tests/unit/domain/test_lab_retune_grid.py
+45 passed. tests/unit/scaffold/test_layout.py 2 failed + 4 errors, identical
+on the unchanged fa3b926 files (no fcntl on Windows, basetemp
+PermissionError, transient top-level tmp dirs).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/lab_retune_grid.py      | 18 ++++++++++++++++--
+ tests/unit/domain/test_lab_retune_grid.py | 23 ++++++++++++++++++++++-
+ 2 files changed, 38 insertions(+), 3 deletions(-)
+
+diff --git a/src/trader_domain/lab_retune_grid.py b/src/trader_domain/lab_retune_grid.py
+index 196ea4d76..2dec83586 100644
+--- a/src/trader_domain/lab_retune_grid.py
++++ b/src/trader_domain/lab_retune_grid.py
+@@ -292,7 +292,21 @@ def plateau_ranking(scores: Mapping[str, Fraction | None]) -> tuple[str, ...]:
+ 
+ 
+ def quantize_plateau_score(score: Fraction) -> Decimal:
+-    """``score`` at ``PLATEAU_SCORE_QUANTUM`` (half even), for a record; never for the ranking."""
++    """``score`` at ``PLATEAU_SCORE_QUANTUM`` (half even), for a record; never for the ranking.
++
++    The scale step runs in the module's own exact context, never the ambient thread context, so
++    the exponent is always -12 and no digit is dropped.
++
++    Raises:
++        RetuneGridError: ``score`` is not a ``Fraction``, or its quantized value has more digits
++            than the exact context holds.
++    """
+     if type(score) is not Fraction:
+         raise RetuneGridError("a plateau score is a Fraction")
+-    return Decimal(round(score * _SCORE_SCALE)).scaleb(-12)
++    try:
++        quantized = Decimal(round(score * _SCORE_SCALE)).scaleb(-12, _EXACT)
++    except DecimalException as error:
++        raise RetuneGridError("a plateau score has no exact 1E-12 form") from error
++    if quantized.as_tuple().exponent != -12:
++        raise RetuneGridError("a plateau score has no exact 1E-12 form")
++    return quantized
+diff --git a/tests/unit/domain/test_lab_retune_grid.py b/tests/unit/domain/test_lab_retune_grid.py
+index 7bb51f1a0..127dd1736 100644
+--- a/tests/unit/domain/test_lab_retune_grid.py
++++ b/tests/unit/domain/test_lab_retune_grid.py
+@@ -2,7 +2,7 @@
+ 
+ from collections.abc import Mapping
+ from dataclasses import FrozenInstanceError
+-from decimal import Decimal
++from decimal import Decimal, localcontext
+ from fractions import Fraction
+ from itertools import permutations
+ 
+@@ -363,6 +363,27 @@ def test_the_scores_are_exact_for_decimal_objectives() -> None:
+         quantize_plateau_score(Decimal(1))  # type: ignore[arg-type]
+ 
+ 
++def test_quantize_plateau_score_ignores_the_ambient_decimal_context() -> None:
++    large = Fraction(10**20) + Fraction(1, 3)
++    expected_large = Decimal("100000000000000000000.333333333333")
++    with localcontext(prec=5):
++        small = quantize_plateau_score(Fraction(7, 30))
++        big = quantize_plateau_score(large)
++    assert small.as_tuple() == Decimal("0.233333333333").as_tuple()
++    assert big.as_tuple() == expected_large.as_tuple()
++    default_big = quantize_plateau_score(large)
++    assert default_big.as_tuple() == expected_large.as_tuple()
++    assert default_big.as_tuple().exponent == -12
++
++
++def test_quantize_plateau_score_refuses_a_value_beyond_the_exact_context() -> None:
++    assert quantize_plateau_score(Fraction(10**107)).as_tuple().exponent == -12
++    with pytest.raises(RetuneGridError, match=r"no exact 1E-12 form"):
++        quantize_plateau_score(Fraction(10**120 + 1))  # digits would be dropped (Inexact)
++    with pytest.raises(RetuneGridError, match=r"no exact 1E-12 form"):
++        quantize_plateau_score(Fraction(10**120))  # only zeros dropped: the exponent would move
++
++
+ def test_an_isolated_peak_ranks_below_a_flat_plateau() -> None:
+     peak_grid = grid_3x3()
+     peak_centre = peak_grid.status_quo.candidate_id
+-- 
+2.56.0.windows.3
+
+
+From a3d49bf08310dcb6fd6f43704d95eb6a5d36dcf8 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 17:14:55 +0300
+Subject: [PATCH 4/6] p15: name the plateau score exponent (pre-gate ruff
+ PLR2004 on the literal -12)
+
+Pre-gate RED on 62e202cca: ruff magic-value-comparison at lab_retune_grid.py:310. The exponent is now _SCORE_EXPONENT, used by scaleb and the check. Host: tests/unit/domain/test_lab_retune_grid.py 45 passed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/lab_retune_grid.py | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/trader_domain/lab_retune_grid.py b/src/trader_domain/lab_retune_grid.py
+index 2dec83586..4c53531a7 100644
+--- a/src/trader_domain/lab_retune_grid.py
++++ b/src/trader_domain/lab_retune_grid.py
+@@ -72,6 +72,7 @@ GRID_OFFSETS: Final = (-1, 0, 1)
+ PLATEAU_SCORE_QUANTUM: Final = Decimal("0.000000000001")
+ """1E-12, the quantum at which a statistic crosses into a record (the D-21 quantum of Phase 4)."""
+ 
++_SCORE_EXPONENT: Final = -12
+ _SCORE_SCALE: Final = 10**12
+ _EXACT: Final = Context(
+     prec=120, traps=[InvalidOperation, Inexact, DecimalOverflow, DivisionByZero]
+@@ -304,9 +305,9 @@ def quantize_plateau_score(score: Fraction) -> Decimal:
+     if type(score) is not Fraction:
+         raise RetuneGridError("a plateau score is a Fraction")
+     try:
+-        quantized = Decimal(round(score * _SCORE_SCALE)).scaleb(-12, _EXACT)
++        quantized = Decimal(round(score * _SCORE_SCALE)).scaleb(_SCORE_EXPONENT, _EXACT)
+     except DecimalException as error:
+         raise RetuneGridError("a plateau score has no exact 1E-12 form") from error
+-    if quantized.as_tuple().exponent != -12:
++    if quantized.as_tuple().exponent != _SCORE_EXPONENT:
+         raise RetuneGridError("a plateau score has no exact 1E-12 form")
+     return quantized
+-- 
+2.56.0.windows.3
+
+
+From 9f1bbf8e278efd84b2e75412d4522abc69a1ee2c Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 17:54:24 +0300
+Subject: [PATCH 5/6] LE12 re-tune schedule: judge the quiet-days clause at the
+ slot start
+
+Review finding (MAJOR): retune_due checked the quiet-days clause at at_ns, so an open
+slot became due mid-week the instant 30 days passed (measured: the old test pinned
+Thursday 2026-01-29T09:00Z as QUIET_DAYS). The plan line reads "weekly ... (Sunday
+01:00 UTC) when at least 100 new trades or 30 days have passed", so the conditions are
+checked at the slot start. Fix (option a): the quiet days are counted from last_run_ns
+to the slot start; the docstring states that the caller passes new_trades as counted
+at the slot start, and that a condition first true after the slot start waits for the
+next slot. Catch-up of a missed slot is judged on the facts at its start.
+
+Tests: new mid-week control (NOT_ENOUGH at Sunday 01:00, still NOT_ENOUGH on the
+Wednesday 30 days after the run, QUIET_DAYS at the next Sunday) and a missed-slot
+quiet-days catch-up with its adjacent one-ns value; 30/29-day, never-run and policy
+controls moved to slot-start instants. Mutant (quiet clause back to at_ns) turns 3
+tests RED (78 passed, 3 failed).
+Host (Windows): test_lab_retune_schedule.py all passed; with tests/architecture and
+test_layout.py: 5 failed, 1421 passed, 135 errors, all in files this slice does not
+touch (fcntl missing on Windows, basetemp access, transient tmp dirs, venue_static).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/lab_retune_schedule.py      | 27 +++++--
+ tests/unit/domain/test_lab_retune_schedule.py | 74 ++++++++++++++-----
+ 2 files changed, 76 insertions(+), 25 deletions(-)
+
+diff --git a/src/trader_domain/lab_retune_schedule.py b/src/trader_domain/lab_retune_schedule.py
+index 84d25cd46..90907f11e 100644
+--- a/src/trader_domain/lab_retune_schedule.py
++++ b/src/trader_domain/lab_retune_schedule.py
+@@ -19,8 +19,15 @@ The rule, as this module reads the plan line:
+   or after its start (``last_run_ns`` is ``None`` or earlier than the slot start). A run at any
+   instant, a THROTTLE run included, uses up the slot it falls in: nothing more is due on the
+   calendar until the next slot starts.
+-* An open slot is due only when ``new_trades >= min_new_trades`` (reason TRADES, which wins when
+-  both clauses hold) or at least ``quiet_days`` full days passed since ``last_run_ns`` (QUIET_DAYS).
++* The conditions are checked AT THE SLOT START, as the plan line reads ("Sunday 01:00 UTC when at
++  least 100 new trades or 30 days have passed"): an open slot is due only when
++  ``new_trades >= min_new_trades`` (reason TRADES, which wins when both clauses hold) or at least
++  ``quiet_days`` full days lie between ``last_run_ns`` and the slot start (QUIET_DAYS). The caller
++  passes ``new_trades`` as counted at the slot start (trades closed after ``last_run_ns`` and at or
++  before the slot start), never a later count. A condition that first becomes true after the slot
++  start (the 100th trade on Wednesday, the 30th day on Thursday) does not make that slot due; it
++  waits for the next slot. The cadence is the Sunday 01:00 slot, not "whenever the conditions are
++  met".
+ 
+ Decisions the plan leaves open, and what this module does until the plan's owner decides:
+ 
+@@ -29,7 +36,9 @@ Decisions the plan leaves open, and what this module does until the plan's owner
+    time it was not given). So for a never-run lineage only the trades clause can make an open slot
+    due; with fewer than ``min_new_trades`` the answer is NOT_ENOUGH however old the lineage is.
+ 2. A missed slot stays open (catch-up): the plan names the slot's start, not a window that closes.
+-   A re-tune that could not run on Sunday 01:00 is still due on Monday, once, for that same slot.
++   A re-tune that could not run on Sunday 01:00 is still due on Monday, once, for that same slot,
++   judged with the facts at that slot's start (the quiet days up to the slot start, the trades
++   counted at the slot start), never with facts that became true after it.
+ 3. ``interval_days`` must be a whole number of weeks, because the slot is a weekday; the grid is
+    anchored at the first ``slot_weekday`` ``slot_hour`` on or after 1970-01-01T00:00:00Z.
+ """
+@@ -169,13 +178,14 @@ def latest_slot_ns(at_ns: int, policy: RetuneSchedulePolicy) -> int:
+ 
+ 
+ def _open_slot_reason(
+-    at_ns: int, last_run_ns: int | None, new_trades: int, policy: RetuneSchedulePolicy
++    slot_ns: int, last_run_ns: int | None, new_trades: int, policy: RetuneSchedulePolicy
+ ) -> RetuneReason:
+-    """The reason for an OPEN slot: the trades clause first, then the quiet-days clause."""
++    """The reason for an OPEN slot, judged at its start: trades first, then quiet days."""
+     if new_trades >= policy.min_new_trades:
+         return RetuneReason.TRADES
+     # Open decision 1 of the module docstring: a never-run lineage has no quiet-days start.
+-    if last_run_ns is not None and at_ns - last_run_ns >= policy.quiet_days * NS_PER_DAY:
++    # The quiet days are counted up to the slot start, never up to ``at_ns``.
++    if last_run_ns is not None and slot_ns - last_run_ns >= policy.quiet_days * NS_PER_DAY:
+         return RetuneReason.QUIET_DAYS
+     return RetuneReason.NOT_ENOUGH
+ 
+@@ -191,7 +201,8 @@ def retune_due(
+     """Is the lineage's re-tune due at ``at_ns``? See the module docstring for the rule.
+ 
+     ``last_run_ns`` is the instant of the lineage's last re-tune (``None``: never run) and
+-    ``new_trades`` the number of its trades closed since then.
++    ``new_trades`` the number of its trades closed after it and at or before the latest slot
++    start (the count at the slot start; a THROTTLE does not need it).
+ 
+     Raises:
+         TypeError: a number is not exactly an ``int`` (a ``bool`` is refused), ``throttle`` is
+@@ -217,5 +228,5 @@ def retune_due(
+     elif last_run_ns is not None and last_run_ns >= slot:
+         reason = RetuneReason.SLOT_ALREADY_RUN
+     else:
+-        reason = _open_slot_reason(at_ns, last_run_ns, new_trades, policy)
++        reason = _open_slot_reason(slot, last_run_ns, new_trades, policy)
+     return RetuneDue(due=reason in DUE_REASONS, reason=reason, slot_start_ns=slot)
+diff --git a/tests/unit/domain/test_lab_retune_schedule.py b/tests/unit/domain/test_lab_retune_schedule.py
+index a662be9be..6e4b04996 100644
+--- a/tests/unit/domain/test_lab_retune_schedule.py
++++ b/tests/unit/domain/test_lab_retune_schedule.py
+@@ -250,23 +250,44 @@ def test_one_ns_before_the_slot_the_previous_slot_decides() -> None:
+ 
+ 
+ def test_99_trades_and_29_days_is_not_due_and_30_days_with_no_trade_is_due() -> None:
+-    last_run_ns = EARLIER_RUN_NS
+-    at_30_days = last_run_ns + 30 * NS_PER_DAY
+-    slot = latest_slot_ns(at_30_days, POLICY)
+-    assert last_run_ns < slot
+-    assert _due(at_30_days, last_run_ns, 0) == RetuneDue(
++    # The quiet days are counted up to the slot start, Sunday 2026-02-01T01:00Z.
++    slot = SLOT_NS + 4 * WEEK_NS
++    assert utc_datetime_from_ns(slot) == datetime(2026, 2, 1, 1, tzinfo=UTC)
++    run_30 = slot - 30 * NS_PER_DAY
++    assert utc_datetime_from_ns(run_30) == datetime(2026, 1, 2, 1, tzinfo=UTC)
++    assert latest_slot_ns(run_30, POLICY) < slot
++    assert _due(slot, run_30, 0) == RetuneDue(
+         due=True, reason=RetuneReason.QUIET_DAYS, slot_start_ns=slot
+     )
+-    # one ns short of 30 days, same slot: not due even with 99 trades
+-    assert latest_slot_ns(at_30_days - 1, POLICY) == slot
+-    assert _due(at_30_days - 1, last_run_ns, 99) == RetuneDue(
++    # one ns short of 30 days at the slot start: not due even with 99 trades
++    assert _due(slot, run_30 + 1, 99) == RetuneDue(
+         due=False, reason=RetuneReason.NOT_ENOUGH, slot_start_ns=slot
+     )
+-    at_29_days = last_run_ns + 29 * NS_PER_DAY
+-    answer = _due(at_29_days, last_run_ns, 99)
++    run_29 = slot - 29 * NS_PER_DAY
++    answer = _due(slot, run_29, 99)
+     assert (answer.due, answer.reason) == (False, RetuneReason.NOT_ENOUGH)
+     # the trades clause alone turns the 29-day case due
+-    assert _due(at_29_days, last_run_ns, 100).reason is RetuneReason.TRADES
++    assert _due(slot, run_29, 100).reason is RetuneReason.TRADES
++
++
++def test_a_condition_that_becomes_true_after_the_slot_start_waits_for_the_next_slot() -> None:
++    # Run on Monday 2026-01-05T12:00Z; 30 days later is Wednesday 2026-02-04T12:00Z, inside the
++    # week of the 2026-02-01 slot, which saw only 26.5 quiet days at its start.
++    run = SLOT_NS + NS_PER_DAY + 11 * NS_PER_HOUR
++    assert utc_datetime_from_ns(run) == datetime(2026, 1, 5, 12, tzinfo=UTC)
++    slot = SLOT_NS + 4 * WEEK_NS
++    next_slot = slot + WEEK_NS
++    at_30_days = run + 30 * NS_PER_DAY
++    assert utc_datetime_from_ns(at_30_days) == datetime(2026, 2, 4, 12, tzinfo=UTC)
++    not_yet = RetuneDue(due=False, reason=RetuneReason.NOT_ENOUGH, slot_start_ns=slot)
++    assert _due(slot, run, 99) == not_yet
++    # Wednesday, 30 days after the run: the open slot stays NOT_ENOUGH (no mid-week re-tune)
++    assert _due(at_30_days, run, 99) == not_yet
++    assert _due(next_slot - 1, run, 99) == not_yet
++    # the adjacent value: the next Sunday 01:00 slot is due on the quiet days
++    assert _due(next_slot, run, 0) == RetuneDue(
++        due=True, reason=RetuneReason.QUIET_DAYS, slot_start_ns=next_slot
++    )
+ 
+ 
+ def test_trades_win_over_quiet_days_when_both_hold() -> None:
+@@ -307,6 +328,21 @@ def test_a_missed_slot_stays_open_and_is_due_once() -> None:
+     assert _due(WEDNESDAY_NS + 1, WEDNESDAY_NS, 100).reason is RetuneReason.SLOT_ALREADY_RUN
+ 
+ 
++def test_a_missed_slot_is_judged_on_the_quiet_days_at_its_start() -> None:
++    slot = SLOT_NS + 4 * WEEK_NS
++    wednesday = slot + 3 * NS_PER_DAY + 11 * NS_PER_HOUR
++    run_30 = slot - 30 * NS_PER_DAY
++    # catch-up on Wednesday for a slot that had 30 quiet days at its start
++    assert _due(wednesday, run_30, 0) == RetuneDue(
++        due=True, reason=RetuneReason.QUIET_DAYS, slot_start_ns=slot
++    )
++    # the adjacent value: one ns short at the slot start, although Wednesday is 33 days later
++    assert wednesday - (run_30 + 1) > 30 * NS_PER_DAY
++    assert _due(wednesday, run_30 + 1, 0) == RetuneDue(
++        due=False, reason=RetuneReason.NOT_ENOUGH, slot_start_ns=slot
++    )
++
++
+ def test_a_never_run_lineage_is_due_on_trades_only() -> None:
+     # Open decision 1: no start instant for "30 days", so quiet days never apply to None.
+     assert _due(WEDNESDAY_NS, None, 100) == RetuneDue(
+@@ -315,10 +351,13 @@ def test_a_never_run_lineage_is_due_on_trades_only() -> None:
+     assert _due(WEDNESDAY_NS, None, 99) == RetuneDue(
+         due=False, reason=RetuneReason.NOT_ENOUGH, slot_start_ns=SLOT_NS
+     )
+-    # the adjacent value: a known run 30 days old turns the same 99 trades due
+-    assert _due(WEDNESDAY_NS, WEDNESDAY_NS - 30 * NS_PER_DAY, 99).reason is (
++    # the adjacent value: a known run 30 days before the slot start turns the same 99 trades due
++    assert _due(WEDNESDAY_NS, SLOT_NS - 30 * NS_PER_DAY, 99).reason is (
+         RetuneReason.QUIET_DAYS
+     )
++    assert _due(WEDNESDAY_NS, SLOT_NS - 30 * NS_PER_DAY + 1, 99).reason is (
++        RetuneReason.NOT_ENOUGH
++    )
+ 
+ 
+ def test_before_the_first_slot_of_the_grid_nothing_is_due_without_a_throttle() -> None:
+@@ -340,10 +379,11 @@ def test_the_policy_numbers_drive_the_answer() -> None:
+     assert _due(at_30_days, EARLIER_RUN_NS, 100).reason is RetuneReason.TRADES
+     assert _due(at_30_days, EARLIER_RUN_NS, 100, policy=strict).reason is RetuneReason.NOT_ENOUGH
+     assert _due(at_30_days, EARLIER_RUN_NS, 101, policy=strict).reason is RetuneReason.TRADES
+-    assert (
+-        _due(at_30_days + NS_PER_DAY, EARLIER_RUN_NS, 0, policy=strict).reason
+-        is RetuneReason.QUIET_DAYS
+-    )
++    slot = SLOT_NS + 4 * WEEK_NS
++    run_31 = slot - 31 * NS_PER_DAY
++    assert _due(slot, run_31, 0, policy=strict).reason is RetuneReason.QUIET_DAYS
++    assert _due(slot, run_31 + 1, 0, policy=strict).reason is RetuneReason.NOT_ENOUGH
++    assert _due(slot, run_31 + 1, 0).reason is RetuneReason.QUIET_DAYS
+ 
+ 
+ @pytest.mark.parametrize(
+-- 
+2.56.0.windows.3
+
+
+From c5ed58d823a086c7a8a2f39ee9480c8f1bad787f Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 17:56:41 +0300
+Subject: [PATCH 6/6] LE12 re-tune schedule test: ruff format of the never-run
+ adjacent control
+
+Pre-gate RED on ruff format --check (line joins in test_a_never_run_lineage_is_due_on_trades_only); the same two assertions now use a named run_30. Host: test_lab_retune_schedule.py 81 passed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ tests/unit/domain/test_lab_retune_schedule.py | 9 +++------
+ 1 file changed, 3 insertions(+), 6 deletions(-)
+
+diff --git a/tests/unit/domain/test_lab_retune_schedule.py b/tests/unit/domain/test_lab_retune_schedule.py
+index 6e4b04996..f83c7e1b4 100644
+--- a/tests/unit/domain/test_lab_retune_schedule.py
++++ b/tests/unit/domain/test_lab_retune_schedule.py
+@@ -352,12 +352,9 @@ def test_a_never_run_lineage_is_due_on_trades_only() -> None:
+         due=False, reason=RetuneReason.NOT_ENOUGH, slot_start_ns=SLOT_NS
+     )
+     # the adjacent value: a known run 30 days before the slot start turns the same 99 trades due
+-    assert _due(WEDNESDAY_NS, SLOT_NS - 30 * NS_PER_DAY, 99).reason is (
+-        RetuneReason.QUIET_DAYS
+-    )
+-    assert _due(WEDNESDAY_NS, SLOT_NS - 30 * NS_PER_DAY + 1, 99).reason is (
+-        RetuneReason.NOT_ENOUGH
+-    )
++    run_30 = SLOT_NS - 30 * NS_PER_DAY
++    assert _due(WEDNESDAY_NS, run_30, 99).reason is RetuneReason.QUIET_DAYS
++    assert _due(WEDNESDAY_NS, run_30 + 1, 99).reason is RetuneReason.NOT_ENOUGH
+ 
+ 
+ def test_before_the_first_slot_of_the_grid_nothing_is_due_without_a_throttle() -> None:
+-- 
+2.56.0.windows.3
+

@@ -1,9 +1,9 @@
 diff --git a/src/trader_domain/portal_wire_schema.py b/src/trader_domain/portal_wire_schema.py
 new file mode 100644
-index 000000000..3c8bd2677
+index 000000000..c9a567e02
 --- /dev/null
 +++ b/src/trader_domain/portal_wire_schema.py
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,149 @@
 +"""P17 FN0: one deterministic JSON Schema export of the portal wire models; pure L0.
 +
 +The future TypeScript runtime-validation adapter of the static portal consumes these bytes, so the
@@ -81,7 +81,9 @@ index 000000000..3c8bd2677
 +)
 +
 +
-+def _union_schema(adapter: TypeAdapter[PortalRequest] | TypeAdapter[PortalReply]) -> dict[str, object]:
++def _union_schema(
++    adapter: TypeAdapter[PortalRequest] | TypeAdapter[PortalReply],
++) -> dict[str, object]:
 +    return adapter.json_schema(mode="validation", ref_template=_REF_TEMPLATE)
 +
 +
@@ -153,10 +155,10 @@ index 000000000..3c8bd2677
 +    return PortalWireSchemaExport(data=data, sha256=hashlib.sha256(data).hexdigest())
 diff --git a/tests/unit/domain/test_portal_wire_schema.py b/tests/unit/domain/test_portal_wire_schema.py
 new file mode 100644
-index 000000000..57f3bec1c
+index 000000000..25945d5bc
 --- /dev/null
 +++ b/tests/unit/domain/test_portal_wire_schema.py
-@@ -0,0 +1,465 @@
+@@ -0,0 +1,470 @@
 +"""P17 FN0: the deterministic JSON Schema export of the portal wire models.
 +
 +Every control is a function of the exported document: it runs once on the real export and once on
@@ -187,7 +189,8 @@ index 000000000..57f3bec1c
 +    SAMPLES,
 +    frame,
 +)
-+from trader_domain import admin_wire, portal_wire_schema
++from trader_domain import admin_wire
++from trader_domain import portal_wire_schema as schema_module
 +from trader_domain.admin_wire import (
 +    PORTAL_DEFERRED_VERBS,
 +    PORTAL_DONE_VERBS,
@@ -210,7 +213,7 @@ index 000000000..57f3bec1c
 +"""The SHA-256 of the exported bytes. It moves with admin_wire.py (lesson 6): a change of a portal
 +model, verb, peer, confirmation, deferral or refusal code changes it, and is reviewed here."""
 +
-+SOURCE_PATH = Path(portal_wire_schema.__file__)
++SOURCE_PATH = Path(schema_module.__file__)
 +REAL = SOURCE_PATH.read_bytes().decode("utf-8")
 +Doc = dict[str, Any]
 +Check = Callable[[Doc], None]
@@ -301,29 +304,35 @@ index 000000000..57f3bec1c
 +
 +def _valid_scalar(schema: Doc, value: object) -> bool:
 +    if type(value) is str:
-+        if len(value) < schema.get("minLength", 0) or len(value) > schema.get("maxLength", len(value)):
++        low: int = schema.get("minLength", 0)
++        high: int = schema.get("maxLength", len(value))
++        if not low <= len(value) <= high:
 +            return False
 +        return "pattern" not in schema or re.search(schema["pattern"], value) is not None
 +    if type(value) is int:
-+        return schema.get("minimum", value) <= value <= schema.get("maximum", value)
++        minimum: int = schema.get("minimum", value)
++        maximum: int = schema.get("maximum", value)
++        return minimum <= value <= maximum
 +    return True
++
++
++def _valid_combinators(root: Doc, schema: Doc, value: object) -> bool:
++    checks = (
++        "$ref" not in schema or is_valid(root, _resolve(root, schema["$ref"]), value),
++        "type" not in schema or _json_type(value) == schema["type"],
++        "const" not in schema or _same(value, schema["const"]),
++        "enum" not in schema or any(_same(value, option) for option in schema["enum"]),
++        "anyOf" not in schema or any(is_valid(root, s, value) for s in schema["anyOf"]),
++        "oneOf" not in schema or sum(is_valid(root, s, value) for s in schema["oneOf"]) == 1,
++    )
++    return all(checks)
 +
 +
 +def is_valid(root: Doc, schema: Doc, value: object) -> bool:
 +    unknown = set(schema) - _ANNOTATIONS - _ASSERTIONS
 +    if unknown:
 +        raise SchemaKeywordError(f"unsupported keywords {sorted(unknown)}")
-+    if "$ref" in schema and not is_valid(root, _resolve(root, schema["$ref"]), value):
-+        return False
-+    if "type" in schema and _json_type(value) != schema["type"]:
-+        return False
-+    if "const" in schema and not _same(value, schema["const"]):
-+        return False
-+    if "enum" in schema and not any(_same(value, option) for option in schema["enum"]):
-+        return False
-+    if "anyOf" in schema and not any(is_valid(root, s, value) for s in schema["anyOf"]):
-+        return False
-+    if "oneOf" in schema and sum(is_valid(root, s, value) for s in schema["oneOf"]) != 1:
++    if not _valid_combinators(root, schema, value):
 +        return False
 +    if type(value) is dict:
 +        return _valid_object(root, schema, value)
@@ -481,12 +490,17 @@ index 000000000..57f3bec1c
 +    raise AssertionError(f"the mutant survived {check.__name__}")
 +
 +
++def _doc() -> Doc:
++    """A fresh copy of the real export as a typed document."""
++    return portal_wire_schema()
++
++
 +# --- the real export ----------------------------------------------------------------------------
 +
 +
 +@pytest.mark.parametrize("check", CHECKS, ids=lambda c: c.__name__)
 +def test_real_export_passes(check: Check) -> None:
-+    check(portal_wire_schema())
++    check(_doc())
 +
 +
 +def test_export_is_deterministic_canonical_and_pinned() -> None:
@@ -496,20 +510,13 @@ index 000000000..57f3bec1c
 +    assert first.data == second.data
 +    assert first.sha256 == hashlib.sha256(first.data).hexdigest()
 +    assert first.data == canonical_bytes(loads_strict(first.data))
-+    assert loads_strict(first.data) == portal_wire_schema()
++    assert loads_strict(first.data) == _doc()
 +    assert first.data.isascii()
 +    assert first.sha256 == EXPORT_SHA256
 +
 +
-+def test_export_carries_no_clock_or_host_identity() -> None:
-+    text = export_portal_wire_schema().data.decode("ascii")
-+    for word in ("time", "date", "host", "path", "C:\\", "/home"):
-+        lowered = text.lower()
-+        assert word.lower() not in lowered.replace("as_of_utc_ns", ""), word
-+
-+
 +def test_every_ref_resolves_into_the_one_defs() -> None:
-+    doc = portal_wire_schema()
++    doc = _doc()
 +    refs = re.findall(r'"\$ref":"([^"]+)"', export_portal_wire_schema().data.decode("ascii"))
 +    assert refs
 +    for ref in refs:
@@ -518,7 +525,7 @@ index 000000000..57f3bec1c
 +
 +
 +def test_validator_refuses_unknown_keywords() -> None:
-+    doc = portal_wire_schema()
++    doc = _doc()
 +    with pytest.raises(SchemaKeywordError):
 +        is_valid(doc, {"type": "string", "format": "email"}, "a")
 +    with pytest.raises(SchemaKeywordError):
@@ -538,34 +545,34 @@ index 000000000..57f3bec1c
 +
 +
 +def test_mutant_verb_dropped_from_the_export() -> None:
-+    bad = _drop_request_verb(portal_wire_schema(), "market.candles")
++    bad = _drop_request_verb(_doc(), "market.candles")
 +    _bites(check_requests_validate, bad)
-+    pins = copy.deepcopy(portal_wire_schema())
++    pins = copy.deepcopy(_doc())
 +    del pins["x-portal"]["verbs"]["notify.ack"]
 +    _bites(check_pins, pins)
 +
 +
 +def test_mutant_peer_changed() -> None:
-+    bad = copy.deepcopy(portal_wire_schema())
++    bad = copy.deepcopy(_doc())
 +    bad["x-portal"]["verbs"]["fastpath.on"]["peers"] = [0, 1002, 1003]
 +    _bites(check_pins, bad)
-+    widened = copy.deepcopy(portal_wire_schema())
++    widened = copy.deepcopy(_doc())
 +    widened["x-portal"]["verbs"]["market.watch"]["peers"] = [0, 1002]
 +    _bites(check_pins, widened)
 +
 +
 +def test_mutant_refusal_code_missing() -> None:
-+    enum_cut = copy.deepcopy(portal_wire_schema())
++    enum_cut = copy.deepcopy(_doc())
 +    enum_cut["$defs"]["PortalRefusalCode"]["enum"].remove("RATE_CAPPED")
 +    _bites(check_replies_validate, enum_cut)
 +    _bites(check_pins, enum_cut)
-+    pins_cut = copy.deepcopy(portal_wire_schema())
++    pins_cut = copy.deepcopy(_doc())
 +    pins_cut["x-portal"]["refusal_codes"].remove("LIMIT")
 +    _bites(check_pins, pins_cut)
 +
 +
 +def test_mutant_deferred_verb_in_the_request_union() -> None:
-+    bad = copy.deepcopy(portal_wire_schema())
++    bad = copy.deepcopy(_doc())
 +    union = bad["$defs"]["PortalRequest"]
 +    smuggled = copy.deepcopy(bad["$defs"]["AuditVerifyRequest"])
 +    smuggled["properties"]["verb"]["const"] = "audit.tail"
@@ -576,18 +583,18 @@ index 000000000..57f3bec1c
 +
 +
 +def test_mutant_open_objects_and_lost_bounds() -> None:
-+    bad = copy.deepcopy(portal_wire_schema())
++    bad = copy.deepcopy(_doc())
 +    for definition in bad["$defs"].values():
 +        if definition.get("additionalProperties") is False:
 +            definition["additionalProperties"] = True
 +    _bites(check_invalid_refused, bad)
-+    unbounded = copy.deepcopy(portal_wire_schema())
++    unbounded = copy.deepcopy(_doc())
 +    del unbounded["$defs"]["MarketCandlesRequest"]["properties"]["limit"]["maximum"]
 +    _bites(check_invalid_refused, unbounded)
 +
 +
 +def test_mutant_confirmation_changed() -> None:
-+    bad = copy.deepcopy(portal_wire_schema())
++    bad = copy.deepcopy(_doc())
 +    bad["x-portal"]["verbs"]["live.ladder.unfreeze"]["confirmation"] = "one"
 +    _bites(check_pins, bad)
 +
@@ -622,3 +629,9 @@ index 000000000..57f3bec1c
 +        '"deferred": {},',
 +    )
 +    _bites(check_deferred_absent, module.portal_wire_schema())
+diff --git a/tmpmcya9h5k b/tmpmcya9h5k
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmpn5a_2ah5 b/tmpn5a_2ah5
+new file mode 100644
+index 000000000..e69de29bb

@@ -346,6 +346,30 @@
   ],
   "tests_rerun": "The import-origin proof points into the worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_d02b348a-16c-1\\src\\trader\\__init__.py). test_labels.py with test_targets.py: 116 passed, 4 skipped (the 4 owner tests skip because fcntl is missing on Windows). The combined run with tests/architecture: 3 failed, 1390 passed, 4 skipped, 131 errors. The 3 failures checked come from host-only causes: test_venue_static fails with ModuleNotFoundError fcntl from src/trader/store/writer_lock.py, and the one sampled error (test_import_contracts_sb) is a Windows PermissionError on chmod of the scratchpad basetemp. The remaining errors were not opened one by one. None of the failures or errors names labels.py; the change adds only the two new files. All 9 mutants turn their controls RED, and each control holds on the real source. Pre-gate with base 8e709fbb4: GREEN (static), affected set [tests/architecture, tests/unit/brain/test_labels.py]. The Linux focused leg (run_with_receipt leg A/B) was not run in this review: no Docker was allowed."
  },
+ "review:p09:r1:p09-family-voting-units-r1c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/brain_ensemble.py",
+    "issue": "There is a real, intended relaxation of the v1 veto. I probed it on HEAD 6ce5cc86b: codex_cli BLOCKING + openai_api BLOCKING (both in the CHATGPT family) + agy NONE now gives DECIDED ENTER_LONG source FINAL, with RiskVeto(blocking=(2 ids), relieved_by=agy). v1 gave NO_TRADE SYSTEM. Requirements (2)/(3) of the slice force this (one family is one blocking unit, and duplicates must not change the veto), and it matches the plan line 786 text read per objection. brain_records.OutcomeView accepts it (vetoed = blocking and relieved_by is None). Still, it weakens a safety veto in the multi-child case, and no decision record names it.",
+    "fix": "Record the behaviour change in the PR body and HANDOFF (and in PLAN B4 / readme-answers if the integrator wants a decision row) so the integrated review sees that two same-family BLOCKING answers are now relievable by one wholly-relieving other family. No code change is needed."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/brain_ensemble.py",
+    "issue": "voting_units() is public and its docstring says 'Advisor answers that count', but it does not apply _counts. An ABSTAIN, old-pack or local-in-RISK answer passed directly would form a unit, and an ABSTAIN with BLOCKING would even form a blocking unit. Today the only callers (Quorum.risk_units/side_units, risk_veto) pass the already-counted Quorum tuples, so behaviour is correct. test_the_fold_takes_counted_advisor_answers_only checks only the TypeError cases.",
+    "fix": "Either reword the docstring to say that the caller passes counted answers (those from a Quorum), or make it private to the Quorum path. Optionally add a control that a direct call with an ABSTAIN answer is documented behaviour."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/brain/test_ensemble_properties.py",
+    "issue": "The property test's own oracle vetoed() still states the v1 per-answer rule. It stays correct only because DISCUSSION_PROVIDERS are five providers from different families and the strategy is unique by (role, provider). A later strategy change that draws two providers of one family (e.g. anthropic_api) would make the oracle disagree with the product. This file is outside the slice's owned files.",
+    "fix": "In a later slice (with the file's owner), restate vetoed() on family units, or add a comment there that pins the one-provider-per-family assumption."
+   }
+  ],
+  "tests_rerun": "Worktree detached at 6ce5cc86b (expected head), diff vs 8e709fbb4 = brain_ensemble.py + new test_ensemble_units.py only; brain_work.py, goldens, builders untouched. Import origin: trader and trader_domain both resolve into wf_d02b348a-16c-2/src. Host (Windows): test_ensemble_units + test_ensemble + test_ensemble_determinism + test_ensemble_properties = 201 passed (GOLDEN unchanged); importers test_records + test_calibration_cohort + test_brain_context + test_brain_grounding = 314 passed. tests/hardening: 29 collection errors (ModuleNotFoundError fcntl, Windows host), and no hardening/architecture file references brain_ensemble. tests/architecture on host: 1274 passed, 3 failed (test_venue_static on market_render_observe/listenkey/shell, unrelated files), 131 errors (import-contract/ctl_risk_scope host errors). No import in brain_ensemble changed, so these are not attributable to the diff, but they are not GREEN on this host. ruff check + format: clean. Pre-gate run 1 RED only because of transient untracked tmp dirs created by my own concurrent host architecture run (gone afterwards). Pre-gate run 2 GREEN (static), affected = tests/architecture, tests/unit/brain. The Linux focused leg (run_with_receipt pytest --leg A/B on those paths) was NOT run (no Docker allowed). It remains required before merge. Probe confirmed the author's measured before/after claims (mixed family no longer relieves; same-family double BLOCKING now relieved; two families blocking still vetoed). Predecessor worktree wf_44d42c90-935-9 was not inspected: the isolation guard refused git -C into it. The branch already existed on origin and was reviewed as is."
+ },
  "review:p09:r1:p09-discussion-material-r1d": {
   "verdict": "FINDINGS",
   "findings": [
@@ -402,5 +426,35 @@
   "blockers": [
    "Docker focused leg (pytest --leg A, plus leg B, on tests/architecture and tests/unit/brain/test_discussion_material.py from a detached worktree) not run: Docker is forbidden in this task."
   ]
+ },
+ "rereview:p09:r1:p09-discussion-material-r1d": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/discussion.py",
+    "issue": "The round_material docstring (lines 693-694) and the module docstring say the caller may hand in every answer in every round and that VISIBILITY alone decides what is included. That is not true. quote_peers raises ValueError for a counted answer of a quoted role from a round outside rule.peer_rounds. The test at line 512 asserts this refusal. Example: BEAR's round-2 answer is present when BULL's round-2 material is rebuilt for a retry or fallback hop. The build then fails instead of filtering. This fails closed, but the contract the docstring states is wrong, and the later engine slice must not rely on it.",
+    "fix": "Choose one behaviour and make code, docstring and test agree. Either correct the docstring: the caller hands in only answers of the allowed rounds, and a later round is refused. Or have quote_peers skip answers of a later round, still refusing answers of a foreign episode, and adjust the test."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/discussion.py",
+    "issue": "candidate_plan takes any (ProviderId, ForecastV1) pairs and does not bind them to PoolResult.members. A forecaster that was not a pool voter can shift the median plan, for example one dropped by _voters or one whose forecast is about another horizon. The plan says 'the median plan of the forecasters on the pooled side'. Only the caller's selection keeps non-voters out.",
+    "fix": "Optionally accept the PoolResult and keep only providers in result.members, or document that the engine passes exactly the pool voters' forecasts, and add a test for it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/discussion.py",
+    "issue": "The RoundMaterial validator checks thesis presence only through PeerQuote.thesis. PeerQuote.structured is an unvalidated Mapping, so a hand-built PeerQuote can carry free text, for example structured={'thesis': ...}, into a round-2 entry. The validator does not catch it. Only the builder, which uses structured_view, guarantees structured-only content.",
+    "fix": "Optionally have the validator reject a 'thesis' key, or any known free_text field name, inside structured. Otherwise document that structured is trusted only when built by quote_peers."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/brain/test_discussion_material.py",
+    "issue": "Weak marker checks. (1) _confined and _thesis_free encode the marker with ascii/backslashreplace, which yields \\xNN escapes, while canonical JSON escapes non-ASCII as \\uXXXX. For non-ASCII payloads the 'marker not in bytes' sub-check therefore passes vacuously; the byte-equality comparisons still carry the control. (2) The drift mutants ('included', 'unscaled') are reimplementations given to the helper, not mutations of moved_too_far itself.",
+    "fix": "Compare the marker against canonical_bytes of the quoted string, minus its JSON quotes. Optionally monkeypatch the comparison inside discussion.moved_too_far for the drift mutants."
+   }
+  ],
+  "tests_rerun": "Import-origin proof: trader is imported from the worktree (wf_d02b348a-16c-6/src/trader/__init__.py) at HEAD 60bb7ee84. The requested command (test_discussion_material.py, test_prompts.py and tests/architecture) gave 3 failed, 1384 passed, 131 errors in 911.84s. Every failure and error is in tests/architecture/test_venue_static.py. The causes that print, rerunning that file alone, are Windows-host only and do not involve the two changed files: ModuleNotFoundError 'fcntl' (in src/trader/store/writer_lock.py and src/trader_safebox/gate/server.py) and PermissionError (WinError 5) on the basetemp directory. The laptop was heavily loaded with concurrent pytest and pregate runs. The 131 setup errors were not inspected one by one, so this attribution is not proven for each. tests/unit/brain/test_discussion_material.py and test_prompts.py run alone: 110 passed in 6.67s. Pre-gate with --base 8e709fbb: GREEN (static), 2 changed .py files, affected set: tests/architecture and tests/unit/brain/test_discussion_material.py. The changed files are exactly the 2 owned files, and discussion.py imports nothing from BRAIN_AGENT_FORBIDDEN. The round-2 fix is verified: round-2 rows have thesis=False, the validator refuses a peer thesis in round 2 (even an empty one) and refuses a missing thesis for the round-1 RISK and FINAL rows, and the mutant that sets round 2 to thesis=True turns _thesis_free and _confined RED."
  }
 }

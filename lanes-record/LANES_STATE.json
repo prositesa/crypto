@@ -1047,15 +1047,28 @@
      "verdict": "FINDINGS"
     },
     {
+     "blockers": [
+      "Docker focused leg A/B (tests/architecture and tests/unit/learn/test_learn_gate.py) not run: this task forbids Docker. It must run from a detached worktree at c44ae4219 before the change can be accepted."
+     ],
+     "branch": "claude/p14-learn-gate-s1-r1a",
+     "head_sha": "c44ae42191e4cd23819205818d79aea97c52b03a",
+     "host_tests": "Import origin is inside the worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_741a4312-39c-2\\src\\trader\\__init__.py). tests/unit/learn: 544 passed, 0 failed. tests/architecture: 1114 passed, 1 failed, 120 errors. These are Windows host problems, not caused by this change. The 120 errors are all 'PermissionError: [WinError 5] Access is denied' on the --basetemp scratch directory. The 1 failure is 'ModuleNotFoundError: No module named fcntl', in test_venue_static binance_scoped_mapping[market_render_observe.py-_REST_HOST], a Linux-only module. Neither touches learn_gate. Mutant checks were run on the host and the module was restored afterwards. With own_lcb taking the n_eff of d, test_own_lower_bound_uses_the_effective_sample_of_the_own_series fails. With own R clipped to +/-clip_R, test_own_lower_bound_takes_the_unclipped_net_r_of_a_fat_left_tail fails. Both mutant runs: 1 failed, 6 passed on -k own. This is host evidence only (lesson 80).",
      "label": "fix:p14:r1:p14-learn-gate-s1-r1a",
+     "pregate": "GREEN (static) on c44ae4219 with --base 14a33ea0139ff8b4a16111559030986333b86222. Affected paths: tests/architecture and tests/unit/learn/test_learn_gate.py. The focused Docker leg it prints was NOT run, as the task instructs: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/learn/test_learn_gate.py",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Both findings are fixed, each with its measured cause.\n\nBLOCKING (own LCB90 used the effective sample of d): the cause was confirmed with the reviewer's demo and on host. In a window where both sides share a common shock, d's design effect is 1 but n_eff of the own R series is about 26.6 out of 120. evaluate_study now computes own_n_eff, the effective sample of the variant's own R, with the existing learn_stats helpers: design_effect plus hac_factor at the same overlap_lags. _own_lcb uses own_n_eff, and StudyVerdict reports it as a new field next to n_eff. _effective now takes the value series as an argument.\n\nNew control: test_own_lower_bound_uses_the_effective_sample_of_the_own_series. In shock_study, clusters of 8 share a +/-0.8R shock on both sides. The Fraction oracle asserts that the design effect of d is 1, that the own n_eff is between 26 and 27, and that the expected own LCB is below -0.07. Under the old n_eff of d the LCB would be above +0.07. The verdict returns exactly (OWN_LCB_BELOW_ZERO,). In the neighbour case, a champion base 0.1R higher passes the floor. The healthy-stream test and the unknown-overlap test now also assert own_n_eff.\n\nMAJOR (own mean clipped to +/-clip_R): own R is now the native unclipped net R, in both the mean and the variance. There is no winsorisation; clip_R bounds only d for the e-process. The docstring records this choice. New control: test_own_lower_bound_takes_the_unclipped_net_r_of_a_fat_left_tail. One slot where both sides lose 60R"
+    },
+    {
+     "label": "rereview:p14:r1:p14-learn-gate-s1-r1a",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-2",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-3",
      "worktree_exists": true
     }
    ],
    "branches_on_origin": {
     "claude/p14-lane": "14a33ea0139ff8b4a16111559030986333b86222",
-    "claude/p14-learn-gate-s1-r1a": "353bacbb85e7f3dc8d02f716cfb2fa4869ccaee7"
+    "claude/p14-learn-gate-s1-r1a": "c44ae42191e4cd23819205818d79aea97c52b03a"
    },
    "full_results": "results/p14.json",
    "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_b0f54b57-31f/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_741a4312-39c/journal.jsonl",
@@ -1211,10 +1224,14 @@
      "verdict": "FINDINGS"
     },
     {
+     "findings": [
+      "MAJOR: retune_due checks the trades and quiet-days clauses at at_ns, not at the slot start. Once a slot is open, the re-tune can become due on any weekday at any hour: a lineage with 50 trades at Sunday 01:00 becomes TRADES-due on Wednesday when it reaches 100, and a QUIET_DAYS answer arrives at last_run + 30 days to the nanosecond (the test test_99_trades_and_29_days... pins a Thursday 09:00 instant as ",
+      "MINOR: Several values are not in the plan: MAX_MIN_NEW_TRADES 1e6, MAX_NEW_TRADES 1e12, MAX_QUIET_DAYS 3650, MAX_INTERVAL_DAYS 364, and the epoch-anchored phase of the slot grid when interval_days > 7. The plan has no config key for quiet_days (only interval_days and min_new_trades are in the lab.retune row). These are documented as additions, but no Settings pin or plan row backs them.",
+      "MINOR: Host run of the new test file + tests/architecture + test_layout.py: 5 failed, 1419 passed, 135 errors in 1637 s. The causes I sampled are host-environment problems: PermissionError on the --basetemp directory at fixture setup, ModuleNotFoundError fcntl (trader.store.writer_lock on Windows), stray tmp* directories at the worktree root (test_section_6_names_every_top_level...), and venue_static/imp"
+     ],
      "label": "review:p15:r1:p15-retune-schedule-r1b",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e6b42096-5d4-2",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "FINDINGS"
     },
     {
      "blockers": [
@@ -1234,6 +1251,12 @@
      "label": "fix:p15:r1:p15-retune-grid-r1a",
      "state": "RUNNING_OR_CUT",
      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e6b42096-5d4-4",
+     "worktree_exists": true
+    },
+    {
+     "label": "fix:p15:r1:p15-retune-schedule-r1b",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e6b42096-5d4-5",
      "worktree_exists": true
     }
    ],
@@ -1822,16 +1845,31 @@
      "summary": "Added src/trader/obs/prompt_guard.py: prompt_has_secret(text) -> bool, the exact contract BrainRuntime consumes (True = secret present; runtime refuses unless exactly False). It imports only typing and trader.obs.sink_scanner.scan_text and fails closed: non-native str (including a str subclass), any scanner Exception and a non-tuple scanner answer all return True; it never raises, logs or formats the text. No wiring: brain.py, runtime.py, runner.py and config/secret_scan.py are untouched (a test pins that brain.py still binds looks_like_secret exactly once).\n\ntests/security/test_prompt_guard.py (73 tests); every table was measured by running the subjects and is re-checked by running them:\n(1) All 19 FN15 CANARIES and all 16 VENUE_SECRETS are refused, bare and embedded in prompt-shaped text.\n(2) looks_like_secret (bound today) misses 8 of 19 canaries: base64 with \"/\", base64url with \"_\", the JWT, ghp_ + 36 chars, pair_code=, and the three smtp/app passwords; and 12 of 16 venue secrets (every JSON-quoted or prefixed name, the Bybit/OKX key headers, the passphrase). Pinned as tuples aligned with CANARIES / VENUE_SECRETS, so another slice that adds or reorders canaries must move these pins.\n(3) 36 legitimate prompt shapes: 26 allowed by the scanner predicate (real pack canonical JSON from pack_bytes with and without self-review, all 7 BP2 role-card texts, valid forecast/advisor/decision answers, request/cycle/account ids, pack_ref pk_<16 hex>, model and schema ids, symbols, secti"
     },
     {
+     "blockers": [
+      "Not a code blocker: tests/unit/service, tests/integration/service/test_lifecycle.py, the tmp_path-using tests/architecture tests and tests/hardening have no valid Windows host result (POSIX-only fcntl/resource, `-I` subprocesses importing the canonical checkout, and the sandbox denying the venv Python's mkdir in the scratchpad). They need the Linux Docker focused leg the pre-gate printed (not run, per instructions).",
+      "The local branch claude/p18-core-log-sink-r1a is still checked out in the predecessor's worktree wf_18b114e4-026-2 (same commit d0689f849), with one uncommitted guard-weakening edit to log_sink.py that I did not adopt. Leaving that worktree untouched as instructed."
+     ],
+     "branch": "claude/p18-core-log-sink-r1a",
+     "head_sha": "d0689f849e6baef0e78c92ecdff3df38531421a1",
+     "host_tests": "Windows host, HOST evidence only (lesson 80). Before testing I confirmed trader imports from this worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_109302fc-8c6-1\\src\\trader\\__init__.py).\n\n1. tests/security/test_log_sink.py + tests/security/test_secret_sinks.py: \"425 passed in 73.41s\".\n\n2. Those two plus tests/integration/service/test_lifecycle.py: \"1 failed, 425 passed, 3 errors in 142.51s\". All test_log_sink and test_secret_sinks tests passed; the failure and errors are all in test_lifecycle.py and are not evidence about this source:\n   - FAILED test_protection_refusal_takes_no_key_and_imports_no_production_owner: its child subprocess timed out after 10 s. Its subprocess runs `python -I`, and `-I` on this venv imports trader from the canonical checkout (C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\__init__.py, measured), not this tree, so the result is foreign-source (lesson 36). It needs the Linux leg.\n   - 3 ERRORs (test_real_signals...[15], [2], test_actual_guard_precedes...): PermissionError [WinError 5] on mkdir of the --basetemp directory.\n\n3. tests/architecture: \"3 failed, 1274 passed, 131 errors in 933.66s\". All 131 errors are that same PermissionError on basetemp mkdir. Measured cause: the sandbox denies os.mkdir by the venv Python in the scratchpad (a shell mkdir works). All 3 failures (test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments) are \"ModuleNotFoundError: No module named 'fcntl'\".\n\n4. tests/unit/service: 52 collection errors, all \"",
      "label": "build:p18:r1:p18-core-log-sink-r1a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_109302fc-8c6-1",
-     "worktree_exists": true
+     "pregate": "GREEN (static) on clean HEAD d0689f849 with --base 8e709fbb4: \"PREGATE GREEN (static)\".\n\nPREGATE-AFFECTED = [\"tests/architecture\", \"tests/hardening\", \"tests/security/test_log_sink.py\", \"tests/security/test_secret_sinks.py\"]. Note printed: \"a changed product file is named in tests/hardening: run it\".\n\nThe first run was RED only with \"tree not clean: ?? tmp97fk509o ?? tmpm3q5n45s\". These were transient tmp files from my own architecture pytest, which was still running in this worktree when that pre-gate started; they were gone afterwards. The rerun on the clean tree is GREEN.\n\nNot run (Docker leg, left to the coordinator): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/hardening tests/security/test_log_sink.py tests/security/test_secret_sinks.py",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "I continued the predecessor's work instead of rewriting it. Its worktree (wf_18b114e4-026-2) holds the local branch claude/p18-core-log-sink-r1a with two unpushed commits on base 8e709fbb4:\n- 0458f0ca6 feat(obs): FN15 core logging sink and guarded-entry wiring\n- d0689f849 fix(obs): the log-sink installation is read from the process, not a module global (a measured HYG-3 tripwire fix)\n\nBecause that branch is checked out in the other worktree, I made a local branch claude/p18-core-log-sink-r1a-w2 at d0689f849 here and pushed it to origin as claude/p18-core-log-sink-r1a. The remote head is d0689f849, and I made no new commits.\n\nThat worktree also had one uncommitted change: in RedactingLogHandler.adopt it dropped the \"self not in (owner.root_handler, owner.last_resort)\" check. It weakens a guard and looks like a leftover mutation probe, so I did not adopt it.\n\nReview against the slice:\n- src/trader/obs/log_sink.py (stdlib plus sink_scanner only):\n  - RedactingWriter builds the whole text, applies the bound mask, then sink_scanner.redact_text, and writes once. On any failure it writes the fixed WITHHELD_LINE.\n  - RedactingLogHandler formats args, exc_info and stack_info, and never calls handleError.\n  - install_core_log_sinks(stream) adds a WARNING root handler and replaces logging.lastResort, sys.excepthook, threading.excepthook and sys.unraisablehook. A repeat with the same stream returns the same sinks; another stream is refused. The installation is found from process state, w"
     },
     {
+     "blockers": [
+      "Not a blocker: on the Windows host, tests/architecture shows 3 failed and 131 errors. The sampled cause is the missing Linux-only fcntl module. Only the Linux Docker legs A/B can confirm architecture is GREEN, and they still need to be run from a detached worktree."
+     ],
+     "branch": "claude/p18-untrusted-text-r1d",
+     "head_sha": "3043c5cead54d4700135210658e6c1ad52e7f54e",
+     "host_tests": "Windows host only (lesson 80), import origin checked: trader resolves to C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_109302fc-8c6-2\\src\\trader\\__init__.py.\n- tests/security/test_untrusted_text.py: \"405 passed in 20.35s\".\n- tests/security/test_untrusted_text.py + tests/architecture together: \"3 failed, 1679 passed, 131 errors in 1513.18s\". All the failures and errors are in tests/architecture (test_venue_static.py, test_risk_static.py, test_import_contracts_sb.py). For the ones I sampled, the measured cause is \"ModuleNotFoundError: No module named 'fcntl'\" at src/trader/store/writer_lock.py:68 and src/trader_safebox/gate/server.py:44. These are Linux-only modules that this branch does not touch, so this is a limit of the Windows host, not this slice. I did not rerun architecture on the base to prove these failures existed before the slice, and the Linux legs are still to be run.",
      "label": "build:p18:r1:p18-untrusted-text-r1d",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_109302fc-8c6-2",
-     "worktree_exists": true
+     "pregate": "GREEN (static) on the clean committed tree with --base 8e709fbb4537e9b49193ec1258cde959422e87a1. Affected set: [\"tests/architecture\", \"tests/security/test_untrusted_text.py\"]. Focused Docker leg printed but not run, as instructed: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/security/test_untrusted_text.py (also leg B). The first pre-gate attempt was RED with \"tree not clean: ?? tmpif5uvkph ?? tmpta05i4kh\". Those were temporary entries made by my own host pytest run while the pre-gate ran at the same time. They had disappeared on their own by the time I checked, the tree was clean, and the rerun on the clean tree was GREEN. No source change was involved.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "The cut-off agent had already finished, committed and pushed this slice as 3043c5cea on origin/claude/p18-untrusted-text-r1d. Its worktree wf_18b114e4-026-5 had no extra work: all five files match the pushed commit by hash. That branch is checked out in the predecessor's worktree, so I checked out the same commit here as the local branch p18-untrusted-r1d-cont, which tracks origin/claude/p18-untrusted-text-r1d. No new commit or push was needed.\n\nI checked the work myself against the plan (PLAN.md FN17 at 1298-1310 and FN20 at 1343-1356) and the bidi-isolation marker in portal_view.py at line 291. portal_view.py is not touched, and the module docstring explains why the two do not overlap.\n- src/trader/obs/untrusted_text.py uses only the standard library and is pure. strip_untrusted removes these code points and keeps newline and tab:\n  - bidi: U+202A-202E, U+2066-2069, U+200E, U+200F, U+061C\n  - zero-width: U+200B-200D, U+2060, U+FEFF\n  - C0/C1 control characters and DEL\n  It returns a StripResult with a closed count per class (StripClass) and a repr that does not show the text. lint_card_text returns a closed tuple of CardLintCode values (REFUSE_URL, REFUSE_CODE_FENCE, REFUSE_CONTROL_CHAR, REFUSE_BIDI_CHAR, REFUSE_ZERO_WIDTH_CHAR, FLAG_AI_ADDRESSED) and never echoes the text. card_is_refused counts every code except the AI flag as a refusal.\n- Corpora: xss_corpus.jsonl has 76 items in 10 categories and corpus.jsonl has 120 items in 10 categories. Both are ASCII with JSON esca"
     },
     {
      "findings": [
@@ -1856,9 +1894,29 @@
      "verdict": "CLEAN"
     },
     {
+     "blockers": [
+      "The host pytest run did not finish before output was required (background task bpf6jz8jp, more than 600 s, mostly tests/architecture). The commit, the pre-gate and the fast-forward push are still to do: wait for a GREEN host result, commit the two files by explicit path, run pregate.py --base 8e709fbb4537e9b49193ec1258cde959422e87a1, then git push origin HEAD:claude/p18-byte-sweep-r1b.",
+      "Branch claude/p18-byte-sweep-r1b is checked out in another worktree (C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_18b114e4-026-3), so the work is on local branch p18-byte-sweep-r1b-fix with the same upstream."
+     ],
+     "branch": "claude/p18-byte-sweep-r1b",
+     "head_sha": "143dab59a0a29f2523528fe43ad1de1ca1147737",
+     "host_tests": "NOT FINISHED. The import origin was proven inside the worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_109302fc-8c6-5\\src\\trader\\__init__.py). ruff format, ruff check and mypy passed on both files. The pytest run (tests/security/test_byte_sweep.py, tests/security/test_secret_sinks.py, tests/architecture) was still running in background task bpf6jz8jp after more than 600 s, with no result printed when the output was forced. No pass or fail count is known.",
      "label": "fix:p18:r1:p18-byte-sweep-r1b",
+     "pregate": "NOT RUN. Nothing is committed yet, so the clean committed tree does not exist and the pre-gate with --base 8e709fbb4537e9b49193ec1258cde959422e87a1 was not started.",
+     "pushed": false,
+     "state": "DONE",
+     "summary": "MAJOR finding confirmed by measurement and fixed in the working tree, but not committed or pushed. Measured cause: sweep_bytes(CanaryNeedles([v]), json.dumps({'note': v}).encode()) gave 0 findings for _RSA_PEM and _PKCS8_PEM. The UTF-8 needle holds real newlines, while the JSON body holds the two characters backslash and n. Fix in src/trader/obs/byte_sweep.py: a new closed encoding SweepEncoding.JSON_ESCAPED for text only. It is the json.dumps(text)[1:-1] ASCII body and is registered only when it differs from the UTF-8 bytes, so one place gives one finding. The module docstring and its limits list were updated; json was added to the stdlib imports. After the fix the same measurement gives a VALUE/JSON_ESCAPED finding for RSA PEM, PKCS8 PEM, _PEM, _SSH and a non-ASCII multi-line value. Changes in tests/security/test_byte_sweep.py: a JSON_ESCAPED producer taken from a real json.dumps record; JSON_ESCAPED added to TEXT_ENCODINGS; 18 encodings becomes 19. The label-set test now asserts that JSON_ESCAPED is a label of exactly the five canaries whose JSON form differs. The filter at the old line 191 was removed: _journal_lines now writes the canary itself plus every text plant through json.dumps, and requires an expected plant for each line, so a missing one fails the test. That check moved to a helper, _check_journal, to keep the test within the statement limit. A new test covers RSA PEM, PKCS8 PEM and a non-ASCII multi-line value in a JSON record. The parametrized mutant control "
+    },
+    {
+     "label": "review:p18:r1:p18-untrusted-text-r1d",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_109302fc-8c6-5",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_109302fc-8c6-6",
+     "worktree_exists": true
+    },
+    {
+     "label": "review:p18:r1:p18-core-log-sink-r1a",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_109302fc-8c6-7",
      "worktree_exists": true
     }
    ],
@@ -2218,10 +2276,18 @@
      "summary": "I continued the predecessor's work. It had committed 6d8d1ae61 on top of the lane head 8e709fbb4 in worktree wf_70c607dc-5fe-3 but never pushed it, and origin had no branch with this name. That worktree holds the local branch claude/p20-deploy-checklist-r1b, so I made a local branch p20-dc-r1b-local at the same commit, checked it, and pushed it as claude/p20-deploy-checklist-r1b. I made no new commit. I did not touch claude/p20-lane, opened no PR, and edited, committed or switched nothing in the other worktree.\n\nWhat I checked against the plan (.cache/p17-design/PLAN.md lines 1486-1498 and 1598-1611) and the contracts:\n- **Purity:** src/trader_domain/deploy_checklist.py is pure L0. Its only imports are dataclasses, enum, types, typing and trader_domain.wizard_model, with no I/O, clock or secret.\n- **The seven checklist items:** they are typed facts in DeployChecklistFacts, ordered by CHECKLIST_ORDER and reported as fixed ChecklistItem codes.\n  - Both containers must be on the 0.3 line. The version grammar matches deploy/router/release_manifest.image_version (strict major.minor.patch, at most 5 digits per part, no leading zero) without importing deploy code.\n  - RS8 reuses wizard_model.PeerRecreationState: PENDING blocks, DONE and DECLINED satisfy it.\n  - The active and approved release hashes must each be exactly 64 lowercase hex characters and are compared by exact equality.\n- **Drill record:** DrillCode is a closed enum of DR-1..DR-8 and D1..D6 with no meaning attached to a"
     },
     {
+     "blockers": [
+      "Host pytest cannot use a --basetemp in the scratchpad: Python mkdir there returns WinError 5 Access denied, so an untracked in-worktree basetemp was used and removed. An environment limit, not a code issue.",
+      "Focused Docker legs A/B from the pre-gate were not run (Docker is out of scope for this builder)."
+     ],
+     "branch": "claude/p20-routeros-static-r1d",
+     "head_sha": "9c6db477c59188f5a004e241ca522b05b96e1316",
+     "host_tests": "Import origin: C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_a1c7c87f-885-2\\src\\trader\\__init__.py, which is inside this worktree. Focused run: tests/unit/deploy/test_routeros_static.py gave \"57 passed in 4.88s\". With tests/architecture added: \"4 failed, 1461 passed in 2032.59s (0:33:52)\". All 4 failures are Windows-host causes, measured from the log at C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p20-ros-arch.log. Three are test_venue_static::test_a_binance_scoped_mapping_has_exactly_the_binance_segments (market_render_observe.py-_REST_HOST, listenkey.py-LISTEN_ROWS, shell.py-BINANCE_ROW_PREFIX), each failing with ModuleNotFoundError: No module named 'fcntl'. The fourth is test_import_contracts::test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror: assert b'import trader.store\\r\\n' == b'import trader.store\\n' (CRLF checkout bytes). None of them involves the new file, and the predecessor recorded the same 4. This is HOST evidence only (lesson 80). One deviation: --basetemp could not point into the scratchpad. Python's mkdir there returned WinError 5 Access denied (measured with a direct Python mkdir probe; it also failed with the sandbox disabled). The basetemp was therefore $PWD/.bt-p20-ros, which was untracked and deleted after each run. Nothing was staged from it, and the tree was verified clean before the pre-gate ran.",
      "label": "build:p20:r1:p20-routeros-static-r1d",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a1c7c87f-885-2",
-     "worktree_exists": true
+     "pregate": "PREGATE GREEN (static) on the clean committed tree. Base 8e709fbb4, HEAD 9c6db477c, 1 changed .py file. PREGATE-AFFECTED [\"tests/unit/deploy/test_routeros_static.py\"]. Focused leg not run, as instructed: C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/unit/deploy/test_routeros_static.py, then leg B the same way, each from a dedicated detached worktree (lesson 73).",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "I reused the predecessor's commit 9c6db477c after checking it myself. Its worktree file is byte-identical to the commit (same sha256, 6d92be3a…), and the branch had not been pushed to origin. The branch is checked out in the predecessor's worktree, so I made a local branch at that commit and pushed it to origin as claude/p20-routeros-static-r1d.\n\nCensus check: grep found no tests/unit/deploy listing in tests/architecture or tests/hardening, and deploy/router/routeros is absent.\n\nThe file holds 10 pure rule functions over RouterOS text. Each returns a tuple of (code, line) findings:\n- quotes and groups balance;\n- policy= on every /system/script add|set that carries source=, including the menu-context form;\n- no show-sensitive;\n- no /file operation on nvme1;\n- no IPv4/IPv6 literal, secret value, token-shaped literal or e-mail address, with token-boundary regexes (lesson 51);\n- start order sbox, vps, brain, workshop and the exact reverse stop order;\n- every container add carries name and start-on-boot=no, and trader-sbox and trader-workshop also carry restart-policy=on-failure.\n\nControls: 24. Each has a healthy synthetic script that passes and a hostile variant that yields exactly its one finding. Each rule also has a source mutant (inspect.getsource plus a one-fragment replace) that turns its control RED (lesson 81). Hostile literals are built at run time from documentation-range addresses (RFC 5737/3849), so the repo's scanners are not tripped.\n\nKit discovery: discover_kit lis"
     },
     {
      "findings": [
@@ -2260,12 +2326,19 @@
      "state": "RUNNING_OR_CUT",
      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a1c7c87f-885-6",
      "worktree_exists": true
+    },
+    {
+     "label": "review:p20:r1:p20-routeros-static-r1d",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a1c7c87f-885-7",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
     "claude/p20-deploy-checklist-r1b": "6d8d1ae617ae3d9a7c893c7974abb68d85f4998c",
     "claude/p20-lane": "8e709fbb4537e9b49193ec1258cde959422e87a1",
     "claude/p20-release-gates-r1a": "0e1ecf13f07c834e4f7eb4b476fb71d901647685",
+    "claude/p20-routeros-static-r1d": "9c6db477c59188f5a004e241ca522b05b96e1316",
     "claude/p20-wizard-status-r1c": "1cc9ef9a96e8d0edde50ecc511ccb65de17b96f5"
    },
    "full_results": "results/p20.json",
@@ -2325,10 +2398,21 @@
      "worktree_exists": true
     },
     {
+     "findings": [
+      "MAJOR: The design breaks whenever one stage has two or more debts. The census (and any _NativeFlatHistory) is captured once, at stage open. Step (vi) checks 'every other debt equals the stage census minus this debt'. Step (ii) takes a `history` argument but never says it is recaptured for each debt. After the first completion FULL, that census and history are stale. Read literally, the second debt's post",
+      "MAJOR: Any refusal raised inside the COMPLETION Writer callback ends the whole runtime; it is not a DATA refusal. Three verifier predicates run only inside the FULL and have no pre-FULL twin: served snapshot == PaperOrderFacts.normal, served transition sha, and served-is-chain-head. So a deterministic mismatch (one the design itself lists as an unmeasured Linux check) retires the runtime. S9 never runs, ",
+      "MAJOR: The 'no RAM install' pin checks identity of the whole root, so legitimate clock and market sibling publications make a durable completion fail. `_complete_primary_effect_async` requires `self._root is before`, and `_account_completion_physical` requires `_root` to be the captured object. The OwnedClockController and the market source replace `_root` outside any FULL. If a clock or market publicati",
+      "MAJOR: The startup outcome contradicts Root's frozen decision (g). Design §7(4) and requested ACK (e) let undischarged debts fall into S9's generic PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED. That code is not a held code, so it becomes an unhandled Service error that halts the app. The stage is also once-only and closes before S9, discarding its DATA. Root decided that Claude implements an owned, cont",
+      "MAJOR: Each debt adds several Writer scans with no physical callback budget. This is the class Root has recorded as OPEN3 for the protection author. Per debt: the plan census (restored history plus two full risk-outbox enumerations); the post-commit full replay inside the FULL, which now also re-runs the new completion verifier on every historical completion row, including an encode_transition sha and ap",
+      "MINOR: COMPLETION work runs on the generic `_run` path, without the execution binding that STATE and SYSTEM use. The Writer therefore cannot prove the FULL is running on the actual retained runtime worker.",
+      "MINOR: primary_completion_unit 'checks the pending is current' by mirroring `_operating_pending_current`. That helper calls `_task(source)`, `asyncio.get_running_loop()` and `asyncio.current_task()`, which raise on the Writer thread because it has no running loop. As written, every FULL would refuse, and because the refusal is in the Writer, the runtime would die (see the runtime-fatal finding).",
+      "MINOR: When `_primary_effect_completions` becomes an index join, S1's duplicate-row refusal is lost. The replay verifier as specified does not refuse a second completion row for the same publication_id. Such a row would silently overwrite `_verified_completions` and change the id that the idempotence lookup returns.",
+      "MINOR: Two retirement and classification details are underspecified. (a) `_retire_accounted_work` ends in a catch-all `elif receipt is not None` that casts to NativePaperPhysicalCommit, so a COMPLETION receipt branch placed after it fails exactly in the retirement-only accounting path. (b) The `uncollected` flag 'recorded synchronously' is always False on the callback-error path, because `_observe` alrea",
+      "MINOR: The claim that 'a later publication never changes the verdict' holds for publications but not for code. Every full replay re-derives each historical completion through E2 apply_evidence and the projection or facts equality. A later change to exec_machine or project_order that makes an old terminal read produce effects would make `_sync` raise AuditIntegrityError on every open, permanently locking "
+     ],
      "label": "challenge1:2",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4743f86f-4b8-3",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "NEEDS_CHANGES"
     },
     {
      "label": "challenge1:3",
@@ -2806,10 +2890,14 @@
      "verdict": "CLEAN"
     },
     {
+     "findings": [
+      "MINOR: There is a real, intended relaxation of the v1 veto. I probed it on HEAD 6ce5cc86b: codex_cli BLOCKING + openai_api BLOCKING (both in the CHATGPT family) + agy NONE now gives DECIDED ENTER_LONG source FINAL, with RiskVeto(blocking=(2 ids), relieved_by=agy). v1 gave NO_TRADE SYSTEM. Requirements (2)/(3) of the slice force this (one family is one blocking unit, and duplicates must not change the vet",
+      "MINOR: voting_units() is public and its docstring says 'Advisor answers that count', but it does not apply _counts. An ABSTAIN, old-pack or local-in-RISK answer passed directly would form a unit, and an ABSTAIN with BLOCKING would even form a blocking unit. Today the only callers (Quorum.risk_units/side_units, risk_veto) pass the already-counted Quorum tuples, so behaviour is correct. test_the_fold_takes",
+      "MINOR: The property test's own oracle vetoed() still states the v1 per-answer rule. It stays correct only because DISCUSSION_PROVIDERS are five providers from different families and the strategy is unique by (role, provider). A later strategy change that draws two providers of one family (e.g. anthropic_api) would make the oracle disagree with the product. This file is outside the slice's owned files."
+     ],
      "label": "review:p09:r1:p09-family-voting-units-r1c",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-2",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     },
     {
      "findings": [
@@ -2844,10 +2932,15 @@
      "summary": "The MAJOR finding was correct and is fixed. Cause: the three round-2 rows of VISIBILITY were built through quote_peers, which always set quote_thesis(given.thesis). So every round-2 advisor read the peers' free text, but PLAN.md B9 says round 2 \"reads the others' round-1 STRUCTURED answers\". The fix: Visibility now has a required `thesis` flag, True only for (1, RISK) and (3, FINAL). quote_peers takes `thesis=` and, when it is False, gives PeerQuote.thesis=None, whose view has no \"thesis\" key. The RoundMaterial validator refuses a peer thesis where the role reads none (round 2, even an empty string). It also refuses a missing thesis where the role reads one. New controls: _thesis_free checks that a round-2 view has peers, has no thesis key, has the same canonical bytes as the benign material and holds no bytes of the payload's quoted form. _confined now decides which readers may see a thesis from the plan constant THESIS_READERS, not from the table. The new mutant test sets the round-2 rows to thesis=True and turns both controls RED. Validator refusal cases are added, and the table test pins the thesis readers. The round-2 test now asserts entries with the structured fields only. Because the branch was already checked out in another worktree (wf_44d42c90-935-5), I committed on a local branch p09-r1d-fix starting at d39fe8b4d. I pushed it fast-forward to origin/claude/p09-discussion-material-r1d (d39fe8b4d..60bb7ee84)."
     },
     {
+     "findings": [
+      "MINOR: The round_material docstring (lines 693-694) and the module docstring say the caller may hand in every answer in every round and that VISIBILITY alone decides what is included. That is not true. quote_peers raises ValueError for a counted answer of a quoted role from a round outside rule.peer_rounds. The test at line 512 asserts this refusal. Example: BEAR's round-2 answer is present when BULL's r",
+      "MINOR: candidate_plan takes any (ProviderId, ForecastV1) pairs and does not bind them to PoolResult.members. A forecaster that was not a pool voter can shift the median plan, for example one dropped by _voters or one whose forecast is about another horizon. The plan says 'the median plan of the forecasters on the pooled side'. Only the caller's selection keeps non-voters out.",
+      "MINOR: The RoundMaterial validator checks thesis presence only through PeerQuote.thesis. PeerQuote.structured is an unvalidated Mapping, so a hand-built PeerQuote can carry free text, for example structured={'thesis': ...}, into a round-2 entry. The validator does not catch it. Only the builder, which uses structured_view, guarantees structured-only content.",
+      "MINOR: Weak marker checks. (1) _confined and _thesis_free encode the marker with ascii/backslashreplace, which yields \\xNN escapes, while canonical JSON escapes non-ASCII as \\uXXXX. For non-ASCII payloads the 'marker not in bytes' sub-check therefore passes vacuously; the byte-equality comparisons still carry the control. (2) The drift mutants ('included', 'unscaled') are reimplementations given to the h"
+     ],
      "label": "rereview:p09:r1:p09-discussion-material-r1d",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-6",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     }
    ],
    "branches_on_origin": {

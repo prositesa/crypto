@@ -1,4 +1,28 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
+From d42eb4a46bf5072790e2200048b3616b133ef598 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 17:36:27 +0300
+Subject: [PATCH] test(fn12): make the amounts-off leak control able to fail
+
+Measured cause (review finding, probe17): _amount_leaks pre-sanitized the
+mapping with include_amounts=False before render, so render never received a
+money value, and the "money leaking with amounts off" mutant test never ran
+that control; with the leaky sanitize_fields mutant installed it still
+returned [].
+
+Fix: _amounts_off_leaks feeds render the amounts-ON sanitized mapping with
+include_amounts=False and reports every money value and money label printed
+(a refusal is no leak). The mutant test runs that same control for every
+template with money fields: [] on the real subject, non-empty (values and
+labels) under the leaky mutant.
+
+Host (Windows): tests/unit/domain/test_notify_templates_ar.py 55 passed;
+ruff check and format clean.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ tests/unit/domain/test_notify_templates_ar.py | 40 ++++++++++++-------
+ 1 file changed, 25 insertions(+), 15 deletions(-)
+
 diff --git a/tests/unit/domain/test_notify_templates_ar.py b/tests/unit/domain/test_notify_templates_ar.py
 index 055a07ab2..e6334d48b 100644
 --- a/tests/unit/domain/test_notify_templates_ar.py
@@ -66,9 +90,12 @@ index 055a07ab2..e6334d48b 100644
  
  
  def test_unknown_extra_and_missing_fields_are_refused() -> None:
-diff --git a/tmphxs2uaqj b/tmphxs2uaqj
+-- 
+2.56.0.windows.3
+
+diff --git a/tmpde1gcdel b/tmpde1gcdel
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpolbev_2m b/tmpolbev_2m
+diff --git a/tmpqnh900hp b/tmpqnh900hp
 new file mode 100644
 index 000000000..e69de29bb

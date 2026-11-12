@@ -3964,7 +3964,8 @@ def _make_protection_store_operations() -> object:
         if isinstance(kind, type)
         and (
             kind.__module__ == module.__name__
-            or name in {
+            or name
+            in {
                 "Fraction",
                 "AlgoRecord",
                 "AlgoState",

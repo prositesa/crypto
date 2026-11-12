@@ -25,6 +25,7 @@ from trader.risk.native_paper import _NATIVE_PAPER_ECONOMIC_ACCESS
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exchange_models import MarginType, PositionSide, WorkingType
 from trader_domain.exec_ids import Ownership
+from trader_domain.guard_wire import GateOrigin
 from trader_domain.outcomes import (
     HTTP_OK,
     ClassifiedOutcome,
@@ -869,9 +870,20 @@ class PaperVenue:
             and request.envelope is not None
         ):
             source, methods = _economic_access(self.store)
-            if source is None or operation != "SUBMIT_ORDER" or type(request) is not OrderRequest:
-                raise ValueError("Paper cannot accept a LIVE envelope")
-            methods["require_primary_envelope"](source, self, token, request, deadline_ns)
+            if (
+                source is not None
+                and isinstance(request, (OrderRequest, AlgoRequest))
+                and methods["protection_in_task"](source, self, token, request, deadline_ns)
+            ):
+                methods["require_protection_envelope"](source, self, token, request, deadline_ns)
+            else:
+                if (
+                    source is None
+                    or operation != "SUBMIT_ORDER"
+                    or type(request) is not OrderRequest
+                ):
+                    raise ValueError("Paper cannot accept a LIVE envelope")
+                methods["require_primary_envelope"](source, self, token, request, deadline_ns)
         request = type(request).model_validate(request, strict=True)
         self._profile(request.key)
         if type(deadline_ns) is not int or deadline_ns < 0:
@@ -981,6 +993,32 @@ class PaperVenue:
         self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
     ) -> VenueResult[VenueOrder]:
         source, methods = _economic_access(self.store)
+        if (
+            source is not None
+            and type(request) is OrderRequest
+            and request.envelope is not None
+            and request.envelope.origin is GateOrigin.SYSTEM
+        ):
+            if not methods["protection_in_task"](source, self, token, request, deadline_ns):
+                return cast(
+                    "VenueResult[VenueOrder]",
+                    await methods["submit_protection"](
+                        source, self, token, request, deadline_ns=deadline_ns
+                    ),
+                )
+            return await self._write(
+                "SUBMIT_ORDER",
+                token,
+                request,
+                deadline_ns,
+                lambda core: self._order(
+                    core,
+                    core.accept(
+                        methods["protection_order_data"](source, self, token, request, deadline_ns)
+                    ),
+                ),
+                VenueOrder,
+            )
         if source is not None and not methods["economic_in_task"](
             source, self, token, request, deadline_ns
         ):
@@ -1016,6 +1054,28 @@ class PaperVenue:
     async def submit_algo(
         self, token: DispatchToken, request: AlgoRequest, *, deadline_ns: int
     ) -> VenueResult[VenueAlgo]:
+        source, methods = _economic_access(self.store)
+        if source is not None:
+            if not methods["protection_in_task"](source, self, token, request, deadline_ns):
+                return cast(
+                    "VenueResult[VenueAlgo]",
+                    await methods["submit_protection"](
+                        source, self, token, request, deadline_ns=deadline_ns
+                    ),
+                )
+            return await self._write(
+                "SUBMIT_ALGO",
+                token,
+                request,
+                deadline_ns,
+                lambda core: self._algo(
+                    core,
+                    core.conditional(
+                        methods["protection_algo_data"](source, self, token, request, deadline_ns)
+                    ),
+                ),
+                VenueAlgo,
+            )
         return await self._write(
             "SUBMIT_ALGO",
             token,
@@ -1065,6 +1125,16 @@ class PaperVenue:
     ) -> VenueResult[VenueOrder]:
         if request.store is not OrderStore.ORDER:
             raise ValueError("normal store required")
+        source, methods = _economic_access(self.store)
+        if source is not None:
+            if not methods["protection_in_task"](source, self, token, request, deadline_ns):
+                return cast(
+                    "VenueResult[VenueOrder]",
+                    await methods["submit_protection"](
+                        source, self, token, request, deadline_ns=deadline_ns
+                    ),
+                )
+            methods["require_protection_envelope"](source, self, token, request, deadline_ns)
         return await self._write(
             "CANCEL_ORDER",
             token,
@@ -1079,6 +1149,16 @@ class PaperVenue:
     ) -> VenueResult[VenueAlgo]:
         if request.store is not OrderStore.ALGO:
             raise ValueError("conditional store required")
+        source, methods = _economic_access(self.store)
+        if source is not None:
+            if not methods["protection_in_task"](source, self, token, request, deadline_ns):
+                return cast(
+                    "VenueResult[VenueAlgo]",
+                    await methods["submit_protection"](
+                        source, self, token, request, deadline_ns=deadline_ns
+                    ),
+                )
+            methods["require_protection_envelope"](source, self, token, request, deadline_ns)
         return await self._write(
             "CANCEL_ALGO",
             token,

@@ -22,7 +22,7 @@ through, and the clock, waiter and quality policy of the run. It satisfies ``Che
 
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, replace
-from typing import Protocol, Self, TextIO
+from typing import TYPE_CHECKING, Protocol, Self, TextIO
 
 from trader.admin.ctl.output import LineSink, StreamSink
 from trader.marketdata.history import HistorySettings
@@ -33,6 +33,9 @@ from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.market_models import StreamHost
 from trader_domain.market_ports import MarketRest, Waiter
 from trader_domain.market_quality import QualityPolicy
+
+if TYPE_CHECKING:
+    from trader.admin.ctl.market_source import BinanceMarketSource
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -95,6 +98,7 @@ class MarketRuntime:
     waiter: Waiter
     policy: QualityPolicy
     exchange_time: OwnedExchangeTime
+    native_source: "BinanceMarketSource | None" = None
 
 
 class MarketWiring(Protocol):

@@ -414,6 +414,12 @@ they stay where Claude Code keeps them and on claude.ai.
   (27) A newly introduced await invalidates prior observations of current guards. Recheck the original clock/config/owner predicates at the actual continuation and before handoff, without renewing the original horizon; a completed SENT claim remains SENT and is never settled with CREATED-only O2.
   (28) Before pruning a source directory, compare the actual tracked inventory and each consumed fixture. Keep tracked app/project files; exclude only the identified local metadata and generated worktrees. A directory name alone does not establish that all its contents are disposable or non-source.
   (29) Native financial metadata reads never wait on a lock spanning FULL Store I/O. Publish one coherent immutable finalized root/digest under a short no-I/O lock, including clock/market root assignments. A prior finalized view is detached DATA, never permission to bypass the original final CAS, actual Store head, native custody or current-admission checks. Controller write publication and post-COMMIT physical finalization remain separate obligations.
+  Store integrity and audit writability facts come from the actual same-owner check/INSERT/COMMIT,
+  never a verified prefix, a pending row, a rollback, a cumulative failure count or a caller flag.
+  An audit verifier may call an abort callback: identify an actual original row/anchor failure
+  before latching chain corruption; an equal exception message from a callback is not that proof.
+  Observe native BEGIN and ROLLBACK errors at their actual statement boundaries as well as COMMIT;
+  an inner caller may consume them before a general writer callback observes the exception.
   (30) Inbox acknowledgement consumes ONLY the immutable full snapshot actually read and answered; never refetch at ACK or let another poll overwrite that pending set. Serialize short state updates, preserve later arrivals as unread, and treat Git fetch/show failure as an error, never an empty inbox. Read full addressed lines, not truncated previews.
   (31) Equal derived state or verdicts do not authenticate the full original observation. Bind complete originally selected evidence (prices, classification and read metadata included), reusing the original selector rather than copying its priority. A field omitted from a reduced state can still affect durable rows. Fixtures consume the actual original selected evidence, not a separately reconstructed equivalent outcome.
   (32) Equal position business fields do not erase provenance. A genuine reported flat position must supersede a derived POSITION_ABSENT row with an ordinary audited successor, even when values match. Decide from the verified original row/audit linkage, never a caller flag; ordinary identical reported rows stay no-op, missing reports never imply zero or deletion.
@@ -1072,6 +1078,11 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
   Test Settings and the actual native Core audit/value/version must represent the SAME explicit rows.
   Serialize the SAME typed fixture DATA with its original canonical codec before strict roundtrip validation; generic JSON spelling must not change or bypass original decimal/value semantics.
   A financial MODEL Root with nonempty H1 reservations must retain the matching original committed decision receipts/context and original lifecycle transition. Transplanting a reserved/dispatched ledger into an unrelated Root is invalid setup, not downstream math evidence; reuse the original decision producer and preserve the strict financial encoder.
+  Inspect the exact native declaration before reading object storage: frozen slotted dataclasses
+  have no instance dict. Authenticate their original member descriptors before binding; never
+  invoke a donated property to discover the expected owner or repair a fixture with a fake dict.
+  Preserve an original unknown/absent branch before optional Clock or metadata lookups. A missing
+  or closed owner must not call an enrichment getter just to return the same unknown result.
   When a durable codec promises exact validated native representation, preserve Decimal sign/digits/exponent for values AND origins before generic canonical formatting; equal numeric values do not satisfy an exact-representation comparator. Keep the original comparator and roundtrip oracles.
   Extend an existing verified replay prefix after its own confirmed FULL append only with the SAME captured trust object, Writer, original fingerprint and unchanged external data_version. Lost/replaced trust or external commits require the original full replay; always retain new-row audit/outbox/configuration/completeness verification.
   A SQLite Connection context manager commits or rolls back but does not close the connection. Test-owned raw adversarial connections require explicit finally/closing retirement and an immediate real-close witness, so a later test cannot inherit their ResourceWarning.
@@ -1095,6 +1106,12 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
   A retained original helper can still dispatch mutable module aliases. Fence those actual namespace operands against defining originals before calling it or its retained currentness closure; original function Code/globals identity alone does not freeze the values dispatched through its globals.
   A constructor-shaped native shell may have uninitialized slots. Authenticate its actual completed-instance registry before reading the original slot descriptor; normalize only a missing builtin slot to the same strict domain refusal. Keep copy/unissued-shell controls and a genuine issued missing-slot/refusal/restoration control.
   Nested diagnostic children reuse the existing run_bounded helper. Cleanup must kill the process group and retire output pipes on timeout even when the leader has already exited; polling the leader is not proof that descendants or pipes are gone.
+  For a new finite producer/observer chain, a fixed function object also requires its original
+  defining Code/globals before each trusted call. A contextmanager's wrapper address alone is
+  insufficient: retain the actual underlying generator and closure reference as well. Exercise
+  actual post-construction Code replacement with donor0 and healthy restoration; do not add a
+  general registration framework or treat current matching owner pointers as the missing proof.
+  Before replacing __code__ in a hostile test, match the original plain/generator/coroutine/async-generator kind and closure-cell count. Under CPython 3.14 warnings-as-errors, a mismatched kind fails before the subject; use a matching donor, never suppress that warning. Preserve the setup failure and rerun only failed or uncollected cases.
   (60) Keep causal diagnostics bounded by meaningful events, not hot helper successes. For a
   frequently called assertion helper, collect its exceptions only and retain the trace callback so
   later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,
@@ -1546,3 +1563,28 @@ Quality PAPER stack diagnostic: own finite Event/thread dump_traceback only; pre
 
 
 Default S9 restore selection (2026-11-12): a persisted service must not unconditionally run pristine initial recovery. Select INITIAL versus OPERATING only after the original Source has joined the complete same-Writer disk history and current RAM machine; missing or altered inventory never means initial. Selection is DATA, not a restore grant: the chosen original operation independently recaptures and validates before FULL. No catch-and-fallback, retry-as-other-mode, reset, or donated readiness flag. Retain a canceled selector's actual Writer task and physical barrier in the existing Source retirement registry, and join it before borrowed Source/Store shutdown. Cover pristine, completed real NOT_SENT restart, altered census, post-selection drift and cancellation without labeling a flat canceled order as a protected fill.
+
+Retained protection preparation lesson (2026-11-12): read the defining module and
+actual model fields before introducing a cross-package import, codec, or member
+call. An AST parse cannot qualify an integration ABI. Generate leased-file shadow
+hunks from the exact Git base and type-check the complete proposed graph before
+calling it importable or dispatching any runtime; preserve prep errors and mark
+incomplete source WIP while required fields/operations are absent.
+
+A protection adapter must implement the actual declared read protocol with typed forwarding to original Source-owned operations; do not cast a partial adapter into a complete protocol. Use the existing service input owner for wiring, never a guessed chain of incidental attributes. When a new defining module has a cold import cycle, defer only its zero-argument EOF declaration until original parent ports exist, pin its resolver closures at the original consumer, and add real separate-process cold-import order controls before qualification. Static-only approval never replaces those runtime controls.
+
+A protection consumer must obtain an accessor from the existing independently completed original operation registry before invoking it; a coherently replaced exported tuple and namespace callee cannot attest each other. Pin the actual resolver dependencies at the original Store/actor/runtime completion, including Code/closure/default operands, and make the causal donor use that same defining namespace. Retained issued read results belong to one original caller: transfer or retire only that caller's loan after its physical barrier, and include unused loans in quiescence. A physical Writer read budget must restrict SQL to reads, reauthorize cached statements, forbid nested transactions/savepoints, bound SQL progress and decoder iterations with the same original real deadline, and restore observer/progress before rollback. Preserve existing health accounting; observer timeout alone is not physical retirement. Carry a native producer's actual Source through an explicit original holder slot and authenticate the defining holder/descriptor before reading it; a PUBLIC handle or donated getter is not the native producer. Stop TX1/TX2/send may only shorten the original first-fill deadline; reducing emergency/cancel dispatch does not renew it. Source-edit automation must distinguish actual import AST nodes from embedded child-program literals; stop dependent preparation immediately on nonzero.
+
+Protection residual lessons (2026-11-12): pin an imported callback in the completion
+that owns the namespace actually dispatching it. Adding the name to another
+package's helper census leaves the real callback unguarded. Causal tests must
+mutate that exact operand and prove zero donor calls, then restore real access.
+Read budgets cover every growth-dependent in-memory pass as well as SQL: dict
+construction, debt/effect filters, ledger/chain/fill scans and Saved ancestry.
+Check the SAME original budget before/after each item and after exhaustion;
+never introduce a new deadline, row cap, or truncated successful census. A whole
+sorted(generator) still sorts without callbacks after collection; preserve exact
+ordering with checked per-item heap build/drain, retaining the actual imported
+primitive identities in the original consumer. A private incidental reexport is
+not a declared typed API; donor tests can inspect the actual raw module namespace
+and assert the original FunctionType without inventing an export or relaxing typing.

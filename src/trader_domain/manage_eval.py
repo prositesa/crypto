@@ -87,14 +87,21 @@ tightest admissible stop move of the same evaluation (a PM-1 restore included) f
 fallback in case the close is refused (reduce-only acceptance in NO_TRADING is UNVERIFIED, so no
 exit plan depends on it) and is dropped once the position is flat; ``stop_after`` names it.
 
-Fail closed: a malformed input raises ``ValueError``. Exact rationals throughout, no float, no I/O,
-no clock read.
+The P4 intent of a step (PLN-5: this module is OP15's ``TradeIntent`` home): ``management_intent``
+translates one step through the real ``TradeIntent`` validator, ``checked_trade_intent`` revalidates
+a native intent without repairing corrupted field types, and ``rebased_exit`` re-bases a decided
+REDUCE or CLOSE that was never sent on the state in force (PP-8: it is re-prepared, never silently
+dropped). ``trader.positions.manager`` (OP16) calls them; it builds no intent itself.
+
+Fail closed: a malformed input raises ``ValueError`` (a corrupted native intent ``TypeError``).
+Exact rationals throughout, no float, no I/O, no clock read.
 """
 
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from decimal import (
+    ROUND_DOWN,
     ROUND_HALF_EVEN,
     Context,
     Decimal,
@@ -102,14 +109,20 @@ from decimal import (
     Inexact,
     InvalidOperation,
     Overflow,
+    localcontext,
 )
 from fractions import Fraction
 from typing import Final
 
+from pydantic import BaseModel
+from pydantic_core import PydanticSerializationError
+
 from trader_domain.clock import NS_PER_S
-from trader_domain.exchange_models import PositionDirection
+from trader_domain.contract_family import decimal_text
+from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, PositionDirection
 from trader_domain.manage_vocab import (
     BREAK_EVEN_MIN_R,
+    INTENT_ACTION_OF,
     REASON_CATEGORY,
     STYLE_OF,
     ClusterMember,
@@ -132,6 +145,14 @@ from trader_domain.manage_vocab import (
     TpTarget,
     TrailSpec,
     Truth,
+)
+from trader_domain.risk_intent import (
+    NO_TARGET,
+    IntentAction,
+    OrderKind,
+    ProtectionSpec,
+    TradeIntent,
+    WorkingType,
 )
 
 # ---------------------------------------------------------------------------------------------
@@ -1166,3 +1187,167 @@ def manage_merge(
         requested=code.review_requested,
         deadline_ns=code.hard_deadline_ns,
     )
+
+
+# ---------------------------------------------------------------------------------------------
+# The P4 intent of a management step (OP16; PLN-5: this module is OP15's TradeIntent home)
+# ---------------------------------------------------------------------------------------------
+
+
+def same_native(left: object, right: object) -> bool:
+    """A public-validator round-trip may not repair a different native type.
+
+    This compares shape only; all financial/schema validation remains in the
+    existing public constructors. In particular str-enum equality and integral
+    float/Decimal equality do not stand for identical native input types.
+    """
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, BaseModel) and isinstance(right, BaseModel):
+        return all(
+            same_native(getattr(left, name), getattr(right, name))
+            for name in type(left).model_fields
+        )
+    if isinstance(left, tuple) and isinstance(right, tuple):
+        return len(left) == len(right) and all(
+            same_native(a, b) for a, b in zip(left, right, strict=True)
+        )
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(same_native(left[k], right[k]) for k in left)
+    return left == right
+
+
+def checked_trade_intent(value: TradeIntent) -> TradeIntent:
+    """``value`` revalidated through the real ``TradeIntent`` validator (a fresh native copy).
+
+    Raises:
+        TypeError: ``value`` is not a native ``TradeIntent`` or carries corrupted field types
+            (the official JSON representation never normalises a corrupt input into a valid one).
+        ValueError: its document fails the validator.
+    """
+    if type(value) is not TradeIntent:
+        raise TypeError("native TradeIntent required")
+    try:
+        # JSON-mode is its official decimal-string representation. It is not
+        # permission to normalise a corrupt native input into a valid one.
+        document = value.model_dump(mode="json", warnings="error")
+    except PydanticSerializationError as error:
+        raise TypeError("native TradeIntent has corrupted field types") from error
+    checked = TradeIntent.model_validate(document)
+    if not same_native(value, checked):
+        raise TypeError("native TradeIntent has corrupted field types")
+    return checked
+
+
+def _fraction(quantity: Decimal, held: Decimal) -> Decimal:
+    with localcontext(Context(prec=DECIMAL_MAX_DIGITS, rounding=ROUND_DOWN)):
+        return quantity / held
+
+
+def management_intent(
+    entry: TradeIntent,
+    *,
+    trade_ref: str,
+    entry_client_id: str | None,
+    state: ManageState,
+    step: ManageStep,
+    trigger_ref: str,
+    now_ns: int,
+) -> TradeIntent:
+    """Translate OP15's bounded action set through the real ``TradeIntent`` validator.
+
+    ``entry`` is the trade's original entry intent (its decision, book, venue and symbol are
+    kept), ``entry_client_id`` the actual owned client id of its entry order (a CANCEL_ENTRY's
+    target), ``trigger_ref`` the event that decided ``step`` and ``now_ns`` the exchange time. The
+    leg is ``state_ver * len(ManageAction) + the action's index``: the stop tightening and the
+    additional trail both map to MOVE_PROTECTION and keep distinct ``IntentKey`` legs, and the
+    same decided step at a later state version is a new intent. A REDUCE carries
+    ``step.quantity / state.quantity`` rounded DOWN to ``DECIMAL_MAX_DIGITS`` digits.
+
+    Raises:
+        ValueError: a CANCEL_ENTRY without the owned entry client id, a REDUCE without its
+            quantity, or an intent the validator refuses.
+    """
+    action = INTENT_ACTION_OF[step.action]
+    target = entry_client_id if action is IntentAction.CANCEL_ENTRY else NO_TARGET
+    if target is None:
+        raise ValueError("a cancel needs the actual owned entry client id")
+    protection = None
+    if action is IntentAction.MOVE_PROTECTION:
+        protection = ProtectionSpec.model_validate(
+            {
+                "stop": {
+                    "trigger_price": decimal_text(
+                        step.stop if step.stop is not None else state.stop
+                    ),
+                    "working_type": WorkingType.MARK_PRICE.value,
+                },
+                "take_profits": [],
+                "trailing": {
+                    "activation_price": decimal_text(step.activate_price)
+                    if step.activate_price is not None
+                    else None,
+                    "callback_rate": decimal_text(step.callback_rate),
+                }
+                if step.callback_rate is not None
+                else None,
+            }
+        )
+    fraction = None
+    if action is IntentAction.REDUCE:
+        if step.quantity is None:
+            raise ValueError("a reduction needs its OP15 quantity")
+        fraction = _fraction(step.quantity, state.quantity)
+    return TradeIntent.model_validate(
+        entry.model_dump(mode="json")
+        | {
+            "action": action,
+            "trade_ref": trade_ref,
+            "target_ref": target,
+            "trigger_ref": trigger_ref,
+            # Both stop tightening and the additional trail map to MOVE_PROTECTION.
+            # Their existing IntentKey legs must remain distinct in this version.
+            "leg": state.state_ver * len(ManageAction) + tuple(ManageAction).index(step.action),
+            "order_kind": OrderKind.MARKET
+            if action in {IntentAction.CLOSE, IntentAction.REDUCE}
+            else None,
+            "entry_price": None,
+            "time_in_force": None,
+            "sizing": None,
+            "reduce_fraction": decimal_text(fraction) if fraction is not None else None,
+            "leverage_request": None,
+            "margin_type_pref": None,
+            "protection": protection,
+            "invalidation_price": None,
+            "timeframe": entry.timeframe if protection is not None else None,
+            "authority_ref": None,
+            "authority_kind": None,
+            "authority_valid_until_utc_ns": None,
+            "authority_scope": None,
+            "created_utc_ns": now_ns,
+        }
+    )
+
+
+def rebased_exit(step: ManageStep, state: ManageState) -> ManageStep:
+    """A decided REDUCE or CLOSE re-based on the quantity ``state`` holds now (PP-8: an exit that
+    was never sent while the state version moved is re-prepared, never silently dropped).
+
+    A CLOSE covers the whole remaining quantity. A REDUCE keeps its decided quantity, clamped to
+    the remaining quantity: a clamp that reaches the whole remaining position is a CLOSE of it
+    (what a reduce-only order of the decided size does at the venue; a REDUCE intent is a strict
+    part of the position). It never adds and never exceeds the quantity held; the reason and the
+    category stay the decision's. The minimum-remainder rule of ``_partial_exit`` needs the mark
+    of an evaluation and is left to the next one.
+
+    Raises:
+        ValueError: ``step`` is not a REDUCE or a CLOSE.
+    """
+    if step.action is ManageAction.CLOSE or (
+        step.action is ManageAction.REDUCE and _amount(step.quantity) >= state.quantity
+    ):
+        close = ManageAction.CLOSE
+        return replace(step, action=close, style=STYLE_OF[close], quantity=state.quantity)
+    if step.action is not ManageAction.REDUCE:
+        raise ValueError("only a decided REDUCE or CLOSE is re-based")
+    return replace(step)

@@ -16,20 +16,23 @@ and these value objects do not authenticate their producer or grant LIVE access.
 import asyncio
 from copy import deepcopy
 from dataclasses import dataclass, replace
-from decimal import ROUND_DOWN, Context, Decimal, Inexact, localcontext
+from decimal import Context, Decimal, Inexact, localcontext
 from enum import StrEnum
-from typing import Protocol
+from typing import Final, Protocol
 
-from pydantic import BaseModel, TypeAdapter
+from pydantic import TypeAdapter
 from pydantic_core import PydanticSerializationError
 
-from trader_domain.contract_family import decimal_text
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS
 from trader_domain.manage_eval import (
     after_reduce,
+    checked_trade_intent,
     decide_manage,
     manage_merge,
+    management_intent,
     observe_mark,
+    rebased_exit,
+    same_native,
     shorten_hold,
     start_state,
     tighten_state_stop,
@@ -56,12 +59,9 @@ from trader_domain.risk_intent import (
     IntentAction,
     IntentEffect,
     IntentOrigin,
-    OrderKind,
-    ProtectionSpec,
     TargetRef,
     TradeIntent,
     TradeRef,
-    WorkingType,
 )
 from trader_domain.risk_ports import GateAnswer, RiskGate
 from trader_domain.risk_verdict import VerdictDecision
@@ -131,44 +131,6 @@ def _quantity(value: Decimal) -> None:
         raise ValueError("filled quantity must be a finite nonnegative Decimal")
 
 
-def _same_native(left: object, right: object) -> bool:
-    """A public-validator round-trip may not repair a different native type.
-
-    This compares shape only; all financial/schema validation remains in the
-    existing public constructors. In particular str-enum equality and integral
-    float/Decimal equality do not stand for identical native input types.
-    """
-    if type(left) is not type(right):
-        return False
-    if isinstance(left, BaseModel) and isinstance(right, BaseModel):
-        return all(
-            _same_native(getattr(left, name), getattr(right, name))
-            for name in type(left).model_fields
-        )
-    if isinstance(left, tuple) and isinstance(right, tuple):
-        return len(left) == len(right) and all(
-            _same_native(a, b) for a, b in zip(left, right, strict=True)
-        )
-    if isinstance(left, dict) and isinstance(right, dict):
-        return left.keys() == right.keys() and all(_same_native(left[k], right[k]) for k in left)
-    return left == right
-
-
-def _checked_intent(value: TradeIntent) -> TradeIntent:
-    if type(value) is not TradeIntent:
-        raise TypeError("native TradeIntent required")
-    try:
-        # JSON-mode is its official decimal-string representation. It is not
-        # permission to normalise a corrupt native input into a valid one.
-        document = value.model_dump(mode="json", warnings="error")
-    except PydanticSerializationError as error:
-        raise TypeError("native TradeIntent has corrupted field types") from error
-    checked = TradeIntent.model_validate(document)
-    if not _same_native(value, checked):
-        raise TypeError("native TradeIntent has corrupted field types")
-    return checked
-
-
 def _checked_answer(value: GateAnswer) -> GateAnswer:
     if type(value) is not GateAnswer:
         raise TypeError("native GateAnswer required")
@@ -176,7 +138,7 @@ def _checked_answer(value: GateAnswer) -> GateAnswer:
         checked = GateAnswer.model_validate(value.model_dump(warnings="error"))
     except PydanticSerializationError as error:
         raise TypeError("native GateAnswer has corrupted field types") from error
-    if not _same_native(value, checked):
+    if not same_native(value, checked):
         raise TypeError("native GateAnswer has corrupted field types")
     return checked
 
@@ -226,7 +188,7 @@ class ManagedTrade:
     def __post_init__(self) -> None:
         if type(self.funding_model) is not FundingModel:
             raise TypeError("native observed FundingModel required")
-        entry = _checked_intent(self.entry)
+        entry = checked_trade_intent(self.entry)
         object.__setattr__(self, "profile", _fresh_profile(self.profile))
         object.__setattr__(self, "filters", replace(self.filters))
         object.__setattr__(self, "entry", entry)
@@ -309,7 +271,7 @@ class ManagementRequest:
         _whole(self.created_ns, "request time")
         _ref(self.event_ref)
         _ref(self.parent_decision_id)
-        object.__setattr__(self, "intent", _checked_intent(self.intent))
+        object.__setattr__(self, "intent", checked_trade_intent(self.intent))
         object.__setattr__(self, "step", replace(self.step))
         if self.source != "SYSTEM" or self.intent.action is not INTENT_ACTION_OF[self.step.action]:
             raise ValueError("a management request carries its SYSTEM action")
@@ -428,74 +390,8 @@ class ManagementExecutionPort(Protocol):
         ...
 
 
-def _fraction(quantity: Decimal, held: Decimal) -> Decimal:
-    with localcontext(Context(prec=DECIMAL_MAX_DIGITS, rounding=ROUND_DOWN)):
-        return quantity / held
-
-
-def _intent(
-    trade: ManagedTrade, state: ManageState, step: ManageStep, ref: str, now: int
-) -> TradeIntent:
-    """Translate OP15's bounded action set through the real TradeIntent validator."""
-    action = INTENT_ACTION_OF[step.action]
-    target = trade.entry_client_id if action is IntentAction.CANCEL_ENTRY else NO_TARGET
-    if target is None:
-        raise ValueError("a cancel needs the actual owned entry client id")
-    protection = None
-    if action is IntentAction.MOVE_PROTECTION:
-        protection = ProtectionSpec.model_validate(
-            {
-                "stop": {
-                    "trigger_price": decimal_text(
-                        step.stop if step.stop is not None else state.stop
-                    ),
-                    "working_type": WorkingType.MARK_PRICE.value,
-                },
-                "take_profits": [],
-                "trailing": {
-                    "activation_price": decimal_text(step.activate_price)
-                    if step.activate_price is not None
-                    else None,
-                    "callback_rate": decimal_text(step.callback_rate),
-                }
-                if step.callback_rate is not None
-                else None,
-            }
-        )
-    fraction = None
-    if action is IntentAction.REDUCE:
-        if step.quantity is None:
-            raise ValueError("a reduction needs its OP15 quantity")
-        fraction = _fraction(step.quantity, state.quantity)
-    return TradeIntent.model_validate(
-        trade.entry.model_dump(mode="json")
-        | {
-            "action": action,
-            "trade_ref": trade.trade_ref,
-            "target_ref": target,
-            "trigger_ref": ref,
-            # Both stop tightening and the additional trail map to MOVE_PROTECTION.
-            # Their existing IntentKey legs must remain distinct in this version.
-            "leg": state.state_ver * len(ManageAction) + tuple(ManageAction).index(step.action),
-            "order_kind": OrderKind.MARKET
-            if action in {IntentAction.CLOSE, IntentAction.REDUCE}
-            else None,
-            "entry_price": None,
-            "time_in_force": None,
-            "sizing": None,
-            "reduce_fraction": decimal_text(fraction) if fraction is not None else None,
-            "leverage_request": None,
-            "margin_type_pref": None,
-            "protection": protection,
-            "invalidation_price": None,
-            "timeframe": trade.entry.timeframe if protection is not None else None,
-            "authority_ref": None,
-            "authority_kind": None,
-            "authority_valid_until_utc_ns": None,
-            "authority_scope": None,
-            "created_utc_ns": now,
-        }
-    )
+_EXIT_ACTIONS: Final = frozenset({ManageAction.REDUCE, ManageAction.CLOSE})
+"""The decided exits PP-8 never drops: a recovery re-prepares a stale one (``recover``)."""
 
 
 class PositionManager:
@@ -547,7 +443,7 @@ class PositionManager:
                 item,
                 command=replace(
                     item.command,
-                    intent=_checked_intent(item.command.intent),
+                    intent=checked_trade_intent(item.command.intent),
                     step=replace(item.command.step),
                 ),
             )
@@ -683,7 +579,15 @@ class PositionManager:
                 and now - record.last_stop_move_ns < self._stop_interval_ns
             ):
                 continue
-            intent = _intent(record.trade, state, step, event.event_ref, now)
+            intent = management_intent(
+                record.trade.entry,
+                trade_ref=record.trade.trade_ref,
+                entry_client_id=record.trade.entry_client_id,
+                state=state,
+                step=step,
+                trigger_ref=event.event_ref,
+                now_ns=now,
+            )
             parent = record.trade.entry.decision_id
             if parent is None:
                 raise ValueError("management lacks its original parent decision provenance")
@@ -740,6 +644,18 @@ class PositionManager:
         *,
         expected_intent_id: str | None = None,
     ) -> ManagementRecord:
+        updated = self._applied(record, progress, expected_intent_id=expected_intent_id)
+        return record if updated is record else self._save(record, updated)
+
+    def _applied(
+        self,
+        record: ManagementRecord,
+        progress: ExecutionProgress,
+        *,
+        expected_intent_id: str | None = None,
+    ) -> ManagementRecord:
+        """The record after one execution observation, not yet journalled; ``record`` itself when
+        the observation changes nothing (a completed id or an old sequence)."""
         progress = replace(progress)
         if expected_intent_id is not None and progress.intent_id != expected_intent_id:
             raise ValueError("execution answered a different intent")
@@ -773,18 +689,15 @@ class PositionManager:
         if terminal:
             rest = tuple(p for p in rest if p.command.intent.intent_id != progress.intent_id)
         moved = step.action is ManageAction.TIGHTEN_STOP and progress.confirmed_stop is not None
-        return self._save(
+        return replace(
             record,
-            replace(
-                record,
-                state=state,
-                closed=closed,
-                completed_ids=(*record.completed_ids, progress.intent_id)
-                if terminal
-                else record.completed_ids,
-                pending=rest,
-                last_stop_move_ns=record.last_clock_ns if moved else record.last_stop_move_ns,
-            ),
+            state=state,
+            closed=closed,
+            completed_ids=(*record.completed_ids, progress.intent_id)
+            if terminal
+            else record.completed_ids,
+            pending=rest,
+            last_stop_move_ns=record.last_clock_ns if moved else record.last_stop_move_ns,
         )
 
     @staticmethod
@@ -832,9 +745,19 @@ class PositionManager:
         return state
 
     async def recover(self, trade_ref: str) -> ManagementRecord:
-        """Read status first; only proven NOT_SENT permits same-id idempotent retry."""
+        """Read status first; only proven NOT_SENT permits same-id idempotent retry.
+
+        A request proven NOT_SENT for an old state version ends NOT_SENT (P5 refuses a stale
+        ``state_ver``), except a decided REDUCE or CLOSE while the position is open (PP-8: a
+        decided exit is never silently dropped). Such an exit waits until every pending request
+        was read and resent (protection first on recovery); then it ends NOT_SENT and its
+        ``rebased_exit`` at the current state version is journalled PREPARED in the same commit,
+        under the new intent id of its leg, and only then submitted. The old id was proven never
+        sent and is never sent again, so no venue write repeats.
+        """
         async with self._lock(trade_ref):
             record = self._load(trade_ref)
+            stale: list[tuple[PendingAction, ExecutionProgress]] = []
             for old in tuple(record.pending):
                 intent_id = old.command.intent.intent_id
                 progress = await self._execution.status(intent_id)
@@ -850,12 +773,68 @@ class PositionManager:
                     ):
                         raise ValueError("NOT_SENT contradicts observed effects")
                     if old.command.state_ver != record.state.state_ver or record.closed:
-                        record = self._apply(record, progress)
+                        if old.command.step.action in _EXIT_ACTIONS and not record.closed:
+                            stale.append((old, progress))
+                        else:
+                            record = self._apply(record, progress)
                     elif record.availability is ExecutionAvailability.ACTIVE:
                         record = await self._submit(record, intent_id)
                 else:
                     record = self._apply(record, progress, expected_intent_id=intent_id)
+            for old, progress in stale:
+                record, again = self._requeued(record, old, progress)
+                if again is not None and record.availability is ExecutionAvailability.ACTIVE:
+                    record = await self._submit(record, again)
             return deepcopy(record)
+
+    def _requeued(
+        self, record: ManagementRecord, old: PendingAction, progress: ExecutionProgress
+    ) -> tuple[ManagementRecord, str | None]:
+        """End a stale NOT_SENT exit and journal its re-prepared equivalent in ONE commit.
+
+        Returns the journalled record and the new intent id, or ``None`` when nothing is
+        re-prepared: the observation is old (the exit stays pending as it was), the position is
+        closed (the exit ends as before), or a pending exit already covers it (the rule of
+        ``_prepare``: one exit of each action, and a CLOSE covers every reduction).
+        """
+        retired = self._applied(record, progress)
+        if retired is record:
+            return record, None
+        if retired.closed:
+            return self._save(record, retired), None
+        step = rebased_exit(old.command.step, retired.state)
+        actions = {p.command.step.action for p in retired.pending}
+        if step.action in actions or ManageAction.CLOSE in actions:
+            return self._save(record, retired), None
+        now = self._clock.corrected_utc_ns()
+        _whole(now, "exchange time")
+        if now < record.last_clock_ns:
+            raise ValueError("regressed exchange clock")
+        # The same decimal context as ``handle`` prepares its requests in.
+        with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
+            intent = management_intent(
+                record.trade.entry,
+                trade_ref=record.trade.trade_ref,
+                entry_client_id=record.trade.entry_client_id,
+                state=retired.state,
+                step=step,
+                trigger_ref=old.command.event_ref,
+                now_ns=now,
+            )
+            command = ManagementRequest(
+                intent=intent,
+                parent_decision_id=old.command.parent_decision_id,
+                state_ver=retired.state.state_ver,
+                step=step,
+                event_ref=old.command.event_ref,
+                created_ns=now,
+            )
+        journalled = replace(
+            retired,
+            pending=(*retired.pending, PendingAction(command=command)),
+            last_clock_ns=now,
+        )
+        return self._save(record, journalled), intent.intent_id
 
     async def filled(
         self,

@@ -2,17 +2,57 @@
 
 Every control here runs its subject on a concrete input and compares the actual output with a
 value typed in from the BT17 design (depth@100ms and aggTrade for every symbol with a paper working
-order or position; paper.feed.max_symbols 50; at most 50 params per control frame; at most 900
-streams per route connection; depth rides the PUBLIC route and aggTrade the MARKET route, so every
-frame carries one kind; a diff is applied UNSUBSCRIBE first against the streams the connection
-already holds). Every refusal row names the message of the guard it is for, so a later, unrelated
-refusal cannot make it pass. The mutants of each guard and their expected RED tests are listed in
-the commit message (hand-traced; UNRUN-PENDING-LINUX).
+order or position; paper.feed.max_symbols 50, bounding the union of the stream hosts; at most 50
+distinct params per control frame; at most 900 streams per route connection, its canary included;
+depth rides the PUBLIC route and aggTrade the MARKET route, so every frame carries one kind; a diff
+is applied UNSUBSCRIBE first against the streams the connection already holds, and one plan change
+reaches both route connections or neither). Every refusal row names the message of the guard it
+is for, so a later, unrelated refusal cannot make it pass.
+
+Mutants: hand-traced, never run (UNRUN-PENDING-LINUX; the Linux mutation leg measures them). The
+round-4 list is the commit message of 9e0cc8ae9 and stands, with these corrections:
+
+* M14 is ONE row, ``ROUTE_OF_STREAM[AGG_TRADE] = PUBLIC``, and M15 is ONE row,
+  ``ROUTE_OF_STREAM[DEPTH_100MS] = MARKET``: neither is a swap of the two rows (a swap keeps one
+  kind per route and the ceiling at 900). Each puts both kinds on one route and halves the ceiling
+  to 450. RED under each: its own route pin (test_agg_trade_rides_the_market_route_of_the_plan for
+  M14, test_depth_rides_the_public_route_of_the_phase3_table for M15), then
+  test_each_kind_rides_its_own_route_connection,
+  test_frame_bound_is_the_seam_bound_and_the_ceiling_is_counted_per_kind,
+  test_ceiling_plan_puts_900_streams_of_one_kind_on_each_route,
+  test_each_kind_of_a_ceiling_plan_chunks_into_frames_of_that_kind_only (x2),
+  test_control_frame_names_its_kind_and_route and
+  test_a_live_connection_with_its_canary_never_takes_a_ceiling_plan (x2).
+* M45 (no per-stream filter in connection_frames) turns RED every test in which connection_frames
+  reaches its filter with a NON-empty diff, directly or through plan_change_frames.
+  test_an_unchanged_plan_gives_no_frame (an empty diff) stays GREEN, and so does every refusal row
+  refused before the filter.
+
+Round 5 adds:
+
+* M40 (``>=`` for ``>`` in the final check) and M41 (held ignored) also turn
+  test_a_live_connection_with_its_canary_never_takes_a_ceiling_plan RED (both rows).
+* M47 plan_change_frames returns the frames of the connections that fit, skipping or stopping at
+  the refused one: RED test_one_plan_change_gives_no_frame_when_one_route_is_over_budget (both
+  rows).
+* M48 plan_change_frames without its key check: RED the one-kind (KeyError), str-key and extra-key
+  rows of test_plan_change_frames_refuses_a_budget_that_is_not_one_count_per_kind. M49 without its
+  exact mapping type check: RED the tuple and list rows (``dict()`` accepts both).
+* M50 host_feed_plans bounds each host by max_symbols instead of the union: RED
+  test_max_symbols_bounds_the_union_of_the_stream_hosts. M51 without the host_of key and value
+  check: RED the missing-symbol (KeyError), extra-symbol and str-host rows of
+  test_host_feed_plans_refuses_a_host_map_that_is_not_one_host_per_symbol. M52 without its exact
+  mapping type check: RED the list row. M53 host_of checked only under the cap: RED the
+  over-the-cap row.
+* M54 _require_one_kind without the duplicate check: RED the "a pair appears twice" rows of
+  test_control_frame_refuses_inconsistent_direct_construction (x2) and
+  test_chunking_refuses_what_is_not_a_tuple_of_pairs_of_one_kind.
 """
 
 from collections import Counter
 from collections.abc import Set as AbstractSet
 from dataclasses import FrozenInstanceError
+from types import MappingProxyType
 from typing import Any, NamedTuple
 
 import pytest
@@ -34,6 +74,8 @@ from trader_domain.paper_feed_plan import (
     build_feed_plan,
     chunk_control_params,
     connection_frames,
+    host_feed_plans,
+    plan_change_frames,
     plan_diff,
 )
 from trader_domain.stream_seam import MAX_PARAMS_PER_FRAME, ControlMethod, StreamRoute
@@ -77,6 +119,20 @@ def _named(prefix: str, count: int) -> frozenset[str]:
 
 def _pairs(count: int, kind: PaperFeedStream = DEPTH) -> tuple[tuple[str, PaperFeedStream], ...]:
     return tuple((f"S{index:03d}USDT", kind) for index in range(count))
+
+
+def _coinm(count: int) -> frozenset[str]:
+    """COIN-M perpetual-like symbols (valid domain symbols and stream-name symbols)."""
+    return frozenset(f"C{index:03d}USD_PERP" for index in range(count))
+
+
+def _hosts(
+    usdm: AbstractSet[str], coinm: AbstractSet[str], coinm_host: StreamHost = StreamHost.DSTREAM
+) -> dict[str, StreamHost]:
+    """The stream host of every symbol: USD-M on fstream, COIN-M on ``coinm_host``."""
+    hosts = dict.fromkeys(usdm, StreamHost.FSTREAM)
+    hosts.update(dict.fromkeys(coinm, coinm_host))
+    return hosts
 
 
 def _walk(held: int, frames: tuple[FeedControlFrame, ...]) -> list[int]:
@@ -273,12 +329,29 @@ def test_over_the_cap_is_refused_and_lists_every_symbol() -> None:
     assert len(result.symbols) == 51
 
 
-def test_ceiling_plan_fills_each_route_connection_with_one_kind() -> None:
+def test_ceiling_plan_puts_900_streams_of_one_kind_on_each_route() -> None:
     plan = build_feed_plan(_symbols(MAX_SYMBOLS_CEILING), NONE, MAX_SYMBOLS_CEILING)
     assert type(plan) is FeedPlan
     per_route = Counter(ROUTE_OF_STREAM[kind] for _, kind in plan.pairs)
     assert per_route == {StreamRoute.PUBLIC: 900, StreamRoute.MARKET: 900}
     assert max(per_route.values()) <= stream_names.MAX_STREAMS_PER_CONNECTION
+
+
+@pytest.mark.parametrize("kind", list(PaperFeedStream))
+def test_a_live_connection_with_its_canary_never_takes_a_ceiling_plan(
+    kind: PaperFeedStream,
+) -> None:
+    route = ROUTE_OF_STREAM[kind]
+    ceiling = _plan(_symbols(MAX_SYMBOLS_CEILING), set(), MAX_SYMBOLS_CEILING)
+    below = _plan(_symbols(MAX_SYMBOLS_CEILING - 1), set(), MAX_SYMBOLS_CEILING)
+    for host in StreamHost:
+        canary = stream_names.CANARIES[(host, route)]  # every live connection carries its canary
+        assert stream_names.STREAM_ROUTES[host][canary.kind] is route
+        held = 1  # the canary alone: no hub stream and no paper stream yet
+        with pytest.raises(ValueError, match="would carry 901 streams"):
+            connection_frames(EMPTY_PLAN, ceiling, kind, held)
+        frames = connection_frames(EMPTY_PLAN, below, kind, held)
+        assert _walk(held, frames)[-1] == PER_CONNECTION_STREAM_CAP
 
 
 @pytest.mark.parametrize("cap", [0, -1, MAX_SYMBOLS_CEILING + 1, True, False, 50.0, "50", None])
@@ -420,6 +493,7 @@ def test_chunking_refuses_the_mixed_pairs_of_a_whole_plan() -> None:
         ((("btc", DEPTH),), "not a valid exchange symbol"),
         ((["BTCUSDT", DEPTH],), "every pair is a"),
         ((("BTCUSDT", DEPTH), ("BTCUSDT", AGG)), "one stream kind"),
+        ((("BTCUSDT", DEPTH), ("ETHUSDT", DEPTH), ("BTCUSDT", DEPTH)), "a pair appears twice"),
     ],
 )
 def test_chunking_refuses_what_is_not_a_tuple_of_pairs_of_one_kind(
@@ -448,6 +522,8 @@ def test_control_frame_names_its_kind_and_route() -> None:
         (SUB, _pairs(MAX_PARAMS_PER_FRAME + 1), r"carries 1\.\.50 pairs"),
         (SUB, (("BTCUSDT", DEPTH), ("BTCUSDT", AGG)), "one stream kind"),
         (SUB, [("BTCUSDT", DEPTH)], "a tuple of pairs is required"),
+        (SUB, (("BTCUSDT", DEPTH), ("BTCUSDT", DEPTH)), "a pair appears twice"),
+        (UNSUB, (("ETHUSDT", AGG), ("BTCUSDT", AGG), ("ETHUSDT", AGG)), "a pair appears twice"),
     ],
 )
 def test_control_frame_refuses_inconsistent_direct_construction(
@@ -541,3 +617,136 @@ def test_connection_frames_refuses_an_inconsistent_budget(
     new = _plan({"ETHUSDT"}, set())
     with pytest.raises(ValueError, match=message):
         connection_frames(previous, new, stream, held)
+
+
+# --- one plan change on every route connection of a stream host (all or nothing) ----------------
+
+
+def test_one_plan_change_gives_the_frames_of_every_route() -> None:
+    before = _plan({"AUSDT", "BUSDT"}, set())
+    after = _plan({"BUSDT", "CUSDT"}, set())
+    held = {DEPTH: 2 + 5 + 1, AGG: 2 + 3 + 1}  # the paper streams, the hub's and the canary
+    frames = plan_change_frames(before, after, held)
+    assert type(frames) is MappingProxyType
+    assert list(frames) == [DEPTH, AGG]
+    assert frames[DEPTH] == (
+        FeedControlFrame(method=UNSUB, pairs=(("AUSDT", DEPTH),)),
+        FeedControlFrame(method=SUB, pairs=(("CUSDT", DEPTH),)),
+    )
+    assert frames[AGG] == (
+        FeedControlFrame(method=UNSUB, pairs=(("AUSDT", AGG),)),
+        FeedControlFrame(method=SUB, pairs=(("CUSDT", AGG),)),
+    )
+    for kind in PaperFeedStream:
+        assert frames[kind] == connection_frames(before, after, kind, held[kind])
+        assert all(frame.route is ROUTE_OF_STREAM[kind] for frame in frames[kind])
+    assert plan_change_frames(before, after, MappingProxyType(held)) == frames
+    assert plan_change_frames(before, before, held) == {DEPTH: (), AGG: ()}
+    with pytest.raises(TypeError):
+        frames[DEPTH] = ()  # type: ignore[index]
+
+
+@pytest.mark.parametrize(("fitting", "over"), [(DEPTH, AGG), (AGG, DEPTH)])
+def test_one_plan_change_gives_no_frame_when_one_route_is_over_budget(
+    fitting: PaperFeedStream, over: PaperFeedStream
+) -> None:
+    new = _plan(_named("B", 10), set())
+    held = {fitting: 0, over: PER_CONNECTION_STREAM_CAP - 9}
+    alone = connection_frames(EMPTY_PLAN, new, fitting, held[fitting])
+    assert [(frame.method, len(frame.pairs)) for frame in alone] == [(SUB, 10)]  # it fits alone
+    with pytest.raises(ValueError, match="would carry 901 streams"):
+        plan_change_frames(EMPTY_PLAN, new, held)
+
+
+@pytest.mark.parametrize(
+    ("held", "message"),
+    [
+        (((DEPTH, 0), (AGG, 0)), "a dict of every PaperFeedStream"),
+        ([(DEPTH, 0), (AGG, 0)], "a dict of every PaperFeedStream"),
+        ({DEPTH: 0}, "every PaperFeedStream member once"),
+        ({"depth_100ms": 0, AGG: 0}, "every PaperFeedStream member once"),
+        ({DEPTH: 0, AGG: 0, "extra": 0}, "every PaperFeedStream member once"),
+        ({DEPTH: True, AGG: 0}, "an int is required"),
+        ({DEPTH: 0, AGG: 0.0}, "an int is required"),
+    ],
+)
+def test_plan_change_frames_refuses_a_budget_that_is_not_one_count_per_kind(
+    held: Any, message: str
+) -> None:
+    new = _plan({"ETHUSDT"}, set())
+    with pytest.raises(ValueError, match=message):
+        plan_change_frames(EMPTY_PLAN, new, held)
+
+
+# --- max_symbols bounds the union of the stream hosts --------------------------------------------
+
+
+def test_max_symbols_bounds_the_union_of_the_stream_hosts() -> None:
+    usdm = _named("U", 30)
+    coinm = _coinm(30)
+    assert type(build_feed_plan(usdm, NONE, PLAN_MAX_SYMBOLS)) is FeedPlan  # each host alone fits
+    assert type(build_feed_plan(NONE, coinm, PLAN_MAX_SYMBOLS)) is FeedPlan
+    result = host_feed_plans(usdm, coinm, _hosts(usdm, coinm), PLAN_MAX_SYMBOLS)
+    assert type(result) is FeedPlanRefusal
+    assert result.max_symbols == 50
+    assert result.symbols == tuple(sorted(usdm | coinm))
+    assert len(result.symbols) == 60
+
+
+def test_host_plans_split_the_union_by_stream_host() -> None:
+    usdm = _named("U", 20)
+    coinm = _coinm(30)
+    orders = usdm | frozenset(sorted(coinm)[:10])
+    plans = host_feed_plans(orders, coinm, _hosts(usdm, coinm), PLAN_MAX_SYMBOLS)
+    assert not isinstance(plans, FeedPlanRefusal)
+    assert type(plans) is MappingProxyType
+    assert list(plans) == [StreamHost.FSTREAM, StreamHost.DSTREAM]
+    assert plans[StreamHost.FSTREAM] == _plan(usdm, set())
+    assert plans[StreamHost.DSTREAM] == _plan(set(), coinm)
+    assert plans[StreamHost.DSTREAM].symbols[0] == "C000USD_PERP"
+    assert len(plans[StreamHost.FSTREAM].symbols) + len(plans[StreamHost.DSTREAM].symbols) == 50
+
+
+def test_host_plans_follow_the_coinm_host_key() -> None:
+    usdm = _named("U", 5)
+    coinm = _coinm(5)
+    hosts = _hosts(usdm, coinm, coinm_host=StreamHost.FSTREAM)
+    plans = host_feed_plans(usdm, coinm, hosts, PLAN_MAX_SYMBOLS)
+    assert not isinstance(plans, FeedPlanRefusal)
+    assert plans[StreamHost.FSTREAM] == _plan(usdm | coinm, set())
+    assert plans[StreamHost.DSTREAM] == EMPTY_PLAN
+    assert host_feed_plans(NONE, NONE, {}, PLAN_MAX_SYMBOLS) == {
+        StreamHost.FSTREAM: EMPTY_PLAN,
+        StreamHost.DSTREAM: EMPTY_PLAN,
+    }
+
+
+@pytest.mark.parametrize(
+    ("host_of", "max_symbols", "message"),
+    [
+        (
+            [("AUSDT", StreamHost.FSTREAM), ("BUSDT", StreamHost.DSTREAM)],
+            PLAN_MAX_SYMBOLS,
+            "a dict of every needed symbol",
+        ),
+        ({"AUSDT": StreamHost.FSTREAM}, PLAN_MAX_SYMBOLS, "every needed symbol, and only those"),
+        (
+            {"AUSDT": StreamHost.FSTREAM, "BUSDT": StreamHost.DSTREAM, "CUSDT": StreamHost.FSTREAM},
+            PLAN_MAX_SYMBOLS,
+            "every needed symbol, and only those",
+        ),
+        (
+            {"AUSDT": StreamHost.FSTREAM, "BUSDT": "dstream"},
+            PLAN_MAX_SYMBOLS,
+            "every needed symbol, and only those",
+        ),
+        ({"AUSDT": StreamHost.FSTREAM}, 1, "every needed symbol, and only those"),
+    ],
+)
+def test_host_feed_plans_refuses_a_host_map_that_is_not_one_host_per_symbol(
+    host_of: Any, max_symbols: int, message: str
+) -> None:
+    orders = frozenset({"AUSDT"})
+    positions = frozenset({"BUSDT"})
+    with pytest.raises(ValueError, match=message):
+        host_feed_plans(orders, positions, host_of, max_symbols)

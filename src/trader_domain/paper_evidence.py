@@ -26,6 +26,11 @@ Rules (BT21 PaperEvidence, IP13-04):
   exponent within ``+/-DECIMAL_MAX_EXPONENT``, zero included, the ``exchange_models.to_decimal``
   check), so the exact rational the mean builds (``Fraction(net_r)``, whose denominator is
   ``10**-exponent``) stays small: ``1E-999999999`` is refused, never averaged.
+* Zero is bounded too, deliberately. A zero net R of a fine exponent (``0E-31``) is refused, as
+  the domain-wide ``exchange_models.to_decimal`` refuses it (its adjusted-exponent check has no
+  zero exemption); ``0E-12`` (the episode quantum) and ``0E-30`` are accepted. This departs on
+  purpose from ``fill_calibration._decimal``, which exempts zero from its exponent bound: the
+  evidence kernel keeps the one domain number contract for every net R, zero included.
 * At most ``MAX_TRADES`` rows are read: the limit is enforced while the iterable is consumed
   (at most ``MAX_TRADES + 1`` rows are pulled), never after materialising it.
 * The episode value is the Decimal mean of its trades' net R: the sum and the division are exact
@@ -40,9 +45,18 @@ non-empty tuple of its own episodes, each key once and in key order; its counts 
 episodes; its exchange span starts in the first and ends in the last episode hour
 (``first_exchange_ms // EPISODE_BUCKET_MS == min(hour_bucket)``, the same for the last and the
 max); ``paper_days == paper_days_between(first, last)``; ``episode_values`` and
-``episode_clusters`` follow the episodes. A record that breaks one cannot be constructed, and a
-consumer can check a record forged after its constructor with ``LineageEvidence.__post_init__``
-(the PaperGate does).
+``episode_clusters`` are tuples that follow the episodes ITEM BY ITEM in exact representation:
+each value is exactly a ``Decimal`` with the sign, digits and exponent (``as_tuple``) of its
+episode mean, and each cluster is exactly a ``str`` equal to its episode cluster. An equal number
+is not the same representation (lesson 58): a float ``2.0``, a ``Decimal(2)`` of exponent 0 and a
+str subclass compare equal and are refused. ``PaperEvidence`` holds exactly a ``RiskBook``, a
+tuple of exact ``LineageEvidence`` in strictly increasing ``lineage_ref`` order (``build_episodes``
+sorts them, so each lineage appears once) and an ``excluded_hypothetical`` int from 0 to
+``MAX_TRADES`` (never a bool). Its own check reads each lineage's ref only; every other lineage
+invariant is that lineage's own constructor's, so the check stays linear in the lineages. A record
+that breaks one cannot be constructed, and a consumer can check a record forged after its
+constructor with ``LineageEvidence.__post_init__`` and ``PaperEvidence.__post_init__`` (the
+PaperGate re-runs both: the evidence and the lineage it judges).
 
 Debt (stated, not hidden): the result has NO ``n_eff`` field and no e-process input. n_eff
 (Kish / DEFF / HAC) and the e-process come from the LE1 ``learn_stats`` kernel, which is not on
@@ -107,7 +121,12 @@ def _exchange_ms(value: object, name: str) -> None:
 
 
 def _check_net_r(value: object) -> None:
-    """A finite Decimal inside the ``exchange_models`` number bounds and ``MAX_ABS_NET_R``."""
+    """A finite Decimal inside the ``exchange_models`` number bounds and ``MAX_ABS_NET_R``.
+
+    The adjusted-exponent bound applies to zero as well, as in ``exchange_models.to_decimal``:
+    a zero of a fine exponent such as ``0E-31`` is refused. This is a deliberate difference from
+    ``fill_calibration._decimal``, which exempts zero from that bound (module docstring).
+    """
     if type(value) is not Decimal or not value.is_finite():
         raise ValueError("net_r must be a finite Decimal")
     # The adjusted exponent first: it is O(1), and it refuses 1E-999999999 before anything
@@ -243,19 +262,47 @@ class LineageEvidence:
             raise ValueError("episode_count must be the number of episodes")
         hours = [episode.hour_bucket for episode in episodes]
         _check_span(self.first_exchange_ms, self.last_exchange_ms, self.paper_days, hours)
-        if self.episode_values != tuple(episode.mean_net_r for episode in episodes):
+        values, clusters = self.episode_values, self.episode_clusters
+        if type(values) is not tuple or len(values) != len(episodes):
             raise ValueError("episode_values must be the episode means in episode order")
-        if self.episode_clusters != tuple(episode.cluster_ref for episode in episodes):
+        # strict=False is safe: the lengths are equal (checked just above).
+        for value, episode in zip(values, episodes, strict=False):
+            # Lesson 58: an equal number is not the same representation (2.0, Decimal(2)).
+            if type(value) is not Decimal or value.as_tuple() != episode.mean_net_r.as_tuple():
+                raise ValueError("episode_values must be the episode means in episode order")
+        if type(clusters) is not tuple or len(clusters) != len(episodes):
             raise ValueError("episode_clusters must be the episode clusters in episode order")
+        for cluster, episode in zip(clusters, episodes, strict=False):
+            if type(cluster) is not str or cluster != episode.cluster_ref:
+                raise ValueError("episode_clusters must be the episode clusters in episode order")
 
 
 @dataclass(frozen=True, slots=True)
 class PaperEvidence:
-    """The evidence of one book: per-lineage results ordered by lineage ref."""
+    """The evidence of one book: per-lineage results ordered by lineage ref (its invariants: the
+    module docstring)."""
 
     book: RiskBook
     lineages: tuple[LineageEvidence, ...]
     excluded_hypothetical: int
+
+    def __post_init__(self) -> None:
+        if type(self.book) is not RiskBook:
+            raise ValueError("book must be a RiskBook")
+        lineages = self.lineages
+        if type(lineages) is not tuple or any(
+            type(lineage) is not LineageEvidence for lineage in lineages
+        ):
+            raise ValueError("lineages must be a tuple of LineageEvidence")
+        for lineage in lineages:
+            # Before the order check: a ref forged after its constructor is refused, not compared.
+            _ref(lineage.lineage_ref, "evidence lineage_ref")
+        refs = [lineage.lineage_ref for lineage in lineages]
+        if any(earlier >= later for earlier, later in pairwise(refs)):
+            raise ValueError("lineages are ordered by lineage_ref, each lineage once")
+        excluded = self.excluded_hypothetical
+        if type(excluded) is not int or not 0 <= excluded <= MAX_TRADES:
+            raise ValueError(f"excluded_hypothetical must be an int from 0 to {MAX_TRADES}")
 
 
 def episode_hour_bucket(trigger_exchange_ms: int) -> int:

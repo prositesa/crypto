@@ -14,7 +14,15 @@ engine, no ledger, no table and no writer:
 * ``governor_decision`` pauses shadow work when core's loop-lag p99 exceeds the threshold (LE9:
   "pauses shadow work when core's loop-lag p99 exceeds 50 ms").
 * ``admit_variants`` and ``admit_studies`` are the caps "K variants and max_studies".
+  ``admit_studies`` takes ``active_including_new``: the studies already running PLUS the one
+  asking to start, so 6 running and a cap of 6 refuses a 7th.
 * ``plan_twin_multipliers`` is SH-4: stop x {0.8, 1.2} and TP x {0.8, 1.25}, at most 4 per plan.
+
+Records revalidate themselves (BT20b): ``ThinResult`` refuses a kept observation that is not in
+``raw`` (compared under the full result key, so the exact ``net_r`` text counts), kept groups that
+differ from the raw groups, and a kept observation that is not the minimum of its group under the
+thinning order. ``GovernorVerdict`` holds exact enum members and only the pairs RUN/WITHIN_LIMIT,
+PAUSE/LAG_ABOVE_LIMIT and PAUSE/NOT_MEASURED.
 
 The deterministic choice inside one thinning group (stated and pinned by the tests): the
 observation with the EARLIEST ``trigger_exchange_ms`` is kept; equal trigger times are ordered by
@@ -131,6 +139,15 @@ class GovernorReason(StrEnum):
     NOT_MEASURED = "NOT_MEASURED"
 
 
+_GOVERNOR_REASONS: Final = {
+    GovernorDecision.RUN: frozenset({GovernorReason.WITHIN_LIMIT}),
+    GovernorDecision.PAUSE: frozenset(
+        {GovernorReason.LAG_ABOVE_LIMIT, GovernorReason.NOT_MEASURED}
+    ),
+}
+"""The only reasons each governor decision may carry."""
+
+
 class CapDecision(StrEnum):
     """The answer of a cap."""
 
@@ -178,6 +195,8 @@ class ShadowObservation:
         _int(self.trigger_exchange_ms, "trigger_exchange_ms", low=0, high=MAX_EXCHANGE_MS)
         if type(self.net_r) is not Decimal or not self.net_r.is_finite():
             raise ValueError("net_r must be a finite Decimal")
+        # The constructor cannot set ``outcome`` (init=False, frozen); a record whose outcome was
+        # forged with object.__setattr__ reaches this guard when it is revalidated.
         if self.outcome is not ShadowOutcome.HYPOTHETICAL:
             raise ValueError("outcome must be HYPOTHETICAL")
         try:
@@ -215,9 +234,27 @@ def _result_key(observation: ShadowObservation) -> tuple[str, str, int, int, byt
     return observation.thinning_key() + _order_key(observation)
 
 
+def _group_minimum(
+    raw_keys: set[tuple[str, str, int, int, bytes, str]],
+) -> dict[tuple[str, str, int], tuple[int, bytes, str]]:
+    """The smallest thinning order key of every group present in ``raw_keys``."""
+    minimum: dict[tuple[str, str, int], tuple[int, bytes, str]] = {}
+    for full in raw_keys:
+        group, order = full[:3], full[3:]
+        if group not in minimum or order < minimum[group]:
+            minimum[group] = order
+    return minimum
+
+
 @dataclass(frozen=True, slots=True)
 class ThinResult:
-    """The kept observations, every raw observation, and how many were thinned out."""
+    """The kept observations, every raw observation, and how many were thinned out.
+
+    A hand-built result is held to what ``thin`` gives: at most one kept observation per group,
+    the kept groups equal to the raw groups, every kept observation present in ``raw`` (equal
+    under the full result key, so ``1.50`` does not stand for a raw ``1.5``), and each kept
+    observation the minimum of its group under the thinning order.
+    """
 
     kept: tuple[ShadowObservation, ...]
     raw: tuple[ShadowObservation, ...]
@@ -234,6 +271,15 @@ class ThinResult:
         keys = [item.thinning_key() for item in self.kept]
         if len(set(keys)) != len(keys):
             raise ValueError("kept holds more than one observation of one group")
+        raw_keys = {_result_key(item) for item in self.raw}
+        minimum = _group_minimum(raw_keys)
+        if set(keys) != set(minimum):
+            raise ValueError("the kept groups must equal the raw groups")
+        kept_keys = [_result_key(item) for item in self.kept]
+        if any(full not in raw_keys for full in kept_keys):
+            raise ValueError("every kept observation must be in raw")
+        if any(full[3:] != minimum[full[:3]] for full in kept_keys):
+            raise ValueError("each kept observation must be the minimum of its group")
 
 
 def thin(
@@ -264,10 +310,24 @@ def thin(
 
 @dataclass(frozen=True, slots=True)
 class GovernorVerdict:
-    """The governor's decision and its reason."""
+    """The governor's decision and its reason.
+
+    ``decision`` and ``reason`` are the exact enum members: a raw string such as ``"RUN"``
+    compares equal to its member but is refused, never coerced. RUN carries only WITHIN_LIMIT;
+    PAUSE carries only LAG_ABOVE_LIMIT or NOT_MEASURED, so a RUN/LAG_ABOVE_LIMIT is refused.
+    """
 
     decision: GovernorDecision
     reason: GovernorReason
+
+    def __post_init__(self) -> None:
+        if type(self.decision) is not GovernorDecision:
+            raise ValueError("decision must be a GovernorDecision")
+        if type(self.reason) is not GovernorReason:
+            raise ValueError("reason must be a GovernorReason")
+        allowed = _GOVERNOR_REASONS.get(self.decision)
+        if allowed is None or self.reason not in allowed:
+            raise ValueError("a governor reason does not belong to its decision")
 
 
 def _lag(value: object, name: str) -> None:
@@ -308,14 +368,17 @@ def admit_variants(requested: int, max_variants: int) -> CapDecision:
     return CapDecision.ADMIT if requested <= max_variants else CapDecision.REFUSE
 
 
-def admit_studies(active: int, max_studies: int) -> CapDecision:
-    """ADMIT when ``active`` studies (the one asking to start included) fit ``max_studies``.
+def admit_studies(active_including_new: int, max_studies: int) -> CapDecision:
+    """ADMIT when the studies running PLUS the one asking to start fit ``max_studies``.
 
-    ``max_studies`` is the value of the unregistered key ``learn.shadow.max_studies`` (plan 6).
+    ``active_including_new`` already counts the new study: a caller with 6 studies running passes
+    7, and a cap of 6 refuses it. Passing the count already running would admit one study too
+    many. ``max_studies`` is the value of the unregistered key ``learn.shadow.max_studies``
+    (plan 6).
     """
     _int(max_studies, "max_studies", low=1, high=MAX_STUDIES_BOUND)
-    _int(active, "active", low=0, high=MAX_COUNT)
-    return CapDecision.ADMIT if active <= max_studies else CapDecision.REFUSE
+    _int(active_including_new, "active_including_new", low=0, high=MAX_COUNT)
+    return CapDecision.ADMIT if active_including_new <= max_studies else CapDecision.REFUSE
 
 
 def plan_twin_multipliers(count: int) -> tuple[tuple[Decimal, Decimal], ...]:

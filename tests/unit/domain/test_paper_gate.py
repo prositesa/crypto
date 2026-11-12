@@ -25,6 +25,7 @@ from decimal import ROUND_DOWN, ROUND_HALF_EVEN, ROUND_UP, Decimal, localcontext
 from fractions import Fraction
 from functools import partial
 from pathlib import Path
+from types import FunctionType
 from typing import Any, cast
 
 import pytest
@@ -131,6 +132,21 @@ PRODUCER_RESULTS: dict[str, tuple[ConsistencyResult, ConsistencyReason]] = {
 
 E_1E88 = Decimal((0, (1, *([0] * 100)), -12))
 """An e-value of 1e88 quantized at 1E-12 (the LE1 output form): 101 digits."""
+
+LIMIT = paper_gate.DECIMAL_EXPONENT_LIMIT
+E_AT_LIMIT = Decimal(f"1E+{LIMIT}")
+"""Adjusted exponent LIMIT: the e-process takes its exact path."""
+THRESHOLD_AT_LIMIT = Decimal(f"2E+{LIMIT}")
+E_ABOVE = Decimal(f"1E+{LIMIT + 1}")
+"""Adjusted exponent LIMIT + 1, the smallest e-value above the magnitude bound."""
+E_ABOVE_LE1 = Decimal((0, (1, *([0] * (LIMIT + 13))), -12))
+"""The same value in the LE1 output form (quantized to 1E-12)."""
+E_GIGANTIC = Decimal("1E+999999999")
+"""Above the bound by far: a Fraction of it would be an integer of a billion digits."""
+LARGEST_THRESHOLD = Decimal((0, (9,) * (2 * LIMIT + 1), -LIMIT))
+"""The largest e-LOND threshold the bounds admit: adjusted exponent LIMIT, the finest quantum."""
+SMALLEST_ALPHA = Decimal(f"1E-{LIMIT}")
+"""The smallest positive ``eprocess_alpha`` the quantum bound admits."""
 
 # Exactness goldens: under a 28-digit context the products round onto the wrong side.
 E_JUST_BELOW_20 = Decimal("19.99999999999999999999999999999")  # x 0.05 = 0.99...95 < 1
@@ -583,9 +599,40 @@ def test_the_new_forgeries_pass_the_old_count_and_day_checks() -> None:
     assert negative.episode_count == len(negative.episodes)
 
 
+def _after(record: PaperEvidence, /, **changes: Any) -> PaperEvidence:
+    """``record`` with ``changes`` written AFTER its constructor (``object.__setattr__``):
+    ``PaperEvidence`` refuses them in its own constructor, so here only the gate's boundary
+    checks can see them."""
+    for name, value in changes.items():
+        object.__setattr__(record, name, value)
+    return record
+
+
+def _two_lineages() -> PaperEvidence:
+    """lin-a and lin-b, 100 trades each, through the real ``build_episodes``."""
+    return build_episodes([*rows(100), *rows(100, lineage="lin-b")], PAPER)
+
+
 def _twice() -> PaperEvidence:
-    (lineage,) = evidence().lineages
-    return PaperEvidence(book=PAPER, lineages=(lineage, lineage), excluded_hypothetical=0)
+    book = evidence()
+    return _after(book, lineages=book.lineages * 2)
+
+
+def _listed() -> PaperEvidence:
+    book = evidence()
+    return _after(book, lineages=list(book.lineages))
+
+
+def _out_of_order() -> PaperEvidence:
+    book = _two_lineages()
+    return _after(book, lineages=book.lineages[::-1])
+
+
+def _unhashable_ref() -> PaperEvidence:
+    """lin-b's ref forged to a list after every constructor: not text, and unhashable."""
+    book = _two_lineages()
+    object.__setattr__(book.lineages[1], "lineage_ref", ["lin-b"])
+    return book
 
 
 EVIDENCE_FORGERIES: dict[str, Callable[[], object]] = {
@@ -601,13 +648,13 @@ EVIDENCE_FORGERIES: dict[str, Callable[[], object]] = {
     "an episode of another lineage": _foreign_episode,
     "a reversed span": lambda: _forged(first_exchange_ms=T0 + 20 * DAY),
     "a lineage twice": _twice,
-    "a list of lineages": lambda: PaperEvidence(
-        book=PAPER, lineages=cast("Any", list(evidence().lineages)), excluded_hypothetical=0
-    ),
-    "the book as text": lambda: PaperEvidence(
-        book=cast("Any", "PAPER"), lineages=evidence().lineages, excluded_hypothetical=0
-    ),
+    "a list of lineages": _listed,
+    "the book as text": lambda: _after(evidence(), book="PAPER"),
     "a lineage, not evidence": lambda: evidence().lineages[0],
+    "lineages out of order": _out_of_order,
+    "a negative excluded count": lambda: _after(evidence(), excluded_hypothetical=-1),
+    "an excluded count as a bool": lambda: _after(evidence(), excluded_hypothetical=True),
+    "an unhashable lineage ref": _unhashable_ref,
 }
 
 
@@ -619,6 +666,28 @@ def test_forged_evidence_is_refused(name: str) -> None:
     forged = cast("Any", EVIDENCE_FORGERIES[name]())
     with pytest.raises(PaperGateError):
         paper_gate.evaluate_paper_gate(forged, "lin-a", gate_facts, THRESHOLDS)
+
+
+def test_the_evidence_forgeries_pass_their_own_constructors_first() -> None:
+    """Each PaperEvidence forgery is written after a genuine record was constructed: the same
+    values handed to the constructor are refused there already."""
+    book = _two_lineages()
+    assert [lineage.lineage_ref for lineage in book.lineages] == ["lin-a", "lin-b"]
+    with pytest.raises(ValueError, match=r"ordered by lineage_ref"):
+        replace(book, lineages=book.lineages[::-1])
+    with pytest.raises(ValueError, match=r"excluded_hypothetical must be"):
+        replace(book, excluded_hypothetical=-1)
+    with pytest.raises(ValueError, match=r"tuple of LineageEvidence"):
+        replace(book, lineages=cast("Any", list(book.lineages)))
+
+
+def test_a_forged_unhashable_evidence_ref_is_a_gate_error_not_a_type_error() -> None:
+    gate_facts = facts()
+    with pytest.raises(PaperGateError, match=r"evidence lineage_ref must be"):
+        paper_gate.evaluate_paper_gate(_unhashable_ref(), "lin-a", gate_facts, THRESHOLDS)
+    # Control: the same evidence before the forgery judges lin-a.
+    healthy = paper_gate.evaluate_paper_gate(_two_lineages(), "lin-a", gate_facts, THRESHOLDS)
+    assert healthy.overall is PASS
 
 
 @pytest.mark.parametrize("lineage", [None, "", "lin a", 7])
@@ -825,18 +894,26 @@ def test_invalid_facts_are_refused(changes: dict[str, Any]) -> None:
 
 
 @pytest.mark.parametrize(
-    ("value", "message"),
+    ("field", "value", "message"),
     [
-        (Decimal("1E+1001"), r"magnitude bound"),
-        (Decimal("0E+1001"), r"magnitude bound"),
-        (Decimal("1E-1001"), r"quantum bound"),
-        (Decimal("0E-1001"), r"quantum bound"),
-        (Decimal((0, (1, 1, 1), -1001)), r"quantum bound"),
+        ("n_eff", Decimal("1E+1001"), r"magnitude bound"),
+        ("n_eff", Decimal("0E+1001"), r"magnitude bound"),
+        ("elond_threshold", Decimal("1E+1001"), r"magnitude bound"),
+        ("paper_slippage_bps", Decimal("1E+1001"), r"magnitude bound"),
+        # A zero above the bound is not large: the one exception is a POSITIVE e-value.
+        ("e_value", Decimal("0E+1001"), r"magnitude bound"),
+        ("e_value", Decimal("-1E+1001"), r"at least 0"),
+        ("e_value", Decimal((0, (1,) * 2003, -1001)), r"quantum bound"),  # above, but too fine
+        ("e_value", Decimal("Infinity"), r"finite Decimal"),
+        ("e_value", Decimal("1E-1001"), r"quantum bound"),
+        ("e_value", Decimal("0E-1001"), r"quantum bound"),
+        ("e_value", Decimal((0, (1, 1, 1), -1001)), r"quantum bound"),
     ],
 )
-def test_a_decimal_outside_the_bounds_is_refused(value: Decimal, message: str) -> None:
+def test_a_decimal_outside_the_bounds_is_refused(field: str, value: Decimal, message: str) -> None:
+    changes: dict[str, Any] = {field: value}
     with pytest.raises(PaperGateError, match=message):
-        facts(e_value=value)
+        facts(**changes)
 
 
 @pytest.mark.parametrize(
@@ -851,6 +928,54 @@ def test_a_decimal_outside_the_bounds_is_refused(value: Decimal, message: str) -
 )
 def test_a_large_well_formed_decimal_is_accepted(value: Decimal) -> None:
     assert facts(n_eff=value, e_value=value).e_value == value
+
+
+@pytest.mark.parametrize(
+    ("e_value", "threshold", "status"),
+    [
+        (E_AT_LIMIT, THRESHOLD_AT_LIMIT, FAIL),  # adjusted LIMIT: the exact path, below it
+        (THRESHOLD_AT_LIMIT, THRESHOLD_AT_LIMIT, PASS),
+        (E_ABOVE, LARGEST_THRESHOLD, PASS),  # adjusted LIMIT + 1: judged PASS, not refused
+        (E_ABOVE_LE1, LARGEST_THRESHOLD, PASS),
+    ],
+)
+def test_the_e_value_boundary_at_the_magnitude_bound(
+    e_value: Decimal, threshold: Decimal, status: ReadinessStatus
+) -> None:
+    assert E_AT_LIMIT.adjusted() == THRESHOLD_AT_LIMIT.adjusted() == LIMIT
+    assert E_ABOVE.adjusted() == E_ABOVE_LE1.adjusted() == LIMIT + 1
+    assert E_ABOVE_LE1.as_tuple().exponent == -12
+    verdict = judge(facts(e_value=e_value, elond_threshold=threshold))
+    assert outcome(verdict, ITEM.E_PROCESS)[0] is status
+    assert verdict.overall is status
+
+
+def test_the_above_bound_derivation_holds_at_the_extreme_bounds() -> None:
+    """The bounds the derivation reads, at their extremes: the smallest alpha and the largest
+    e-LOND threshold the gate admits (one step past each is refused), and the smallest e-value
+    above the bound meets both tests against them exactly."""
+    assert SMALLEST_ALPHA.as_tuple().exponent == -LIMIT
+    assert LARGEST_THRESHOLD.adjusted() == LIMIT
+    assert replace(ABSOLUTE, eprocess_alpha=SMALLEST_ALPHA).eprocess_alpha == SMALLEST_ALPHA
+    with pytest.raises(PaperGateError, match=r"quantum bound"):
+        replace(ABSOLUTE, eprocess_alpha=Decimal(f"9E-{LIMIT + 1}"))
+    assert facts(elond_threshold=LARGEST_THRESHOLD).elond_threshold == LARGEST_THRESHOLD
+    with pytest.raises(PaperGateError, match=r"magnitude bound"):
+        facts(elond_threshold=Decimal(f"1E+{LIMIT + 1}"))
+    smallest_above = Fraction(E_ABOVE)
+    assert smallest_above == 10 ** (LIMIT + 1)
+    assert smallest_above * Fraction(SMALLEST_ALPHA) >= 1
+    assert smallest_above > Fraction(LARGEST_THRESHOLD)
+
+
+def test_an_e_value_above_the_bound_is_judged_pass_without_a_fraction() -> None:
+    scenario_an_e_value_above_the_bound_is_judged_without_a_fraction()
+
+
+def test_an_e_value_above_the_bound_without_its_elond_threshold_is_unknown() -> None:
+    verdict = judge(facts(e_value=E_ABOVE, elond_threshold=None))
+    assert outcome(verdict, ITEM.E_PROCESS) == (UNKNOWN, R.NOT_MEASURED)
+    assert verdict.overall is UNKNOWN
 
 
 def test_a_large_well_formed_e_value_is_judged_not_refused() -> None:
@@ -1029,7 +1154,9 @@ def install_mutant(
     monkeypatch: pytest.MonkeyPatch, qualname: str, edits: list[tuple[str, str]]
 ) -> None:
     """The REAL source of ``paper_gate.<qualname>`` with ``edits`` (each anchor exactly once),
-    compiled with the module's globals and put in place with monkeypatch; nothing on disk changes.
+    compiled, bound to the module's own live globals (so a module name a scenario patches, such
+    as ``Fraction``, is the one the mutant reads) and put in place with monkeypatch; nothing on
+    disk changes.
     """
     path = Path(inspect.getfile(paper_gate))
     text = path.read_bytes().decode("utf-8")
@@ -1062,8 +1189,15 @@ def install_mutant(
         raise MutantNotAppliedError(qualname)
     namespace: dict[str, object] = dict(vars(paper_gate))
     exec(compile(source, str(path), "exec"), namespace)  # noqa: S102 - the in-memory mutant
+    compiled = namespace[name]
+    if type(compiled) is not FunctionType:
+        raise MutantNotAppliedError(qualname)
+    mutant = FunctionType(
+        compiled.__code__, vars(paper_gate), name, compiled.__defaults__, compiled.__closure__
+    )
+    mutant.__kwdefaults__ = compiled.__kwdefaults__
     owner: object = getattr(paper_gate, owner_name) if owner_name else paper_gate
-    monkeypatch.setattr(owner, name, namespace[name])
+    monkeypatch.setattr(owner, name, mutant)
 
 
 def assert_bites(scenario: Callable[[], object]) -> None:
@@ -1245,7 +1379,66 @@ def scenario_an_inconsistent_z_is_below_zero() -> None:
 
 
 def scenario_a_magnitude_past_the_bound_is_refused() -> None:
-    assert_refused(lambda: facts(e_value=Decimal("1E+1001")), r"magnitude bound")
+    assert_refused(lambda: facts(n_eff=Decimal("1E+1001")), r"magnitude bound")
+
+
+def _fraction_below_the_bound(value: Decimal | int) -> Fraction:
+    """``Fraction`` for the gate that fails the scenario on a Decimal above the bound."""
+    if isinstance(value, Decimal) and value.adjusted() > LIMIT:
+        raise AssertionError(f"a Fraction of a value of adjusted exponent {value.adjusted()}")
+    return Fraction(value)
+
+
+def scenario_an_e_value_above_the_bound_is_judged_without_a_fraction() -> None:
+    """Judged PASS on both tests, against the largest threshold and the smallest alpha, and no
+    Fraction of the huge value is ever built (the gate's ``Fraction`` is a spy here)."""
+    smallest_alpha = replace(ABSOLUTE, eprocess_alpha=SMALLEST_ALPHA)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(paper_gate, "Fraction", _fraction_below_the_bound)
+        for e_value in (E_ABOVE, E_ABOVE_LE1, E_GIGANTIC):
+            try:
+                elond = judge(facts(e_value=e_value, elond_threshold=LARGEST_THRESHOLD))
+                absolute = judge(
+                    facts(e_value=e_value, elond_threshold=None), thresholds=smallest_alpha
+                )
+            except PaperGateError as error:
+                raise AssertionError(f"an e-value above the bound was refused: {error}") from error
+            assert outcome(elond, ITEM.E_PROCESS) == (PASS, R.MET)
+            assert outcome(absolute, ITEM.E_PROCESS) == (PASS, R.MET)
+
+
+def scenario_a_zero_above_the_bound_is_refused() -> None:
+    assert_refused(lambda: facts(e_value=Decimal(f"0E+{LIMIT + 1}")), r"magnitude bound")
+
+
+def scenario_an_e_value_at_the_bound_takes_the_exact_path() -> None:
+    below = judge(facts(e_value=E_AT_LIMIT, elond_threshold=THRESHOLD_AT_LIMIT))
+    assert outcome(below, ITEM.E_PROCESS) == (FAIL, R.NOT_MET)
+    at = judge(facts(e_value=THRESHOLD_AT_LIMIT, elond_threshold=THRESHOLD_AT_LIMIT))
+    assert outcome(at, ITEM.E_PROCESS) == (PASS, R.MET)
+
+
+def scenario_an_above_bound_e_value_still_needs_its_threshold() -> None:
+    verdict = judge(facts(e_value=E_ABOVE, elond_threshold=None))
+    assert outcome(verdict, ITEM.E_PROCESS) == (UNKNOWN, R.NOT_MEASURED)
+
+
+def scenario_an_unhashable_evidence_ref_is_a_gate_error() -> None:
+    book, gate_facts = _unhashable_ref(), facts()
+    call = partial(paper_gate.evaluate_paper_gate, book, "lin-a", gate_facts, THRESHOLDS)
+    try:
+        assert_refused(call, r"evidence lineage_ref must be")
+    except TypeError as error:
+        raise AssertionError(
+            f"a TypeError escaped the gate, not a PaperGateError: {error}"
+        ) from error
+
+
+def scenario_the_evidence_is_checked_again_at_the_boundary() -> None:
+    assert_refused(partial(_judge_forged, "lineages out of order"), r"paper evidence is malformed")
+    assert_refused(
+        partial(_judge_forged, "a negative excluded count"), r"paper evidence is malformed"
+    )
 
 
 def scenario_a_quantum_past_the_bound_is_refused() -> None:
@@ -1271,6 +1464,7 @@ def scenario_a_reason_of_another_item_is_refused() -> None:
 
 
 _THROTTLE_CHECK = "if self.throttle is not (self.items[-1].status is ReadinessStatus.FAIL):"
+_ABOVE = "above = e_value.adjusted() > DECIMAL_EXPONENT_LIMIT"
 
 MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
     ">= changed to >": (
@@ -1340,8 +1534,8 @@ MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
         "_e_process",
         [
             (
-                "if Fraction(e_value) * Fraction(thresholds.eprocess_alpha) < 1:",
-                "if e_value * thresholds.eprocess_alpha < 1:",
+                "Fraction(e_value) * Fraction(thresholds.eprocess_alpha) < 1",
+                "e_value * thresholds.eprocess_alpha < 1",
             )
         ],
         scenario_the_e_process_is_exact,
@@ -1448,7 +1642,7 @@ MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
     ),
     "Decimal magnitude bound dropped": (
         "_decimal",
-        [("if value.adjusted() > DECIMAL_EXPONENT_LIMIT:", "if False:")],
+        [("above = value.adjusted() > DECIMAL_EXPONENT_LIMIT", "above = False")],
         scenario_a_magnitude_past_the_bound_is_refused,
     ),
     "Decimal quantum bound dropped": (
@@ -1460,14 +1654,50 @@ MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
         "_decimal",
         [
             (
-                "if value.adjusted() > DECIMAL_EXPONENT_LIMIT:",
+                "    exponent = value.as_tuple().exponent",
                 (
-                    "if value.adjusted() > DECIMAL_EXPONENT_LIMIT"
-                    " or len(value.as_tuple().digits) > 100:"
+                    "    if len(value.as_tuple().digits) > 100:\n"
+                    "        raise PaperGateError('more than 100 digits')\n"
+                    "    exponent = value.as_tuple().exponent"
                 ),
             )
         ],
         scenario_a_large_e_value_is_judged,
+    ),
+    "an e-value above the bound refused": (
+        "_decimal",
+        [("(not judged_above_bound or value.is_zero())", "True")],
+        scenario_an_e_value_above_the_bound_is_judged_without_a_fraction,
+    ),
+    "a zero e-value above the bound accepted": (
+        "_decimal",
+        [(" or value.is_zero()", "")],
+        scenario_a_zero_above_the_bound_is_refused,
+    ),
+    "the e-value bound taken at the limit": (
+        "_e_process",
+        [(_ABOVE, "above = e_value.adjusted() >= DECIMAL_EXPONENT_LIMIT")],
+        scenario_an_e_value_at_the_bound_takes_the_exact_path,
+    ),
+    "an e-value above the bound judged by a Fraction": (
+        "_e_process",
+        [(_ABOVE, "above = False")],
+        scenario_an_e_value_above_the_bound_is_judged_without_a_fraction,
+    ),
+    "an above-bound e-value passes without its threshold": (
+        "_e_process",
+        [("if threshold is None:", "if threshold is None and not above:")],
+        scenario_an_above_bound_e_value_still_needs_its_threshold,
+    ),
+    "evidence refs not checked before the set": (
+        "_paper_lineage",
+        [('_text(ref, "evidence lineage_ref")', "None")],
+        scenario_an_unhashable_evidence_ref_is_a_gate_error,
+    ),
+    "evidence invariants not checked again at the boundary": (
+        "_check_evidence",
+        [("PaperEvidence.__post_init__(evidence)", "None")],
+        scenario_the_evidence_is_checked_again_at_the_boundary,
     ),
     "e-LOND >= changed to >": (
         "_e_process",

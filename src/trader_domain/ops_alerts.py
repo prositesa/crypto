@@ -2,13 +2,14 @@
 
 Three questions, each answered from caller-supplied facts and integers only:
 
-1. Watch escalation, the reference oracle of ``watch.rsc`` (FN33, checked every minute): five
-   checks (nvme1, container running, /healthz, brain running, UPS). A check that is bad for
-   ``CRITICAL_AFTER_BAD_MINUTES`` consecutive observations emits CRITICAL; while it stays bad the
-   CRITICAL repeats every ``REPEAT_EVERY_MINUTES`` minutes; the first good observation after a
-   CRITICAL emits exactly one RECOVERED. A bad streak shorter than the threshold emits nothing,
-   not even when it recovers. ``watch_step`` is the step function
-   (state, observation, now) -> (state, alerts).
+1. Watch escalation, the reference oracle of ``watch.rsc`` (FN33, checked every minute): FN33's
+   five checks (nvme1, trader-vps running, /healthz, brain running, UPS) plus P17 AMENDMENT 3
+   FN33's sixth, trader-sbox running and healthy ("CRITICAL with the same 3-minute and 15-minute
+   repeat rules"). A check that is bad for ``CRITICAL_AFTER_BAD_MINUTES`` consecutive observations
+   emits CRITICAL; while it stays bad the CRITICAL repeats every ``REPEAT_EVERY_MINUTES`` minutes;
+   the first good observation after a CRITICAL emits exactly one RECOVERED. A bad streak shorter
+   than the threshold emits nothing, not even when it recovers. ``watch_step`` is the step
+   function (state, observation, now) -> (state, alerts).
 2. Backup export reminder (FN32): a weekly e-mail reminder when the last export is older than
    ``EXPORT_MAX_AGE_S``; at most one reminder per ``REMINDER_INTERVAL_S``; nothing when there was
    never a vault.
@@ -33,6 +34,12 @@ safe box): it returns typed intents that a caller turns into e-mail. Watch times
 ONE monotonic clock (the caller's); backup and rotation times are UTC epoch seconds. Every time is a
 non-negative native integer and a time before an earlier recorded one is refused with an
 exception, never answered.
+
+Not modelled here (P17 AMENDMENT 3 FN33, left to a later slice because the plan text does not
+settle them): trader-workshop's once-a-day WARN (no threshold or recovery rule is stated), and
+alert.rsc's sending budget ("every 15 min for the first hour, then every 6 h, at most 48 a day",
+which also needs its scope: per check or every mail of the shared mailbox). Mapping RouterOS flags
+to good/bad, including P17-19's transitional flags that read as "not yet", is the caller's.
 """
 
 from dataclasses import dataclass
@@ -58,13 +65,17 @@ OLD_KEY_RETENTION_S: Final = 30 * SECONDS_PER_DAY
 
 
 class WatchCheck(StrEnum):
-    """The five FN33 watch checks, in the order ``watch.rsc`` runs them."""
+    """The watch checks in plan order: FN33's five, then AMENDMENT 3's trader-sbox check.
+
+    Each member's lowercased value is its ``WatchObservation`` field; alerts of one step follow
+    this order."""
 
     NVME1 = "NVME1"
-    CONTAINER_RUNNING = "CONTAINER_RUNNING"
+    CONTAINER_RUNNING = "CONTAINER_RUNNING"  # trader-vps is running
     HEALTHZ = "HEALTHZ"
     BRAIN_RUNNING = "BRAIN_RUNNING"
     UPS = "UPS"
+    SBOX_HEALTHY = "SBOX_HEALTHY"  # trader-sbox is running and healthy (P17 AMENDMENT 3 FN33)
 
 
 class AlertKind(StrEnum):
@@ -112,6 +123,7 @@ class WatchObservation:
     healthz: bool
     brain_running: bool
     ups: bool
+    sbox_healthy: bool
 
     def __post_init__(self) -> None:
         for check in WatchCheck:

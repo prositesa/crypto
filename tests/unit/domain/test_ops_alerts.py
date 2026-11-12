@@ -26,6 +26,7 @@ _ALL_GOOD: Final = {
     "healthz": True,
     "brain_running": True,
     "ups": True,
+    "sbox_healthy": True,
 }
 
 
@@ -354,121 +355,168 @@ def test_type_and_invariant_refusals() -> None:
 
 # --- mutants: one rule changed, its control must go RED -------------------------------------------
 
-# (name, exact source text, replacement, control, how the control goes RED)
-_MUTANTS: Final[tuple[tuple[str, str, str, Callable[[Any], None], type[BaseException]], ...]] = (
+# (name, the exact source edits (old, new) applied in order, control, how the control goes RED)
+_MUTANTS: Final[
+    tuple[tuple[str, tuple[tuple[str, str], ...], Callable[[Any], None], type[BaseException]], ...]
+] = (
     (
         "> 3 instead of >= 3",
-        "due = streak >= CRITICAL_AFTER_BAD_MINUTES if",
-        "due = streak > CRITICAL_AFTER_BAD_MINUTES if",
+        (
+            (
+                "due = streak >= CRITICAL_AFTER_BAD_MINUTES if",
+                "due = streak > CRITICAL_AFTER_BAD_MINUTES if",
+            ),
+        ),
         control_critical_at_three,
         AssertionError,
     ),
     (
         "threshold 2",
-        "CRITICAL_AFTER_BAD_MINUTES: Final = 3\n",
-        "CRITICAL_AFTER_BAD_MINUTES: Final = 2\n",
+        (("CRITICAL_AFTER_BAD_MINUTES: Final = 3\n", "CRITICAL_AFTER_BAD_MINUTES: Final = 2\n"),),
         control_two_bad_minutes_are_silent,
         AssertionError,
     ),
     (
         "repeat every 14 instead of 15 minutes",
-        "REPEAT_EVERY_MINUTES: Final = 15\n",
-        "REPEAT_EVERY_MINUTES: Final = 14\n",
+        (("REPEAT_EVERY_MINUTES: Final = 15\n", "REPEAT_EVERY_MINUTES: Final = 14\n"),),
         control_no_repeat_at_seventeen,
         AssertionError,
     ),
     (
         "repeat > instead of >=",
-        "else now_ns - last >= REPEAT_EVERY_NS",
-        "else now_ns - last > REPEAT_EVERY_NS",
+        (("else now_ns - last >= REPEAT_EVERY_NS", "else now_ns - last > REPEAT_EVERY_NS"),),
         control_repeat_at_eighteen,
         AssertionError,
     ),
     (
         "RECOVERED without a prior CRITICAL",
-        "        if row.last_critical_ns is not None:\n",
-        "        if True:\n",
+        (("        if row.last_critical_ns is not None:\n", "        if True:\n"),),
         control_recovered_only_after_critical,
         ValueError,  # the RECOVERED intent of a 0/1-minute streak is refused by WatchAlert
     ),
     (
+        "RECOVERED without a prior CRITICAL (alert invariant removed too)",
+        (
+            ("        if row.last_critical_ns is not None:\n", "        if True:\n"),
+            (
+                '        if _time(self.bad_minutes, "bad_minutes") < CRITICAL_AFTER_BAD_MINUTES:\n',
+                "        if False:\n",
+            ),
+        ),
+        control_recovered_only_after_critical,
+        AssertionError,
+    ),
+    (
         "export age >= instead of > (7 days)",
-        "    if not age > EXPORT_MAX_AGE_S:\n",
-        "    if not age >= EXPORT_MAX_AGE_S:\n",
+        (("    if not age > EXPORT_MAX_AGE_S:\n", "    if not age >= EXPORT_MAX_AGE_S:\n"),),
         control_export_age_boundary,
         ValueError,  # the 7-day-old reminder is refused by BackupReminder
     ),
     (
+        "export age >= instead of > (reminder invariant moved too)",
+        (
+            ("    if not age > EXPORT_MAX_AGE_S:\n", "    if not age >= EXPORT_MAX_AGE_S:\n"),
+            (
+                '        if _time(self.export_age_s, "export_age_s") <= EXPORT_MAX_AGE_S:\n',
+                '        if _time(self.export_age_s, "export_age_s") < EXPORT_MAX_AGE_S:\n',
+            ),
+        ),
+        control_export_age_boundary,
+        AssertionError,
+    ),
+    (
         "reminder interval > instead of >= (7 days)",
-        "    if reminded is not None and not now - reminded >= REMINDER_INTERVAL_S:\n",
-        "    if reminded is not None and not now - reminded > REMINDER_INTERVAL_S:\n",
+        (
+            (
+                "    if reminded is not None and not now - reminded >= REMINDER_INTERVAL_S:\n",
+                "    if reminded is not None and not now - reminded > REMINDER_INTERVAL_S:\n",
+            ),
+        ),
         control_reminder_interval_boundary,
         AssertionError,
     ),
     (
         "old key removable before the fresh export",
-        "    removable = fresh_export and retention_over\n",
-        "    removable = retention_over\n",
+        (
+            (
+                "    removable = fresh_export and retention_over\n",
+                "    removable = retention_over\n",
+            ),
+        ),
         control_old_key_needs_fresh_export,
         ValueError,  # RotationStatus refuses REMOVABLE while the export is owed
     ),
     (
         "old key removable before the fresh export (invariant removed too)",
         (
-            "    removable = fresh_export and retention_over\n"
-            "    return RotationStatus(\n"
-            "        export_required=not fresh_export,\n"
-        ),
-        (
-            "    removable = retention_over\n"
-            "    return RotationStatus(\n"
-            "        export_required=False,\n"
+            (
+                "    removable = fresh_export and retention_over\n",
+                "    removable = retention_over\n",
+            ),
+            ("        export_required=not fresh_export,\n", "        export_required=False,\n"),
         ),
         control_old_key_needs_fresh_export,
         AssertionError,
     ),
     (
         "export at the rotation second counts as fresh",
-        "    fresh_export = exported is not None and exported > rotated\n",
-        "    fresh_export = exported is not None and exported >= rotated\n",
+        (
+            (
+                "    fresh_export = exported is not None and exported > rotated\n",
+                "    fresh_export = exported is not None and exported >= rotated\n",
+            ),
+        ),
         control_old_key_needs_fresh_export,
         AssertionError,
     ),
     (
         "old key retention > instead of >=",
-        "    retention_over = now - rotated >= OLD_KEY_RETENTION_S\n",
-        "    retention_over = now - rotated > OLD_KEY_RETENTION_S\n",
+        (
+            (
+                "    retention_over = now - rotated >= OLD_KEY_RETENTION_S\n",
+                "    retention_over = now - rotated > OLD_KEY_RETENTION_S\n",
+            ),
+        ),
         control_old_key_kept_thirty_days,
         AssertionError,
     ),
 )
 
 
-def _mutant(old: str, new: str) -> ModuleType:
+def _mutant(*edits: tuple[str, str]) -> ModuleType:
+    """Compile the module source with ``edits`` applied, each to exactly one occurrence."""
     source = _SOURCE.read_text(encoding="utf-8")
-    assert source.count(old) == 1, old
+    for old, new in edits:
+        assert source.count(old) == 1, old
+        source = source.replace(old, new)
     module = ModuleType("ops_alerts_mutant")
-    code = compile(source.replace(old, new), str(_SOURCE), "exec")
+    code = compile(source, str(_SOURCE), "exec")
     exec(code, module.__dict__)  # noqa: S102 - the in-memory mutant
     return module
 
 
 @pytest.mark.parametrize(
-    ("old", "new", "control", "red"),
+    ("edits", "control", "red"),
     [row[1:] for row in _MUTANTS],
     ids=[row[0] for row in _MUTANTS],
 )
 def test_mutant_turns_its_control_red(
-    old: str, new: str, control: Callable[[Any], None], red: type[BaseException]
+    edits: tuple[tuple[str, str], ...],
+    control: Callable[[Any], None],
+    red: type[BaseException],
 ) -> None:
+    assert edits
+    assert all(old != new for old, new in edits)
     control(real)
+    # Built outside pytest.raises: a missing anchor is an AssertionError of the rig, never a RED.
+    mutant = _mutant(*edits)
     with pytest.raises(red):
-        control(_mutant(old, new))
+        control(mutant)
 
 
 def test_unmutated_copy_passes_every_control() -> None:
     """The mutant loader itself changes nothing: an identical copy is GREEN on every control."""
-    copy = _mutant("def watch_step(", "def watch_step(")
+    copy = _mutant(("def watch_step(", "def watch_step("))
     assert copy is not real
     for control in _CONTROLS:
         control(copy)
@@ -493,6 +541,7 @@ def test_closed_sets() -> None:
         "HEALTHZ",
         "BRAIN_RUNNING",
         "UPS",
+        "SBOX_HEALTHY",
     ]
     assert [m.value for m in real.AlertKind] == ["CRITICAL", "RECOVERED"]
     assert [m.value for m in real.OldKeyDisposition] == ["KEEP", "REMOVABLE"]

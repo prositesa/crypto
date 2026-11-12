@@ -6,17 +6,22 @@ doubled evidence of an ESTIMATE-carried LOOSEN), 5.7 (quarantine by vector hash)
 a deterministic function of caller-supplied typed facts and a caller-owned policy. No clock,
 entropy, I/O, storage, configuration default or trader import. A verdict is DATA; it applies,
 journals and authenticates nothing. Core binds the real history, journal order and sources.
-Until the verdict-identity binding lands, Core (ChangeGate) also binds the StudyVerdict and the
-``lab_pair_ref`` to the candidate they are offered for: nothing here proves that the study
-measured this candidate's change or that the Lab validated this pair.
+Until the verdict-identity binding lands, Core (ChangeGate) also binds the StudyVerdict, the
+``lab_pair_ref`` and a pair's joint frequency prediction to the candidate they are offered for:
+nothing here proves that the study measured this candidate's change, that the Lab validated
+this pair or that the joint prediction is the Lab's.
 
 Rules (each one its own refusal, reported in the canonical order of ``AdmissionRefusal``):
 * step caps: one parameter per change, or one Lab-validated pair; each new value is a
   ``learn_gate.next_variants`` neighbour of its old value (one grid step, the learn_adapt 20%
   relative cap, inside the declared bounds);
 * frequency: a predicted frequency increase above the cap (at most 50%) is refused, for each
-  member and for a pair as a whole: the pair carries one shared joint prediction, or the
-  product of its member ratios stays within the cap (two +50% members compose to +125%);
+  member and for a pair as a whole. A pair is judged by its explicit typed joint prediction
+  (``pair_frequency_before/after``, the Lab's prediction for the pair) when it carries one,
+  else by the product of its member ratios (two +50% members compose to +125%). Equal member
+  predictions are two independent predictions, never read as a joint one. The members of one
+  base rule version predict from one base frequency, and a joint prediction starts from it: a
+  candidate that disagrees with its own base is a DATA error;
 * a per-symbol LOOSEN is refused; so is a LOOSEN inside a loss event (daily latch, P4 trip or
   book drawdown at or above the hold level) and a LOOSEN of a quarantined vector hash;
 * rollbacks: 14 days of scope cooldown after a rollback, and only evidence rows recorded after
@@ -171,13 +176,62 @@ class AdmissionCandidate(LabModel):
 
     ``vector_hash`` is the content hash of the parameter vector after the change (the
     quarantine key of PLAN 5.7). ``lab_pair_ref`` is an unauthenticated reference here: Core
-    (ChangeGate) binds it to the Lab record of this exact pair."""
+    (ChangeGate) binds it to the Lab record of this exact pair. ``pair_frequency_before`` and
+    ``pair_frequency_after`` are the pair's optional explicit joint frequency prediction (both
+    or neither, typed as a member's): only a Lab-validated pair carries one, it starts from the
+    members' one base frequency, and without it the pair is judged by the product of its
+    member ratios. Members of one base rule version share one ``predicted_frequency_before``."""
 
     candidate_ref: Ref
     scope: AdmissionScope
     changes: Annotated[tuple[CandidateChange, ...], Field(min_length=1)]
     lab_pair_ref: Ref | None
+    pair_frequency_before: Annotated[LearningRawDecimal, Field(gt=0)] | None
+    pair_frequency_after: Annotated[LearningRawDecimal, Field(ge=0)] | None
     vector_hash: Sha256Hex
+
+    @model_validator(mode="after")
+    def _one_base(self) -> Self:
+        if _half_joint(self):
+            raise ValueError("a joint frequency prediction carries both its before and after")
+        if _joint_outside_pair(self):
+            raise ValueError("only a Lab-validated pair carries a joint frequency prediction")
+        if _split_base(self):
+            raise ValueError("the members of one base rule version predict one base frequency")
+        if _joint_off_base(self):
+            raise ValueError("the joint frequency prediction starts from the members' base")
+        return self
+
+
+def _half_joint(candidate: AdmissionCandidate) -> bool:
+    return (candidate.pair_frequency_before is None) != (candidate.pair_frequency_after is None)
+
+
+def _joint_outside_pair(candidate: AdmissionCandidate) -> bool:
+    return candidate.pair_frequency_before is not None and (
+        len(candidate.changes) != MAX_PAIR or candidate.lab_pair_ref is None
+    )
+
+
+def _member_bases(candidate: AdmissionCandidate) -> dict[str, set[Decimal]]:
+    """The predicted base frequencies per old rule version (an absent one claims nothing)."""
+    bases: dict[str, set[Decimal]] = {}
+    for change in candidate.changes:
+        if isinstance(change, ParamChange) and change.predicted_frequency_before is not None:
+            bases.setdefault(change.rule_version_id, set()).add(change.predicted_frequency_before)
+    return bases
+
+
+def _split_base(candidate: AdmissionCandidate) -> bool:
+    """Members of one old rule version share one base, hence one predicted base frequency."""
+    return any(len(values) > 1 for values in _member_bases(candidate).values())
+
+
+def _joint_off_base(candidate: AdmissionCandidate) -> bool:
+    before = candidate.pair_frequency_before
+    return before is not None and any(
+        value != before for values in _member_bases(candidate).values() for value in values
+    )
 
 
 class LoosenEffect(LabModel):
@@ -323,12 +377,27 @@ def _step_cap(
     return None if unknown else False
 
 
-def _joint_frequency(predictions: Sequence[tuple[Fraction, Fraction]], cap: Fraction) -> bool:
-    """A pair moves one trade frequency. Members that carry one shared joint (before, after)
-    prediction were judged by it member by member; otherwise the product of the member ratios
-    must stay within the cap (two +50% members compose to +125%)."""
-    if len(predictions) < MAX_PAIR or len(set(predictions)) == 1:
-        return False
+def _joint_prediction(candidate: AdmissionCandidate) -> tuple[Fraction, Fraction] | None:
+    """The pair's explicit typed joint (before, after) prediction, or None. Only this field is
+    a joint prediction: equal member predictions are two independent ones, never inferred to be
+    one (two independent 10 -> 15 predictions compose to +125%)."""
+    before, after = candidate.pair_frequency_before, candidate.pair_frequency_after
+    if before is None or after is None:
+        return None
+    return Fraction(before), Fraction(after)
+
+
+def _pair_frequency(
+    candidate: AdmissionCandidate,
+    predictions: Sequence[tuple[Fraction, Fraction]],
+    cap: Fraction,
+) -> bool:
+    """A pair moves one trade frequency: its explicit joint prediction is judged against the
+    cap; without one, the product of every member ratio must stay within it (10 -> 15 twice
+    composes to +125%, 10 -> 13 twice to +69%). A single member's product is its own ratio."""
+    joint = _joint_prediction(candidate)
+    if joint is not None:
+        return joint[1] > joint[0] * cap
     product = Fraction(1)
     for before, after in predictions:
         product *= after / before
@@ -342,8 +411,9 @@ def _frequency(
     direction: Direction,
 ) -> Outcome:
     """A predicted frequency increase above min(1/2, policy) refuses, for each member and for
-    a pair as a whole; it applies to a TIGHTEN too. A LOOSEN or a frequency proxy needs both
-    predictions; a half prediction is never complete."""
+    a pair as a whole (its explicit joint prediction, else its composed member ratios); it
+    applies to a TIGHTEN too. A LOOSEN or a frequency proxy needs both member predictions; a
+    half prediction is never complete."""
     cap = 1 + min(FREQUENCY_INCREASE_CAP, Fraction(policy.freq_increase_max))
     lookup = {spec.name: spec for spec in specs}
     unknown = False
@@ -360,7 +430,7 @@ def _frequency(
         if Fraction(after) > Fraction(before) * cap:
             return True
         predictions.append((Fraction(before), Fraction(after)))
-    if _joint_frequency(predictions, cap):
+    if _pair_frequency(candidate, predictions, cap):
         return True
     return None if unknown else False
 

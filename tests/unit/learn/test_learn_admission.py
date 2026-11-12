@@ -12,6 +12,13 @@ golden that the healthy code admits. LM08 (alpha not split): a verdict whose alp
 threshold or log threshold is not the lineage e-LOND budget's next one is refused, and the
 mutant without that binding admits it.
 
+A pair's frequency is judged by its explicit typed joint prediction, else by the product of its
+member ratios: equal member predictions (10 -> 15 twice, 10 -> 13 twice) are two independent
+predictions and compose above the cap; the mutant that infers a joint prediction from equal
+members admits them. Members of one base rule version predicting from two base frequencies,
+or a joint prediction from another base, half a joint or a joint outside a Lab-validated pair,
+are DATA errors, each with the mutant that lets it through.
+
 Every S1 verdict that carries an evidence rule comes from the real producer
 ``learn_gate.evaluate_study`` (test_learn_gate's study: 120 paired episodes, n_eff 120, tested
 at the first level of the policy budget ELondBudget(0.10): alpha_j 0.05, j 1, threshold 20):
@@ -138,6 +145,7 @@ def param(
 def candidate(
     *changes: ParamChange | SymbolChange,
     pair: str | None = None,
+    joint: tuple[Decimal | None, Decimal | None] = (None, None),
     scope: AdmissionScope = SCOPE,
     ref: str = "cand-1",
 ) -> AdmissionCandidate:
@@ -146,6 +154,8 @@ def candidate(
         scope=scope,
         changes=changes or (param(),),
         lab_pair_ref=pair,
+        pair_frequency_before=joint[0],
+        pair_frequency_after=joint[1],
         vector_hash=VECTOR,
     )
 
@@ -215,10 +225,16 @@ EARLIER_UTC_DAY: Final = tuple(
     effect(f"chg-{i}", NOW - 6 * DAY_NS // 10 - i, scope(f"lin-{i}")) for i in range(1, 4)
 )
 """Three LOOSENs 0.6 days before NOW (200.5 d): inside the trailing 24 h, on UTC day 199."""
-PAIR_125: Final = candidate(
-    param(after=D(15)), param(name="exit.z_max", before=D(20), after=D(30)), pair="lab-1"
+PAIR_125: Final = candidate(param(after=D(15)), param(name="exit.z_max", after=D(15)), pair="lab-1")
+"""Two independent member predictions, each exactly +50% from the one base frequency 10 of
+their shared base rule version, and no joint prediction: 1.5 x 1.5 = 2.25, together +125%."""
+PAIR_69: Final = candidate(param(after=D(13)), param(name="exit.z_max", after=D(13)), pair="lab-1")
+"""Two independent +30% member predictions and no joint prediction: 1.3 x 1.3 = 1.69."""
+JOINT_ABOVE_HALF: Final = candidate(
+    param(), param(name="exit.z_max"), pair="lab-1", joint=(FREQ_BEFORE, D("15.01"))
 )
-"""Two members each at exactly +50%, with different predictions: together +125%."""
+"""A pair whose members compose to 1.2 x 1.2 = 1.44 but whose explicit joint prediction is
+10 -> 15.01 (+50.1%): the joint prediction refuses it."""
 UNSPLIT: Final[dict[str, Any]] = {
     "alpha_j": D("0.10"),
     "threshold": D(10),
@@ -311,8 +327,12 @@ def _cases() -> list[Any]:
         _case(
             "three_changes",
             (R.STEP_NOT_ONE_PARAMETER,),
+            # +10% each composes to 1.1 ** 3 = 1.331, inside the cap: only the step rule refuses.
             cand=candidate(
-                param(), param(name="exit.z_max"), param(name="exit.z_max"), pair="lab-1"
+                param(after=D(11)),
+                param(name="exit.z_max", after=D(11)),
+                param(name="exit.z_max", after=D(11)),
+                pair="lab-1",
             ),
         ),
         _case(
@@ -320,7 +340,14 @@ def _cases() -> list[Any]:
             (R.FREQUENCY_INCREASE,),
             cand=candidate(param(after=D("15.01"))),
         ),
-        _case("pair_frequency_composes_above_the_cap", (R.FREQUENCY_INCREASE,), cand=PAIR_125),
+        _case("pair_member_predictions_at_half_compose", (R.FREQUENCY_INCREASE,), cand=PAIR_125),
+        _case("pair_member_predictions_at_30_percent", (R.FREQUENCY_INCREASE,), cand=PAIR_69),
+        _case(
+            "pair_member_predictions_30_and_20_percent",
+            (R.FREQUENCY_INCREASE,),
+            cand=candidate(param(after=D(13)), param(name="exit.z_max"), pair="lab-1"),
+        ),
+        _case("pair_joint_prediction_above_half", (R.FREQUENCY_INCREASE,), cand=JOINT_ABOVE_HALF),
         _case(
             "loosen_without_prediction",
             (R.FREQUENCY_INCREASE,),
@@ -506,17 +533,26 @@ def _boundaries() -> list[Any]:
         pytest.param(
             {
                 "cand": candidate(
-                    param(after=D(15)), param(name="exit.z_max", after=D(15)), pair="lab-1"
+                    param(), param(name="exit.z_max"), pair="lab-1", joint=(FREQ_BEFORE, D(15))
                 )
             },
-            id="pair_with_one_shared_joint_prediction_at_half",
+            id="pair_joint_prediction_exactly_half",
         ),
         pytest.param(
             {
                 "cand": candidate(
-                    param(after=D(12)),
-                    param(name="exit.z_max", before=D(20), after=D(25)),
+                    param(after=D(13)),
+                    param(name="exit.z_max", after=D(13)),
                     pair="lab-1",
+                    joint=(FREQ_BEFORE, D(15)),
+                )
+            },
+            id="pair_joint_prediction_governs_its_composed_members",
+        ),
+        pytest.param(
+            {
+                "cand": candidate(
+                    param(after=D(12)), param(name="exit.z_max", after=D("12.5")), pair="lab-1"
                 )
             },
             id="pair_product_exactly_the_cap",
@@ -758,6 +794,23 @@ def _trailing_day_cap(facts: AdmissionFacts, rules: AdmissionPolicy) -> bool:
     return count >= rules.max_loosen_per_day
 
 
+_JOINT_PREDICTION: Final = learn_admission._joint_prediction
+
+
+def _equal_members_read_as_joint(cand: AdmissionCandidate) -> tuple[Fraction, Fraction] | None:
+    """Mutant (the r4a shortcut): equal member predictions inferred to be one joint one."""
+    members = {
+        (x.predicted_frequency_before, x.predicted_frequency_after)
+        for x in cand.changes
+        if isinstance(x, ParamChange)
+    }
+    if len(cand.changes) > 1 and len(members) == 1:
+        before, after = next(iter(members))
+        if before is not None and after is not None:
+            return Fraction(before), Fraction(after)
+    return _JOINT_PREDICTION(cand)
+
+
 MUTANTS: Final = [
     pytest.param(
         "_scope_cooldown",
@@ -846,11 +899,32 @@ MUTANTS: Final = [
         id="frequency_rule_removed",
     ),
     pytest.param(
-        "_joint_frequency",
+        "_pair_frequency",
         lambda *_: False,
         {"cand": PAIR_125},
         R.FREQUENCY_INCREASE,
         id="pair_frequency_composition_ignored",
+    ),
+    pytest.param(
+        "_joint_prediction",
+        _equal_members_read_as_joint,
+        {"cand": PAIR_125},
+        R.FREQUENCY_INCREASE,
+        id="equal_member_predictions_at_half_read_as_joint",
+    ),
+    pytest.param(
+        "_joint_prediction",
+        _equal_members_read_as_joint,
+        {"cand": PAIR_69},
+        R.FREQUENCY_INCREASE,
+        id="equal_member_predictions_at_30_percent_read_as_joint",
+    ),
+    pytest.param(
+        "_joint_prediction",
+        lambda _: None,
+        {"cand": JOINT_ABOVE_HALF},
+        R.FREQUENCY_INCREASE,
+        id="joint_prediction_ignored",
     ),
     pytest.param(
         "_not_one_parameter",
@@ -969,6 +1043,68 @@ def test_history_after_now_or_replayed_is_refused() -> None:
         )
     with pytest.raises(ValidationError, match=r"exceeds the total"):
         AdmissionFacts(**(FACTS | {"scope_trades_7d": 201}))
+
+
+def _pair(*, before: Decimal = FREQ_BEFORE, **changes: Any) -> AdmissionCandidate:
+    """A Lab-validated pair whose second member predicts from ``before``."""
+    second = param(name="exit.z_max", before=before, after=before * D("1.2"))
+    return candidate(param(), second, pair="lab-1", **changes)
+
+
+BASE_ERRORS: Final = [
+    pytest.param(
+        lambda: _pair(before=D(20)),
+        "_split_base",
+        r"one base rule version predict one base frequency",
+        (),
+        id="members_predict_from_two_base_frequencies",
+    ),
+    pytest.param(
+        lambda: _pair(joint=(D(20), D(29))),
+        "_joint_off_base",
+        r"starts from the members' base",
+        (),
+        id="joint_prediction_from_another_base",
+    ),
+    pytest.param(
+        lambda: _pair(joint=(FREQ_BEFORE, None)),
+        "_half_joint",
+        r"carries both its before and after",
+        (),
+        id="half_a_joint_prediction",
+    ),
+    pytest.param(
+        lambda: candidate(param(), joint=(FREQ_BEFORE, D(15))),
+        "_joint_outside_pair",
+        r"only a Lab-validated pair",
+        (),
+        id="joint_prediction_on_one_parameter",
+    ),
+    pytest.param(
+        lambda: candidate(param(), param(name="exit.z_max"), joint=(FREQ_BEFORE, D(15))),
+        "_joint_outside_pair",
+        r"only a Lab-validated pair",
+        (R.STEP_NOT_ONE_PARAMETER,),
+        id="joint_prediction_on_a_pair_without_the_lab",
+    ),
+]
+
+
+@pytest.mark.parametrize(("build", "name", "match", "mutated"), BASE_ERRORS)
+def test_a_candidate_that_disagrees_with_its_own_base_is_a_data_error(
+    monkeypatch: pytest.MonkeyPatch,
+    build: Callable[[], AdmissionCandidate],
+    name: str,
+    match: str,
+    mutated: tuple[AdmissionRefusal, ...],
+) -> None:
+    """Members of one base rule version predict from one base frequency, and a joint prediction
+    is a complete prediction of a Lab-validated pair from that base. Each check refuses its own
+    row as a DATA error; the mutant without it builds the candidate and evaluates it."""
+    with pytest.raises(ValidationError, match=match):
+        build()
+    monkeypatch.setattr(learn_admission, name, lambda _: False)
+    assert admit(build()).refusals == mutated
 
 
 def test_a_foreign_quarantine_study_or_budget_is_refused() -> None:

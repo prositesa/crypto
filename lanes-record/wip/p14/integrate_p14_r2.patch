@@ -1,7 +1,7 @@
 From 5ece13289de6f57bf1a62172900ec1b7d25f69bd Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 18:12:31 +0300
-Subject: [PATCH 1/7] learn: LE10 rollback_triggers RB1-RB10 pure evaluator and
+Subject: [PATCH 1/8] learn: LE10 rollback_triggers RB1-RB10 pure evaluator and
  quarantine
 
 New L0 module src/trader_domain/learn_rollback.py (PLAN 5.7; the PLAN lists
@@ -1308,7 +1308,7 @@ index 000000000..9714c48f7
 From ad7d7966e7fb84a0236e9a002a939a1c7b94a151 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 18:14:41 +0300
-Subject: [PATCH 2/7] LE11 pure kernel: lesson ladder, pattern discovery V0-V5,
+Subject: [PATCH 2/8] LE11 pure kernel: lesson ladder, pattern discovery V0-V5,
  MemoryRecord
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -2924,7 +2924,7 @@ index 000000000..4589f7cad
 From 24a036d5c57742ed6b14d805a5179d454a4e37a4 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 18:23:46 +0300
-Subject: [PATCH 3/7] test(learn): LE10 gate-scale seeded worlds CC1, CC2, MT1,
+Subject: [PATCH 3/8] test(learn): LE10 gate-scale seeded worlds CC1, CC2, MT1,
  IND1
 
 New tests/unit/learn/test_learn_properties_adapt.py against the existing S1 path
@@ -3401,7 +3401,7 @@ index 000000000..25c0b2e2d
 From 48596f7b089fdb41623780e0e8e49fb8df1d8208 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 18:46:49 +0300
-Subject: [PATCH 4/7] LE10 learn_gate part 2: S2 PAPER verdict and the
+Subject: [PATCH 4/8] LE10 learn_gate part 2: S2 PAPER verdict and the
  completed S1 robustness checks
 
 PLAN 5.5 S2 row, 5.6 (change-point clause, ESTIMATE 2x), LE10; round-1 deferred notes.
@@ -4543,7 +4543,7 @@ index 48ec0557a..fcabb65fd 100644
 From 16406afc67c8dd61f71c65d03185dc837b7b37b0 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 18:52:03 +0300
-Subject: [PATCH 5/7] learn_rollback: RB5 never rolls back a cost-model TIGHTEN
+Subject: [PATCH 5/8] learn_rollback: RB5 never rolls back a cost-model TIGHTEN
 
 Measured cause: _targets added the COST_MODEL component to the RB5
 EXECUTION_CHANGES targets whatever its direction. PLAN L8 row defines a
@@ -4694,7 +4694,7 @@ index 9714c48f7..e7f3d933d 100644
 From 7c1b73ba6db80bc34eebbff61edc51661d77f94b Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 18:56:50 +0300
-Subject: [PATCH 6/7] test(learn): LE10 worlds within the gate budget,
+Subject: [PATCH 6/8] test(learn): LE10 worlds within the gate budget,
  independent MT1 cells, IND1 control
 
 Review round 2 findings, each with its measured cause:
@@ -5282,7 +5282,7 @@ index 25c0b2e2d..796e9e420 100644
 From 2349789deba66b7b6ff5e13b62fcc60f216f236e Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 19:00:38 +0300
-Subject: [PATCH 7/7] LE11 MemoryRecord: tie every window n_eff to the record
+Subject: [PATCH 7/8] LE11 MemoryRecord: tie every window n_eff to the record
  sample size
 
 Measured cause (review round 2): build_record(40, sample_size=2, wins=2)
@@ -5389,9 +5389,98 @@ index 4589f7cad..ff7129f95 100644
 -- 
 2.56.0.windows.3
 
-diff --git a/tmp0as7aqd6 b/tmp0as7aqd6
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/tmphqjqurje b/tmphqjqurje
-new file mode 100644
-index 000000000..e69de29bb
+
+From 698d2050823acb8c3a2d45e8355f033f547e23ff Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 20:02:29 +0300
+Subject: [PATCH 8/8] test(learn): rebind LE10 gate-scale properties to the S2
+ GatePolicy and LoosenEvidence contract
+
+Combination repair after merging r2a (learn-gate S2) with r2c (gate properties).
+Measured cause (host pytest, combined lane): GatePolicy ValidationError "7 validation
+errors ... s2_min_trades ... Field required" in _policy(), and TypeError
+"evaluate_study() got an unexpected keyword argument 'neighbour_centres'" in
+_verdict_log_e: r2a made the seven s2_* fields required and moved the cell facts into
+evidence=LoosenEvidence(...). The helper now supplies the same domain-valid s2 values as
+the r2a gate fixture and the same cell facts (centres/means 0.1, interior grid point,
+no change point, estimate_share 0 so the S1 n_eff floor is unchanged). Oracles and the
+reversed-order mutant are unchanged.
+
+Host (Windows, HOST evidence only): tests/unit/learn 799 passed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../unit/learn/test_learn_properties_adapt.py | 41 +++++++++++++++++--
+ 1 file changed, 37 insertions(+), 4 deletions(-)
+
+diff --git a/tests/unit/learn/test_learn_properties_adapt.py b/tests/unit/learn/test_learn_properties_adapt.py
+index 796e9e420..45c30f25b 100644
+--- a/tests/unit/learn/test_learn_properties_adapt.py
++++ b/tests/unit/learn/test_learn_properties_adapt.py
+@@ -50,9 +50,19 @@ from typing import Final
+ from tests.unit.learn.support.sizes import GATE_SIZES, active_world_sizes
+ from tests.unit.learn.support.worlds import clustered, gaussian, uniform
+ from trader_domain.brain_pack import RegimeBucket
+-from trader_domain.learn_gate import DAY_NS, GatePolicy, PairedEpisode, evaluate_study, paired_x
++from trader_domain.learn_adapt import ParamSpec
++from trader_domain.learn_gate import (
++    DAY_NS,
++    GatePolicy,
++    GridPoint,
++    LoosenEvidence,
++    PairedEpisode,
++    evaluate_study,
++    paired_x,
++)
+ from trader_domain.learn_seq import EbEProcess, ELondBudget
+ from trader_domain.learn_stats import LEARN_CTX, Z90, bounds, quantize
++from trader_domain.learn_vocab import Direction
+ 
+ D = Decimal
+ _SIZES: Final = active_world_sizes()
+@@ -365,6 +375,13 @@ def _policy() -> GatePolicy:
+         trim=D("0.05"),
+         max_excluded_share=D("0.30"),
+         stress_multiple=D(2),
++        s2_min_trades=50,
++        s2_min_n_eff=40,
++        s2_min_days=2,
++        s2_cs_alpha=D("0.05"),
++        s2_cs_lower_floor=D("-0.05"),
++        s2_slippage_multiple=D("1.5"),
++        s2_frequency_band=D("0.5"),
+     )
+ 
+ 
+@@ -396,9 +413,25 @@ def _verdict_log_e(pairs: list[tuple[Decimal, Decimal]]) -> Decimal:
+         policy=_policy(),
+         budget=ELondBudget(alpha=_FDR_ALPHA),
+         overlap_lags=0,
+-        neighbour_centres=(D("0.1"), D("0.1")),
+-        long_mean=D("0.1"),
+-        recent_mean=D("0.1"),
++        evidence=LoosenEvidence(
++            grid_point=GridPoint(
++                spec=ParamSpec(
++                    name="entry.z_min",
++                    lo=D(0),
++                    hi=D(1),
++                    grid_step=D("0.1"),
++                    default=D(0),
++                    direction_when_raised=Direction.TIGHTEN,
++                    frequency_proxy=False,
++                ),
++                value=D("0.5"),
++            ),
++            neighbour_centres=(D("0.1"), D("0.1")),
++            long_mean=D("0.1"),
++            recent_mean=D("0.1"),
++            change_point=None,
++            estimate_share=D(0),
++        ),
+     )
+     assert verdict.alpha_j == _ALPHA_1
+     return verdict.log_e
+-- 
+2.56.0.windows.3
+

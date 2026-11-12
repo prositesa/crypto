@@ -563,5 +563,65 @@
   "pregate": "GREEN (static), rc=0, base 55aca9e59, HEAD 3cb79529a, 2 changed .py files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_portal_wire_schema.py\"]. The focused Docker leg it prints was not run, as instructed: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_portal_wire_schema.py (from a dedicated detached worktree at 3cb79529a, lesson 73), plus leg B.",
   "summary": "New pure L0 module src/trader_domain/portal_wire_schema.py. portal_wire_schema() builds one JSON document. Everything in it is derived from admin_wire; nothing is restated by hand, and admin_wire.py was not edited. It contains:\n- one $defs holding every Pydantic-derived model/enum schema, plus PortalRequest and PortalReply (discriminated unions on verb). Every $ref points into this $defs.\n- x-portal: dialect \"draft 2020-12\", schema_version 1, wire_version 1, and per-verb pins for all 34 PortalVerb values (kind, sorted peers, confirmation, answered_by read/done/stream/deferred). It also holds the deferred map (verb -> owning task) and the PortalRefusalCode list.\n- $id urn:trader:portal-wire:v1.\nexport_portal_wire_schema() returns a frozen PortalWireSchemaExport(data, sha256). data is canonical_json.canonical_bytes: sorted keys, ASCII, no timestamps. The module does not import portal_stream or portal_rows. It holds no remote URL literal: the JSON Schema $schema URL tripped the SCOPE-URL tripwire (measured), so the dialect is named instead.\n\nTests (tests/unit/domain/test_portal_wire_schema.py, 16 tests):\n- Determinism and canonical form.\n- EXPORT_SHA256 pin cd1d84ba5ecabcaa4b175d0899bc6a2b07eeac05866f4390adf9aa31b7b63db4. It changes whenever admin_wire's portal models change.\n- Every $ref resolves.\n- A minimal in-test validator over exactly the keywords the export uses. It refuses unknown keywords. jsonschema is locked only in deps/locks/shim.lock, so it is not used.\n- Five controls run on frames from the real encode_portal_request / encode_portal_reply: request validation, reply validation (every read verb, done verb and refusal code), negative controls, deferred verbs absent from the union, and pins against PORTAL_VERB_SPECS.\n- Document mutants that turn their control RED: verb dropped, peer changed or widened, RATE_CAPPED/LIMIT missing, audit.tail smuggled into the union, open objects, lost limit bound, confirmation changed.\n- Two source mutants built by exec of an edited copy of the real module: peers widened, deferred map dropped.\nSample payloads are reused from test_admin_wire_portal_schemas.",
   "blockers": []
+ },
+ "review:p17:r2:p17-stream-envelope-r2a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_stream.py",
+    "issue": "The two descriptions of seq do not agree. The module docstring says seq rises by exactly one per frame within a connection, starting at hello. But resume_plan compares the Last-Event-ID seq against current_seq, 'the last seq the server has sent', and sets hello_seq = current+1. That is a counter across connections. If a later sse.py keeps one counter per connection, a correct resume after a long connection is reported as AHEAD_OF_SERVER. If it keeps one global counter per epoch, the frames of several tabs share it, and accept_next sees GAP on every tab. The outcome is always SNAPSHOT_THEN_DELTAS, so only the reason and hello_seq are affected, and behaviour stays safe. The contract is still unclear for the later sse.py.",
+    "fix": "State in the docstring which one it is, for example: seq is one counter per epoch, the server never lets two connections share it, and each connection's hello takes resume_plan(...).hello_seq. Or rename current_seq so it says which counter it means. Add one test that pins the chosen meaning."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_stream.py",
+    "issue": "The closed StreamTopic set (account/orders/fills/positions/risk/notify/marks/book) is not traceable to PLAN FN2. FN2 also needs live data for the status strip and the live-state chip (recon, clock, brains, learning state), and no topic carries it. DeltaFrame also has no row-key field and no way to remove a row, so how a client merges 'changed rows' (and how a row disappears) is not part of the shared contract.",
+    "fix": "Cite where each topic comes from, or record that the set is provisional until the FN2 shell routes exist. Document that a removal or re-key always comes as a snapshot, or add a key field name to the delta contract."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_stream.py",
+    "issue": "client_dead raises ValueError when now_ms < last_received_ms (a client clock that steps back). AgeState itself models this case as FUTURE. A client adapter that ports this decision has to catch the exception or crash, and the docstring does not say how the 'no connection' banner should treat that case.",
+    "fix": "Either document that the caller must treat the refusal as dead or reconnect, or return a value based on AgeState FUTURE (greyed) and cover it with a test and a mutant."
+   }
+  ],
+  "tests_rerun": "The import-origin proof points into the worktree (src/trader/__init__.py). Pre-gate run against base 55aca9e59: GREEN (static). Affected set: tests/architecture plus tests/unit/domain/test_portal_stream.py. The subject test file passed in full: 57 tests, all real-module and mutant controls; the rig execs the real source with unique anchors and has an unchanged-copy positive control, plus combined-fault checks for lesson 46. The combined run of tests/architecture and the subject file ended with 1331 passed, 3 failed and 131 errors. I measured why, and none of these involve the two new files. The 3 failures in test_venue_static, the Binance-scoped mapping cases, are ModuleNotFoundError: no module named 'fcntl'; these Linux-only modules do not load on the Windows host. The errors come from tmp_path setup: PermissionError [WinError 5] when creating the basetemp directory, which happened with three different basetemp paths. The architecture tests that did run passed, the SCOPE-STREAM tripwires among them. tests/architecture should still be confirmed on the Linux leg, through the receipt runner from a detached worktree."
+ },
+ "review:p17:r2:p17-wire-jsonschema-r2c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_wire_schema.py",
+    "issue": "The schema is exported in pydantic mode=\"validation\". Replies are produced by the server's serializer, and the TS adapter will validate the replies it receives, so mode=\"serialization\" is the semantically right shape for PortalReply. Today the two modes are identical for these models: the real encode_portal_reply frames validate against the export. A later alias, computed field or serializer would make them diverge silently.",
+    "fix": "Derive PortalReply with mode=\"serialization\", or add a test asserting validation==serialization schema for the reply union."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_wire_schema.py",
+    "issue": "The document uses draft 2020-12 prefixItems and the OpenAPI-style discriminator.mapping. The dialect is named only in a non-standard x-portal.dialect field (no $schema, because of SCOPE-URL). A stock browser validator would run it as draft-07 and silently ignore prefixItems. Ajv in strict mode also rejects 'discriminator' with 'mapping' and the unknown root 'x-portal'. The future adapter must handle this explicitly.",
+    "fix": "Document this in the module docstring for the TS adapter round: use Ajv2020, put discriminator/x-portal in a strict-mode allow-list, and enforce oneOf. Alternatively, strip the annotation-only keywords in a consumer-facing view."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_wire_schema.py",
+    "issue": "as_of_utc_ns (maximum 9223372036854775807) and other int64 nanosecond fields exceed the JS Number.MAX_SAFE_INTEGER. Current nanosecond timestamps already exceed 2^53, so a browser JSON.parse loses precision. This is inherited from admin_wire, but the export gives the TS consumer no marker of it.",
+    "fix": "Record this for the FN0 adapter round: integers above 2^53 need a BigInt-aware parse, or an x-portal note listing the int64 fields. Do not change admin_wire in this slice."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_wire_schema.py",
+    "issue": "Two gaps in the in-test validator. (1) It uses Python re.search, where '$' also matches before a trailing newline. That is laxer than ECMA-262 and pydantic-core semantics, so a value like 'abc\\n' passes the test validator. (2) 'additionalProperties' is listed as implemented but is handled only when it is False; a schema-valued additionalProperties would be silently accepted. Neither occurs in today's export, and no current control depends on them.",
+    "fix": "Use re.fullmatch-free ECMA semantics, e.g. re.search(pattern, value) plus an explicit check that the value contains no newline, or replace '$' with '\\Z'. Make the validator raise SchemaKeywordError unless additionalProperties is a bool."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_wire_schema.py",
+    "issue": "check_pins rebuilds the expected per-verb pins with the same algorithm as the module (a mirror _answered_by plus sorted peers). The peer, confirmation and dropped-verb mutants show it bites. Still, a shared mistake in the derivation, such as a wrong set membership, would not be caught independently.",
+    "fix": "Optionally add a few literal spot pins, e.g. that market.watch has peers [0] and answered_by done, and that live.ladder.unfreeze is deferred to its owning task."
+   }
+  ],
+  "tests_rerun": "I ran everything at HEAD 3cb79529a44f15ceb18c35d6819fd3dea75c0e33 (branch claude/p17-wire-jsonschema-r2c) on the Windows host.\n\nImport origin: trader resolves into this worktree, src/trader/__init__.py.\n\ntests/unit/domain/test_portal_wire_schema.py: 16 passed.\n\ntests/architecture together with the new file: 3 failed, 1290 passed, 131 errors. All of them are pre-existing Windows host limitations that the diff does not touch. For example, test_venue_static imports trader.store.writer_lock, and that raises ModuleNotFoundError: No module named 'fcntl'. None of the failures involves portal_wire_schema.\n\nThe diff touches only the two owned new files. admin_wire.py is unchanged, and the module imports neither portal_stream nor portal_rows. jsonschema is locked only in deps/locks/shim.lock, which matches the author's claim.\n\nI inspected the export: it uses only the keywords the validator implements, and its types are array, boolean, integer, null, object and string.\n\nThe pre-gate (pregate.py --base 55aca9e5) is still running in the background, and its output was not yet available when this review ended. It is therefore not verified here."
  }
 }

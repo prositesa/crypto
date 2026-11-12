@@ -306,10 +306,19 @@
      "status_summary": "Lane claude/p10-lane at 8ec06a86a = merge-base b11b12252 with main + OP2 (a9370f8d9..33799a53b, not on main) + round 1. Round 1 merged: OP6-R part 1 (52e1eeb33 / 91d948566) and OP7-R (8ec06a86a / ac3272c0f). Main has not changed any P10 L0 file since b11b12252. git diff b11b12252 HEAD shows changes only in risk_intent.py and risk_verify.py, so a later OP2 merge to main has a risk_verify conflict to resolve.\n\nMeasured on the lane head, these OP6-R items (PLAN LR-1..LR-10) are still open:\n- B2_SEMANTICS is still refused: plan_vocab.py:383, :1479-1485, with docstrings at :38 and :1534 (LR-1).\n- brain_outputs.py:143 and :382 still say \"mean\"; brain_pack.py:17 still says \"the volume ratio\" (LR-1 ADDENDUM).\n- C6 and S5 are still unpinned (plan_vocab.py:611, :640-641, UNPINNED_REF_KINDS :698-703). S5 without a ref is still accepted (LR-2).\n- _only_labelled at plan_vocab.py:975 still ignores S11 (LR-6).\n- plan_eval still ages cross sides: fresh_last at :1179/:1247, and first_memory \"fresh\" at :1254-1266, with the same rule in oracle fraction_eval.py:811-823 (LR-5 / LR-3 R-1).\n- There is no FRACTION<->BPS x10,000 read for V7 (LR-7 item 4(a)).\n\nThe OP7-C pieces are not built: the S5 Donchian producer and the knowledge ADOPT zero-weight features. scan_features.py:86-88 says they are absent.\n\nPhase 10 as a whole is far from exit. OP1, OP3-OP5 and OP8-OP14 are not started and blocked (Phase 5/6 closure, LE2 in held PR44, OP4/PR43, keys.py, B16/B17). OP6/OP7 completion is blocked on LE2 Pa"
     },
     {
+     "blockers": [
+      "tests/unit/brain is not verified on this Windows host. Four files fail at collection on the Linux-only fcntl import. test_attest_client fails on the missing asyncio.open_unix_connection. The rest of the run stalled with no CPU progress and was killed with no result line. The early failures and the stall were not identified, so tests/unit/brain is owed on the Linux focused leg. The brain-file changes in this slice are docstrings only.",
+      "Python child processes here can write only inside the worktree: they are refused write access to the scratchpad, and their temp folder resolves into the worktree. So the mutation copy was made and edited by PowerShell and pytest ran there with -s. A killed host run left tmp* folders in the worktree; they were gone when checked, but they made the first pre-gate run RED as not clean.",
+      "The pre-gate's Docker focused leg (run_with_receipt.py --leg A over the 10 affected paths) and the router legs were not run, as instructed. They are still required before any merge."
+     ],
+     "branch": "claude/p10-op6r-vocab-r2a",
+     "head_sha": "5b427cbbc700f59355986c4fadb62349a67480f9",
+     "host_tests": "These are host (Windows) results only (lesson 80). The import origin was proved first: trader resolved to the worktree's src/trader/__init__.py.\n\n(1) tests/unit/trigger plus tests/architecture/test_plans_static.py: \"632 passed in 155.07s (0:02:35)\".\n\n(2) The rest of the pre-gate affected set that runs on Windows: tests/unit/risk/test_op2_fast_budget.py, tests/integration/brain/test_replay_scores.py and tests/unit/brain/test_outputs.py, test_pack.py and test_targets.py: \"579 passed in 34.30s\".\n\n(3) The whole of tests/unit/brain does not run on this host:\n- Four files fail at collection with \"ModuleNotFoundError: No module named 'fcntl'\" (Linux-only import): test_cli_parsers, test_fixture_conformance, test_journal, test_provider_book.\n- With those four skipped, the run printed several F's and then stalled with no CPU progress for more than 60 minutes. I killed it, so it has no result line.\n- One failure was isolated: test_attest_client.py::test_missing_trusted_endpoint_stays_held_before_any_connection, \"AttributeError: module 'asyncio' has no attribute 'open_unix_connection'\" (missing on Windows); that run ended \"1 failed, 161 passed in 15.95s\". This is a Windows limit. The brain-file changes in this slice are docstrings only.\n- The other early failures and the stall were not identified. tests/unit/brain is still owed on the Linux leg.\n\n(4) Mutation table, run on a scratch copy outside the worktree with tests test_plan_vocab.py and test_plan_eval_inputs.py. Unmutated copy: \"321",
      "label": "build:p10:r2:p10-op6r-vocab-r2a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d7a6e282-1aa-5",
-     "worktree_exists": true
+     "pregate": "PREGATE GREEN (static) on the clean committed HEAD 5b427cbbc, --base 8ec06a86aa1cc74a0a028583cd3bfab4cb9ae8e4.\n\nThe first attempt was RED only because the tree was not clean: two tmp* folders left by my host brain run, which I killed. They were gone when checked, and the rerun was GREEN.\n\nPREGATE-AFFECTED: tests/architecture, tests/integration/brain/test_replay_scores.py, tests/unit/brain, tests/unit/risk/test_op2_fast_budget.py, tests/unit/trigger/support, tests/unit/trigger/test_arming.py, test_plan_eval_goldens.py, test_plan_eval_inputs.py, test_plan_vocab.py and test_trigger_properties.py.\n\nThe Docker focused leg it prints was NOT run, as instructed: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A -- <those 10 paths>.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "OP6-R part 2a (the vocabulary half of LR-1, LR-2 and LR-6) is in the product L0 code and in the oracle's validators, with the kind table re-pinned.\n\nLR-1: plan_vocab._b2_volume now turns a B2 VOLUME_RATIO into V1 GE ratio_min. The tf is the B2 timeframe (1m, 5m, 15m or 1h) and window_s is one bar of it. A timeframe of NONE or a ratio that is not a decimal gives B2_FIELD.\n- FaultCode.B2_SEMANTICS is removed. Before removing it I checked with git grep: outside plan_vocab and its two rewritten tests, no fixture, data file or persisted refusal spells it.\n- The two brain_outputs.py docstrings now say \"the median quote volume of the 60 closed bars before it\".\n- brain_pack.py:17 now calls vol_ratio \"the volatility ratio\" (the LR-1 addendum).\n\nLR-2, C6: its refs are SESSION_REFS, the values of market_models.SessionType minus UNKNOWN. plans_static rule PLN-1 forbids only network, process and entropy modules, so this import is allowed. A test spells the five tokens separately and pins them equal to SessionType minus UNKNOWN.\n\nLR-2, S5: tf and ref are now REQUIRED, with refs {UP, DOWN}.\n- A new set, REFS_WITHOUT_PRODUCER = {S5}, is added into UNPINNED_REF_KINDS, and _text_faults refuses any ref of a kind in that set.\n- So S5 without a ref gives REF_REQUIRED, and S5 IS UP or IS DOWN gives REF_NOT_FOR_KIND.\n- S5 stays in DATA_PRICE_KINDS, so a refused S5 trigger never reports NO_DATA_PRICE_PREDICATE.\n- The module docstrings are updated.\n\nLR-6: _only_labelled now also counts as a market co"
     },
     {
      "blockers": [],
@@ -331,6 +340,12 @@
      "label": "review:p10:r2:p10-op7c-donchian-r2b",
      "state": "DONE",
      "verdict": "CLEAN"
+    },
+    {
+     "label": "review:p10:r2:p10-op6r-vocab-r2a",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d7a6e282-1aa-8",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
@@ -875,8 +890,105 @@
     },
     {
      "label": "plan:p11:r3",
+     "lane_head": "1274fefe648b639d96e3e0e2f4eaa26a2fe99ef8",
+     "no_more_buildable_work": false,
+     "remaining": [
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "OP17 L0 review bridge: ReviewV1 bytes plus ReviewPackIndex become review.ReviewReply/ReviewedPosition (refusal means no answer, i.e. HOLD), a review_index_of(batch, pack_ref) built from ReviewPosition snapshots, and a ReviewSink adapter that takes an injected apply port (no trader.positions import, per AR-P-10-PLANS)"
+      },
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "OP17 MANAGE pack content (L0): per-position M§22 fields (thesis, entry, R, MFE/MAE, ExitProfile, structure, momentum, liquidity, volatility, funding, OI, opposing signals, regime at entry and now, BTC state) as canonical JSON with pack_sha256, and a ReviewPackIndex that agrees with it"
+      },
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "OP18 recorder from management outcome to TrainingExample fields (TradePath mfe/mae with times, barrier label, entry_to_stop_window_ms, exit_source, partials, funding paid/received, protection incident refs) built from ManageState/ManagementRecord, without editing learn_records.py"
+      },
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "OP18 host fault campaign: a fault-injecting fake ManagementExecutionPort (latency 0.3-2 s, 429/503 bursts, -2021 on stop placement, 30 s stream gap, slippage x10) driving PositionManager over SYNTHETIC worst-intrabar crash shapes, checking the OP18 assertions that can be checked at port level"
+      },
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "OP18 Trading Center management-state read view (L0 projection of ManagementRecord/ManageState, no balance field) for Phase 17"
+      },
+      {
+       "blocked_by": "trader.agent.brain/* and src/trader_domain/brain_wire.py are changed on open Codex branches (codex/p5-native-contract-price, codex/p5-store-health, codex/p5-native-paper-plans); the brain lead's review is required",
+       "state": "BLOCKED",
+       "task": "OP17 brain side: the ReviewV1 provider call, the MANAGE pack wired in trader.agent.brain, role POSITION_MANAGER, FAST_REVIEW/MANAGE CallPurpose"
+      },
+      {
+       "blocked_by": "Root-owned composition (src/trader/sys/service/app.py, execution_bootstrap.py) and tests/architecture/rules/scope.py are on open branches; P5 E12 protection and HO11-01..03 must be on main",
+       "state": "BLOCKED",
+       "task": "OP16 ExitEngine Core wiring: one per core, the manage_action journal repo, the SYSTEM decision record, the PHASE_11_GRANTS SCOPE-LATER row, the concrete ReviewSink into PositionManager.handle(REVIEW)"
+      },
+      {
+       "blocked_by": "P5 E12 and the src/trader/execution/* files (oms.py, protection.py, engine.py, guard.py) are on 11+ open Root/Codex branches; Phase 5 is not closed",
+       "state": "BLOCKED",
+       "task": "OP16 goldens on SimExchange through the real ExecEngine (one per action, the replace-gap campaign, KS-01 inverse)"
+      },
+      {
+       "blocked_by": "needs real archive data on the router (trader-vps /data/archive); the lane allows no router access, and the plan forbids data.binance.vision and downloads",
+       "state": "BLOCKED",
+       "task": "OP18 real crash days X-M1/X-M2/X-M3 from 1m klines and markPriceKlines"
+      },
+      {
+       "blocked_by": "P5 E19 real-kill harness (unfinished Phase 5 item) plus container and native runs",
+       "state": "BLOCKED",
+       "task": "OP18 kill points TP-D/TP-E/TP-F and the 24 h power-cut day with 3 router reboots"
+      },
+      {
+       "blocked_by": "router native runs (trader-test) are not part of this lane",
+       "state": "BLOCKED",
+       "task": "OP15/OP16/OP18 arm64 acceptance, thorough 10k-example property run, container run"
+      },
+      {
+       "blocked_by": "needs OP18 acceptance (ROADMAP rows 127-130)",
+       "state": "BLOCKED",
+       "task": "OP-H1..OP-H4 hardening adversaries"
+      },
+      {
+       "blocked_by": "needs OP-H1..H4 (ROADMAP row 131)",
+       "state": "BLOCKED",
+       "task": "OP-H5 mutation testing"
+      },
+      {
+       "blocked_by": "OP-H5 plus a user act",
+       "state": "BLOCKED",
+       "task": "OP-V Phase 10-11 verifier: the user runs ctl plans/manage/bench and approves"
+      }
+     ],
+     "state": "DONE",
+     "status_summary": "Lane head 1274fefe6 holds rounds 1 and 2. The OP15 L0 work is built on host:\n- manage_vocab/manage_eval with goldens for PM-1 to PM-9.\n- PM-1 bound to P4's liquidation function (manage_liquidation), with the M10-43 recompute after funding (manage_facts.funding_recomputed).\n- PM-7 and PP-9 bound to P4 BookMetrics (manage_cluster).\n- ParamSpecs for the manage.* keys (manage_params).\n- ExitProfile fixed at entry (manage_entry).\n- Property file 3: test_position_properties.py and test_position_properties_bound.py cover PP-1 to PP-9.\n- All of M10-29 to M10-44 are named in tests/unit/position.\n\nFor OP16, positions/manager.py (PositionManager, from PR28) runs management through ports, with exit-scenario goldens (r1d). For OP17, plans/review.py (ReviewDue queue, from PR28) and manage_review.py (ReviewV1 parser and validator, r2b) exist. For OP18, manage_campaign.py has the worst-intrabar mark path and a SYNTHETIC X-M4 cascade through PositionManager (r2d).\n\nNot built yet:\n- The bridge from ReviewV1 bytes to review.ReviewReply and the ReviewSink path. The architecture contract AR-P-10-PLANS (tests/architecture/rules/contracts.py:672-684) forbids trader.plans from importing trader.positions, so the concrete sink into PositionManager is service composition, which is Root's.\n- The MANAGE pack content.\n- An OP18 recorder that turns management state into TrainingExample fields (learn_records.py:520-720 already has TradePath, TradeTiming.entry_to_stop_window_ms, FrozenContext.regime_entry/ex"
+    },
+    {
+     "label": "build:p11:r3:p11-review-bridge-r3a",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-19",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-20",
+     "worktree_exists": true
+    },
+    {
+     "label": "build:p11:r3:p11-manage-pack-r3b",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-21",
+     "worktree_exists": true
+    },
+    {
+     "label": "build:p11:r3:p11-training-record-r3c",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-22",
+     "worktree_exists": true
+    },
+    {
+     "label": "build:p11:r3:p11-fault-campaign-r3d",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-23",
      "worktree_exists": true
     }
    ],
@@ -1480,10 +1592,13 @@
      "worktree_exists": true
     },
     {
+     "findings": [
+      "MINOR: The new per-fill Fill.order_kind/liquidity, which now drives fill_path and the fee leg, is asserted at fill level only on the protect_position TP+stop golden and the MARKETABLE audit row. Two kind-collapse mutants measured on e5c58c709 both SURVIVE (26 passed each): (a) resting_limit_t0 passes OrderKind.RESTING_LIMIT to _RuleA, so a GTX order's fills audit as FM2/T0/RESTING_LIMIT/... while the out",
+      "MINOR: fill_audit_record and FillResult.fill_path take a raw index and use Python sequence indexing, so a negative index such as -1 is silently accepted and produces an audit row for the last fill. The index is also not tied to the separate sequence argument."
+     ],
      "label": "rereview:p12:r2:p12-fill-model-r2a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_fa724d37-ce8-17",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     }
    ],
    "branches_on_origin": {
@@ -3351,16 +3466,26 @@
      "worktree_exists": true
     },
     {
+     "findings": [
+      "MINOR: The two descriptions of seq do not agree. The module docstring says seq rises by exactly one per frame within a connection, starting at hello. But resume_plan compares the Last-Event-ID seq against current_seq, 'the last seq the server has sent', and sets hello_seq = current+1. That is a counter across connections. If a later sse.py keeps one counter per connection, a correct resume after a long c",
+      "MINOR: The closed StreamTopic set (account/orders/fills/positions/risk/notify/marks/book) is not traceable to PLAN FN2. FN2 also needs live data for the status strip and the live-state chip (recon, clock, brains, learning state), and no topic carries it. DeltaFrame also has no row-key field and no way to remove a row, so how a client merges 'changed rows' (and how a row disappears) is not part of the sha",
+      "MINOR: client_dead raises ValueError when now_ms < last_received_ms (a client clock that steps back). AgeState itself models this case as FUTURE. A client adapter that ports this decision has to catch the exception or crash, and the docstring does not say how the 'no connection' banner should treat that case."
+     ],
      "label": "review:p17:r2:p17-stream-envelope-r2a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d49ea557-ade-12",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     },
     {
+     "findings": [
+      "MINOR: The schema is exported in pydantic mode=\"validation\". Replies are produced by the server's serializer, and the TS adapter will validate the replies it receives, so mode=\"serialization\" is the semantically right shape for PortalReply. Today the two modes are identical for these models: the real encode_portal_reply frames validate against the export. A later alias, computed field or serializer would",
+      "MINOR: The document uses draft 2020-12 prefixItems and the OpenAPI-style discriminator.mapping. The dialect is named only in a non-standard x-portal.dialect field (no $schema, because of SCOPE-URL). A stock browser validator would run it as draft-07 and silently ignore prefixItems. Ajv in strict mode also rejects 'discriminator' with 'mapping' and the unknown root 'x-portal'. The future adapter must hand",
+      "MINOR: as_of_utc_ns (maximum 9223372036854775807) and other int64 nanosecond fields exceed the JS Number.MAX_SAFE_INTEGER. Current nanosecond timestamps already exceed 2^53, so a browser JSON.parse loses precision. This is inherited from admin_wire, but the export gives the TS consumer no marker of it.",
+      "MINOR: Two gaps in the in-test validator. (1) It uses Python re.search, where '$' also matches before a trailing newline. That is laxer than ECMA-262 and pydantic-core semantics, so a value like 'abc\\n' passes the test validator. (2) 'additionalProperties' is listed as implemented but is handled only when it is False; a schema-valued additionalProperties would be silently accepted. Neither occurs in toda",
+      "MINOR: check_pins rebuilds the expected per-verb pins with the same algorithm as the module (a mirror _answered_by plus sorted peers). The peer, confirmation and dropped-verb mutants show it bites. Still, a shared mistake in the derivation, such as a wrong set membership, would not be caught independently."
+     ],
      "label": "review:p17:r2:p17-wire-jsonschema-r2c",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d49ea557-ade-13",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     }
    ],
    "branches_on_origin": {
@@ -5367,10 +5492,19 @@
      "summary": "New pure kernel src/trader/agent/brain/readviews.py builds four of the admin read projections from replayed journal entries. It does no I/O, reads no clock and reads no settings. The views are taken at an exchange-time as_of_ms, never host time. VIEW_VERBS lists them, and a test checks they are a subset of brain_adminwire.READ_VERBS.\n\n- scoreboard_view gives the latest SCORE record per learning cell (score.as_of_ms <= as_of). It also gives aggregates per (provider, role, target version, horizon): counts are summed, mean Brier and log-loss are weighted by each cell's scored rows (FORECAST plus ABSTAIN), and the hit rate is summed hits over summed FORECAST rows. Last, it gives the latest WEIGHT_SNAPSHOT per pool. Weights are only what the journaled snapshots hold, and rows are sorted by enum values, never by vendor name.\n- calibration_view gives the latest CALIBRATION_SNAPSHOT.\n- log_view returns the PREDICTION, CANDIDATE and DECISION records themselves (structured fields only). Each is joined to its CYCLE_STARTED boundary, v1 or v2. Order is by content: cycle boundary, then PREDICTION, CANDIDATE, DECISION, then symbol, horizon, id and the record's canonical sha256. A prediction is visible once its receipt_exch_ms <= as_of; a candidate or decision once its cycle boundary is. limit returns the newest rows (1..4096, default 512) and visible gives the total.\n- status_view gives the latest PROVIDER_STATE per (provider, account) with its M§80 tile from book_display. Because these tr"
     },
     {
+     "blockers": [
+      "Docker focused legs A and B for the pre-gate affected set have not been run; the instructions said not to run them here.",
+      "Not done in this slice, for whoever owns it: parse_output does not check an answer's round against the round proven from its request id (brain_ids.request_id_of / discussion.answer_round). Round-2 answers are also not required to name any peer_refs. Neither was in the slice.",
+      "tests/unit/brain/data/README.md (not mine to edit) still describes the B9 append as a future task. A one-line update can go with a later docs change."
+     ],
+     "branch": "claude/p09-advisor-critiques-r2b",
+     "head_sha": "8f29f627297ab9888fead62208092b8583cbd137",
+     "host_tests": "Import origin checked first: trader and trader_domain both load from this worktree's src. Slice host paths plus the two digest-pin files (test_outputs, test_advisor_critiques, test_output_properties, test_output_check, test_discussion_material, test_ensemble_determinism, test_records): \"591 passed in 43.95s\". Mutant run (_critique_fault patched to return None): \"7 failed, 29 passed in 2.16s\", so all 7 rule tests go RED. Broader host run over the pre-gate affected set without tests/architecture (tests/unit/brain, the three safebox/attestd files, tests/unit/trigger/test_plan_vocab.py): \"18 failed, 3406 passed, 9 skipped, 155 errors in 263.43s\". All 18 failures are in tests/unit/brain/test_env.py (14) and test_link_client.py (4). I checked only one test from each file on base 4d99736c9 and it fails there too; the other 16 were not run on base. The errors are Linux-only problems: fcntl collection, ImportErrors at collection, and the basetemp WinError 5. An earlier host run that included tests/architecture also showed many Windows-only collection errors there. This is host evidence only (lesson 80).",
      "label": "build:p09:r2:p09-advisor-critiques-r2b",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-11",
-     "worktree_exists": true
+     "pregate": "GREEN (static) on head 8f29f6272 with --base 4d99736c9184055370ede09994d6c979f09d3f9a: \"PREGATE GREEN (static)\", 4 changed files (3 .py). Affected set: tests/architecture, tests/safebox/attestd/test_protocol.py, tests/safebox/attestd/test_render.py, tests/safebox/attestd/test_spawn_profile.py, tests/unit/brain, tests/unit/trigger/test_plan_vocab.py. NOT RUN, as instructed: the focused Docker leg it prints, `run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- <those 6 paths>`, plus leg B.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "AdvisorV1 (brain.advisor.v1) now has three new fields added at the end:\n- `round`: an integer from 1 to 2, default 1.\n- `peer_refs`: up to 8 refs of at most 40 characters, default empty.\n- `critiques`: up to 8 `Critique {ref, agree: StrictBool, reason}`, default empty. `reason` is cleaned free text of at most 300 characters and is listed in `Critique.free_text`.\n\nBecause the fields have defaults, every existing B2 answer still validates as a round-1 answer. That includes pack_builders.advisor_answer, which I did not edit.\n\nNew validator `_critique_fault`, using the existing `_first_fault` helper:\n- a round-1 answer has no peer_refs and no critiques;\n- each peer_ref is unique;\n- each peer is critiqued at most once;\n- every critique ref is one of the peer_refs.\n\nThe portable schema lists the three properties at the end and marks them required, like every portable property, so a CLI always states them. The golden brain.advisor.v1.schema.json is rewritten from schema_bytes, and its SHA-256 pin moves to 5ef5578d16fb2ac38d662e3c6eb306c701645a081d31463cddb24d33550bfc46 in the same commit.\n\nChanges to test_outputs.py:\n- The structure test compares the pydantic model with the portable schema. It now pins the model defaults of the new fields explicitly (`APPENDED_DEFAULTS`). It checks they are the trailing properties, are absent from the model's required list and have exactly these default values, so the required-list comparison is kept rather than dropped.\n- `FREE_TEXT_FIELDS` now inc"
     },
     {
      "blockers": [],
@@ -5435,10 +5569,16 @@
      "state": "RUNNING_OR_CUT",
      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-17",
      "worktree_exists": true
+    },
+    {
+     "label": "review:p09:r2:p09-advisor-critiques-r2b",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-18",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
-    "claude/p09-advisor-critiques-r2b": "806dd599af431d78332ab98875dc2c2be34572dc",
+    "claude/p09-advisor-critiques-r2b": "8f29f627297ab9888fead62208092b8583cbd137",
     "claude/p09-debate-engine-r2c": "faaa142eb003dd938ec80ccc2de6b5d71540d149",
     "claude/p09-discussion-material-r1d": "60bb7ee8411e00f63d4bf9bde832175a1d1b4393",
     "claude/p09-family-voting-units-r1c": "6ce5cc86b1c3fea5a0d6a87794daa8b4f142b3c8",

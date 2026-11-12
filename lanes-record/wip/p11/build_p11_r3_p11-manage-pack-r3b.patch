@@ -1,0 +1,991 @@
+diff --git a/src/trader_domain/manage_pack.py b/src/trader_domain/manage_pack.py
+new file mode 100644
+index 000000000..d97d1dcca
+--- /dev/null
++++ b/src/trader_domain/manage_pack.py
+@@ -0,0 +1,486 @@
++"""The MANAGE pack of one book: the document a brain position review is asked about, its
++``pack_ref`` and ``pack_sha256``, and the ``ReviewPackIndex`` its reply is validated against (L0).
++
++"What exactly does the POSITION_MANAGER see about the open trades of one book, and which index
++does its ReviewV1 reply have to match?" ``manage_pack_of`` answers both from ONE set of rows:
++
++* per open position (plan OP17, the M§22 list): ``trade_ref``, the instrument, the side, the
++  thesis reference, the entry, R (the price distance ``d_stop`` and the open quantity), MFE and
++  MAE in R with their marks and times, the ``state_ver`` the review must answer, the ExitProfile
++  summary (the stop in force, the take-profit ladder and how many targets are used up, the
++  break-even trigger, the trail and whether its exchange order is placed, the hard time stop in
++  force and the soft one) and the caller's context records: structure, momentum, liquidity,
++  volatility, funding, OI, opposing signals, the regime at entry and now, and the BTC state;
++* each context field is a ``ContextFact`` (the caller's reading and the data reference it came
++  from) or the explicit ``UNKNOWN``: the pack invents nothing, so a fact the caller does not have
++  is written as ``"UNKNOWN"``, never filled in;
++* the document lists the M§23 exit reasons the reply may give, pinned to ``ExitCategory``.
++
++The document is written with ``canonical_json.canonical_bytes``; ``pack_sha256`` is the SHA-256
++of those bytes and ``pack_ref`` is ``content_id(PACK_REF_PREFIX, document)`` (GLOSSARY 2.13, the
++convention ``trader.plans.review`` uses for its batch references), so both follow from the bytes.
++The positions are sorted by ``trade_ref``: the same trades in any order give the same bytes.
++The ``ReviewPackIndex`` is read back from those bytes (``index_of_document``), so the validator
++checks a reply against exactly what was packed, never against a second copy of the rows.
++
++Refusals raise ``ManagePackError`` (a ``ValueError``) with a ``PackRefusalCode``: an empty trade
++set, a repeated ``trade_ref``, more positions than one reply may list
++(``manage_review.MAX_REVIEW_POSITIONS``), a closed position, a position of another book, and a
++malformed value.
++
++Readings (conservative, NOT decisions; the brain lead confirms or changes them):
++
++* MFE and MAE in R are rounded half-even to ``R_PLACES`` (an engineering bound for display: R is a
++  rational that need not end); the exact marks and times are carried next to them.
++* The soft time stop is written as ``soft_at_ns``, the first whole nanosecond at which
++  ``now >= t_fill + rho H`` holds (``manage_eval.time_stop_due``), with ``rho`` and ``mu``.
++
++Owner document: the Phase 10-11 plan of 2026-10-15 (``.cache/p10-design/PLAN.md``) task OP17
++    ("The MANAGE pack carries, per position (the M§22 list): thesis, entry, R, MFE and MAE,
++    ExitProfile, structure, momentum, liquidity, volatility, funding, OI, opposing signals, regime
++    at entry and now, BTC state") and section 6.10 (ReviewV1, ``pack_ref``); master-prompt M§22
++    and M§23; GLOSSARY 2.13 (content ids).
++Filled in: Phase 11 (AR-P-11), task OP17, the L0 pack content. The brain call and its wiring
++    (``trader.agent.brain``) are not part of this module.
++
++Pure L0: no I/O, no clock, no randomness, no float.
++"""
++
++import hashlib
++import math
++import re
++from collections.abc import Iterable, Mapping, Sequence
++from dataclasses import dataclass, fields
++from decimal import ROUND_HALF_EVEN, Decimal, Inexact, localcontext
++from enum import StrEnum
++from fractions import Fraction
++from types import MappingProxyType
++from typing import Final
++
++from trader_domain.canonical_json import (
++    CONTENT_ID_CHARS,
++    CROCKFORD_ALPHABET,
++    CanonicalJsonError,
++    canonical_bytes,
++    content_id,
++    loads_strict,
++)
++from trader_domain.exchange_models import PositionDirection
++from trader_domain.manage_eval import hard_deadline, r_multiple, risk_distance
++from trader_domain.manage_review import (
++    MAX_REF_CHARS,
++    MAX_REVIEW_POSITIONS,
++    PackedPosition,
++    ReviewPackIndex,
++)
++from trader_domain.manage_vocab import ExitCategory, ExitProfile, ManageState
++from trader_domain.risk_intent import RiskBook
++from trader_domain.venues import InstrumentKey
++
++SCHEMA: Final = "manage.pack.v1"
++"""The ``schema`` value of a MANAGE pack document."""
++PACK_REF_PREFIX: Final = "mpk_"
++"""The ``content_id`` prefix of a MANAGE pack reference (GLOSSARY 2.13 grammar)."""
++UNKNOWN: Final = "UNKNOWN"
++"""How a context field the caller does not have is written: explicitly, never filled in."""
++R_PLACES: Final = Decimal("0.0001")
++"""Engineering bound, no document id: MFE and MAE in R are rounded half-even to this step."""
++
++M23_EXIT_REASONS: Final = (
++    "THESIS_INVALIDATED",
++    "REGIME_CHANGE",
++    "TARGET_REACHED",
++    "MOMENTUM_EXHAUSTION",
++    "REVERSAL",
++    "RISK_INCREASE",
++    "LIQUIDITY_CHANGE",
++    "BETTER_OPPORTUNITY",
++    "PORTFOLIO_RISK",
++    "EMERGENCY",
++)
++"""Master-prompt M§23, verbatim and in its order; must equal ``ExitCategory`` (checked below)."""
++
++if tuple(category.value for category in ExitCategory) != M23_EXIT_REASONS:
++    raise RuntimeError("manage_pack's M§23 exit reasons differ from manage_vocab.ExitCategory")
++
++DOCUMENT_KEYS: Final = ("schema", "book", "as_of_ns", "exit_reasons", "positions")
++POSITION_KEYS: Final = (
++    "trade_ref",
++    "instrument",
++    "side",
++    "thesis_ref",
++    "state_ver",
++    "entry",
++    "r",
++    "mfe",
++    "mae",
++    "exit_profile",
++    "context",
++)
++CONTEXT_KEYS: Final = (
++    "structure",
++    "momentum",
++    "liquidity",
++    "volatility",
++    "funding",
++    "oi",
++    "opposing_signals",
++    "regime_at_entry",
++    "regime_now",
++    "btc_state",
++)
++"""The context records of plan OP17, in its order (the document sorts its keys anyway)."""
++
++_TRADE_REF: Final = re.compile(f"trd_[{CROCKFORD_ALPHABET}]{{{CONTENT_ID_CHARS}}}")
++_REF: Final = re.compile(r"[!-~]+")
++
++
++class PackRefusalCode(StrEnum):
++    """Why a MANAGE pack is not built."""
++
++    EMPTY = "EMPTY"
++    DUPLICATE_TRADE = "DUPLICATE_TRADE"
++    TOO_MANY_POSITIONS = "TOO_MANY_POSITIONS"
++    CLOSED_POSITION = "CLOSED_POSITION"
++    BOOK_MISMATCH = "BOOK_MISMATCH"
++    MALFORMED = "MALFORMED"
++    """A value outside the pack's grammar, or a document that does not read back."""
++
++
++class ManagePackError(ValueError):
++    """A MANAGE pack is refused; ``code`` says why."""
++
++    def __init__(self, code: PackRefusalCode, detail: str) -> None:
++        super().__init__(f"{code.value}: {detail}")
++        self.code = code
++
++
++def _malformed(detail: str) -> ManagePackError:
++    return ManagePackError(PackRefusalCode.MALFORMED, detail)
++
++
++def _is_ref(value: object) -> bool:
++    return (
++        type(value) is str
++        and len(value) <= MAX_REF_CHARS
++        and _REF.fullmatch(value) is not None
++    )
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class ContextFact:
++    """One context record the caller supplies: its reading (a bounded printable token, in the
++    caller's own words, for example ``HIGHER_LOWS`` or ``0.00012``) and the data reference it
++    came from (a review may cite it in ``data_used``).
++
++    Raises:
++        ManagePackError: MALFORMED, a reading or reference outside the printable bound.
++    """
++
++    reading: str
++    data_ref: str
++
++    def __post_init__(self) -> None:
++        if not (_is_ref(self.reading) and _is_ref(self.data_ref)):
++            raise _malformed("a context fact is a printable reading and data reference")
++
++
++class Unknown(StrEnum):
++    """The explicit absence of a context fact."""
++
++    UNKNOWN = UNKNOWN
++
++
++Context = ContextFact | Unknown
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class PositionContext:
++    """The caller's context records of one position (plan OP17); each one known or UNKNOWN.
++
++    Raises:
++        ManagePackError: MALFORMED, a field that is neither a ``ContextFact`` nor UNKNOWN.
++    """
++
++    structure: Context
++    momentum: Context
++    liquidity: Context
++    volatility: Context
++    funding: Context
++    oi: Context
++    opposing_signals: Context
++    regime_at_entry: Context
++    regime_now: Context
++    btc_state: Context
++
++    def __post_init__(self) -> None:
++        for field in fields(self):
++            value: object = getattr(self, field.name)
++            if not (type(value) is ContextFact or value is Unknown.UNKNOWN):
++                raise _malformed(f"context {field.name} is a ContextFact or UNKNOWN")
++
++
++def unknown_context() -> PositionContext:
++    """A context in which the caller knows nothing: every record is UNKNOWN."""
++    return PositionContext(**dict.fromkeys(CONTEXT_KEYS, Unknown.UNKNOWN))
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class PackPosition:
++    """One position offered to the pack: its book, trade, instrument, thesis reference, the
++    profile fixed at entry, the current management state, whether it is closed, and its context.
++
++    Raises:
++        ManagePackError: MALFORMED, a value of the wrong type or outside its grammar.
++    """
++
++    book: RiskBook
++    trade_ref: str
++    instrument: InstrumentKey
++    thesis_ref: str
++    profile: ExitProfile
++    state: ManageState
++    closed: bool
++    context: PositionContext
++
++    def __post_init__(self) -> None:
++        trade: object = self.trade_ref
++        checks = (
++            type(self.book) is RiskBook,
++            type(trade) is str and _TRADE_REF.fullmatch(self.trade_ref) is not None,
++            type(self.instrument) is InstrumentKey,
++            _is_ref(self.thesis_ref),
++            type(self.profile) is ExitProfile,
++            type(self.state) is ManageState,
++            type(self.closed) is bool,
++            type(self.context) is PositionContext,
++        )
++        if not all(checks):
++            raise _malformed("a pack position is outside the MANAGE pack")
++
++
++@dataclass(frozen=True, slots=True)
++class ManagePack:
++    """A built pack: its reference, the SHA-256 of its bytes, the bytes, and the index read back
++    from those bytes."""
++
++    pack_ref: str
++    pack_sha256: str
++    document: bytes
++    index: ReviewPackIndex
++
++
++# ---------------------------------------------------------------------------------------------
++# Rows
++# ---------------------------------------------------------------------------------------------
++
++
++def _exact(value: Fraction) -> Decimal:
++    """The Decimal of a rational whose denominator divides a power of ten (else MALFORMED)."""
++    with localcontext() as context:
++        context.prec = 200
++        context.traps[Inexact] = True
++        try:
++            return Decimal(value.numerator) / Decimal(value.denominator)
++        except Inexact:
++            raise _malformed("a price difference that does not end") from None
++
++
++def _in_r(value: Fraction) -> Decimal:
++    """``value`` (R) rounded half-even to ``R_PLACES``."""
++    with localcontext() as context:
++        context.prec = 200
++        quotient = Decimal(value.numerator) / Decimal(value.denominator)
++        return quotient.quantize(R_PLACES, rounding=ROUND_HALF_EVEN)
++
++
++def _excursion(profile: ExitProfile, mark: Decimal, at_ns: int) -> dict[str, object]:
++    return {"r": _in_r(r_multiple(profile, mark)), "mark": mark, "at_ns": at_ns}
++
++
++def _exit_profile_row(profile: ExitProfile, state: ManageState) -> dict[str, object]:
++    spec = profile.time_stop
++    soft = Fraction(state.fill_ns) + Fraction(spec.soft_fraction) * spec.hard_hold_ns
++    return {
++        "entry_stop": profile.stop,
++        "stop_in_force": state.stop,
++        "take_profits": [
++            {
++                "kind": target.kind.value,
++                "value": target.value,
++                "fraction": target.fraction,
++                "used": number < state.tp_filled,
++            }
++            for number, target in enumerate(profile.take_profits)
++        ],
++        "break_even_r": profile.break_even.trigger_r,
++        "trail": {
++            "start_r": profile.trail.start_r,
++            "atr_multiple": profile.trail.atr_multiple,
++            "exchange_trail": profile.trail.exchange_trail,
++            "placed": state.exchange_trail_placed,
++        },
++        "time_stop": {
++            "fill_ns": state.fill_ns,
++            "hard_at_ns": hard_deadline(profile, state),
++            "soft_at_ns": math.ceil(soft),
++            "soft_fraction": spec.soft_fraction,
++            "soft_mfe_r": spec.soft_mfe_r,
++        },
++    }
++
++
++def _context_row(context: PositionContext) -> dict[str, object]:
++    row: dict[str, object] = {}
++    for key in CONTEXT_KEYS:
++        value: Context = getattr(context, key)
++        if isinstance(value, ContextFact):
++            row[key] = {"reading": value.reading, "data_ref": value.data_ref}
++        else:
++            row[key] = UNKNOWN
++    return row
++
++
++def _row_of(position: PackPosition) -> dict[str, object]:
++    """The document row of one open position (plan OP17, the M§22 list)."""
++    profile = position.profile
++    state = position.state
++    return {
++        "trade_ref": position.trade_ref,
++        "instrument": position.instrument.text,
++        "side": profile.side.value,
++        "thesis_ref": position.thesis_ref,
++        "state_ver": state.state_ver,
++        "entry": profile.entry_price,
++        "r": {
++            "distance": _exact(risk_distance(profile)),
++            "quantity_entry": profile.quantity,
++            "quantity_open": state.quantity,
++        },
++        "mfe": _excursion(profile, state.best_mark, state.best_at_ns),
++        "mae": _excursion(profile, state.worst_mark, state.worst_at_ns),
++        "exit_profile": _exit_profile_row(profile, state),
++        "context": _context_row(position.context),
++    }
++
++
++def _checked(book: RiskBook, positions: Sequence[PackPosition]) -> list[PackPosition]:
++    if type(book) is not RiskBook:
++        raise _malformed("the pack's book is a RiskBook")
++    rows = list(positions)
++    if not rows:
++        raise ManagePackError(PackRefusalCode.EMPTY, "a pack holds at least one open position")
++    if any(type(row) is not PackPosition for row in rows):
++        raise _malformed("pack positions are PackPosition values")
++    if len(rows) > MAX_REVIEW_POSITIONS:
++        raise ManagePackError(
++            PackRefusalCode.TOO_MANY_POSITIONS, f"at most {MAX_REVIEW_POSITIONS} positions"
++        )
++    trades = [row.trade_ref for row in rows]
++    if len(set(trades)) != len(trades):
++        raise ManagePackError(PackRefusalCode.DUPLICATE_TRADE, "a trade is packed once")
++    if any(row.book is not book for row in rows):
++        raise ManagePackError(PackRefusalCode.BOOK_MISMATCH, "every position is of the book")
++    if any(row.closed for row in rows):
++        raise ManagePackError(PackRefusalCode.CLOSED_POSITION, "only open positions are packed")
++    return sorted(rows, key=lambda row: row.trade_ref)
++
++
++def document_of(
++    book: RiskBook, positions: Iterable[PackPosition], *, as_of_ns: int
++) -> dict[str, object]:
++    """The pack document of the open ``positions`` of ``book`` at ``as_of_ns`` (the caller's
++    exchange-corrected time), positions sorted by ``trade_ref``.
++
++    Raises:
++        ManagePackError: EMPTY, DUPLICATE_TRADE, TOO_MANY_POSITIONS, BOOK_MISMATCH,
++            CLOSED_POSITION or MALFORMED.
++    """
++    if type(as_of_ns) is not int or as_of_ns < 0:
++        raise _malformed("as_of_ns is a whole number of nanoseconds")
++    rows = _checked(book, tuple(positions))
++    return {
++        "schema": SCHEMA,
++        "book": book.value,
++        "as_of_ns": as_of_ns,
++        "exit_reasons": list(M23_EXIT_REASONS),
++        "positions": [_row_of(row) for row in rows],
++    }
++
++
++# ---------------------------------------------------------------------------------------------
++# The index, read back from the bytes
++# ---------------------------------------------------------------------------------------------
++
++
++def _mapping(value: object, keys: Sequence[str], what: str) -> Mapping[str, object]:
++    if not isinstance(value, Mapping) or set(value) != set(keys):
++        raise _malformed(f"{what} does not hold exactly its fields")
++    return value
++
++
++def _packed_of_row(row: Mapping[str, object]) -> PackedPosition:
++    """What the validator needs of one document row: ``state_ver``, side and stop in force."""
++    version = row["state_ver"]
++    side = row["side"]
++    profile = row["exit_profile"]
++    if not isinstance(profile, Mapping) or type(version) is not int or type(side) is not str:
++        raise _malformed("a row's state_ver, side or exit profile does not read back")
++    stop = profile.get("stop_in_force")
++    if type(stop) is not str:
++        raise _malformed("a row's stop in force does not read back")
++    try:
++        return PackedPosition(version, PositionDirection(side), Decimal(stop))
++    except (ValueError, ArithmeticError):
++        raise _malformed("a row's packed position does not read back") from None
++
++
++def index_of_document(document: bytes, pack_ref: str) -> ReviewPackIndex:
++    """The ``ReviewPackIndex`` of the pack ``document`` (its canonical bytes) named ``pack_ref``.
++
++    Raises:
++        ManagePackError: MALFORMED, bytes that are not a pack document.
++    """
++    try:
++        record = loads_strict(document)
++    except CanonicalJsonError:
++        raise _malformed("the pack document is not strict JSON") from None
++    body = _mapping(record, DOCUMENT_KEYS, "the pack document")
++    rows = body["positions"]
++    if body["schema"] != SCHEMA or not isinstance(rows, list):
++        raise _malformed("the pack document is not a MANAGE pack")
++    packed: dict[str, PackedPosition] = {}
++    for item in rows:
++        row = _mapping(item, POSITION_KEYS, "a pack row")
++        trade = row["trade_ref"]
++        if type(trade) is not str or trade in packed:
++            raise _malformed("a pack row's trade_ref does not read back")
++        packed[trade] = _packed_of_row(row)
++    try:
++        return ReviewPackIndex(pack_ref, MappingProxyType(packed))
++    except ValueError:
++        raise _malformed("the pack index is outside the MANAGE pack") from None
++
++
++def manage_pack_of(
++    book: RiskBook, positions: Iterable[PackPosition], *, as_of_ns: int
++) -> ManagePack:
++    """The MANAGE pack of the open ``positions`` of ``book``: its canonical bytes, their SHA-256,
++    its ``pack_ref`` and the ``ReviewPackIndex`` read back from the same bytes.
++
++    Raises:
++        ManagePackError: EMPTY, DUPLICATE_TRADE, TOO_MANY_POSITIONS, BOOK_MISMATCH,
++            CLOSED_POSITION or MALFORMED.
++    """
++    document = document_of(book, positions, as_of_ns=as_of_ns)
++    try:
++        data = canonical_bytes(document)
++        pack_ref = content_id(PACK_REF_PREFIX, document)
++    except CanonicalJsonError:
++        raise _malformed("the pack document has no canonical form") from None
++    return ManagePack(
++        pack_ref=pack_ref,
++        pack_sha256=hashlib.sha256(data).hexdigest(),
++        document=data,
++        index=index_of_document(data, pack_ref),
++    )
+diff --git a/tests/unit/position/test_manage_pack.py b/tests/unit/position/test_manage_pack.py
+new file mode 100644
+index 000000000..352b1146d
+--- /dev/null
++++ b/tests/unit/position/test_manage_pack.py
+@@ -0,0 +1,493 @@
++"""OP17: the MANAGE pack content (``trader_domain.manage_pack``): its golden bytes and hashes, the
++agreement of its ``ReviewPackIndex`` with the packed rows, canonical reorder invariance, its
++refusals, and one mutant per control that turns the control RED (lesson 81).
++
++Every control is a plain function that runs the real builder on a concrete input and compares
++the actual output; ``MUTANTS`` maps each control to an in-test mutant of the subject under which
++the SAME control body must fail. All values are SYNTHETIC; nothing here is a real pack, a brain
++call, a native run or phase acceptance.
++"""
++
++import hashlib
++import itertools
++from collections.abc import Callable
++from dataclasses import replace
++from decimal import Decimal
++from typing import Any
++
++import pytest
++
++from tests.unit.position.support import FILL_NS, HOUR_NS, make_profile, make_short, make_state
++from trader_domain import manage_pack as mp
++from trader_domain.canonical_json import content_id, loads_strict
++from trader_domain.contract_family import ContractVenue
++from trader_domain.exchange_models import PositionDirection
++from trader_domain.manage_pack import (
++    ContextFact,
++    ManagePackError,
++    PackPosition,
++    PackRefusalCode,
++    PositionContext,
++    Unknown,
++    index_of_document,
++    manage_pack_of,
++    unknown_context,
++)
++from trader_domain.manage_review import PackedPosition, ValidatedReview, review_answers_of
++from trader_domain.manage_vocab import ExitCategory, ManageAction, TpKind, TpTarget
++from trader_domain.risk_intent import RiskBook
++from trader_domain.venues import InstrumentKey
++
++D = Decimal
++BOOK = RiskBook.PAPER
++AS_OF = FILL_NS + 2 * HOUR_NS
++LONG_TRADE = "trd_01JA0000000000000000000001"
++SHORT_TRADE = "trd_01JA0000000000000000000002"
++THIRD_TRADE = "trd_01JA0000000000000000000003"
++
++LONG_PROFILE = make_profile(
++    take_profits=(
++        TpTarget(kind=TpKind.R_MULTIPLE, value=D("1.5"), fraction=D("0.5")),
++        TpTarget(kind=TpKind.LEVEL, value=D("106.00"), fraction=D("0.25")),
++    )
++)
++LONG_STATE = make_state(
++    LONG_PROFILE,
++    quantity=D("5.000"),
++    stop=D("100.00"),
++    best_mark=D("103.00"),
++    best_at_ns=FILL_NS + HOUR_NS,
++    worst_mark=D("99.00"),
++    worst_at_ns=FILL_NS + HOUR_NS // 2,
++    tp_filled=1,
++    state_ver=4,
++)
++SHORT_PROFILE = make_short()
++SHORT_STATE = make_state(
++    SHORT_PROFILE,
++    best_mark=D("97.00"),
++    best_at_ns=FILL_NS + HOUR_NS,
++    worst_mark=D("100.70"),
++    worst_at_ns=FILL_NS + 600_000_000_000,
++    exchange_trail_placed=False,
++    state_ver=2,
++)
++LONG_CONTEXT = replace(
++    unknown_context(),
++    structure=ContextFact(reading="HIGHER_LOWS", data_ref="mkt_h1_0001"),
++    funding=ContextFact(reading="0.0001", data_ref="fund_0001"),
++    regime_at_entry=ContextFact(reading="TREND_UP", data_ref="reg_0001"),
++    regime_now=ContextFact(reading="RANGE", data_ref="reg_0002"),
++)
++
++
++def _position(**changes: Any) -> PackPosition:
++    base = PackPosition(
++        book=BOOK,
++        trade_ref=LONG_TRADE,
++        instrument=InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
++        thesis_ref="pln_thesis_0001",
++        profile=LONG_PROFILE,
++        state=LONG_STATE,
++        closed=False,
++        context=LONG_CONTEXT,
++    )
++    return replace(base, **changes)
++
++
++LONG = _position()
++SHORT = _position(
++    trade_ref=SHORT_TRADE,
++    instrument=InstrumentKey(ContractVenue.BYBIT_LINEAR, "ETHUSDT"),
++    thesis_ref="pln_thesis_0002",
++    profile=SHORT_PROFILE,
++    state=SHORT_STATE,
++    context=unknown_context(),
++)
++POSITIONS = (SHORT, LONG)
++"""Given out of ``trade_ref`` order on purpose: the pack sorts them."""
++
++GOLDEN_BYTES = b"__GOLDEN_BYTES__"
++GOLDEN_SHA256 = "__GOLDEN_SHA256__"
++GOLDEN_REF = "__GOLDEN_REF__"
++
++Mutant = Callable[[pytest.MonkeyPatch], None]
++
++
++def _built(positions: tuple[PackPosition, ...] = POSITIONS) -> mp.ManagePack:
++    return manage_pack_of(BOOK, positions, as_of_ns=AS_OF)
++
++
++def _refusal(positions: tuple[PackPosition, ...], book: RiskBook = BOOK) -> PackRefusalCode | None:
++    try:
++        manage_pack_of(book, positions, as_of_ns=AS_OF)
++    except ManagePackError as error:
++        return error.code
++    return None
++
++
++# ---------------------------------------------------------------------------------------------
++# Controls
++# ---------------------------------------------------------------------------------------------
++
++
++def check_golden() -> None:
++    pack = _built()
++    assert pack.document == GOLDEN_BYTES
++    assert pack.pack_sha256 == GOLDEN_SHA256
++    assert hashlib.sha256(GOLDEN_BYTES).hexdigest() == GOLDEN_SHA256
++    assert pack.pack_ref == GOLDEN_REF
++    assert content_id("mpk_", loads_strict(GOLDEN_BYTES)) == GOLDEN_REF
++
++
++def check_index_agrees() -> None:
++    """The index equals the inputs' captured state, AND what the bytes say, row for row."""
++    pack = _built()
++    expected = {
++        p.trade_ref: PackedPosition(p.state.state_ver, p.profile.side, p.state.stop)
++        for p in POSITIONS
++    }
++    assert pack.index.pack_ref == pack.pack_ref
++    assert dict(pack.index.positions) == expected
++    record: Any = loads_strict(pack.document)
++    rows = record["positions"]
++    from_bytes = {
++        row["trade_ref"]: PackedPosition(
++            row["state_ver"],
++            PositionDirection(row["side"]),
++            D(row["exit_profile"]["stop_in_force"]),
++        )
++        for row in rows
++    }
++    assert dict(pack.index.positions) == from_bytes
++
++
++def check_fields_complete() -> None:
++    """Every M§22 field is in each row; every context record is the caller's or UNKNOWN."""
++    record: Any = loads_strict(_built().document)
++    assert sorted(record) == ["as_of_ns", "book", "exit_reasons", "positions", "schema"]
++    row_keys = sorted(
++        [
++            "trade_ref",
++            "instrument",
++            "side",
++            "thesis_ref",
++            "state_ver",
++            "entry",
++            "r",
++            "mfe",
++            "mae",
++            "exit_profile",
++            "context",
++        ]
++    )
++    context_keys = sorted(
++        [
++            "structure",
++            "momentum",
++            "liquidity",
++            "volatility",
++            "funding",
++            "oi",
++            "opposing_signals",
++            "regime_at_entry",
++            "regime_now",
++            "btc_state",
++        ]
++    )
++    by_trade = {p.trade_ref: p for p in POSITIONS}
++    for row in record["positions"]:
++        assert sorted(row) == row_keys
++        assert sorted(row["context"]) == context_keys
++        given = by_trade[row["trade_ref"]]
++        assert row["thesis_ref"] == given.thesis_ref
++        for key in context_keys:
++            fact = getattr(given.context, key)
++            if fact is Unknown.UNKNOWN:
++                assert row["context"][key] == "UNKNOWN"
++            else:
++                assert row["context"][key] == {"reading": fact.reading, "data_ref": fact.data_ref}
++
++
++def check_reorder_invariant() -> None:
++    first = _built()
++    for order in itertools.permutations(POSITIONS):
++        again = _built(order)
++        assert again.document == first.document
++        assert again.pack_ref == first.pack_ref
++    record: Any = loads_strict(first.document)
++    trades = [row["trade_ref"] for row in record["positions"]]
++    assert trades == sorted(trades)
++
++
++def check_exit_reasons() -> None:
++    record: Any = loads_strict(_built().document)
++    literals = [
++        "THESIS_INVALIDATED",
++        "REGIME_CHANGE",
++        "TARGET_REACHED",
++        "MOMENTUM_EXHAUSTION",
++        "REVERSAL",
++        "RISK_INCREASE",
++        "LIQUIDITY_CHANGE",
++        "BETTER_OPPORTUNITY",
++        "PORTFOLIO_RISK",
++        "EMERGENCY",
++    ]
++    assert record["exit_reasons"] == literals
++    assert [category.value for category in ExitCategory] == literals
++
++
++def check_r_rounding() -> None:
++    """R of 3.00 and a best mark 1.00 above the entry: 1/3 R, written 0.3333 (half-even)."""
++    profile = make_profile(stop=D("97.00"))
++    state = make_state(profile, best_mark=D("101.00"), worst_mark=D("98.00"))
++    record: Any = loads_strict(
++        _built((_position(trade_ref=THIRD_TRADE, profile=profile, state=state),)).document
++    )
++    row = record["positions"][0]
++    assert row["r"]["distance"] == "3"
++    assert row["mfe"]["r"] == "0.3333"
++    assert row["mae"]["r"] == "-0.6667"
++
++
++def check_refuses_empty() -> None:
++    assert _refusal(()) is PackRefusalCode.EMPTY
++
++
++def check_refuses_duplicate() -> None:
++    assert _refusal((LONG, replace(LONG, thesis_ref="pln_other"))) is (
++        PackRefusalCode.DUPLICATE_TRADE
++    )
++
++
++def check_refuses_closed() -> None:
++    assert _refusal((SHORT, replace(LONG, closed=True))) is PackRefusalCode.CLOSED_POSITION
++
++
++def check_refuses_book_mismatch() -> None:
++    assert _refusal((SHORT, replace(LONG, book=RiskBook.LIVE))) is PackRefusalCode.BOOK_MISMATCH
++    assert _refusal(POSITIONS, RiskBook.LIVE) is PackRefusalCode.BOOK_MISMATCH
++
++
++def check_document_strict() -> None:
++    """A document missing a row field does not read back into an index."""
++    record: Any = loads_strict(_built().document)
++    del record["positions"][0]["thesis_ref"]
++    damaged = mp.canonical_bytes(record)
++    try:
++        index_of_document(damaged, GOLDEN_REF)
++    except ManagePackError as error:
++        assert error.code is PackRefusalCode.MALFORMED
++    else:
++        raise AssertionError("a document missing a row field was read back")
++
++
++def check_review_round_trip() -> None:
++    """A ReviewV1 reply for this pack validates against its index with the packed state_ver."""
++    pack = _built()
++    reply = {
++        "schema": "review.v1",
++        "pack_ref": pack.pack_ref,
++        "positions": [
++            {
++                "trade_ref": LONG_TRADE,
++                "action": "TIGHTEN_STOP",
++                "reduce_fraction": "0",
++                "stop_price": "101.00",
++                "trail_callback_pct": "NONE",
++                "reason": "REGIME_CHANGE",
++                "data_used": ["reg_0002"],
++            },
++            {
++                "trade_ref": SHORT_TRADE,
++                "action": "HOLD",
++                "reduce_fraction": "0",
++                "stop_price": "NONE",
++                "trail_callback_pct": "NONE",
++                "reason": "THESIS_INVALIDATED",
++                "data_used": [],
++            },
++        ],
++    }
++    result = review_answers_of(reply, pack.index)
++    assert isinstance(result, ValidatedReview)
++    versions = {a.trade_ref: a.directive.state_ver for a in result.answers}
++    assert versions == {LONG_TRADE: LONG_STATE.state_ver, SHORT_TRADE: SHORT_STATE.state_ver}
++    assert result.answers[0].directive.action is ManageAction.TIGHTEN_STOP
++
++
++CONTROLS: dict[str, Callable[[], None]] = {
++    "golden": check_golden,
++    "index_agrees": check_index_agrees,
++    "fields_complete": check_fields_complete,
++    "reorder_invariant": check_reorder_invariant,
++    "exit_reasons": check_exit_reasons,
++    "r_rounding": check_r_rounding,
++    "refuses_empty": check_refuses_empty,
++    "refuses_duplicate": check_refuses_duplicate,
++    "refuses_closed": check_refuses_closed,
++    "refuses_book_mismatch": check_refuses_book_mismatch,
++    "document_strict": check_document_strict,
++    "review_round_trip": check_review_round_trip,
++}
++
++
++@pytest.mark.parametrize("name", sorted(CONTROLS))
++def test_control(name: str) -> None:
++    CONTROLS[name]()
++
++
++# ---------------------------------------------------------------------------------------------
++# One mutant per control
++# ---------------------------------------------------------------------------------------------
++
++
++def _set(name: str, value: object) -> Mutant:
++    def apply(monkeypatch: pytest.MonkeyPatch) -> None:
++        monkeypatch.setattr(mp, name, value)
++
++    return apply
++
++
++def _stale_state_ver(monkeypatch: pytest.MonkeyPatch) -> None:
++    original = mp._packed_of_row
++
++    def stale(row: Any) -> PackedPosition:
++        packed = original(row)
++        return PackedPosition(max(packed.state_ver - 1, 0), packed.side, packed.stop)
++
++    monkeypatch.setattr(mp, "_packed_of_row", stale)
++
++
++def _dropped_field(name: str) -> Mutant:
++    """The row loses ``name`` and the reader's key list loses it too (so the pack still builds)."""
++
++    def apply(monkeypatch: pytest.MonkeyPatch) -> None:
++        original = mp._row_of
++
++        def dropped(position: PackPosition) -> dict[str, object]:
++            row = original(position)
++            del row[name]
++            return row
++
++        monkeypatch.setattr(mp, "_row_of", dropped)
++        monkeypatch.setattr(mp, "POSITION_KEYS", tuple(k for k in mp.POSITION_KEYS if k != name))
++
++    return apply
++
++
++def _invented_context(monkeypatch: pytest.MonkeyPatch) -> None:
++    original = mp._context_row
++
++    def invented(context: PositionContext) -> dict[str, object]:
++        return {k: ("NEUTRAL" if v == "UNKNOWN" else v) for k, v in original(context).items()}
++
++    monkeypatch.setattr(mp, "_context_row", invented)
++
++
++def _unsorted(monkeypatch: pytest.MonkeyPatch) -> None:
++    monkeypatch.setattr(mp, "sorted", lambda rows, key: list(rows), raising=False)
++
++
++def _lax_checks(monkeypatch: pytest.MonkeyPatch) -> None:
++    monkeypatch.setattr(mp, "_checked", lambda _book, positions: list(positions))
++
++
++def _lax_reader(monkeypatch: pytest.MonkeyPatch) -> None:
++    def lax(value: object, _keys: object, _what: str) -> object:
++        return value
++
++    monkeypatch.setattr(mp, "_mapping", lax)
++
++
++MUTANTS: dict[str, Mutant] = {
++    "golden": _dropped_field("thesis_ref"),
++    "index_agrees": _stale_state_ver,
++    "fields_complete": _invented_context,
++    "reorder_invariant": _unsorted,
++    "exit_reasons": _set("M23_EXIT_REASONS", tuple(c.value for c in ExitCategory)[:-1]),
++    "r_rounding": _set("R_PLACES", D("0.01")),
++    "refuses_empty": _lax_checks,
++    "refuses_duplicate": _lax_checks,
++    "refuses_closed": _lax_checks,
++    "refuses_book_mismatch": _lax_checks,
++    "document_strict": _lax_reader,
++    "review_round_trip": _stale_state_ver,
++}
++
++
++def test_every_control_has_its_mutant() -> None:
++    assert set(MUTANTS) == set(CONTROLS)
++
++
++@pytest.mark.parametrize("name", sorted(CONTROLS))
++def test_each_mutant_turns_its_control_red(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
++    MUTANTS[name](monkeypatch)
++    with pytest.raises(AssertionError):
++        CONTROLS[name]()
++
++
++def test_dropped_field_turns_the_completeness_control_red(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    _dropped_field("context")(monkeypatch)
++    with pytest.raises(AssertionError):
++        check_fields_complete()
++
++
++def test_a_row_missing_a_field_is_refused_when_the_reader_still_wants_it(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    original = mp._row_of
++
++    def dropped(position: PackPosition) -> dict[str, object]:
++        row = original(position)
++        del row["mfe"]
++        return row
++
++    monkeypatch.setattr(mp, "_row_of", dropped)
++    assert _refusal(POSITIONS) is PackRefusalCode.MALFORMED
++
++
++# ---------------------------------------------------------------------------------------------
++# Construction refusals
++# ---------------------------------------------------------------------------------------------
++
++
++def test_too_many_positions_is_refused() -> None:
++    many = tuple(
++        _position(trade_ref=f"trd_01JA{index:022d}") for index in range(1, mp.MAX_REVIEW_POSITIONS + 2)
++    )
++    assert _refusal(many) is PackRefusalCode.TOO_MANY_POSITIONS
++    assert _refusal(many[:-1]) is None
++
++
++@pytest.mark.parametrize(
++    "changes",
++    [
++        {"trade_ref": "NEW"},
++        {"trade_ref": "trd_01JA000000000000000000000I"},
++        {"thesis_ref": "has space"},
++        {"thesis_ref": ""},
++        {"closed": 1},
++        {"book": "PAPER"},
++    ],
++)
++def test_malformed_position_is_refused(changes: dict[str, object]) -> None:
++    with pytest.raises(ManagePackError) as caught:
++        _position(**changes)
++    assert caught.value.code is PackRefusalCode.MALFORMED
++
++
++def test_context_accepts_only_facts_or_unknown() -> None:
++    with pytest.raises(ManagePackError):
++        replace(unknown_context(), oi="UNKNOWN")
++    with pytest.raises(ManagePackError):
++        ContextFact(reading="two words", data_ref="oi_0001")
++    assert replace(unknown_context(), oi=Unknown.UNKNOWN) == unknown_context()
++
++
++def test_negative_as_of_is_refused() -> None:
++    with pytest.raises(ManagePackError):
++        manage_pack_of(BOOK, POSITIONS, as_of_ns=-1)

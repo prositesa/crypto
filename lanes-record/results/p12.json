@@ -1033,5 +1033,23 @@
    "The Docker focused legs A and B on tests/architecture plus tests/unit/lab/test_fill_model.py have not been run; the task forbids Docker here.",
    "The tests/architecture failures on this Windows host need attention: 3 are confirmed to exist on base 8d87c81 without this slice (labdata contract, archive_paths branch, positions/manager PLN-5); 3 were not re-checked against the base; the ctl_risk_scope failure passes when run alone. The 130 basetemp PermissionError setup errors are host-side. None of them involve fill_model, but they will show up in any whole-architecture leg."
   ]
+ },
+ "rereview:p12:r2:p12-fill-model-r2a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/lab/test_fill_model.py",
+    "issue": "The new per-fill Fill.order_kind/liquidity, which now drives fill_path and the fee leg, is asserted at fill level only on the protect_position TP+stop golden and the MARKETABLE audit row. Two kind-collapse mutants measured on e5c58c709 both SURVIVE (26 passed each): (a) resting_limit_t0 passes OrderKind.RESTING_LIMIT to _RuleA, so a GTX order's fills audit as FM2/T0/RESTING_LIMIT/... while the outcome still says GTX_LIMIT; (b) _rejected_stop passes OrderKind.STOP_MARKET to taker_fill, so the -2021 reduce-only MARKET fill audits as STOP_MARKET while the outcome says REDUCE_ONLY_MARKET. The current code is correct; this is a test gap.",
+    "fix": "In the GTX/resting test and the immediate-trigger reject test, assert (fill.order_kind, fill.liquidity) for every fill, or assert the fill_audit_record path (GTX_LIMIT/MAKER, REDUCE_ONLY_MARKET/TAKER). Also add an invariant that a single-leg outcome's fills all carry the outcome's order_kind/liquidity, so each mutant above turns RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/fill_model.py",
+    "issue": "fill_audit_record and FillResult.fill_path take a raw index and use Python sequence indexing, so a negative index such as -1 is silently accepted and produces an audit row for the last fill. The index is also not tied to the separate sequence argument.",
+    "fix": "Validate index with _native_int(index, 'fill index') and require index < len(fills) before indexing."
+   }
+  ],
+  "tests_rerun": "Import-origin proof: trader -> C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_fa724d37-ce8-17\\src\\trader\\__init__.py (HEAD e5c58c709). tests/unit/lab/test_fill_model.py: 26 passed. Combined run of test_fill_model + tests/architecture: 6 failed, 1139 passed, 130 errors. The errors are environmental: basetemp setup PermissionError (WinError 5) under the scratchpad. 5 of the 6 failures (phase_5 trade-face frontier, phase_10 pure homes/trader.labdata, AR-SB-03 packages, plans guardrails PLN-5 in positions/manager.py, venue binary branches) fail identically on base 8d87c81bc, so they are pre-existing and outside this slice. The 6th (test_a_binance_scoped_mapping...[market_render_observe.py-_REST_HOST]) was not rerun on base; it names a file this slice does not touch. Pregate --base 8d87c81bc: GREEN (static), affected = tests/architecture and tests/unit/lab/test_fill_model.py. Mutation probes: 2 per-fill kind mutants (GTX resting and the -2021 reduce-only fill) survive; source restored, git status clean. The author's TP-then-stop golden does cover the stop-leg kind collapse."
  }
 }

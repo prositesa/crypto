@@ -52,8 +52,11 @@ from trader_domain.risk_inputs import NativePaperSourceV2
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.store.writer_thread import WriterThread
+    from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_configuration import NativePaperConfiguration
+    from trader.sys.service.paper_protection import NativePaperProtection
     from trader_domain.clock import Clock
     from trader_domain.risk_state import RiskState
 
@@ -82,6 +85,12 @@ def _make_store_paper_origin() -> tuple[
     Callable[[NativePaperRuntime], ExecutionStoreRuntime],
 ]:
     """Closed actual constructor result registry, never a caller-supplied receipt."""
+    resolver = _require_native_paper_system_execution
+    resolver_token = _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION
+    resolver_code, resolver_scope = resolver.__code__, resolver.__globals__
+    resolver_closure = resolver.__closure__
+    resolver_cells = tuple(cell.cell_contents for cell in resolver_closure or ())
+    resolver_defaults, resolver_kwdefaults = resolver.__defaults__, resolver.__kwdefaults__
     issued: weakref.WeakKeyDictionary[
         NativePaperRuntime, weakref.ReferenceType[_StorePaperOrigin]
     ] = weakref.WeakKeyDictionary()
@@ -114,6 +123,20 @@ def _make_store_paper_origin() -> tuple[
         return paper
 
     def require_original(runtime: NativePaperRuntime) -> ExecutionStoreRuntime:
+        if (
+            _require_native_paper_system_execution is not resolver
+            or _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION is not resolver_token
+            or resolver.__code__ is not resolver_code
+            or resolver.__globals__ is not resolver_scope
+            or resolver.__closure__ is not resolver_closure
+            or resolver.__defaults__ is not resolver_defaults
+            or resolver.__kwdefaults__ is not resolver_kwdefaults
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(resolver_closure or (), resolver_cells, strict=True)
+            )
+        ):
+            raise RuntimeError("PAPER_PROTECTION_ORIGINAL_SOURCE_RESOLVER_CHANGED")
         witness = issued.get(runtime)
         origin = runtime._store_paper_origin  # noqa: SLF001
         if (
@@ -218,6 +241,7 @@ class NativePaperRuntime:
         self._backend: NativePaperBackend | None = None
         self.repository: NativePaperRiskRepository | None = None
         self._startup_result: NativePaperRiskRepository | None = None
+        self._protection: object | None = None
         self._closed, self._retired = False, False
         self._starting = False
         self._start_lock = asyncio.Lock()
@@ -274,6 +298,34 @@ class NativePaperRuntime:
             _REQUIRE_STORE_ORIGIN(self)
         if backend is not None:
             backend.check_metadata()
+
+    def bind_native_protection(
+        self, *, clock_bundle: NativePaperClockBundle, market: BinanceMarketSource
+    ) -> NativePaperProtection:
+        self._current()
+        if self._protection is not None:
+            raise RuntimeError("PAPER_PROTECTION_ONCE_RUNTIME_BINDING_REQUIRED")
+        source, methods = self._native_protection_source()
+        self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+        return self.require_native_protection()
+
+    def require_native_protection(self) -> NativePaperProtection:
+        self._current()
+        source, methods = self._native_protection_source()
+        return cast(
+            "NativePaperProtection",
+            methods["require_protection_producer"](source, self, self._protection),
+        )
+
+    def _native_protection_source(self) -> tuple[object, dict[str, FunctionType]]:
+        self.require_configuration_store()
+        operation = _require_native_paper_system_execution(
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_native_paper_economic_access"
+        )
+        source, methods = operation(self._paper)
+        if source is not self._open_source:
+            raise RuntimeError("PAPER_PROTECTION_SAME_RUNTIME_SOURCE_REQUIRED")
+        return source, methods
 
     def require_started_repository(self) -> NativePaperRiskRepository:
         """The SAME observed startup result, never a donor repository or ready bool."""

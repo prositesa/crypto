@@ -864,6 +864,7 @@ class NativePaperSystemPhase(Enum):
     TX2 = "TX2"
     O2 = "O2"
     SETTING_OUTCOME = "SETTING_OUTCOME"
+    PROTECTION_OUTCOME = "PROTECTION_OUTCOME"
 
 
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
@@ -975,7 +976,16 @@ def native_paper_system_calculation_type() -> type[PaperSystemCalculation]:
     return PaperSystemCalculation
 
 
-def _system_actor_operation(name: str) -> FunctionType:
+def _system_actor_operation(name: str, captured: object = None) -> FunctionType:
+    if captured is not None:
+        if type(captured) is not _NativePaperSystemInput:
+            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_SYSTEM_INPUT_REQUIRED")
+        resolver = _require_native_paper_system_execution(
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_protection_risk_operation"
+        )
+        selected = resolver("protection_actor_operation")(captured, name)
+        if selected is not None:
+            return cast("FunctionType", selected)
     _journal_issuer_definition()
     module = sys.modules.get("trader.sys.service.paper_order_records")
     if type(module) is not ModuleType:
@@ -1004,11 +1014,13 @@ def _check_native_paper_system(
         captured.phase is member for member, _name, _value in _SYSTEM_PHASE_MEMBERS
     ):
         raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_PHASE_REQUIRED")
-    _system_actor_operation("_system_capture_current")(captured, caller=caller, current=current)
+    _system_actor_operation("_system_capture_current", captured)(
+        captured, caller=caller, current=current
+    )
     return captured
 
 
-def prepare_native_paper_system(
+def prepare_native_paper_system(  # noqa: C901, PLR0912 -- Keep original SETTINGS guards plus a distinct protection issuer.
     captured: _NativePaperSystemInput,
     machine: NativePaperMachineSnapshot,
     *,
@@ -1018,6 +1030,14 @@ def prepare_native_paper_system(
     _check_native_paper_system(captured, caller=False)
     if machine != captured.machine or parent != machine.risk_digest:
         raise InvalidCommit("PAPER_SYSTEM_CURRENT_MACHINE_REQUIRED")
+    resolver = _require_native_paper_system_execution(
+        _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_protection_risk_operation"
+    )
+    if resolver("protection_actor_operation")(captured, "_system_capture_current") is not None:
+        return cast(
+            "PaperSystemCalculation",
+            resolver("prepare_protection_system")(captured, machine, parent=parent),
+        )
     record, phase, evidence = captured.record, captured.phase, captured.evidence
     if (
         record.scope.book is not RiskBook.PAPER
@@ -1068,7 +1088,7 @@ def prepare_native_paper_system(
             or captured.outcome is None
         ):
             raise InvalidCommit("PAPER_SYSTEM_ACTUAL_SETTING_OUTCOME_REQUIRED")
-        outcome_json = _system_actor_operation("_system_outcome_json")(captured)
+        outcome_json = _system_actor_operation("_system_outcome_json", captured)(captured)
         if type(outcome_json) is not str:
             raise InvalidCommit("PAPER_SYSTEM_CLOSED_SETTING_OUTCOME_REQUIRED")
         applied = state == "SENT"
@@ -2300,7 +2320,9 @@ def _system_execution_current(work: NativePaperWork) -> tuple[object, ...]:
     runtime, job, future, pool, retained, writer_pool, writer_thread, retained_id, writer_id = (
         execution
     )
-    storage = _system_actor_operation("_system_runtime_storage")(captured.system, runtime)
+    storage = _system_actor_operation("_system_runtime_storage", captured.system)(
+        captured.system, runtime
+    )
     job_state = object.__getattribute__(job, "__dict__")
     writer = captured.backend._writer  # noqa: SLF001 -- Original issued work/physical execution custody.
     if (
@@ -2332,8 +2354,10 @@ def _bind_system_execution(work: NativePaperWork, runtime: object) -> None:
     captured = work._capture  # noqa: SLF001 -- Original issued work/physical execution custody.
     if captured.kind is not NativePaperWorkKind.SYSTEM or captured.system_execution is not None:
         raise InvalidCommit("PAPER_SYSTEM_EXECUTION_BOUND_ONCE")
-    storage = _system_actor_operation("_system_runtime_storage")(captured.system, runtime)
-    metadata = _system_actor_operation("_system_runtime_metadata")(captured.system)
+    storage = _system_actor_operation("_system_runtime_storage", captured.system)(
+        captured.system, runtime
+    )
+    metadata = _system_actor_operation("_system_runtime_metadata", captured.system)(captured.system)
     operation = dict(metadata.runtime.slots).get("_capture_system_execution")
     if type(operation) is not FunctionType:
         raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_CAPTURE_REQUIRED")
@@ -2396,6 +2420,8 @@ def _make_system_execution_originals() -> tuple[
         (name, operation, operation.__code__, operation.__globals__)
         for name in (
             "_system_execution_current",
+            "_protection_risk_operation",
+            "_native_paper_economic_access",
             "_bind_system_execution",
             "_enter_system_execution",
             "_leave_system_execution",
@@ -2425,6 +2451,7 @@ def _make_system_execution_originals() -> tuple[
             "_declare_operating_runtime",
             "_operating_runtime_operations",
             "_operating_preparation_current",
+            "_protection_risk_operation",
         }
     )
     for kind in (NativePaperWork, _WorkCapture):
@@ -4483,6 +4510,7 @@ class _NativePaperIssuer:
                 actual = actual.__func__
             elif name in {
                 "_native_system_context",
+                "_protection_store_operation",
                 "_NATIVE_OPERATING_RECOVERY_CANONICAL",
                 "_DECLARE_NATIVE_OPERATING_RECOVERY",
             }:
@@ -4574,6 +4602,13 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         ("_native_system_origin", True),
         ("_check_native_restored_history", True),
         ("_read_native_operating_recovery", True),
+        ("_read_native_protection_origin", True),
+        ("_read_native_protection_checkpoint", True),
+        ("_publish_native_protection_checkpoint", True),
+        ("_read_native_protection_census", True),
+        ("_recheck_native_protection_census", True),
+        ("_native_protection_cover_type", True),
+        ("_protection_store_operation", False),
         ("_check_native_operating_recovery", True),
         ("_publish_native_primary_observed", True),
         ("_native_event_window", True),
@@ -4608,6 +4643,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
             code = (code, descriptor)
         elif name in {
             "_native_system_context",
+            "_protection_store_operation",
             "_NATIVE_OPERATING_RECOVERY_CANONICAL",
             "_DECLARE_NATIVE_OPERATING_RECOVERY",
         }:
@@ -5402,7 +5438,7 @@ def _account_native_paper_system(
 def _finish_native_paper_system(value: object) -> None:
     if type(value) is not native_paper_system_input_type():
         raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_CAPTURE_REQUIRED")
-    _system_actor_operation("_finish_system_capture")(value)
+    _system_actor_operation("_finish_system_capture", value)(value)
 
 
 def _retire_native_paper_system(
@@ -5414,6 +5450,117 @@ def _retire_native_paper_system(
     _journal_repository_definition(repository)
     _NATIVE_PAPER_JOURNAL_RETIRE(repository, work, receipt)
 
+
+def _make_protection_risk_operations() -> Callable[[str], FunctionType]:
+    from trader.risk import paper_protection as module  # noqa: PLC0415 -- Separate issuer has no runtime import of this defining module.
+
+    namespace = vars(module)
+    functions = tuple(
+        (
+            name,
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for name, fn in namespace.items()
+        if type(fn) is FunctionType
+        and (fn.__globals__ is namespace or name == "protection_journal_data")
+    )
+    domain = sys.modules["trader_domain.paper_protection"]
+    domain_scope = vars(domain)
+    domain_functions = tuple(
+        (name, fn, fn.__code__, fn.__globals__)
+        for name, fn in domain_scope.items()
+        if type(fn) is FunctionType and fn.__globals__ is domain_scope
+    )
+    domain_classes = tuple(
+        (
+            name,
+            kind,
+            kind.__mro__,
+            tuple(vars(kind).items()),
+            tuple(
+                (fn, fn.__code__, fn.__globals__)
+                for fn in vars(kind).values()
+                if type(fn) is FunctionType
+            ),
+        )
+        for name, kind in domain_scope.items()
+        if type(kind) is type and kind.__module__ == domain.__name__
+    )
+    fixed = tuple(
+        (name, namespace[name])
+        for name in (
+            "_ACTOR_MODULE",
+            "_OPERATIONS",
+            "_ISSUED",
+            "_ISSUER_CLASS",
+            "_ISSUER_NAMESPACE",
+            "_ISSUER_MRO",
+            "_ISSUER_FUNCTIONS",
+        )
+    )
+
+    def operation(name: str) -> FunctionType:
+        if sys.modules.get("trader_domain.paper_protection") is not domain or any(
+            domain_scope.get(label) is not fn
+            or fn.__code__ is not code
+            or fn.__globals__ is not globals_
+            for label, fn, code, globals_ in domain_functions
+        ):
+            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_DOMAIN_CODEC_CHANGED")
+        for label, kind, mro, layout, methods in domain_classes:
+            if (
+                domain_scope.get(label) is not kind
+                or kind.__mro__ != mro
+                or any(vars(kind).get(key) is not value for key, value in layout)
+                or any(
+                    key not in dict(layout)
+                    and not (
+                        key == "__slotnames__"
+                        and type(value) is list
+                        and tuple(value) == tuple(dict(layout).get("__slots__", ()))
+                    )
+                    for key, value in vars(kind).items()
+                )
+                or any(
+                    fn.__code__ is not code or fn.__globals__ is not globals_
+                    for fn, code, globals_ in methods
+                )
+            ):
+                raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_DOMAIN_DATA_CHANGED")
+        if sys.modules.get("trader.risk.paper_protection") is not module or any(
+            namespace.get(label) is not value for label, value in fixed
+        ):
+            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_RISK_ISSUER_REQUIRED")
+        for label, fn, code, globals_, closure, cells, defaults, kwdefaults in functions:
+            if (
+                namespace.get(label) is not fn
+                or fn.__code__ is not code
+                or fn.__globals__ is not globals_
+                or fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or any(
+                    cell.cell_contents is not value
+                    for cell, value in zip(closure or (), cells, strict=True)
+                )
+            ):
+                raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_RISK_OPERATION_CHANGED")
+        operations = {label: fn for label, fn, *_rest in functions}
+        operations["_issuer_originals"]()
+        if name not in operations:
+            raise InvalidCommit("PAPER_PROTECTION_UNKNOWN_RISK_OPERATION")
+        return operations[name]
+
+    return operation
+
+
+_protection_risk_operation = _make_protection_risk_operations()
 
 (
     _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION,

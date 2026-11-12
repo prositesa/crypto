@@ -1,6 +1,6 @@
 # ---- uncommitted tracked changes (git diff HEAD) ----
 diff --git a/src/trader/store/repos/paper_risk.py b/src/trader/store/repos/paper_risk.py
-index 7c2e28d90..8d68e1f02 100644
+index 7c2e28d90..5fa1c2cd1 100644
 --- a/src/trader/store/repos/paper_risk.py
 +++ b/src/trader/store/repos/paper_risk.py
 @@ -893,6 +893,21 @@ _UNAVAILABLE_EFFECTS = frozenset(
@@ -34,7 +34,7 @@ index 7c2e28d90..8d68e1f02 100644
          ):
              raise ValueError("PAPER_PRIMARY_EFFECT_COMPLETION_ROWS_CHANGED")
          return self
-@@ -1163,13 +1178,31 @@ def derive_primary_effect_completion(
+@@ -1163,23 +1178,42 @@ def derive_primary_effect_completion(
  
  
  def check_primary_effect_completion(
@@ -65,11 +65,14 @@ index 7c2e28d90..8d68e1f02 100644
 +            for actual, expected in zip(audit_anchor, _COMPLETION_AUDIT_OWNER, strict=True)
 +        )
 +    ):
-+        pass
++        raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_AUDIT_OWNER_CHANGED")
      if (
          type(row) is not OutboxEvent
          or type(debt) is not OutboxEvent
-@@ -1180,6 +1213,8 @@ def check_primary_effect_completion(
+         or row.kind != PAPER_PRIMARY_EFFECT_COMPLETION_KIND
+         or debt.kind != PAPER_RISK_EVENT_KIND
+-        or audit_payload != row.payload
+     ):
          raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
      if debt.sequence >= row.sequence or debt.audit_sequence >= row.audit_sequence:
          raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_ORDER_CHANGED")
@@ -78,7 +81,7 @@ index 7c2e28d90..8d68e1f02 100644
      try:
          value = PaperPrimaryEffectCompletion.from_bytes(canonical_bytes(row.payload))
          expected = derive_primary_effect_completion(
-@@ -1194,6 +1229,33 @@ def check_primary_effect_completion(
+@@ -1194,6 +1228,33 @@ def check_primary_effect_completion(
      return value
  
  
@@ -112,7 +115,7 @@ index 7c2e28d90..8d68e1f02 100644
  class PaperRiskRepository:
      """Pending writes on the original FULL owner, without an independent commit."""
  
-@@ -1875,21 +1937,23 @@ class PaperRiskRepository:
+@@ -1875,21 +1936,23 @@ class PaperRiskRepository:
      def _primary_effect_completions(
          self, writer: WriterConnection, head: OutboxEvent
      ) -> dict[str, tuple[OutboxEvent, PaperPrimaryEffectCompletion]]:
@@ -146,7 +149,7 @@ index 7c2e28d90..8d68e1f02 100644
          for row in rows:
              if len(row) != 1 or type(row[0]) is not str:
                  raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
-@@ -1898,22 +1962,14 @@ class PaperRiskRepository:
+@@ -1898,22 +1961,14 @@ class PaperRiskRepository:
              if type(publication_id) is not str or _DIGEST_TEXT.fullmatch(publication_id) is None:
                  raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED")
              debt = self._event(writer, publication_id)
@@ -931,9 +934,9 @@ index 56f64cc8f..68e3d27c8 100644
 +                malformed,  # type: ignore[arg-type]
 +                head_sequence=debt.sequence,
 +            )
-diff --git a/tmpsjpyqdvu b/tmpsjpyqdvu
+diff --git a/tmp09n_ukkr b/tmp09n_ukkr
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpxoxz1xug b/tmpxoxz1xug
+diff --git a/tmpc618upaf b/tmpc618upaf
 new file mode 100644
 index 000000000..e69de29bb

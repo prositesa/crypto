@@ -1,4 +1,31 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
+From c44ae42191e4cd23819205818d79aea97c52b03a Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 17:27:28 +0300
+Subject: [PATCH] LE10 learn_gate: own LCB90 on the own series' n_eff and the
+ unclipped net R
+
+Review round 1 (BLOCKING + MAJOR), measured causes:
+- The variant's own LCB90 used the effective sample of the paired difference d. A shock
+  shared by both versions cancels in d but stays in own R (reviewer demo: n_eff(d)=240 vs
+  n_eff(own)=54.72, own_lcb90 +0.059 instead of < 0). evaluate_study now computes a separate
+  own_n_eff (design_effect + hac_factor of own R), uses it in _own_lcb and reports it in
+  StudyVerdict.own_n_eff.
+- The own mean was taken over R clipped to +/-clip_R, hiding a fat left tail behind the S1
+  floor. Own R is now the native unclipped net R in mean and variance (no winsorisation;
+  clip_R bounds only d for the e-process).
+New controls with Fraction oracles: a cluster-common shock window (d design effect 1, own
+n_eff ~26.6, OWN_LCB_BELOW_ZERO, neighbour passes) and a single -58.5R own loss
+(OWN_LCB_BELOW_ZERO; a -38.5R loss passes). Mutant "own at n_eff(d)" turns the first RED,
+mutant "own clipped" the second (both run on host).
+Host (Windows): tests/unit/learn 544 passed; tests/architecture fcntl-only host errors,
+unrelated to these two files.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/learn_gate.py     | 29 +++++++----
+ tests/unit/learn/test_learn_gate.py | 74 ++++++++++++++++++++++++++++-
+ 2 files changed, 93 insertions(+), 10 deletions(-)
+
 diff --git a/src/trader_domain/learn_gate.py b/src/trader_domain/learn_gate.py
 index 24696df84..bec6ff0b5 100644
 --- a/src/trader_domain/learn_gate.py
@@ -187,9 +214,12 @@ index 701db7133..48ec0557a 100644
  def test_robustness_failure_refuses_the_study_alone() -> None:
      got = verdict(study(), centres=(D("0.1"), D("-0.1")))
      assert got.refusals == (GateRefusal.ROBUSTNESS_FAILED,)
-diff --git a/tmpbyrq4t22 b/tmpbyrq4t22
+-- 
+2.56.0.windows.3
+
+diff --git a/tmp6102h251 b/tmp6102h251
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpj96x8m8p b/tmpj96x8m8p
+diff --git a/tmpieayxoxk b/tmpieayxoxk
 new file mode 100644
 index 000000000..e69de29bb

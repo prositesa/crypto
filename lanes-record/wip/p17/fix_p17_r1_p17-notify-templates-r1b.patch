@@ -1,0 +1,74 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/tests/unit/domain/test_notify_templates_ar.py b/tests/unit/domain/test_notify_templates_ar.py
+index 055a07ab2..e6334d48b 100644
+--- a/tests/unit/domain/test_notify_templates_ar.py
++++ b/tests/unit/domain/test_notify_templates_ar.py
+@@ -100,13 +100,24 @@ def _money_values(fields: Mapping[str, object]) -> list[str]:
+     return values
+ 
+ 
+-def _amount_leaks(event: EventKind) -> list[str]:
+-    """Money sample values present in the amounts-off message of ``event``."""
+-    names = template_for(event).fields
+-    raw = {name: _SAMPLES[name] for name in names}
+-    shown = render(event, sanitize_fields(raw, include_amounts=False), include_amounts=False)
++def _amounts_off_leaks(event: EventKind) -> list[str]:
++    """Money values and labels the subject prints when handed money with amounts off.
++
++    The control feeds ``render`` the amounts-ON sanitized mapping (every money value present)
++    together with ``include_amounts=False``. A correct subject refuses it or prints none of the
++    money values and labels; whatever it prints is returned as a leak.
++    """
++    template = template_for(event)
++    money_on = _full(event, include_amounts=True)
++    try:
++        shown = render(event, money_on, include_amounts=False)
++    except ValueError:
++        return []
+     text = shown.subject + "\n" + shown.body
+-    return [value for value in _money_values(raw) if value in text]
++    labels = [line.label for line in template.lines if line.field in MONEY_FIELDS]
++    printed = [value for value in _money_values(money_on) if value in text]
++    printed.extend(f"label:{label}" for label in labels if f"{label}: " in text)
++    return printed
+ 
+ 
+ def _outcome(event: object, fields: object, *, include_amounts: bool = True) -> str:
+@@ -254,7 +265,7 @@ def test_values_print_exactly_through_the_fixed_number_grammar() -> None:
+ @pytest.mark.parametrize("event", list(EventKind))
+ def test_amounts_off_removes_every_money_value_and_label(event: EventKind) -> None:
+     template = template_for(event)
+-    assert _amount_leaks(event) == []
++    assert _amounts_off_leaks(event) == []
+     shown = render(event, _full(event, include_amounts=False), include_amounts=False)
+     lines = shown.body.split("\n")
+     money_labels = {line.label for line in template.lines if line.field in MONEY_FIELDS}
+@@ -276,15 +287,14 @@ def test_mutant_money_leaking_with_amounts_off_turns_the_leak_control_red(
+         del include_amounts
+         return sanitize_fields(fields, include_amounts=True)
+ 
+-    assert _amount_leaks(EventKind.DAILY_SUMMARY) == []
++    money_events = [event for event in EventKind if template_for(event).money_fields]
++    assert EventKind.DAILY_SUMMARY in money_events
++    assert all(_amounts_off_leaks(event) == [] for event in money_events)
+     monkeypatch.setattr(subject, "sanitize_fields", leaky)
+-    shown = subject.render(
+-        EventKind.DAILY_SUMMARY,
+-        _full(EventKind.DAILY_SUMMARY, include_amounts=True),
+-        include_amounts=False,
+-    )
+-    raw = _full(EventKind.DAILY_SUMMARY, include_amounts=True)
+-    assert [value for value in _money_values(raw) if value in shown.body] != []
++    for event in money_events:
++        leaks = _amounts_off_leaks(event)
++        assert leaks != [], event
++        assert any(leak.startswith("label:") for leak in leaks), event
+ 
+ 
+ def test_unknown_extra_and_missing_fields_are_refused() -> None:
+diff --git a/tmphxs2uaqj b/tmphxs2uaqj
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmpolbev_2m b/tmpolbev_2m
+new file mode 100644
+index 000000000..e69de29bb

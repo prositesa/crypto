@@ -1020,40 +1020,57 @@ def test_page_control_is_red_for_each_mutant(old: str, new: str, faults: list[st
 # ---------------------------------------------------------------------------------------------
 
 VERIFIED_VIEW = _view(BTC_ROW, KRAKEN_ROW)
-# (label, core state, router-down view, last ping, expected: True/False due, None refused)
-type PingCase = tuple[str, str | None, RouterDownView | None, int | None, bool | None]
+# (label, service state, S11 RUNNING-or-DEGRADED flag, router-down view, last ping,
+#  expected: True/False due, None refused). The flag column is ``object`` so a non-bool can be
+# shown refused.
+type PingCase = tuple[str, str | None, object, RouterDownView | None, int | None, bool | None]
 _PING_CASES: Final[tuple[PingCase, ...]] = (
-    ("first ping while running and verified", "RUNNING", VERIFIED_VIEW, None, True),
-    ("60 000 ms after the last ping", "RUNNING", VERIFIED_VIEW, NOW_MS - 60_000, True),
-    ("59 999 ms after the last ping", "RUNNING", VERIFIED_VIEW, NOW_MS - 59_999, False),
-    ("a ping at this same instant", "RUNNING", VERIFIED_VIEW, NOW_MS, False),
-    ("a PENDING position", "RUNNING", _view(BTC_ROW, COIN_ROW), None, False),
-    ("a MISSING position", "RUNNING", _view(BYBIT_ROW), None, False),
-    ("an UNKNOWN position", "RUNNING", _view(OKX_ROW), None, False),
-    ("flat (a known empty set)", "RUNNING", _view(), None, True),
-    ("unread positions", "RUNNING", None, None, False),
-    ("STARTING", "STARTING", VERIFIED_VIEW, None, False),
-    ("STOPPING", "STOPPING", VERIFIED_VIEW, None, False),
-    ("core unknown", None, VERIFIED_VIEW, None, False),
-    ("DEGRADED is not a core state", "DEGRADED", VERIFIED_VIEW, None, None),
-    ("lower-case running", "running", VERIFIED_VIEW, None, None),
-    ("a ping 1 ms in the future", "RUNNING", VERIFIED_VIEW, NOW_MS + 1, None),
-    ("a ping in the future while STOPPING", "STOPPING", VERIFIED_VIEW, NOW_MS + 1, None),
-    ("a protection read 1 ms in the future", "RUNNING", _view(as_of_ms=NOW_MS + 1), None, None),
+    ("first ping while running and verified", "RUNNING", True, VERIFIED_VIEW, None, True),
+    ("60 000 ms after the last ping", "RUNNING", True, VERIFIED_VIEW, NOW_MS - 60_000, True),
+    ("59 999 ms after the last ping", "RUNNING", True, VERIFIED_VIEW, NOW_MS - 59_999, False),
+    ("a ping at this same instant", "RUNNING", True, VERIFIED_VIEW, NOW_MS, False),
+    ("a PENDING position", "RUNNING", True, _view(BTC_ROW, COIN_ROW), None, False),
+    ("a MISSING position", "RUNNING", True, _view(BYBIT_ROW), None, False),
+    ("an UNKNOWN position", "RUNNING", True, _view(OKX_ROW), None, False),
+    ("flat (a known empty set)", "RUNNING", True, _view(), None, True),
+    ("unread positions", "RUNNING", True, None, None, False),
+    ("STARTING", "STARTING", True, VERIFIED_VIEW, None, False),
+    ("STOPPING", "STOPPING", True, VERIFIED_VIEW, None, False),
+    ("core unknown", None, True, VERIFIED_VIEW, None, False),
+    ("S11 HALTED or WAITING", "RUNNING", False, VERIFIED_VIEW, None, False),
+    ("S11 not read", "RUNNING", None, VERIFIED_VIEW, None, False),
+    ("an int S11 flag", "RUNNING", 1, VERIFIED_VIEW, None, None),
+    ("DEGRADED is not a core state", "DEGRADED", True, VERIFIED_VIEW, None, None),
+    ("lower-case running", "running", True, VERIFIED_VIEW, None, None),
+    ("a ping 1 ms in the future", "RUNNING", True, VERIFIED_VIEW, NOW_MS + 1, None),
+    ("a ping in the future while STOPPING", "STOPPING", True, VERIFIED_VIEW, NOW_MS + 1, None),
+    ("a ping in the future while S11 HALTED", "RUNNING", False, VERIFIED_VIEW, NOW_MS + 1, None),
+    (
+        "a protection read 1 ms in the future",
+        "RUNNING",
+        True,
+        _view(as_of_ms=NOW_MS + 1),
+        None,
+        None,
+    ),
 )
 
 
 def _check_ping(ns: Namespace) -> list[str]:
-    """Due only while RUNNING, every LIVE position VERIFIED and 60 s after the last ping."""
+    """Due only while RUNNING, S11 allows it, every position is VERIFIED and 60 s have passed."""
     decide = ns["external_heartbeat_due"]
     faults: list[str] = []
-    for label, core_state, view, last_ping_ms, expected in _PING_CASES:
+    for label, core_state, s11_flag, view, last_ping_ms, expected in _PING_CASES:
         outcome: bool | None
         try:
             outcome = decide(
-                core_state=core_state, router_down=view, last_ping_ms=last_ping_ms, now_ms=NOW_MS
+                core_state=core_state,
+                s11_running_or_degraded=s11_flag,
+                router_down=view,
+                last_ping_ms=last_ping_ms,
+                now_ms=NOW_MS,
             )
-        except ValueError:
+        except (TypeError, ValueError):
             outcome = None
         if outcome is not expected:
             shown = "refused" if outcome is None else f"due={outcome}"
@@ -1067,12 +1084,24 @@ def test_the_external_heartbeat_is_due_only_while_everything_is_verified() -> No
 
 def test_ping_inputs_are_typed() -> None:
     decide = _ORIGINAL["external_heartbeat_due"]
+    valid: dict[str, object] = {
+        "core_state": "RUNNING",
+        "s11_running_or_degraded": True,
+        "router_down": VERIFIED_VIEW,
+        "last_ping_ms": None,
+        "now_ms": NOW_MS,
+    }
+    assert decide(**valid) is True
     with pytest.raises(TypeError, match="RouterDownView or None"):
-        decide(core_state="RUNNING", router_down=TABLE.rows, last_ping_ms=None, now_ms=NOW_MS)
+        decide(**(valid | {"router_down": TABLE.rows}))
+    with pytest.raises(TypeError, match="s11_running_or_degraded must be a native bool or None"):
+        decide(**(valid | {"s11_running_or_degraded": "RUNNING"}))
     with pytest.raises(ValueError, match="now_ms must be a non-negative integer"):
-        decide(core_state="RUNNING", router_down=VERIFIED_VIEW, last_ping_ms=None, now_ms=1.0)
+        decide(**(valid | {"now_ms": 1.0}))
     with pytest.raises(ValueError, match="last_ping_ms must be a non-negative integer"):
-        decide(core_state="RUNNING", router_down=VERIFIED_VIEW, last_ping_ms=-1, now_ms=NOW_MS)
+        decide(**(valid | {"last_ping_ms": -1}))
+    with pytest.raises(TypeError, match="s11_running_or_degraded"):
+        decide(**{key: value for key, value in valid.items() if key != "s11_running_or_degraded"})
 
 
 @pytest.mark.parametrize(
@@ -1102,6 +1131,7 @@ def test_ping_inputs_are_typed() -> None:
             [
                 "a ping 1 ms in the future: due=False",
                 "a ping in the future while STOPPING: due=False",
+                "a ping in the future while S11 HALTED: due=False",
             ],
         ),
         (
@@ -1113,6 +1143,24 @@ def test_ping_inputs_are_typed() -> None:
             "if state not in PING_CORE_STATES:",
             "if state is None:",
             ["STARTING: due=True", "STOPPING: due=True"],
+        ),
+        (
+            "if s11_running_or_degraded is not True:",
+            "if s11_running_or_degraded is False:",
+            ["S11 not read: due=True"],
+        ),
+        (
+            "if s11_running_or_degraded is not True:",
+            "if False:",
+            ["S11 HALTED or WAITING: due=True", "S11 not read: due=True"],
+        ),
+        (
+            (
+                "if s11_running_or_degraded is not None and "
+                "type(s11_running_or_degraded) is not bool:"
+            ),
+            "if False:",
+            ["an int S11 flag: due=False"],
         ),
         (
             "router_down is None or not _all_verified(router_down)",
@@ -1137,6 +1185,9 @@ def test_ping_inputs_are_typed() -> None:
         "clock-back-ping",
         "clock-back-read",
         "any-known-state",
+        "s11-unread-qualifies",
+        "s11-halted-pings",
+        "s11-flag-untyped",
         "unread-as-flat",
         "flat-never-pings",
         "degraded-accepted",

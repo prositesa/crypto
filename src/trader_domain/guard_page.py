@@ -18,9 +18,20 @@ The external heartbeat (Q9): ``external_heartbeat_due`` says whether the core sh
 ping URL now. The vault entry ``notify.heartbeat_url``, the GET itself and its SCOPE-NET grant
 belong to trader/notify; this decision only reads facts. Recorded decisions and gaps:
 
-* The plan says "while RUNNING or DEGRADED". ``CoreHealth.service_state`` has no DEGRADED, so it
-  is not invented here and is refused as a core state: only RUNNING allows the ping until the
-  core's own vocabulary gains a DEGRADED state (a recorded gap).
+* The plan's "while RUNNING or DEGRADED" (Q9; the same pair as FN26's auto-trigger and gate G2)
+  is the S11 start-state vocabulary ``trader.recon.recovery.StartState`` (WAITING, RUNNING,
+  DEGRADED, HALTED; one state per (book, venue)), which this L0 module cannot import (AR-D-01).
+  It is not ``CoreHealth.service_state``: the service sets that to RUNNING once its IPC server
+  and brain have started (trader/sys/service/app.py), whatever the S11 states are, so a RUNNING
+  service does not exclude an S11 HALTED or WAITING. The decision therefore needs both: the
+  service state RUNNING (``PING_CORE_STATES``; STARTING and STOPPING never ping, and DEGRADED is
+  not added to the service vocabulary, so it is refused there) AND the caller's
+  ``s11_running_or_degraded`` True, i.e. the settled S11 aggregate (``VenueStartReport.state``,
+  trader/sys/venues/start.py: WAITING until S11 settles, HALTED when any (book, venue) is
+  HALTED) is RUNNING or DEGRADED. False (HALTED or WAITING) and ``None`` (not read) never
+  qualify. Recorded gap for the trader/notify owner: the ping composer must read the current
+  S11 aggregate and pass it. The ping is the only independent alert path while the mail app
+  passwords are revoked (VERIFICATION P17-15), so a ping while HALTED would silence that alarm.
 * "With every position VERIFIED" is a statement over the open LIVE positions. A KNOWN empty set
   (a ``RouterDownView`` with no row) satisfies it: no position is unprotected, and a flat account
   must keep pinging, or healthchecks.io would report a dead router whenever he is flat. An
@@ -55,7 +66,8 @@ CORE_SERVICE_STATES: Final[tuple[str, ...]] = get_args(
 """The core states the page accepts: exactly ``CoreHealth.service_state``'s vocabulary."""
 
 PING_CORE_STATES: Final = frozenset({"RUNNING"})
-"""The core states that allow the external heartbeat (Q9 says RUNNING or DEGRADED; see above)."""
+"""The service states that allow the external heartbeat; Q9's S11 RUNNING-or-DEGRADED condition
+is the separate ``s11_running_or_degraded`` input of ``external_heartbeat_due`` (see above)."""
 
 EXTERNAL_HEARTBEAT_INTERVAL_MS: Final = 60_000
 """Q9: the core GETs the ping URL every 60 s."""
@@ -360,24 +372,32 @@ def _all_verified(view: RouterDownView) -> bool:
 def external_heartbeat_due(
     *,
     core_state: str | None,
+    s11_running_or_degraded: bool | None,
     router_down: RouterDownView | None,
     last_ping_ms: int | None,
     now_ms: int,
 ) -> bool:
     """Whether the core should ping the external heartbeat now.
 
-    True only while the core state allows it (``PING_CORE_STATES``), every open LIVE position
+    True only while the service state allows it (``core_state``, a ``CoreHealth.service_state``
+    in ``PING_CORE_STATES``), the S11 state allows it (``s11_running_or_degraded`` is True: the
+    caller's settled S11 aggregate ``trader.recon.recovery.StartState`` is RUNNING or DEGRADED;
+    False for HALTED or WAITING and ``None`` for unread never qualify), every open LIVE position
     is VERIFIED (``router_down``; ``None`` is an unread set and never qualifies) and at least
-    ``EXTERNAL_HEARTBEAT_INTERVAL_MS`` passed since the last ping (``None``: never pinged).
+    ``EXTERNAL_HEARTBEAT_INTERVAL_MS`` passed since the last ping (``None``: never pinged). A
+    RUNNING service alone does not exclude an S11 HALTED or WAITING (module docstring).
 
     Raises:
         ValueError: a core state outside ``CoreHealth.service_state``, a bad time, or a clock
             that went backwards (the last ping or the protection read later than ``now_ms``).
-        TypeError: ``router_down`` is neither a ``RouterDownView`` nor ``None``.
+        TypeError: ``s11_running_or_degraded`` is neither a native bool nor ``None``, or
+            ``router_down`` is neither a ``RouterDownView`` nor ``None``.
     """
     state = _core_state(core_state)
     now = _ms(now_ms, "now_ms")
     last = None if last_ping_ms is None else _ms(last_ping_ms, "last_ping_ms")
+    if s11_running_or_degraded is not None and type(s11_running_or_degraded) is not bool:
+        raise TypeError("s11_running_or_degraded must be a native bool or None (unread)")
     if router_down is not None and type(router_down) is not RouterDownView:
         raise TypeError("router_down must be a RouterDownView or None (unread)")
     if last is not None and now < last:
@@ -385,6 +405,8 @@ def external_heartbeat_due(
     if router_down is not None and now < router_down.as_of_ms:
         raise ValueError("the clock went backwards since the protection read")
     if state not in PING_CORE_STATES:
+        return False
+    if s11_running_or_degraded is not True:
         return False
     if router_down is None or not _all_verified(router_down):
         return False

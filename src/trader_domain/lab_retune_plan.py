@@ -263,9 +263,9 @@ class RetuneStudyPlan:
     @property
     def study_id(self) -> str:
         """``content_id("rts_", ...)`` over every field of the plan (the module docstring)."""
-        return content_id(STUDY_ID_PREFIX, self._payload())
+        return content_id(STUDY_ID_PREFIX, self.to_payload())
 
-    def _payload(self) -> dict[str, object]:
+    def to_payload(self) -> dict[str, object]:
         design = self.design
         return {
             "candidate_ids": list(self.candidate_ids),

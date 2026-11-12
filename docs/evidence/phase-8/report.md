@@ -13,17 +13,22 @@ This report distinguishes the retained provider foundation from complete runtime
 
 ## Scope
 
-Phase 8 covers four providers, as decided by the user and recorded in
-`docs/spec/readme-answers.md` (decisions GROK-P8-20261109 and KIMI-P8-20261109; read them
-there, they are not copied here):
+Phase 8 covers six providers, as decided by the user and recorded in
+`docs/spec/readme-answers.md` (decisions GROK-P8-20261109, KIMI-P8-20261109 and
+P8-CODEX-COPILOT-LLAMA-20261112; read them there, they are not copied here). The last decision is
+on `origin/main` (section "2026-11-12 - Codex and Copilot join Phase 8; a Meta Llama local model
+is wanted", commit `324e565f0`) and is not yet on this lane's base:
 
 1. Gemini (`agy_cli`);
-2. the local model (Ollama, provider id `ollama`);
+2. the local model (Ollama, provider id `ollama`): Qwen, with Meta Llama beside it;
 3. Grok (the official Grok Build CLI, `grok_cli`);
-4. Kimi (the official Kimi Code CLI, `kimi_cli`).
+4. Kimi (the official Kimi Code CLI, `kimi_cli`);
+5. Codex (ChatGPT through the official Codex CLI 0.162.1, `codex_cli`);
+6. Copilot (the official GitHub Copilot CLI 1.0.95, `copilot_cli`).
 
-The plan tasks are `.cache/brain-design/PLAN.md` B13 (providers wave 2, which includes Grok) and
-B14 (providers wave 3: Kimi and the local model). Every scope item stays under the AGENTS.md
+The plan tasks are `.cache/brain-design/PLAN.md` B13 (providers wave 2: Codex, Grok and Copilot),
+B14 (providers wave 3: Kimi and the local model) and B10 (the offline CLI bundles). Every scope
+item stays under the AGENTS.md
 section 2 phase-completeness rule and the COMPONENT-PHASE-EXIT-20261108 checklist: a component
 pass or a merged branch is not phase acceptance.
 
@@ -36,6 +41,8 @@ Per-provider state on lane head `c6f4576836c5b7f57c99ae113056ae2ecf386801`
 | Grok (`grok_cli`) | Spec, parsers, fixtures, prep and L0/L1 status report exist (host evidence only); no native, router or runtime acceptance. |
 | Kimi (`kimi_cli`) | Nothing implemented; blocked (see below). |
 | Local model (Ollama) | Nothing implemented; blocked (see below). |
+| Codex (`codex_cli`) | At lane head `be4aaacf3`: spec, parsers, 28 fixtures, prep, L0/L1 status report and the offline B10 bundle builder exist; static pre-gate only, every test UNRUN-PENDING-LINUX; a 4-hunk correction patch (two stale `CODEX_SPEC.unverified` entries, the `CODEX_SPEC` docstring and the stale dead-token capture name at `brain_specs.py:670`) waits in `hunks/codex-copilot/`. No Linux, router or runtime acceptance. See [codex-copilot.md](codex-copilot.md). |
+| Copilot (`copilot_cli`) | At lane head `be4aaacf3`: only the pinned artifact (canonical `.cache/p8-cli-artifacts/`, outside the repository) and its row in the offline B10 bundle builder; O2 NOT CAPTURED, so no spec, parser, fixture, prep or status exists. See [codex-copilot.md](codex-copilot.md). |
 
 ## Grok (`grok_cli`)
 

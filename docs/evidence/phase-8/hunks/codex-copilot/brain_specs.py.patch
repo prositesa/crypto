@@ -1,0 +1,57 @@
+diff --git a/src/trader_domain/brain_specs.py b/src/trader_domain/brain_specs.py
+index 372aea042688..d6378206f4a6 100644
+--- a/src/trader_domain/brain_specs.py
++++ b/src/trader_domain/brain_specs.py
+@@ -667,8 +667,8 @@
+         r"workspace routing discovery unauthorized \(401\)",
+         BrainReason.NOT_SIGNED_IN,
+         Provenance.CAPTURED,
+-        _O2_CODEX + "/case2-exec-success.txt (2026-10-24: the stored token was revoked; the"
+-        " turn.failed message and the error events, while stderr logged token_revoked and 'Your"
++        _O2_CODEX + "/case2-exec-dead-token.txt (2026-10-24T13:32Z: the stored token was revoked;"
++        " the turn.failed message and the error events, while stderr logged token_revoked and 'Your"
+         " session has ended. Please log in again.'). The same day's `login status` still printed"
+         " signed-in: the probe alone cannot see a revoked token, so this row is what stops a"
+         " dead-token call being misread",
+@@ -715,9 +715,11 @@
+     error_texts=CODEX_ERROR_TEXTS,
+     unverified=(
+         (
+-            "the JSONL event and item shapes of a SUCCESSFUL call: not captured (O2 case 2 of"
+-            " 2026-10-24 reached only the dead-token failure shape, which IS captured; the"
+-            " success and schema shapes wait for the user's re-login, then cases 2/3 rerun)."
++            "a success stream under the exact CODEX_ARGV, which has no -o pair: O2 case 2, rerun"
++            " 2026-10-24T14:30Z (case2-exec-success.txt, fixture s01), CAPTURED the success shape"
++            " with the -o answer-file pair that AMENDMENT 6/PC2-19 removed (exit 0: thread.started,"
++            " an error item for the missing code-mode host, turn.started, one agent_message item"
++            " holding the answer, turn.completed with usage; no reasoning item seen)."
+             " The parser fails closed on anything outside the kit's documented item model (B13)"
+         ),
+         (
+@@ -735,8 +737,11 @@
+             " them (the account's token was revoked before any quota could show, O2 2026-10-24)"
+         ),
+         (
+-            "the schema enforcement of --output-schema: not captured (O2 case 3 settles it);"
+-            " core validates the answer against the schema in any case (B2)"
++            "the meaning of a schema-valid answer: O2 case 3 of 2026-10-24T14:30Z"
++            " (case3-exec-schema-unsatisfiable.txt, fixture s02) CAPTURED that --output-schema"
++            " constrains the answer, exit 0: n limited to 0..9, the prompt asked for a 4-digit n,"
++            " and the answer was the schema-valid n=0. The CLI cannot show that an answer fits the"
++            " prompt, so core validates and grounds every answer (B2)"
+         ),
+         (
+             "the read-only sandbox start and the musl segfault of issue #14474 in the container:"
+@@ -749,8 +754,10 @@
+ )
+ """ChatGPT via the Codex CLI 0.162.1 (brain plan wave 2.1, task B13; O2 CAPTURED 2026-10-15:
+ version, ``login status`` signed in, invalid-flag rejection; O2 CAPTURED 2026-10-24: signed-out
+-status ``Not logged in``/exit 1, and a call dying on the revoked token). The prompt is piped on
+-stdin."""
++status ``Not logged in``/exit 1, a call dying on the revoked token at 13:32Z, then at 14:30Z a
++successful call (case2-exec-success.txt, fixture s01) and a schema-constrained call
++(case3-exec-schema-unsatisfiable.txt, fixture s02), each exit 0 with one agent_message answer).
++The prompt is piped on stdin."""
+ 
+ 
+ # --- Grok (grok_cli) ------------------------------------------------------------------------------

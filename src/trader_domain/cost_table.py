@@ -27,7 +27,12 @@ has it is reported beside the row (CostTableBuild.withheld_spread/withheld_depth
 its own source, never merged and never silently dropped. Only RECORDED_BOOK (the product's own hub
 streams) is MARKET_VIEW; archive history and the cross-sectional tercile prior are
 LIQUIDITY_PROXY, the prior labelled ESTIMATE. A missing component stays None/empty: never a zero
-fill. A tercile prior is used only when the TercileTable names it as the epoch's own.
+fill. A tercile prior is used only when the TercileTable names it as the epoch's own and only when
+the WHOLE table is point-in-time: which tercile an epoch lands in, and which instruments form its
+group, depends on every cross-section row behind the n//3 cut points, so the table's latest prior
+availability (TercileTable.available_ns) must lie at or before as_of, not only the epoch's own
+prior's (review r4a: a later table could reclassify an epoch into an older group and understate
+its cost from rows that became available after as_of).
 
 Effective-spread estimators (aggTrades buyer-minus-seller prints; Corwin-Schultz 2012 and
 Abdi-Ranaldo 2017 from bars) are reported beside the row and never enter it: the bar estimators
@@ -117,7 +122,7 @@ class CostTableRefusal(StrEnum):
     PRIOR_NOT_EPOCH_OWN = "PRIOR_NOT_EPOCH_OWN"
     """A tercile prior that the supplied TercileTable does not name as the epoch's own."""
     PRIOR_FUTURE = "PRIOR_FUTURE"
-    """A tercile prior that became available after as_of."""
+    """A tercile table any of whose priors (so any row behind its cut points) is after as_of."""
     TERCILES_INVALID = "TERCILES_INVALID"
     """A TercileTable whose priors or membership break its LOW/MID/HIGH lookup contract."""
     CROSS_SECTION_INVALID = "CROSS_SECTION_INVALID"
@@ -381,6 +386,15 @@ class TercileTable:
             )
         _membership_ids(self.membership)
 
+    @property
+    def available_ns(self) -> int:
+        """The latest prior availability: the last cross-section row that shaped the cut points.
+
+        build_tercile_priors sets each prior's available_ns to the latest of its group, and every
+        row it kept is in exactly one group, so this maximum bounds every row behind the split.
+        """
+        return max(prior.available_ns for prior in self.priors)
+
     def prior_for(self, epoch_id: str) -> TercilePrior | None:
         for member, tercile in self.membership:
             if member == epoch_id:
@@ -527,7 +541,12 @@ def _prior_evidence(prior: TercilePrior | None) -> SpreadEvidence | None:
 def _own_prior(
     spec: CostRowSpec, prior: TercilePrior | None, terciles: TercileTable | None
 ) -> TercilePrior | None:
-    """The prior only when the TercileTable names it as this epoch's own, and only from the past."""
+    """The prior only when the TercileTable names it as this epoch's own, and only from the past.
+
+    The past check covers the whole table, not the epoch's own prior alone: every cross-section
+    row decides the cut points and so the epoch's group. The own prior is one of the table's
+    priors, so the table bound also covers it.
+    """
     if terciles is not None and type(terciles) is not TercileTable:
         raise CostTableError(CostTableRefusal.INPUT_TYPE, "terciles is the typed TercileTable")
     if prior is None:
@@ -538,9 +557,10 @@ def _own_prior(
             CostTableRefusal.PRIOR_NOT_EPOCH_OWN,
             "a tercile prior is used only when the TercileTable names it as the epoch's own",
         )
-    if data.available_ns > spec.as_of_ns:
+    if terciles.available_ns > spec.as_of_ns:
         raise CostTableError(
-            CostTableRefusal.PRIOR_FUTURE, "a tercile prior from after as_of cannot be fitted to it"
+            CostTableRefusal.PRIOR_FUTURE,
+            "a tercile table classified from rows available after as_of cannot be fitted to it",
         )
     return data
 
@@ -619,7 +639,8 @@ def build_cost_row(
 
     `terciles` proves that a supplied `prior` is the epoch's own (TercileTable.prior_for); with
     no prior it is not consulted. A supplied prior is refused when it is not the epoch's own or
-    is from after as_of, even when a higher-ranked source decides the row.
+    when its table holds any prior from after as_of (TercileTable.available_ns), even when a
+    higher-ranked source decides the row.
     """
     plan = _checked(CostRowSpec, spec)
     ticker_rows = _bounded(tickers, TickerSample)

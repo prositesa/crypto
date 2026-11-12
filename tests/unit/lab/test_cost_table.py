@@ -89,7 +89,11 @@ def _epoch(*, listed_from_ns: int = 0) -> InstrumentEpoch:
 
 
 def _spec(
-    *, min_samples: int = 1, window_ns: int = 30 * DAY_NS, listed_from_ns: int = 0
+    *,
+    min_samples: int = 1,
+    window_ns: int = 30 * DAY_NS,
+    listed_from_ns: int = 0,
+    as_of_ns: int = AS_OF,
 ) -> CostRowSpec:
     return CostRowSpec(
         model_version="cost-v1",
@@ -97,8 +101,8 @@ def _spec(
         epoch=_epoch(listed_from_ns=listed_from_ns),
         quote_currency="USDT",
         bucket_utc=BUCKET,
-        as_of_ns=AS_OF,
-        available_ns=AS_OF,
+        as_of_ns=as_of_ns,
+        available_ns=as_of_ns,
         window_ns=window_ns,
         min_samples=min_samples,
     )
@@ -408,18 +412,86 @@ def test_tercile_table_refuses_a_broken_lookup_contract() -> None:
 
 
 def test_future_prior_and_nothing_known_are_refused_or_none() -> None:
+    """Mutant: checking only the own prior's available_ns turns the late_other case RED."""
     future = _prior(available_ns=AS_OF + 1)
+    old_own = _prior()
+    late_other = TercileTable(
+        (
+            old_own,
+            _prior(tercile=Tercile.MID),
+            _prior(tercile=Tercile.HIGH, available_ns=AS_OF + 1),
+        ),
+        ((EPOCH_ID, Tercile.LOW),),
+    )
+    assert late_other.available_ns == AS_OF + 1
+    cases = ((future, _table(future)), (old_own, late_other))
     for tickers in ((), (_ticker(2, _at(1, 1)),)):
-        with pytest.raises(CostTableError) as caught:
-            build_cost_row(
-                _spec(), tickers=tickers, depths=(), prior=future, terciles=_table(future)
-            )
-        assert caught.value.reason is CostTableRefusal.PRIOR_FUTURE
+        for prior, table in cases:
+            with pytest.raises(CostTableError) as caught:
+                build_cost_row(_spec(), tickers=tickers, depths=(), prior=prior, terciles=table)
+            assert caught.value.reason is CostTableRefusal.PRIOR_FUTURE
     assert build_cost_row(_spec(), tickers=(), depths=(), prior=None, terciles=None) is None
     only_future = (_ticker(3, _at(2, 1), lag=2 * BUCKET_NS),)
     assert (
         build_cost_row(_spec(), tickers=only_future, depths=(), prior=None, terciles=None) is None
     )
+
+
+def _late_reclassification_rows(t0: int, t2: int) -> tuple[CrossSectionSample, ...]:
+    """The r4a review cross-section: A (the row's epoch), B and C at t0; D, E and F at t2."""
+    return tuple(
+        CrossSectionSample(
+            epoch_id=epoch_id,
+            timestamp_ns=available,
+            available_ns=available,
+            quote_volume=D(volume),
+            spread_bps=D(spread),
+        )
+        for epoch_id, volume, available, spread in (
+            (EPOCH_ID, 10, t0, 9),
+            ("b-epoch", 20, t0, 5),
+            ("c-epoch", 30, t0, 2),
+            ("d-epoch", 25, t2, 7),
+            ("e-epoch", 1, t2, 20),
+            ("f-epoch", 2, t2, 15),
+        )
+    )
+
+
+def test_a_table_classified_from_rows_after_as_of_is_refused_despite_an_old_own_prior() -> None:
+    """Review r4a: the whole TercileTable is point-in-time, not only the epoch's own prior.
+
+    Runs the real build_tercile_priors. Mutant: the own-prior-only check (data.available_ns in
+    place of terciles.available_ns) turns the T1 refusal RED, because it then builds a
+    TERCILE_PRIOR row with the MID p50 5 although at T1 the epoch is LOW alone with p50 9.
+    Mutant: `>=` in place of `>` turns the inclusive T2 control RED.
+    """
+    t0, t1, t2 = AS_OF - DAY_NS, AS_OF, AS_OF + DAY_NS
+    rows = _late_reclassification_rows(t0, t2)
+    late = build_tercile_priors(rows, prior_ref="synthetic-terciles", as_of_ns=t2)
+    own = late.prior_for(EPOCH_ID)
+    assert own is not None
+    # The precondition of the defect: the epoch's own group (A, B) is old, its table is not.
+    assert (own.tercile, own.available_ns, own.spread_p50_bps) == (Tercile.MID, t0, D(5))
+    assert tuple(p.available_ns for p in late.priors) == (t2, t0, t2)
+    assert late.available_ns == t2
+    for tickers in ((), (_ticker(2, _at(1, 1)),)):
+        with pytest.raises(CostTableError) as caught:
+            build_cost_row(_spec(as_of_ns=t1), tickers=tickers, depths=(), prior=own, terciles=late)
+        assert caught.value.reason is CostTableRefusal.PRIOR_FUTURE
+    # The point-in-time table at T1 classifies the epoch LOW alone, with its own p50 9.
+    current = build_tercile_priors(rows, prior_ref="synthetic-terciles", as_of_ns=t1)
+    pit = current.prior_for(EPOCH_ID)
+    assert pit is not None
+    assert (pit.tercile, current.available_ns) == (Tercile.LOW, t0)
+    built = build_cost_row(_spec(as_of_ns=t1), tickers=(), depths=(), prior=pit, terciles=current)
+    assert built is not None
+    assert built.row.source is CostSource.TERCILE_PRIOR
+    assert (built.row.spread_p50_bps, built.row.spread_p90_bps) == (D(9), D(9))
+    # At T2 the late table is itself point-in-time: the bound is inclusive.
+    at_t2 = build_cost_row(_spec(as_of_ns=t2), tickers=(), depths=(), prior=own, terciles=late)
+    assert at_t2 is not None
+    assert (at_t2.row.spread_p50_bps, at_t2.row.spread_p90_bps) == (D(5), D(9))
 
 
 def test_samples_outside_window_or_bucket_are_ignored_even_outside_the_epoch() -> None:

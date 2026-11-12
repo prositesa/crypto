@@ -17,6 +17,9 @@ closed ``StrEnum`` sets; a member is appended, never renamed or removed.
 * ``FeatureState``: OK, INSUFFICIENT_DATA (warm-up), STALE (input older than its age bound),
   MISSING (no input). A value that is not OK never counts as present.
 * ``ValueLabel``: the honesty labels of plan law L15.
+* ``DonchianToken``: the closed token set of the S5 DONCHIAN_BREAK state (LR-2, LR-10 2(d)): UP,
+  DOWN and INSIDE, plus UNKNOWN when the token cannot be formed. The refs of S5 are UP and DOWN
+  only; INSIDE is a known token, never a ref.
 * ``MissReason`` and ``MissGroup``: the FULL closed list of task OP14, pinned and append-only from
   this task on (law PLN-8), so every later task records with it. The OP14 table first, in its
   order; then NO_ROUTE (P10 AMENDMENT 2, multi-venue routing at FIRE) and GATE_REFUSED and
@@ -35,6 +38,7 @@ Owner document: .cache/p10-design/PLAN.md (Phases 10-11, 2026-10-15), section 4.
 Filled in: Phase 10 Lane E (task OP7, L0 part), 2026-10-23. Decision taken here: a COIN-M
     delivery contract is in the COINM family (its user group is "COIN-M" and its margin asset is
     the coin), not in QUARTERLY.
+    OP7-C (S5 producer): ``DonchianToken`` appended, LR-2 and LR-10 item 2(d).
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -204,6 +208,28 @@ class ValueLabel(StrEnum):
     """A stand-in that is never an entry input (the !bookTicker spread)."""
     UNCALIBRATED = "UNCALIBRATED"
     """A model output before its M§72 calibration (scores, regime memberships)."""
+
+
+# ---------------------------------------------------------------------------------------------
+# State tokens
+# ---------------------------------------------------------------------------------------------
+
+
+class DonchianToken(StrEnum):
+    """The token of S5 DONCHIAN_BREAK for one closed bar of one timeframe (LR-2, LR-10 2(d)).
+
+    Close-based, never wick-based; the channel is the 20 closed bars before the evaluated bar
+    (``regime_v1.DONCHIAN_BARS``), never the evaluated bar itself.
+    """
+
+    UP = "UP"
+    """The close is strictly above the highest high of the channel."""
+    DOWN = "DOWN"
+    """The close is strictly below the lowest low of the channel."""
+    INSIDE = "INSIDE"
+    """Neither: a known token that reads FALSE for both refs."""
+    UNKNOWN = "UNKNOWN"
+    """The token cannot be formed (warm-up, a missing bar, a forming bar, mixed series)."""
 
 
 # ---------------------------------------------------------------------------------------------

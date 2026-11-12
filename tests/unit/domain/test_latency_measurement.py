@@ -2,13 +2,30 @@
 
 Every control here runs its subject on a concrete input and compares the actual output with a
 value typed in from the BT17 design (300 s interval, weight 1, 12 probes per hour, 2016 per week;
-lag = received + offset - E). The four mutants of the slice were measured against this file (see
-the commit message): the offset ignored, a reused connection accepted, the weight off by one and
-an inclusive window end each turn named tests RED.
+lag = received + offset - E). The mutants of slice a (the offset ignored, a reused connection
+accepted, the weight off by one, an inclusive window end, and the others listed in the commit
+message of d2bcf49bf) were measured against this file on a Windows host only: host evidence, which
+qualifies nothing (lesson 82); the Linux mutation leg measures them again.
+
+Round 5 mutants: hand-traced, never run (UNRUN-PENDING-LINUX):
+
+* L1 stream_lag_ns without its OffsetEstimate type check: RED every row of
+  test_lag_refuses_what_is_not_exactly_an_offset_estimate (the object row by AttributeError, the
+  look-alike and subclass rows by a returned lag),
+  test_a_frame_with_a_foreign_estimate_is_refused_and_counted (AttributeError, then KEPT) and
+  test_a_malformed_frame_is_refused_wherever_its_time_lies (OUTSIDE for the stand-in rows).
+* L2 that check by isinstance instead of the exact type: RED the subclass rows of those tests.
+* L3 the old order of add_stream_frame, the offset judged before the window: RED
+  test_a_frame_of_another_week_is_outside_even_without_a_usable_offset (UNKNOWN, not OUTSIDE).
+* L4 the window judged before the validity of the frame: RED
+  test_a_malformed_frame_is_refused_wherever_its_time_lies (OUTSIDE, not REFUSED).
 """
 
+import hashlib
+import json
 import random
 from dataclasses import FrozenInstanceError, replace
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -68,6 +85,35 @@ def estimate(
         sample_age_ns=None if offset_ns is None else NS_PER_S,
         samples_usable=0 if offset_ns is None else 1,
         samples_held=1,
+    )
+
+
+class _EstimateSubclass(OffsetEstimate):
+    """A subclass of the estimator's record type: equal in every field, not exactly the type."""
+
+    __slots__ = ()
+
+
+STAND_INS = ("object", "look-alike", "subclass")
+"""What is offered in place of an ``OffsetEstimate``: each must be refused, never read."""
+
+
+def not_an_estimate(name: str) -> Any:
+    """A stand-in for a usable zero-offset ``OffsetEstimate`` that is not exactly that type."""
+    real = estimate(0)
+    if name == "object":
+        return object()
+    if name == "look-alike":
+        return SimpleNamespace(offset_ns=real.offset_ns, usable_for_signing=real.usable_for_signing)
+    return _EstimateSubclass(
+        state=real.state,
+        reasons=real.reasons,
+        offset_ns=real.offset_ns,
+        uncertainty_ns=real.uncertainty_ns,
+        rtt_ns=real.rtt_ns,
+        sample_age_ns=real.sample_age_ns,
+        samples_usable=real.samples_usable,
+        samples_held=real.samples_held,
     )
 
 
@@ -350,6 +396,15 @@ def test_lag_refuses_impossible_times(received: Any, event: Any) -> None:
         stream_lag_ns(received, estimate(0), event)
 
 
+@pytest.mark.parametrize("stand_in", STAND_INS)
+def test_lag_refuses_what_is_not_exactly_an_offset_estimate(stand_in: str) -> None:
+    received_utc_ns = (E_MS + 80) * NS_PER_MS
+    foreign = not_an_estimate(stand_in)
+    with pytest.raises(ValueError, match="stream_lag_ns takes an OffsetEstimate"):
+        stream_lag_ns(received_utc_ns, foreign, E_MS)
+    assert stream_lag_ns(received_utc_ns, estimate(0), E_MS) == 80 * NS_PER_MS
+
+
 # --- nearest rank and summaries ------------------------------------------------------------------
 
 
@@ -547,6 +602,80 @@ def test_every_offered_observation_ends_in_exactly_one_counter() -> None:
     assert min(summary.refused, summary.unknown, summary.outside, summary.dropped) > 0
 
 
+def test_a_frame_with_a_foreign_estimate_is_refused_and_counted() -> None:
+    accumulator = week_accumulator()
+    outcomes = [
+        accumulator.add_stream_frame(
+            StreamKind.AGG_TRADE,
+            received_utc_ns=(E_MS + 80) * NS_PER_MS,
+            estimate=not_an_estimate(name),
+            event_ms=E_MS,
+        )
+        for name in STAND_INS
+    ]
+    assert outcomes == [SampleOutcome.REFUSED] * 3
+    agg = accumulator.summary(LatencyComponent.LAG_AGG_TRADE)
+    assert (agg.n, agg.refused, agg.unknown, agg.outside, agg.dropped) == (0, 3, 0, 0, 0)
+
+
+def test_a_frame_of_another_week_is_outside_even_without_a_usable_offset() -> None:
+    accumulator = week_accumulator()
+    unusable = estimate(
+        None,
+        uncertainty_ns=None,
+        reasons=(OffsetReason.NO_SAMPLE,),
+        state=ClockOffsetState.NO_TRADE,
+    )
+    assert unusable.usable_for_signing is False
+
+    def offer(event_ms: int) -> SampleOutcome:
+        return accumulator.add_stream_frame(
+            StreamKind.BOOK_TICKER,
+            received_utc_ns=(event_ms + 80) * NS_PER_MS,
+            estimate=unusable,
+            event_ms=event_ms,
+        )
+
+    assert offer(WEEK_START_MS - MS_PER_WEEK) is SampleOutcome.OUTSIDE  # the week before
+    assert offer(WEEK_START_MS - 1) is SampleOutcome.OUTSIDE
+    assert offer(WEEK_END_MS) is SampleOutcome.OUTSIDE  # the first instant of the next week
+    assert offer(WEEK_START_MS) is SampleOutcome.UNKNOWN
+    assert offer(WEEK_END_MS - 1) is SampleOutcome.UNKNOWN
+    book = accumulator.summary(LatencyComponent.LAG_BOOK_TICKER)
+    assert (book.n, book.refused, book.unknown, book.outside, book.dropped) == (0, 0, 2, 3, 0)
+
+
+def test_a_malformed_frame_is_refused_wherever_its_time_lies() -> None:
+    accumulator = week_accumulator()
+    usable = estimate(0)
+    unusable = estimate(None, uncertainty_ns=None, reasons=(OffsetReason.NO_SAMPLE,))
+    late_ms = WEEK_END_MS + 1
+    late_receipt_ns = (late_ms + 80) * NS_PER_MS
+    frames: list[tuple[int, Any, int]] = [
+        ((E_MS + 80) * NS_PER_MS, usable, 0),  # no event time at all: outside any window too
+        ((E_MS + 80) * NS_PER_MS, unusable, -5),
+        (0, usable, late_ms),  # no receipt time; E of the next week
+        (late_receipt_ns, not_an_estimate("look-alike"), late_ms),
+        (late_receipt_ns, not_an_estimate("subclass"), late_ms),
+    ]
+    outcomes = [
+        accumulator.add_stream_frame(
+            StreamKind.MARK_PRICE,
+            received_utc_ns=received,
+            estimate=offered_estimate,
+            event_ms=event,
+        )
+        for received, offered_estimate, event in frames
+    ]
+    assert outcomes == [SampleOutcome.REFUSED] * 5
+    mark = accumulator.summary(LatencyComponent.LAG_MARK_PRICE)
+    assert (mark.n, mark.refused, mark.unknown, mark.outside, mark.dropped) == (0, 5, 0, 0, 0)
+    well_formed = accumulator.add_stream_frame(
+        StreamKind.MARK_PRICE, received_utc_ns=late_receipt_ns, estimate=usable, event_ms=late_ms
+    )
+    assert well_formed is SampleOutcome.OUTSIDE
+
+
 @pytest.mark.parametrize(
     ("start", "end", "bound", "message"),
     [
@@ -634,7 +763,7 @@ def test_the_measurement_ref_is_stable_and_independent_of_arrival_order() -> Non
 
 def test_the_measurement_ref_is_pinned_for_a_fixed_record() -> None:
     empty = weekly_measurement(week_accumulator(), probe_interval_ns=INTERVAL_NS)
-    assert empty.canonical_form() == {
+    expected: dict[str, object] = {
         "schema": "latency_measurement.v1",
         "window_start_ms": 1_800_000_000_000,
         "window_end_ms": 1_800_604_800_000,
@@ -656,6 +785,12 @@ def test_the_measurement_ref_is_pinned_for_a_fixed_record() -> None:
             for name in ("fresh_round_trip", "lag_book_ticker", "lag_agg_trade", "lag_mark_price")
         ],
     }
+    assert empty.canonical_form() == expected
+    # The pin, computed here without the module's encoder: sorted keys, compact separators, SHA-256.
+    independent = hashlib.sha256(
+        json.dumps(expected, sort_keys=True, separators=(",", ":")).encode("ascii")
+    ).hexdigest()
+    assert independent == EMPTY_WEEK_REF
     assert empty.measurement_ref == EMPTY_WEEK_REF
 
 

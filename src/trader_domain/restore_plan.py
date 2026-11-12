@@ -42,15 +42,29 @@ Plan sources (P17 PLAN FN32 :1550-1561 as amended by P17 AMENDMENT 3 :1932-1951)
 - The release is ``major.minor.patch`` with each part in 0..65535: the ``.tbk1`` header carries
   the three parts as u16 fields. The bound is written here as plain data; the container code
   is not imported.
+- P17 AMENDMENT 4 (kr-design :2415-2434) is checked and changes no FN31 or FN32 row. Its storage
+  line (:2434) makes P17 :1555 follow the STORAGE GOVERNOR (no 90-day raw-tape prune) and names
+  no backup content, so the tape stays never-restored.
 
 Staleness needs the current manifest observed when the phrase is typed, so ``confirm`` takes
 it as a keyword: the plan is recomputed from its own backup and must come out unchanged.
 
-Routing. A confirmed restore sequence is DATA: it opens no entry and grants no authority. A
-``.tbk1`` is restored by the root wrapper ``trader-vault backup restore <file>`` (P17 :556,
-:1551), and the ``trader-vault`` root wrappers run in trader-sbox (si-design :376).
-``trader-safebox restore`` is a different path: it restores sbox's own sealed export, the
-vault included (si-design :370).
+Routing. A confirmed restore sequence is DATA: it opens no entry and grants no authority. The
+rest of this paragraph is the NARROW reading of P17 AMENDMENT 3 FN32 (:1942), pending owner
+question Q2 below; this module settles neither reading. A ``.tbk1`` is restored by the root
+wrapper ``trader-vault backup restore <file>`` (P17 :556, :1551), and the ``trader-vault`` root
+wrappers run in trader-sbox (si-design :376). ``trader-safebox restore`` is a different path: it
+restores sbox's own sealed export, the vault included (si-design :370).
+
+(Q2) Does P17 AMENDMENT 3 FN32 (:1942), "a restore runs only through `trader-safebox restore`
+and his act on the safe-box page", cover only sbox's own sealed export, or every restore? If
+only that export, a `.tbk1` stays on the root wrapper ``trader-vault backup restore`` (P17 :556,
+:1551). If every restore, the `.tbk1` restore, restore_plan's typed confirmation and
+release_status's STUCK_SAFE "restore the pre-update snapshot" typed portal action (P17 :1542)
+also need his act on the safe-box page. Compare P17 AMENDMENT 3 FN4 (:1933), which moved GO
+LIVE, resumes and START there, and C19 (si-design :233), which keeps the one-confirmation parent
+rollback on the portal too. web.sock (si-design :519-527) lists no restore verb today; its
+nearest act is release.rollback_parent (:522), and adding a verb is LOCKED (:517).
 """
 
 import hashlib

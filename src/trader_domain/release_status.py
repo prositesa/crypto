@@ -23,6 +23,20 @@ with a fixed ``ReleaseStatusBlock`` code and no copied payload text.
    STUCK_SAFE, bound to the pre-activation snapshot id and the two release hashes;
    ``authorize_restore`` accepts a request only in STUCK_SAFE, for exactly the offered snapshot and
    releases, with exactly the offer's confirmation phrase.
+
+Item 3 follows FN31 as worded at P17 :1542, a typed PORTAL action. Where his act happens is open
+owner question Q2 below; until it is answered, ``RestorePreUpdateSnapshot`` and ``restore_offer``
+stay DATA as written, and no verb, page or caller is wired to them.
+
+(Q2) Does P17 AMENDMENT 3 FN32 (:1942), "a restore runs only through `trader-safebox restore`
+and his act on the safe-box page", cover only sbox's own sealed export, or every restore? If
+only that export, a `.tbk1` stays on the root wrapper ``trader-vault backup restore`` (P17 :556,
+:1551). If every restore, the `.tbk1` restore, restore_plan's typed confirmation and
+release_status's STUCK_SAFE "restore the pre-update snapshot" typed portal action (P17 :1542)
+also need his act on the safe-box page. Compare P17 AMENDMENT 3 FN4 (:1933), which moved GO
+LIVE, resumes and START there, and C19 (si-design :233), which keeps the one-confirmation parent
+rollback on the portal too. web.sock (si-design :519-527) lists no restore verb today; its
+nearest act is release.rollback_parent (:522), and adding a verb is LOCKED (:517).
 """
 
 import re
@@ -325,7 +339,11 @@ class RestoreOffer:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RestorePreUpdateSnapshot:
-    """The typed portal action "restore the pre-update snapshot"; ``typed`` is what he typed."""
+    """The typed portal action "restore the pre-update snapshot"; ``typed`` is what he typed.
+
+    FN31 (P17 :1542) as worded; whether his act moves to the safe-box page is owner question Q2
+    in the module docstring.
+    """
 
     snapshot_id: str
     new_release_sha256: str
@@ -345,7 +363,11 @@ def restore_offer(
     new_release_sha256: str,
     parent_release_sha256: str,
 ) -> RestoreOffer:
-    """Offer the restore action; refused unless the activation is STUCK_SAFE."""
+    """Offer the restore action; refused unless the activation is STUCK_SAFE.
+
+    Where the offer is shown, the portal (FN31, P17 :1542) or the safe-box page, is owner
+    question Q2 in the module docstring.
+    """
     if type(progress) is not ReleaseProgress:
         raise ReleaseStatusError(ReleaseStatusBlock.NOT_A_PROGRESS)
     if progress.state is not ReleaseState.STUCK_SAFE:

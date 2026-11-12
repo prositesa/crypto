@@ -22,6 +22,19 @@ Three questions, each answered from caller-supplied facts and integers only:
    ``OLD_KEY_RETENTION_S`` and is removable only once that time has passed AND a fresh export
    exists.
 
+Items 2 and 3 (``backup_reminder``, whose intent reads "export the vault", and
+``rotation_status``) were written from FN32 :1556-1558 before its P17 AMENDMENT 3 FN32 bullet
+(:1942) was checked. Who owns them now is open owner question Q3 below. No sbox consumer may use
+them (AR-SB-01), and no consumer is wired to them before the answer.
+
+(Q3) Who owns the export reminders after P17 AMENDMENT 3? The vault travels only in sbox's sealed
+export (P17 :1942, si-design :370). ``trader-vault``, rotate included, runs in trader-sbox
+(si-design :376, :428), and the sender is sbox (P17 :1934). AR-SB-01
+(tests/architecture/rules/contracts.py:416-426) forbids ``trader_safebox`` from importing
+``trader_domain``. So who owns the reminder for the sbox export and the export owed after a vault
+rotate (FN32 :1556-1558)? Does core keep a weekly reminder for the `.tbk1` alone, and what is its
+never-exported anchor?
+
 Decided boundaries (documented here, pinned by tests/unit/domain/test_ops_alerts.py):
 
 - "older than 7 days" is STRICT: an export exactly 7 days old is not stale yet (``age > 7 d``).
@@ -287,7 +300,11 @@ def watch_step(
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BackupReminder:
-    """Intent: export the vault (``export_age_s`` counts from creation if never exported)."""
+    """Intent: export the vault (``export_age_s`` counts from creation if never exported).
+
+    Written from FN32 :1556 before P17 AMENDMENT 3 FN32 (:1942) was checked; its owner is open
+    question Q3 in the module docstring.
+    """
 
     export_age_s: int
     never_exported: bool
@@ -305,7 +322,11 @@ def backup_reminder(
     last_reminder_utc_s: int | None,
     now_utc_s: int,
 ) -> BackupReminder | None:
-    """The weekly export reminder due at ``now_utc_s``, or None."""
+    """The weekly export reminder due at ``now_utc_s``, or None.
+
+    Written from FN32 :1556 before P17 AMENDMENT 3 FN32 (:1942) was checked; its owner and its
+    never-exported anchor are open question Q3 in the module docstring.
+    """
     created = _optional_time(vault_created_utc_s, "vault_created_utc_s")
     exported = _optional_time(last_export_utc_s, "last_export_utc_s")
     reminded = _optional_time(last_reminder_utc_s, "last_reminder_utc_s")
@@ -330,7 +351,11 @@ def backup_reminder(
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RotationStatus:
-    """After ``vault rotate``: whether an export is still owed and what to do with the old key."""
+    """After ``vault rotate``: whether an export is still owed and what to do with the old key.
+
+    Written from FN32 :1558 before P17 AMENDMENT 3 FN32 (:1942) was checked; its owner is open
+    question Q3 in the module docstring.
+    """
 
     export_required: bool
     old_key: OldKeyDisposition
@@ -346,7 +371,11 @@ class RotationStatus:
 def rotation_status(
     *, rotated_utc_s: int, last_export_utc_s: int | None, now_utc_s: int
 ) -> RotationStatus:
-    """What the rotation still owes at ``now_utc_s``."""
+    """What the rotation still owes at ``now_utc_s``.
+
+    Written from FN32 :1558 before P17 AMENDMENT 3 FN32 (:1942) was checked; its owner is open
+    question Q3 in the module docstring.
+    """
     rotated = _time(rotated_utc_s, "rotated_utc_s")
     exported = _optional_time(last_export_utc_s, "last_export_utc_s")
     now = _time(now_utc_s, "now_utc_s")

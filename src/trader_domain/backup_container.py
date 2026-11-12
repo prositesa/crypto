@@ -15,30 +15,50 @@ info = b"trader-backup-v1" || ephemeral_public_key || recipient_public_key. What
 chooses, the sealing side hands this module the header facts, the ephemeral public key and an
 AEAD owner bound to the file key (AES-256-GCM in version 1); to open, the holder of the private
 key reads the prefix (``read_prefix``), derives the same file key and passes an AEAD owner bound
-to it to ``open_container``.
+to it to ``open_container``. Where the sealing side runs is owner question Q1 below.
 
 The FN32 text "HKDF-SHA256(tvk1, salt, ...)" (:1553) is superseded for `.tbk1` by AMENDMENT 3.
 This module never sees a private key, a shared secret or a file key: X25519, HKDF, the archive
 tar, compression and every file, clock or randomness access stay with the caller, because
 AR-B-01-NOCRED and AR-SB-03 forbid ``cryptography`` in ``trader_domain``.
 
-Restore routing. ``trader-safebox restore`` (AMENDMENT 3 :1942, si-design :370) restores sbox's
-OWN sealed export (the vault, sbox.db, the journal heads, STATE, the pins), encrypted with
-HKDF(tvk1); that export does not use this module. The `.tbk1` restore wrapper is
-``trader-vault backup restore <file>`` (P17 :556, :1551), and the ``trader-vault`` root wrappers
-run in trader-sbox (si-design :376), where the private key is.
+Restore routing, the NARROW reading of P17 AMENDMENT 3 FN32 (:1942), pending owner question Q2
+below; this module settles neither reading. ``trader-safebox restore`` (si-design :370) restores
+sbox's OWN sealed export (the vault, sbox.db, the journal heads, STATE, the pins), encrypted with
+HKDF(tvk1); that export does not use this module. Under the narrow reading the `.tbk1` restore
+wrapper stays ``trader-vault backup restore <file>`` (P17 :556, :1551), and the ``trader-vault``
+root wrappers run in trader-sbox (si-design :376), where the private key is.
 
 RECORDED PLACEMENT DEPARTURE. P17 :549 and :1551 put `.tbk1` in src/trader/admin/vault/fileformat.py
 (the only AEAD/HKDF importer, L6). That file is under vault custody until SI9 (Q-SI3-1/A3) and
 outside the Phase 20 lane, so this pure framing lives in ``trader_domain``, without a cipher.
 
-OPEN QUESTION for the FN32/SI owner: the key derivation above, and where the opener lives.
-AR-SB-01 forbids ``trader_safebox`` from importing ``trader_domain``, so an opener inside sbox
-needs its own mirror of this framing pinned by a parity test (the pattern of
-``trader_domain.guard_wire`` and tests/safebox/test_wire_parity.py). Another option: sbox unwraps
-only the per-file key and core opens the file through this module, with no mirror. This module
-fixes the bytes; it does not settle where they are opened. FN32 is not delivered until both the
-sealing caller and the opening caller are wired.
+OPEN QUESTION for the FN32/SI owner: (a)-(c) and Q1-Q2 below. This module fixes the bytes; it
+settles none of them. (a) The key derivation above. (b) Where the opener lives: AR-SB-01 forbids
+``trader_safebox`` from importing ``trader_domain``, so an opener inside sbox needs its own mirror
+of this framing pinned by a parity test (the pattern of ``trader_domain.guard_wire`` and
+tests/safebox/test_wire_parity.py). (c) Another option: sbox unwraps only the per-file key and
+core opens the file through this module, with no mirror (see Q1). FN32 is not delivered until
+both the sealing caller and the opening caller are wired.
+
+(Q1) Where does `.tbk1` SEALING run (X25519 key generation and exchange, HKDF, AES-GCM)?
+trader_domain and trader.sys (P17 :1551's exporter, src/trader/sys/recovery/export.py) are in
+SB03_SOURCES (tests/architecture/rules/contracts.py:94-102), and AR-SB-03 (:441-455) forbids
+``cryptography`` there. AR-B-01-VAULT-PRIMITIVES (:456-468) confines cipher and KDF primitives
+to trader.admin, and the legacy-holder exception ends at LX L6 (:693-703). Option (c), where core
+opens the file with an sbox-unwrapped key, would need an AEAD and a per-file symmetric key in
+core, against these contracts and against C18 (si-design :231). The key derivation stays
+PROPOSED.
+
+(Q2) Does P17 AMENDMENT 3 FN32 (:1942), "a restore runs only through `trader-safebox restore`
+and his act on the safe-box page", cover only sbox's own sealed export, or every restore? If
+only that export, a `.tbk1` stays on the root wrapper ``trader-vault backup restore`` (P17 :556,
+:1551). If every restore, the `.tbk1` restore, restore_plan's typed confirmation and
+release_status's STUCK_SAFE "restore the pre-update snapshot" typed portal action (P17 :1542)
+also need his act on the safe-box page. Compare P17 AMENDMENT 3 FN4 (:1933), which moved GO
+LIVE, resumes and START there, and C19 (si-design :233), which keeps the one-confirmation parent
+rollback on the portal too. web.sock (si-design :519-527) lists no restore verb today; its
+nearest act is release.rollback_parent (:522), and adding a verb is LOCKED (:517).
 
 DEBT: the API is whole-buffer; ``seal_container`` and ``open_container`` hold the payload and the
 container in memory. A streaming seal/open with the same refusal rules is deferred until the

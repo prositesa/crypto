@@ -185,6 +185,15 @@ they stay where Claude Code keeps them and on claude.ai.
 
 ## 4. Rules while working
 
+- Owned asynchronous shutdown outcomes (2026-11-12): keep every original child, including
+  already-terminal tasks, until its result or exception has been consumed and accounted for.
+  `asyncio.wait` and a zero live-task count do not retrieve failures. Done callbacks must observe
+  outcomes before discarding ownership; repeated owner cancellation must not release pending
+  children or cancel the retained physical join. Preserve original cancellation and fault
+  reporting, and return each read to its original store through the existing completion contract.
+  In async controls, make every coroutine exit explicit and recapture mutable task/report state
+  after an await; static narrowing of an earlier attribute value is not its later runtime state.
+
 - HANDOFF is part of every completed step (user, 2026-10-24): after each meaningful repair, terminal
   check result, review disposition or merge, update the existing `docs/HANDOFF.md` current Now,
   corresponding work-board row and current summary in the SAME commit as the work/result it describes;

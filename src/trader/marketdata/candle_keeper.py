@@ -189,17 +189,32 @@ class CandleKeeper:
                 self._maybe_bootstrap(now_mono_ns)
 
     async def _end_tasks(self) -> None:
-        running: list[asyncio.Task[None] | asyncio.Task[HistoryReport]] = [
-            task for task in self._reads if not task.done()
-        ]
-        if self._boot_task is not None and not self._boot_task.done():
-            running.append(self._boot_task)
-        for task in running:
-            task.cancel()
-        if running:
-            await asyncio.wait(running)
-        self._reads.clear()
-        self._boot_task = None
+        reads = tuple(self._reads)
+        bootstrap = self._boot_task
+        owned: list[asyncio.Task[None] | asyncio.Task[HistoryReport]] = list(reads)
+        if bootstrap is not None:
+            owned.append(bootstrap)
+        for task in owned:
+            if not task.done():
+                task.cancel()
+        interrupted: asyncio.CancelledError | None = None
+        if owned:
+            # Keep every original task, including already-failed tasks. A second
+            # cancellation of the owner must not cancel or abandon this join.
+            joined = asyncio.gather(*owned, return_exceptions=True)
+            while not joined.done():
+                try:
+                    await asyncio.shield(joined)
+                except asyncio.CancelledError as error:
+                    if interrupted is None:
+                        interrupted = error
+            joined.result()
+        for task in reads:
+            self._reap_read(task)
+        if bootstrap is not None and self._boot_task is bootstrap:
+            self._reap_bootstrap(self._clock.monotonic_ns())
+        if interrupted is not None:
+            raise interrupted
 
     # -- the small reads ----------------------------------------------------------------------
 
@@ -210,7 +225,18 @@ class CandleKeeper:
         for task in self._store.poll(now_mono_ns, free):
             read = asyncio.create_task(self._read(task), name=f"candles {task.symbol} {task.kind}")
             self._reads.add(read)
-            read.add_done_callback(self._reads.discard)
+            read.add_done_callback(self._reap_read)
+
+    def _reap_read(self, task: asyncio.Task[None]) -> None:
+        """Observe an original completed read before releasing its retained ownership."""
+        if task not in self._reads or not task.done():
+            return
+        if not task.cancelled():
+            error = task.exception()
+            if error is not None:
+                self._counters.crashes += 1
+                self._crashes.record(f"read task: {type(error).__name__}")
+        self._reads.remove(task)
 
     async def _read(self, task: FetchTask) -> None:
         store = self._store

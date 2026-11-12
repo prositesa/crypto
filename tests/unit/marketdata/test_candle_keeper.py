@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.marketdata.candlekit import (
     DAY_START_MS,
     HOUR,
@@ -27,6 +28,7 @@ from tests.unit.marketdata.candlekit import (
 from tests.unit.marketdata.hubkit import Driver, VirtualWaiter
 from tests.unit.marketdata.support import run_async
 from trader.marketdata.candle_keeper import MAX_READS, POLL_NS, CandleKeeper
+from trader.marketdata.history import HistoryReport
 from trader_domain.candles import Timeframe
 from trader_domain.clock import NS_PER_MS, NS_PER_S
 from trader_domain.contract_family import ContractVenue
@@ -414,3 +416,182 @@ def test_a_symbol_that_is_tracked_later_is_bootstrapped_on_its_own() -> None:
 def test_the_keeper_polls_once_a_second() -> None:
     assert POLL_NS == S
     assert MAX_READS == 2
+
+
+@pytest.mark.parametrize("already_done", [True, False])
+def test_shutdown_retrieves_original_bootstrap_failure_even_if_already_done(
+    *, already_done: bool
+) -> None:
+    async def scenario() -> None:
+        world = make_world(bootstrapped=False)
+        entered, terminal = asyncio.Event(), asyncio.Event()
+        failure = RuntimeError("original bootstrap failure")
+
+        async def bootstrap() -> HistoryReport:
+            entered.set()
+            if already_done:
+                raise failure
+            try:
+                await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                raise failure from None
+            raise AssertionError("the original bootstrap must fail or be cancelled")
+
+        owned = asyncio.create_task(bootstrap())
+        owned.add_done_callback(lambda _task: terminal.set())
+        world.keeper._boot_task = owned
+        try:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await entered.wait()
+                if already_done:
+                    await terminal.wait()
+                await world.keeper._end_tasks()
+            assert owned.done()
+            assert not owned.cancelled()
+            # Observe CPython's original Task flag BEFORE the test retrieves the
+            # exception: calling exception() first would hide the owner's defect.
+            assert object.__getattribute__(owned, "_log_traceback") is False
+            assert owned.exception() is failure
+            assert world.keeper.counters.crashes == 1
+            assert world.keeper.counters.crash_samples == ("bootstrap: RuntimeError",)
+            assert world.keeper._boot_failures == 1
+            assert not world.keeper.bootstrapping
+            assert world.keeper.live_tasks == 0
+            assert world.rig.store.needs_history() == (SYMBOL,)
+            await world.keeper._end_tasks()
+            assert world.keeper.counters.crashes == 1
+        finally:
+            if not owned.done():
+                owned.cancel()
+            await asyncio.gather(owned, return_exceptions=True)
+
+    run_async(scenario())
+
+
+def test_shutdown_retains_original_read_until_abandoned_despite_repeated_owner_cancel() -> None:
+    async def scenario() -> None:
+        entered, cancelling, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
+        class RetainedRead:
+            def __init__(self, inner: KlineExchange) -> None:
+                self.inner = inner
+
+            async def fetch_klines(
+                self,
+                venue: ContractVenue,
+                symbol: str,
+                timeframe: str,
+                limit: int,
+                end_ms: int | None,
+            ) -> KlinePage:
+                del venue, symbol, timeframe, limit, end_ms
+                entered.set()
+                try:
+                    await asyncio.Event().wait()
+                except asyncio.CancelledError:
+                    cancelling.set()
+                    await release.wait()
+                    raise
+                raise AssertionError("the retained read must be cancelled")
+
+        world = make_world(rest=RetainedRead)
+        for n in range(10):
+            await world.minute(Q + n * MINUTE, skip=n == 9)
+        await world.driver.seconds(10)
+        world.keeper._start_reads(world.rig.clock.monotonic_ns())
+        assert len(world.keeper._reads) == 1
+        owned = next(iter(world.keeper._reads))
+        shutdown: asyncio.Task[None] | None = None
+        try:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await entered.wait()
+                shutdown = asyncio.create_task(world.keeper._end_tasks())
+                await cancelling.wait()
+                shutdown.cancel("original shutdown cancellation")
+                await asyncio.sleep(0)
+                shutdown.cancel("later shutdown cancellation")
+                await asyncio.sleep(0)
+                assert not shutdown.done()
+                assert not owned.done()
+                assert owned in world.keeper._reads
+                assert world.keeper.live_tasks == 1
+                assert world.rig.store.in_flight() == 1
+                release.set()
+                with pytest.raises(asyncio.CancelledError, match="original shutdown cancellation"):
+                    await shutdown
+            assert owned.cancelled()
+            assert world.keeper._reads == set()
+            assert world.keeper.live_tasks == 0
+            assert world.rig.store.in_flight() == 0
+            assert world.keeper.counters.crashes == 0
+        finally:
+            release.set()
+            if not owned.done():
+                owned.cancel()
+            await asyncio.gather(owned, return_exceptions=True)
+            if shutdown is not None:
+                await asyncio.gather(shutdown, return_exceptions=True)
+
+    run_async(scenario())
+
+
+def test_read_completion_observes_an_escaped_owned_fault_once_before_discard() -> None:
+    async def scenario() -> None:
+        world = make_world()
+        terminal = asyncio.Event()
+        failure = RuntimeError("original escaped read failure")
+
+        async def failed_read() -> None:
+            raise failure
+
+        owned = asyncio.create_task(failed_read())
+        world.keeper._reads.add(owned)
+        owned.add_done_callback(world.keeper._reap_read)
+        owned.add_done_callback(lambda _task: terminal.set())
+        try:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await terminal.wait()
+            assert owned not in world.keeper._reads
+            assert object.__getattribute__(owned, "_log_traceback") is False
+            assert owned.exception() is failure
+            assert world.keeper.counters.crashes == 1
+            assert world.keeper.counters.crash_samples == ("read task: RuntimeError",)
+            world.keeper._reap_read(owned)
+            await world.keeper._end_tasks()
+            assert world.keeper.counters.crashes == 1
+            assert world.keeper.live_tasks == 0
+        finally:
+            if not owned.done():
+                owned.cancel()
+            await asyncio.gather(owned, return_exceptions=True)
+
+    run_async(scenario())
+
+
+def test_shutdown_keeps_a_completed_original_bootstrap_report_and_store_completion() -> None:
+    async def scenario() -> None:
+        world = make_world(bootstrapped=False)
+        world.keeper._maybe_bootstrap(world.rig.clock.monotonic_ns())
+        owned = world.keeper._boot_task
+        assert owned is not None
+        try:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await world.driver.seconds(30)
+                assert owned.done()
+                before_report = world.keeper.last_report
+                assert before_report is None
+                await world.keeper._end_tasks()
+            report = owned.result()
+            assert world.keeper.last_report is report
+            assert report.complete
+            assert world.keeper.counters.bootstrap_pages == 14
+            assert world.keeper.counters.bootstraps_complete == 1
+            assert world.rig.store.needs_history() == ()
+            assert not world.keeper.bootstrapping
+            assert world.keeper.live_tasks == 0
+        finally:
+            if not owned.done():
+                owned.cancel()
+            await asyncio.gather(owned, return_exceptions=True)
+
+    run_async(scenario())

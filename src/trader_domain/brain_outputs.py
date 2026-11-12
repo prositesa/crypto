@@ -493,12 +493,16 @@ class OutputModel(BaseModel):
     """Base of every answer model: frozen, strict, no unknown field at any depth.
 
     ``free_text`` names the fields that are free text: ``structured_view`` leaves them out, and
-    nothing in a decision may read them.
+    nothing in a decision may read them. ``appended`` names fields appended after a schema's
+    first version with a default: ``structured_view`` leaves such a field out while it holds its
+    default, so the view (and every digest of it already recorded) of an answer that does not
+    use the appended fields stays byte for byte what it was before the append.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid", strict=True, allow_inf_nan=False)
 
     free_text: ClassVar[frozenset[str]] = frozenset()
+    appended: ClassVar[frozenset[str]] = frozenset()
 
 
 # --- shared parts -------------------------------------------------------------------------------
@@ -691,9 +695,12 @@ class AdvisorV1(OutputModel):
     before the append still validates; the portable schema lists them as required, like every
     other property, so a CLI always states them. A round-1 answer names no peer and critiques
     nothing; every critique is of a named peer; peers and critiqued peers are each unique.
+    A round-1 answer's ``structured_view`` is therefore exactly its B2 view (``appended``); a
+    round-2 answer's view carries the round, the peers and each critique's ``ref`` and ``agree``.
     """
 
     free_text: ClassVar[frozenset[str]] = frozenset({"thesis"})
+    appended: ClassVar[frozenset[str]] = frozenset({"round", "peer_refs", "critiques"})
 
     schema_id: Literal["brain.advisor.v1"]
     pack_hash: PackHashText
@@ -1814,6 +1821,7 @@ def structured_view(model: OutputModel) -> dict[str, object]:
     kind = type(model)
     return {
         name: _structured(getattr(model, name))
-        for name in kind.model_fields
+        for name, field in kind.model_fields.items()
         if name not in kind.free_text
+        and not (name in kind.appended and getattr(model, name) == field.default)
     }

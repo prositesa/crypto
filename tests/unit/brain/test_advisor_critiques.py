@@ -238,3 +238,52 @@ def test_the_reason_check_bites_when_reason_is_not_declared_free_text(
     monkeypatch.setattr(brain_outputs.Critique, "free_text", frozenset())
     assert structured_view(loud) != structured_view(plain)
     assert "IGNORE" in repr(structured_view(loud))
+
+
+# --- the append leaves a round-1 view (and every digest of it) unchanged -------------------------
+
+B2_STRUCTURED_KEYS: Final = [
+    "schema_id",
+    "pack_hash",
+    "role",
+    "symbol",
+    "stance",
+    "supporting",
+    "contradicting",
+    "invalidation",
+    "target",
+    "max_hold_min",
+    "p_scenario_pct",
+    "objection_level",
+    "scenarios",
+    "portfolio_effect",
+    "data_used",
+]
+"""The structured view of a B2 advisor answer (brain plan task B2: every field but the thesis),
+in field order: recorded structured digests (``brain_ensemble``) were made over exactly these."""
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [advisor_answer(PACK), round_two(round=1, peer_refs=[], critiques=[])],
+    ids=["b2-answer", "explicit-round-1"],
+)
+def test_a_round_one_view_is_exactly_the_b2_view(answer: JsonObject) -> None:
+    view = structured_view(_parsed(answer))
+    assert list(view) == B2_STRUCTURED_KEYS
+    assert view == structured_view(_parsed(advisor_answer(PACK)))
+
+
+def test_a_round_two_view_states_its_round_even_without_critiques() -> None:
+    view = structured_view(_parsed(round_two(peer_refs=[], critiques=[])))
+    assert list(view) == [*B2_STRUCTURED_KEYS, "round"]
+    assert view["round"] == 2
+
+
+def test_the_round_one_view_check_bites_without_the_append_rule(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Mutant control: without ``AdvisorV1.appended`` a round-1 view grows three keys."""
+    monkeypatch.setattr(brain_outputs.AdvisorV1, "appended", frozenset())
+    view = structured_view(_parsed(advisor_answer(PACK)))
+    assert list(view) == [*B2_STRUCTURED_KEYS, "round", "peer_refs", "critiques"]

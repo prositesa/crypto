@@ -26,6 +26,7 @@ from trader_domain.resume_gap import (
     GAP_MAX_SYMBOLS,
     GAP_MAX_WEIGHT_PER_SYMBOL,
     GapCoverage,
+    GapEvidence,
     GapKlineKind,
     GapKlineRequest,
     GapReadStatus,
@@ -66,11 +67,18 @@ _ARM_B = "arm_" + "1" * 26
 
 def _mutant(filename: str, old: str, new: str) -> dict[str, Any]:
     """The original module source with one exact edit, executed in a fresh namespace."""
+    return _mutant_edits(filename, ((old, new),))
+
+
+def _mutant_edits(filename: str, edits: tuple[tuple[str, str], ...]) -> dict[str, Any]:
+    """The original module source with exact edits applied in order, each anchor unique."""
     path = PROJECT_ROOT / "src" / "trader_domain" / filename
     text = path.read_text(encoding="utf-8")
-    assert text.count(old) == 1, f"mutation anchor not unique in {filename}: {old!r}"
+    for old, new in edits:
+        assert text.count(old) == 1, f"mutation anchor not unique in {filename}: {old!r}"
+        text = text.replace(old, new)
     namespace: dict[str, Any] = {"__name__": f"mutant_{filename[:-3]}"}
-    exec(compile(text.replace(old, new), str(path), "exec"), namespace)  # noqa: S102
+    exec(compile(text, str(path), "exec"), namespace)  # noqa: S102
     return namespace
 
 
@@ -627,7 +635,7 @@ def test_coverage_input_types_are_refused() -> None:
 
 
 # ---------------------------------------------------------------------------------------------
-# gap_invalidation: both series, one result per gap bar, in open order
+# GapSeries and gap_invalidation: the decision reads the bound pages, never a caller label
 # ---------------------------------------------------------------------------------------------
 
 _F: tuple[bool | None, ...] = (False,) * len(_OPENS)
@@ -640,9 +648,60 @@ def _with(
     return (*base[:index], value, *base[index + 1 :])
 
 
-def _series(ns: Namespace, request: Any, coverage: str, values: tuple[bool | None, ...]) -> Any:
+def _full_page(request: Any, opens: tuple[int, ...] | None = None, **changes: Any) -> Any:
+    """A closed page of ``request``'s own series answering it, holding ``opens`` (default: all)."""
+    held = request.span.opens if opens is None else opens
+    if request.kind == "MARK_PRICE":
+        return _mark_page(request, held, **changes)
+    return _kline_page(request, held, **changes)
+
+
+def _two_minute_page(request: Any) -> KlinePage:
+    """A LAST_PRICE page holding every gap bar open, its last bar two minutes long."""
+    opens = request.span.opens
+    longer = _kline(opens[-1], close_ms=opens[-1] + 2 * _MIN - 1)
+    return _kline_page(request, opens, bars=(*(_kline(moment) for moment in opens[:-1]), longer))
+
+
+_SHAPES: dict[str, str] = {
+    "COVERED": "COVERED",
+    "FORMING": "NOT_READY",
+    "NO_LAST_BAR": "MISSING",
+    "TWO_MINUTE": "MISSING",
+}
+
+
+def _shaped_page(request: Any, shape: str) -> Any:
+    """A page answering ``request`` whose own coverage is ``_SHAPES[shape]``.
+
+    COVERED: every gap bar, closed. FORMING: every gap bar, read with a forming row held back.
+    NO_LAST_BAR: the last gap bar absent. TWO_MINUTE (last price only): every gap bar open
+    present, the last bar two minutes long.
+    """
+    if shape == "COVERED":
+        return _full_page(request)
+    if shape == "FORMING":
+        return _full_page(request, forming_dropped=True)
+    if shape == "NO_LAST_BAR":
+        return _full_page(request, request.span.opens[:-1])
+    if shape == "TWO_MINUTE":
+        return _two_minute_page(request)
+    raise ValueError(f"unknown page shape {shape}")
+
+
+def _series(ns: Namespace, request: Any, shape: str, values: tuple[bool | None, ...]) -> Any:
+    """A GapSeries of ``request`` over its ``shape`` page, built by ``ns``."""
     crossed = tuple(zip(request.span.opens, values, strict=True))
-    return ns["GapSeries"](request=request, coverage=ns["GapCoverage"](coverage), crossed=crossed)
+    return ns["GapSeries"](request=request, page=_shaped_page(request, shape), crossed=crossed)
+
+
+def test_the_page_shapes_measure_what_they_claim() -> None:
+    last, mark = _pair(_ORIGINAL)
+    for shape, coverage in _SHAPES.items():
+        requests = (last,) if shape == "TWO_MINUTE" else (last, mark)
+        for request in requests:
+            assert gap_coverage(request, _shaped_page(request, shape)) is GapCoverage(coverage)
+            assert _series(_ORIGINAL, request, shape, _U).coverage is GapCoverage(coverage)
 
 
 _INVALIDATION_TABLE: tuple[
@@ -667,15 +726,15 @@ _INVALIDATION_TABLE: tuple[
     ),
     (
         "crossed on a missing page",
-        "MISSING",
+        "NO_LAST_BAR",
         _with(0, value=True, base=_U),
-        "MISSING",
+        "NO_LAST_BAR",
         _U,
         InvalidationState.CROSSED,
     ),
     (
         "crossed while not ready",
-        "NOT_READY",
+        "FORMING",
         _with(3, value=True),
         "COVERED",
         _F,
@@ -697,20 +756,28 @@ _INVALIDATION_TABLE: tuple[
         _with(0, value=None),
         InvalidationState.UNKNOWN,
     ),
-    ("last price missing", "MISSING", _F, "COVERED", _F, InvalidationState.UNKNOWN),
-    ("mark price missing", "COVERED", _F, "MISSING", _F, InvalidationState.UNKNOWN),
-    ("last price not ready", "NOT_READY", _F, "COVERED", _F, InvalidationState.UNKNOWN),
-    ("mark price not ready", "COVERED", _F, "NOT_READY", _F, InvalidationState.UNKNOWN),
+    ("last price missing", "TWO_MINUTE", _F, "COVERED", _F, InvalidationState.UNKNOWN),
+    (
+        "mark price missing",
+        "COVERED",
+        _F,
+        "NO_LAST_BAR",
+        _with(5, value=None),
+        InvalidationState.UNKNOWN,
+    ),
+    ("last price not ready", "FORMING", _F, "COVERED", _F, InvalidationState.UNKNOWN),
+    ("mark price not ready", "COVERED", _F, "FORMING", _F, InvalidationState.UNKNOWN),
 )
 
 
 def _check_invalidation(ns: Namespace) -> list[str]:
+    """Each row's outcome; every series is built over a page of its row's shape."""
     faults: list[str] = []
     last, mark = _pair(ns)
-    for label, last_cov, last_values, mark_cov, mark_values, expected in _INVALIDATION_TABLE:
+    for label, last_shape, last_values, mark_shape, mark_values, expected in _INVALIDATION_TABLE:
         actual = ns["gap_invalidation"](
-            last_price=_series(ns, last, last_cov, last_values),
-            mark_price=_series(ns, mark, mark_cov, mark_values),
+            last_price=_series(ns, last, last_shape, last_values),
+            mark_price=_series(ns, mark, mark_shape, mark_values),
         )
         if actual is not expected:
             faults.append(f"{label}: {actual} instead of {expected}")
@@ -733,27 +800,29 @@ def test_invalidation_truth_table() -> None:
             ],
         ),
         (
-            "series.coverage is GapCoverage.COVERED for series",
-            "series.coverage is not GapCoverage.MISSING for series",
+            "coverage is GapCoverage.COVERED for coverage",
+            "coverage is not GapCoverage.MISSING for coverage",
             [
                 "last price not ready: NOT_CROSSED instead of UNKNOWN",
                 "mark price not ready: NOT_CROSSED instead of UNKNOWN",
             ],
         ),
         (
+            # The mark row whose page lacks a bar carries None there (a decided result needs its
+            # bar), so the None rule alone keeps it UNKNOWN; the mark coverage check is shown RED
+            # by the mark row whose page was read before the gap closed.
             "if not covered or any",
             "if any",
             [
                 "last price missing: NOT_CROSSED instead of UNKNOWN",
-                "mark price missing: NOT_CROSSED instead of UNKNOWN",
                 "last price not ready: NOT_CROSSED instead of UNKNOWN",
                 "mark price not ready: NOT_CROSSED instead of UNKNOWN",
             ],
         ),
         (
-            "results.extend(_series_results(series, kind))",
+            "results.extend(_page_results(series.page, rows))",
             (
-                "results.extend(_series_results(series, kind)"
+                "results.extend(_page_results(series.page, rows)"
                 " if kind is GapKlineKind.LAST_PRICE else ())"
             ),
             [
@@ -773,13 +842,12 @@ def _check_bar_results(ns: Namespace) -> list[str]:
     faults: list[str] = []
     last, mark = _pair(ns)
     other_mark = _pair(ns, "ETHUSDT")[1]
-    covered = ns["GapCoverage"]("COVERED")
     pairs = tuple(zip(_OPENS, _F, strict=True))
     good_last = _series(ns, last, "COVERED", _F)
     good_mark = _series(ns, mark, "COVERED", _F)
 
     def raw(request: Any, crossed: tuple[tuple[int, bool | None], ...]) -> Any:
-        return ns["GapSeries"](request=request, coverage=covered, crossed=crossed)
+        return ns["GapSeries"](request=request, page=_full_page(request), crossed=crossed)
 
     cases = (
         ("a dropped last-price result", raw(last, pairs[:-1]), good_mark, "exactly one result"),
@@ -858,41 +926,356 @@ def test_bar_results_control_is_red_on_each_mutant(old: str, fault: str) -> None
     assert fault in _check_bar_results(_mutant("resume_gap.py", old, ""))
 
 
-def _raw_series(request: Any, coverage: Any, crossed: Any) -> Any:
-    return GapSeries(request=request, coverage=coverage, crossed=crossed)
-
-
-def test_invalidation_inputs_must_be_native() -> None:
+def test_series_inputs_must_be_native() -> None:
     last, mark = _pair(_ORIGINAL)
     pairs = tuple(zip(_OPENS, _F, strict=True))
+    page = _full_page(last)
     good_mark = _series(_ORIGINAL, mark, "COVERED", _F)
-    covered = GapCoverage.COVERED
-    cases: tuple[Any, ...] = (
-        pairs,
-        _raw_series(dataclasses.astuple(last), covered, pairs),
-        _raw_series(last, "COVERED", pairs),
-        _raw_series(last, covered, list(pairs)),
-        _raw_series(last, covered, ((True, False), *pairs[1:])),
-        _raw_series(last, covered, ((_FIRST, 0), *pairs[1:])),
-        _raw_series(last, covered, ((_FIRST, "False"), *pairs[1:])),
-        _raw_series(last, covered, ((_FIRST, False, None), *pairs[1:])),
+    # A series is built only over a page bound to a native request.
+    unbuilt: tuple[dict[str, Any], ...] = (
+        {"request": dataclasses.astuple(last), "page": page, "crossed": pairs},
+        {"request": last, "page": "COVERED", "crossed": pairs},
+        {"request": last, "page": page.bars, "crossed": pairs},
+        {"request": last, "page": None, "crossed": pairs},
     )
-    for last_series in cases:
+    for fields in unbuilt:
         with pytest.raises(TypeError):
-            gap_invalidation(last_price=last_series, mark_price=good_mark)
+            GapSeries(**fields)
+    # The decision takes only a GapSeries whose every bar result is a native pair.
+    bad_crossed: tuple[Any, ...] = (
+        list(pairs),
+        ((True, False), *pairs[1:]),
+        ((_FIRST, 0), *pairs[1:]),
+        ((_FIRST, "False"), *pairs[1:]),
+        ((_FIRST, False, None), *pairs[1:]),
+    )
+    last_series: tuple[Any, ...] = (
+        pairs,
+        *(GapSeries(request=last, page=page, crossed=rows) for rows in bad_crossed),
+    )
+    for series in last_series:
+        with pytest.raises(TypeError):
+            gap_invalidation(last_price=series, mark_price=good_mark)
+
+
+def _check_series_label(ns: Namespace) -> list[str]:
+    """A GapSeries derives its coverage from its bound page; the caller never sets it."""
+    faults: list[str] = []
+    last, _ = _pair(ns)
+    build = ns["GapSeries"]
+    crossed = tuple(zip(_OPENS, _F, strict=True))
+    for shape in ("COVERED", "FORMING", "TWO_MINUTE"):
+        label = build(request=last, page=_shaped_page(last, shape), crossed=crossed).coverage
+        if label != _SHAPES[shape]:
+            faults.append(f"a {shape} page labelled {label}")
+    foreign = _full_page(_pair(ns, "ETHUSDT")[0])
+    try:
+        series = build(request=last, page=foreign, crossed=crossed)
+    except ValueError as exc:
+        if "page's symbol differs" not in str(exc):
+            faults.append(f"another symbol's page: refused for another reason: {exc}")
+    else:
+        faults.append(f"another symbol's page: built and labelled {series.coverage}")
+    caller_label = {"coverage": ns["GapCoverage"]("MISSING")}
+    try:
+        build(request=last, page=_full_page(last), crossed=crossed, **caller_label)
+    except TypeError:
+        return faults
+    faults.append("a caller label was accepted")
+    return faults
+
+
+def test_a_series_label_is_derived_from_its_page() -> None:
+    assert _check_series_label(_ORIGINAL) == []
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "faults"),
+    [
+        (
+            'object.__setattr__(self, "coverage", gap_coverage(self.request, self.page))',
+            'object.__setattr__(self, "coverage", GapCoverage.COVERED)',
+            [
+                "a FORMING page labelled COVERED",
+                "a TWO_MINUTE page labelled COVERED",
+                "another symbol's page: built and labelled COVERED",
+            ],
+        ),
+        (
+            "coverage: GapCoverage = field(init=False)",
+            "coverage: GapCoverage = GapCoverage.MISSING",
+            ["a caller label was accepted"],
+        ),
+    ],
+    ids=["label-not-derived", "label-settable"],
+)
+def test_series_label_control_is_red_on_each_mutant(old: str, new: str, faults: list[str]) -> None:
+    assert _check_series_label(_mutant("resume_gap.py", old, new)) == faults
+
+
+def _forged(ns: Namespace, request: Any, page: Any) -> Any:
+    """A GapSeries labelled COVERED, with all-False results, whose fields are set directly.
+
+    It bypasses the constructor as a caller label would: only the decision's own reading of the
+    page stands between it and NOT_CROSSED.
+    """
+    series = object.__new__(ns["GapSeries"])
+    fields: dict[str, Any] = {
+        "request": request,
+        "page": page,
+        "crossed": tuple(zip(request.span.opens, _F, strict=True)),
+        "coverage": ns["GapCoverage"]("COVERED"),
+    }
+    for name, value in fields.items():
+        object.__setattr__(series, name, value)
+    return series
+
+
+def _forged_cases(ns: Namespace) -> tuple[tuple[str, Any, str], ...]:
+    """(what the COVERED label lies over, that page, the refusal fragment or the outcome)."""
+    last, mark = _pair(ns)
+    other = _pair(ns, "ETHUSDT")[0]
+    return (
+        ("no page at all", None, "page must be a KlinePage"),
+        ("another symbol's page", _full_page(other), "page's symbol differs"),
+        ("another gap's page", _full_page(last, end_ms=_END + _MIN), "page's end_ms differs"),
+        ("a mark page", _full_page(mark), "page's series differs"),
+        ("a page with a two-minute bar", _two_minute_page(last), "UNKNOWN"),
+        ("a page read before the gap closed", _full_page(last, forming_dropped=True), "UNKNOWN"),
+    )
+
+
+def _check_decision_rederives(ns: Namespace) -> list[str]:
+    """The decision derives each series' coverage from its page and never trusts the label."""
+    faults: list[str] = []
+    last, mark = _pair(ns)
+    good_mark = _series(ns, mark, "COVERED", _F)
+    for label, page, expected in _forged_cases(ns):
+        series = _forged(ns, last, page)
+        try:
+            result = ns["gap_invalidation"](last_price=series, mark_price=good_mark)
+        except (AttributeError, TypeError, ValueError) as exc:
+            if expected not in str(exc):
+                faults.append(f"a COVERED label over {label}: refused for another reason: {exc}")
+            continue
+        if result != expected:
+            faults.append(f"a COVERED label over {label}: read as {result}")
+    return faults
+
+
+def test_the_decision_derives_coverage_from_the_page_never_from_the_label() -> None:
+    assert _check_decision_rederives(_ORIGINAL) == []
+
+
+def test_decision_control_is_red_when_the_decision_reads_the_label() -> None:
+    mutant = _mutant(
+        "resume_gap.py",
+        "coverages.append(gap_coverage(series.request, series.page))",
+        "coverages.append(series.coverage)",
+    )
+    faults = _check_decision_rederives(mutant)
+    labels = [label for label, _, _ in _forged_cases(_ORIGINAL)]
+    assert [row.split(": ")[0] for row in faults] == [
+        f"a COVERED label over {label}" for label in labels
+    ]
+    assert "a COVERED label over another symbol's page: read as NOT_CROSSED" in faults
+    assert "a COVERED label over a page with a two-minute bar: read as NOT_CROSSED" in faults
+
+
+def _check_page_results(ns: Namespace) -> list[str]:
+    """A decided result is accepted only on a bar its page contains; None stays allowed there."""
+    faults: list[str] = []
+    last, mark = _pair(ns)
+    gapped = (*_OPENS[:2], *_OPENS[3:])
+
+    def holed(request: Any, values: tuple[bool | None, ...]) -> Any:
+        crossed = tuple(zip(_OPENS, values, strict=True))
+        return ns["GapSeries"](request=request, page=_full_page(request, gapped), crossed=crossed)
+
+    good_last = _series(ns, last, "COVERED", _F)
+    good_mark = _series(ns, mark, "COVERED", _F)
+    cases: tuple[tuple[str, Any, Any, str | None], ...] = (
+        ("a False on the last-price bar its page lacks", holed(last, _F), good_mark, None),
+        (
+            "a True on the last-price bar its page lacks",
+            holed(last, _with(2, value=True)),
+            good_mark,
+            None,
+        ),
+        ("a False on the mark bar its page lacks", good_last, holed(mark, _F), None),
+        (
+            "None on the last-price bar its page lacks",
+            holed(last, _with(2, value=None)),
+            good_mark,
+            "UNKNOWN",
+        ),
+    )
+    for label, last_series, mark_series, expected in cases:
+        try:
+            result = ns["gap_invalidation"](last_price=last_series, mark_price=mark_series)
+        except ValueError as exc:
+            if expected is not None or "a bar the page contains" not in str(exc):
+                faults.append(f"{label}: refused: {exc}")
+            continue
+        if result != expected:
+            faults.append(f"{label}: read as {result}")
+    return faults
+
+
+def test_a_decided_result_needs_its_bar_in_the_page() -> None:
+    assert _check_page_results(_ORIGINAL) == []
+
+
+_PAGE_RESULT_CHECK = (
+    "    if any(result is not None and moment not in present for moment, result in rows):\n"
+    '        raise ValueError("a decided result must be on a bar the page contains")\n'
+)
+_ENDS_ONLY_COVERAGE = (
+    "return GapCoverage.COVERED if inside == span.opens else GapCoverage.MISSING",
+    (
+        "return GapCoverage.COVERED if inside and inside[0] == span.first_open_ms"
+        " and inside[-1] == span.last_open_ms else GapCoverage.MISSING"
+    ),
+)
+
+
+def test_page_results_control_is_red_without_the_check() -> None:
+    faults = _check_page_results(_mutant("resume_gap.py", _PAGE_RESULT_CHECK, ""))
+    assert faults == [
+        "a False on the last-price bar its page lacks: read as UNKNOWN",
+        "a True on the last-price bar its page lacks: read as CROSSED",
+        "a False on the mark bar its page lacks: read as UNKNOWN",
+    ]
+
+
+def test_the_page_result_check_keeps_reload_safe_when_coverage_is_weakened() -> None:
+    """Alone, a coverage mutant that skips a middle bar is held by the check; with it, reload."""
+    weak = _mutant("resume_gap.py", *_ENDS_ONLY_COVERAGE)
+    assert _check_page_results(weak) == []
+    both = _mutant_edits("resume_gap.py", (_ENDS_ONLY_COVERAGE, (_PAGE_RESULT_CHECK, "")))
+    faults = _check_page_results(both)
+    assert "a False on the last-price bar its page lacks: read as NOT_CROSSED" in faults
+    assert "a False on the mark bar its page lacks: read as NOT_CROSSED" in faults
 
 
 # ---------------------------------------------------------------------------------------------
-# restart_actions: the gap comes from the window
+# restart_actions: the gap comes from the window, each plan's invalidation from its evidence
 # ---------------------------------------------------------------------------------------------
 
-_PLANS = {_PLAN_B: InvalidationState.NOT_CROSSED, _PLAN_A: InvalidationState.UNKNOWN}
+
+def _evidence(
+    ns: Namespace, window: OutageWindow, last_values: tuple[bool | None, ...] | None = None
+) -> Any:
+    """GapEvidence of ``_SYMBOL`` over ``window``'s gap span, built by ``ns`` over full pages.
+
+    The mark results are all False; the last-price results are ``last_values`` (default: False).
+    """
+    span = ns["gap_span"](window)
+    series: list[Any] = []
+    for kind in ("LAST_PRICE", "MARK_PRICE"):
+        request = ns["GapKlineRequest"](
+            symbol=_SYMBOL,
+            kind=ns["GapKlineKind"](kind),
+            interval="1m",
+            start_ms=span.first_open_ms,
+            end_ms=span.end_ms,
+            limit=span.bars,
+        )
+        values: tuple[bool | None, ...] = (False,) * span.bars
+        if kind == "LAST_PRICE" and last_values is not None:
+            values = last_values
+        series.append(_series(ns, request, "COVERED", values))
+    return ns["GapEvidence"](last_price=series[0], mark_price=series[1])
+
+
+def test_the_gap_evidence_chains_from_the_read_to_the_reload() -> None:
+    """gap_kline_requests, then bound pages, GapSeries, gap_invalidation and restart_actions."""
+    read = gap_kline_requests(_WINDOW, (_SYMBOL,))
+    assert read.status is GapReadStatus.READ
+    built = tuple(
+        GapSeries(
+            request=request,
+            page=_full_page(request),
+            crossed=tuple((moment, False) for moment in request.span.opens),
+        )
+        for request in read.requests
+    )
+    assert [series.coverage for series in built] == [GapCoverage.COVERED, GapCoverage.COVERED]
+    assert [gap_coverage(series.request, series.page) for series in built] == [
+        series.coverage for series in built
+    ]
+    last_series, mark_series = built
+    state = gap_invalidation(last_price=last_series, mark_price=mark_series)
+    assert state is InvalidationState.NOT_CROSSED
+    evidence = GapEvidence(last_price=last_series, mark_price=mark_series)
+    assert evidence == _evidence(_ORIGINAL, _WINDOW)
+    actions = restart_actions(_WINDOW, {_PLAN_A: evidence, _PLAN_B: None}, ())
+    assert actions.plans == (
+        (_PLAN_A, PlanGapDecision.RELOADABLE),
+        (_PLAN_B, PlanGapDecision.INVALIDATED_IN_GAP),
+    )
+
+
+def _check_reload_evidence(ns: Namespace) -> list[str]:
+    """RELOADABLE needs evidence of this window's gap: a bare state or another gap's is refused."""
+    faults: list[str] = []
+    cases: tuple[tuple[str, OutageWindow, Any, str], ...] = (
+        ("a bare NOT_CROSSED state", _WINDOW, InvalidationState.NOT_CROSSED, "GapEvidence"),
+        (
+            "evidence of another outage window",
+            _outage(600_000),
+            _evidence(ns, _WINDOW),
+            "this outage window",
+        ),
+    )
+    for label, window, evidence, fragment in cases:
+        try:
+            actions = ns["restart_actions"](window, {_PLAN_A: evidence}, ())
+        except (TypeError, ValueError) as exc:
+            if fragment not in str(exc):
+                faults.append(f"{label}: refused for another reason: {exc}")
+            continue
+        faults.append(f"{label}: read as {dict(actions.plans)[_PLAN_A]}")
+    return faults
+
+
+def test_a_reload_needs_evidence_of_this_window() -> None:
+    assert _check_reload_evidence(_ORIGINAL) == []
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "fault"),
+    [
+        (
+            "    if type(evidence) is not GapEvidence:\n",
+            (
+                "    if type(evidence) is InvalidationState:\n"
+                "        return evidence\n"
+                "    if type(evidence) is not GapEvidence:\n"
+            ),
+            "a bare NOT_CROSSED state: read as RELOADABLE",
+        ),
+        (
+            (
+                "    if evidence.last_price.request.span != span:\n"
+                "        raise ValueError("
+                '"the gap evidence must cover this outage window\'s gap")\n'
+            ),
+            "",
+            "evidence of another outage window: read as RELOADABLE",
+        ),
+    ],
+    ids=["bare-state-passes", "window-unbound"],
+)
+def test_reload_evidence_control_is_red_on_each_mutant(old: str, new: str, fault: str) -> None:
+    assert _check_reload_evidence(_mutant("resume_gap.py", old, new)) == [fault]
 
 
 def _check_plan_boundary(ns: Namespace) -> list[str]:
     faults: list[str] = []
     actions = ns["restart_actions"]
-    at = actions(_outage(900_000), _PLANS, ())
+    at_window = _outage(900_000)
+    at = actions(at_window, {_PLAN_B: _evidence(ns, at_window), _PLAN_A: None}, ())
     if at.gap_s != 900 or at.all_plans_invalidated:
         faults.append("900 s must not invalidate all plans")
     if dict(at.plans) != {
@@ -901,7 +1284,8 @@ def _check_plan_boundary(ns: Namespace) -> list[str]:
     }:
         faults.append(f"900 s: {at.plans}")
     for duration in (900_001, 900_900):
-        above = actions(_outage(duration), _PLANS, ())
+        window = _outage(duration)
+        above = actions(window, {_PLAN_B: _evidence(ns, window), _PLAN_A: None}, ())
         if not above.all_plans_invalidated:
             faults.append(f"{duration} ms must invalidate all plans")
         if {row for _, row in above.plans} != {PlanGapDecision.INVALIDATED_IN_GAP}:
@@ -911,12 +1295,14 @@ def _check_plan_boundary(ns: Namespace) -> list[str]:
 
 def test_a_gap_above_900_s_invalidates_every_plan() -> None:
     assert _check_plan_boundary(_ORIGINAL) == []
-    assert restart_actions(_WINDOW, _PLANS, ()).plans == (
+    plans = {_PLAN_B: _evidence(_ORIGINAL, _WINDOW), _PLAN_A: None}
+    assert restart_actions(_WINDOW, plans, ()).plans == (
         (_PLAN_A, PlanGapDecision.INVALIDATED_IN_GAP),
         (_PLAN_B, PlanGapDecision.RELOADABLE),
     )
-    assert restart_actions(_WINDOW, _PLANS, ()).gap_s == 300
-    crossed = restart_actions(_WINDOW, {_PLAN_A: InvalidationState.CROSSED}, ())
+    assert restart_actions(_WINDOW, plans, ()).gap_s == 300
+    crossed_evidence = _evidence(_ORIGINAL, _WINDOW, _with(2, value=True))
+    crossed = restart_actions(_WINDOW, {_PLAN_A: crossed_evidence}, ())
     assert crossed.plans == ((_PLAN_A, PlanGapDecision.INVALIDATED_IN_GAP),)
 
 
@@ -978,7 +1364,9 @@ def test_restart_controls_are_red_when_the_gap_is_floored() -> None:
         (900, {}, ()),
         ((630_000, 930_000), {}, ()),
         (_WINDOW, {"pln_short": InvalidationState.NOT_CROSSED}, ()),
+        (_WINDOW, {"pln_short": None}, ()),
         (_WINDOW, {_PLAN_A: "NOT_CROSSED"}, ()),
+        (_WINDOW, {_PLAN_A: InvalidationState.NOT_CROSSED}, ()),
         (_WINDOW, [(_PLAN_A, InvalidationState.NOT_CROSSED)], ()),
         (_WINDOW, {}, (_ARM_A, _ARM_A)),
         (_WINDOW, {}, ("arm_bad",)),

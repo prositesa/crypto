@@ -33,16 +33,20 @@ page read before it is NOT_READY (``gap_coverage``): never missing coverage and 
 The decision to wait and read again belongs to the runtime.
 
 Each page is bound to its request (symbol, interval, series, end_ms and limit); a page that differs
-is refused. This module evaluates no plan predicate (plan_eval is Phase 10's): the per-bar crossing
-results of both series are supplied by the caller, ``None`` for a bar whose crossing could not be
-decided.
+is refused. The decisions read the pages themselves: a ``GapSeries`` carries its page and its
+``coverage`` is derived from it, never set by the caller; ``gap_invalidation`` derives the coverage
+of each series again from its page; ``restart_actions`` takes each plan's ``GapEvidence`` (or None,
+UNKNOWN) and checks that it covers this window's gap. RELOADABLE is never reached on a caller label
+or a bare InvalidationState. This module evaluates no plan predicate (plan_eval is Phase 10's): the
+per-bar crossing results of both series are supplied by the caller, ``None`` for a bar whose
+crossing could not be decided, and a decided result is accepted only on a bar its page contains.
 
 Pure L0: no I/O, no clock, no settings.
 """
 
 import re
 from collections.abc import Collection, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Final
 
@@ -336,15 +340,23 @@ def gap_coverage(request: GapKlineRequest, page: KlinePage | MarkPriceKlinePage)
 
 @dataclass(frozen=True, slots=True)
 class GapSeries:
-    """One series' S13 evidence for one plan: its request, its page's coverage, its bar results.
+    """One series' S13 evidence for one plan: its request, the page answering it, its bar results.
 
-    ``crossed`` holds one ``(open_time_ms, result)`` pair per gap bar of ``request``, in open
-    order; ``result`` is the plan invalidation's crossing on that bar, None when undecided.
+    ``page`` is the ``KlinePage`` (LAST_PRICE) or ``MarkPriceKlinePage`` (MARK_PRICE) answering
+    ``request``; a page of another request is refused here. ``coverage`` is derived from that page
+    by ``gap_coverage`` and is never set by the caller; ``gap_invalidation`` derives it again from
+    the page and never reads this field. ``crossed`` holds one ``(open_time_ms, result)`` pair per
+    gap bar of ``request``, in open order; ``result`` is the plan invalidation's crossing on that
+    bar, None when undecided, and always None for a bar the page does not contain.
     """
 
     request: GapKlineRequest
-    coverage: GapCoverage
+    page: KlinePage | MarkPriceKlinePage
     crossed: tuple[tuple[int, bool | None], ...]
+    coverage: GapCoverage = field(init=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "coverage", gap_coverage(self.request, self.page))
 
 
 def _bar_result(row: object) -> bool:
@@ -356,14 +368,12 @@ def _bar_result(row: object) -> bool:
     )
 
 
-def _series_results(series: object, kind: GapKlineKind) -> tuple[bool | None, ...]:
+def _series_rows(series: object, kind: GapKlineKind) -> tuple[tuple[int, bool | None], ...]:
     """The bar results of one series: exactly one per gap bar, in open order."""
     if type(series) is not GapSeries or type(series.request) is not GapKlineRequest:
         raise TypeError("each series must be a GapSeries of a GapKlineRequest")
     if series.request.kind is not kind:
         raise ValueError(f"the {kind} series must carry a {kind} request")
-    if type(series.coverage) is not GapCoverage:
-        raise TypeError("coverage must be a GapCoverage")
     rows = series.crossed
     if type(rows) is not tuple or not all(_bar_result(row) for row in rows):
         raise TypeError("crossed must be a tuple of (open_time_ms, bool | None) pairs")
@@ -372,31 +382,71 @@ def _series_results(series: object, kind: GapKlineKind) -> tuple[bool | None, ..
         raise ValueError("crossed must hold exactly one result per gap bar")
     if tuple(moment for moment, _ in rows) != span.opens:
         raise ValueError("crossed must follow the gap bar opens in open order")
+    return rows
+
+
+def _page_results(
+    page: KlinePage | MarkPriceKlinePage, rows: tuple[tuple[int, bool | None], ...]
+) -> tuple[bool | None, ...]:
+    """The results of ``rows``; each decided one must be on a bar the bound page contains."""
+    present = frozenset(bar.open_time_ms for bar in page.bars)
+    if any(result is not None and moment not in present for moment, result in rows):
+        raise ValueError("a decided result must be on a bar the page contains")
     return tuple(result for _, result in rows)
 
 
 def gap_invalidation(*, last_price: GapSeries, mark_price: GapSeries) -> InvalidationState:
-    """CROSSED on any crossing; NOT_CROSSED only when both series are COVERED and all bars False.
+    """CROSSED on any crossing; NOT_CROSSED only when both pages are COVERED and all bars False.
 
     Both series are required, each with exactly one result per gap bar in open order, for the same
-    symbol and gap; a missing, extra or reordered result is a ValueError, never NOT_CROSSED. A None
-    or a series that is MISSING or NOT_READY is UNKNOWN; UNKNOWN is never read as NOT_CROSSED.
+    symbol and gap; a missing, extra or reordered result is a ValueError, never NOT_CROSSED. The
+    coverage of each series is derived here from its page by ``gap_coverage``, which refuses a page
+    of another request; it is never read from a label. A decided result on a bar its page does not
+    contain is a ValueError. A None, or a page that is MISSING or NOT_READY, is UNKNOWN; UNKNOWN is
+    never read as NOT_CROSSED.
     """
     results: list[bool | None] = []
+    coverages: list[GapCoverage] = []
     for series, kind in (
         (last_price, GapKlineKind.LAST_PRICE),
         (mark_price, GapKlineKind.MARK_PRICE),
     ):
-        results.extend(_series_results(series, kind))
+        rows = _series_rows(series, kind)
+        coverages.append(gap_coverage(series.request, series.page))
+        results.extend(_page_results(series.page, rows))
     last, mark = last_price.request, mark_price.request
     if (last.symbol, last.start_ms, last.end_ms) != (mark.symbol, mark.start_ms, mark.end_ms):
         raise ValueError("both series must be of the same symbol and gap")
     if any(value is True for value in results):
         return InvalidationState.CROSSED
-    covered = all(series.coverage is GapCoverage.COVERED for series in (last_price, mark_price))
+    covered = all(coverage is GapCoverage.COVERED for coverage in coverages)
     if not covered or any(value is None for value in results):
         return InvalidationState.UNKNOWN
     return InvalidationState.NOT_CROSSED
+
+
+@dataclass(frozen=True, slots=True)
+class GapEvidence:
+    """One plan's S13 gap evidence: the LAST_PRICE and MARK_PRICE series of its symbol's gap.
+
+    A plain pair: ``restart_actions`` checks it and derives the plan's invalidation from its pages
+    through ``gap_invalidation`` at the decision; nothing is trusted from its construction.
+    """
+
+    last_price: GapSeries
+    mark_price: GapSeries
+
+
+def _plan_invalidation(evidence: object, span: GapSpan) -> InvalidationState:
+    """A plan's gap invalidation, derived from its evidence; None (gap not read) is UNKNOWN."""
+    if evidence is None:
+        return InvalidationState.UNKNOWN
+    if type(evidence) is not GapEvidence:
+        raise TypeError("each plan maps to its GapEvidence, or None when the gap was not read")
+    state = gap_invalidation(last_price=evidence.last_price, mark_price=evidence.mark_price)
+    if evidence.last_price.request.span != span:
+        raise ValueError("the gap evidence must cover this outage window's gap")
+    return state
 
 
 @dataclass(frozen=True, slots=True)
@@ -416,17 +466,21 @@ class RestartActions:
 
 
 def restart_actions(
-    window: OutageWindow, plans: Mapping[str, InvalidationState], armings: Collection[str]
+    window: OutageWindow, plans: Mapping[str, GapEvidence | None], armings: Collection[str]
 ) -> RestartActions:
     """Apply ``evaluate_plan_gap`` to every pre-gap plan and ``evaluate_arming`` to every arming.
 
     The gap is ``gap_seconds(window)``, never a free number. ``plans`` maps each unexpired pre-gap
-    plan id to its gap invalidation (``gap_invalidation``, UNKNOWN when it was not read);
-    ``armings`` are the arm ids valid before the gap.
+    plan id to its ``GapEvidence``, or to None when its gap was not read (NOT_NEEDED, TOO_LONG,
+    OVER_BUDGET, or not read yet): None is UNKNOWN. The invalidation is derived here from the
+    evidence by ``gap_invalidation``, and the evidence must cover this window's gap span; a bare
+    InvalidationState is refused, so RELOADABLE is never reached without pages bound to the gap's
+    requests. ``armings`` are the arm ids valid before the gap.
     """
     gap_s = gap_seconds(window)
+    span = gap_span(window)
     if not isinstance(plans, Mapping):
-        raise TypeError("plans must map plan ids to InvalidationState")
+        raise TypeError("plans must map plan ids to their GapEvidence or None")
     if isinstance(armings, str) or not isinstance(armings, Collection):
         raise TypeError("armings must be a collection of arm ids")
     arm_ids = list(armings)
@@ -439,7 +493,8 @@ def restart_actions(
         if type(plan_id) is not str or _PLAN_ID.fullmatch(plan_id) is None:
             raise ValueError("plans must be keyed by plan ids")
     plan_rows = tuple(
-        (plan_id, evaluate_plan_gap(gap_s, plans[plan_id])) for plan_id in sorted(plans)
+        (plan_id, evaluate_plan_gap(gap_s, _plan_invalidation(plans[plan_id], span)))
+        for plan_id in sorted(plans)
     )
     arming = evaluate_arming(gap_s)
     arming_rows = tuple((arm_id, arming) for arm_id in sorted(arm_ids))

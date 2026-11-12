@@ -1,0 +1,469 @@
+diff --git a/tests/unit/deploy/test_release_tool_cli.py b/tests/unit/deploy/test_release_tool_cli.py
+new file mode 100644
+index 000000000..c7cd149ee
+--- /dev/null
++++ b/tests/unit/deploy/test_release_tool_cli.py
+@@ -0,0 +1,463 @@
++# Standalone deploy tests retain the accepted namespace convention.
++# ruff: noqa: INP001
++"""B10 deploy-side CLI bundle intake: actual temporary IO, no unpack, install or execution.
++
++UNRUN-PENDING-LINUX. Each payload is the builder's fixed gzip envelope followed by synthetic
++bytes: DATA for the intake's bound, header and identity rules only, never a verified bundle,
++an installed tree, a provider run or a native UID proof. Authoritative verification and the
++root-owned installation belong to the root installer (slice r4b, brain_cli_install). Every
++control names the trader_release.py source mutant that turns it RED (lesson 81).
++"""
++
++from __future__ import annotations
++
++import gzip
++import io
++import json
++import os
++import stat
++import sys
++from typing import TYPE_CHECKING, cast
++
++import pytest
++from deploy.router import release_manifest as rm
++from deploy.router import trader_release as release
++from tests.unit.deploy.test_bundle import bundle
++
++if TYPE_CHECKING:
++    from collections.abc import Iterable, Iterator
++    from pathlib import Path
++
++PROVIDER = "claude_cli"
++VERSION = "2.1.292"
++NEXT = "2.1.293"
++PAYLOAD = release.CLI_GZIP_HEADER + b"synthetic deflate body, never unpacked here"
++OTHER = release.CLI_GZIP_HEADER + b"another synthetic body of a different build"
++# Names no closed provider table may ever contain (checked as a precondition below).
++FOREIGN = ("shell", "claude-cli", "CLAUDE_CLI")
++# The source mutant named by the isolation controls: CLI_INTAKE = MUTANT_INTAKE. It is a flat
++# name that _version accepts (rm._VERSION allows "_" but no "-"), so _records opens it as a
++# release and _record's read of its absent receipt.json raises FileNotFoundError.
++MUTANT_INTAKE = "0cli_intake"
++EMPTY_RELEASES = {
++    "releases": [],
++    "active": "UNKNOWN",
++    "runtime": "UNKNOWN",
++    "incomplete_staging": [],
++}
++
++
++class NoCommands:
++    """The intake never reaches the command port; any call is recorded and refused."""
++
++    def __init__(self) -> None:
++        self.calls: list[tuple[str, ...]] = []
++
++    def run(self, argv: tuple[str, ...], directory: Path) -> object:
++        self.calls.append(argv)
++        raise AssertionError(directory.name)
++
++
++def record(data: bytes = PAYLOAD, version: str = VERSION) -> dict[str, object]:
++    """The closed intake record, spelled out independently of the code under test."""
++    return {
++        "v": 1,
++        "provider": PROVIDER,
++        "version": version,
++        "bundle_sha256": rm.digest(data),
++        "bundle_bytes": len(data),
++        "state": "ROOT_INSTALL_PENDING",
++    }
++
++
++def target(root: release.Directory, version: str = VERSION) -> Path:
++    """The fixed intake location the root installer reads, as a literal path."""
++    return root.path / "cli-intake" / PROVIDER / version
++
++
++def stamps(paths: Iterable[Path]) -> list[tuple[int, int, int]]:
++    return [
++        (info.st_ino, info.st_mtime_ns, info.st_ctime_ns) for info in (p.lstat() for p in paths)
++    ]
++
++
++def native(root: release.Directory) -> release.Directory:
++    """A fresh descriptor for main(), which closes the root it opened."""
++    return release.Directory(root.path, root.owner, root.group)
++
++
++@pytest.fixture
++def root(tmp_path: Path) -> Iterator[release.Directory]:
++    path = tmp_path / "releases"
++    path.mkdir(mode=0o750)
++    directory = release.Directory(path, os.getuid(), os.getgid())
++    try:
++        yield directory
++    finally:
++        directory.close()
++
++
++@pytest.mark.parametrize(
++    "text",
++    ["cli-list", f"cli-install {PROVIDER} {VERSION}", f"cli-install {PROVIDER} 0.0.1+local_1"],
++)
++def test_cli_grammar_accepts_the_closed_provider_and_a_release_version(text: str) -> None:
++    # Mutants: drop the ("cli-list",) row or the cli-install TRIPLE branch of command().
++    assert release.command(text) == tuple(text.split(" "))
++
++
++@pytest.mark.parametrize(
++    "text",
++    [
++        "cli-install",
++        f"cli-install {PROVIDER}",
++        f"cli-install {PROVIDER} {VERSION} extra",
++        f"cli-install {VERSION} {PROVIDER}",
++        f"cli-install {PROVIDER} ../{VERSION}",
++        f"cli-install {PROVIDER} v{VERSION}",
++        f"cli-install {PROVIDER} " + "1" * (rm.MAX_NAME + 1),
++        f"cli-install  {PROVIDER} {VERSION}",
++        f"cli-install {PROVIDER} {VERSION};id",
++        "cli-list x",
++        f"cli-list {PROVIDER}",
++        " cli-list",
++        "cli-list ",
++        f"cli-activate {PROVIDER} {VERSION}",
++    ],
++)
++def test_cli_grammar_refuses_open_shapes(text: str) -> None:
++    # Mutants: accept any word count for cli-install; drop _version(words[2]); match cli-list
++    # by its first word only. Each makes at least one row return instead of raising.
++    with pytest.raises((release.ReleaseError, rm.BundleError)):
++        release.command(text)
++
++
++@pytest.mark.parametrize("provider", FOREIGN)
++def test_provider_outside_the_closed_table_is_refused_by_its_own_guard(
++    root: release.Directory, provider: str
++) -> None:
++    assert PROVIDER in release.CLI_PROVIDERS
++    assert provider not in release.CLI_PROVIDERS
++    receiver = release.Receiver(root, NoCommands(), None, None)
++    # Mutant: _cli_provider accepts every str (drop `value not in CLI_PROVIDERS`).
++    with pytest.raises(release.ReleaseError, match="CLI_PROVIDER_REFUSED"):
++        release.command(f"cli-install {provider} {VERSION}")
++    with pytest.raises(release.ReleaseError, match="CLI_PROVIDER_REFUSED"):
++        receiver.cli_install(provider, VERSION, PAYLOAD)
++    assert root.names() == []
++
++
++def test_bundle_bound_bites_before_any_intake_effect(
++    root: release.Directory, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setattr(rm, "MAX_BUNDLE", len(PAYLOAD))
++    receiver = release.Receiver(root, NoCommands(), None, None)
++    # The existing reader main() uses: the exact bound passes, one more byte is refused.
++    assert release.read_bundle(io.BytesIO(PAYLOAD)) == PAYLOAD
++    with pytest.raises(release.ReleaseError, match="INPUT_LIMIT"):
++        release.read_bundle(io.BytesIO(PAYLOAD + b"x"))
++    # Mutant: drop `len(data) > rm.MAX_BUNDLE` in cli_install; the oversize call then writes.
++    with pytest.raises(release.ReleaseError, match="INPUT_LIMIT"):
++        receiver.cli_install(PROVIDER, VERSION, PAYLOAD + b"x")
++    # Mutant: drop `type(data) is not bytes`; a bytearray then reaches the writer.
++    with pytest.raises(release.ReleaseError, match="INPUT_LIMIT"):
++        receiver.cli_install(PROVIDER, VERSION, cast("bytes", bytearray(PAYLOAD)))
++    assert root.names() == []
++    assert receiver.cli_install(PROVIDER, VERSION, PAYLOAD)["bundle_bytes"] == len(PAYLOAD)
++
++
++def test_header_is_the_fixed_envelope_cpython_gzip_writes() -> None:
++    # Mutant: any changed byte of CLI_GZIP_HEADER (for example XFL 0 or OS 3).
++    assert release.CLI_GZIP_HEADER == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
++    assert gzip.compress(b"synthetic", compresslevel=9, mtime=0)[:10] == release.CLI_GZIP_HEADER
++
++
++@pytest.mark.parametrize(
++    "payload",
++    [
++        b"",
++        release.CLI_GZIP_HEADER,
++        b"\x1f\x8b\x08\x08\x00\x00\x00\x00\x02\xff" + b"name\x00body",
++        b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03" + b"body",
++        b"\x1f\x8b\x08\x00\x01\x00\x00\x00\x02\xff" + b"body",
++        b"PK\x03\x04" + b"\x00" * 26,
++        b"synthetic plain text, not gzip",
++    ],
++)
++def test_other_envelopes_are_refused_before_any_intake_effect(
++    root: release.Directory, payload: bytes
++) -> None:
++    receiver = release.Receiver(root, NoCommands(), None, None)
++    # Mutants: drop the header comparison; compare only the two magic bytes (rows 3-5 then
++    # pass); drop the `len(data) <= len(CLI_GZIP_HEADER)` term (row 2 then passes).
++    with pytest.raises(release.ReleaseError, match="CLI_BUNDLE_REFUSED"):
++        receiver.cli_install(PROVIDER, VERSION, payload)
++    assert root.names() == []
++
++
++def test_intake_writes_bundle_and_closed_record_once_at_the_fixed_location(
++    root: release.Directory,
++) -> None:
++    commands = NoCommands()
++    result = release.Receiver(root, commands, None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
++    # Mutants: omit "state" or "bundle_bytes" from the row; report installed as anything but
++    # UNKNOWN; leave the stage unpublished (no _rename_new). Each turns an assertion RED.
++    assert result == {**record(), "installed": "UNKNOWN", "intake": "RECEIVED"}
++    place = target(root)
++    assert sorted(path.name for path in place.iterdir()) == ["bundle.tar.gz", "record.json"]
++    assert (place / "bundle.tar.gz").read_bytes() == PAYLOAD
++    assert json.loads((place / "record.json").read_bytes()) == record()
++    assert sorted(path.name for path in place.parent.iterdir()) == [VERSION]
++    for directory in (root.path / "cli-intake", place.parent, place):
++        info = directory.lstat()
++        assert stat.S_ISDIR(info.st_mode)
++        assert stat.S_IMODE(info.st_mode) == 0o750
++        assert (info.st_uid, info.st_gid) == (root.owner, root.group)
++    for name in ("bundle.tar.gz", "record.json"):
++        info = (place / name).lstat()
++        assert stat.S_ISREG(info.st_mode)
++        assert stat.S_IMODE(info.st_mode) == 0o640
++        assert (info.st_uid, info.st_gid, info.st_nlink) == (root.owner, root.group, 1)
++    assert commands.calls == []
++
++
++def test_same_bundle_is_idempotent_and_never_rewritten(root: release.Directory) -> None:
++    receiver = release.Receiver(root, NoCommands(), None, None)
++    first = receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
++    place = target(root)
++    paths = (place, place / "bundle.tar.gz", place / "record.json")
++    before = stamps(paths)
++    # Mutant: drop the `version in versions.names()` branch; the no-replace rename then raises
++    # VERSION_COLLISION instead of returning ALREADY_RECEIVED.
++    assert receiver.cli_install(PROVIDER, VERSION, PAYLOAD) == {
++        **first,
++        "intake": "ALREADY_RECEIVED",
++    }
++    assert stamps(paths) == before
++    assert sorted(path.name for path in place.parent.iterdir()) == [VERSION]
++
++
++def test_other_bytes_for_the_same_provider_and_version_are_refused(
++    root: release.Directory,
++) -> None:
++    receiver = release.Receiver(root, NoCommands(), None, None)
++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
++    place = target(root)
++    paths = (place, place / "bundle.tar.gz", place / "record.json")
++    before = stamps(paths)
++    # Mutant: drop the bundle_sha256 comparison in _cli_existing; the call then returns the
++    # earlier record as ALREADY_RECEIVED.
++    with pytest.raises(release.ReleaseError, match="CLI_VERSION_COLLISION"):
++        receiver.cli_install(PROVIDER, VERSION, OTHER)
++    assert stamps(paths) == before
++    assert (place / "bundle.tar.gz").read_bytes() == PAYLOAD
++    assert json.loads((place / "record.json").read_bytes()) == record()
++    assert sorted(path.name for path in place.parent.iterdir()) == [VERSION]
++    # Positive control: the same bytes under another version are their own record.
++    assert receiver.cli_install(PROVIDER, NEXT, OTHER) == {
++        **record(OTHER, NEXT),
++        "installed": "UNKNOWN",
++        "intake": "RECEIVED",
++    }
++
++
++def test_changed_stored_bundle_is_refused_never_adopted(root: release.Directory) -> None:
++    receiver = release.Receiver(root, NoCommands(), None, None)
++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
++    changed = bytearray(PAYLOAD)
++    changed[-1] ^= 0xFF
++    # Same inode, size, owner and mode: only the bytes differ from the record.
++    (target(root) / "bundle.tar.gz").write_bytes(bytes(changed))
++    # Mutant: drop the stored-bytes digest check in _cli_existing.
++    with pytest.raises(release.ReleaseError, match="CLI_INTAKE_CHANGED"):
++        receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
++
++
++@pytest.mark.parametrize(
++    ("change", "code"),
++    [
++        ({"extra": 1}, "CLI_RECORD_REFUSED"),  # Mutant: a subset key test, not equality.
++        ({"v": True}, "CLI_RECORD_REFUSED"),  # Mutant: drop `type(row["v"]) is not int`.
++        ({"v": 2}, "CLI_RECORD_REFUSED"),  # Mutant: drop `row["v"] != 1`.
++        ({"provider": "shell"}, "CLI_RECORD_REFUSED"),  # Mutant: drop the provider binding.
++        ({"version": NEXT}, "CLI_RECORD_REFUSED"),  # Mutant: drop the version binding.
++        ({"state": "INSTALLED"}, "CLI_RECORD_REFUSED"),  # Mutant: drop the pending state.
++        ({"bundle_sha256": "F" * 64}, "DIGEST_REFUSED"),  # Mutant: drop _hash(bundle_sha256).
++        ({"bundle_bytes": len(PAYLOAD) + 1}, "CLI_INTAKE_CHANGED"),  # Mutant: drop size test.
++    ],
++)
++def test_listing_refuses_open_or_unbound_intake_records(
++    root: release.Directory, change: dict[str, object], code: str
++) -> None:
++    receiver = release.Receiver(root, NoCommands(), None, None)
++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
++    assert receiver.cli_listing()["cli_bundles"] == [{**record(), "installed": "UNKNOWN"}]
++    (target(root) / "record.json").write_bytes(json.dumps({**record(), **change}).encode("ascii"))
++    with pytest.raises(release.ReleaseError, match=code):
++        receiver.cli_listing()
++
++
++@pytest.mark.parametrize("kind", ["extra", "symlink", "hardlink"])
++def test_listing_refuses_foreign_members_and_links_in_a_published_intake(
++    root: release.Directory, kind: str
++) -> None:
++    receiver = release.Receiver(root, NoCommands(), None, None)
++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
++    stored = target(root) / "bundle.tar.gz"
++    outside = root.path.parent / "outside"
++    if kind == "extra":
++        (target(root) / "extra").write_bytes(b"x")  # Mutant: drop the member-name check.
++    elif kind == "symlink":
++        outside.write_bytes(PAYLOAD)  # Same size and bytes behind a link.
++        outside.chmod(0o640)
++        stored.unlink()
++        stored.symlink_to(outside)  # Mutant: follow_symlinks=True in the bundle stat.
++    else:
++        outside.hardlink_to(stored)  # Mutant: drop `info.st_nlink != 1`.
++    with pytest.raises(release.ReleaseError, match="CLI_INTAKE_CHANGED"):
++        receiver.cli_listing()
++
++
++def test_intake_is_invisible_to_release_records_listing_and_have(root: release.Directory) -> None:
++    # Precondition: the named mutant really is a release-version name, so it can bite here.
++    assert release._version(MUTANT_INTAKE) == MUTANT_INTAKE
++    receiver = release.Receiver(root, NoCommands(), None, None)
++    absent = {"have": {rm.digest(PAYLOAD): False}, "scope": "ARTIFACT_BYTES_ONLY"}
++    assert receiver.listing() == EMPTY_RELEASES
++    assert receiver.have((rm.digest(PAYLOAD),)) == absent
++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
++    assert release.CLI_INTAKE in root.names()
++    # Mutant: CLI_INTAKE = MUTANT_INTAKE. _records then passes its _version check, opens the
++    # intake as a release, and _record's read of the absent receipt.json raises
++    # FileNotFoundError: the next line turns RED. listing() and have() iterate that same loop.
++    assert list(release._records(root)) == []
++    assert receiver.listing() == EMPTY_RELEASES
++    assert receiver.have((rm.digest(PAYLOAD),)) == absent
++    # Why the real name is skipped: it is neither a stage nor a release version.
++    assert release._STAGE.fullmatch(release.CLI_INTAKE) is None
++    with pytest.raises(rm.BundleError):
++        release._version(release.CLI_INTAKE)
++
++
++def test_release_install_and_listing_are_unchanged_beside_an_intake(
++    root: release.Directory,
++) -> None:
++    commands = NoCommands()
++    receiver = release.Receiver(root, commands, None, None)
++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
++    data = bundle()
++    # Mutant: CLI_INTAKE = MUTANT_INTAKE. install's _find iterates _records, which opens the
++    # intake as a release; _record's read of its absent receipt.json raises FileNotFoundError
++    # before any stage is created.
++    result = receiver.install(data)
++    assert (result["state"], result["reason"]) == ("STAGED", "FACTS_UNKNOWN")
++    rows = cast("list[dict[str, object]]", receiver.listing()["releases"])
++    assert [row["version"] for row in rows] == [rm.validate_bundle(data).spec.version]
++    assert receiver.cli_listing()["cli_bundles"] == [{**record(), "installed": "UNKNOWN"}]
++    assert commands.calls == []
++
++
++def test_cli_listing_reports_intake_records_with_installed_unknown(
++    root: release.Directory,
++) -> None:
++    receiver = release.Receiver(root, NoCommands(), None, None)
++    # Mutant: cli_listing creates the intake (_cli_make for _cli_child); names then gain it.
++    assert receiver.cli_listing() == {
++        "cli_bundles": [],
++        "installed": "UNKNOWN",
++        "incomplete_intake": [],
++    }
++    assert root.names() == [".transaction"]
++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
++    receiver.cli_install(PROVIDER, NEXT, OTHER)
++    crashed = "stage-" + "0" * 32
++    (target(root).parent / crashed).mkdir(mode=0o750)
++    # Mutants: report installed as anything but UNKNOWN; adopt a stage as a version.
++    assert receiver.cli_listing() == {
++        "cli_bundles": [
++            {**record(), "installed": "UNKNOWN"},
++            {**record(OTHER, NEXT), "installed": "UNKNOWN"},
++        ],
++        "installed": "UNKNOWN",
++        "incomplete_intake": [
++            {"provider": PROVIDER, "name": crashed, "state": "HOLD", "reason": "UNPUBLISHED_INTAKE"}
++        ],
++    }
++
++
++def test_cli_listing_refuses_a_provider_directory_outside_the_table(
++    root: release.Directory,
++) -> None:
++    receiver = release.Receiver(root, NoCommands(), None, None)
++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
++    (root.path / "cli-intake" / "shell").mkdir(mode=0o750)
++    # Mutant: list provider directories without _cli_provider.
++    with pytest.raises(release.ReleaseError, match="CLI_PROVIDER_REFUSED"):
++        receiver.cli_listing()
++
++
++def test_main_cli_install_reads_bounded_stdin_and_exits_78_pending(
++    root: release.Directory, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
++) -> None:
++    monkeypatch.setenv("SSH_ORIGINAL_COMMAND", f"cli-install {PROVIDER} {VERSION}")
++    monkeypatch.setattr(release, "native_root", lambda: native(root))
++    with io.TextIOWrapper(io.BytesIO(PAYLOAD), encoding="utf-8") as stdin:
++        monkeypatch.setattr(sys, "stdin", stdin)
++        # Mutants: drop the CLI_PENDING exit line (main returns 0); drop the cli-install elif
++        # (the verb then falls to NATIVE_RUNTIME_VERB_UNAVAILABLE).
++        assert release.main() == 78
++    assert json.loads(capsys.readouterr().out) == {
++        **record(),
++        "installed": "UNKNOWN",
++        "intake": "RECEIVED",
++    }
++    assert (target(root) / "bundle.tar.gz").read_bytes() == PAYLOAD
++
++
++def test_main_refuses_a_foreign_envelope_without_any_intake(
++    root: release.Directory, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
++) -> None:
++    monkeypatch.setenv("SSH_ORIGINAL_COMMAND", f"cli-install {PROVIDER} {VERSION}")
++    monkeypatch.setattr(release, "native_root", lambda: native(root))
++    foreign = b"synthetic plain text, not gzip"
++    with io.TextIOWrapper(io.BytesIO(foreign), encoding="utf-8") as stdin:
++        monkeypatch.setattr(sys, "stdin", stdin)
++        # Mutant: drop the header comparison; main then records the bytes as pending.
++        assert release.main() == 78
++    assert json.loads(capsys.readouterr().out) == {
++        "state": "REFUSED",
++        "reason": "RELEASE_COMMAND_REFUSED",
++    }
++    assert root.names() == []
++
++
++def test_main_cli_list_exits_0_with_installed_unknown(
++    root: release.Directory, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
++) -> None:
++    release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
++    monkeypatch.setenv("SSH_ORIGINAL_COMMAND", "cli-list")
++    monkeypatch.setattr(release, "native_root", lambda: native(root))
++    # Mutant: drop the cli-list elif (the verb then falls to HOLD with exit 78).
++    assert release.main() == 0
++    assert json.loads(capsys.readouterr().out) == {
++        "cli_bundles": [{**record(), "installed": "UNKNOWN"}],
++        "installed": "UNKNOWN",
++        "incomplete_intake": [],
++    }
++
++
++@pytest.mark.parametrize("verb", ["status", "list"])
++def test_main_status_and_list_outputs_are_unchanged_by_an_intake(
++    root: release.Directory,
++    monkeypatch: pytest.MonkeyPatch,
++    capsys: pytest.CaptureFixture[str],
++    verb: str,
++) -> None:
++    release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
++    monkeypatch.setenv("SSH_ORIGINAL_COMMAND", verb)
++    monkeypatch.setattr(release, "native_root", lambda: native(root))
++    # Mutant: CLI_INTAKE = MUTANT_INTAKE. listing() then raises FileNotFoundError from
++    # _record's read of the intake's absent receipt.json, and main()'s OSError handler prints
++    # RELEASE_COMMAND_REFUSED and returns 78.
++    assert release.main() == 0
++    assert json.loads(capsys.readouterr().out) == EMPTY_RELEASES

@@ -89,11 +89,14 @@ Lead readings, part 2 (PLAN amendment LR-5 with LR-10 item 4 (a) and (b); LR-7 i
   clock tick, a GLOBAL state, the S1/S2 republish). Every LEVEL read keeps its max age: P2, P3's
   newest endpoint (its window reference has none, R-3), V4, the marks, the facts and the states.
   Its safety rests on the CONTINUITY RULE of OP4 and OP11: every loss of continuity of a source
-  is published as a gap, and G1 judges a silent symbol's health at the fire.
+  is published as a gap, and G1 judges a silent symbol's health at the fire. So LR-10 item 4 (b)
+  binds the wiring: plan_eval is not wired into the TriggerEngine until the OP4 continuity tests
+  and OP11's demotion-gap test are green.
 * LR-7 item 4 (a): a fact is read in the unit it was published in, and between BPS and FRACTION
   through the exact factor 10,000 (``BPS_PER_UNIT``) when the predicate's kind takes both units
-  (today V7 OI_CHANGE alone); every other unit mismatch is UNKNOWN. The lower-bound rule applies
-  to the value so read.
+  (among the kinds read from a fact, V7 OI_CHANGE alone; D1 FUNDING takes both but is read from
+  the mark row); every other unit mismatch is UNKNOWN. The lower-bound rule applies to the value
+  so read.
 
 Owner document: the Phase 10-11 plan of 2026-10-15 (``.cache/p10-design/PLAN.md``) section 6.6
     (semantics, implicit guards G1-G10), 6.6b (coverage), 4.2 (``plan_eval``), L7 (determinism),
@@ -330,7 +333,8 @@ EXACT_OR_LOWER_BOUND_KINDS: Final = frozenset({PredicateKind.DEPTH})
 """V5: a lower bound of the depth unless its fact is published ``exact``."""
 _BPS_AND_FRACTION: Final = frozenset({PredicateUnit.BPS, PredicateUnit.FRACTION})
 """PLAN amendment LR-7 item 4 (a): the two units a fact is read across, through the exact factor
-``BPS_PER_UNIT``, for a kind whose rule takes both (today V7 OI_CHANGE alone)."""
+``BPS_PER_UNIT``, for a kind whose rule takes both (among the kinds read from a fact, V7
+OI_CHANGE alone; D1 FUNDING takes both but is read from the mark row)."""
 
 
 # ---------------------------------------------------------------------------------------------

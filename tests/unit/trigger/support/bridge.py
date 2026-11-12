@@ -7,7 +7,9 @@ maps one oracle event onto one product event (a CELL guard keeps its place in th
 guard of a scope no plan reads, because the product takes the cell from the plan's context).
 ``run_both`` replays one stream through both and returns their decision rows. An oracle fact
 carries the unit it is published in (``Event.unit``, PLAN amendment LR-7 item 4) and the product's
-``FactUpdate`` gets that same unit; a fact without one fails the test.
+``FactUpdate`` gets that same unit; a fact without one fails the test. A fact keeps its coordinates
+(``Event.tf``, empty for NONE, and ``Event.window_s``) in the product's ``FactUpdate`` and a state
+its timeframe in ``StateUpdate``, so both evaluators read a row only at its own coordinates.
 
 Translations of the oracle's lenient defaults (the product fails closed on each, and the named
 tests in test_plan_eval_goldens.py pin that): an oracle plan without ``cost`` gets a cost that
@@ -155,6 +157,11 @@ def product_sheet(sheet: oracle.Sheet) -> ArmingSheet:
     )
 
 
+def _frame(event: oracle.Event) -> BarFrame:
+    """The timeframe a fact or a state is published at (an empty ``tf`` is NONE)."""
+    return BarFrame(event.tf) if event.tf else BarFrame.NONE
+
+
 def _held(event: oracle.Event) -> TriggerEvent:
     head = (event.seq, event.E, event.rx)
     if event.type == "fact":
@@ -165,15 +172,15 @@ def _held(event: oracle.Event) -> TriggerEvent:
             *head,
             event.symbol,
             FactName(event.name),
-            BarFrame.NONE,
-            0,
+            _frame(event),
+            event.window_s,
             Decimal(event.value),
             unit,
             event.exact,
         )
     if event.type == "state":
         kind = PredicateKind.BTC_SHOCK if event.name == "BTC_STATE" else PredicateKind(event.name)
-        return StateUpdate(*head, event.symbol, kind, BarFrame.NONE, event.value)
+        return StateUpdate(*head, event.symbol, kind, _frame(event), event.value)
     if event.name == "CELL":
         scope = CELL_SCOPE_PREFIX + event.symbol
         return GuardUpdate(*head, scope, GuardName.DATA_OK, event.value == "ON")

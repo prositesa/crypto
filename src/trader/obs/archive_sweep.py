@@ -15,11 +15,17 @@ What is swept:
   to ``ArchiveLimits.max_depth`` containers deep: docker-save and OCI image tars, their compressed
   layer blobs, a zip inside a tar. The archive file itself may be compressed too. A compressed
   stream that holds no archive is swept decoded (``DATA`` behind a ``DECODED`` step);
+* the bytes of a decoded stream after the end-of-archive block of the tar inside it (a second
+  archive concatenated to the first, for instance), as ``DATA`` behind the ``DECODED`` step at
+  their offset in the decoded bytes;
 * member names, link names, owner names, tar pax headers (per member and global, rendered as
   ``key=value`` lines in archive order) and zip comments.
 
 Not swept here: the archive file's own bytes (``byte_sweep.sweep_file`` does that) and the raw
-bytes of a decoded stream that is itself an archive (its members are swept instead).
+bytes of a decoded stream up to the end of the archive it holds (its members are swept instead).
+Whatever follows a tar's end-of-archive block and is not zero padding is never opened as an
+archive: it is an ``UNREADABLE`` error at that tar, so a concatenated second archive is never
+read as clean.
 
 A finding carries the canary index, its labels, the location, the archive path, the chain of
 members and decoding steps that leads to it, and the offset; never a value, a needle or a digest.
@@ -35,7 +41,10 @@ zstd zip member is an ``UNSUPPORTED_COMPRESSION`` error, never clean.
 
 Limits, stated plainly: the encodings are those of ``byte_sweep``; an encrypted zip member is an
 ``UNREADABLE`` error; tar formats are what ``tarfile`` reads; a damaged tar header after the first
-is reported (``TarFile`` alone would end the archive there silently).
+is reported (``TarFile`` alone would end the archive there silently); a malformed pax or GNU
+sparse record, which ``TarFile`` raises as ValueError, IndexError or RecursionError instead of a
+TarError, ends its tar as an ``UNREADABLE`` error (``TRUNCATED`` when the stream had ended); a
+zip is read from its central directory, so bytes before its first member are not opened.
 """
 
 import bz2
@@ -73,8 +82,8 @@ WITHHELD_NAME: Final = "<withheld>"
 
 # One tar header block; every magic number below fits in it.
 _SNIFF_BYTES: Final = tarfile.BLOCKSIZE
-# TarFile reads its stream in records of this size, so the block that ended an archive is always
-# among the last _WINDOW bytes served to it.
+# TarFile reads its stream in records of this size, so the block that ended an archive, and every
+# byte served to it after that block, are always among the last _WINDOW bytes served to it.
 _WINDOW: Final = tarfile.RECORDSIZE + tarfile.BLOCKSIZE
 _BZIP2_MAGIC: Final = re.compile(rb"BZh[1-9](?:\x31\x41\x59\x26\x53\x59|\x17\x72\x45\x38\x50\x90)")
 _ZIP_UTF8: Final = 0x800  # general purpose flag bit 11: the name is UTF-8 (APPNOTE 4.4.4)
@@ -345,6 +354,13 @@ _STREAM_ERRORS: Final[tuple[type[Exception], ...]] = (
 # ZipFile also refuses a version or feature it does not implement with NotImplementedError, and a
 # member it cannot decrypt or decompress with RuntimeError (its parent class).
 _ZIP_ERRORS: Final[tuple[type[Exception], ...]] = (*_STREAM_ERRORS, RuntimeError)
+# What TarFile.next() (also run by tarfile.open) passes on unchanged for a malformed header record,
+# read from the Python 3.14 tarfile source: ValueError from int() of a GNU sparse pax record that
+# is not a number (GNU.sparse.map in _proc_gnusparse_01, GNU.sparse.size or realsize in
+# _apply_pax_info, a 1.0 sparse map in _proc_gnusparse_10); IndexError from _proc_sparse when a GNU
+# sparse extension block is cut short; RecursionError from a chain of pax or GNU long-name headers
+# deeper than the interpreter's recursion limit (_proc_pax and _proc_gnulong recurse per header).
+_TAR_RECORD_ERRORS: Final[tuple[type[Exception], ...]] = (ValueError, IndexError, RecursionError)
 _MAGICS: Final = (
     (b"\x1f\x8b\x08", Codec.GZIP),
     (b"\xfd7zXZ\x00", Codec.XZ),
@@ -422,17 +438,22 @@ class _SweepHaltedError(Exception):
     """The whole sweep stops: a global cap or the findings cap; its cause is already recorded."""
 
 
+class _TarRecordError(tarfile.TarError):
+    """A malformed tar header record that TarFile raised as one of ``_TAR_RECORD_ERRORS``."""
+
+
 class _Sweeper:
     """Sweeps one stream as it is read, in overlapped chunks; a needle across two is found once."""
 
     __slots__ = ("_chain", "_end", "_pending", "_previous", "_run", "_tail")
 
-    def __init__(self, run: "_Run", chain: _Chain) -> None:
+    def __init__(self, run: "_Run", chain: _Chain, base: int = 0) -> None:
+        """Sweep bytes that start at offset ``base`` of their stream."""
         self._run = run
         self._chain = chain
         self._pending = bytearray()
         self._tail = b""
-        self._end = 0
+        self._end = base
         self._previous = _NO_KEYS
 
     def feed(self, data: bytes) -> None:
@@ -542,6 +563,16 @@ class _Replay(io.BufferedIOBase):
     def at_eof(self) -> bool:
         return not self._head and self._rest.at_eof
 
+    @property
+    def count(self) -> int:
+        """Bytes this stream has returned, the replayed head included."""
+        return self._count
+
+    @property
+    def swept(self) -> bool:
+        """True when the feed under this stream sweeps every byte it serves."""
+        return self._rest.sweeper is not None
+
     def read(self, size: int | None = -1, /) -> bytes:
         if size is None or size < 0:
             data = self._head + self._rest.read(-1)
@@ -584,6 +615,25 @@ def _head(feed: _Feed) -> bytes:
 def _drain(stream: _Feed | _Replay) -> None:
     while stream.read(MAX_CHUNK_BYTES):
         pass
+
+
+def _padding(data: bytes) -> bool:
+    """True when every byte is zero, as in the blocks that end and pad a tar."""
+    return data.count(0) == len(data)
+
+
+def _tar_open(stream: _Replay) -> tarfile.TarFile:
+    """Open a tar stream; TarFile reads its first member here already."""
+    try:
+        return tarfile.open(
+            fileobj=stream,
+            mode="r|",
+            bufsize=tarfile.RECORDSIZE,
+            encoding="utf-8",
+            errors="surrogateescape",
+        )
+    except _TAR_RECORD_ERRORS:
+        raise _TarRecordError from None
 
 
 def _finish(feed: _Feed) -> None:
@@ -765,13 +815,7 @@ class _Run:
         """Every member of a tar, read as a stream; a tarfile read error ends it as an error."""
         seen: dict[str, str] = {}
         try:
-            with tarfile.open(
-                fileobj=stream,
-                mode="r|",
-                bufsize=tarfile.RECORDSIZE,
-                encoding="utf-8",
-                errors="surrogateescape",
-            ) as tar:
+            with _tar_open(stream) as tar:
                 # Python 3.13+: members read from now on are not cached, so memory stays flat.
                 tar.stream = True
                 index = 0
@@ -781,11 +825,43 @@ class _Run:
                 if stream.at_eof:
                     # The data ended before the end-of-archive blocks.
                     self.error(ArchiveErrorReason.TRUNCATED, chain)
-                elif stream.recent(tar.offset, tarfile.BLOCKSIZE) != bytes(tarfile.BLOCKSIZE):
-                    # TarFile stops silently at a damaged header after the first one.
-                    self.error(ArchiveErrorReason.UNREADABLE, chain)
-        except tarfile.TarError:
+                else:
+                    self._tar_rest(stream, tar.offset, chain)
+        except tarfile.TarError:  # _TarRecordError included
             self.error(_end_reason(stream), chain)
+
+    def _tar_rest(self, stream: _Replay, end: int, chain: _Chain) -> None:
+        """What follows the block at ``end`` that ended a tar: zero padding, or an error.
+
+        TarFile ends an archive at a zero block, and also, silently, at a damaged header after
+        the first one; either way every byte from ``end`` on must be zero. Any other byte (a
+        damaged header, a second archive concatenated to the first) is an UNREADABLE error at
+        the tar and is never opened. A decoded stream's bytes from ``end`` on are swept here as
+        data; the archive file's own bytes are swept by ``byte_sweep.sweep_file`` and a member's
+        stored bytes by the member's own sweeper.
+        """
+        part = stream.recent(end, stream.count - end)
+        if part is None:
+            # Not reachable while _WINDOW holds (see its comment); never read as clean.
+            self.error(ArchiveErrorReason.UNREADABLE, chain)
+            return
+        # The empty chain is the archive file itself; a swept stream is a member's stored bytes.
+        sweeper = _Sweeper(self, chain, end) if chain and not stream.swept else None
+        padding = True
+        try:
+            while part:
+                padding = padding and _padding(part)
+                if sweeper is not None:
+                    sweeper.feed(part)
+                elif not padding:
+                    # Nothing is swept here, and the error is now certain.
+                    break
+                part = stream.read(MAX_CHUNK_BYTES)
+        finally:
+            if sweeper is not None:
+                sweeper.finish()
+        if not padding:
+            self.error(ArchiveErrorReason.UNREADABLE, chain)
 
     def _tar_next(
         self, tar: tarfile.TarFile, seen: dict[str, str], chain: _Chain
@@ -793,6 +869,8 @@ class _Run:
         """The next member; global pax records read on the way are swept even when it fails."""
         try:
             return tar.next()
+        except _TAR_RECORD_ERRORS:
+            raise _TarRecordError from None
         finally:
             self._tar_globals(tar, seen, chain)
 

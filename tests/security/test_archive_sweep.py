@@ -18,6 +18,7 @@ import sys
 import tarfile
 import zipfile
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType, ModuleType
 from typing import Any, cast
@@ -185,6 +186,127 @@ def _image_hit(result: ArchiveSweepResult) -> bool:
 
 def _no_nest(*_args: object) -> None:
     """Mutant of _Run._nest: an archive or a stream inside another one is never opened."""
+
+
+def _drained_rest(_run: object, stream: Any, _end: int, _chain: object) -> None:
+    """Mutant of _Run._tar_rest: what follows a tar's end is drained, never swept or checked."""
+    archive_sweep._drain(stream)
+
+
+END_BLOCKS = bytes(2 * tarfile.BLOCKSIZE)
+# A pax value that holds a canary, for a global record that is read before its tar fails.
+GLOBAL_PLANT = f"prefix {sinks._TVK1} suffix"
+
+
+def _blocks(info: tarfile.TarInfo, data: bytes = b"") -> bytes:
+    """One member as PAX blocks: its headers, then its data padded to whole blocks."""
+    padding = bytes(-len(data) % tarfile.BLOCKSIZE)
+    return info.tobuf(tarfile.PAX_FORMAT, "utf-8", "surrogateescape") + data + padding
+
+
+def _first() -> bytes:
+    """A member with a canary, read before the record under test."""
+    data = _plant(sinks._JWT)
+    return _blocks(_info("etc/a.conf", data), data)
+
+
+def _later(pax: dict[str, str] | None = None, data: bytes = b"later") -> bytes:
+    return _blocks(_info("etc/b.txt", data, pax=pax), data)
+
+
+def _sparse_cut() -> bytes:
+    """A GNU sparse header that announces an extension block; the stream ends right after it."""
+    header = _info("data/sparse.bin", kind=tarfile.GNUTYPE_SPARSE)
+    block = bytearray(header.tobuf(tarfile.GNU_FORMAT, "utf-8", "surrogateescape"))
+    block[482] = 1  # isextended, in the GNU sparse header layout
+    block[148:156] = b" " * 8  # the checksum sums its own field as eight spaces
+    block[148:155] = b"%06o\x00" % sum(block)
+    return bytes(block)
+
+
+@dataclass(frozen=True)
+class RecordCase:
+    """A tar with a header record that TarFile raises on, and what the sweep must report."""
+
+    build: Callable[[], bytes]
+    reason: ArchiveErrorReason
+    raised: type[Exception]
+    match: str
+    first: bool = True  # a member with a canary comes before the record
+    global_plant: bool = False  # the failing global record holds GLOBAL_PLANT
+
+
+NOT_A_NUMBER = r"invalid literal for int\(\)"
+RECORD_CASES = {
+    "member-sparse-map": RecordCase(
+        lambda: _first() + _later({"GNU.sparse.map": "x"}) + END_BLOCKS,
+        R.UNREADABLE,
+        ValueError,
+        NOT_A_NUMBER,
+    ),
+    "member-sparse-size": RecordCase(
+        lambda: _first() + _later({"GNU.sparse.size": "x"}) + END_BLOCKS,
+        R.UNREADABLE,
+        ValueError,
+        NOT_A_NUMBER,
+    ),
+    "sparse-1.0-map": RecordCase(
+        lambda: (
+            _first()
+            + _later({"GNU.sparse.major": "1", "GNU.sparse.minor": "0"}, b"x\n")
+            + END_BLOCKS
+        ),
+        R.UNREADABLE,
+        ValueError,
+        NOT_A_NUMBER,
+    ),
+    "global-sparse-size": RecordCase(
+        lambda: (
+            _first()
+            + tarfile.TarInfo.create_pax_global_header(
+                {"GNU.sparse.size": "x", "comment": GLOBAL_PLANT}
+            )
+            + _later()
+            + END_BLOCKS
+        ),
+        R.UNREADABLE,
+        ValueError,
+        NOT_A_NUMBER,
+        global_plant=True,
+    ),
+    # The global record comes first, so TarFile fails inside tarfile.open().
+    "global-sparse-size-at-open": RecordCase(
+        lambda: _tar(("etc/b.txt", b"later"), pax={"GNU.sparse.size": "x"}),
+        R.UNREADABLE,
+        ValueError,
+        NOT_A_NUMBER,
+        first=False,
+    ),
+    # The extension block is missing, so the stream has ended: TRUNCATED.
+    "gnu-sparse-extension-cut": RecordCase(
+        lambda: _first() + _sparse_cut(),
+        R.TRUNCATED,
+        IndexError,
+        r"index out of range",
+    ),
+}
+
+
+def _placed(tmp_path: Path, archive: bytes, *, in_layer: bool) -> tuple[Path, Steps]:
+    """The tar as the archive file, or gzipped as an image layer blob between two members."""
+    if not in_layer:
+        return _write(tmp_path, "records.tar", archive), ()
+    image = _tar(
+        ("notes/first.txt", _plant(sinks._SK)),
+        (LAYER_BLOB, gzip.compress(archive)),
+        ("notes/last.txt", _plant(sinks._GITHUB)),
+    )
+    return _write(tmp_path, "image.tar", image), ((M, LAYER_BLOB), (D, "GZIP"))
+
+
+def _concatenated(second: bytes) -> bytes:
+    """What ``cat a.tar.gz b.tar.gz`` writes: a clean tar, then ``second``, as two gzip members."""
+    return gzip.compress(_layer(None)) + gzip.compress(second)
 
 
 def test_a_canary_in_a_plain_tar_member_is_found_with_its_member_chain(tmp_path: Path) -> None:
@@ -521,6 +643,123 @@ def test_a_damaged_header_after_the_first_is_an_error_not_a_short_clean_archive(
     # Mutant: without the end-block check the damaged archive reads as a short, clean one.
     monkeypatch.setattr(archive_sweep._Replay, "recent", lambda _self, _start, size: bytes(size))
     assert sweep_archive(NEEDLES, path).clean
+
+
+@pytest.mark.parametrize("in_layer", [False, True], ids=["file", "layer"])
+@pytest.mark.parametrize("name", list(RECORD_CASES))
+def test_a_malformed_tar_record_is_one_error_and_the_sweep_goes_on(
+    name: str, in_layer: bool, tmp_path: Path
+) -> None:
+    case = RECORD_CASES[name]
+    path, prefix = _placed(tmp_path, case.build(), in_layer=in_layer)
+    result = sweep_archive(NEEDLES, path)
+    assert [(error.reason, _steps(error.chain)) for error in result.errors] == [
+        (case.reason, prefix)
+    ]
+    assert not result.clean
+    # What was found before the record is kept.
+    if case.first:
+        assert _found(result, sinks._JWT, L.DATA, (*prefix, (M, "etc/a.conf")))
+    if case.global_plant:
+        assert _found(result, sinks._TVK1, L.PAX_HEADER, prefix, None)
+    if in_layer:
+        # The image members before and after the broken layer are swept as well.
+        assert _found(result, sinks._SK, L.DATA, ((M, "notes/first.txt"),))
+        assert _found(result, sinks._GITHUB, L.DATA, ((M, "notes/last.txt"),))
+
+
+@pytest.mark.parametrize("name", list(RECORD_CASES))
+def test_mutant_without_the_record_error_mapping_raises_out_of_the_sweep(
+    name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case = RECORD_CASES[name]
+    path, prefix = _placed(tmp_path, case.build(), in_layer=True)
+    assert _errors(sweep_archive(NEEDLES, path)) == {(case.reason, prefix)}
+    # The stdlib exception each case reaches is the one _TAR_RECORD_ERRORS names for it.
+    monkeypatch.setattr(archive_sweep, "_TAR_RECORD_ERRORS", ())
+    with pytest.raises(case.raised, match=case.match):
+        sweep_archive(NEEDLES, path)
+
+
+def test_a_header_chain_deeper_than_the_recursion_limit_is_unreadable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Each chained pax header is one more level of TarFile._proc_pax recursion. Only as the archive
+    # file: at the limit the frame that fails can be any reader under TarFile, which inside a layer
+    # is the gzip reader, so a second error there would depend on the stack depth of the run.
+    record = tarfile.TarInfo.create_pax_global_header({"comment": "chained"})
+    archive = _first() + record * sys.getrecursionlimit() + _later() + END_BLOCKS
+    path = _write(tmp_path, "deep-headers.tar", archive)
+    result = sweep_archive(NEEDLES, path)
+    assert [(error.reason, _steps(error.chain)) for error in result.errors] == [(R.UNREADABLE, ())]
+    assert _found(result, sinks._JWT, L.DATA, ((M, "etc/a.conf"),))
+    assert not result.clean
+    monkeypatch.setattr(archive_sweep, "_TAR_RECORD_ERRORS", ())
+    with pytest.raises(RecursionError, match=r"maximum recursion depth"):
+        sweep_archive(NEEDLES, path)
+
+
+def test_what_follows_the_end_of_a_tar_is_swept_and_never_read_as_clean(tmp_path: Path) -> None:
+    first = _layer(None)
+    second = _tar(("etc/second.conf", _plant(sinks._TVK1)))
+    # The offset of the canary in the decoded stream, or in a stored member.
+    place = len(first) + second.find(_plant(sinks._TVK1)) + OFFSET
+    decoded = ((D, "GZIP"),)
+    data = _concatenated(second)
+    for path, prefix in (
+        (_write(tmp_path, "two.tar.gz", data), decoded),
+        (_write(tmp_path, "image.tar", _image(data)), ((M, LAYER_BLOB), *decoded)),
+    ):
+        result = sweep_archive(NEEDLES, path)
+        assert _found(result, sinks._TVK1, L.DATA, prefix, place), path
+        assert [(error.reason, _steps(error.chain)) for error in result.errors] == [
+            (R.UNREADABLE, prefix)
+        ], path
+        assert not result.clean
+    # The archive file's own bytes are byte_sweep's; a stored member's bytes are its own sweep's.
+    plain = sweep_archive(NEEDLES, _write(tmp_path, "two.tar", first + second))
+    assert _errors(plain) == {(R.UNREADABLE, ())}
+    assert plain.findings == ()
+    saved = _write(tmp_path, "save.tar", _tar(("abc/layer.tar", first + second)))
+    stored = sweep_archive(NEEDLES, saved)
+    assert _errors(stored) == {(R.UNREADABLE, ((M, "abc/layer.tar"),))}
+    assert _found(stored, sinks._TVK1, L.DATA, ((M, "abc/layer.tar"),), place)
+    # A second archive whose canary is compressed shows nothing as bytes: the error still does.
+    hidden = _concatenated(_tar(("logs/app.log.gz", gzip.compress(_plant(sinks._SK)))))
+    hidden_result = sweep_archive(NEEDLES, _write(tmp_path, "hidden.tar.gz", hidden))
+    assert _errors(hidden_result) == {(R.UNREADABLE, decoded)}
+    assert not hidden_result.clean
+    # Zero bytes after the end blocks are padding, not data: clean.
+    padded = first + bytes(3 * tarfile.RECORDSIZE)
+    for path in (
+        _write(tmp_path, "padded.tar", padded),
+        _write(tmp_path, "padded.tar.gz", gzip.compress(padded)),
+        _write(tmp_path, "padded-image.tar", _image(gzip.compress(padded))),
+    ):
+        assert sweep_archive(NEEDLES, path).clean, path
+
+
+def test_mutants_of_the_rest_check_read_a_concatenated_archive_as_clean(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    second = _tar(("etc/second.conf", _plant(sinks._TVK1)))
+    place = len(_layer(None)) + second.find(_plant(sinks._TVK1)) + OFFSET
+    visible = _write(tmp_path, "two.tar.gz", _concatenated(second))
+    hidden_second = _tar(("logs/app.log.gz", gzip.compress(_plant(sinks._SK))))
+    hidden = _write(tmp_path, "hidden.tar.gz", _concatenated(hidden_second))
+    decoded = ((D, "GZIP"),)
+    assert _found(sweep_archive(NEEDLES, visible), sinks._TVK1, L.DATA, decoded, place)
+    assert not sweep_archive(NEEDLES, hidden).clean
+    # Mutant: the rest drained without a sweep or a check. Both read as clean.
+    monkeypatch.setattr(archive_sweep._Run, "_tar_rest", _drained_rest)
+    assert sweep_archive(NEEDLES, visible).clean
+    assert sweep_archive(NEEDLES, hidden).clean
+    monkeypatch.undo()
+    # Mutant: the rest swept but every byte taken for padding. The visible canary is still
+    # found; the compressed one reads as clean, so the error is what keeps it from clean.
+    monkeypatch.setattr(archive_sweep, "_padding", lambda _data: True)
+    assert _found(sweep_archive(NEEDLES, visible), sinks._TVK1, L.DATA, decoded, place)
+    assert sweep_archive(NEEDLES, hidden).clean
 
 
 def test_zstd_is_decoded_when_it_imports_and_otherwise_an_explicit_error(tmp_path: Path) -> None:

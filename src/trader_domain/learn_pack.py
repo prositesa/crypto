@@ -1,0 +1,519 @@
+"""LE11 brain-pack learning sections (B2 amendment): typed, capped and fenced DATA (pure L0).
+
+Learning PLAN LE11 "Pack sections (B2 amendment)": every section is typed, capped and fenced:
+    playbook       the champion version of every lineage whose cell matches the candidate's cell
+                   (family and regime bucket), with n, LCB and UCB, the rule state and the cell
+                   multiplier m, or INSUFFICIENT_DATA;
+    track records  by brain role (resolved count, hits, hit rate and its Wilson 90% interval, or
+                   INSUFFICIENT_DATA below 30 resolved answers);
+    lessons        VALIDATED lessons only (learn_memory.Lesson), at most 300 characters each
+                   (brain_pack.MAX_LESSON_CHARS, read, never edited) and at most
+                   brain_pack.MAX_LESSONS of them;
+    cards          at most 5 knowledge cards (brain plan AMENDMENT 2), at most 80 words each and
+                   at most 8 KiB in total.
+
+The two named free-text exceptions are LESSON text and KNOWLEDGE_CARD text (``FreeTextKind``).
+Nothing else in a section is free text. Both are STRIPPED (control and non-ASCII characters,
+bidi and zero-width tricks, the fence characters ``<``, ``>`` and the backtick are removed, white
+space collapses to one space) and FENCED (``FencedText.fenced``) so they read as data, never as an
+instruction. No decision here reads them: which lessons and cards are packed, in which order, and
+every number of every section are functions of typed fields only (references, times, ranks,
+counts and estimates). A lesson or a card never sets a gate statistic or a prior, and never
+overrides a spec or a limit (PLAN LE11 "Must NOT").
+
+Selection caps drop rows deterministically and count what was dropped; they never fail on text.
+A card that cannot fit its share of the 8 KiB (``MAX_CARD_BYTES``) or has more than 80 words is
+refused when the ``KnowledgeCard`` is built (the loader's job), so text never decides which other
+card is packed.
+
+The Core pack integration (brain_pack.py / brain_packs.py and the B8 prompt assembly) is NOT part
+of this module and stays blocked on its owner; these are the sections Core will place.
+
+Pure L0: no clock, entropy, I/O, storage, configuration default or trader import.
+"""
+
+from collections.abc import Sequence
+from decimal import Decimal, localcontext
+from enum import StrEnum
+from typing import Annotated, Final, Literal, Self
+
+from pydantic import Field, StrictInt, StrictStr, model_validator
+
+from trader_domain.brain_catalog import Role
+from trader_domain.brain_pack import MAX_LESSON_CHARS, MAX_LESSONS, RegimeBucket
+from trader_domain.canonical_json import canonical_bytes
+from trader_domain.contract_family import ContractFamily
+from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds, Ref
+from trader_domain.learn_adapt import (
+    AdaptationSet,
+    CellKey,
+    RuleId,
+    RuleState,
+)
+from trader_domain.learn_memory import (
+    MIN_MEMORY_N_EFF,
+    Lesson,
+    LessonState,
+    MemoryStatus,
+    WindowEstimate,
+)
+from trader_domain.learn_records import LearningRecordDecimal, Share
+from trader_domain.learn_stats import LEARN_CTX, Z90, quantize, wilson
+from trader_domain.risk_records import Sha256Hex, plain_object
+
+D = Decimal
+INSUFFICIENT: Final = "INSUFFICIENT_DATA"
+MAX_CARDS: Final = 5
+"""PLAN LE11: at most 5 knowledge cards."""
+MAX_CARD_WORDS: Final = 80
+"""PLAN LE11 / brain plan AMENDMENT 2: at most 80 words per card."""
+MAX_CARDS_BYTES: Final = 8 * 1024
+"""PLAN LE11: at most 8 KiB of cards in total (canonical JSON bytes of the cards array)."""
+MAX_CARD_BYTES: Final = (MAX_CARDS_BYTES - 2 - (MAX_CARDS - 1)) // MAX_CARDS
+"""One card's share of the 8 KiB: five cards plus the array brackets and commas always fit."""
+MAX_PLAYBOOK_ENTRIES: Final = 16
+"""Engineering allocation bound for one cell's playbook rows, not a statistical rule."""
+MAX_RAW_TEXT_CHARS: Final = 64 * 1024
+"""Engineering allocation bound for one raw text before stripping."""
+MIN_TRACK_RESOLVED: Final = int(MIN_MEMORY_N_EFF)
+"""PLAN 5.2 / M§41: a track record below 30 resolved answers is INSUFFICIENT_DATA."""
+EMPTY_AFTER_STRIP: Final = "EMPTY_AFTER_STRIP"
+"""What a lesson whose text strips to nothing shows; its packing is unaffected by the text."""
+_SPACE_LIKE: Final = frozenset("\t\n\v\f\r")
+_FENCE_CHARS: Final = frozenset("<>`")
+_PRINTABLE_LOW: Final = " "
+_PRINTABLE_HIGH: Final = "~"
+
+Count = Annotated[StrictInt, Field(ge=0, le=INT64_MAX)]
+
+
+class FreeTextKind(StrEnum):
+    """The two named free-text exceptions of the learning pack sections."""
+
+    LESSON = "LESSON"
+    KNOWLEDGE_CARD = "KNOWLEDGE_CARD"
+
+
+def strip_free_text(raw: str) -> str:
+    """Printable ASCII without the fence characters, white space collapsed to single spaces.
+
+    Raises:
+        TypeError: ``raw`` is not a native str.
+        ValueError: ``raw`` exceeds its allocation bound.
+    """
+    if type(raw) is not str:
+        raise TypeError("free text is a native str")
+    if len(raw) > MAX_RAW_TEXT_CHARS:
+        raise ValueError("free text exceeds its allocation bound")
+    kept: list[str] = []
+    for char in raw:
+        if char in _SPACE_LIKE:
+            kept.append(" ")
+        elif _PRINTABLE_LOW <= char <= _PRINTABLE_HIGH and char not in _FENCE_CHARS:
+            kept.append(char)
+    return " ".join("".join(kept).split())
+
+
+def word_count(text: str) -> int:
+    return len(strip_free_text(text).split())
+
+
+class FencedText(LabModel):
+    """One stripped free-text exception; ``fenced`` is the only form a prompt may show."""
+
+    kind: FreeTextKind
+    text: Annotated[StrictStr, Field(min_length=1, max_length=MAX_RAW_TEXT_CHARS)]
+
+    @model_validator(mode="after")
+    def _stripped(self) -> Self:
+        if strip_free_text(self.text) != self.text:
+            raise ValueError("fenced text is already stripped")
+        if self.kind is FreeTextKind.LESSON and len(self.text) > MAX_LESSON_CHARS:
+            raise ValueError("a lesson is at most 300 characters")
+        if self.kind is FreeTextKind.KNOWLEDGE_CARD and word_count(self.text) > MAX_CARD_WORDS:
+            raise ValueError("a knowledge card is at most 80 words")
+        return self
+
+    def fenced(self) -> str:
+        """The text between fixed delimiters it can never contain (``<`` and ``>`` are stripped)."""
+        checked = FencedText.model_validate(self)
+        kind = checked.kind.value
+        return f"<<<{kind} DATA BEGIN>>>{checked.text}<<<{kind} DATA END>>>"
+
+
+def fence(kind: FreeTextKind, raw: str) -> FencedText:
+    """Strip ``raw`` and fence it; an empty result shows EMPTY_AFTER_STRIP."""
+    return FencedText(kind=FreeTextKind(kind), text=strip_free_text(raw) or EMPTY_AFTER_STRIP)
+
+
+# --- playbook -----------------------------------------------------------------------------------
+
+
+class ChampionEvidence(LabModel):
+    """Caller-supplied estimate of one champion version in one cell (n plus a 90% interval)."""
+
+    rule_version_id: RuleId
+    cell: CellKey
+    n: Count
+    estimate: WindowEstimate
+
+    @model_validator(mode="after")
+    def _ties(self) -> Self:
+        if self.estimate.n_eff is not None and self.estimate.n_eff > self.n:
+            raise ValueError("n_eff never exceeds the sample it is built from")
+        return self
+
+
+class PlaybookStats(LabModel):
+    n: Count
+    lcb_r: LearningRecordDecimal
+    ucb_r: LearningRecordDecimal
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if self.lcb_r > self.ucb_r:
+            raise ValueError("LCB is not above UCB")
+        return self
+
+
+class PlaybookEntry(LabModel):
+    lineage_id: Ref
+    rule_version_id: RuleId
+    state: RuleState
+    m: Share
+    stats: PlaybookStats | Literal["INSUFFICIENT_DATA"]
+
+
+class Playbook(LabModel):
+    family: ContractFamily
+    regime_bucket: RegimeBucket | Literal["UNKNOWN"]
+    entries: (
+        Annotated[tuple[PlaybookEntry, ...], Field(min_length=1, max_length=MAX_PLAYBOOK_ENTRIES)]
+        | Literal["INSUFFICIENT_DATA"]
+    )
+    omitted: Count
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if isinstance(self.entries, tuple):
+            lineages = [entry.lineage_id for entry in self.entries]
+            if lineages != sorted(set(lineages)):
+                raise ValueError("playbook rows are distinct lineages in sorted order")
+        return self
+
+
+def build_playbook(
+    manifest: AdaptationSet,
+    *,
+    family: ContractFamily,
+    regime_bucket: RegimeBucket | Literal["UNKNOWN"],
+    evidence: Sequence[ChampionEvidence],
+) -> Playbook:
+    """Champion versions for the candidate's cell, from the manifest and caller estimates.
+
+    An entry's stats are INSUFFICIENT_DATA unless the matching (version, cell) estimate is
+    ESTIMATED; a cell without a champion is not listed; no matching cell gives INSUFFICIENT_DATA.
+    """
+    current = AdaptationSet.model_validate(manifest)
+    family = ContractFamily(family)
+    checked = tuple(ChampionEvidence.model_validate(item) for item in evidence)
+    by_key: dict[tuple[str, tuple[str, str, str]], ChampionEvidence] = {}
+    for item in checked:
+        key = (item.rule_version_id, item.cell.ordering_key())
+        if key in by_key:
+            raise ValueError("one estimate per champion version and cell")
+        by_key[key] = item
+    champions = {binding.lineage_id: binding.rule_version_id for binding in current.champions}
+    rows: list[PlaybookEntry] = []
+    for binding in current.cells:  # canonical (lineage, family, regime) order
+        cell = binding.cell
+        version = champions.get(cell.lineage_id)
+        if cell.family is not family or cell.regime_bucket != regime_bucket or version is None:
+            continue
+        with localcontext(LEARN_CTX):
+            m = quantize(binding.m_state * binding.m_regime)
+        found = by_key.get((version, cell.ordering_key()))
+        stats: PlaybookStats | Literal["INSUFFICIENT_DATA"] = INSUFFICIENT
+        if found is not None and found.estimate.status is MemoryStatus.ESTIMATED:
+            lower, upper = found.estimate.lower_r, found.estimate.upper_r
+            if lower is None or upper is None:
+                raise ValueError("an ESTIMATED window carries its interval")
+            stats = PlaybookStats(n=found.n, lcb_r=lower, ucb_r=upper)
+        rows.append(
+            PlaybookEntry(
+                lineage_id=cell.lineage_id,
+                rule_version_id=version,
+                state=binding.state,
+                m=m,
+                stats=stats,
+            )
+        )
+    kept = tuple(rows[:MAX_PLAYBOOK_ENTRIES])
+    return Playbook(
+        family=family,
+        regime_bucket=regime_bucket,
+        entries=kept or INSUFFICIENT,
+        omitted=len(rows) - len(kept),
+    )
+
+
+# --- track records by role ----------------------------------------------------------------------
+
+
+class RoleOutcomes(LabModel):
+    """Caller-supplied resolved answers of one role and how many were right."""
+
+    role: Role
+    resolved: Count
+    hits: Count
+
+    @model_validator(mode="after")
+    def _counts(self) -> Self:
+        if self.hits > self.resolved:
+            raise ValueError("hits never exceed the resolved answers")
+        return self
+
+
+class TrackRecord(LabModel):
+    role: Role
+    resolved: Count
+    hits: Count
+    hit_rate: Share | None
+    lower: Share | None
+    upper: Share | None
+    status: MemoryStatus
+
+    @model_validator(mode="after")
+    def _honest(self) -> Self:
+        numbers = (self.hit_rate, self.lower, self.upper)
+        if self.hits > self.resolved:
+            raise ValueError("hits never exceed the resolved answers")
+        if (self.status is MemoryStatus.ESTIMATED) != (self.resolved >= MIN_TRACK_RESOLVED):
+            raise ValueError("a track record below 30 resolved answers is INSUFFICIENT_DATA")
+        if self.status is MemoryStatus.INSUFFICIENT_DATA:
+            if any(value is not None for value in numbers):
+                raise ValueError("INSUFFICIENT_DATA carries no estimate")
+            return self
+        interval = wilson(self.hits, self.resolved, z=Z90)
+        with localcontext(LEARN_CTX):
+            rate = quantize(D(self.hits) / D(self.resolved))
+        if interval is None or numbers != (rate, interval.lower, interval.upper):
+            raise ValueError("hit rate and its Wilson 90% interval come from hits and resolved")
+        return self
+
+
+def track_record(outcomes: RoleOutcomes) -> TrackRecord:
+    checked = RoleOutcomes.model_validate(outcomes)
+    if checked.resolved < MIN_TRACK_RESOLVED:
+        return TrackRecord(
+            role=checked.role,
+            resolved=checked.resolved,
+            hits=checked.hits,
+            hit_rate=None,
+            lower=None,
+            upper=None,
+            status=MemoryStatus.INSUFFICIENT_DATA,
+        )
+    interval = wilson(checked.hits, checked.resolved, z=Z90)
+    if interval is None:
+        raise ValueError("a resolved track record has an interval")
+    with localcontext(LEARN_CTX):
+        rate = quantize(D(checked.hits) / D(checked.resolved))
+    return TrackRecord(
+        role=checked.role,
+        resolved=checked.resolved,
+        hits=checked.hits,
+        hit_rate=rate,
+        lower=interval.lower,
+        upper=interval.upper,
+        status=MemoryStatus.ESTIMATED,
+    )
+
+
+_ROLE_ORDER: Final = {role: index for index, role in enumerate(Role)}
+
+
+def build_track_records(
+    outcomes: Sequence[RoleOutcomes],
+) -> tuple[TrackRecord, ...] | Literal["INSUFFICIENT_DATA"]:
+    """One record per role, in the declared Role order; no role at all is INSUFFICIENT_DATA."""
+    records = tuple(track_record(item) for item in outcomes)
+    roles = [record.role for record in records]
+    if len(set(roles)) != len(roles):
+        raise ValueError("one track record per role")
+    ordered = tuple(sorted(records, key=lambda record: _ROLE_ORDER[record.role]))
+    return ordered or INSUFFICIENT
+
+
+# --- lessons and knowledge cards ----------------------------------------------------------------
+
+
+class PackLesson(LabModel):
+    lesson_ref: Ref
+    last_observed_ns: Nanoseconds
+    text: FencedText
+
+    @model_validator(mode="after")
+    def _lesson(self) -> Self:
+        if self.text.kind is not FreeTextKind.LESSON:
+            raise ValueError("a packed lesson holds LESSON text")
+        return self
+
+
+def _lesson_order(lesson: Lesson) -> tuple[int, str]:
+    """Most recently observed first, then the reference: never the text."""
+    return -lesson.last_observed_ns, lesson.lesson_ref
+
+
+def select_lessons(lessons: Sequence[Lesson]) -> tuple[tuple[PackLesson, ...], int]:
+    """VALIDATED lessons only, capped at MAX_LESSONS; returns the rows and the dropped count."""
+    checked = tuple(Lesson.model_validate(lesson) for lesson in lessons)
+    refs = [lesson.lesson_ref for lesson in checked]
+    if len(set(refs)) != len(refs):
+        raise ValueError("a lesson occurs once")
+    validated = sorted(
+        (lesson for lesson in checked if lesson.state is LessonState.VALIDATED),
+        key=_lesson_order,
+    )
+    kept = validated[:MAX_LESSONS]
+    rows = tuple(
+        PackLesson(
+            lesson_ref=lesson.lesson_ref,
+            last_observed_ns=lesson.last_observed_ns,
+            text=fence(FreeTextKind.LESSON, lesson.text),
+        )
+        for lesson in kept
+    )
+    return rows, len(validated) - len(kept)
+
+
+class PackCard(LabModel):
+    card_id: Ref
+    card_sha256: Sha256Hex
+    summary: FencedText
+
+    @model_validator(mode="after")
+    def _card(self) -> Self:
+        if self.summary.kind is not FreeTextKind.KNOWLEDGE_CARD:
+            raise ValueError("a packed card holds KNOWLEDGE_CARD text")
+        size = len(canonical_bytes(plain_object(self.model_dump(mode="python", warnings="error"))))
+        if size > MAX_CARD_BYTES:
+            raise ValueError("a card exceeds its share of the 8 KiB card budget")
+        return self
+
+
+class KnowledgeCard(LabModel):
+    """A HUMAN-supplied card already chosen by prompt assembly; ``rank`` is its typed priority.
+
+    Building it strips and fences the summary and refuses a card that cannot be packed.
+    """
+
+    card_id: Ref
+    card_sha256: Sha256Hex
+    rank: Count
+    summary: Annotated[StrictStr, Field(min_length=1, max_length=MAX_RAW_TEXT_CHARS)]
+
+    @model_validator(mode="after")
+    def _packable(self) -> Self:
+        self.packed()
+        return self
+
+    def packed(self) -> PackCard:
+        return PackCard(
+            card_id=self.card_id,
+            card_sha256=self.card_sha256,
+            summary=fence(FreeTextKind.KNOWLEDGE_CARD, self.summary),
+        )
+
+
+def cards_size(cards: Sequence[PackCard]) -> int:
+    """Canonical JSON bytes of the cards array: brackets, commas and each card's bytes."""
+    if not cards:
+        return 2
+    return 2 + len(cards) - 1 + sum(len(card.canonical_bytes()) for card in cards)
+
+
+def select_cards(cards: Sequence[KnowledgeCard]) -> tuple[tuple[PackCard, ...], int]:
+    """At most MAX_CARDS by (rank, card_id); returns the rows and the dropped count."""
+    checked = tuple(KnowledgeCard.model_validate(card) for card in cards)
+    ids = [card.card_id for card in checked]
+    if len(set(ids)) != len(ids):
+        raise ValueError("a card occurs once")
+    ordered = sorted(checked, key=lambda card: (card.rank, card.card_id))
+    kept = tuple(card.packed() for card in ordered[:MAX_CARDS])
+    return kept, len(ordered) - len(kept)
+
+
+# --- the learning pack --------------------------------------------------------------------------
+
+
+class LearningPack(LabModel):
+    """The four LE11 sections Core places in the evidence pack (DATA only)."""
+
+    playbook: Playbook
+    track_records: (
+        Annotated[tuple[TrackRecord, ...], Field(min_length=1, max_length=len(Role))]
+        | Literal["INSUFFICIENT_DATA"]
+    )
+    lessons: (
+        Annotated[tuple[PackLesson, ...], Field(min_length=1, max_length=MAX_LESSONS)]
+        | Literal["INSUFFICIENT_DATA"]
+    )
+    lessons_omitted: Count
+    cards: (
+        Annotated[tuple[PackCard, ...], Field(min_length=1, max_length=MAX_CARDS)]
+        | Literal["INSUFFICIENT_DATA"]
+    )
+    cards_omitted: Count
+
+    @model_validator(mode="after")
+    def _capped(self) -> Self:
+        if isinstance(self.cards, tuple) and cards_size(self.cards) > MAX_CARDS_BYTES:
+            raise ValueError("the cards exceed 8 KiB in total")
+        if isinstance(self.track_records, tuple):
+            order = [_ROLE_ORDER[record.role] for record in self.track_records]
+            if order != sorted(set(order)):
+                raise ValueError("track records are one per role in Role order")
+        if isinstance(self.lessons, tuple):
+            keys = [(-row.last_observed_ns, row.lesson_ref) for row in self.lessons]
+            if keys != sorted(set(keys)):
+                raise ValueError("lessons are in canonical recency/reference order")
+        return self
+
+    def decision_fields(self) -> bytes:
+        """Canonical bytes of everything except the two free-text exceptions."""
+        checked = LearningPack.model_validate(self)
+        blank = {"kind": "", "text": ""}
+        data = checked.model_dump(mode="python", warnings="error")
+        if not isinstance(data["lessons"], str):
+            for row in data["lessons"]:
+                row["text"] = blank
+        if not isinstance(data["cards"], str):
+            for row in data["cards"]:
+                row["summary"] = blank
+        return canonical_bytes(plain_object(data))
+
+
+def build_learning_pack(
+    manifest: AdaptationSet,
+    *,
+    family: ContractFamily,
+    regime_bucket: RegimeBucket | Literal["UNKNOWN"],
+    evidence: Sequence[ChampionEvidence],
+    outcomes: Sequence[RoleOutcomes],
+    lessons: Sequence[Lesson],
+    cards: Sequence[KnowledgeCard],
+) -> LearningPack:
+    """Assemble the four sections; lesson and card text are packed, never read."""
+    lesson_rows, lessons_omitted = select_lessons(lessons)
+    card_rows, cards_omitted = select_cards(cards)
+    return LearningPack(
+        playbook=build_playbook(
+            manifest, family=family, regime_bucket=regime_bucket, evidence=evidence
+        ),
+        track_records=build_track_records(outcomes),
+        lessons=lesson_rows or INSUFFICIENT,
+        lessons_omitted=lessons_omitted,
+        cards=card_rows or INSUFFICIENT,
+        cards_omitted=cards_omitted,
+    )

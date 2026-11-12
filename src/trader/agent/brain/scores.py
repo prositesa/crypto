@@ -33,7 +33,9 @@ and half-life are injected (``ScorePolicy``); nothing is read from a configurati
 
 ``scored_join`` gives the same join to the read-only provider performance view (``provperf``,
 AR-P-09): the rows this kernel scores at ``as_of_ms``, each with the prediction, the call and the
-pack statistics it was joined to, and every journaled call. It computes no book and writes nothing.
+pack statistics it was joined to, every journaled call, and every cell this kernel knows at
+``as_of_ms`` with its newest cycle (the cells of its C32 chains), so the view orders a successor
+exactly as these books do. It computes no book and writes nothing.
 
 Not produced here, by contract: FAILED rows (a failed call has no journaled label, so it has no
 label status or resolve time to score with) and the CLIMATOLOGY / NAIVE MOMENTUM code baselines
@@ -191,11 +193,13 @@ class ScoredRow:
 
 @dataclass(frozen=True, slots=True)
 class ScoredJoin:
-    """``scored_join``: the scored rows (by cell, then label id) and every journaled call (by
-    request id)."""
+    """``scored_join``: the scored rows (by cell, then label id), every journaled call (by
+    request id) and, in ``seen`` (by cell), every cell the books know at ``as_of_ms`` with its
+    newest cycle (exchange ms): the cells of the C32 chains, read from ``_seen`` itself."""
 
     rows: tuple[ScoredRow, ...]
     calls: tuple[AiCallRecord, ...]
+    seen: tuple[tuple[ScoreCell, int], ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -758,7 +762,8 @@ def scored_join(
     as_of_ms: int,
 ) -> ScoredJoin:
     """The rows ``score_books`` scores at ``as_of_ms`` (exchange time): the same join, the same
-    cut and the same refusals; and every journaled call. Read only: no book, no record.
+    cut and the same refusals; every journaled call; and the cells ``score_books`` chains with
+    their newest cycle. Read only: no book, no record.
 
     Raises:
         ScoreRefusedError: as ``score_books`` refuses the entries, a pack or a binding.
@@ -768,9 +773,11 @@ def scored_join(
         raise ScoreRefusedError("SCORE_AS_OF_REQUIRED")
     journal = _journal(entries)
     by_cell = _rows(journal, _Packs(load_pack), as_of_ms)
+    known = _seen(journal, by_cell, as_of_ms)
     return ScoredJoin(
         rows=tuple(item for key in sorted(by_cell) for item in by_cell[key]),
         calls=tuple(journal.calls[request_id] for request_id in sorted(journal.calls)),
+        seen=tuple(known[key] for key in sorted(known)),
     )
 
 

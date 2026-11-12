@@ -34,33 +34,52 @@ Per (cell, view, bucket) a ``PerfRow`` gives:
   compared with a hit rate (C7, BR-REF-20261026-5).
 
 THE STRONGEST. Per (role, target version, horizon) seen, every regime bucket gets a
-``Strongest``; ``min_n_eff`` is the injected ``ensemble.weights.min_n_eff`` (default 150).
+``Strongest``; ``min_n_eff`` is the injected ``ensemble.weights.min_n_eff`` (default 150). Naming
+reads the all-time paired skill (``skill_all``) only: whether recent performance (M§9,
+``skill_recent``) takes part is an open decision that this lane does not record.
 
 * SUPERSEDED: a cell its successor replaced (C32, ``ScoreCell.successor_of``: a new model or CLI
-  major version of the same provider, role, target version and horizon whose newest labelled row
-  is later; a tie is ordered as ScoreBook's chains, by CLI major, then model) takes no part. It
-  never shares a row with its successor (one call per provider per cycle), so it could neither be
-  compared with it nor stand for the provider now; it is counted in ``superseded``.
-* THE CANDIDATE: among the other cells of that regime, the one with the largest all-time paired
+  major version of the same provider, role, target version and horizon whose newest cycle is
+  later; a tie is ordered as ScoreBook's chains, by CLI major, then model) takes no part. The
+  cells and their newest cycles are ScoreBook's own (``ScoredJoin.seen``): the labelled rows and
+  every FORECAST journaled by ``as_of_ms``, so a successor replaces its predecessor from its first
+  FORECAST, before its first label is final. A superseded cell never shares a row with its
+  successor (one call per provider per cycle), so it could neither be compared with it nor stand
+  for the provider now; it is counted in ``superseded``.
+* DEPARTED: the current providers are the ``providers`` of the newest cycle start record
+  (``CycleStartedRecord`` or ``CycleStartedRecordV2``) whose boundary is at or before
+  ``as_of_ms``: journaled data only, no settings key (none before the first cycle; start records
+  of that cycle that name different providers are refused, ``PROVPERF_CYCLE_AMBIGUOUS``). Of the
+  cells no successor replaced, a cell of another provider (one that stopped forecasting) is
+  counted in ``departed``: never the candidate, never a rival, never blocking. Its rows stay in
+  ``rows``.
+* THE CANDIDATE: among the current cells of that regime, the one with the largest all-time paired
   skill among those whose n_eff reaches ``min_n_eff``; only when none does, the one with the
   largest skill (content order breaks a tie). A cell with a few lucky rows never stands before a
   cell with enough rows.
-* RIVALS: every other cell whose paired sample with the candidate reaches the floor: the
+* RIVALS: every other current cell whose paired sample with the candidate reaches the floor: the
   effective n of the paired Brier differences on their shared (cycle, symbol) scored rows (per
   symbol, the pairs times ``brain_scoring.hac_factor`` of their time-ordered differences, as the
-  skill's n_eff) is at least ``min_n_eff``. A cell below it (no shared row: a provider that left
-  before the candidate came; only VOID or EXCLUDED_LATE labels; a few shared rows) is counted in
-  ``uncompared``: never beaten, never blocking. No time window is applied: rows are all-time.
+  skill's n_eff) is at least ``min_n_eff``. A cell below it (no shared row: a successor that came
+  after it, or a provider whose calls fail; only VOID or EXCLUDED_LATE labels; a few shared rows)
+  is counted in ``uncompared``: never beaten. No time window is applied: rows are all-time.
+* AHEAD: an uncompared cell still blocks naming when its shared rows say it is the better one:
+  the ``brain_scoring.diebold_mariano`` statistic of its paired Brier differences against the
+  candidate (the skill's HAC lag) is below -1.2816. Fewer than ``brain_scoring.MIN_SERIES`` shared
+  scored rows, or no variance, give no statistic: no evidence, no block. It is counted in
+  ``ahead`` as well as in ``uncompared``.
 
 The candidate is NAMED only when its n_eff reaches ``min_n_eff``, its lcb90 against the
-climatology is above 0, and against every rival the paired Brier difference has its one-sided 90%
-lower bound above 0: ``mean - 1.2816 se > 0`` with the Newey-West se of
-``brain_scoring.diebold_mariano`` (the skill's HAC lag), that is a statistic above 1.2816.
-Otherwise the bucket is INSUFFICIENT_DATA (M§9: never promote a brain on a tiny sample; the B11
-regime heatmap greys it).
+climatology is above 0, no uncompared cell is ahead of it, and against every rival the paired
+Brier difference has its one-sided 90% lower bound above 0: ``mean - 1.2816 se > 0`` with the
+Newey-West se of ``brain_scoring.diebold_mariano`` (the skill's HAC lag), that is a statistic
+above 1.2816. Otherwise the bucket is INSUFFICIENT_DATA (M§9: never promote a brain on a tiny
+sample; the B11 regime heatmap greys it).
 
 THE CALLS. Per (provider, model, role), over the DECISION calls of the cycles whose boundary
-(exchange time, from the cycle's start record) is at or before ``as_of_ms``: the calls, the
+(exchange time, from the cycle's start record) is before ``as_of_ms``: a cycle that starts at
+``as_of_ms`` has not called yet. A call record carries UTC times only, so the calls of an earlier
+cycle are counted as journaled, whatever the time of their answer. Per group: the calls, the
 answered and the parsed ones, the latency order statistics of the answered calls (integer ms,
 nearest rank: min, p50, p95, max), the failures by ``BrainReason`` (``result.reason``) and core's
 check refusals by theirs. A DECISION call whose cycle has no start record is refused. PROBE calls
@@ -192,10 +211,13 @@ class PerfRow:
 @dataclass(frozen=True, slots=True)
 class Strongest:
     """The strongest cell of one regime at one (role, target version, horizon), or
-    INSUFFICIENT_DATA. ``candidate`` is the cell with the largest skill (at the floor first),
-    named or not; ``rivals`` counts the other cells whose paired sample with it reaches the
-    floor and ``beaten`` those whose paired difference it clears; ``uncompared`` counts the other
-    cells below that paired floor and ``superseded`` the cells a successor replaced (C32)."""
+    INSUFFICIENT_DATA. ``candidate`` is the current cell with the largest skill (at the floor
+    first), named or not; ``rivals`` counts the other current cells whose paired sample with it
+    reaches the floor and ``beaten`` those whose paired difference it clears; ``uncompared``
+    counts the other current cells below that paired floor and ``ahead`` those of them whose
+    shared rows say they are better (each blocks naming); ``superseded`` counts the cells a
+    successor replaced (C32) and ``departed`` the cells of a provider the newest cycle start at
+    or before ``as_of_ms`` no longer names."""
 
     role: Role
     target_version: int
@@ -208,7 +230,9 @@ class Strongest:
     rivals: int
     beaten: int
     uncompared: int
+    ahead: int
     superseded: int
+    departed: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -239,10 +263,12 @@ class CallRow:
 
 @dataclass(frozen=True, slots=True)
 class ProvPerf:
-    """``provider_performance`` at ``as_of_ms`` (exchange time)."""
+    """``provider_performance`` at ``as_of_ms`` (exchange time). ``providers`` are the current
+    providers: those of the newest cycle start record at or before ``as_of_ms``."""
 
     as_of_ms: int
     min_n_eff: int
+    providers: tuple[ProviderId, ...]
     rows: tuple[PerfRow, ...]
     strongest: tuple[Strongest, ...]
     calls: tuple[CallRow, ...]
@@ -358,6 +384,14 @@ def _clears(best: Sequence[LossPoint], rival: Sequence[LossPoint], lag: int) -> 
     return test is not None and test.stat > Z_ONE_SIDED_90
 
 
+def _ahead(best: Sequence[LossPoint], rival: Sequence[LossPoint], lag: int) -> bool:
+    """True when ``rival - best`` (paired Brier) has its one-sided 90% upper bound below 0 on their
+    shared rows: the rival is the better one. No statistic (fewer than two shared scored rows, or
+    no variance) is no evidence."""
+    test = diebold_mariano(rival, best, lag)
+    return test is not None and test.stat < -Z_ONE_SIDED_90
+
+
 def _at(point: LossPoint) -> tuple[int, str]:
     return point.cycle_ms, point.symbol
 
@@ -386,10 +420,12 @@ def _strongest(
     members: Sequence[_Member],
     *,
     superseded: int,
+    departed: int,
     min_n_eff: int,
     lag: int,
 ) -> Strongest:
-    """``members`` are the regime's cells no successor replaced; ``superseded`` the others."""
+    """``members`` are the regime's current cells: no successor replaced them and their provider
+    is current. ``superseded`` and ``departed`` count the others."""
     role, target_version, horizon_s = pool
     if not members:
         return Strongest(
@@ -404,7 +440,9 @@ def _strongest(
             rivals=0,
             beaten=0,
             uncompared=0,
+            ahead=0,
             superseded=superseded,
+            departed=departed,
         )
     ranked = sorted(
         members,
@@ -415,16 +453,20 @@ def _strongest(
         ),
     )
     best, others = ranked[0], ranked[1:]
-    rivals = [
-        rival for rival in others if _paired_n_eff(best.losses, rival.losses, lag) >= min_n_eff
-    ]
+    rivals: list[_Member] = []
+    unpaired: list[_Member] = []
+    for rival in others:
+        at_floor = _paired_n_eff(best.losses, rival.losses, lag) >= min_n_eff
+        (rivals if at_floor else unpaired).append(rival)
     beaten = sum(1 for rival in rivals if _clears(best.losses, rival.losses, lag))
+    ahead = sum(1 for rival in unpaired if _ahead(best.losses, rival.losses, lag))
     skill = best.row.skill_all
     named = (
         skill.n_eff >= min_n_eff
         and skill.lcb90 is not None
         and skill.lcb90 > 0
         and beaten == len(rivals)
+        and ahead == 0
     )
     return Strongest(
         role=role,
@@ -437,15 +479,20 @@ def _strongest(
         lcb90=skill.lcb90,
         rivals=len(rivals),
         beaten=beaten,
-        uncompared=len(others) - len(rivals),
+        uncompared=len(unpaired),
+        ahead=ahead,
         superseded=superseded,
+        departed=departed,
     )
 
 
-def _superseded(cells: Sequence[ScoreCell], newest: dict[_CellOrder, int]) -> set[_CellOrder]:
-    """The cells a successor replaced (C32): a new model or CLI major version of the same
-    provider, role, target version and horizon whose newest labelled row is later (a tie is
-    ordered as ScoreBook's chains: CLI major, then model)."""
+def _superseded(seen: Sequence[tuple[ScoreCell, int]]) -> set[_CellOrder]:
+    """The cells a successor replaced (C32), among the cells ScoreBook knows at ``as_of_ms``
+    with their newest cycle (``ScoredJoin.seen``: labelled rows and FORECASTs): a new model or
+    CLI major version of the same provider, role, target version and horizon whose newest cycle
+    is later (a tie is ordered as ScoreBook's chains: CLI major, then model)."""
+    newest = {_cell_order(cell): cycle_ms for cell, cycle_ms in seen}
+    cells = [cell for cell, _ in seen]
 
     def age(cell: ScoreCell) -> tuple[int, int, str]:
         return newest[_cell_order(cell)], cell.cli_major, cell.model_id
@@ -457,13 +504,27 @@ def _superseded(cells: Sequence[ScoreCell], newest: dict[_CellOrder, int]) -> se
     }
 
 
-def _newest(rows: Sequence[ScoredRow]) -> dict[_CellOrder, int]:
-    """The newest cycle (exchange ms) of every cell's labelled rows."""
-    newest: dict[_CellOrder, int] = {}
-    for item in rows:
-        order = _cell_order(item.cell)
-        newest[order] = max(item.row.cycle_ms, newest.get(order, item.row.cycle_ms))
-    return newest
+def _current(entries: Sequence[JournalEntry], as_of_ms: int) -> tuple[ProviderId, ...]:
+    """The providers named by the newest cycle start record at or before ``as_of_ms`` (none
+    before the first cycle).
+
+    Raises:
+        ScoreRefusedError: start records of that cycle name different providers
+            (``PROVPERF_CYCLE_AMBIGUOUS``).
+    """
+    starts = [
+        entry.record
+        for entry in entries
+        if isinstance(entry.record, (CycleStartedRecord, CycleStartedRecordV2))
+        and entry.record.boundary_exch_ms <= as_of_ms
+    ]
+    if not starts:
+        return ()
+    newest = max(start.boundary_exch_ms for start in starts)
+    named = {start.providers for start in starts if start.boundary_exch_ms == newest}
+    if len(named) != 1:
+        raise ScoreRefusedError("PROVPERF_CYCLE_AMBIGUOUS")
+    return named.pop()
 
 
 def _groups(rows: Sequence[ScoredRow]) -> dict[_GroupKey, list[ScoredRow]]:
@@ -477,24 +538,27 @@ def _groups(rows: Sequence[ScoredRow]) -> dict[_GroupKey, list[ScoredRow]]:
 
 
 def _leaders(
-    members: Sequence[_Member], policy: ScorePolicy, newest: dict[_CellOrder, int]
+    members: Sequence[_Member],
+    policy: ScorePolicy,
+    replaced: set[_CellOrder],
+    providers: tuple[ProviderId, ...],
 ) -> tuple[Strongest, ...]:
     """Every regime bucket of every (role, target version, horizon) that has a REGIME row."""
     pools = sorted({_pool_of(member.row.cell) for member in members}, key=_pool_order)
     leaders: list[Strongest] = []
     for pool in pools:
         in_pool = [member for member in members if _pool_of(member.row.cell) == pool]
-        cells = list({_cell_order(member.row.cell): member.row.cell for member in in_pool}.values())
-        replaced = _superseded(cells, newest)
         for regime in sorted(RegimeBucket, key=lambda bucket: bucket.value):
             here = [member for member in in_pool if member.row.bucket == regime.value]
-            current = [member for member in here if _cell_order(member.row.cell) not in replaced]
+            kept = [member for member in here if _cell_order(member.row.cell) not in replaced]
+            current = [member for member in kept if member.row.cell.provider in providers]
             leaders.append(
                 _strongest(
                     pool,
                     regime,
                     current,
-                    superseded=len(here) - len(current),
+                    superseded=len(here) - len(kept),
+                    departed=len(kept) - len(current),
                     min_n_eff=policy.weights.min_n_eff,
                     lag=hac_lag(pool[2], policy.cadence_s),
                 )
@@ -556,7 +620,7 @@ def _call_rows(
         boundary = boundaries.get(call.cycle_id)
         if boundary is None:
             raise ScoreRefusedError("PROVPERF_CYCLE_UNAVAILABLE")
-        if boundary > as_of_ms:
+        if boundary >= as_of_ms:
             continue
         key = (call.result.provider_id.value, call.result.model, call.role.value)
         groups.setdefault(key, []).append(call)
@@ -574,13 +638,15 @@ def provider_performance(
 
     Raises:
         ScoreRefusedError: the policy is not a ``ScorePolicy``, ScoreBook's join refuses (the
-            same code), or a DECISION call's cycle has no start record
+            same code), the newest cycle start at or before ``as_of_ms`` is ambiguous
+            (``PROVPERF_CYCLE_AMBIGUOUS``), or a DECISION call's cycle has no start record
             (``PROVPERF_CYCLE_UNAVAILABLE``).
         ValueError: a domain rule refuses a row (for example a (cycle, symbol) twice in a cell).
     """
     if type(policy) is not ScorePolicy:
         raise ScoreRefusedError("SCORE_POLICY_REQUIRED")
     joined = scored_join(entries, load_pack=load_pack, as_of_ms=as_of_ms)
+    providers = _current(entries, as_of_ms)
     groups = _groups(joined.rows)
     rows: list[PerfRow] = []
     members: list[_Member] = []
@@ -595,7 +661,8 @@ def provider_performance(
     return ProvPerf(
         as_of_ms=as_of_ms,
         min_n_eff=policy.weights.min_n_eff,
+        providers=providers,
         rows=tuple(rows),
-        strongest=_leaders(members, policy, _newest(joined.rows)),
+        strongest=_leaders(members, policy, _superseded(joined.seen), providers),
         calls=_call_rows(joined.calls, _boundaries(entries), as_of_ms),
     )

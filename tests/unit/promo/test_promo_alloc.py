@@ -7,9 +7,11 @@ each raise and each non-raise of LR-47 (a demotion never raises), the loss-event
 RK-28 flag alone and the persistence count kept, the placement and c in force during and after an
 event with the applied c persisted by the caller (it never rises inside the event: not after a
 demotion, not after a held raise whose policy the caller then installs), the clamp and hold
-record, the challenger cap, the summed live-share bound at its boundary, the fail-closed policy
-(SYS.POLICY_INCOMPLETE per key), a static scan of the module's imports and names, and one guard
-control per mutant that runs the real kernel and turns RED on a source mutant (lesson 81).
+record (the row FAILED only on a hold, as promo_gate grades it, and the clamp boundary), a
+TIGHTEN put into ``before`` refused, the challenger cap, the summed live-share bound at its
+boundary, the fail-closed policy (SYS.POLICY_INCOMPLETE per key), a static scan of the module's
+imports and names, and one guard control per mutant that runs the real kernel and turns RED on a
+source mutant (lesson 81).
 """
 
 import ast
@@ -480,6 +482,27 @@ def test_a_lower_c_applies_at_once_inside_a_loss_event(flag: str) -> None:
         assert lowered.row.outcome is RowOutcome.PASSED
 
 
+@pytest.mark.parametrize("flags", [NO_EVENT, _event("daily_latch")], ids=["no-event", "event"])
+def test_a_tighten_put_into_before_with_the_old_c_is_refused(flags: LossEventFlags) -> None:
+    """Review p16 r3c MINOR 3: ``before`` is the view of the previous evaluation, under the policy
+    in force then, and a newly installed TIGHTEN goes only in ``after`` (the tightened case
+    above). With the TIGHTEN (FULL_LIVE cap 0.4) put into ``before`` and the persisted old c 0.8
+    as ``applied``, the call is refused with INPUT; the same move with the old policy in
+    ``before`` applies c 0.4 at once.
+
+    Mutant: M8-applied-check-removed (control M8b in GUARDS: the stale 0.8 is accepted).
+    """
+    old = _view(_staged(full="0.8"), Stage.FULL_LIVE)
+    new = _view(_staged(full="0.4"), Stage.FULL_LIVE)
+    applied = old.share
+    at_once = share_in_force(old, new, applied=applied, flags=flags)
+    assert (Fraction(applied), Fraction(at_once.share)) == (Fraction(4, 5), Fraction(2, 5))
+    assert (at_once.held, at_once.clamped) == (False, False)
+    with pytest.raises(PromoGateError) as error:
+        share_in_force(new, new, applied=applied, flags=flags)
+    assert _refusal(error) == ("INPUT", None)
+
+
 @pytest.mark.parametrize("flag", FLAG_NAMES)
 def test_a_demotion_never_raises_c_inside_a_loss_event(flag: str) -> None:
     # Template 1.00 / 1.00 / 0.5: the Champion in handover has c = 1/2; its demotion to
@@ -584,7 +607,9 @@ def test_an_installed_raise_waits_for_the_release(
     again = share_in_force(installed, installed, applied=held.share, flags=flags)
     assert again.held is False
     assert again.clamped is True
-    assert again.row.outcome is RowOutcome.FAILED
+    # clamped but not held: the row keeps promo_gate's meaning (FAILED only on a HOLD)
+    assert again.row.outcome is RowOutcome.PASSED
+    assert Fraction(again.unclamped_share) == new_c
     assert Fraction(again.share) == held_c
     released = share_in_force(installed, installed, applied=again.share, flags=NO_EVENT)
     assert Fraction(released.share) == new_c
@@ -631,7 +656,7 @@ def test_a_demotion_off_the_live_tiers_takes_the_non_live_share(flag: str) -> No
 @pytest.mark.parametrize(
     ("before", "after", "flags", "held", "clamped"),
     [
-        # a demotion inside the event: not held, c clamped
+        # a demotion inside the event: not held (LR-47 never holds one), c clamped, row PASSED
         (
             _view(TPL, Stage.FULL_LIVE, handover=True),
             _view(TPL, Stage.CONTROLLED_LIVE),
@@ -671,17 +696,36 @@ def test_a_demotion_off_the_live_tiers_takes_the_non_live_share(flag: str) -> No
             False,
             False,
         ),
+        # the clamp boundary, unclamped c equal to applied (review p16 r3c MINOR 1, mutant M10):
+        # a held STAGED promotion keeps CONTROLLED_LIVE at its c 0.1, which equals applied
+        (
+            _view(STAGED, Stage.CONTROLLED_LIVE),
+            _view(STAGED, Stage.FULL_LIVE),
+            _event("breach_grace"),
+            True,
+            False,
+        ),
+        # a template no-op at FULL_LIVE with applied 1 inside the event: neither, row PASSED
+        (
+            _view(TPL, Stage.FULL_LIVE),
+            _view(TPL, Stage.FULL_LIVE),
+            _event("breach_action"),
+            False,
+            False,
+        ),
     ],
 )
 def test_the_hold_and_the_clamp_are_recorded(
     before: ShareView, after: ShareView, flags: LossEventFlags, held: bool, clamped: bool
 ) -> None:
+    """The row is FAILED only when the move is held, promo_gate's meaning; a clamp is recorded
+    by ``clamped`` and ``unclamped_share`` (mutant M7: failed = held or clamped). At the clamp
+    boundary unclamped c equals applied and nothing is clamped (mutant M10: ``>=``)."""
     result = _in_force(before, after, flags)
-    failed = held or clamped
     assert (result.held, result.clamped) == (held, clamped)
     assert result.verdict is (Verdict.HOLD if held else None)
     assert result.row.criterion is Criterion.LOSS_EVENT_INACTIVE
-    assert result.row.outcome is (RowOutcome.FAILED if failed else RowOutcome.PASSED)
+    assert result.row.outcome is (RowOutcome.FAILED if held else RowOutcome.PASSED)
     assert (result.row.observed, result.row.bound) == (None, None)
     assert (result.share < result.unclamped_share) is clamped
 
@@ -808,8 +852,10 @@ def test_an_inexact_sum_is_refused() -> None:
 # True on the imported module and on a copy built from the unchanged source, and False on the copy
 # whose source carries the control's mutant. The mutants are the r2d probe's M1 to M5 (the clamp
 # removed, flags.active dropped, the live-tier scope dropped, the loss hold removed, a demotion
-# counted as a raise), the plan's LE13 mutation "the loss hold removed" (LM) and the r3c mutants
-# of the applied c, the stage in force, the clamp record and the RETIRED refusal.
+# counted as a raise), the plan's LE13 mutation "the loss hold removed" (LM), the r3c mutants
+# of the applied c, the stage in force and the RETIRED refusal, and the round 4 mutants of the
+# r3c review: the row FAILED on a clamp alone (M7, "failed = held or clamped"), the applied-c
+# check removed under a TIGHTEN put into ``before`` (M8b) and the clamp at equality (M10).
 
 LATCH: Final = "daily_latch"
 
@@ -871,11 +917,69 @@ def _installed_policy_waits_for_the_release(module: types.ModuleType) -> bool:
     return observed == (Fraction(1, 2), Fraction(1, 2), Fraction(4, 5))
 
 
-def _clamp_is_recorded(module: types.ModuleType) -> bool:
-    """The demotion inside the event is not held but its clamp fails ``loss_event_inactive``."""
+def _clamp_alone_leaves_the_row_passed(module: types.ModuleType) -> bool:
+    """The demotion inside the event is not held: its clamp is recorded by ``clamped`` and
+    ``unclamped_share`` and its ``loss_event_inactive`` row is PASSED, promo_gate's meaning; a
+    held cap raise in the same event still has the row FAILED."""
     first = _m_demotion(module)
-    observed = (first.held, first.clamped, first.row.criterion, first.row.outcome)
-    return observed == (False, True, Criterion.LOSS_EVENT_INACTIVE, RowOutcome.FAILED)
+    observed = (
+        first.held,
+        first.clamped,
+        Fraction(first.share),
+        Fraction(first.unclamped_share),
+        first.row.criterion,
+        first.row.outcome,
+    )
+    expected = (
+        False,
+        True,
+        Fraction(1, 2),
+        Fraction(1),
+        Criterion.LOSS_EVENT_INACTIVE,
+        RowOutcome.PASSED,
+    )
+    raised = module.share_in_force(
+        _m_view(module, _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.5")}), Stage.FULL_LIVE),
+        _m_view(module, _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.8")}), Stage.FULL_LIVE),
+        applied=D("0.5"),
+        flags=_m_flags(module, active=True),
+    )
+    held = (raised.held, raised.row.outcome) == (True, RowOutcome.FAILED)
+    return observed == expected and held
+
+
+def _clamp_is_strict_at_equality(module: types.ModuleType) -> bool:
+    """Inside the event, an unclamped c equal to ``applied`` is no clamp: the template no-op at
+    FULL_LIVE with applied 1 is (not clamped, row PASSED), and the held staged promotion
+    CONTROLLED_LIVE -> FULL_LIVE, kept at CONTROLLED_LIVE with its c 0.1, is held, not clamped."""
+    event = _m_flags(module, active=True)
+    live = _m_view(module, _m_policy(module), Stage.FULL_LIVE)
+    noop = module.share_in_force(live, live, applied=D(1), flags=event)
+    staged = _m_policy(module, **{KEY_CAP_CONTROLLED_LIVE: D("0.10")})
+    promoted = module.share_in_force(
+        _m_view(module, staged, Stage.CONTROLLED_LIVE),
+        _m_view(module, staged, Stage.FULL_LIVE),
+        applied=D("0.10"),
+        flags=event,
+    )
+    observed = (noop.clamped, noop.row.outcome, promoted.held, promoted.clamped)
+    return observed == (False, RowOutcome.PASSED, True, False)
+
+
+def _tighten_in_before_is_refused(module: types.ModuleType) -> bool:
+    """A FULL_LIVE TIGHTEN 0.8 -> 0.4 put into ``before`` with the persisted old c 0.8 is
+    refused; the same move with the old policy in ``before`` applies c 0.4 at once."""
+    event = _m_flags(module, active=True)
+    old = _m_view(module, _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.8")}), Stage.FULL_LIVE)
+    new = _m_view(module, _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.4")}), Stage.FULL_LIVE)
+    at_once = module.share_in_force(old, new, applied=D("0.8"), flags=event)
+    if Fraction(at_once.share) != Fraction(2, 5):
+        return False
+    try:
+        module.share_in_force(new, new, applied=D("0.8"), flags=event)
+    except PromoGateError as error:
+        return error.code is GateRefusal.INPUT
+    return False
 
 
 def _release_applies_the_new_c(module: types.ModuleType) -> bool:
@@ -979,6 +1083,10 @@ CLAMP_LINE: Final = (
     "    clamped = flags.active and placement.stage in LIVE_TIERS and unclamped > applied\n"
 )
 SHARE_LINE: Final = "    share = applied if clamped else unclamped\n"
+FAILED_LINE: Final = "    failed = hold.held\n"
+APPLIED_CHECK: Final = (
+    "    if type(flags) is not LossEventFlags or not _applied_matches(before, applied):\n"
+)
 HOLD_LINE: Final = "    held = raises and flags.active\n"
 RECOMPUTED: Final = (
     "    clamped = flags.active and placement.stage in LIVE_TIERS and unclamped > before.share\n"
@@ -1035,18 +1143,33 @@ GUARDS: Final[list[tuple[str, Callable[[types.ModuleType], bool], str, str]]] = 
         RECOMPUTED,
     ),
     (
-        "M7-clamp-not-recorded",
-        _clamp_is_recorded,
+        # review p16 r3c MINOR 2: the row keeps promo_gate's meaning, FAILED only on a HOLD
+        "M7-failed-is-held-or-clamped",
+        _clamp_alone_leaves_the_row_passed,
+        FAILED_LINE,
         "    failed = hold.held or clamped\n",
-        "    failed = hold.held\n",
     ),
     (
         "M8-applied-check-removed",
         _applied_above_before_is_refused,
-        "    if type(flags) is not LossEventFlags or not _applied_matches(before, applied):\n",
+        APPLIED_CHECK,
+        "    if type(flags) is not LossEventFlags:\n",
+    ),
+    (
+        # review p16 r3c MINOR 3: a newly installed TIGHTEN goes only in ``after``
+        "M8b-applied-check-removed-tighten-in-before",
+        _tighten_in_before_is_refused,
+        APPLIED_CHECK,
         "    if type(flags) is not LossEventFlags:\n",
     ),
     ("M9-retired-given-a-share", _retired_is_refused, RETIRED_REFUSAL, ""),
+    (
+        # review p16 r3c MINOR 1: the clamp boundary, unclamped c equal to applied
+        "M10-clamp-at-equality",
+        _clamp_is_strict_at_equality,
+        CLAMP_LINE,
+        "    clamped = flags.active and placement.stage in LIVE_TIERS and unclamped >= applied\n",
+    ),
 ]
 
 

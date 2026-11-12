@@ -759,5 +759,29 @@
   "blockers": [
    "None. Still to do: run the focused Linux Docker legs and router legs on 86b4d208c, then merge this slice into claude/p18-lane before r2b, r2c and r2d."
   ]
+ },
+ "review:p18:r2:p18-byte-sweep-json-r2a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/byte_sweep.py",
+    "issue": "The five PEM canaries are ASCII text that json.dumps escapes. For them the JSON_ASCII and JSON_UTF8 bodies are the same bytes, so both labels are registered on one needle (lines 219-220 and 323-326). Every journal or core.db occurrence of an escaped PEM therefore produces two findings at the same offset, which uses up MAX_FINDINGS twice as fast. The module docstring (lines 14-15), the comment at 232-233 and the commit message all say 'keeps its one UTF8 label' / no duplicates. That is true only for text json.dumps leaves unchanged. Separately, the comment at line 199 ('every label here yields one needle per applicable form') is no longer exact now that _ONLY_WHEN_ESCAPED can drop a needle. The behaviour matches r1b's existing overlap of PERCENT_* with UTF8 for _HEX, and the slice's literal rule is met, so this is documentation, not wrong behaviour.",
+    "fix": "State in the docstring that ASCII text that JSON escapes gets one needle reported under both JSON labels, and adjust the line-199 comment. If one finding per occurrence is wanted instead, register JSON_UTF8 only when it differs from both raw and the JSON_ASCII needle, and update JSON_ESCAPED, the label-set test and test_a_json_escaped_canary_in_a_json_document_is_found to match."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/security/test_byte_sweep.py",
+    "issue": "_journal_lines (lines 255-258) maps any escaped note to 'the JSON plant of its form'. That is right only for the VALUE/UTF8 note. It holds today because no hex, base64 or percent plant contains a character JSON escapes, but nothing asserts this. If a non-UTF8 VALUE plant ever needed escaping, the len(escaped) == 1 check would still pass with the wrong expected plant: the VALUE text's JSON body, which is present on another line. A missed note would then pass silently.",
+    "fix": "In the escaped branch, assert plant.form is CanaryForm.VALUE and plant.encoding is E.UTF8 before choosing the JSON plant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/security/test_byte_sweep.py",
+    "issue": "The commit message and the author summary say that under the mutant 'the escaped-PEM canary is the only match on the RSA line'. That is not true, and the test (lines 510-524) does not assert it. The RSA line holds the 64-column base64 of _RSA_BODY. Its first 32 bytes are bytes(range(32)), so _HEX's HEX_DECODED BASE64_ALIGN0 and BASE64URL_ALIGN0 fragments (42 chars) also match inside that line. What the test does assert is correct: no finding of the RSA canary on that line, and the escaped-PEM canary's UTF8 finding at the note's offset.",
+    "fix": "Reword the claim in the lane record or PR body: under the mutant there is no finding of the RSA canary on the line, and the escaped-PEM canary (a different index) matches the note body. Do not add an 'only' assertion; it would be false."
+   }
+  ],
+  "tests_rerun": "No test was run (lesson 82: no test runs on Windows). Pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base ee2aeee7ed6738a1dbfd478891e56c8a8f28353f on HEAD 86b4d208c4b56725ccf04fce4219c6f609d52eb0 is GREEN (static). It used merge-base 8e709fbb4 and found 2 changed .py files; affected set [\"tests/architecture\", \"tests/security/test_byte_sweep.py\"]. Every test added or touched stays UNRUN-PENDING-LINUX until that focused leg runs on Linux from a detached worktree. Other checks: relative to r1b 143dab59a the slice changes only its two owned files, and the merge into claude/p18-lane is file-disjoint (the lane changes neither test_secret_sinks.py nor byte_sweep). Both files are ASCII-only. All r1b test functions are kept and 3 are new. Every test's oracle was checked by hand against the source and the stdlib json.dumps behaviour."
  }
 }

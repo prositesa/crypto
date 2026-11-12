@@ -1147,5 +1147,101 @@
    "The coordinator needs to record in HANDOFF and readme-answers (forbidden for this builder): the two new exit-78 decisions VAULT_MISSING (anchor or core.db without the vault) and INIT_INTERRUPTED (vault only, no token, no anchor, no core.db); the new MountRefusal PATH_NOT_NORMALISED; and that read_install_anchor now makes one bounded write (removing the temporary second name of an interrupted publish, then one directory fsync).",
    "The task text conflicted on the base: it said checkout from the lane head 349c39a5, while the slice goal said branch from r1c 29d80a258 'NOT from the lane head'. The slice goal was followed, and the pre-gate used --base 8e709fbb4 as the goal states."
   ]
+ },
+ "review:p19:r3:p19-crash-log-fix-r3a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/sys/power/crash_log.py",
+    "issue": "The new rule can lower the crash count, which the slice forbids. Version 2 stops comparing UTC stamps across boots, so a new boot whose clock is BEHIND is now accepted (r2b refused it). crashes_in_hour ages every entry by its raw UTC stamp only (line 200), and the start_mono_ns it stores is never used. When the clock is later stepped forward, every start stamped under the slow clock drops out of the hour, even though its real time is inside it. Concrete case: boot A starts at T0 and dies without a clean stop. After a power cut, boot B comes up with its clock one day behind, so record_start(B, utc=T0-1d, mono=m) is accepted. NTP then steps the clock forward, and the Core crashes and restarts in boot B: record_start(B, utc=T0+120s, mono=m+120s) is accepted as a forward step. crashes_in_hour(log, T0+130s) returns 1, but the real count is 2: B1 followed the unclean A, and B2 followed the unclean B1. B1 is skipped because now minus its stamp is more than HOUR_NS. Its monotonic distance from the newest entry (120 s) proves it is 130 s old. Scaled up, a loop of 10 crashes before the NTP step plus a few after it stays at or under CRASH_LOOP_LIMIT while the real count is above 10, so CRASH_LOOP and ENGINE_FAULT (PLAN FN25, HUMAN) are missed. The docstring promises only that a clock running AHEAD never lowers the count. The slow clock after a power cut is the FN24/FN25 case and is left uncovered. No test covers it.",
+    "fix": "Age the current boot's entries by their monotonic distance from its newest entry: the true age is (now - U_newest) + (M_newest - M_i). Count an entry when either that age or its UTC age is within the hour. Decide and document how an older boot's starts that are stamped behind an earlier boot are aged, and never lower the count. Add a control for a slow clock that is then corrected (in the same boot and across boots), with a mutant that removes the monotonic ageing and turns it RED."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/sys/power/crash_log.py",
+    "issue": "The clock-ahead lockout is moved, not removed. An older boot's stamp that lies ahead of now counts as inside the hour for as long as the clock error lasts, a year in the test. resume_model.evaluate_resume adds CRASH_LOOP and ENGINE_FAULT from crashes_in_hour on every evaluation, whatever human_trips says. Concrete case: after a power cut with a clock a year ahead, the Core crash-loops 11 times in boot B, and ENGINE_FAULT is correct. The human repairs it and reboots with the clock corrected. From then on crashes_in_hour returns at least 11 for a year, or until 53 more starts truncate those entries. Resume stays blocked with CRASH_LOOP, and the HUMAN resume cannot clear it. The only other way out is deleting crashes.json, which then reads as None, that is 0 crashes. With fewer ahead entries (say 5), the CRASH_LOOP limit is in effect cut to 6 real crashes for a year. There is a sound bound that does not lower the count: a start of an older boot happened before the first start of the next boot, so it is at least as old as that start. The current control would still count 3 with this bound, because B is then aged by C1 at T0+2S.",
+    "fix": "Age an older boot's start by min(its stamp, the stamp of the next boot's first start), with that start itself aged by monotonic time when it belongs to the current boot. Alternatively, document the year-long block and an explicit audited HUMAN rotation of the log. Add a control: 11 crash starts under a clock that ran ahead, then a corrected boot more than one hour later, expecting the documented count (0 under the bound), with a mutant that turns it RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/power/crash_log.py",
+    "issue": "A backward UTC step inside one boot is still refused, as the slice requires. On a router whose clock started ahead and was stepped back by NTP, every later record_start in that boot raises, and crashes_in_hour refuses, until a reboot or until real time passes the earlier stamp, which can take months. Starts in that window are never recorded, so their crash evidence is lost (carried over from the r2 MINOR).",
+    "fix": "Record the remedy (a reboot or a HUMAN act) as an explicit item for the wiring round. Optionally order starts within one boot by monotonic time and keep the backward UTC stamp only as counted-in-hour."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/sys/power/test_crash_log.py",
+    "issue": "Only the pure functions test the new durable field truncated. The crashes.json kill-9 loop writes far more than 64 starts and asserts len(entries) == 64, but never asserts log.truncated, so the stored form of the field is unchecked on the file path.",
+    "fix": "Add assert log.truncated after the 64-entry assertion in test_a_crash_log_writer_killed_at_any_call_never_loses_an_acknowledged_start."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/sys/power/test_private_record.py",
+    "issue": "Verification debt, as the slice expects: UNRUN-PENDING-LINUX. These tests are linux_only and have never run: the three new recheck controls (directory, record, temporary file) and their single-guard mutants; the directory-fsync control and its two mutants; the stale-removal directory control and its temp_pattern_any_record mutant; and both kill loops. By reading, each mutant's text replacement applies exactly once and compiles (checked statically), and each RED form (DID NOT RAISE, or the exact refusal or assertion text) follows from the source. The open r2 MAJOR still holds: the focused Linux leg A/B with a receipt has not run.",
+    "fix": "Before merge, run the pre-gate's focused leg (tests/architecture and both test files) on Linux leg A and leg B from a detached frozen worktree at ef5596fc5, each with a source receipt."
+   }
+  ],
+  "tests_rerun": "No pytest was run (Windows host, lesson 82). Pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 349c39a5499960e50b60d5a349f614f5f2f85575 gave PREGATE GREEN (static), with merge-base ed9db45f8, HEAD ef5596fc5 and 4 changed .py files. Affected set: tests/architecture, tests/unit/sys/power/test_crash_log.py and tests/unit/sys/power/test_private_record.py. A static script applied each MUTANT_* replacement from both test files to the current subject source. All 18 replacements (11 mutants in private_record, 7 in crash_log) apply exactly once, and every mutated module compiles. Scope check: the diff 0ef6875d8..ef5596fc5 touches only the 4 owned files. The larger diff against 349c39a5 is the lane merges this branch does not contain, not deletions by this branch, and no other file on origin/claude/p19-lane uses RecordSpec, temp_pattern or crash_log. The worktree is clean at ef5596fc5; nothing was committed or pushed."
+ },
+ "review:p19:r3:p19-power-guards-r3c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/power/battery.py",
+    "issue": "The CLOCK_TOLERANCE_S rationale (lines 27-35) says 10 s 'equals one FN24 heartbeat interval'. The registered runtime.heartbeat.interval_s default is 5 s (config/settings/defaults.export.toml:670, tests/unit/config/test_defaults.py:328, and HEARTBEAT_S=5 in test_restart.py). Only the PLAN FN24 prose says 10 s. The rationale ties the value to a quantity that is actually 5 s in the registry.",
+    "fix": "Reword it so 10 s is described as the FN24 outage precision ('Outage window: precision 10 s', PLAN :1399) plus NTP slew/step headroom, and drop the claim that it equals the heartbeat interval. The value and its pin test stay unchanged."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/power/outage.py",
+    "issue": "The valid_stamp docstring calls it 'The one stamp rule of the power package', but battery._now (battery.py:103-106) keeps its own copy. That copy is stricter: it also refuses values above 2**63-1, while valid_stamp accepts any larger native int. The docstring claim is inaccurate and the two rules diverge.",
+    "fix": "Either reword the docstring to cover outage/restart only, or, in a later round, reconcile battery._now with valid_stamp, deciding the int64 upper bound explicitly. This slice need not change behaviour."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/sys/power/test_outage.py",
+    "issue": "_control_precision refuses True, 5.0, 0 and negative values. No mutant shows that the float row or the negative rows are sensitive: precision_isinstance goes RED on True before 5.0 is reached, and precision_zero_accepted only frees 0. The negative row is sensitive only through the match= text, because a negative precision is also refused further down by the disagreement check (ClockJumpError is a ValueError subclass, abs(0) > -1). Without match=, that row would pass under a guard-free mutant (lesson 46 overlap). The goal listed bool/float/zero/negative with a mutant each.",
+    "fix": "Add mutants precision_float_accepted (e.g. 'type(precision_ns) not in (int, float)') and precision_negative_accepted (e.g. 'precision_ns <= 0' changed to 'precision_ns == 0'), paired in KILLS with 'precision'. Expect DID NOT RAISE for the float mutant and the regex-mismatch AssertionError for the negative one, and keep the exact match= text."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/power/restart.py",
+    "issue": "The HOST_REBOOT limit is documented and pinned as asked. The duty 'A consumer (FN25) never reads a HOST_REBOOT window as clock-verified' exists only in prose. FN25 S13 (PLAN :1413-1416) uses the gap for arming survival (<=120 s) and plan invalidation (>900 s), so a backwards UTC step across a reboot that shortens the window could keep an arming alive after a long real outage. Nothing machine-readable carries that duty to FN25.",
+    "fix": "Carry it forward: add a property such as RestartEvidence.clock_verified (True only for PROCESS_RESTART) or a FN25 note on the HANDOFF board/plan evidence, so FN25 consumes data rather than a docstring. This is not a defect of this documentation-scoped slice."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/sys/power/test_battery.py",
+    "issue": "test_on_mains_never_blocks_and_only_the_entry_bit_is_returned re-runs _control_on_mains_never_blocks(battery). test_control_passes_on_the_subject[on_mains_returns_none] already runs that exact control, so the only new assertion is PROPOSED_BLOCK_AFTER_MIN == 30 (rule 8, reuse do not repeat; trivial cost).",
+    "fix": "Keep only the PROPOSED_BLOCK_AFTER_MIN pin in that test, or rename it to state that it pins the default."
+   }
+  ],
+  "tests_rerun": "Pre-gate only, no test run on this Windows host (lesson 82): pregate.py --base 349c39a5 on HEAD 16a0cd58d gave 'PREGATE GREEN (static)'. Affected set: tests/architecture plus test_alive_loop.py, test_battery.py, test_outage.py and test_restart.py. All tests remain UNRUN-PENDING-LINUX. Verified by reading against the source and the Python 3.14 asyncio stdlib (mixins._LoopBoundMixin message, Event.wait binding, Task self-cancel semantics, gather return_exceptions): every control passes on the real subject, and every one of the 22 mutant anchors occurs exactly once and turns its control RED with the expected exception (DID NOT RAISE, AssertionError, or RuntimeError 'bound to a different event loop'). The diff touches only the 8 owned files; alive.py is untouched."
+ },
+ "review:p19:r3:p19-gap-evidence-r3b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/resume_gap.py",
+    "issue": "The decision does not use the bound evidence. gap_coverage (:315) now ties a page to its request, but gap_invalidation (:378) never sees a page or a gap_coverage result. GapSeries.coverage (:346) is a free GapCoverage label that the caller sets; GapSeries has no __post_init__, and _series_results (:365) only checks the label's type. So GapSeries(request=r_last, coverage=GapCoverage.COVERED, crossed=all False) plus the same for r_mark returns NOT_CROSSED, and restart_actions turns that into RELOADABLE, with no KlinePage or MarkPriceKlinePage at all. A COVERED label taken from another request's page is also accepted. Reload is the unsafe outcome, and it can be reached on a caller flag alone, which lesson 32 forbids ('never a caller flag'). The per-bar results are not tied to the page's bars either: a False on a bar the page did not contain is accepted. No test chains gap_coverage into gap_invalidation; _series() (test :624) builds coverage from a string.",
+    "fix": "Have the module derive coverage from the page. Either build GapSeries through a module constructor such as gap_series(request, page, crossed) that calls gap_coverage(request, page) itself and stores the page (or its digest), or have gap_invalidation take (request, page, crossed) for each series and compute coverage there. For COVERED, also require that every result's open_time_ms is a bar actually present in the page. Keep every existing refusal. Add a control in which a label-only COVERED series with no matching page is refused, a control in which a page for another request is refused at the decision, and a mutant (decision reads the label instead of recomputing) that turns them RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_gap.py",
+    "issue": "For LAST_PRICE, readiness is judged only by forming_dropped (:300-306). The docstring claims (:30-32, :319-320) that a page read before every gap bar closed is NOT_READY and 'never missing coverage'. That holds for MarkPriceKlinePage, which carries exchange_now_ms, but not for KlinePage. If the exchange answers without serving the newest gap bar (a race at the minute boundary, with no forming row returned), the page has forming_dropped False and lacks the last bar(s), so gap_coverage returns MISSING, not NOT_READY. The plan is then invalidated instead of waiting and reading again. Slice item (3) says 'never missing' before that moment. The tests cover this race for the mark page only ('mark page cut 1 ms before the gap closed') and have no KlinePage counterpart.",
+    "fix": "Use the clock fact the KlinePage does carry. A page whose fetched_utc_ns, in ms, plus outage_model.CLOCK_SKEW_TOLERANCE_MS is before all_closed_exch_ms was certainly fetched before the gap closed, so classify it NOT_READY. Alternatively, state the residual case honestly in the docstring. Add a KlinePage race control (forming_dropped False, last bar absent, fetched before the closing moment, expected NOT_READY) and a mutant that turns it RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_gap.py",
+    "issue": "Two decisions are not tied to the GapRead they depend on. (a) OVER_BUDGET or TOO_LONG should leave a plan UNKNOWN, but that is stated only in docstrings (:27-28, :210). restart_actions (:418) accepts any per-plan InvalidationState with no link to the GapRead, so NOT_CROSSED for a plan whose read was OVER_BUDGET or TOO_LONG, and therefore never built, is not refused. (b) GapKlineRequest has no venue and _bound_page (:283-290) never compares page.venue. KlinePage accepts BYBIT_LINEAR, OKX and KRAKEN venues, and Bybit linear uses the same 'BTCUSDT' symbol as Binance USD-M. The PLAN :1737 budget and kline_weight are Binance's weight pool. Today the only KlinePage producer is the Binance client, and USD-M and COIN-M symbol strings never collide, so there is no live exploit yet.",
+    "fix": "(a) Have restart_actions (or a helper that feeds it) take the GapRead and refuse a non-UNKNOWN state for a plan symbol whose GapRead status is not READ. Alternatively, return per-plan UNKNOWN from the GapRead for TOO_LONG and OVER_BUDGET. (b) Give GapKlineRequest a Binance segment, checked with venues.require_binance_segment, and refuse a page whose venue differs. Add one control and one mutant for each."
+   }
+  ],
+  "tests_rerun": "No tests were run on this Windows host (lesson 82). I ran only the pre-gate on 396f41f2b with --base 349c39a54: PREGATE GREEN (static), 2 changed .py files, affected set tests/architecture and tests/unit/domain/test_resume_gap.py. I checked by reading the source that every mutation anchor matches exactly once and that each control's expected faults follow from the source; all tests remain UNRUN-PENDING-LINUX. Scope is clean: only the two owned files changed, nothing else in the repository uses resume_gap, and claude/p19-lane is untouched."
  }
 }

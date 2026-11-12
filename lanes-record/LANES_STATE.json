@@ -2922,15 +2922,26 @@
      "worktree_exists": true
     },
     {
+     "blockers": [],
+     "branch": "claude/p13-readiness-amend-r3c",
+     "head_sha": "612ab43d1a0b541c90d848ff7866a68bb8c88de1",
+     "host_tests": "No test was run on Windows; only the static pre-gate ran. The whole file tests/unit/domain/test_paper_readiness.py is UNRUN-PENDING-LINUX.\n\nNew tests (UNRUN-PENDING-LINUX):\n- test_no_item_judges_a_paper_period_and_no_threshold_accepts_one. Mutant: add back a min_paper_days or recon_clean_days field, or a PAPER_DAYS or RECON_CLEAN item, and it goes RED.\n- test_paper_days_are_reported_and_never_judged: 8 parametrized cases (0, 0, 1, 29 and 400 days, plus 3 unmeasured), and all 11 items must PASS. Mutants: a min-days gate makes the 0-day case RED; turning a missing period into UNKNOWN makes the None cases RED.\n- test_reconciliation_is_judged_clean_now_from_one_instantaneous_fact: True gives PASS/MET, False gives FAIL/NOT_MET, None gives UNKNOWN/NOT_MEASURED. Mutant: treating None as PASS makes it RED.\n- test_recon_clean_now_is_a_bool_fact_not_a_time_or_a_count: 5 cases (1, 0, \"True\", an exchange-ms time, a Decimal).\n- test_a_verdict_with_every_item_passing_is_informational_data_with_no_unlock. Mutants: adding an unlock or live field, or putting back the docstring line \"AND this readiness passes\", makes it RED.\n- test_the_readiness_label_enum_is_the_fill_calibration_enum_not_a_copy. Mutant: a separate enum makes it RED.\n- test_the_missing_table_names_every_judged_optional_fact (renamed from test_the_missing_table_names_every_optional_fact).\n\nChanged tests (UNRUN-PENDING-LINUX):\n- test_every_item_passes_exactly_at_its_threshold: now expects 11 items and paper_days 3.\n- JUST_SHORT ",
      "label": "build:p13:r3:p13-readiness-amend-r3c",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f9eea441-fa7-7",
-     "worktree_exists": true
+     "pregate": "GREEN (static) on the clean committed tree at HEAD 612ab43d1 with --base 004bf1fbf82e30dd607c4d1994be92adf0d606bd: \"2 changed files (2 .py)\"; PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_paper_evidence.py\", \"tests/unit/domain/test_paper_readiness.py\", \"tests/unit/domain/test_phase13_exit.py\"]. I did not run the focused leg it printed; the coordinator should run it from a detached worktree: C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_paper_evidence.py tests/unit/domain/test_paper_readiness.py tests/unit/domain/test_phase13_exit.py (then leg B and the router legs).",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "The readiness kernel now follows P12 AMENDMENT 1. One commit (612ab43d1) is on claude/p13-readiness-amend-r3c, based on lane head 004bf1fbf. I opened no PR and did not touch claude/p13-lane.\n\nCause, read from the source at 004bf1fbf:\n- In src/trader_domain/paper_readiness.py, ReadinessThresholds (lines 147-152) still had promo.golive.min_paper_days and recon_clean_days.\n- The items PAPER_DAYS and RECON_CLEAN (judged by _paper_days and _recon) judged a paper period and a 7-day clean run.\n- The module docstring (lines 8-15) made readiness a live.go precondition and kept the typed phrase.\n- This contradicts .cache/p12-design/PLAN.md lines 1526 and 1529, readme-answers line 193, RULES-PRECEDENCE lines 21 and 50, and ROADMAP row 142.\n\nChanges in src/trader_domain/paper_readiness.py:\n- Removed min_paper_days and recon_clean_days from ReadinessThresholds.\n- PAPER_DAYS is no longer judged; ReadinessVerdict.paper_days stays as measured data from the first and last exchange-clock activity.\n- The two clean-run fields are replaced by recon_clean_now: bool | None, judged by the new item RECON_CLEAN_NOW (True PASS, False FAIL, None UNKNOWN; any non-bool value is refused). There are now 11 items, in the same order minus the two removed.\n- The other items and the section 4.4 fill-realism items keep their thresholds as informational criteria. The docstrings say AMENDMENT 1 removed them only as GO LIVE preconditions.\n- The module docstring now says this is an informational page: never a lock o"
     },
     {
      "label": "build:p13:r3:p13-ladder-auto-r3d",
      "state": "RUNNING_OR_CUT",
      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f9eea441-fa7-8",
+     "worktree_exists": true
+    },
+    {
+     "label": "review:p13:r3:p13-readiness-amend-r3c",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f9eea441-fa7-9",
      "worktree_exists": true
     }
    ],
@@ -2942,6 +2953,7 @@
     "claude/p13-feed-plan-r2a": "a2e99a9efdbe0a9087935221a8bd17fa58b03cf3",
     "claude/p13-lane": "004bf1fbf82e30dd607c4d1994be92adf0d606bd",
     "claude/p13-paper-evidence-r2c": "acb12132c20b1be6448ee3f559825b595a84b47f",
+    "claude/p13-readiness-amend-r3c": "612ab43d1a0b541c90d848ff7866a68bb8c88de1",
     "claude/p13-shadow-thin-r2b": "fcda3c9649a0dd1bdc07ae2eaa4c9e582223234f",
     "claude/p13-twin-exit-keys-r2d": "9fd45f0bfcc8be89aa5350b66bc3b3fc8a7845d7"
    },
@@ -4035,9 +4047,20 @@
      "summary": "Both MAJOR findings were confirmed against the real P12 source at origin/claude/p12-lane 0fc27d393, and both are fixed in commit 481b6615d. It is a fast-forward of c8ae67771 and is pushed to origin claude/p15-retune-design-r2b.\n\nFinding 1 (CSCV size, CONFIRMED). In P12 lab_stats.py, pbo_cscv raises \"CSCV has even blocks and bounded exhaustive combinations\" when comb(blocks, blocks // 2) > MAX_COMBINATIONS = 10_000. C(16, 8) = 12870, so S = 16 is refused there.\n- Fix in lab_retune_design.py: added MAX_CSCV_COMBINATIONS = 10_000, citing P12 lab_stats. Added a helper _cscv_combinations(blocks) = comb(blocks, blocks // CSCV_HALVES). The cscv_combination_count property and _check_cscv both use it, so the refusal message and the property come from the same formula.\n- _check_cscv now refuses with \"C(S, S/2) = N CSCV combinations exceed 10000\". The 2..16 range stays as a cheap bound on the input before any binomial is formed.\n- The docstring decision now says: 14 is the largest accepted S (C(14, 7) = 3432), and S = 16 is refused by the combination bound with 12,870, the PLAN.md:1397 erratum value.\n- Tests: cscv_bounds accepts 2 and 14. It refuses 16 with the exact message \"C(16, 8) = 12870 CSCV combinations exceed 10000\", which still pins the erratum. It refuses 0, 1, 17 and 18 by the range. cscv_counts now covers only accepted S: 2, 4, 6, 8, 10, 12, 14 give 2, 6, 20, 70, 252, 924, 3432.\n- New mutants: cscv_bounds-combinations_raised (10_000 to 12_870) and cscv_bounds-combinations_re"
     },
     {
+     "findings": [
+      "MINOR: The design accepts cpcv_groups 2..5, but P12 refuses those values with its planned config. The P12 plan (.cache/p12-design/PLAN.md:517, 'N ... >= 6') registers lab.cpcv.min_groups = 6 (PLAN.md:936). P12's CpcvSpec._groups (origin/claude/p12-lane lab_splits.py:268-270) raises when min_groups > groups, and the P12 tests build CpcvSpec with min_groups=6. So a declared design with cpcv_groups 5 passes",
+      "MINOR: These numbers are hand-copied from P12 with no equality pin: MAX_CPCV_GROUPS 64 (lab_splits.MAX_GROUPS), MAX_CPCV_SPLITS 10_000 (MAX_FOLDS), MAX_CSCV_COMBINATIONS 10_000 (lab_stats.MAX_COMBINATIONS) and MIN_STRESS_MULTIPLE 2 (cost_model.CostPolicy Field(ge=2)). The P12 plan also registers the same keys this constant defaults: BT7 registers lab.retune.cpcv_groups, .cpcv_test_groups and .cscv_blocks",
+      "MINOR: check_design_consistency compares the grid policy with plain != and does not look at radius. RetuneGridPolicy has no __post_init__, so these all pass as consistent: RetuneGridPolicy(max_params=True, max_candidates=3) against a k=1 design, max_candidates=81.0, and radius=2. That goes against the module's own rule that 'a bool is never an int here'. The 3**k cap also assumes radius 1 (GRID_BRANCHING",
+      "MINOR: The range message says 'cscv_blocks must be in 2..16', but S = 16 is never accepted because the combination bound (C(16, 8) = 12870 > 10000) refuses it. 16 now only serves as the input bound before comb. The cscv_bounds-high mutant (16 -> 18) is killed only by the changed message text, not by any change in behaviour (lesson 46)."
+     ],
      "label": "rereview:p15:r2:p15-retune-design-r2b",
+     "state": "DONE",
+     "verdict": "CLEAN"
+    },
+    {
+     "label": "integrate:p15:r2",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_00279948-f99-7",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_00279948-f99-8",
      "worktree_exists": true
     }
    ],
@@ -4717,9 +4740,20 @@
      "worktree_exists": true
     },
     {
+     "blockers": [],
+     "branch": "claude/p16-demote-stage-r3b",
+     "head_sha": "64e3a05eebb8499b6455bf801d59e72029411ad2",
+     "host_tests": "No tests were run (no test runs on Windows, lesson 82 / rule 6). Every test added or touched is UNRUN-PENDING-LINUX. That covers the new test_a_family_without_brain_plans_still_fires_the_aal_row, parametrized over ONE_RUNG and PAPER, which replaces test_a_family_without_brain_plans_ignores_the_aal. It also covers the edited test_a_malformed_stage_fact_is_refused and every test that builds STAGE_QUIET (the boundaries, the hypothesis property, landings and so on). Host static checks only: ruff check and ruff format --check on both files gave 'All checks passed!' and '2 files already formatted'. Focused Linux leg still to run by the coordinator from a detached worktree: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/promo/test_promo_demote.py (and leg B), plus the router legs.",
      "label": "fix:p16:r3:p16-demote-stage-r3b",
+     "pregate": "GREEN (static) on clean committed HEAD 64e3a05ee, --base 6054e104a95561a7b06cfcf1c1b898387c8edec0: merge-base 6054e104a, 2 changed files (2 .py). PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/promo/test_promo_demote.py\"]. Docker focused legs were not run, as the task instructed.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "The MAJOR finding (promo_demote.py: the LR 8.5 AAL row limited to brain plan families) is correct and is FIXED in 64e3a05ee, pushed fast-forward from 5546aa111.\n\nMeasured cause: stage_demotion had `StageTrigger.AAL: brain and _lasted(...)`, and reading 3 carried plan 5.9's \"for brain plan families\" over to LR 8.5. I checked the owner text:\n- docs/LEARNING_RESEARCH.md 8.5 gives the row \"Loss of provider diversity | aal.max_hours below AI_FULL\" no scope.\n- PLAN.md 5.9 scopes only the role quorum.\n- The AAL is one level for the whole system: GLOSSARY 2.4, the entry gate ARCHITECTURE AR-M-03, and AI_PROVIDERS section 12 (AI_SINGLE marks diversity LOW on every decision).\n- PLAN C18 and the LE5 lineage line confirm that lineages are brain plan families only until Phases 10-11.\nSo the narrowing meant fewer demotions, the loose side.\n\nFix:\n1. The stage table's AAL row is now `_lasted(aal_since, now_ns, limits.aal_ns)`, on every version.\n2. StageDemotionFacts.is_brain_plan_family is removed. git grep found no other consumer, and the finding allowed removal in that case.\n3. Reading 3 is rewritten to cover only the shared key promo.demote.aal.max_hours. Each table keeps its own owner scope, and any brain-only narrowing would need an owner decision recorded in readme-answers. Reading 1, the AAL bullet, the StageDemotionFacts docstring and the 'Filled in' line are updated to match.\n4. demotion_decision's ROLE_QUORUM_LOST stays brain plan families only (plan 5.9), unchanged.\n\nTests:\n- Test"
+    },
+    {
+     "label": "rereview:p16:r3:p16-demote-stage-r3b",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_296106c4-e66-10",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_296106c4-e66-11",
      "worktree_exists": true
     }
    ],
@@ -4727,7 +4761,7 @@
     "claude/p16-alloc-handover-r2d": "91fe7f3d0d5ca430f90fb78533e35f1149b95b60",
     "claude/p16-alloc-inforce-r3c": "627a58129817e3baf85fd8694ebd86261dad19e6",
     "claude/p16-criteria-stage-r3d": "61c33ec71a76c75d22add2aa7a936034f6bb225e",
-    "claude/p16-demote-stage-r3b": "5546aa111a0637cdb5d63a4e59c4baf42107dc57",
+    "claude/p16-demote-stage-r3b": "64e3a05eebb8499b6455bf801d59e72029411ad2",
     "claude/p16-demotion-kernel-r1c": "20de751bb6823d32dd4beba27aa62187d28d8905",
     "claude/p16-direction-pin-r1b": "3822e2a941c7b3c17ab50da7692a2ac93c883960",
     "claude/p16-gate-criteria-r2b": "553b4923789e9fa88a720e484c60eca0c1bba338",
@@ -5142,9 +5176,20 @@
      "summary": "Fixer round 1 for FN2 asset rules. I worked on the local branch fix-p17-asset-rules-r1d because claude/p17-asset-rules-r1d is checked out in worktree wf_8bb19f9f-2ca-5. I committed 344315571 and pushed it as a fast-forward of 8d060b38 to origin/claude/p17-asset-rules-r1d.\n\nFinding 1 (BLOCKING, SCOPE-EMPTY): NOT fixed. It is a blocker. The fix needs tests/architecture/test_tripwires.py (the Phase 18 trader.obs precedent keeps its table there) or rules/scope.py. Both are on the open-branch list: test_tripwires.py differs from base blob 7d03f2af on 13 other-owner branches (11 codex/p5-* at blob 626b55dd, plus codex/p11-position-management and claude/preserve-lanes-20261023). It also needs the HANDOFF notice, and docs/HANDOFF.md is forbidden to me. A ready patch is at C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\r1d\\open-trader-dash-phase17.patch. It adds PHASE_17_PACKAGES = frozenset({\"trader_dash\"}) and CODE_PACKAGES |= PHASE_17_PACKAGES, plus test_phase17_dash_package_exists_and_names_its_plan, built like the Phase 18 test. It also adds a .cache/p17-design/PLAN.md FN2 owner-plan line to the src/trader_dash/__init__.py docstring.\n\nFinding 2 (MAJOR, vendor/notice policy): fixed with option 1. AssetAllowance(path, sha256, line, rule, detail, reason) is allowed only for ALLOWABLE_RULES = {EXTERNAL_URL, UNSAFE_HTML_SINK}. apply_allowances(findings, root_files, manifest, allowances) removes exactly the named findings, and "
     },
     {
+     "blockers": [],
+     "branch": "claude/p17-read-rows-r2b",
+     "head_sha": "fab4735e1a24b777266a3a902149b82f7b91f637",
+     "host_tests": "UNRUN-PENDING-LINUX. Lesson 82: no pytest or product probe was run on this Windows host. Every test in tests/unit/domain/test_portal_rows.py is unrun and waits for the coordinator's focused Linux legs: Docker leg A/B plus router, on tests/architecture and tests/unit/domain/test_portal_rows.py. Only static host checks ran, all on the committed files, using the project venv: ruff format reported \"2 files left unchanged\", ruff check reported \"All checks passed!\", and mypy --strict reported \"Success: no issues found in 2 source files\".",
      "label": "fix:p17:r2:p17-read-rows-r2b",
+     "pregate": "GREEN (static). Command: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 55aca9e5977ebd67fec6e162466193558c34e2f9. Result: merge-base 55aca9e59, HEAD fab4735e1, 2 changed .py files, exit 0. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_portal_rows.py\"]. The focused leg it printed was NOT run, per rule 6, and is left to the coordinator: C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_portal_rows.py. Run it from a dedicated detached worktree at fab4735e1 (lesson 73), plus leg B and the router legs.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Both MAJOR findings are fixed in one commit, fab4735e1, pushed fast-forward d346e4821..fab4735e1 to origin/claude/p17-read-rows-r2b.\n\nFinding 1 (settings.view value_json): fixed.\n- Measured cause, read from the source: the old _json_fault used trader_domain.canonical_json. Its loads_strict refuses every float (parse_float=_refuse_float) and canonical_bytes refuses whitespace. The real producer is ConfigRow.value_json, written by registry.adapter(key).dump_json and read by trader.config.registry.load_json_strict. load_json_strict is json.loads with only the NaN/Infinity and duplicate-key hooks, so floats and whitespace are allowed.\n- keys.fraction_key gives its keys type float. Exactly five class-H keys use it: rate.ip_weight_fraction 0.5, rate.order_fraction 0.5, data.global_warn_frac 0.2, data.global_stale_frac 0.5, data.candle_vol_tol_frac 0.001. This matches the reviewer's measurement.\n- Fix: ColumnKind.JSON now accepts exactly the load_json_strict grammar, bounded by admin_wire MAX_TEXT (512). The same two refusal hooks are repeated in L0, because trader_domain cannot import trader.config. The docstring says it is not canonical_json.\n- New controls: settings.view rows are now built from the real registry, one per class-H key with a VALUE default. Each value_json is the registry's own dump_json output, checked by the real ConfigRow and by load_json_strict.\n  - check_settings_registry_values_accepted requires at least one float-valued key.\n  - check_settings_json_is_the_reg"
+    },
+    {
+     "label": "rereview:p17:r2:p17-read-rows-r2b",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_852eb7f1-085-4",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_852eb7f1-085-5",
      "worktree_exists": true
     }
    ],
@@ -5153,7 +5198,7 @@
     "claude/p17-asset-rules-r1d": "34431557158bfc44bd1dbba5dad0ad6d92c100fd",
     "claude/p17-lane": "55aca9e5977ebd67fec6e162466193558c34e2f9",
     "claude/p17-notify-templates-r1b": "d42eb4a46bf5072790e2200048b3616b133ef598",
-    "claude/p17-read-rows-r2b": "d346e48217db863f5cfb41629dc6a053181c5b83",
+    "claude/p17-read-rows-r2b": "fab4735e1a24b777266a3a902149b82f7b91f637",
     "claude/p17-stream-envelope-r2a": "cf32891b3236474e52d253a25dc237fc62970364",
     "claude/p17-verb-schemas-r1a": "7fdcb04a15a61a581c3e6b4bcbca2c5e6a065baf",
     "claude/p17-wire-jsonschema-r2c": "3cb79529a44f15ceb18c35d6819fd3dea75c0e33"
@@ -5625,10 +5670,14 @@
      "worktree_exists": true
     },
     {
+     "findings": [
+      "MINOR: The five PEM canaries are ASCII text that json.dumps escapes. For them the JSON_ASCII and JSON_UTF8 bodies are the same bytes, so both labels are registered on one needle (lines 219-220 and 323-326). Every journal or core.db occurrence of an escaped PEM therefore produces two findings at the same offset, which uses up MAX_FINDINGS twice as fast. The module docstring (lines 14-15), the comment at 2",
+      "MINOR: _journal_lines (lines 255-258) maps any escaped note to 'the JSON plant of its form'. That is right only for the VALUE/UTF8 note. It holds today because no hex, base64 or percent plant contains a character JSON escapes, but nothing asserts this. If a non-UTF8 VALUE plant ever needed escaping, the len(escaped) == 1 check would still pass with the wrong expected plant: the VALUE text's JSON body, wh",
+      "MINOR: The commit message and the author summary say that under the mutant 'the escaped-PEM canary is the only match on the RSA line'. That is not true, and the test (lines 510-524) does not assert it. The RSA line holds the 64-column base64 of _RSA_BODY. Its first 32 bytes are bytes(range(32)), so _HEX's HEX_DECODED BASE64_ALIGN0 and BASE64URL_ALIGN0 fragments (42 chars) also match inside that line. Wha"
+     ],
      "label": "review:p18:r2:p18-byte-sweep-json-r2a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e9e1921f-5cb-7",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     }
    ],
    "branches_on_origin": {
@@ -6264,27 +6313,55 @@
      "summary": "Branched from origin/claude/p19-data-volume-anchor-r1c at 29d80a258, as the slice goal requires ('NOT from the lane head'), not from 349c39a5. claude/p19-lane and other branches were not touched. The install-id derivation stays out of scope: anchor_state(expected_install_id) is unchanged, and data_volume.py imports no hashlib, hmac, cryptography or trader.admin.\n\nEach fix states the cause read from the r1c source and the reviews in results/p19.json. All in src/trader/sys/preflight/data_volume.py:\n\n(1) Publish without replace. os.replace overwrote an anchor that appeared between the presence check and the rename. Now: os.link(temp, install.json, src_dir_fd, dst_dir_fd, follow_symlinks=False). EEXIST becomes ALREADY_PRESENT, and the own temp is removed only if it is still this writer's inode. After the link, the published name is checked to be this writer's (dev, ino); otherwise RECORD_CHANGED and nothing is removed. The temp is unlinked BEFORE the single directory fsync.\n\n(2) Closed errors and no descriptor leak. _present became _entry: every OSError other than FileNotFoundError is a closed AnchorError (RECORD_UNSAFE for install.json, TEMP_PRESENT for the temp). _open_directory now closes its descriptor when fstat fails.\n\n(3) ASCII digits only. CREATED_UTC_PATTERN uses [0-9]; \\d took Arabic-Indic digits.\n\n(4) The mountinfo grammar fails closed with MOUNT_TABLE_MALFORMED on:\n- a CR byte anywhere in the table;\n- a field after the super options (the tail after the hyphen must be "
     },
     {
+     "findings": [
+      "MAJOR: The new rule can lower the crash count, which the slice forbids. Version 2 stops comparing UTC stamps across boots, so a new boot whose clock is BEHIND is now accepted (r2b refused it). crashes_in_hour ages every entry by its raw UTC stamp only (line 200), and the start_mono_ns it stores is never used. When the clock is later stepped forward, every start stamped under the slow clock drops out of t",
+      "MAJOR: The clock-ahead lockout is moved, not removed. An older boot's stamp that lies ahead of now counts as inside the hour for as long as the clock error lasts, a year in the test. resume_model.evaluate_resume adds CRASH_LOOP and ENGINE_FAULT from crashes_in_hour on every evaluation, whatever human_trips says. Concrete case: after a power cut with a clock a year ahead, the Core crash-loops 11 times in ",
+      "MINOR: A backward UTC step inside one boot is still refused, as the slice requires. On a router whose clock started ahead and was stepped back by NTP, every later record_start in that boot raises, and crashes_in_hour refuses, until a reboot or until real time passes the earlier stamp, which can take months. Starts in that window are never recorded, so their crash evidence is lost (carried over from the r",
+      "MINOR: Only the pure functions test the new durable field truncated. The crashes.json kill-9 loop writes far more than 64 starts and asserts len(entries) == 64, but never asserts log.truncated, so the stored form of the field is unchecked on the file path.",
+      "MINOR: Verification debt, as the slice expects: UNRUN-PENDING-LINUX. These tests are linux_only and have never run: the three new recheck controls (directory, record, temporary file) and their single-guard mutants; the directory-fsync control and its two mutants; the stale-removal directory control and its temp_pattern_any_record mutant; and both kill loops. By reading, each mutant's text replacement app"
+     ],
      "label": "review:p19:r3:p19-crash-log-fix-r3a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-6",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "FINDINGS"
     },
     {
+     "findings": [
+      "MINOR: The CLOCK_TOLERANCE_S rationale (lines 27-35) says 10 s 'equals one FN24 heartbeat interval'. The registered runtime.heartbeat.interval_s default is 5 s (config/settings/defaults.export.toml:670, tests/unit/config/test_defaults.py:328, and HEARTBEAT_S=5 in test_restart.py). Only the PLAN FN24 prose says 10 s. The rationale ties the value to a quantity that is actually 5 s in the registry.",
+      "MINOR: The valid_stamp docstring calls it 'The one stamp rule of the power package', but battery._now (battery.py:103-106) keeps its own copy. That copy is stricter: it also refuses values above 2**63-1, while valid_stamp accepts any larger native int. The docstring claim is inaccurate and the two rules diverge.",
+      "MINOR: _control_precision refuses True, 5.0, 0 and negative values. No mutant shows that the float row or the negative rows are sensitive: precision_isinstance goes RED on True before 5.0 is reached, and precision_zero_accepted only frees 0. The negative row is sensitive only through the match= text, because a negative precision is also refused further down by the disagreement check (ClockJumpError is a ",
+      "MINOR: The HOST_REBOOT limit is documented and pinned as asked. The duty 'A consumer (FN25) never reads a HOST_REBOOT window as clock-verified' exists only in prose. FN25 S13 (PLAN :1413-1416) uses the gap for arming survival (<=120 s) and plan invalidation (>900 s), so a backwards UTC step across a reboot that shortens the window could keep an arming alive after a long real outage. Nothing machine-reada",
+      "MINOR: test_on_mains_never_blocks_and_only_the_entry_bit_is_returned re-runs _control_on_mains_never_blocks(battery). test_control_passes_on_the_subject[on_mains_returns_none] already runs that exact control, so the only new assertion is PROPOSED_BLOCK_AFTER_MIN == 30 (rule 8, reuse do not repeat; trivial cost)."
+     ],
      "label": "review:p19:r3:p19-power-guards-r3c",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-7",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     },
     {
+     "findings": [
+      "MAJOR: The decision does not use the bound evidence. gap_coverage (:315) now ties a page to its request, but gap_invalidation (:378) never sees a page or a gap_coverage result. GapSeries.coverage (:346) is a free GapCoverage label that the caller sets; GapSeries has no __post_init__, and _series_results (:365) only checks the label's type. So GapSeries(request=r_last, coverage=GapCoverage.COVERED, crosse",
+      "MINOR: For LAST_PRICE, readiness is judged only by forming_dropped (:300-306). The docstring claims (:30-32, :319-320) that a page read before every gap bar closed is NOT_READY and 'never missing coverage'. That holds for MarkPriceKlinePage, which carries exchange_now_ms, but not for KlinePage. If the exchange answers without serving the newest gap bar (a race at the minute boundary, with no forming row ",
+      "MINOR: Two decisions are not tied to the GapRead they depend on. (a) OVER_BUDGET or TOO_LONG should leave a plan UNKNOWN, but that is stated only in docstrings (:27-28, :210). restart_actions (:418) accepts any per-plan InvalidationState with no link to the GapRead, so NOT_CROSSED for a plan whose read was OVER_BUDGET or TOO_LONG, and therefore never built, is not refused. (b) GapKlineRequest has no venu"
+     ],
      "label": "review:p19:r3:p19-gap-evidence-r3b",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-8",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "FINDINGS"
     },
     {
      "label": "review:p19:r3:p19-anchor-fix-r3d",
      "state": "RUNNING_OR_CUT",
      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-9",
+     "worktree_exists": true
+    },
+    {
+     "label": "fix:p19:r3:p19-crash-log-fix-r3a",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-10",
+     "worktree_exists": true
+    },
+    {
+     "label": "fix:p19:r3:p19-gap-evidence-r3b",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-11",
      "worktree_exists": true
     }
    ],
@@ -7490,6 +7567,12 @@
      ],
      "state": "DONE",
      "status_summary": "The lane is at 095e090c4 (round 2 merges of r2a 034d6395d/0268b3ac0 and r2b c1888dcea/872226db0 on top of the round 1 merges 7a17d9c6b/a4f6a98b7). Rounds 1 and 2 delivered three things.\n- A fixed-pin offline builder with the encoder-independent tar_sha256 and inventory mode 0555. It is bound to the B5 CLAUDE_SPEC and to the SAFE_BOX deciders.toml profile.\n- A strict offline verifier: scripts/deploy/verify_claude_bundle.py, 20 test functions, with a lesson-81 source mutant.\n- A real two-build proof on the Windows x86_64 host (TWO_BUILDS_IDENTICAL, tar and bundle digests in docs/evidence/phase-7/report.md lines 164-345), plus the B12 runbook draft (docs/evidence/phase-7/b12-runbook-draft.md).\n\nAll of this is host evidence only. No phase gate is GREEN and Phase 7 stays OPEN.\n\nPlanning-time read of the remaining Phase 7 scope (PLAN.md B10 lines 1096-1138, B12 lines 1202-1236; report.md lines 99-115 and 243-248; runbook rows 62-63 and 127-161). Every remaining item needs one of these:\n- A file on another owner's open branch: trader_release cli-install/cli-activate/cli-list, the Root-published tree pin in deciders.toml, the README runbook, image census rows, or the B6-B11 producers in trader/agent/brain and sys/service.\n- A Linux, Docker or router run, which is forbidden in this lane: the Linux x86 focused legs, the Linux rebuild compared by tar_sha256, the 2 native symlink tests, and verifier decompression on the router's Python.\n- Root custody: tree_sha256 in brain_root_policy.py"
+    },
+    {
+     "label": "plan:p07:r4",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_c4c5a6fd-5f1-1",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
@@ -7500,13 +7583,14 @@
     "claude/p07-lane": "095e090c4bfbe6c7108cc639aecced2edeec5715"
    },
    "full_results": "results/p7.json",
-   "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_1bf8a0ce-214/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_b7dd4c06-4ce/journal.jsonl",
+   "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_1bf8a0ce-214/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_b7dd4c06-4ce/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_c4c5a6fd-5f1/journal.jsonl",
    "lane_branch": "claude/p07-lane",
    "lane_head_on_origin": "095e090c4bfbe6c7108cc639aecced2edeec5715",
-   "workflow_run": "wf_b7dd4c06-4ce",
+   "workflow_run": "wf_c4c5a6fd-5f1",
    "workflow_runs": [
     "wf_1bf8a0ce-214",
-    "wf_b7dd4c06-4ce"
+    "wf_b7dd4c06-4ce",
+    "wf_c4c5a6fd-5f1"
    ]
   },
   "p8": {

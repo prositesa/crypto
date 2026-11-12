@@ -15,6 +15,10 @@ const l = args.lane
 const MAX_ROUNDS = args.maxRounds || 8
 const K = args.slicesPerRound || 4
 const MODEL = args.model || 'fable'
+const START = args.startRound || 1
+const RELEASE = args.release ? `
+9. ${args.release}
+` : ''
 const LANE = `claude/p${l.num}-lane`
 
 const COMMON = `
@@ -26,7 +30,7 @@ PROJECT RULES (binding; AGENTS.md also applies in full):
 5. MEASURE BEFORE YOU ACT: read the real contracts (constructors, validators, Settings keys, enums, codecs, schemas) from source before writing code or fixtures. AGENTS.md lessons: no production clocks in tests (FUNCTIONAL_JOURNAL_WAIT_MS), no busy spin, nested processes through run_bounded, raw-string regexes, explicit encoding="utf-8", every control runs its subject on a concrete input and has a mutant that turns it RED (lesson 81), sha/MANIFEST pins move with their files, no weakened assertion or guard.
 6. NO TEST RUNS ON WINDOWS (user 2026-11-12, AGENTS lesson 82): never run pytest or any test or probe of product code on this Windows host, and never cite a Windows/host run as evidence. The product is Linux-only on the router; tests run only on Linux: the coordinator runs the focused Linux Docker legs and the router legs of each lane branch. Your checks here are the static pre-gate only (rule 7). Write tests so they pass on Linux, read the real contracts to get them right, and report every test you add or touch as UNRUN-PENDING-LINUX.
 7. Commit with explicit paths (never git add -A or git add .), a message with what changed and the measured host result, ending with: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>. Run the pre-gate on the clean committed tree: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py "$PWD" --base <base sha you were given> ; fix and recommit until GREEN or report its exact RED lines. Do not run the Docker legs it prints; report them.
-8. NO GUESSING: a fix states its measured cause. RED stays RED; counts come from the actual output.
+8. NO GUESSING: a fix states its measured cause. RED stays RED; counts come from the actual output.${RELEASE}
 `
 
 const PLAN = {
@@ -169,7 +173,7 @@ let laneHead = null
 let finalPlan = null
 let emptyRounds = 0
 
-for (let round = 1; round <= MAX_ROUNDS; round++) {
+for (let round = START; round < START + MAX_ROUNDS; round++) {
   const p = await agent(planPrompt(round, history), { label: `plan:p${l.num}:r${round}`, phase: 'Plan', schema: PLAN, isolation: 'worktree', model: MODEL })
   if (!p) { log(`p${l.num} round ${round}: planner returned nothing; stopping`); break }
   finalPlan = p

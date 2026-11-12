@@ -689,5 +689,35 @@
    "Not fixable inside this slice: the sibling P15 gate branch claude/p15-retune-gate-r2a (1129a614b, src/trader_domain/lab_retune_gate.py) still refuses only values below 1 ('stress_multiple must be at least 1'). So the same key now has floor 2 in this design module and in P12 CostPolicy, but floor 1 in the gate. That file belongs to another slice of this lane, so I did not edit it. Its owner should align it to >= 2 (P12 cost_model Field(ge=2)) or record a decision with the P12/LE10 owner.",
    "UNRUN-PENDING-LINUX: every test in tests/unit/domain/test_lab_retune_design.py, changed or new, still needs the coordinator's focused Linux legs A and B (tests/architecture and tests/unit/domain/test_lab_retune_design.py) and the router legs, from a detached worktree at 481b6615d."
   ]
+ },
+ "rereview:p15:r2:p15-retune-design-r2b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_design.py",
+    "issue": "The design accepts cpcv_groups 2..5, but P12 refuses those values with its planned config. The P12 plan (.cache/p12-design/PLAN.md:517, 'N ... >= 6') registers lab.cpcv.min_groups = 6 (PLAN.md:936). P12's CpcvSpec._groups (origin/claude/p12-lane lab_splits.py:268-270) raises when min_groups > groups, and the P12 tests build CpcvSpec with min_groups=6. So a declared design with cpcv_groups 5 passes here and is then refused when the study builds its CpcvSpec. This is the same class as the two round-1 findings (declared bound vs consuming kernel). It fails closed, the docstring's 'never refused for size' claim is literally true, and the floor is part of the P12 shrink rule this slice must not own, so it is not MAJOR.",
+    "fix": "State in the module docstring that the effective CPCV floor is P12's lab.cpcv.min_groups (6) and that CpcvSpec refuses a smaller declared N. Add a HANDOFF follow-up: when P12 is on the lane, add a cross-key check that cpcv_groups >= CpcvSpec.min_groups. Take the value from P12; do not copy the number 6 here."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_design.py",
+    "issue": "These numbers are hand-copied from P12 with no equality pin: MAX_CPCV_GROUPS 64 (lab_splits.MAX_GROUPS), MAX_CPCV_SPLITS 10_000 (MAX_FOLDS), MAX_CSCV_COMBINATIONS 10_000 (lab_stats.MAX_COMBINATIONS) and MIN_STRESS_MULTIPLE 2 (cost_model.CostPolicy Field(ge=2)). The P12 plan also registers the same keys this constant defaults: BT7 registers lab.retune.cpcv_groups, .cpcv_test_groups and .cscv_blocks (p12 PLAN.md:933-935), and BT9 registers lab.slip.stress_multiple 2.0 (PLAN.md:1006). None of these P12 modules is on main or this lane yet, so a later P12 change can drift silently. Round 1 found this drift class twice (lesson 10, golden rule 6). It cannot be fixed inside this slice.",
+    "fix": "Record an integration obligation in HANDOFF for the train that brings P12 into the P15 lane. Replace the copies with imports from lab_splits, lab_stats and cost_model, or add equality tests against them. Pin RETUNE_STUDY_DESIGN's defaults to P12's registered Settings defaults instead of keeping a second source."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_design.py",
+    "issue": "check_design_consistency compares the grid policy with plain != and does not look at radius. RetuneGridPolicy has no __post_init__, so these all pass as consistent: RetuneGridPolicy(max_params=True, max_candidates=3) against a k=1 design, max_candidates=81.0, and radius=2. That goes against the module's own rule that 'a bool is never an int here'. The 3**k cap also assumes radius 1 (GRID_BRANCHING = len(GRID_OFFSETS) = 3). retune_grid itself refuses radius != 1, so the impact is limited.",
+    "fix": "In check_design_consistency, require type(grid_policy.max_params) is int and type(grid_policy.max_candidates) is int, and require grid_policy.radius == 1. Add a control and one mutant for each (bool max_params, float max_candidates, radius 2)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_design.py",
+    "issue": "The range message says 'cscv_blocks must be in 2..16', but S = 16 is never accepted because the combination bound (C(16, 8) = 12870 > 10000) refuses it. 16 now only serves as the input bound before comb. The cscv_bounds-high mutant (16 -> 18) is killed only by the changed message text, not by any change in behaviour (lesson 46).",
+    "fix": "Optional: either lower the input range to 2..14, keeping the erratum pin through a separate S = 16 refusal row, or reword the range message and docstring so 16 is not presented as in-domain. If the range stays, add a control that proves it stops a large S (for example 10**6) before any binomial is formed."
+   }
+  ],
+  "tests_rerun": "No test was run on this Windows host (lesson 82); the tests were reviewed by reading them against the source. I ran only the pre-gate: pregate.py --base 7913386ff371eb018b9f28b1f3a204da391a64b5 on HEAD 481b6615d08be4e0b6236a5e5d2eb1dc1550642f gave 'PREGATE GREEN (static)', exit 0. Its affected set is tests/architecture and tests/unit/domain/test_lab_retune_design.py. Statically I also checked: every one of the 50+ mutant anchors occurs exactly once in the source, both files are ASCII, no line is over 100 characters, and one stdlib check of Decimal behaviour (sNaN/NaN/Infinity formatting, InvalidOperation on a NaN ordering, as_tuple of 2.0). The focused Linux legs (A/B, router) of the affected set have not been run."
  }
 }

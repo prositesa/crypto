@@ -460,6 +460,36 @@ class NativePaperRuntime:
         self._current()
         return cast("tuple[RiskState, ...]", result)
 
+    async def restore_startup_risk(self, *, deadline_ns: int) -> tuple[RiskState, ...]:
+        """Select the original restore from a current physical Source census."""
+        _kind, _capture, storage, _check = _require_native_paper_system_execution(
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
+        )()
+        storage(_NATIVE_PAPER_PREPARATION_METADATA, self)
+        _NATIVE_PAPER_PREPARATION_METADATA.store_origin(self)
+        self._current()
+        self.require_started_repository()
+        paper = self._paper
+        if type(paper) is not PaperRepository or paper._native_flat_ports is None:  # noqa: SLF001 -- Same defining-issued original Source declaration.
+            raise RuntimeError("PAPER_RUNTIME_ORIGINAL_OPERATING_SOURCE_REQUIRED")
+        ports = paper._native_flat_ports  # noqa: SLF001
+        _NATIVE_FLAT_PORTS_CANONICAL(ports)
+        for name, fn, code, namespace, bound in tuple.__getitem__(ports, 4):
+            if (
+                type(fn) is not FunctionType
+                or fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                or (vars(tuple.__getitem__(ports, 0)).get(name) if bound else namespace.get(name))
+                is not fn
+            ):
+                raise RuntimeError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+        tuple.__getitem__(ports, 1)(self._open_source)
+        result = await dict(tuple.__getitem__(ports, 3))["restore_startup_state"](
+            self._open_source, self, deadline_ns=deadline_ns
+        )
+        self._current()
+        return cast("tuple[RiskState, ...]", result)
+
     async def restore_operating_risk(self, *, deadline_ns: int) -> tuple[RiskState, ...]:
         """Ask the original Source for current physical recovery, never a ready flag."""
         _kind, _capture, storage, _check = _require_native_paper_system_execution(

@@ -42,8 +42,10 @@ from trader.risk.native_paper import (
     NativePaperWork,
     encode_paper_root,
 )
-from trader.store.repos.paper import _NATIVE_FLAT_HISTORY, PaperRepository
+from trader.store.repos.base import RepositoryConflictError
+from trader.store.repos.paper import _NATIVE_FLAT_HISTORY, PaperRepository, _NativeFlatHistory
 from trader.sys.service.paper_financial_source import (
+    NativePaperFinancialSource,
     NativePaperFinancialUnavailableError,
     _EconomicOutcome,
 )
@@ -165,6 +167,204 @@ def test_cancelled_operating_census_keeps_original_writer_and_locks_until_return
             assert not case.owner._works
             assert not case.paper._native_commits
             assert await physical_census(case) == before
+
+    asyncio.run(scenario())
+
+
+@contextmanager
+def _observe_startup_route(case: InitialCase, damage: str = "none") -> Iterator[list[str]]:
+    """Observe original operations; negative drift never supplies a successful census."""
+    source = NativePaperFinancialSource
+    codes = {
+        source.restore_initial_state.__code__: "INITIAL",
+        source.restore_operating_state.__code__: "OPERATING",
+    }
+    selector = source._read_startup_mode.__code__
+    history_code = PaperRepository.native_flat_history.__code__
+    root = case.owner._capture_root()
+    damaged: list[tuple[object, object]] = []
+    calls: list[str] = []
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(i) for i in range(6))
+    tool = next(i for i in range(6) if before[i] is None)
+
+    def entered(code: CodeType, _offset: int) -> None:
+        calls.append(codes[code])
+        assert len(calls) <= 1, "selection must not retry another recovery mode"
+
+    def returned(code: CodeType, _offset: int, result: object) -> None:
+        if code is selector and damage == "root_race":
+            assert result == "INITIAL"
+            assert case.owner._capture_root() is root
+            book = root.books[RiskBook.PAPER]
+            # Deliberately stale actual RAM after the complete physical read.
+            # The selected original operation must independently reject it.
+            case.owner._root = replace(
+                root, books={RiskBook.PAPER: replace(book, revision=book.revision + 1)}
+            )
+        if code is history_code and damage == "missing_risk" and not damaged:
+            assert type(result) is _NativeFlatHistory
+            risk = result.risk
+            assert risk is not None
+            damaged.append((result, risk))
+            object.__setattr__(result, "risk", None)
+
+    monitor.use_tool_id(tool, "paper-startup-original-route")
+    monitor.register_callback(tool, monitor.events.PY_START, entered)
+    monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+    for code in codes:
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+    for code in (selector, history_code):
+        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+    try:
+        yield calls
+    finally:
+        for code in (*codes, selector, history_code):
+            monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.free_tool_id(tool)
+        if damage == "root_race":
+            case.owner._root = root
+        for history, risk in damaged:
+            object.__setattr__(history, "risk", risk)
+        assert tuple(monitor.get_tool(i) for i in range(6)) == before
+
+
+def test_original_startup_selector_uses_initial_full_on_actual_pristine_store(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
+            history = await case.paper.native_flat_history()
+            census = await physical_census(case)
+            before = case.owner._capture_root()
+            assert before.books[RiskBook.PAPER].revision == 0
+            deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+            with _observe_startup_route(case) as calls:
+                states = await case.runtime.restore_startup_risk(deadline_ns=deadline)
+            assert calls == ["INITIAL"]
+            assert all(state.status is StateStatus.RESTORED for state in states)
+            assert case.owner._capture_root().books[RiskBook.PAPER].revision == 1
+            after = await case.paper.native_flat_history()
+            assert after.latest == history.latest
+            assert after.financial == history.financial
+            actual = await physical_census(case)
+            assert actual[1][:-1] == census[1]
+            assert len(actual[1]) == len(census[1]) + 1
+            assert actual[2:] == census[2:]
+            assert not case.financial._origin.bound[0].operating_pending
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("damage", ["missing_risk", "root_race"])
+def test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    async def scenario() -> None:
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
+            before = await physical_census(case)
+            root, machine = case.owner._capture_root(), case.owner.machine_snapshot()
+            deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+            expected = (
+                "PAPER_NATIVE_FLAT_ORIGINAL_CURRENT_READ_REQUIRED"
+                if damage == "missing_risk"
+                else "PAPER_INITIAL_STATE_PRISTINE_CURRENT_DAY_REQUIRED"
+            )
+            with (
+                _observe_startup_route(case, damage) as calls,
+                pytest.raises(
+                    (RepositoryConflictError, NativePaperFinancialUnavailableError),
+                    match="^" + expected + "$",
+                ),
+            ):
+                await case.runtime.restore_startup_risk(deadline_ns=deadline)
+            assert calls == ([] if damage == "missing_risk" else ["INITIAL"])
+            assert case.owner._capture_root() is root
+            assert case.owner.machine_snapshot() is machine
+            assert await physical_census(case) == before
+            binding = case.financial._origin.bound[0]
+            assert binding.task is None
+            assert not binding.operating_pending
+            assert not binding.initial_cuts
+            assert not binding.operating_cuts
+            assert not case.owner._works
+            assert not case.paper._native_commits
+
+    asyncio.run(scenario())
+
+
+async def _assert_startup_unchanged(
+    case: InitialCase, before: object, root: object, machine: object
+) -> None:
+    binding = case.financial._origin.bound[0]
+    assert not binding.operating_pending
+    assert not binding.operating_cuts
+    assert binding.task is None
+    assert all(not venue._lock.locked() for venue in binding.venues)
+    assert case.owner._capture_root() is root
+    assert case.owner.machine_snapshot() is machine
+    assert not case.owner._works
+    assert not case.paper._native_commits
+    assert await physical_census(case) == before
+
+
+def test_cancelled_startup_selector_retains_writer_until_original_quiescence(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
+            before = await physical_census(case)
+            root, machine = case.owner._capture_root(), case.owner.machine_snapshot()
+            binding = case.financial._origin.bound[0]
+            deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            wait = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+            with _hold_original_operating_read() as (entered, release, returned):
+                operation = asyncio.create_task(
+                    case.runtime.restore_startup_risk(deadline_ns=deadline)
+                )
+                draining = None
+                try:
+                    try:
+                        await asyncio.wait_for(entered.wait(), wait)
+                    except BaseException:
+                        release.set()
+                        await operation  # Preserve an actual early failure, with no orphan Task.
+                        raise
+                    assert len(binding.operating_pending) == 1
+                    retained, (pending, _witness) = next(iter(binding.operating_pending.items()))
+                    assert pending.caller is operation
+                    assert not returned.is_set()
+                    operation.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await operation
+                    assert pending.revoked
+                    assert not retained.done()
+                    assert binding.task is not None
+                    assert binding.task() is retained
+                    assert all(not venue._lock.locked() for venue in binding.venues)
+                    with pytest.raises(
+                        NativePaperFinancialUnavailableError,
+                        match=r"^PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED$",
+                    ):
+                        await case.runtime.restore_startup_risk(deadline_ns=deadline)
+                    draining = asyncio.create_task(case.financial.quiesce_economic())
+                    await asyncio.sleep(0)
+                    assert not draining.done()
+                finally:
+                    release.set()
+                    if draining is not None:
+                        await asyncio.wait_for(draining, wait)
+                    else:
+                        await asyncio.wait_for(case.financial.quiesce_economic(), wait)
+                await asyncio.wait_for(returned.wait(), wait)
+                outcome = await retained
+                assert type(outcome) is _EconomicOutcome
+                assert outcome.value is None
+                assert type(outcome.error) is NativePaperFinancialUnavailableError
+                assert str(outcome.error) == "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            await _assert_startup_unchanged(case, before, root, machine)
 
     asyncio.run(scenario())
 

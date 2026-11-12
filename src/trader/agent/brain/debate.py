@@ -31,16 +31,21 @@ When that call fails (the answer is absent with its reason, the answer names ano
 symbol, or no answer came by the call's deadline) the next provider of the chain is called, at
 most ``MAX_HOPS`` (2) times; then the role is EXHAUSTED. An ABSTAIN is an answer (no hop); it does
 not count. Calls already issued keep their place in the sequence even when the provider's state
-changed since. FINAL is called apart from the families of the counted RISK answers when its chain
-has another provider (the routing separates RISK from the FINAL SEAT; a FINAL hop must not land on
-the RISK's family either).
+changed since. Once a hop is issued, the call it replaced is SUPERSEDED: an answer to it that
+arrives late is accepted as DATA but never read (no seat, no quote, no vote), so a role holds at
+most one answer per round. FINAL is called apart from the families of the counted RISK answers
+when its chain has another provider (the routing separates RISK from the FINAL SEAT; a FINAL hop
+must not land on the RISK's family either).
 
 EARLY ENDS. After stage 1 without a counted BULL or BEAR answer, and after stage 2 without a
 counted RISK answer, the discussion ends NO_DECISION AI_UNAVAILABLE without calling the later
 roles (the quorum, C22, can no longer be met). After FINAL, ``brain_ensemble.discussion_outcome``
-judges the quorum, the risk veto and the moderator's action over each seat's LATEST answer (a
-round-2 revision replaces the round-1 answer of its seat). A DECIDED outcome is then checked for
-drift (``discussion.drift_outcome``): beyond the threshold it is NO_DECISION STALE_MOVED.
+judges the quorum, the risk veto and the moderator's action over each seat's LATEST COUNTED
+answer: a counted round-2 revision replaces the round-1 answer of its seat, while a round-2
+ABSTAIN or failure leaves the counted round-1 answer standing (the same answer
+``discussion.quote_peers`` shows FINAL, so the moderator reads exactly the answers that vote).
+A DECIDED outcome is then checked for drift (``discussion.drift_outcome``): beyond the threshold
+it is NO_DECISION STALE_MOVED.
 
 DEADLINES. A call of round 1 or 2 is due ``episode.timeout_s.advisor`` (150 s) after it is
 issued, FINAL ``episode.timeout_s.final`` (210 s), never after the episode's deadline
@@ -405,7 +410,14 @@ class _Board:
     answers: Mapping[_Key, RoleAnswer]
     now_ms: int
 
+    def superseded(self, key: _Key) -> bool:
+        """True when a later call of the same round and role was issued (a hop replaced it)."""
+        later = self.order[self.order.index(key) + 1 :]
+        return any(other[:2] == key[:2] for other in later)
+
     def failed(self, key: _Key) -> bool:
+        if self.superseded(key):
+            return True
         answer = self.answers.get(key)
         if answer is not None:
             return not _usable(answer, self.episode)
@@ -424,24 +436,36 @@ class _Board:
                 )
         return _Seat()
 
+    def chosen(self) -> list[tuple[_Key, RoleAnswer]]:
+        """The answers the seats hold: of calls not failed (so never a superseded call's)."""
+        return [
+            (key, self.answers[key])
+            for key in sorted(self.answers, key=_key_order)
+            if not self.failed(key)
+        ]
+
     def counted_in(self, round_no: int, role: Role) -> list[RoleAnswer]:
         return [
             answer
-            for key, answer in sorted(self.answers.items(), key=lambda item: _key_order(item[0]))
+            for key, answer in self.chosen()
             if key[0] == round_no and key[1] is role and _counts(answer, self.episode)
         ]
 
     def latest(self) -> list[RoleAnswer]:
-        """Each seat's latest usable answer (a revision replaces its round-1 answer)."""
-        by_seat: dict[tuple[Role, ProviderId], tuple[int, RoleAnswer]] = {}
-        for key, answer in self.answers.items():
-            if not _usable(answer, self.episode):
+        """Each role's latest COUNTED held answer (a counted revision replaces its round-1
+        answer; a round-2 ABSTAIN does not withdraw it), as ``quote_peers`` shows FINAL."""
+        by_role: dict[Role, tuple[int, RoleAnswer]] = {}
+        held_final: list[RoleAnswer] = []
+        for key, answer in self.chosen():
+            if not _counts(answer, self.episode):
                 continue
-            seat = (key[1], key[2])
-            held = by_seat.get(seat)
+            if key[1] is Role.FINAL:
+                held_final.append(answer)
+                continue
+            held = by_role.get(key[1])
             if held is None or held[0] < key[0]:
-                by_seat[seat] = (key[0], answer)
-        return [answer for _, answer in by_seat.values()]
+                by_role[key[1]] = (key[0], answer)
+        return [answer for _, answer in by_role.values()] + held_final
 
 
 def _key_order(key: _Key) -> tuple[int, int, str]:
@@ -466,11 +490,7 @@ def _order(board: _Board, round_no: int, role: Role, provider: ProviderId) -> Ca
         deadline,
     )
     readable = VISIBILITY[round_no, role].peer_rounds
-    peers = [
-        answer
-        for key, answer in sorted(board.answers.items(), key=lambda item: _key_order(item[0]))
-        if key[0] in readable
-    ]
+    peers = [answer for key, answer in board.chosen() if key[0] in readable]
     material = round_material(
         round_no=round_no,
         role=role,
@@ -573,7 +593,8 @@ def step(
 
     ``calls`` are every call issued so far (in the order they were issued), ``answers`` every
     answer received so far (absent answers with their reason included), ``states`` the routing
-    states now and ``marks`` the drift check's marks now.
+    states now and ``marks`` the drift check's marks now. A late answer to a call a hop already
+    replaced may be given: it is accepted and never read (the module docstring, SUPERSEDED).
 
     Raises:
         ValueError: a call or an answer is not of this episode, is given twice, or an answer has

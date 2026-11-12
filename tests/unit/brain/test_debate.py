@@ -13,6 +13,8 @@ RED (lesson 81):
 * "cap counted with >": ``_capped`` off by one; "dedupe ignores the side flip": ``_deduped``;
 * "LATE at the deadline": ``is_late`` with >=; "drift not checked": ``_drifted`` the identity;
 * "every round's answer votes": ``_Board.latest`` returning every usable answer;
+* "no supersession": ``_Board.superseded`` always False (a late answer after a hop is read);
+* "a round-2 ABSTAIN withdraws": ``_Board.latest`` keeping each seat's latest usable answer;
 * "free text reaches the decision": ``_decide`` reading the advisors' theses.
 """
 
@@ -140,7 +142,15 @@ class Silent:
 
 SILENT: Final = Silent()
 
-type Reply = AdvisorV1 | DecisionV1 | BrainReason | Silent
+
+@dataclass(frozen=True, slots=True)
+class Late:
+    """A script entry: silent until a hop replaced the call, then ``reply`` arrives late."""
+
+    reply: AdvisorV1 | DecisionV1
+
+
+type Reply = AdvisorV1 | DecisionV1 | BrainReason | Silent | Late
 type Script = Mapping[tuple[int, Role, ProviderId], Reply]
 type States = Mapping[ProviderId, SeatState]
 
@@ -210,6 +220,7 @@ def drive(
     orders: list[CallOrder] = []
     answers: list[RoleAnswer] = []
     pendings: list[Pending] = []
+    held: list[tuple[RoleCall, AdvisorV1 | DecisionV1]] = []
     now = start_ms
     for index in range(64):
         result = step(
@@ -232,8 +243,15 @@ def drive(
                 given.get((call.round_no, call.role, call.provider), default_reply(call.role)),
                 thesis,
             )
-            if not isinstance(reply, Silent):
+            if isinstance(reply, Late):
+                held.append((call, reply.reply))
+            elif not isinstance(reply, Silent):
                 answers.append(answer_of(call, reply))
+        for call, late in list(held):
+            after = calls[calls.index(call) + 1 :]
+            if any((c.round_no, c.role) == (call.round_no, call.role) for c in after):
+                held.remove((call, late))  # the hop was issued: the old brain answers now
+                answers.append(answer_of(call, late))
         if not result.orders:
             now = result.wake_ms
     raise AssertionError("the discussion did not end")
@@ -456,6 +474,65 @@ def test_final_exhausted_is_no_decision_never_an_invented_decision() -> None:
     assert trace.outcome.kind is OutcomeKind.NO_DECISION
     assert trace.outcome.reason is NoDecisionReason.AI_UNAVAILABLE
     assert trace.outcome.action is None
+
+
+def _late_answers_after_a_hop_are_ignored() -> bool:
+    """True when an answer a brain gives only after a hop replaced it is never read: FINAL
+    (claude late, codex seated, one moderator), BULL (agy late, grok holds the one BULL seat in
+    the votes and in RISK's material) and RISK (agy's late NONE never relieves codex's
+    BLOCKING). Each late answer is really delivered to the engine."""
+    try:
+        final = drive({(3, Role.FINAL, P.CLAUDE_CLI): Late(ruling("NO_TRADE"))})
+        bull = drive({(1, Role.BULL, P.AGY_CLI): Late(advice("BULL"))})
+        risk = drive(
+            {
+                (1, Role.RISK, P.AGY_CLI): Late(advice("RISK", "HOLD")),
+                (1, Role.RISK, P.CODEX_CLI): advice("RISK", "HOLD", "BLOCKING"),
+            },
+            episode=ONE_ROUND,
+        )
+    except ValueError:  # "two FINAL answers count": the engine crashed instead of ending
+        return False
+    delivered = all(
+        any((a.role, a.provider) == seat and a.answer is not None for a in trace.answers)
+        for trace, seat in (
+            (final, (Role.FINAL, P.CLAUDE_CLI)),
+            (bull, (Role.BULL, P.AGY_CLI)),
+            (risk, (Role.RISK, P.AGY_CLI)),
+        )
+    )
+    risk_order = next(o for o in bull.orders if (o.call.round_no, o.call.role) == (1, Role.RISK))
+    quoted_bulls = [q for q in risk_order.material.peers or () if q.role is Role.BULL]
+    veto = risk.outcome.veto
+    return (
+        delivered
+        and final.seated(3, Role.FINAL) == [P.CLAUDE_CLI, P.CODEX_CLI]
+        and final.outcome.final is not None
+        and final.outcome.final.provider is P.CODEX_CLI
+        and final.outcome.action is DecisionAction.ENTER_LONG
+        and bull.seated(1, Role.BULL) == [P.AGY_CLI, P.GROK_CLI]
+        and [v.provider for v in bull.outcome.votes if v.role is Role.BULL] == [P.GROK_CLI]
+        and len(quoted_bulls) == 1
+        and bull.seated(2, Role.BULL) == [P.GROK_CLI]
+        and risk.seated(1, Role.RISK) == [P.AGY_CLI, P.CODEX_CLI]
+        and (risk.outcome.action, risk.outcome.source)
+        == (DecisionAction.NO_TRADE, DecisionSource.SYSTEM)
+        and veto is not None
+        and veto.relieved_by is None
+    )
+
+
+def test_a_late_answer_after_a_hop_is_never_read() -> None:
+    assert _late_answers_after_a_hop_are_ignored()
+
+
+def test_no_supersession_mutant_turns_the_late_answer_control_red(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Mutation "no supersession": a call a hop replaced still holds its seat."""
+    assert _late_answers_after_a_hop_are_ignored()
+    monkeypatch.setattr(debate._Board, "superseded", lambda _board, _key: False)
+    assert not _late_answers_after_a_hop_are_ignored()
 
 
 # --- separation rules -----------------------------------------------------------------------------
@@ -778,6 +855,58 @@ def test_every_rounds_answer_voting_turns_the_revision_control_red(
 
     monkeypatch.setattr(debate._Board, "latest", every)
     assert not _revision_replaces_round_one()
+
+
+ROUND_ONE_SEATS: Final = {Role.BULL: P.AGY_CLI, Role.BEAR: P.CLAUDE_CLI, Role.RISK: P.AGY_CLI}
+
+
+def _round_two_abstain_keeps_the_counted_answer() -> bool:
+    """True when a round-2 ABSTAIN (RISK; then both BULL and BEAR) leaves the counted round-1
+    answer of its seat standing in the outcome exactly as FINAL's material quotes it, and the
+    discussion decides on it (FINAL reads only answers that vote)."""
+    risk = drive({(2, Role.RISK, P.AGY_CLI): advice("RISK", "ABSTAIN")})
+    sides = drive(
+        {
+            (2, Role.BULL, P.AGY_CLI): advice("BULL", "ABSTAIN"),
+            (2, Role.BEAR, P.CLAUDE_CLI): advice("BEAR", "ABSTAIN"),
+        }
+    )
+    for trace, roles in ((risk, (Role.RISK,)), (sides, (Role.BULL, Role.BEAR))):
+        final_order = next(o for o in trace.orders if o.call.role is Role.FINAL)
+        quoted = {(q.role, q.round_no) for q in final_order.material.peers or ()}
+        for role in roles:
+            first = request_id_of(EPISODE_ID, role, ROUND_ONE_SEATS[role], 0, round_no=1)
+            votes = [v.request_id for v in trace.outcome.votes if v.role is role]
+            if votes != [first] or (role, 1) not in quoted or (role, 2) in quoted:
+                return False
+        if (trace.outcome.kind, trace.outcome.action) != (
+            OutcomeKind.DECIDED,
+            DecisionAction.ENTER_LONG,
+        ):
+            return False
+    return True
+
+
+def test_a_round_two_abstain_leaves_the_round_one_answer_standing() -> None:
+    assert _round_two_abstain_keeps_the_counted_answer()
+
+
+def test_abstain_withdrawing_mutant_turns_the_abstain_control_red(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Mutation "a round-2 ABSTAIN withdraws": each seat's latest usable answer votes."""
+    assert _round_two_abstain_keeps_the_counted_answer()
+
+    def latest_usable(board: debate._Board) -> list[RoleAnswer]:
+        by_seat: dict[tuple[Role, ProviderId], tuple[int, RoleAnswer]] = {}
+        for key, answer in board.chosen():
+            held = by_seat.get((key[1], key[2]))
+            if debate._usable(answer, board.episode) and (held is None or held[0] < key[0]):
+                by_seat[key[1], key[2]] = (key[0], answer)
+        return [answer for _, answer in by_seat.values()]
+
+    monkeypatch.setattr(debate._Board, "latest", latest_usable)
+    assert not _round_two_abstain_keeps_the_counted_answer()
 
 
 # --- free text never changes a decision -----------------------------------------------------------

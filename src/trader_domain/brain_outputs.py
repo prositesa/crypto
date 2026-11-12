@@ -103,6 +103,11 @@ ITEM_MAX: Final = 200
 """Brain plan task B2: a free-text list item (and a short condition or reason) at 200."""
 LIST_MAX: Final = 8
 """Brain plan task B2: a free-text list holds at most 8 items."""
+CRITIQUE_REASON_MAX: Final = 300
+"""Brain plan task B9: the reason of an advisor's critique of a peer is at most 300 characters."""
+FIRST_ROUND: Final = 1
+LAST_ROUND: Final = 2
+"""Brain plan task B9: an advisor answers in round 1 (blind) or round 2 (critiques its peers)."""
 PRICE_TEXT_MAX: Final = 32
 """Quant schemas: a decimal price string is at most 32 characters."""
 RATIO_TEXT_MAX: Final = 16
@@ -443,6 +448,9 @@ def _ratio_or_empty(value: str) -> str:
 ThesisText = Annotated[StrictStr, Field(max_length=THESIS_MAX), BeforeValidator(_clean_text)]
 RationaleText = Annotated[StrictStr, Field(max_length=RATIONALE_MAX), BeforeValidator(_clean_text)]
 ItemText = Annotated[StrictStr, Field(max_length=ITEM_MAX), BeforeValidator(_clean_text)]
+ReasonText = Annotated[
+    StrictStr, Field(max_length=CRITIQUE_REASON_MAX), BeforeValidator(_clean_text)
+]
 PriceText = Annotated[
     StrictStr,
     Field(max_length=PRICE_TEXT_MAX),
@@ -661,8 +669,29 @@ class ForecastV1(OutputModel):
 # --- brain.advisor.v1 ---------------------------------------------------------------------------
 
 
+class Critique(OutputModel):
+    """An advisor's verdict on one peer answer it read in round 2 (brain plan task B9).
+
+    ``ref`` is the peer's label in ``peer_answers`` (one of ``AdvisorV1.peer_refs``); ``agree``
+    is the structured verdict; ``reason`` is free text, so ``structured_view`` leaves it out.
+    """
+
+    free_text: ClassVar[frozenset[str]] = frozenset({"reason"})
+
+    ref: RefText
+    agree: StrictBool
+    reason: ReasonText
+
+
 class AdvisorV1(OutputModel):
-    """``brain.advisor.v1``: one advisor's view of one candidate symbol."""
+    """``brain.advisor.v1``: one advisor's view of one candidate symbol.
+
+    Brain plan task B9 APPENDS ``round``, ``peer_refs`` and ``critiques`` (after B2's fields).
+    Their defaults are a round-1 answer (round 1, no peer, no critique), so an answer written
+    before the append still validates; the portable schema lists them as required, like every
+    other property, so a CLI always states them. A round-1 answer names no peer and critiques
+    nothing; every critique is of a named peer; peers and critiqued peers are each unique.
+    """
 
     free_text: ClassVar[frozenset[str]] = frozenset({"thesis"})
 
@@ -682,6 +711,9 @@ class AdvisorV1(OutputModel):
     scenarios: Annotated[tuple[Scenario, ...], Field(max_length=MAX_SCENARIOS)]
     portfolio_effect: PortfolioEffect
     data_used: DataUsed
+    round: Annotated[StrictInt, Field(ge=FIRST_ROUND, le=LAST_ROUND)] = FIRST_ROUND
+    peer_refs: Annotated[tuple[RefText, ...], Field(max_length=LIST_MAX)] = ()
+    critiques: Annotated[tuple[Critique, ...], Field(max_length=LIST_MAX)] = ()
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -690,7 +722,26 @@ class AdvisorV1(OutputModel):
         directional = self.stance in {Stance.LONG, Stance.SHORT}
         if directional and not (self.target and self.invalidation.price):
             raise ValueError("a LONG or SHORT stance has a target and an invalidation.price")
+        fault = _critique_fault(self)
+        if fault is not None:
+            raise ValueError(fault)
         return self
+
+
+def _critique_fault(answer: AdvisorV1) -> str | None:
+    """What is wrong with the B9 critique fields of ``answer``, or None."""
+    critiqued = [critique.ref for critique in answer.critiques]
+    return _first_fault(
+        (
+            (
+                answer.round != FIRST_ROUND or not (answer.peer_refs or answer.critiques),
+                "a round 1 answer has no peer_refs and no critiques",
+            ),
+            (len(set(answer.peer_refs)) == len(answer.peer_refs), "each peer_ref is unique"),
+            (len(set(critiqued)) == len(critiqued), "each peer is critiqued at most once"),
+            (set(critiqued) <= set(answer.peer_refs), "each critique ref is one of peer_refs"),
+        )
+    )
 
 
 # --- brain.decision.v1 --------------------------------------------------------------------------
@@ -1162,6 +1213,11 @@ def _advisor_schema() -> dict[str, object]:
                 "NOT_APPLICABLE", "REDUCES", "NEUTRAL", "ADDS", "CONCENTRATES"
             ),
             data_used=_array(_text(40), max_items=12),
+            round=_integer(1, 2),
+            peer_refs=_array(_text(40), max_items=8),
+            critiques=_array(
+                _closed(ref=_text(40), agree=_boolean(), reason=_text(300)), max_items=8
+            ),
         ),
     )
 

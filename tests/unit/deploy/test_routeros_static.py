@@ -3,9 +3,13 @@
 """FN33 static rules over RouterOS script TEXT, proven on synthetic controls only.
 
 The RouterOS kit itself (deploy/router/routeros/*.rsc and its README) is NOT delivered and NOT
-accepted by this file: it waits for SI9 and the user's RS0 readings. While that directory is
+accepted by this file: it waits for SI9, SI14 and the user's RS0 readings. While that directory is
 absent the last test asserts exactly that absence; the day the kit lands the same test applies
 every rule below to it. Nothing here runs a script, reaches a router or proves RouterOS syntax.
+
+The kit is the six FN33 scripts (P17 plan FN33), sbox.rsc (SI9, si-design :2104), workshop.rsc
+(SI14, si-design :2274) and the README, all under deploy/router/routeros; a kit directory without
+one of them is a KIT_FILE_MISSING finding, never a pass.
 
 Rules (P17 plan FN33 "Static tests" and AMENDMENT 3 FN33). Each takes text and returns a tuple
 of ``(code, line)`` findings; line 0 means the whole text:
@@ -13,18 +17,25 @@ of ``(code, line)`` findings; line 0 means the whole text:
 * ``rule_well_formed``: quotes and groups balance (the other rules rely on that parse);
 * ``rule_script_policy``: every ``/system/script add|set`` carrying ``source=`` carries ``policy=``;
 * ``rule_show_sensitive``: no ``show-sensitive``;
-* ``rule_file_nvme1``: no ``/file`` operation naming nvme1 (one finding per line);
+* ``rule_file_nvme1``: no ``/file`` operation names nvme1, directly or through a variable (one
+  finding per line); how a name is read under /file is in the rule's docstring;
 * ``rule_ip_literal``, ``rule_secret_value``, ``rule_email_address``: no IPv4/IPv6 literal, token,
   password value or e-mail address (matches end at token boundaries); a secret-named value may be
   a $variable, a <placeholder>, an empty string, or a [...] or (...) expression read whole that
-  holds no quoted literal;
+  holds no quoted literal other than an empty string;
 * ``rule_start_order`` / ``rule_stop_order``: trader-sbox, trader-vps, trader-brain,
   trader-workshop and the exact reverse;
 * ``rule_container_add``: every container add is named and carries ``start-on-boot=no``; the two
   new containers also carry ``restart-policy=on-failure``;
-* ``rule_container_set``: no ``/container set`` gives start-on-boot any value but ``no``, nor a new
-  container a restart-policy other than ``on-failure``; the target of a set is every trader-*
-  name in it, and a set naming none ([find], $variable, number) counts as reaching a new one.
+* ``rule_container_set``: no ``/container set`` gives start-on-boot any value but ``no``, nor a
+  container that may be new a restart-policy other than ``on-failure``. Only ONE target that is a
+  plain name equality on an existing container (``trader-vps`` or ``[find where name=trader-vps]``,
+  quoted or not) cannot reach a new one; every other target (a negation, pattern, regex, set
+  operator, or/and/not, [find], $variable, number, several targets) may, fail-closed;
+* ``rule_sbox_add`` / ``rule_workshop_add`` (sbox.rsc / workshop.rsc only): the file creates its
+  new container exactly once, named, with ``start-on-boot=no`` and ``restart-policy=on-failure``
+  (AMENDMENT 3 :1949, si-design :313 and :3016), so the add and set rules above cannot pass
+  vacuously on a kit that never creates the container.
 
 Statements are read with their menu. A line that starts with ``/`` sets the menu for the relative
 lines after it in the same group. Every {...}, [...] and (...) group is read in the menu of the
@@ -43,13 +54,21 @@ Known limits:
   not in the root menu the script later runs in;
 * an unquoted value of a secret-named ``:local``/``:global``/``:set`` and a ``/container/envs``
   ``value=`` whose ``key=`` names a secret are not flagged; a [...] or (...) value is read only to
-  the end of its line; lowercase hex digests are not treated as tokens.
+  the end of its line, and an unquoted word inside it is read as part of the expression, not as a
+  literal; lowercase hex digests are not treated as tokens;
+* ``rule_file_nvme1`` is fail-closed and coarse: a ':' command or expression that names nvme1 is
+  a finding even when it only logs or stores it, if it is read in the /file menu (also the menu a
+  ``/file ...`` command line leaves, see the menu limit above) or runs a /file command anywhere
+  inside it; a variable may hold nvme1 in a scope wider than RouterOS gives it (a :local in the
+  whole statement around it, a :global or :set name in the whole text). A value reached through a
+  function call, :parse, :execute, an array element or another script is not traced.
 """
 
 from __future__ import annotations
 
 import inspect
 import ipaddress
+import itertools
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -62,18 +81,23 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[3]
 KIT_RELATIVE = "deploy/router/routeros"
+# Sorted, as discover_kit returns them: the six FN33 scripts (P17 plan :1565) plus sbox.rsc (SI9,
+# si-design :2104) and workshop.rsc (SI14, si-design :2274), which create the two new containers.
 KIT_SCRIPTS = (
     "alert.rsc",
+    "sbox.rsc",
     "start-trader.rsc",
     "stop-trader.rsc",
     "upgrade.rsc",
     "ups.rsc",
     "watch.rsc",
+    "workshop.rsc",
 )
 KIT_README = "README.md"
 START_ORDER = ("trader-sbox", "trader-vps", "trader-brain", "trader-workshop")
 STOP_ORDER = ("trader-workshop", "trader-brain", "trader-vps", "trader-sbox")
 NEW_CONTAINERS = frozenset({"trader-sbox", "trader-workshop"})
+NEW_CONTAINER_FILES = {"trader-sbox": "sbox.rsc", "trader-workshop": "workshop.rsc"}
 
 Finding = tuple[str, int]
 KitFinding = tuple[str, str, int]
@@ -82,7 +106,14 @@ _GROUPS = {"{": "}", "[": "]", "(": ")"}
 _SECRET_WORDS = r"(?:password|passwd|passphrase|secret|token|private-key|api-key)"
 _SHOW_SENSITIVE = re.compile(r"(?<![\w-])show-sensitive(?![\w-])")
 _NVME1 = re.compile(r"(?<![0-9A-Za-z])nvme1(?![0-9A-Za-z])")
-_TRADER_NAME = re.compile(r"(?<![\w-])(trader-[a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-])")
+_TRADER_NAME = re.compile(r"(?<![\w-])(?P<name>trader-[a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-])")
+# One set target that is a plain name equality: [find name=X] or [find where name=X], X quoted or
+# not. A negation, pattern, regex, set operator or a second condition does not match.
+_PLAIN_FIND = re.compile(
+    r"""\[\s*find\s+(?:where\s+)?name=("?)(?P<name>trader-[a-z0-9]+(?:-[a-z0-9]+)*)\1\s*\]"""
+)
+_VARIABLE = re.compile(r"\$(?P<name>[A-Za-z0-9_]+)")
+_ASSIGNING = frozenset({":local", ":global", ":set", ":foreach"})
 _IPV4 = re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?!\w|\.\d)")
 _IPV6 = re.compile(r"(?<![0-9A-Za-z:.])[0-9A-Fa-f:]*:[0-9A-Fa-f:.]*[0-9A-Fa-f:](?![0-9A-Za-z:])")
 _EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?![\w-])")
@@ -118,7 +149,8 @@ class Statement:
     """One command; ``head`` is its menu path and verb, with the inherited menu in front.
 
     A statement whose first word is not a plain word (an expression that starts with a group, a
-    quoted string or a $variable) runs no menu command: its head is empty.
+    quoted string or a $variable) runs no menu command: its head is empty. ``menu`` is the menu
+    the statement is read in (what a relative head is put behind).
     """
 
     line: int
@@ -126,9 +158,18 @@ class Statement:
     head: tuple[str, ...]
     words: tuple[Word, ...]
     raw: str
+    menu: tuple[str, ...]
+
+    @property
+    def end(self) -> int:
+        return self.offset + len(self.raw)
 
     def values(self, key: str) -> tuple[str, ...]:
         return tuple(word.value for word in self.words if word.key == key)
+
+    def keeps_menu(self) -> bool:
+        """A ':' command or an expression: it runs no menu command of its own."""
+        return not self.head or self.head[0].startswith(":")
 
 
 def _head(words: tuple[Word, ...]) -> tuple[str, ...]:
@@ -165,6 +206,7 @@ class _Scanner:
         self.pos = 0
         self.line = 1
         self.statements: list[Statement] = []
+        self.comments: list[tuple[int, int]] = []
         self.errors: list[Finding] = []
         self._block("", ())
 
@@ -179,13 +221,16 @@ class _Scanner:
                 self.pos += 1
             elif char == "#":
                 end = text.find("\n", self.pos)
-                self.pos = len(text) if end < 0 else end
+                end = len(text) if end < 0 else end
+                self.comments.append((self.pos, end))
+                self.pos = end
             else:
                 context = self._statement(closer, context)
 
     def _statement(self, closer: str, context: tuple[str, ...]) -> tuple[str, ...]:
         start = self.pos
         line = self.line
+        menu = context
         words = self._words(closer, context)
         if not words:
             return context
@@ -194,7 +239,8 @@ class _Scanner:
         if first.startswith("/"):
             context = own
         head = context + own if own and not first.startswith(("/", ":")) else own
-        self.statements.append(Statement(line, start, head, words, self.text[start : self.pos]))
+        raw = self.text[start : self.pos]
+        self.statements.append(Statement(line, start, head, words, raw, menu))
         return context
 
     def _quoted(self) -> str:
@@ -335,16 +381,107 @@ def rule_show_sensitive(text: str) -> tuple[Finding, ...]:
     return tuple(found)
 
 
-def rule_file_nvme1(text: str) -> tuple[Finding, ...]:
-    # '/file/remove [find where name~"nvme1/x"]' holds two /file statements on one line (the
-    # command and the find read in its menu): one finding per line.
-    return tuple(
-        dict.fromkeys(
-            ("FILE_OPERATION_ON_NVME1", statement.line)
-            for statement in _statements(text)
-            if statement.head[:1] == ("file",) and _NVME1.search(statement.raw)
-        )
+def _parent_span(child: Statement, statements: list[Statement], size: int) -> tuple[int, int]:
+    """The span of the innermost statement around ``child``; the whole text at the top level."""
+    parents = [
+        statement
+        for statement in statements
+        if statement.offset < child.offset and child.end <= statement.end
+    ]
+    if not parents:
+        return (0, size)
+    parent = max(parents, key=lambda statement: statement.offset)
+    return (parent.offset, parent.end)
+
+
+def _holds_nvme1_at(spans: list[tuple[str, int, int]], name: str, position: int) -> bool:
+    return any(name == held and start <= position < end for held, start, end in spans)
+
+
+def _nvme1_variables(statements: list[Statement], size: int) -> list[tuple[str, int, int]]:
+    """``(name, start, end)``: where a variable may hold a value naming nvme1.
+
+    The value is the in= value of a :foreach (held inside that statement), or the whole
+    :local/:global/:set statement (a :local is held in the statement around it, a :global or
+    :set name in the whole text). A value naming a variable that may hold nvme1 there is
+    tainted in turn, until nothing changes.
+    """
+    assignments: list[tuple[str, int, str, tuple[int, int]]] = []
+    for statement in statements:
+        words = statement.words
+        if len(words) < 2 or words[0].text not in _ASSIGNING:  # the verb and the name
+            continue
+        if words[0].text == ":foreach":
+            value = " ".join(statement.values("in"))
+            scope = (statement.offset, statement.end)
+        elif words[0].text == ":local":
+            value = statement.raw
+            scope = _parent_span(statement, statements, size)
+        else:
+            value = statement.raw
+            scope = (0, size)
+        assignments.append((words[1].text.lstrip("$"), statement.offset, value, scope))
+    spans: list[tuple[str, int, int]] = []
+    changed = True
+    while changed:
+        changed = False
+        for name, offset, value, (start, end) in assignments:
+            if (name, start, end) in spans:
+                continue
+            used = _VARIABLE.findall(value)
+            through = any(_holds_nvme1_at(spans, other, offset) for other in used)
+            if _NVME1.search(value) or through:
+                spans.append((name, start, end))
+                changed = True
+    return spans
+
+
+def _runs_file_command(outer: Statement, statements: list[Statement]) -> bool:
+    """A /file command is written anywhere inside ``outer`` (its groups and bodies included)."""
+    return any(
+        item.head[:1] == ("file",) and outer.offset <= item.offset < outer.end
+        for item in statements
     )
+
+
+def rule_file_nvme1(text: str) -> tuple[Finding, ...]:
+    """No /file operation names nvme1, directly or through a variable; one finding per line.
+
+    A name (nvme1, or a $variable that may hold it there) outside comments is read under /file
+    when a /file command is around it, or when the statements directly around it (up to the
+    first menu command) are ':' commands and expressions that are read in the /file menu or whose
+    outermost one runs a /file command: ``/file`` then ``:foreach f in=[find] do={ :if ([get $f
+    name] ~ "nvme1") do={ remove $f } }``, or the same loop under the root menu with /file find,
+    /file get and /file remove. A menu command directly around the name reads it in its own menu,
+    so ``:if ([:len [/disk find where slot="nvme1"]] = 0)`` under /file is not a finding.
+    """
+    scanner = _Scanner(text)
+    statements = scanner.statements
+    spans = _nvme1_variables(statements, len(text))
+    names = [match.start() for match in _NVME1.finditer(text)]
+    names += [
+        match.start()
+        for match in _VARIABLE.finditer(text)
+        if _holds_nvme1_at(spans, match.group("name"), match.start())
+    ]
+    found: dict[Finding, None] = {}
+    for position in sorted(names):
+        if any(start <= position < end for start, end in scanner.comments):
+            continue
+        around = sorted(
+            (item for item in statements if item.offset <= position < item.end),
+            key=lambda item: item.offset,
+            reverse=True,
+        )
+        file_command = any(statement.head[:1] == ("file",) for statement in around)
+        # The ':' commands and expressions directly around the name, innermost first.
+        chain = list(itertools.takewhile(Statement.keeps_menu, around))
+        file_expression = bool(chain) and (
+            chain[0].menu[:1] == ("file",) or _runs_file_command(chain[-1], statements)
+        )
+        if file_command or file_expression:
+            found["FILE_OPERATION_ON_NVME1", text.count("\n", 0, position) + 1] = None
+    return tuple(found)
 
 
 def rule_ip_literal(text: str) -> tuple[Finding, ...]:
@@ -423,13 +560,15 @@ def _container_order(
     for statement in _statements(text):
         if statement.head[:2] != ("container", verb):
             continue
+        if position == len(expected):
+            return ((code, statement.line),)  # a statement after the last expected one
         match = _TRADER_NAME.search(statement.raw)
         name = match.group(1) if match else ""
-        if position >= len(expected) or name != expected[position]:
+        if name != expected[position]:
             return ((code, statement.line),)
         position += 1
         last = statement.line
-    return () if position == len(expected) else ((code, last),)
+    return () if position == len(expected) else ((code, last),)  # the text stops too early
 
 
 def rule_start_order(text: str) -> tuple[Finding, ...]:
@@ -457,6 +596,27 @@ def rule_container_add(text: str) -> tuple[Finding, ...]:
     return tuple(found)
 
 
+def _only_an_existing_container(statement: Statement) -> bool:
+    """True only when a ``/container set`` targets ONE existing container by a plain name.
+
+    The target is the menu words after the verb, the unkeyed words and ``numbers=``. It must be
+    one item: a bare trader-* name or ``[find (where) name=X]``, X quoted or not, outside
+    NEW_CONTAINERS. Every other target may reach a new container: fail-closed.
+    """
+    lead = 0
+    for word in statement.words:
+        if word.key is not None or not word.plain or word.text.startswith("$"):
+            break
+        lead += 1
+    unkeyed = tuple(word.text for word in statement.words[lead:] if word.key is None)
+    target = statement.head[2:] + unkeyed + statement.values("numbers")
+    if len(target) != 1:
+        return False
+    match = _TRADER_NAME.fullmatch(target[0]) or _PLAIN_FIND.fullmatch(target[0])
+    name = match.group("name") if match else None
+    return name is not None and name not in NEW_CONTAINERS
+
+
 def rule_container_set(text: str) -> tuple[Finding, ...]:
     """A later set keeps the AMENDMENT 3 flags: start-on-boot no, new containers on-failure."""
     found: list[Finding] = []
@@ -466,14 +626,40 @@ def rule_container_set(text: str) -> tuple[Finding, ...]:
         boot = statement.values("start-on-boot")
         if boot and boot != ("no",):
             found.append(("CONTAINER_SET_START_ON_BOOT", statement.line))
-        # The target is every trader-* name in the set; a set naming none ([find], $c, a
-        # number) may reach a new container.
-        names = set(_TRADER_NAME.findall(statement.raw))
-        reaches_new = bool(names & NEW_CONTAINERS) or not names
+        reaches_new = not _only_an_existing_container(statement)
         policy = statement.values("restart-policy")
         if policy and policy != ("on-failure",) and reaches_new:
             found.append(("CONTAINER_SET_RESTART_POLICY", statement.line))
     return tuple(found)
+
+
+def _new_container_add(text: str, name: str) -> tuple[Finding, ...]:
+    """The owning file creates ``name`` exactly once, with start-on-boot=no and on-failure.
+
+    AMENDMENT 3 FN33 (P17 :1949, si-design :3016) with the file rows si-design :2104 (sbox.rsc)
+    and :2274 (workshop.rsc). A sub-menu add (/container/mounts/add) is not a creation.
+    """
+    adds = [
+        statement
+        for statement in _statements(text)
+        if statement.head[:2] == ("container", "add") and statement.values("name")[-1:] == (name,)
+    ]
+    if not adds:
+        return (("NEW_CONTAINER_ADD_MISSING", 0),)
+    if len(adds) > 1:
+        return (("NEW_CONTAINER_ADD_REPEATED", adds[1].line),)
+    add = adds[0]
+    if (add.values("start-on-boot"), add.values("restart-policy")) != (("no",), ("on-failure",)):
+        return (("NEW_CONTAINER_ADD_FLAGS", add.line),)
+    return ()
+
+
+def rule_sbox_add(text: str) -> tuple[Finding, ...]:
+    return _new_container_add(text, "trader-sbox")
+
+
+def rule_workshop_add(text: str) -> tuple[Finding, ...]:
+    return _new_container_add(text, "trader-workshop")
 
 
 TEXT_RULES = (rule_ip_literal, rule_secret_value, rule_email_address)
@@ -489,11 +675,16 @@ SCRIPT_RULES = (
 
 
 def rules_for(name: str) -> tuple[Callable[[str], tuple[Finding, ...]], ...]:
-    """The rules of one kit file: text rules for the README, script rules plus its order rule."""
+    """The rules of one kit file: text rules for the README, script rules plus its own rule."""
     if name == KIT_README:
         return TEXT_RULES
-    order = {"start-trader.rsc": (rule_start_order,), "stop-trader.rsc": (rule_stop_order,)}
-    return SCRIPT_RULES + order.get(name, ())
+    own = {
+        "start-trader.rsc": (rule_start_order,),
+        "stop-trader.rsc": (rule_stop_order,),
+        "sbox.rsc": (rule_sbox_add,),
+        "workshop.rsc": (rule_workshop_add,),
+    }
+    return SCRIPT_RULES + own.get(name, ())
 
 
 def discover_kit(root: Path) -> tuple[Path, ...]:
@@ -652,12 +843,50 @@ def _swapped(text: str, first: str, second: str) -> str:
     return text.replace(first, "\0").replace(second, first).replace("\0", second)
 
 
+def _replaced(text: str, old: str, new: str) -> str:
+    """``text`` with its one ``old`` fragment replaced (the fragment must be unique)."""
+    assert text.count(old) == 1, old
+    return text.replace(old, new)
+
+
+def _line_of(text: str, fragment: str) -> int:
+    """The line where the one ``fragment`` of ``text`` starts."""
+    assert text.count(fragment) == 1, fragment
+    return text[: text.index(fragment)].count("\n") + 1
+
+
+def _owned(
+    name: str,
+    rule: Callable[[str], tuple[Finding, ...]],
+    code: str,
+    hostile: str,
+    mutation: tuple[str, str],
+    *,
+    line: int = 0,
+    via: Callable[..., Any] | None = _new_container_add,
+) -> Control:
+    """A control of a new container's own add rule: healthy is HEALTHY_SCRIPTS, edited."""
+    return Control(name, rule, HEALTHY_SCRIPTS, hostile, ((code, line),), mutation, via)
+
+
 _POLICY_MUTATION = ('"policy" not in keys', '"policy" in keys')
 _SECRET_MUTATION = ("not _secret_allowed(", "_secret_allowed(")
 _START_MUTATION = ("START_ORDER,", "STOP_ORDER,")
 _STOP_MUTATION = ("STOP_ORDER,", "START_ORDER,")
 # A group starts from the root menu again: the defect the r1d re-review measured.
 _GROUP_RESET = ("self._block(_GROUPS[opener], context)", "self._block(_GROUPS[opener], ())")
+# A relative statement is no longer put behind the menu it is read in.
+_MENU_DROPPED = (
+    'head = context + own if own and not first.startswith(("/", ":")) else own',
+    "head = own",
+)
+_SBOX_ADD = '/container/add name="trader-sbox"'
+_SBOX_ADD_REST = " file=nvme1/trader-sbox.tar root-dir=nvme1/sbox/root \\\n"
+_SBOX_ADD_FLAGS = "    start-on-boot=no restart-policy=on-failure logging=yes\n"
+_WORKSHOP_ADD = (
+    '/container add name=trader-workshop root-dir=nvme1/workshop/root start-on-boot="no" \\\n'
+    "    restart-policy=on-failure\n"
+)
 
 CONTROLS = (
     _appended(
@@ -665,21 +894,24 @@ CONTROLS = (
         rule_well_formed,
         "UNTERMINATED_QUOTE",
         '/log info "never closed',
-        ("_Scanner(text).errors", "_Scanner(text).errors[:0]"),
+        ('self.errors.append(("UNTERMINATED_QUOTE", opened))', "pass"),
+        via=_Scanner,
     ),
     _appended(
         "group",
         rule_well_formed,
         "UNBALANCED_GROUP",
         ":if (true) do={ /log info x",
-        ("_Scanner(text).errors", "_Scanner(text).errors[:0]"),
+        ('self.errors.append(("UNBALANCED_GROUP", opened))', "pass"),
+        via=_Scanner,
     ),
     _appended(
         "stray-closer",
         rule_well_formed,
         "UNBALANCED_GROUP",
         "/log info x }",
-        ("_Scanner(text).errors", "_Scanner(text).errors[:0]"),
+        ('self.errors.append(("UNBALANCED_GROUP", self.line))', "pass"),
+        via=_Scanner,
     ),
     _appended(
         "policy-add",
@@ -717,15 +949,16 @@ CONTROLS = (
         rule_file_nvme1,
         "FILE_OPERATION_ON_NVME1",
         '/file/remove [find where name~"nvme1/vps/old"]',
-        ('== ("file",)', '!= ("file",)'),
+        ('any(statement.head[:1] == ("file",) for statement in around)', "False"),
     ),
     _appended(
         "file-nvme1-under-menu",
         rule_file_nvme1,
         "FILE_OPERATION_ON_NVME1",
         "/file\nremove nvme1/test/old.tar",
-        ('== ("file",)', '!= ("file",)'),
+        _MENU_DROPPED,
         at=1,
+        via=_Scanner,
     ),
     _appended(
         "file-nvme1-in-foreach-find",
@@ -735,6 +968,31 @@ CONTROLS = (
         _GROUP_RESET,
         at=1,
         via=_Scanner,
+    ),
+    _appended(
+        "file-nvme1-in-condition",
+        rule_file_nvme1,
+        "FILE_OPERATION_ON_NVME1",
+        '/file\n:foreach f in=[find] do={ :if ([get $f name] ~ "nvme1") do={ remove $f } }',
+        ("file_expression = bool(chain)", "file_expression = False and bool(chain)"),
+        at=1,
+    ),
+    _appended(
+        "file-nvme1-through-variable",
+        rule_file_nvme1,
+        "FILE_OPERATION_ON_NVME1",
+        ':local old "nvme1/vps/old.tar"\n/file/remove $old',
+        ('if _holds_nvme1_at(spans, match.group("name"), match.start())', "if False"),
+        at=1,
+    ),
+    _appended(
+        "file-nvme1-through-two-variables",
+        rule_file_nvme1,
+        "FILE_OPERATION_ON_NVME1",
+        ':local base "nvme1"\n:local old ($base . "/vps/old.tar")\n/file/remove $old',
+        ("through = any(", "through = False and any("),
+        at=2,
+        via=_nvme1_variables,
     ),
     _appended(
         "ipv4",
@@ -808,7 +1066,8 @@ CONTROLS = (
         HEALTHY_START,
         HEALTHY_START.rsplit("/container/start", 1)[0],
         (("START_ORDER_MISMATCH", 11),),
-        _START_MUTATION,
+        ("() if position == len(expected) else ((code, last),)", "()"),
+        via=_container_order,
     ),
     Control(
         "start-name-prefix",
@@ -832,7 +1091,8 @@ CONTROLS = (
         HEALTHY_STOP,
         HEALTHY_STOP + '/container/stop [find where name="trader-vps"]\n',
         (("STOP_ORDER_MISMATCH", 9),),
-        _STOP_MUTATION,
+        ("return ((code, statement.line),)  # a statement after", "break  # a statement after"),
+        via=_container_order,
     ),
     _appended(
         "add-start-on-boot",
@@ -908,8 +1168,84 @@ CONTROLS = (
         rule_container_set,
         "CONTAINER_SET_RESTART_POLICY",
         "/container\nset [find] restart-policy=always",
-        (" or not names", ""),
+        ("return name is not None and name", "return name"),
         at=1,
+        via=_only_an_existing_container,
+    ),
+    _appended(
+        "set-restart-policy-negated",
+        rule_container_set,
+        "CONTAINER_SET_RESTART_POLICY",
+        "/container/set [find where name!=trader-vps] restart-policy=always",
+        # The r3 rule: every trader-* name in the target is the whole target.
+        ("_PLAIN_FIND.fullmatch(target[0])", "_TRADER_NAME.search(target[0])"),
+        via=_only_an_existing_container,
+    ),
+    _appended(
+        "set-restart-policy-two-targets",
+        rule_container_set,
+        "CONTAINER_SET_RESTART_POLICY",
+        "/container/set [find where name=trader-vps] [find where name=trader-sbox]"
+        " restart-policy=always",
+        ("if len(target) != 1:", "if not target:"),
+        via=_only_an_existing_container,
+    ),
+    _owned(
+        "sbox-add-missing",
+        rule_sbox_add,
+        "NEW_CONTAINER_ADD_MISSING",
+        _replaced(HEALTHY_SCRIPTS, _SBOX_ADD + _SBOX_ADD_REST + _SBOX_ADD_FLAGS, ""),
+        ('(("NEW_CONTAINER_ADD_MISSING", 0),)', "()"),
+    ),
+    _owned(
+        "sbox-add-sub-menu",
+        rule_sbox_add,
+        "NEW_CONTAINER_ADD_MISSING",
+        _replaced(HEALTHY_SCRIPTS, _SBOX_ADD, _SBOX_ADD.replace("/add", "/mounts/add")),
+        (
+            'statement.head[:2] == ("container", "add")',
+            'statement.head[:1] == ("container",) and "add" in statement.head',
+        ),
+    ),
+    _owned(
+        "sbox-add-name-prefix",
+        rule_sbox_add,
+        "NEW_CONTAINER_ADD_MISSING",
+        _replaced(HEALTHY_SCRIPTS, _SBOX_ADD, _SBOX_ADD.replace("sbox", "sbox-old")),
+        ('statement.values("name")[-1:] == (name,)', "name in statement.raw"),
+    ),
+    _owned(
+        "sbox-add-repeated",
+        rule_sbox_add,
+        "NEW_CONTAINER_ADD_REPEATED",
+        HEALTHY_SCRIPTS + "/container/add name=trader-sbox start-on-boot=no"
+        " restart-policy=on-failure\n",
+        ("if len(adds) > 1:", "if len(adds) > 2:"),
+        line=HEALTHY_SCRIPTS.count("\n") + 1,
+    ),
+    _owned(
+        "sbox-add-restart-policy",
+        rule_sbox_add,
+        "NEW_CONTAINER_ADD_FLAGS",
+        _replaced(HEALTHY_SCRIPTS, _SBOX_ADD_FLAGS, "    start-on-boot=no logging=yes\n"),
+        ('add.values("restart-policy")', '("on-failure",)'),
+        line=_line_of(HEALTHY_SCRIPTS, _SBOX_ADD),
+    ),
+    _owned(
+        "workshop-add-start-on-boot",
+        rule_workshop_add,
+        "NEW_CONTAINER_ADD_FLAGS",
+        _replaced(HEALTHY_SCRIPTS, 'start-on-boot="no"', "start-on-boot=yes"),
+        ('add.values("start-on-boot")', '("no",)'),
+        line=_line_of(HEALTHY_SCRIPTS, _WORKSHOP_ADD),
+    ),
+    _owned(
+        "workshop-add-missing",
+        rule_workshop_add,
+        "NEW_CONTAINER_ADD_MISSING",
+        _replaced(HEALTHY_SCRIPTS, _WORKSHOP_ADD, ""),
+        ('"trader-workshop"', '"trader-sbox"'),
+        via=None,
     ),
 )
 _CONTROL_IDS = [control.name for control in CONTROLS]
@@ -960,15 +1296,35 @@ def test_orders_are_the_plan_orders_and_exact_reverses() -> None:
     assert frozenset({"trader-sbox", "trader-workshop"}) == NEW_CONTAINERS
 
 
+def test_kit_names_the_new_container_files_of_si9_and_si14() -> None:
+    # si-design :2104 (SI9, Files (deploy/router): routeros/sbox.rsc) and :2274 (SI14:
+    # routeros/workshop.rsc); P17 FN33 :1565 names the six scripts of the same directory.
+    assert NEW_CONTAINER_FILES == {"trader-sbox": "sbox.rsc", "trader-workshop": "workshop.rsc"}
+    assert set(NEW_CONTAINER_FILES) == NEW_CONTAINERS
+    fn33 = (
+        "alert.rsc",
+        "start-trader.rsc",
+        "stop-trader.rsc",
+        "upgrade.rsc",
+        "ups.rsc",
+        "watch.rsc",
+    )
+    assert set(KIT_SCRIPTS) == {*fn33, *NEW_CONTAINER_FILES.values()}
+    assert tuple(sorted(KIT_SCRIPTS)) == KIT_SCRIPTS
+    assert KIT_RELATIVE == "deploy/router/routeros"
+    assert rules_for("sbox.rsc") == (*SCRIPT_RULES, rule_sbox_add)
+    assert rules_for("workshop.rsc") == (*SCRIPT_RULES, rule_workshop_add)
+
+
 def test_every_rule_function_is_applied_and_has_a_control() -> None:
     rules = {
         name: value
         for name, value in globals().items()
         if name.startswith("rule_") and inspect.isfunction(value)
     }
-    applied = {*SCRIPT_RULES, *rules_for("start-trader.rsc"), *rules_for("stop-trader.rsc")}
+    applied = {rule for name in KIT_SCRIPTS for rule in rules_for(name)}
     assert set(rules.values()) == applied
-    assert len(rules) == 11
+    assert len(rules) == 13
     assert {control.rule for control in CONTROLS} == applied
     assert len(set(_CONTROL_IDS)) == len(CONTROLS)
     assert set(rules_for(KIT_README)) == set(TEXT_RULES)
@@ -1078,12 +1434,188 @@ def test_container_set_reaches_a_new_container_or_an_unnamed_target() -> None:
         (("CONTAINER_SET_RESTART_POLICY", 1),),
         (),
     ]
-    every_target = _mutant(rule_container_set, "bool(names & NEW_CONTAINERS) or not names", "True")
+    helper = _only_an_existing_container
+    every_target = _mutant(rule_container_set, "is not None and", "is None and", via=helper)
     assert every_target(existing) == (("CONTAINER_SET_RESTART_POLICY", 1),)
-    unnamed_only = _mutant(rule_container_set, "bool(names & NEW_CONTAINERS) or ", "")
-    assert unnamed_only(new) == ()
+    new_as_existing = _mutant(rule_container_set, " and name not in NEW_CONTAINERS", "", via=helper)
+    assert new_as_existing(new) == ()
     any_menu = _mutant(rule_container_set, '!= ("container", "set")', '[:1] != ("container",)')
     assert any_menu(sub_menu) == (("CONTAINER_SET_START_ON_BOOT", 1),)
+
+
+EXISTING_TARGETS = (
+    "[find where name=trader-vps]",
+    '[find where name="trader-brain"]',
+    "[ find name=trader-vps ]",
+    "trader-vps",
+    "numbers=[find where name=trader-vps]",
+)
+# Each names an existing container only, so the r3 names-only rule read it as not reaching a
+# new one; each may reach trader-sbox or trader-workshop (or is not a plain equality at all).
+WIDE_TARGETS = (
+    "[find where name!=trader-vps]",
+    '[find where name~"trader-vps"]',
+    '[find where name=trader-vps or name~"sbox"]',
+    "[find where !(name=trader-vps)]",
+    '[find where name in "trader-vps,trader-brain"]',
+    "[find where name=trader-vps and running]",
+    "[find where name=trader-vps trader-brain]",
+    '[find where name="trader-vps"x]',
+)
+
+
+@pytest.mark.parametrize("target", EXISTING_TARGETS)
+def test_container_set_on_one_plain_existing_name_does_not_reach_a_new_one(target: str) -> None:
+    text = f"/container/set {target} restart-policy=always start-on-boot=no"
+    assert rule_container_set(text) == ()
+    every_target = _mutant(
+        rule_container_set,
+        "return name is not None and name not in NEW_CONTAINERS",
+        "return False",
+        via=_only_an_existing_container,
+    )
+    assert every_target(text) == (("CONTAINER_SET_RESTART_POLICY", 1),)
+
+
+@pytest.mark.parametrize("target", WIDE_TARGETS)
+def test_container_set_with_a_wide_where_clause_reaches_a_new_one(target: str) -> None:
+    """A negation, pattern, regex, set operator or extra condition is fail-closed."""
+    text = f"/container/set {target} restart-policy=always"
+    assert rule_container_set(text) == (("CONTAINER_SET_RESTART_POLICY", 1),)
+    names = set(_TRADER_NAME.findall(text))
+    assert names
+    assert not names & NEW_CONTAINERS
+    # The r3 rule: every trader-* name in the target is the whole target.
+    names_only = _mutant(
+        rule_container_set,
+        "_PLAIN_FIND.fullmatch(target[0])",
+        "_TRADER_NAME.search(target[0])",
+        via=_only_an_existing_container,
+    )
+    assert names_only(text) == ()
+
+
+def test_secret_value_allows_an_empty_string_and_no_literal_beside_it() -> None:
+    empty = ('password=""', "password=", 'password=("")', 'password=[:tostr ""]')
+    beside = (
+        f'password=("" . "{_FAKE_VALUE}")',
+        f'password=[:tostr ("{_FAKE_VALUE}" . "")]',
+        f'password="{_FAKE_VALUE}"',
+    )
+    texts = [f"/tool/e-mail set {value}" for value in (*empty, *beside)]
+    finding = (("SECRET_VALUE_LITERAL", 1),)
+    assert [rule_secret_value(text) for text in texts] == [()] * len(empty) + [finding] * 3
+    # Without the empty-string allowance inside an expression, ("") and [:tostr ""] go RED.
+    no_empty_in_expression = _mutant(
+        rule_secret_value, 'value.replace(\'""\', "")', "value", via=_secret_allowed
+    )
+    assert [no_empty_in_expression(text) for text in texts[:4]] == [(), (), finding, finding]
+    # Without the empty-string allowance of a plain value, password="" goes RED.
+    no_empty_value = _mutant(
+        rule_secret_value,
+        "return _SECRET_ALLOWED.fullmatch(value) is not None",
+        "return value != '\"\"' and _SECRET_ALLOWED.fullmatch(value) is not None",
+        via=_secret_allowed,
+    )
+    assert [no_empty_value(text) for text in texts[:4]] == [finding, (), (), ()]
+
+
+def test_file_nvme1_reads_each_name_in_the_menu_around_it() -> None:
+    # Checks of nvme1 through another menu command stay outside /file, even under /file; a
+    # comment is not an operation.
+    disk = '/file\n:if ([:len [/disk find where slot="nvme1"]] = 0) do={ /log error "nvme1" }\n'
+    comment = "/file\n:foreach f in=[find] do={\n  # never nvme1\n  :put $f\n}\n"
+    assert [rule_file_nvme1(text) for text in (disk, comment, HEALTHY_START)] == [(), (), ()]
+    whole = _mutant(
+        rule_file_nvme1, "list(itertools.takewhile(Statement.keeps_menu, around))", "around"
+    )
+    assert whole(disk) == (("FILE_OPERATION_ON_NVME1", 2),)
+    with_comments = _mutant(rule_file_nvme1, "if any(start <= position", "if False and any(start")
+    assert with_comments(comment) == (("FILE_OPERATION_ON_NVME1", 3),)
+    # Under the root menu, a ':' command naming nvme1 is a finding when it runs a /file command.
+    root = (
+        ":foreach f in=[/file find] do={\n"
+        '    :if ([/file get $f name] ~ "nvme1") do={ /file remove $f }\n'
+        "}\n"
+    )
+    plain = ':if ($name ~ "nvme1") do={ :put $name }\n'
+    assert [rule_file_nvme1(text) for text in (root, plain)] == [
+        (("FILE_OPERATION_ON_NVME1", 2),),
+        (),
+    ]
+    no_run = _mutant(rule_file_nvme1, " or _runs_file_command(chain[-1], statements)", "")
+    assert no_run(root) == ()
+    menus = [
+        item.menu for text in (disk, root) for item in _statements(text) if item.head == (":if",)
+    ]
+    assert menus == [("file",), ()]
+
+
+def test_file_nvme1_variables_are_held_in_their_own_scope() -> None:
+    # A :foreach variable lives in its statement, a :local in the statement around it.
+    loops = (
+        '/file\n:foreach f in=[find where name~"nvme1/a"] do={ :put $f }\n'
+        ':foreach f in=[find where name~"flash/b"] do={ remove $f }\n'
+    )
+    block = ':if (true) do={ :local p "nvme1/x" }\n/file/remove $p\n'
+    held = ':global q "nvme1/y"\n:if (true) do={ /file/remove $q }\n'
+    assert [rule_file_nvme1(text) for text in (loops, block, held)] == [
+        (("FILE_OPERATION_ON_NVME1", 2),),
+        (),
+        (("FILE_OPERATION_ON_NVME1", 2),),
+    ]
+    loop_everywhere = _mutant(
+        rule_file_nvme1,
+        "scope = (statement.offset, statement.end)",
+        "scope = (0, size)",
+        via=_nvme1_variables,
+    )
+    assert loop_everywhere(loops) == (
+        ("FILE_OPERATION_ON_NVME1", 2),
+        ("FILE_OPERATION_ON_NVME1", 3),
+    )
+    local_everywhere = _mutant(
+        rule_file_nvme1,
+        "scope = _parent_span(statement, statements, size)",
+        "scope = (0, size)",
+        via=_nvme1_variables,
+    )
+    assert local_everywhere(block) == (("FILE_OPERATION_ON_NVME1", 2),)
+    no_global = _mutant(rule_file_nvme1, "scope = (0, size)", "continue", via=_nvme1_variables)
+    assert no_global(held) == ()
+
+
+def test_kit_requires_the_new_container_files_and_their_adds(tmp_path: Path) -> None:
+    """AMENDMENT 3 cannot pass vacuously: both files exist and each creates its container."""
+    without = tmp_path / "without"
+    _write_kit(without)
+    for name in NEW_CONTAINER_FILES.values():
+        (without / KIT_RELATIVE / name).unlink()
+    assert kit_findings(without) == (
+        ("KIT_FILE_MISSING", "sbox.rsc", 0),
+        ("KIT_FILE_MISSING", "workshop.rsc", 0),
+    )
+    old_kit = _mutant(
+        kit_findings,
+        "if name not in present",
+        "if name not in present and name not in NEW_CONTAINER_FILES.values()",
+    )
+    assert old_kit(without) == ()
+
+    # The files exist and every add/set rule passes, but neither creates its container.
+    empty = tmp_path / "empty-files"
+    _write_kit(empty, **{"sbox.rsc": HEALTHY_START, "workshop.rsc": HEALTHY_STOP})
+    assert kit_findings(empty) == (
+        ("NEW_CONTAINER_ADD_MISSING", "sbox.rsc", 0),
+        ("NEW_CONTAINER_ADD_MISSING", "workshop.rsc", 0),
+    )
+    assert [rule(HEALTHY_START) for rule in (rule_container_add, rule_container_set)] == [(), ()]
+    no_sbox_rule = _mutant(kit_findings, '"sbox.rsc": (rule_sbox_add,),', "", via=rules_for)
+    assert no_sbox_rule(empty) == (("NEW_CONTAINER_ADD_MISSING", "workshop.rsc", 0),)
+    no_workshop_rule = _mutant(
+        kit_findings, '"workshop.rsc": (rule_workshop_add,),', "", via=rules_for
+    )
+    assert no_workshop_rule(empty) == (("NEW_CONTAINER_ADD_MISSING", "sbox.rsc", 0),)
 
 
 def test_kit_discovery_and_findings_on_synthetic_trees(tmp_path: Path) -> None:

@@ -45,6 +45,8 @@ L0_PLAN_FILES: Final = frozenset(
         "manage_eval",
         "plan_records",
         "plan_ports",
+        "swing_pivots",
+        "weis_waves",
     )
 )
 PLAN_ROOT: Final = "src/trader/plans/"

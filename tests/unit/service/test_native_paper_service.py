@@ -27,6 +27,9 @@ from tests.unit.binance_read.rig import loopback_rig
 from tests.unit.ctl import test_market_loopback_hub as peer
 from tests.unit.marketdata.support import run_async
 from tests.unit.scaffold.test_hypothesis import run_bounded
+from tests.unit.service import test_native_paper_operating_recovery as operating_cases
+from tests.unit.service import test_native_paper_order_records as actor_cases
+from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service.test_native_paper_financial_source import (
     actual_core,
     actual_unstarted_public_source,
@@ -35,7 +38,11 @@ from tests.unit.service.test_native_paper_financial_source import (
 from tests.unit.service.test_native_paper_fresh_bootstrap import (
     _note_original_funding_pair_failure,
 )
-from tests.unit.service.test_native_paper_initial_state import observe_original_setup_failure
+from tests.unit.service.test_native_paper_initial_state import (
+    initial_inputs,
+    observe_original_setup_failure,
+    physical_census,
+)
 from trader.adapters.base.transport.httpx2_transport import (
     _original_paper_funding_transport_state,
 )
@@ -45,8 +52,9 @@ from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
 from trader.marketdata.session import MarketHub
-from trader.risk.native_paper import NativePaperRiskRepository
+from trader.risk.native_paper import NativePaperRiskRepository, encode_paper_root
 from trader.risk.paper_config import NativePaperConfigurationOwner, PaperConfigurationUnavailable
+from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.repos.paper import PaperRepository
 from trader.store.runtime import ExecutionStoreRuntime
@@ -61,6 +69,7 @@ from trader.sys.service.paper_service import (
 from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.paper_config import PaperConfigAvailability
+from trader_domain.paper_financial import encode_financial
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_state import StateStatus
 from trader_domain.venues import InstrumentKey
@@ -70,10 +79,14 @@ if TYPE_CHECKING:
     from pathlib import Path
     from types import CodeType
 
+    from tests.unit.service.test_native_paper_initial_state import InitialInputs
+
 
 BTC = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
 FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
 _SERVICE_HOLDER_DONOR: list[object] = []
+
+__all__ = ["initial_inputs"]
 
 
 def _parts(source: BinanceMarketSource) -> BinanceNativeClockParts:
@@ -318,6 +331,131 @@ def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_
                 "close",
             ]
             assert core_census(core) == before
+
+
+@contextmanager
+def _original_recovery_modes(calls: _Calls) -> Iterator[None]:
+    codes = (
+        paper_financial_source.NativePaperFinancialSource.restore_initial_state.__code__,
+        paper_financial_source.NativePaperFinancialSource.restore_operating_state.__code__,
+    )
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, owner in enumerate(before) if owner is None)
+    monitor.use_tool_id(tool, "paper-service-original-recovery")
+    monitor.register_callback(tool, monitor.events.PY_START, calls.enter)
+    for code in codes:
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+    try:
+        yield
+    finally:
+        for code in codes:
+            monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+
+
+async def _completed_service_predecessor(
+    inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> operating_cases._CompletedNotSent:
+    async with (
+        read_cases._active_case(inputs, monkeypatch) as active,
+        actor_cases._controlled_manual_chain(active, inputs, observe_cost=False) as chain,
+    ):
+        await operating_cases._complete_actual_not_sent(chain)
+        case = active.case
+        history = await case.paper.native_flat_history()
+        saved = history.latest[0]
+        assert saved is not None
+        assert history.financial is not None
+        census = await physical_census(case)
+        root = case.owner._capture_root()
+        return operating_cases._CompletedNotSent(
+            saved,
+            encode_financial(history.financial),
+            encode_paper_root(root),
+            case.owner.machine_snapshot(),
+            root.books[RiskBook.PAPER].states,
+            tuple(str(row[2]) for row in census[1]),
+        )
+
+
+def test_default_service_restores_actual_completed_not_sent_from_same_physical_database(  # noqa: PLR0915 -- One genuine original completion, physical Store reopen, default Service recovery and unconditional retirement.
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    completed = asyncio.run(_completed_service_predecessor(initial_inputs, monkeypatch))
+    rig, streams, settings, old_store = initial_inputs
+    old_store.close()
+    store = ExecutionStoreRuntime(rig.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        store.open_writer(
+            core_database_settings(
+                settings.bootstrap.data_path(), busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+            ),
+            wait_for_dead_holder=True,
+        )
+        assert vars(store)["_paper"] is None
+
+        async def scenario() -> None:
+            async with _public(rig, streams, monkeypatch) as (source, parts, wiring):
+                service = NativePaperService(
+                    settings,
+                    store,
+                    public_source=source,
+                    public_parts=parts,
+                    wiring=wiring,
+                    keys=(BTC,),
+                )
+                calls = _Calls()
+                try:
+                    with _original_recovery_modes(calls):
+                        runtime = await service.start()
+                    assert type(runtime) is NativePaperRuntime
+                    assert service.runtime is runtime
+                    assert [name for name, _thread in calls.rows] == ["restore_operating_state"]
+                    repository = runtime.require_started_repository()
+                    paper = runtime._paper
+                    assert type(paper) is PaperRepository
+                    assert paper.owner is store._paper
+                    history = await paper.native_flat_history()
+                    assert history.latest == (completed.saved,)
+                    assert history.financial is not None
+                    assert encode_financial(history.financial) == completed.financial
+                    machine = repository.machine_snapshot()
+                    assert machine.orders == completed.machine.orders
+                    assert machine.dispatches == completed.machine.dispatches
+                    assert machine.dispatch_states == completed.machine.dispatch_states
+                    assert machine.publication_id != completed.machine.publication_id
+                    snapshot = repository.read(RiskBook.PAPER)
+                    assert snapshot is not None
+                    assert all(state.status is StateStatus.RESTORED for state in snapshot.states)
+                    configuration = repository.paper_configuration(RiskBook.PAPER)
+                    assert type(configuration) is NativePaperConfigurationOwner
+                    assert configuration.capture().availability is PaperConfigAvailability.ACTIVE
+                    event_ids = await paper.owner.run(
+                        lambda writer: tuple(
+                            row[0]
+                            for row in writer.query(
+                                "SELECT event_id FROM event_outbox ORDER BY seq"
+                            )
+                        )
+                    )
+                    assert event_ids[:-1] == completed.event_ids
+                    assert len(event_ids) == len(completed.event_ids) + 1
+                    financial = service._financial
+                    assert type(financial) is paper_financial_source.NativePaperFinancialSource
+                    assert not financial._origin.bound[0].operating_pending
+                    assert not repository._works
+                    assert not paper._native_commits
+                    assert await service.start() is runtime
+                finally:
+                    await service.close()
+                assert runtime._job.physical_reaped
+
+        asyncio.run(scenario())
+    finally:
+        store.close()
 
 
 def test_cancelled_observer_retains_actual_core_wait_and_close_joins_before_borrower_release(

@@ -20,13 +20,14 @@ from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from pathlib import Path
-from types import FunctionType
+from types import CodeType, FunctionType
 from typing import TYPE_CHECKING
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.ctl import test_market_loopback_hub as exchange_peer
+from tests.unit.marketdata.candlekit import make_rig
 from tests.unit.marketdata.support import run_async
 from tests.unit.scaffold.test_hypothesis import SEEDED_RUN_TIMEOUT_S, run_bounded
 from tests.unit.service.test_native_paper_initial_state import (
@@ -41,6 +42,7 @@ from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.admin.ctl.paper_clock_binding import _NATIVE_PAPER_MARKET_WRAPPERS
 from trader.config.keys import DATA_MAX_AGE_MARK_MS
 from trader.marketdata.candle_store import (
+    _CONTRACT_CANDLE_READ,
     _CONTRACT_CANDLE_ROLES,
     M1_CAPACITY,
     CandleStore,
@@ -50,6 +52,7 @@ from trader.sys.service.paper_contract_prices import (
     NativePaperContractPrices,
     PaperContractPriceUnavailableError,
 )
+from trader_domain import market_source as domain_market_source
 from trader_domain.candles import Candle, CandleKind, CandleSource, Timeframe
 from trader_domain.clock import NS_PER_MS, SystemClock
 from trader_domain.contract_family import ContractVenue
@@ -64,7 +67,7 @@ from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
-    from types import CodeType, FrameType
+    from types import FrameType
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.admin.ctl.market_wiring import MarketRuntime
@@ -1322,3 +1325,80 @@ def test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_
     assert result.stdout.splitlines() == [
         "NATIVE_ADMIN_ALIAS_PREIMPORT_DONOR_ZERO_GENUINE_GRAPH_RESTORED"
     ]
+
+
+def _nested_entry_code_donor(original: FunctionType) -> CodeType:
+    size = len(original.__closure__ or ())
+    assert 0 < size <= 32
+    # The actual entry is plain synchronous Code; preserve that flavour and
+    # its actual closure arity so assignment reaches the intended boundary.
+    assert original.__code__.co_flags & (0x20 | 0x80 | 0x200) == 0
+    assignments = "".join(f"    item{index} = None\n" for index in range(size))
+    references = ",".join(f"item{index}" for index in range(size))
+    text = (
+        "def factory():\n"
+        + assignments
+        + "    def donor(*args, **kwargs):\n"
+        + f"        held = ({references},)\n"
+        + "        _NESTED_CONTRACT_DONORS.append(args)\n"
+        + "        raise AssertionError('nested entry Code donor executed')\n"
+        + "    return donor\n"
+    )
+    compiled = compile(text, "<nested-contract-entry-donor>", "exec")
+    factory_code = next(value for value in compiled.co_consts if isinstance(value, CodeType))
+    factory = FunctionType(factory_code, {})
+    function = factory()
+    assert type(function) is FunctionType
+    return function.__code__
+
+
+@pytest.mark.parametrize("damage", ["alias", "code", "closure", "defaults", "kwdefaults"])
+def test_actual_candle_contract_refuses_changed_nested_clone_entry_witness_before_read(
+    damage: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig = make_rig()
+    opened = rig.exchange.now_ms // MINUTE_MS * MINUTE_MS - MINUTE_MS
+    rig.feed(opened)
+    read = _CONTRACT_CANDLE_READ
+    before = read(rig.store, BTC.symbol)
+    assert before is not None
+    entry = domain_market_source._clone
+    assert type(entry) is FunctionType
+    assert entry.__closure__ is not None
+    cell = entry.__closure__[entry.__code__.co_freevars.index("original")]
+    calls: list[object] = []
+
+    def donor(*args: object, **_kwargs: object) -> object:
+        calls.append(args)
+        raise AssertionError("nested contract donor executed")
+
+    error: ValueError | None = None
+    with monkeypatch.context() as patch:
+        if damage == "alias":
+            patch.setattr(domain_market_source, "_clone", donor)
+        elif damage == "code":
+            patch.setitem(entry.__globals__, "_NESTED_CONTRACT_DONORS", calls)
+            patch.setattr(entry, "__code__", _nested_entry_code_donor(entry))
+        elif damage == "closure":
+            patch.setattr(cell, "cell_contents", donor)
+        elif damage == "defaults":
+            patch.setattr(entry, "__defaults__", (donor,))
+        else:
+            assert damage == "kwdefaults"
+            patch.setattr(entry, "__kwdefaults__", {"foreign": donor})
+        try:
+            read(rig.store, BTC.symbol)
+        except ValueError as caught:
+            error = caught
+    assert calls == []
+    assert error is not None
+    assert str(error) == "PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED"
+    assert read(rig.store, BTC.symbol) is before
+    rig.advance(1)
+    rig.feed_forming(opened + MINUTE_MS)
+    after = read(rig.store, BTC.symbol)
+    assert after is not None
+    assert after is not before
+    assert after.open_time_ms == opened + MINUTE_MS
+    assert calls == []

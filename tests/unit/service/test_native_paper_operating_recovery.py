@@ -1,42 +1,528 @@
-"""Real-owner S9 refusal controls; no fabricated completed-order positive.
+"""Real-owner S9 refusal, cancellation and completed-NOT_SENT recovery controls.
 
 The existing native GR1 fixture owns its genuine Source/Runtime/Clock/Writer.
 The observation model is calculation DATA.  These cases do not issue a recovery
-cut, supply a reconciled BookFacts positive, or stand in for the still-required
-completed PRIMARY/effects/new-graph recovery case.
+cut or supply a reconciled BookFacts positive. The canceled-before-TX2 case
+uses the original engine's O2 publication; it does not qualify a filled or
+protected PRIMARY or acknowledge any venue effect.
 """
 
 import asyncio
 import os
 import sys
-from dataclasses import replace
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, replace
 from pathlib import Path
+from types import CodeType
 from typing import cast
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.scaffold.test_hypothesis import run_bounded
+from tests.unit.service import test_native_paper_order_records as actor_cases
+from tests.unit.service import test_native_paper_read_data as read_cases
+from tests.unit.service import test_native_paper_system_journal as system_cases
 from tests.unit.service.test_native_paper_initial_state import (
+    InitialCase,
     InitialInputs,
     actual_initial_case,
     initial_inputs,
     physical_census,
 )
+from trader.admin.ctl.market_real_wiring import AsyncioWaiter
+from trader.execution.dispatch import send_window
+from trader.execution.engine import ExecStatus
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import InvalidCommit
-from trader.risk.native_paper import NativePaperMachineSnapshot, NativePaperWork
-from trader.store.repos.paper import _NATIVE_FLAT_HISTORY
-from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError
+from trader.risk.native_paper import (
+    NativePaperMachineSnapshot,
+    NativePaperWork,
+    encode_paper_root,
+)
+from trader.store.repos.base import RepositoryConflictError
+from trader.store.repos.paper import _NATIVE_FLAT_HISTORY, PaperRepository, _NativeFlatHistory
+from trader.sys.service.paper_financial_source import (
+    NativePaperFinancialSource,
+    NativePaperFinancialUnavailableError,
+    _EconomicOutcome,
+)
 from trader.sys.service.paper_recovery import (
     NativePaperRecoveryCut,
     NativePaperRecoveryObservation,
     NativePaperRecoveryUnavailableError,
     recovery_book_facts,
 )
+from trader_domain.clock import NS_PER_MS
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_machine import OrderState
+from trader_domain.paper_financial import encode_financial
+from trader_domain.paper_ports import PaperSaved
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_state import RiskState, StateStatus
 
 __all__ = ["initial_inputs"]
+
+
+@contextmanager
+def _hold_original_operating_read() -> Iterator[
+    tuple[asyncio.Event, threading.Event, asyncio.Event]
+]:
+    """Hold the actual Writer census; never replace its producer or its result."""
+    original = PaperRepository._read_native_operating_recovery
+    code = original.__code__
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(i) for i in range(6))
+    tool = next(i for i in range(6) if before[i] is None)
+    loop = asyncio.get_running_loop()
+    entered, release, returned = asyncio.Event(), threading.Event(), asyncio.Event()
+    calls = 0
+
+    def started(actual: CodeType, _offset: int) -> None:
+        nonlocal calls
+        assert actual is code
+        calls += 1
+        assert calls == 1, "one original census only"
+        loop.call_soon_threadsafe(entered.set)
+        assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000), "bounded Writer census expired"
+
+    def finished(actual: CodeType, _offset: int, _result: object) -> None:
+        assert actual is code
+        assert calls == 1
+        loop.call_soon_threadsafe(returned.set)
+
+    monitor.use_tool_id(tool, "operating-paper-recovery-original-read")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.register_callback(tool, monitor.events.PY_START, started) is None
+        assert monitor.register_callback(tool, monitor.events.PY_RETURN, finished) is None
+        monitor.set_local_events(tool, code, monitor.events.PY_START | monitor.events.PY_RETURN)
+        yield entered, release, returned
+    finally:
+        release.set()
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.free_tool_id(tool)
+        assert PaperRepository._read_native_operating_recovery is original
+        assert original.__code__ is code
+        assert tuple(monitor.get_tool(i) for i in range(6)) == before
+
+
+def test_cancelled_operating_census_keeps_original_writer_and_locks_until_return(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
+            before = await physical_census(case)
+            root, machine = case.owner._capture_root(), case.owner.machine_snapshot()
+            binding = case.financial._origin.bound[0]
+            deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            wait = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+            with _hold_original_operating_read() as (entered, release, returned):
+                operation = asyncio.create_task(
+                    case.runtime.restore_operating_risk(deadline_ns=deadline)
+                )
+                try:
+                    try:
+                        await asyncio.wait_for(entered.wait(), wait)
+                    except BaseException:
+                        release.set()
+                        await operation  # Preserve an actual early failure, with no orphan Task.
+                        raise
+                    assert len(binding.operating_pending) == 1
+                    retained, (pending, _witness) = next(iter(binding.operating_pending.items()))
+                    assert pending.caller is operation
+                    assert not returned.is_set()
+                    operation.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await operation
+                    assert pending.revoked
+                    assert not retained.done()
+                    assert binding.task is not None
+                    assert binding.task() is retained
+                    assert all(venue._lock.locked() for venue in binding.venues)
+                    with pytest.raises(
+                        NativePaperFinancialUnavailableError,
+                        match=r"^PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED$",
+                    ):
+                        await case.runtime.restore_operating_risk(deadline_ns=deadline)
+                finally:
+                    release.set()
+                    await asyncio.wait_for(case.financial.quiesce_economic(), wait)
+                await asyncio.wait_for(returned.wait(), wait)
+                outcome = await retained
+                assert type(outcome) is _EconomicOutcome
+                assert outcome.value is None
+                assert type(outcome.error) is NativePaperFinancialUnavailableError
+                assert str(outcome.error) == "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            assert not binding.operating_pending
+            assert not binding.operating_cuts
+            assert case.financial._origin.bound[0].task is None
+            assert all(not venue._lock.locked() for venue in binding.venues)
+            assert case.owner._capture_root() is root
+            assert case.owner.machine_snapshot() is machine
+            assert not case.owner._works
+            assert not case.paper._native_commits
+            assert await physical_census(case) == before
+
+    asyncio.run(scenario())
+
+
+@contextmanager
+def _observe_startup_route(case: InitialCase, damage: str = "none") -> Iterator[list[str]]:
+    """Observe original operations; negative drift never supplies a successful census."""
+    source = NativePaperFinancialSource
+    codes = {
+        source.restore_initial_state.__code__: "INITIAL",
+        source.restore_operating_state.__code__: "OPERATING",
+    }
+    selector = source._read_startup_mode.__code__
+    history_code = PaperRepository.native_flat_history.__code__
+    root = case.owner._capture_root()
+    damaged: list[tuple[object, object]] = []
+    calls: list[str] = []
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(i) for i in range(6))
+    tool = next(i for i in range(6) if before[i] is None)
+
+    def entered(code: CodeType, _offset: int) -> None:
+        calls.append(codes[code])
+        assert len(calls) <= 1, "selection must not retry another recovery mode"
+
+    def returned(code: CodeType, _offset: int, result: object) -> None:
+        if code is selector and damage == "root_race":
+            assert result == "INITIAL"
+            assert case.owner._capture_root() is root
+            book = root.books[RiskBook.PAPER]
+            # Deliberately stale actual RAM after the complete physical read.
+            # The selected original operation must independently reject it.
+            case.owner._root = replace(
+                root, books={RiskBook.PAPER: replace(book, revision=book.revision + 1)}
+            )
+        if code is history_code and damage == "missing_risk" and not damaged:
+            assert type(result) is _NativeFlatHistory
+            risk = result.risk
+            assert risk is not None
+            damaged.append((result, risk))
+            object.__setattr__(result, "risk", None)
+
+    monitor.use_tool_id(tool, "paper-startup-original-route")
+    monitor.register_callback(tool, monitor.events.PY_START, entered)
+    monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+    for code in codes:
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+    for code in (selector, history_code):
+        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+    try:
+        yield calls
+    finally:
+        for code in (*codes, selector, history_code):
+            monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.free_tool_id(tool)
+        if damage == "root_race":
+            case.owner._root = root
+        for history, risk in damaged:
+            object.__setattr__(history, "risk", risk)
+        assert tuple(monitor.get_tool(i) for i in range(6)) == before
+
+
+def test_original_startup_selector_uses_initial_full_on_actual_pristine_store(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
+            history = await case.paper.native_flat_history()
+            census = await physical_census(case)
+            before = case.owner._capture_root()
+            assert before.books[RiskBook.PAPER].revision == 0
+            deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+            with _observe_startup_route(case) as calls:
+                states = await case.runtime.restore_startup_risk(deadline_ns=deadline)
+            assert calls == ["INITIAL"]
+            assert all(state.status is StateStatus.RESTORED for state in states)
+            assert case.owner._capture_root().books[RiskBook.PAPER].revision == 1
+            after = await case.paper.native_flat_history()
+            assert after.latest == history.latest
+            assert after.financial == history.financial
+            actual = await physical_census(case)
+            assert actual[1][:-1] == census[1]
+            assert len(actual[1]) == len(census[1]) + 1
+            assert actual[2:] == census[2:]
+            assert not case.financial._origin.bound[0].operating_pending
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("damage", ["missing_risk", "root_race"])
+def test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    async def scenario() -> None:
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
+            before = await physical_census(case)
+            root, machine = case.owner._capture_root(), case.owner.machine_snapshot()
+            deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+            expected = (
+                "PAPER_NATIVE_FLAT_ORIGINAL_CURRENT_READ_REQUIRED"
+                if damage == "missing_risk"
+                else "PAPER_INITIAL_STATE_PRISTINE_CURRENT_DAY_REQUIRED"
+            )
+            with (
+                _observe_startup_route(case, damage) as calls,
+                pytest.raises(
+                    (RepositoryConflictError, NativePaperFinancialUnavailableError),
+                    match="^" + expected + "$",
+                ),
+            ):
+                await case.runtime.restore_startup_risk(deadline_ns=deadline)
+            assert calls == ([] if damage == "missing_risk" else ["INITIAL"])
+            assert case.owner._capture_root() is root
+            assert case.owner.machine_snapshot() is machine
+            assert await physical_census(case) == before
+            binding = case.financial._origin.bound[0]
+            assert binding.task is None
+            assert not binding.operating_pending
+            assert not binding.initial_cuts
+            assert not binding.operating_cuts
+            assert not case.owner._works
+            assert not case.paper._native_commits
+
+    asyncio.run(scenario())
+
+
+async def _assert_startup_unchanged(
+    case: InitialCase, before: object, root: object, machine: object
+) -> None:
+    binding = case.financial._origin.bound[0]
+    assert not binding.operating_pending
+    assert not binding.operating_cuts
+    assert binding.task is None
+    assert all(not venue._lock.locked() for venue in binding.venues)
+    assert case.owner._capture_root() is root
+    assert case.owner.machine_snapshot() is machine
+    assert not case.owner._works
+    assert not case.paper._native_commits
+    assert await physical_census(case) == before
+
+
+def test_cancelled_startup_selector_retains_writer_until_original_quiescence(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
+            before = await physical_census(case)
+            root, machine = case.owner._capture_root(), case.owner.machine_snapshot()
+            binding = case.financial._origin.bound[0]
+            deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            wait = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+            with _hold_original_operating_read() as (entered, release, returned):
+                operation = asyncio.create_task(
+                    case.runtime.restore_startup_risk(deadline_ns=deadline)
+                )
+                draining = None
+                try:
+                    try:
+                        await asyncio.wait_for(entered.wait(), wait)
+                    except BaseException:
+                        release.set()
+                        await operation  # Preserve an actual early failure, with no orphan Task.
+                        raise
+                    assert len(binding.operating_pending) == 1
+                    retained, (pending, _witness) = next(iter(binding.operating_pending.items()))
+                    assert pending.caller is operation
+                    assert not returned.is_set()
+                    operation.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await operation
+                    assert pending.revoked
+                    assert not retained.done()
+                    assert binding.task is not None
+                    assert binding.task() is retained
+                    assert all(not venue._lock.locked() for venue in binding.venues)
+                    with pytest.raises(
+                        NativePaperFinancialUnavailableError,
+                        match=r"^PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED$",
+                    ):
+                        await case.runtime.restore_startup_risk(deadline_ns=deadline)
+                    draining = asyncio.create_task(case.financial.quiesce_economic())
+                    await asyncio.sleep(0)
+                    assert not draining.done()
+                finally:
+                    release.set()
+                    if draining is not None:
+                        await asyncio.wait_for(draining, wait)
+                    else:
+                        await asyncio.wait_for(case.financial.quiesce_economic(), wait)
+                await asyncio.wait_for(returned.wait(), wait)
+                outcome = await retained
+                assert type(outcome) is _EconomicOutcome
+                assert outcome.value is None
+                assert type(outcome.error) is NativePaperFinancialUnavailableError
+                assert str(outcome.error) == "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+            await _assert_startup_unchanged(case, before, root, machine)
+
+    asyncio.run(scenario())
+
+
+@dataclass(frozen=True)
+class _CompletedNotSent:
+    """Comparison bytes from actual FULLs, never supplied to a recovery producer."""
+
+    saved: PaperSaved
+    financial: bytes
+    root: bytes
+    machine: NativePaperMachineSnapshot
+    states: tuple[RiskState, ...]
+    event_ids: tuple[str, ...]
+
+
+async def _complete_actual_not_sent(chain: actor_cases._ControlledManualChain) -> DispatchKey:
+    """The existing P4/TX1 and real expired-horizon O2 path; no fake terminal row."""
+    case = chain.active.case
+    key = DispatchKey(chain.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+    deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+    with (
+        actor_cases._cancel_original_handoff_after_tx1() as calls,
+        pytest.raises(asyncio.CancelledError),
+    ):
+        await actor_cases._submit_or_preserve_refusal(chain, deadline, calls)
+    assert len(calls) == 1
+    record = chain.records.record(key)
+    assert record is not None
+    assert chain.records.dispatch_state(key) == "CREATED"
+    original = chain.records.order(key)
+    assert original is not None
+    assert original.state is OrderState.CREATED
+    cutoff, _last_sign = send_window(record, chain.engine.bounds)
+    clock = case.paper.owner.clock
+    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+        await AsyncioWaiter(clock).wait_until(cutoff + 1)
+    assert clock.monotonic_ns() > cutoff
+    recovered, records = actor_cases._new_recovery_engine(chain)
+    reports = await recovered.resume()
+    assert len(reports) == 1
+    assert reports[0].status is ExecStatus.NOT_SENT
+    assert records.dispatch_state(key) == "NOT_SENT"
+    terminal = records.order(key)
+    assert terminal is not None
+    assert terminal.state is OrderState.REJECTED
+    assert terminal.cumulative_quantity == 0
+    assert terminal.key == original.key
+    assert terminal.client_id == original.client_id
+    reservations = tuple(
+        row
+        for row in case.owner._capture_root().books[RiskBook.PAPER].ledger.items
+        if row.spec.original.intent_id == chain.intent.intent_id
+    )
+    assert len(reservations) == 1
+    assert reservations[0].retained_units == 0
+    assert await recovered.resume() == ()
+    assert not case.owner._works
+    return key
+
+
+async def _actual_completed_s9(case: InitialCase, key: DispatchKey) -> _CompletedNotSent:
+    """Publish S9 through its original Source cut and verify the physical STATE event."""
+    calibrated = await case.clock.service.calibrate_adapter()
+    assert calibrated.usable_for_signing
+    before = await case.paper.native_flat_history()
+    root, machine = case.owner._capture_root(), case.owner.machine_snapshot()
+    assert dict(machine.dispatch_states)[key] == "NOT_SENT"
+    assert (
+        await case.paper.owner.run(
+            lambda writer: case.paper._native_primary_effects(writer, machine)
+        )
+        == ()
+    )
+    census = await physical_census(case)
+    deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+    restored = await case.runtime.restore_operating_risk(deadline_ns=deadline)
+    assert len(restored) == 2
+    assert all(state.status is StateStatus.RESTORED for state in restored)
+    after_root = case.owner._capture_root()
+    assert after_root.books[RiskBook.PAPER].states == restored
+    assert after_root.books[RiskBook.PAPER].revision == root.books[RiskBook.PAPER].revision + 1
+    assert after_root.books[RiskBook.PAPER].ledger == root.books[RiskBook.PAPER].ledger
+    after = await case.paper.native_flat_history()
+    assert after.latest == before.latest
+    assert after.financial == before.financial
+    current = case.owner.machine_snapshot()
+    assert current.dispatches == machine.dispatches
+    assert current.orders == machine.orders
+    assert current.dispatch_states == machine.dispatch_states
+    assert current.publication_id != machine.publication_id
+    actual = await physical_census(case)
+    assert actual[1][:-1] == census[1]
+    assert len(actual[1]) == len(census[1]) + 1
+    assert actual[2:] == census[2:]
+    assert not case.owner._works
+    assert not case.paper._native_commits
+    saved = after.latest[0]
+    assert saved is not None
+    assert after.financial is not None
+    return _CompletedNotSent(
+        saved,
+        encode_financial(after.financial),
+        encode_paper_root(after_root),
+        current,
+        restored,
+        tuple(str(row[2]) for row in actual[1]),
+    )
+
+
+async def _reopen_completed_not_sent(
+    inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, expected: _CompletedNotSent
+) -> None:
+    async with actual_initial_case(
+        inputs, monkeypatch, expected_retained_saved=expected.saved
+    ) as case:
+        history = await case.paper.native_flat_history()
+        assert history.financial is not None
+        assert encode_financial(history.financial) == expected.financial
+        assert encode_paper_root(case.owner._capture_root()) == expected.root
+        machine = case.owner.machine_snapshot()
+        assert machine == expected.machine
+        assert case.owner._capture_root().books[RiskBook.PAPER].states == expected.states
+        census = await physical_census(case)
+        assert tuple(str(row[2]) for row in census[1]) == expected.event_ids
+        assert (
+            await case.paper.owner.run(
+                lambda writer: case.paper._native_primary_effects(writer, machine)
+            )
+            == ()
+        )
+        # Starting from the original reopened physical graph must not create
+        # another GENESIS, order, financial transition or reservation release.
+        key, _body = expected.machine.dispatches[0]
+        recovered = await _actual_completed_s9(case, key)
+        assert recovered.financial == expected.financial
+        assert recovered.saved == expected.saved
+        assert recovered.machine.orders == expected.machine.orders
+        assert recovered.machine.dispatch_states == expected.machine.dispatch_states
+        assert recovered.event_ids[:-1] == expected.event_ids
+
+
+def test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> _CompletedNotSent:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            actor_cases._controlled_manual_chain(
+                active, initial_inputs, observe_cost=False
+            ) as chain,
+        ):
+            key = await _complete_actual_not_sent(chain)
+            return await _actual_completed_s9(active.case, key)
+
+    completed = asyncio.run(scenario())
+    with system_cases._same_actual_sqlite_store(initial_inputs) as reopened:
+        asyncio.run(_reopen_completed_not_sent(reopened, monkeypatch, completed))
 
 
 _COLD_RECOVERY_ORIGIN = r"""

@@ -5,11 +5,13 @@ Inspection keeps historical originals; private closure lineage determines their
 association. This component does not implement the complete source ENTRY fence.
 """
 
+import sys as _quality_sys
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
-from types import FunctionType, MappingProxyType
+from types import FunctionType, MappingProxyType, ModuleType
 from typing import TYPE_CHECKING, cast
 
+import trader_domain as _quality_parent
 from trader_domain.candles import Timeframe
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_quality import BookPolicy, GlobalVerdict, QualityPolicy, SymbolVerdict
@@ -33,6 +35,7 @@ from trader_domain.market_source import (
     _BookUpdate,
     _ConnectionUpdate,
     _copy_market_value,
+    _InstrumentPassUpdate,
     _InstrumentUpdate,
     _InvalidationUpdate,
     _ListingUpdate,
@@ -43,8 +46,11 @@ from trader_domain.market_source import (
     _NativeQualityUpdate,
     _ProducerCompletion,
     _ProducerInvocation,
+    _QualityPassOperations,
+    _QualityPassUpdate,
     _QualityUpdate,
     _RiskListingUpdate,
+    _SchedulePassUpdate,
     _ScheduleUpdate,
     _SeriesBindingUpdate,
     _SeriesContractPriceUpdate,
@@ -502,7 +508,27 @@ class OwnedMarketController:
             return MarketSourcePublishStatus.STALE
         rows = market.observations
         for patch in delta.updates:
-            owned = _copy_market_value(patch, type(patch))
+            function, code, home = _QUALITY_OPERATIONS_ROLE
+            operation = (
+                function
+                if (
+                    type(function) is FunctionType
+                    and function is _quality_operations
+                    and function.__code__ is code
+                    and function.__globals__ is home
+                    and function.__closure__ is None
+                    and function.__defaults__ is None
+                    and function.__kwdefaults__ is None
+                )
+                else None
+            )
+            owned = (
+                cast("Callable[[], _QualityPassOperations]", operation)().copy(patch)
+                if type(patch) is _QualityPassUpdate
+                else cast("Callable[[], _QualityPassOperations]", operation)().copy_row(patch)
+                if type(patch) is _InstrumentPassUpdate or type(patch) is _SchedulePassUpdate
+                else _copy_market_value(patch, type(patch))
+            )
             rows = _changed(rows, owned)
         # An ordinary row tick needs no new fence-history node. Only genuine
         # repair resolves its own matching previously closed association.
@@ -709,4 +735,98 @@ _CONTRACT_REDUCER_ROLES = tuple(
         "_covers",
     )
     for operation in (cast("FunctionType", globals()[name]),)
+)
+
+
+def _quality_operations() -> _QualityPassOperations:
+    if (
+        type(_quality_parent) is not ModuleType
+        or _quality_sys.modules.get("trader_domain") is not _quality_parent
+    ):
+        raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+    _quality_home = vars(_quality_parent)
+    _quality_operation = None
+    for _quality_table_name, _quality_names in (
+        (
+            "_QUALITY_COPY_ORIGIN_OPERATIONS",
+            {"_declare_quality_copy_origin", "_require_quality_copy_origin"},
+        ),
+        (
+            "_QUALITY_COPY_ORIGIN_DEFINITIONS",
+            {
+                "_quality_copy_function_role",
+                "_quality_copy_check_role",
+                "_quality_copy_parent_current",
+                "_quality_copy_declare",
+                "_quality_copy_require",
+            },
+        ),
+    ):
+        _quality_table = _quality_home.get(_quality_table_name)
+        if type(_quality_table) is not tuple or len(_quality_table) != len(_quality_names):
+            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+        _quality_seen = set()
+        for _quality_row in _quality_table:
+            if (
+                type(_quality_row) is not tuple
+                or len(_quality_row) != len(("name", "role"))
+                or type(_quality_row[0]) is not str
+            ):
+                raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+            _quality_name, _quality_role = _quality_row
+            if (
+                _quality_name not in _quality_names
+                or _quality_name in _quality_seen
+                or type(_quality_role) is not tuple
+                or len(_quality_role)
+                != len(
+                    ("fn", "code", "home", "cells", "contents", "defaults", "kwdefaults", "kwitems")
+                )
+            ):
+                raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+            _quality_seen.add(_quality_name)
+            (
+                _quality_fn,
+                _quality_code,
+                _quality_namespace,
+                _quality_cells,
+                _quality_values,
+                _quality_defaults,
+                _quality_kwdefaults,
+                _quality_kwitems,
+            ) = _quality_role
+            if (
+                type(_quality_fn) is not FunctionType
+                or _quality_fn.__code__ is not _quality_code
+                or _quality_fn.__globals__ is not _quality_namespace
+                or _quality_namespace is not _quality_home
+                or _quality_fn.__closure__ is not _quality_cells
+                or type(_quality_values) is not tuple
+                or len(_quality_fn.__closure__ or ()) != len(_quality_values)
+                or any(
+                    c.cell_contents is not v
+                    for c, v in zip(_quality_fn.__closure__ or (), _quality_values, strict=True)
+                )
+                or _quality_fn.__defaults__ is not _quality_defaults
+                or _quality_fn.__kwdefaults__ is not _quality_kwdefaults
+                or type(_quality_kwitems) is not tuple
+                or any(type(n) is not str for n in _quality_fn.__kwdefaults__ or {})
+                or len(_quality_fn.__kwdefaults__ or {}) != len(_quality_kwitems)
+                or any(
+                    (_quality_fn.__kwdefaults__ or {}).get(n) is not v for n, v in _quality_kwitems
+                )
+                or _quality_home.get(_quality_name) is not _quality_fn
+            ):
+                raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+            if _quality_name == "_require_quality_copy_origin":
+                _quality_operation = _quality_fn
+    if _quality_operation is None:
+        raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+    return cast("_QualityPassOperations", _quality_operation())
+
+
+_QUALITY_OPERATIONS_ROLE = (
+    _quality_operations,
+    _quality_operations.__code__,
+    _quality_operations.__globals__,
 )

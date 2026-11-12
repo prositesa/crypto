@@ -5,6 +5,7 @@ operations and the existing repository's private root own source association.
 Raw host REST times remain unmapped; no capture renews a receipt or judgment.
 """
 
+import sys as _quality_sys
 from _thread import LockType
 from collections.abc import Callable
 from dataclasses import dataclass, field, fields, is_dataclass
@@ -12,7 +13,7 @@ from decimal import Decimal
 from enum import Enum, StrEnum
 from math import isfinite
 from threading import Lock
-from types import FunctionType, GetSetDescriptorType, UnionType
+from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, ModuleType, UnionType
 from typing import (
     Annotated,
     Any,
@@ -29,6 +30,7 @@ from typing import (
 
 from pydantic import BaseModel
 
+import trader_domain as _quality_parent
 from trader_domain.candles import Candle, CandleGap, Timeframe
 from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_models import (
@@ -272,7 +274,7 @@ def _clone(value: object) -> object:  # noqa: C901, PLR0911, PLR0912 - closed na
             _InvalidationUpdate,
         ):
             raise TypeError("unsupported original market dataclass")
-        hints = get_type_hints(kind)
+        hints = dict(kind.__annotations__)
         try:
             raw = {
                 item.name: _typed(getattr(value, item.name), hints[item.name])
@@ -293,7 +295,14 @@ def _copy_market_value[T](value: object, kind: type[T]) -> T:
 def _checked_fields(value: object) -> None:
     if not is_dataclass(value) or isinstance(value, type):
         raise TypeError("a native market dataclass is required")
-    hints = get_type_hints(type(value))
+    # These two original classes have only resolved own annotations and an
+    # unannotated base. Their native producer fences authenticate that defining
+    # surface before construction. Take a fresh mapping, never a schema cache.
+    hints = (
+        dict(type(value).__annotations__)
+        if type(value) is OwnedInstrument or type(value) is OwnedSchedule
+        else get_type_hints(type(value))
+    )
     # Check nested originals before a constructor can fill defaults. Do not
     # clone self: reconstruction would recursively call its post-init again.
     for item in fields(value):
@@ -583,6 +592,35 @@ class _QualityUpdate:
 
 
 @dataclass(frozen=True, slots=True)
+class _InstrumentPassUpdate:
+    """Same synchronous producer inputs; the final Owned constructor detaches them."""
+
+    symbol: str
+    snapshot: SymbolSnapshot
+    top_connection: str | None
+    mark_connection: str | None
+    book_connection: str | None
+    tracked_since_mono_ns: int
+    activity_rate_per_s: float
+    activity_evaluated_mono_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class _SchedulePassUpdate:
+    schedule: TradingSchedule | None
+    accepted_mono_ns: int | None
+    read_time_basis: OriginalTimeBasis
+    selected_sessions: tuple[OwnedSession, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class _QualityPassUpdate:
+    """Store-prepared DATA; producer completion supplies all publication authority."""
+
+    publication: QualityPassPublication
+
+
+@dataclass(frozen=True, slots=True)
 class _NativeQualityUpdate:
     publication: NativeQualityPassPublication
     post_history: _NativeQualityHistory
@@ -607,6 +645,9 @@ type _MarketUpdate = (
     | _WatchUpdate
     | _SeriesBindingUpdate
     | _QualityUpdate
+    | _QualityPassUpdate
+    | _InstrumentPassUpdate
+    | _SchedulePassUpdate
     | _NativeQualityUpdate
     | _InvalidationUpdate
 )
@@ -947,17 +988,6 @@ _CONTRACT_SOURCE_OPERATIONS = tuple(
     for operation in (cast("FunctionType", vars(_SourceOperations)[name]),)
 )
 
-_CONTRACT_VALUE_ROLES = tuple(
-    (name, operation, operation.__code__, operation.__globals__)
-    for name in (
-        "_copy_market_value",
-        "_clone",
-        "_typed",
-        "_checked_fields",
-        "_series_with_contract_price",
-    )
-    for operation in (cast("FunctionType", globals()[name]),)
-)
 
 _CONTRACT_DATA_ROLES = tuple(
     (kind, name, operation, operation.__code__, operation.__globals__)
@@ -1152,8 +1182,8 @@ def _require_checked_market_class(definition: tuple[Any, ...]) -> None:
 def _make_checked_market_copy() -> tuple[Callable[[object, type[object]], object], tuple[Any, ...]]:
     kinds = (OwnedInstrument, OwnedSchedule)
     # Evaluate normal lazy annotations at defining completion, not at the first
-    # borrowed value. The constructor still resolves/validates its own hints on
-    # EVERY copy; no hint/schema/value cache supplies the reconstruction.
+    # borrowed value. The constructor still reads fresh resolved annotations and
+    # validates EVERY value; no hint/schema/value cache supplies reconstruction.
     for kind in kinds:
         get_type_hints(kind)
     definitions = tuple(_checked_market_class_definition(kind) for kind in kinds)
@@ -1212,4 +1242,613 @@ def _make_checked_market_copy() -> tuple[Callable[[object, type[object]], object
     return copy, role
 
 
+def _complete_nested_market_clone() -> Callable[..., object]:
+    original = _clone
+    generic_role = _checked_market_function_role(None, original)[1:]
+    groups = (
+        (OwnedSession, SessionState),
+        (OwnedSeries, InstrumentKey, Candle, CandleGap, SeriesFacts, OwnedContractPrice),
+    )
+    tuple(get_type_hints(kind) for group in groups for kind in group)
+    definitions = tuple(
+        tuple(_checked_market_class_definition(cast("Any", kind)) for kind in group)
+        for group in groups
+    )
+    shared = (
+        ("_require_checked_market_class", _require_checked_market_class),
+        ("_typed", _typed),
+        ("_checked_fields", _checked_fields),
+        ("fields", fields),
+        ("get_type_hints", get_type_hints),
+        (None, _CheckedValue.__post_init__),
+    )
+    roles = tuple(
+        tuple(
+            _checked_market_function_role(binding, function)
+            for binding, function in (
+                *shared,
+                *((None, vars(kind)["__init__"]) for kind in group),
+                *(
+                    (None, vars(kind)["__post_init__"])
+                    for kind in group
+                    if "__post_init__" in vars(kind)
+                ),
+            )
+        )
+        for group in groups
+    )
+    bindings = tuple(tuple((kind.__name__, kind) for kind in group) for group in groups)
+    namespace = globals()
+    require_class = _require_checked_market_class
+
+    def clone(value: object) -> object:
+        # The original generic body is captured at this defining completion,
+        # independently of any later module alias or caller-supplied witness.
+        function, code, home, cells, contents, defaults, kwdefaults, kwitems = generic_role
+        if (
+            type(namespace) is not dict
+            or original is not function
+            or type(function) is not FunctionType
+            or function.__code__ is not code
+            or function.__globals__ is not home
+            or namespace is not home
+            or namespace.get("_clone") is not clone
+            or function.__closure__ is not cells
+            or len(function.__closure__ or ()) != len(contents)
+            or any(
+                cell.cell_contents is not retained
+                for cell, retained in zip(function.__closure__ or (), contents, strict=True)
+            )
+            or function.__defaults__ is not defaults
+            or function.__kwdefaults__ is not kwdefaults
+            or any(type(name) is not str for name in function.__kwdefaults__ or {})
+            or len(function.__kwdefaults__ or {}) != len(kwitems)
+            or any(
+                (function.__kwdefaults__ or {}).get(name) is not retained
+                for name, retained in kwitems
+            )
+        ):
+            raise TypeError("the defining original market clone is required")
+        kind = type(value)
+        if kind is groups[0][0]:
+            index = 0
+        elif kind is groups[1][0]:
+            index = 1
+        else:
+            return original(value)
+        if require_class is not roles[index][0][1] or any(
+            namespace.get(name) is not retained for name, retained in bindings[index]
+        ):
+            raise TypeError("the exact original nested market value is required")
+        for binding, function, code, home, cells, contents, defaults, kwdefaults, kwitems in roles[
+            index
+        ]:
+            if (
+                type(function) is not FunctionType
+                or function.__code__ is not code
+                or function.__globals__ is not home
+                or function.__closure__ is not cells
+                or len(function.__closure__ or ()) != len(contents)
+                or any(
+                    cell.cell_contents is not retained
+                    for cell, retained in zip(function.__closure__ or (), contents, strict=True)
+                )
+                or function.__defaults__ is not defaults
+                or function.__kwdefaults__ is not kwdefaults
+                or any(type(name) is not str for name in function.__kwdefaults__ or {})
+                or len(function.__kwdefaults__ or {}) != len(kwitems)
+                or any(
+                    (function.__kwdefaults__ or {}).get(name) is not retained
+                    for name, retained in kwitems
+                )
+                or (binding is not None and namespace.get(binding) is not function)
+            ):
+                raise TypeError("the original nested market constructor is required")
+        for definition in definitions[index]:
+            require_class(definition)
+        try:
+            raw = {item.name: getattr(value, item.name) for item in fields(kind)}
+        except AttributeError as error:
+            raise ValueError("an original declared dataclass field is missing") from error
+        return cast("Callable[..., object]", kind)(**raw)
+
+    return clone
+
+
+# Complete the fixed entry before any old checked/row/quality roles capture it.
+# The original generic function body above stays unchanged and remains private
+# in the entry's defining closure; there is no globally dispatched copier pair.
+_clone = _complete_nested_market_clone()
+
+
+_CONTRACT_VALUE_ROLES = tuple(
+    (name, *_checked_market_function_role(None, operation)[1:])
+    for name in (
+        "_copy_market_value",
+        "_clone",
+        "_typed",
+        "_checked_fields",
+        "_series_with_contract_price",
+    )
+    for operation in (cast("FunctionType", globals()[name]),)
+)
+
+
 _CHECKED_MARKET_COPY = _make_checked_market_copy()
+
+
+@dataclass(frozen=True, slots=True)
+class _QualityPassOperations:
+    prepare: Callable[[QualityPassPublication], _QualityPassUpdate]
+    copy: Callable[[object], _QualityUpdate]
+    prepare_instrument: Callable[
+        [str, SymbolSnapshot, tuple[str | None, str | None, str | None], tuple[int, float, int]],
+        _InstrumentPassUpdate,
+    ]
+    prepare_schedule: Callable[
+        [TradingSchedule | None, int | None, OriginalTimeBasis, tuple[OwnedSession, ...]],
+        _SchedulePassUpdate,
+    ]
+    copy_row: Callable[[object], _InstrumentUpdate | _ScheduleUpdate]
+    schedule_session_type: Callable[[], type[OwnedSession]]
+
+
+type _RowPassFunctions = tuple[
+    Callable[
+        [str, SymbolSnapshot, tuple[str | None, str | None, str | None], tuple[int, float, int]],
+        _InstrumentPassUpdate,
+    ],
+    Callable[
+        [TradingSchedule | None, int | None, OriginalTimeBasis, tuple[OwnedSession, ...]],
+        _SchedulePassUpdate,
+    ],
+    Callable[[object], _InstrumentUpdate | _ScheduleUpdate],
+    Callable[[], type[OwnedSession]],
+    Callable[[type[object]], None],
+    Callable[[_QualityPassOperations], None],
+]
+
+
+def _copy_instrument_pass(
+    value: object, slots: tuple[MemberDescriptorType, ...]
+) -> _InstrumentUpdate:
+    symbol, snapshot, top, mark, book, tracked, rate, evaluated = (
+        descriptor.__get__(value, _InstrumentPassUpdate) for descriptor in slots
+    )
+    if type(symbol) is not str:
+        raise TypeError("an exact original source symbol is required")
+    point = OwnedInstrument(snapshot, top, mark, book, tracked, rate, evaluated)
+    return _InstrumentUpdate(InstrumentKey(point.snapshot.record.venue, symbol), point)
+
+
+def _copy_schedule_pass(
+    value: object, slots: tuple[MemberDescriptorType, ...], time_basis: OriginalTimeBasis
+) -> _ScheduleUpdate:
+    schedule, mono, basis, sessions = (
+        descriptor.__get__(value, _SchedulePassUpdate) for descriptor in slots
+    )
+    if basis is not time_basis:
+        raise TypeError("the original unmapped schedule time basis is required")
+    if schedule is None:
+        if mono is not None or type(sessions) is not tuple or len(sessions) != 0:
+            raise TypeError("an exact original empty schedule is required")
+        return _ScheduleUpdate(None)
+    return _ScheduleUpdate(OwnedSchedule(schedule, mono, basis, sessions))
+
+
+def _make_row_pass_metadata() -> Callable[[type[object]], None]:
+    groups = (
+        (_InstrumentPassUpdate, _InstrumentUpdate, OwnedInstrument, InstrumentKey, SymbolSnapshot),
+        (_SchedulePassUpdate, _ScheduleUpdate, OwnedSchedule, OwnedSession, TradingSchedule),
+    )
+    tuple(get_type_hints(kind) for group in groups for kind in group)
+    definitions = tuple(
+        tuple(_checked_market_class_definition(cast("Any", kind)) for kind in group)
+        for group in groups
+    )
+    shared = (
+        ("_require_checked_market_class", _require_checked_market_class),
+        ("fields", fields),
+        ("get_type_hints", get_type_hints),
+        ("_checked_fields", _checked_fields),
+        ("_typed", _typed),
+        ("_clone", _clone),
+        (None, _CheckedValue.__post_init__),
+    )
+    functions = (
+        (
+            ("_copy_instrument_pass", _copy_instrument_pass),
+            (None, vars(InstrumentKey)["__hash__"]),
+            (None, vars(InstrumentKey)["__eq__"]),
+        ),
+        (("_copy_schedule_pass", _copy_schedule_pass),),
+    )
+    roles = tuple(
+        tuple(
+            _checked_market_function_role(binding, fn)
+            for binding, fn in (
+                *shared,
+                *selected,
+                *((None, vars(kind)["__init__"]) for kind in group),
+                *(
+                    (None, vars(kind)["__post_init__"])
+                    for kind in group
+                    if "__post_init__" in vars(kind)
+                ),
+            )
+        )
+        for group, selected in zip(groups, functions, strict=True)
+    )
+    bindings = tuple(tuple((kind.__name__, kind) for kind in group) for group in groups)
+    namespace = globals()
+    require_class = _require_checked_market_class
+
+    def current(kind: type[object]) -> None:
+        if kind is groups[0][0]:
+            index = 0
+        elif kind is groups[1][0]:
+            index = 1
+        else:
+            raise TypeError("an exact original instrument or schedule pass is required")
+        for binding, fn, code, home, cells, contents, defaults, kwdefaults, kwitems in roles[index]:
+            if (
+                type(fn) is not FunctionType
+                or fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or len(fn.__closure__ or ()) != len(contents)
+                or any(
+                    c.cell_contents is not v
+                    for c, v in zip(fn.__closure__ or (), contents, strict=True)
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or any(type(n) is not str for n in fn.__kwdefaults__ or {})
+                or len(fn.__kwdefaults__ or {}) != len(kwitems)
+                or any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems)
+                or (binding is not None and namespace.get(binding) is not fn)
+                or any(namespace.get(name) is not original for name, original in bindings[index])
+            ):
+                raise TypeError("the defining row copy function is required")
+        for definition in definitions[index]:
+            require_class(definition)
+
+    return current
+
+
+def _complete_row_pass_copy(
+    prepare: Callable[[QualityPassPublication], _QualityPassUpdate],
+    copy: Callable[[object], _QualityUpdate],
+) -> _RowPassFunctions:
+    current = _make_row_pass_metadata()
+    row_kinds = (_InstrumentPassUpdate, _SchedulePassUpdate)
+    row_slots = tuple(tuple(vars(kind)[item.name] for item in fields(kind)) for kind in row_kinds)
+    holder_names = (
+        "prepare",
+        "copy",
+        "prepare_instrument",
+        "prepare_schedule",
+        "copy_row",
+        "schedule_session_type",
+    )
+    holder_slots = tuple(vars(_QualityPassOperations)[name] for name in holder_names)
+    slot_rows = tuple(
+        (kind, item.name, descriptor)
+        for kind, slots in zip(row_kinds, row_slots, strict=True)
+        for item, descriptor in zip(fields(kind), slots, strict=True)
+    ) + tuple(
+        (_QualityPassOperations, name, descriptor)
+        for name, descriptor in zip(holder_names, holder_slots, strict=True)
+    )
+    if any(
+        type(descriptor) is not MemberDescriptorType
+        or descriptor.__objclass__ is not kind
+        or descriptor.__name__ != name
+        for kind, name, descriptor in slot_rows
+    ):
+        raise TypeError("the original row pass slot is required")
+    time_basis = OriginalTimeBasis.HOST_UTC_UNMAPPED
+    original_session_type = OwnedSession
+
+    def schedule_session_type() -> type[OwnedSession]:
+        current(_SchedulePassUpdate)
+        return original_session_type
+
+    def prepare_instrument(
+        symbol: str,
+        snapshot: SymbolSnapshot,
+        connections: tuple[str | None, str | None, str | None],
+        activity: tuple[int, float, int],
+    ) -> _InstrumentPassUpdate:
+        current(_InstrumentPassUpdate)
+        if type(connections) is not tuple or type(activity) is not tuple:
+            raise TypeError("exact original connection and activity tuples are required")
+        top, mark, book = connections
+        tracked, rate, evaluated = activity
+        result = _InstrumentPassUpdate(symbol, snapshot, top, mark, book, tracked, rate, evaluated)
+        current(_InstrumentPassUpdate)
+        return result
+
+    def prepare_schedule(
+        schedule: TradingSchedule | None,
+        accepted_mono_ns: int | None,
+        basis: OriginalTimeBasis,
+        sessions: tuple[OwnedSession, ...],
+    ) -> _SchedulePassUpdate:
+        current(_SchedulePassUpdate)
+        if basis is not time_basis:
+            raise TypeError("the original unmapped schedule time basis is required")
+        result = (
+            _SchedulePassUpdate(None, None, basis, ())
+            if schedule is None or accepted_mono_ns is None
+            else _SchedulePassUpdate(schedule, accepted_mono_ns, basis, sessions)
+        )
+        current(_SchedulePassUpdate)
+        return result
+
+    def copy_row(value: object) -> _InstrumentUpdate | _ScheduleUpdate:
+        kind = type(value)
+        current(kind)
+        if type(value) is _InstrumentPassUpdate:
+            result: _InstrumentUpdate | _ScheduleUpdate = _copy_instrument_pass(value, row_slots[0])
+        elif type(value) is _SchedulePassUpdate:
+            result = _copy_schedule_pass(value, row_slots[1], time_basis)
+        else:
+            raise TypeError("an exact original instrument or schedule pass is required")
+        current(kind)
+        return result
+
+    expected = (
+        prepare,
+        copy,
+        prepare_instrument,
+        prepare_schedule,
+        copy_row,
+        schedule_session_type,
+    )
+
+    def check_holder(operations: _QualityPassOperations) -> None:
+        if any(
+            descriptor.__get__(operations, _QualityPassOperations) is not original
+            for descriptor, original in zip(holder_slots, expected, strict=True)
+        ):
+            raise TypeError("the original row pass operations are required")
+
+    return (
+        prepare_instrument,
+        prepare_schedule,
+        copy_row,
+        schedule_session_type,
+        current,
+        check_holder,
+    )
+
+
+def _complete_quality_pass_update() -> tuple[object, Callable[[object], _QualityPassOperations]]:
+    kinds = (
+        _QualityPassUpdate,
+        _QualityUpdate,
+        _QualityPassOperations,
+        QualityPassPublication,
+        SymbolVerdict,
+        GlobalVerdict,
+    )
+    tuple(get_type_hints(kind) for kind in kinds)
+    definitions = tuple(_checked_market_class_definition(cast("Any", kind)) for kind in kinds)
+    require_class = _require_checked_market_class
+    copier = _copy_market_value
+    namespace = globals()
+    functions = (
+        ("_require_checked_market_class", require_class),
+        ("fields", fields),
+        ("_copy_market_value", copier),
+        ("_clone", _clone),
+        ("_typed", _typed),
+        ("copy_quality_pass", copy_quality_pass),
+        ("copy_symbol_verdict", copy_symbol_verdict),
+        ("copy_global_verdict", copy_global_verdict),
+        *((None, vars(kind)["__init__"]) for kind in kinds),
+        *((None, vars(kind)["__post_init__"]) for kind in (QualityPassPublication,)),
+    )
+    roles = tuple(_checked_market_function_role(binding, fn) for binding, fn in functions)
+    bindings = tuple((kind.__name__, kind) for kind in kinds)
+    slot = vars(_QualityPassUpdate)["publication"]
+    completion = object()
+
+    def current() -> None:
+        for binding, fn, code, home, cells, contents, defaults, kwdefaults, kwitems in roles:
+            if (
+                any(namespace.get(name) is not kind for name, kind in bindings)
+                or type(fn) is not FunctionType
+                or fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or len(fn.__closure__ or ()) != len(contents)
+                or any(
+                    c.cell_contents is not v
+                    for c, v in zip(fn.__closure__ or (), contents, strict=True)
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or any(type(n) is not str for n in fn.__kwdefaults__ or {})
+                or len(fn.__kwdefaults__ or {}) != len(kwitems)
+                or any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems)
+                or (binding is not None and namespace.get(binding) is not fn)
+            ):
+                raise TypeError("the defining quality copy function is required")
+        for definition in definitions:
+            require_class(definition)
+
+    def prepare(publication: QualityPassPublication) -> _QualityPassUpdate:
+        current()
+        result = _QualityPassUpdate(publication)
+        current()
+        return result
+
+    def copy(value: object) -> _QualityUpdate:
+        current()
+        if type(value) is not _QualityPassUpdate:
+            raise TypeError("an exact _QualityPassUpdate is required")
+        publication = copier(slot.__get__(value, _QualityPassUpdate), QualityPassPublication)
+        verdicts = tuple(
+            (row.final.symbol, copier(row.final, SymbolVerdict))
+            for row in publication.rows
+            if not row.final.excluded
+        )
+        global_verdict = copier(publication.global_verdict, GlobalVerdict)
+        result = _QualityUpdate(publication, verdicts, global_verdict)
+        current()
+        return result
+
+    current()
+    (
+        prepare_instrument,
+        prepare_schedule,
+        copy_row,
+        schedule_session_type,
+        row_current,
+        check_holder,
+    ) = _complete_row_pass_copy(prepare, copy)
+    operations = _QualityPassOperations(
+        prepare, copy, prepare_instrument, prepare_schedule, copy_row, schedule_session_type
+    )
+    operation_roles = tuple(
+        _checked_market_function_role(None, fn)
+        for fn in (
+            current,
+            prepare,
+            copy,
+            prepare_instrument,
+            prepare_schedule,
+            copy_row,
+            schedule_session_type,
+            row_current,
+            check_holder,
+        )
+    )
+
+    def require(candidate: object) -> _QualityPassOperations:
+        for (
+            _binding,
+            fn,
+            code,
+            home,
+            cells,
+            contents,
+            defaults,
+            kwdefaults,
+            kwitems,
+        ) in operation_roles:
+            if (
+                candidate is not completion
+                or type(fn) is not FunctionType
+                or fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or len(fn.__closure__ or ()) != len(contents)
+                or any(
+                    c.cell_contents is not v
+                    for c, v in zip(fn.__closure__ or (), contents, strict=True)
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or any(type(n) is not str for n in fn.__kwdefaults__ or {})
+                or len(fn.__kwdefaults__ or {}) != len(kwitems)
+                or any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems)
+            ):
+                raise TypeError(
+                    "the issued quality copy completion is required"
+                    if candidate is not completion
+                    else "the defining quality copy operation is required"
+                )
+        current()
+        # The fixed final role is checked above, preserving the existing four-cell require ABI.
+        cast("Callable[[_QualityPassOperations], None]", operation_roles[-1][1])(operations)
+        return operations
+
+    return completion, require
+
+
+_QUALITY_PASS_UPDATE_COMPLETION, _require_quality_pass_update = _complete_quality_pass_update()
+
+
+if (
+    type(_quality_parent) is not ModuleType
+    or _quality_sys.modules.get("trader_domain") is not _quality_parent
+):
+    raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+_quality_home = vars(_quality_parent)
+_quality_operation = None
+for _quality_table_name, _quality_names in (
+    (
+        "_QUALITY_COPY_ORIGIN_OPERATIONS",
+        {"_declare_quality_copy_origin", "_require_quality_copy_origin"},
+    ),
+    (
+        "_QUALITY_COPY_ORIGIN_DEFINITIONS",
+        {
+            "_quality_copy_function_role",
+            "_quality_copy_check_role",
+            "_quality_copy_parent_current",
+            "_quality_copy_declare",
+            "_quality_copy_require",
+        },
+    ),
+):
+    _quality_table = _quality_home.get(_quality_table_name)
+    if type(_quality_table) is not tuple or len(_quality_table) != len(_quality_names):
+        raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+    _quality_seen = set()
+    for _quality_row in _quality_table:
+        if (
+            type(_quality_row) is not tuple
+            or len(_quality_row) != len(("name", "role"))
+            or type(_quality_row[0]) is not str
+        ):
+            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+        _quality_name, _quality_role = _quality_row
+        if (
+            _quality_name not in _quality_names
+            or _quality_name in _quality_seen
+            or type(_quality_role) is not tuple
+            or len(_quality_role)
+            != len(("fn", "code", "home", "cells", "contents", "defaults", "kwdefaults", "kwitems"))
+        ):
+            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+        _quality_seen.add(_quality_name)
+        (
+            _quality_fn,
+            _quality_code,
+            _quality_namespace,
+            _quality_cells,
+            _quality_values,
+            _quality_defaults,
+            _quality_kwdefaults,
+            _quality_kwitems,
+        ) = _quality_role
+        if (
+            type(_quality_fn) is not FunctionType
+            or _quality_fn.__code__ is not _quality_code
+            or _quality_fn.__globals__ is not _quality_namespace
+            or _quality_namespace is not _quality_home
+            or _quality_fn.__closure__ is not _quality_cells
+            or type(_quality_values) is not tuple
+            or len(_quality_fn.__closure__ or ()) != len(_quality_values)
+            or any(
+                c.cell_contents is not v
+                for c, v in zip(_quality_fn.__closure__ or (), _quality_values, strict=True)
+            )
+            or _quality_fn.__defaults__ is not _quality_defaults
+            or _quality_fn.__kwdefaults__ is not _quality_kwdefaults
+            or type(_quality_kwitems) is not tuple
+            or any(type(n) is not str for n in _quality_fn.__kwdefaults__ or {})
+            or len(_quality_fn.__kwdefaults__ or {}) != len(_quality_kwitems)
+            or any((_quality_fn.__kwdefaults__ or {}).get(n) is not v for n, v in _quality_kwitems)
+            or _quality_home.get(_quality_name) is not _quality_fn
+        ):
+            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+        if _quality_name == "_declare_quality_copy_origin":
+            _quality_operation = _quality_fn
+if _quality_operation is None:
+    raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+_QUALITY_PASS_UPDATE_ORIGIN = _quality_operation()

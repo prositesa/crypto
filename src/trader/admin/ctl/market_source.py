@@ -5,6 +5,7 @@ payloads or ENTRY permission. Legacy judgment UTC and REST host times remain
 unmapped. No public frame/provider/sequence can be donated for installation.
 """
 
+import sys as _quality_sys
 from _thread import LockType
 from collections import deque as _nq_deque
 from collections.abc import Callable, Mapping
@@ -16,11 +17,13 @@ from types import (
     MappingProxyType,
     MemberDescriptorType,
     MethodType,
+    ModuleType,
 )
 from typing import TYPE_CHECKING, Any, Final, Protocol, cast
 
 from pydantic import BaseModel
 
+import trader_domain as _quality_parent
 from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.admin.ctl.clock_service import BinanceClockBundle, DurableBinanceClockBundle
@@ -185,9 +188,8 @@ from trader_domain.market_source import (
     _ProducerCompletion,
     _ProducerInvocation,
     _ProducerSlot,
-    _QualityUpdate,
+    _QualityPassOperations,
     _RiskListingUpdate,
-    _ScheduleUpdate,
     _SeriesBindingUpdate,
     _SeriesContractPriceUpdate,
     _SeriesUpdate,
@@ -208,7 +210,6 @@ from trader_domain.quality_publication import (
     _NativeWindow,
     _snapshot,
     copy_native_quality_pass,
-    copy_quality_pass,
 )
 from trader_domain.risk_evaluate import derive_inputs
 from trader_domain.risk_inputs import (
@@ -981,15 +982,61 @@ class BinanceMarketSource:
         return tuple(rows)
 
     def _instrument_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
-        point = self._instrument(invocation.key[0])
-        if point is None:
+        function, code, home = _QUALITY_OPERATIONS_ROLE
+        if (
+            type(function) is not FunctionType
+            or function is not _quality_operations
+            or function.__code__ is not code
+            or function.__globals__ is not home
+            or function.__closure__ is not None
+            or function.__defaults__ is not None
+            or function.__kwdefaults__ is not None
+        ):
+            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+        operations = function()
+        symbol = invocation.key[0]
+        store = self._store()
+        snapshot, links = store.snapshot(symbol), store.links(symbol)
+        tracked = store.tracked_since_mono_ns(symbol)
+        if snapshot is None or links is None or tracked is None:
             return ()
+        observed = store._source_points.get(symbol, tracked)  # noqa: SLF001 - same original synchronous Store input
         return (
-            _InstrumentUpdate(InstrumentKey(point.snapshot.record.venue, invocation.key[0]), point),
+            operations.prepare_instrument(
+                symbol,
+                snapshot,
+                (links.top, links.mark, links.book),
+                (tracked, store.activity_rate(symbol, observed), observed),
+            ),
         )
 
     def _schedule_updates(self, _invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
-        return (_ScheduleUpdate(self._schedule()),)
+        function, code, home = _QUALITY_OPERATIONS_ROLE
+        if (
+            type(function) is not FunctionType
+            or function is not _quality_operations
+            or function.__code__ is not code
+            or function.__globals__ is not home
+            or function.__closure__ is not None
+            or function.__defaults__ is not None
+            or function.__kwdefaults__ is not None
+        ):
+            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+        operations = function()
+        keeper = self._hub_required()._schedule  # noqa: SLF001 - same original synchronous keeper
+        schedule, mono = keeper._source_schedule, keeper._source_schedule_mono  # noqa: SLF001
+        if (
+            schedule is not None
+            and mono is not None
+            and OwnedSession is not operations.schedule_session_type()
+        ):
+            raise TypeError("the original schedule session constructor is required")
+        sessions = () if schedule is None or mono is None else self._sessions()
+        return (
+            operations.prepare_schedule(
+                schedule, mono, OriginalTimeBasis.HOST_UTC_UNMAPPED, sessions
+            ),
+        )
 
     def _connection_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
         supervisor = self._hub_required()._supervisor  # noqa: SLF001 - fixed native producer/controller private protocol
@@ -1075,16 +1122,19 @@ class BinanceMarketSource:
         candidate = store._quality_candidate  # noqa: SLF001 - fixed native producer/controller private protocol
         if candidate is None or store._quality_source_invocation is not invocation:  # noqa: SLF001 - fixed native producer/controller private protocol
             return ()
-        copied = copy_quality_pass(candidate)
-        rows: list[_MarketUpdate] = [
-            _QualityUpdate(
-                copied,
-                tuple(
-                    (row.final.symbol, row.final) for row in copied.rows if not row.final.excluded
-                ),
-                copied.global_verdict,
-            )
-        ]
+        function, code, home = _QUALITY_OPERATIONS_ROLE
+        if (
+            type(function) is not FunctionType
+            or function is not _quality_operations
+            or function.__code__ is not code
+            or function.__globals__ is not home
+            or function.__closure__ is not None
+            or function.__defaults__ is not None
+            or function.__kwdefaults__ is not None
+        ):
+            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+        quality = function()
+        rows: list[_MarketUpdate] = [quality.prepare(candidate)]
         invalidation = store.last_invalidation
         if invalidation is not None:
             rows.append(
@@ -3246,4 +3296,98 @@ _CONTRACT_PRICE_UPDATE_ROLE = (
     _contract_price_update,
     _contract_price_update.__code__,
     _contract_price_update.__globals__,
+)
+
+
+def _quality_operations() -> _QualityPassOperations:
+    if (
+        type(_quality_parent) is not ModuleType
+        or _quality_sys.modules.get("trader_domain") is not _quality_parent
+    ):
+        raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+    _quality_home = vars(_quality_parent)
+    _quality_operation = None
+    for _quality_table_name, _quality_names in (
+        (
+            "_QUALITY_COPY_ORIGIN_OPERATIONS",
+            {"_declare_quality_copy_origin", "_require_quality_copy_origin"},
+        ),
+        (
+            "_QUALITY_COPY_ORIGIN_DEFINITIONS",
+            {
+                "_quality_copy_function_role",
+                "_quality_copy_check_role",
+                "_quality_copy_parent_current",
+                "_quality_copy_declare",
+                "_quality_copy_require",
+            },
+        ),
+    ):
+        _quality_table = _quality_home.get(_quality_table_name)
+        if type(_quality_table) is not tuple or len(_quality_table) != len(_quality_names):
+            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+        _quality_seen = set()
+        for _quality_row in _quality_table:
+            if (
+                type(_quality_row) is not tuple
+                or len(_quality_row) != len(("name", "role"))
+                or type(_quality_row[0]) is not str
+            ):
+                raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+            _quality_name, _quality_role = _quality_row
+            if (
+                _quality_name not in _quality_names
+                or _quality_name in _quality_seen
+                or type(_quality_role) is not tuple
+                or len(_quality_role)
+                != len(
+                    ("fn", "code", "home", "cells", "contents", "defaults", "kwdefaults", "kwitems")
+                )
+            ):
+                raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+            _quality_seen.add(_quality_name)
+            (
+                _quality_fn,
+                _quality_code,
+                _quality_namespace,
+                _quality_cells,
+                _quality_values,
+                _quality_defaults,
+                _quality_kwdefaults,
+                _quality_kwitems,
+            ) = _quality_role
+            if (
+                type(_quality_fn) is not FunctionType
+                or _quality_fn.__code__ is not _quality_code
+                or _quality_fn.__globals__ is not _quality_namespace
+                or _quality_namespace is not _quality_home
+                or _quality_fn.__closure__ is not _quality_cells
+                or type(_quality_values) is not tuple
+                or len(_quality_fn.__closure__ or ()) != len(_quality_values)
+                or any(
+                    c.cell_contents is not v
+                    for c, v in zip(_quality_fn.__closure__ or (), _quality_values, strict=True)
+                )
+                or _quality_fn.__defaults__ is not _quality_defaults
+                or _quality_fn.__kwdefaults__ is not _quality_kwdefaults
+                or type(_quality_kwitems) is not tuple
+                or any(type(n) is not str for n in _quality_fn.__kwdefaults__ or {})
+                or len(_quality_fn.__kwdefaults__ or {}) != len(_quality_kwitems)
+                or any(
+                    (_quality_fn.__kwdefaults__ or {}).get(n) is not v for n, v in _quality_kwitems
+                )
+                or _quality_home.get(_quality_name) is not _quality_fn
+            ):
+                raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+            if _quality_name == "_require_quality_copy_origin":
+                _quality_operation = _quality_fn
+    if _quality_operation is None:
+        raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
+    return cast("_QualityPassOperations", _quality_operation())
+
+
+_QUALITY_OPERATIONS_ROLE = (
+    _quality_operations,
+    _quality_operations.__code__,
+    _quality_operations.__globals__,
 )

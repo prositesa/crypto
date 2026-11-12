@@ -1406,7 +1406,22 @@ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining c
                 namespace.get(name) is not fn
                 or fn.__code__ is not code
                 or fn.__globals__ is not namespace
-                for name, fn, code, namespace in _CONTRACT_VALUE_ROLES
+                or fn.__closure__ is not cells
+                or len(fn.__closure__ or ()) != len(contents)
+                or any(
+                    cell.cell_contents is not original
+                    for cell, original in zip(fn.__closure__ or (), contents, strict=True)
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or any(type(key) is not str for key in fn.__kwdefaults__ or {})
+                or len(fn.__kwdefaults__ or {}) != len(kwitems)
+                or any(
+                    (fn.__kwdefaults__ or {}).get(key) is not original for key, original in kwitems
+                )
+                for name, fn, code, namespace, cells, contents, defaults, kwdefaults, kwitems in (
+                    _CONTRACT_VALUE_ROLES
+                )
             )
             or any(
                 vars(data_kind).get(name) is not fn

@@ -561,7 +561,8 @@ class NativePaperService:
             await clock_service.calibrate_adapter()
         self._current()
         try:
-            await _runtime_operation(runtime, "restore_initial_risk")(runtime)
+            deadline = inputs.clock.monotonic_ns() + self._report_wait * NS_PER_MS
+            await _runtime_operation(runtime, "restore_startup_risk")(runtime, deadline_ns=deadline)
         except NativePaperFinancialUnavailableError as failure:
             if str(failure) not in _PRISTINE_HOLDS:
                 raise

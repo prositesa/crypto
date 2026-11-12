@@ -18,9 +18,12 @@ manager sees the marks outside the gap and the venue's stop fills (the user stre
 Every assertion is a plain ``check_*`` function with its own message, and each has a mutant
 port or manager variant below that turns exactly that check RED (lesson 81).
 
-The crash-long campaign (a reduction stranded behind a 429 on its stop) turns the PP-8 decided-
-exit check RED on the current PositionManager; it is recorded as a strict xfail (``PP8_DEFECT``)
-for the manager's owner, never hidden by refeeding the cluster share until a fill appears.
+The crash-long campaign strands a reduction behind a 429 on its stop. Its PP-8 decided-exit check
+was RED on PositionManager (the strict xfail ``PP8_DEFECT`` of db3ad503d: recover ended the
+reduction NOT_SENT by version once the confirmed stop bumped ``state_ver``). recover now
+re-prepares that exit at the new version after the stop and sends it, so CRASH_LONG holds every
+check; the old drop survives only as the manager mutant ``_StaleExitDroppedOnRecover``. The
+cluster share is still supplied once, never refed until a fill appears.
 
 This is HOST evidence only: no SimExchange, no real ExecEngine or kill harness, no router, no
 X-M1..X-M3 data (BLOCKED; nothing is fetched or read from an archive), and not OP18 acceptance.
@@ -429,9 +432,10 @@ CRASH_LONG = Campaign(
 )
 """SYNTHETIC crash-down long: a rally to +1.3R (break-even and a cluster reduction decided
 together), then a crash through the break-even stop. A 429 burst refuses the stop, which
-strands the reduction behind it; a 503 burst hits the first status read. Measured: recover
-resends and confirms the stop, the confirmation bumps ``state_ver``, and recover then ends the
-stranded reduction NOT_SENT by version; it is never sent (the PP-8 defect below)."""
+strands the reduction behind it; a 503 burst hits the first status read. recover resends and
+confirms the stop first (the confirmation bumps ``state_ver``), then ends the stranded reduction
+NOT_SENT, re-prepares it at the new version under a new intent id and sends it: it fills before
+the crash, and the exchange stop closes the rest (PP-8; the defect of db3ad503d before)."""
 
 CRASH_LONG_DIRECT = Campaign(
     name="crash-long-direct",
@@ -490,9 +494,9 @@ GAP_LONG = Campaign(
 unavailable; the crash low falls inside a 30 s mark-stream gap, where only the venue's own stop
 protects the position."""
 
-CAMPAIGNS = (CRASH_LONG_DIRECT, SQUEEZE_SHORT, GAP_LONG)
-"""The campaigns on which the product holds every check (CRASH_LONG is the recorded PP-8
-defect; see ``test_crash_long_stranded_reduction_pp8_defect``)."""
+CAMPAIGNS = (CRASH_LONG, CRASH_LONG_DIRECT, SQUEEZE_SHORT, GAP_LONG)
+"""The campaigns on which the product holds every check (CRASH_LONG since recover re-prepares a
+stale decided exit; see ``test_crash_long_stranded_reduction_reaches_the_venue_pp8``)."""
 
 
 def _short_trade() -> ManagedTrade:
@@ -666,28 +670,34 @@ def check_exits_accepted(run: CampaignRun) -> None:
 
 
 def check_decided_exits_reach_venue(run: CampaignRun) -> None:
-    """PP-8 for a DECIDED exit: every REDUCE or CLOSE the manager journalled either filled at the
-    venue, or was superseded because the position went flat (a terminal close or the exchange
-    stop) before the next evaluation. A decided exit that a fault or a recover drops while the
-    manager keeps evaluating an open position is blocked."""
-    decided = {
-        p.command.intent.intent_id: p.command.event_ref
-        for row in run.journal.writes
-        for p in row.pending
-        if p.command.step.action in EXITS
-    }
+    """PP-8 for a DECIDED exit: the REDUCE or CLOSE each evaluation journalled (at most one per
+    deciding event; a stale NOT_SENT exit re-prepared by recover keeps its event under a new
+    intent id) filled at the venue under one of its journalled intent ids, or was superseded
+    because the position went flat (a terminal close or the exchange stop) before the next
+    evaluation. A decided exit that a fault or a recover drops while the manager keeps evaluating
+    an open position is blocked."""
+    decided: dict[str, list[str]] = {}
+    for row in run.journal.writes:
+        for p in row.pending:
+            if p.command.step.action not in EXITS:
+                continue
+            ids = decided.setdefault(p.command.event_ref, [])
+            if p.command.intent.intent_id not in ids:
+                ids.append(p.command.intent.intent_id)
     dropped = []
-    for intent_id, event_ref in decided.items():
-        outcome = run.port.orders.get(intent_id)
-        if (
+    for event_ref, intent_ids in decided.items():
+        outcomes = [run.port.orders.get(intent_id) for intent_id in intent_ids]
+        if any(
             outcome is not None
             and outcome.state is DispatchState.COMPLETED
             and outcome.cumulative_filled > 0
+            for outcome in outcomes
         ):
             continue
         segment = run.decided_in[event_ref]
         if any(later > segment for later in run.evaluations):
-            dropped.append((intent_id, outcome.state if outcome else DispatchState.NOT_SENT))
+            states = [outcome.state if outcome else DispatchState.NOT_SENT for outcome in outcomes]
+            dropped.append((event_ref, list(zip(intent_ids, states, strict=True))))
     assert not dropped, f"a decided exit never reached the venue: {dropped}"
 
 
@@ -820,52 +830,79 @@ def test_fault_campaign_holds_every_port_assertion(campaign: Campaign) -> None:
     golden_campaign(campaign)
 
 
-PP8_DEFECT = (
-    "PositionManager PP-8 defect (measured on this branch): recover resends the stop stranded by "
-    "a 429, the venue confirms it, tighten_state_stop bumps state_ver, and recover then applies "
-    "NOT_SENT to the REDUCE prepared in the same handle (old state_ver): a decided reduction is "
-    "dropped and never sent while the position stays open. Owner: PositionManager "
-    "(src/trader/positions/manager.py recover); not fixable inside this test slice."
-)
+def _journalled_commands(run: CampaignRun) -> dict[str, ManagementRequest]:
+    """The journalled command of every intent id, as first journalled (PREPARED)."""
+    commands: dict[str, ManagementRequest] = {}
+    for row in run.journal.writes:
+        for p in row.pending:
+            commands.setdefault(p.command.intent.intent_id, p.command)
+    return commands
 
 
-def test_crash_long_holds_every_other_check() -> None:
-    """CRASH_LONG still holds every check except the PP-8 decided-exit one (recorded below)."""
+def _first(log: list[PortEntry], **fields: object) -> int:
+    """The index of the first port observation with every given field value."""
+    return next(
+        index
+        for index, entry in enumerate(log)
+        if all(getattr(entry, name) == value for name, value in fields.items())
+    )
+
+
+def test_crash_long_stranded_reduction_reaches_the_venue_pp8() -> None:
+    """PP-8 (formerly the strict xfail ``PP8_DEFECT`` of db3ad503d): the reduction stranded behind
+    the 429 on its stop reaches the venue and fills while the position is still open, before the
+    exchange stop closes the rest; nothing is written twice."""
     run = _run(CRASH_LONG)
-    _faults_fired(run)
-    for check in CHECKS:
-        if check is not check_decided_exits_reach_venue:
-            check(run)
-
-
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=PP8_DEFECT)
-def test_crash_long_stranded_reduction_pp8_defect() -> None:
-    """The recorded product defect: strict, so a PositionManager fix turns this XPASS (RED) and
-    CRASH_LONG then moves into CAMPAIGNS."""
-    check_decided_exits_reach_venue(_run(CRASH_LONG))
+    check_decided_exits_reach_venue(run)
+    check_no_duplicate_or_refire(run)
+    assert [source for source, *_ in run.port.fills] == ["REDUCE", "STOP"]
 
 
 def test_fault_campaigns_reach_the_intended_situations() -> None:
     """Pins what each SYNTHETIC campaign actually exercised, so a check cannot pass vacuously."""
     crash = _run(CRASH_LONG)
     actions = _journalled_actions(crash)
-    # The 429 burst left the stop and the stranded reduction behind it pending; one recover
-    # read and resent the stop first, then read the stranded reduction, which ended NOT_SENT by
-    # version (never sent). The cluster share was supplied once, so nothing decides it again.
-    recovered = [
-        (e.op, actions[e.intent_id])
-        for e in crash.port.log
-        if e.segment_kind == "recover" and e.op in {"status", "submit"}
-    ]
-    stop, stranded = ("submit", ManageAction.TIGHTEN_STOP), ("status", ManageAction.REDUCE)
-    assert stop in recovered
-    assert stranded in recovered
-    assert recovered.index(stop) < recovered.index(stranded)
+    commands = _journalled_commands(crash)
+    # The 429 burst left the stop and the reduction decided with it pending. The recover that got
+    # through read and resent the stop first (the venue placed it; its confirmation bumped
+    # state_ver), then read the stranded reduction (NOT_SENT at the old version), journalled its
+    # re-prepared equivalent at the new version under a new intent id and sent it: it filled. The
+    # cluster share was supplied once, so nothing decided it again.
     reductions = [i for i, a in actions.items() if a is ManageAction.REDUCE]
-    assert len(reductions) == 1
-    assert reductions[0] not in crash.port.orders
+    assert len(reductions) == 2
+    stranded = [i for i in reductions if i not in crash.port.orders]
+    again = [i for i in reductions if i in crash.port.orders]
+    assert len(stranded) == len(again) == 1
+    assert stranded[0] not in crash.port.writes
+    assert crash.port.writes.count(again[0]) == 1
+    old, new = commands[stranded[0]], commands[again[0]]
+    assert new.step == old.step
+    assert new.event_ref == old.event_ref
+    assert new.state_ver == old.state_ver + 1
+    assert new.intent.reduce_fraction == old.intent.reduce_fraction == D("0.3")
+    assert stranded[0] in crash.record.completed_ids
+    # One commit ended the stranded id and journalled its successor PREPARED, before any submit.
+    swap = next(
+        row
+        for row in crash.journal.writes
+        if again[0] in {p.command.intent.intent_id for p in row.pending}
+    )
+    assert [p.state for p in swap.pending if p.command.intent.intent_id == again[0]] == [
+        DispatchState.PREPARED
+    ]
+    assert stranded[0] in swap.completed_ids
+    assert stranded[0] not in {p.command.intent.intent_id for p in swap.pending}
+    log = crash.port.log
+    placed = _first(log, op="outcome", action=ManageAction.TIGHTEN_STOP, detail="placed")
+    read = _first(log, op="status", intent_id=stranded[0])
+    sent = _first(log, op="submit", intent_id=again[0])
+    filled = _first(log, op="outcome", intent_id=again[0])
+    assert placed < read < sent < filled
+    assert log[filled].detail == "filled"
+    assert {log[i].segment for i in (placed, read, sent, filled)} == {log[sent].segment}
+    assert log[sent].segment_kind == "recover"
     assert crash.port.counts == {"429": 3, "503_status": 1}
-    assert [s for s, *_ in crash.port.fills] == ["STOP"]
+    assert [(s, q) for s, q, *_ in crash.port.fills] == [("REDUCE", D("3")), ("STOP", D("7"))]
     assert crash.port.stop == D("100.27")
     direct = _run(CRASH_LONG_DIRECT)
     direct_actions = _journalled_actions(direct)
@@ -974,6 +1011,38 @@ class _ReductionFirstOnRecover(PositionManager):
                 else:
                     record = self._apply(record, progress, expected_intent_id=intent_id)
             return deepcopy(record)
+
+
+class _StaleExitDroppedOnRecover(PositionManager):
+    """Mutant: the recover before the PP-8 fix, which ends a stale-version NOT_SENT exit by version
+    and never re-prepares it (the defect db3ad503d recorded)."""
+
+    async def recover(self, trade_ref: str) -> ManagementRecord:
+        async with self._lock(trade_ref):
+            record = self._load(trade_ref)
+            for old in tuple(record.pending):
+                intent_id = old.command.intent.intent_id
+                progress = await self._execution.status(intent_id)
+                if progress.state is DispatchState.NOT_SENT:
+                    if old.command.state_ver != record.state.state_ver or record.closed:
+                        record = self._apply(record, progress)
+                    elif record.availability is ExecutionAvailability.ACTIVE:
+                        record = await self._submit(record, intent_id)
+                else:
+                    record = self._apply(record, progress, expected_intent_id=intent_id)
+            return deepcopy(record)
+
+
+def test_mutant_manager_dropping_a_stale_exit_on_recover_is_red() -> None:
+    """The old drop strands CRASH_LONG's reduction again: only a stop fill, the PP-8 check RED."""
+    _red(
+        CRASH_LONG,
+        check_decided_exits_reach_venue,
+        r"a decided exit never reached the venue",
+        manager_type=_StaleExitDroppedOnRecover,
+    )
+    dropped = _run(CRASH_LONG, manager_type=_StaleExitDroppedOnRecover)
+    assert [source for source, *_ in dropped.port.fills] == ["STOP"]
 
 
 def test_mutant_manager_refiring_on_recover_is_red() -> None:

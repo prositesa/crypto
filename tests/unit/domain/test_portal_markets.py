@@ -13,15 +13,23 @@ no usable book produces.
 
 Every control is a function of the module: it runs on the real ``trader_domain.portal_markets``
 and on a copy of the real source with one fault, loaded from a file under tmp_path by the standard
-source loader, and the faulty copy must turn it RED (lesson 81). The faults are the plan's
-mutation "a fixed 8 h countdown", asks grouped by floor (a crossed grouped top), 21 levels, a
-spread through float and the delivery chip at 49 h, plus an UNKNOWN chip collapsed into CLEAR, the
-48 h label used instead of the caller's limit, and a frontier, family, cooldown, session and
-timeframe fault.
+source loader, and the faulty copy must turn it RED through the control's OWN assertion (lesson
+81): a fault that only trips an invariant of the module (a ValueError of ``GroupedBook``) is not
+counted as caught, so each control reaches its oracle on an input the fault cannot crash. The
+faults are the plan's mutation "a fixed 8 h countdown", asks grouped by floor, levels beyond the
+count, a spread through float and the delivery chip at 49 h, plus an UNKNOWN chip collapsed into
+CLEAR, an UNKNOWN family read as clear, the 48 h label used instead of the caller's limit, the
+default window carried instead of the applied one, an open session type dropped, a bid bucket
+priced 0, the pre-close horizon ignored or ended early, and a frontier, family, cooldown, session
+and timeframe fault. The open session types are pinned to the set literal of the risk engine's
+session gate, read from that gate's source through an import edge.
 """
 
+import ast
 import importlib.util
+import inspect
 import sys
+import textwrap
 from collections.abc import Callable
 from dataclasses import replace
 from decimal import ROUND_HALF_EVEN, Context, Decimal
@@ -39,7 +47,11 @@ from tests.unit.domain.market_support import (
     make_record,
     mark_tick,
 )
-from trader.config.keys import RISK_MIN_TIME_TO_DELIVERY_S, RISK_NEW_LISTING_COOLDOWN_HOURS
+from trader.config.keys import (
+    RISK_MIN_TIME_TO_DELIVERY_S,
+    RISK_NEW_LISTING_COOLDOWN_HOURS,
+    RISK_TRADFI_PRE_CLOSE_CUTOFF_S,
+)
 from trader.config.registry import DefaultKind
 from trader_domain import portal_markets, risk_evaluate
 from trader_domain.candles import Timeframe
@@ -84,6 +96,7 @@ from trader_domain.portal_markets import (
     session_closed,
     spread_bps,
 )
+from trader_domain.portal_view import CALCULATION_PRECISION
 
 SOURCE_PATH = Path(portal_markets.__file__)
 REAL = SOURCE_PATH.read_text(encoding="utf-8")
@@ -110,6 +123,10 @@ DELIVERY_WINDOW_MS = 48 * HOUR_MS
 """The default risk limit min_time_to_delivery_s (172 800 s) in milliseconds."""
 TIGHTER_WINDOW_MS = 72 * HOUR_MS
 """A tightened min_time_to_delivery_s (259 200 s) in milliseconds."""
+PRE_CLOSE_CUTOFF_MS = 1800 * MS_PER_S
+"""The default risk limit tradfi_pre_close_cutoff_s (1800 s) in milliseconds."""
+HORIZON_MS = NOW_MS + PRE_CLOSE_CUTOFF_MS
+"""The risk session gate's pre-close horizon at ``NOW_MS``: ``now + cutoff``."""
 PLAN_TIMEFRAMES = ["1m", "3m", "5m", "15m", "30m", "1h", "4h", "1d"]
 PLAN_CHIPS = [
     "BELOW_VOLUME_FLOOR",
@@ -274,6 +291,85 @@ def pairs_of(unknown: Any) -> list[tuple[str, str]]:
     return [(str(chip.value), str(reason.value)) for chip, reason in unknown]
 
 
+def module_chips(
+    m: ModuleType,
+    record: ContractRecord,
+    now_ms: int,
+    *,
+    window_ms: int = DELIVERY_WINDOW_MS,
+    sessions: SessionState | TradingSchedule | None = None,
+) -> Any:
+    """``m.eligibility_chips`` at the default cooldown and pre-close cutoff, every caller fact
+    False (supplied and clear)."""
+    facts = m.CallerChipFacts(
+        below_volume_floor=False, reduce_only=False, locked_for_you=False, managed_by_brain=False
+    )
+    return m.eligibility_chips(
+        record,
+        now_ms,
+        sessions=sessions,
+        listing_cooldown_ms=COOLDOWN_MS,
+        delivery_window_ms=window_ms,
+        pre_close_cutoff_ms=PRE_CLOSE_CUTOFF_MS,
+        facts=facts,
+    )
+
+
+def delivering_perpetual(delivery_ms: int = NOW_MS + HOUR_MS) -> ContractRecord:
+    """A USD-M PERPETUAL_DELIVERING row delivering one hour after ``NOW_MS``: a real dated
+    contract type that ``classify_contract`` maps to no family (UNKNOWN)."""
+    return make_record(contract_type_raw="PERPETUAL_DELIVERING", delivery_ms=delivery_ms)
+
+
+def monthly(delivery_ms: int = NOW_MS + HOUR_MS) -> ContractRecord:
+    """A USD-M CURRENT_MONTH row: dated, and UNKNOWN to ``classify_contract``."""
+    return make_record(
+        symbol="BTCUSDT_261127",
+        pair="BTCUSDT",
+        contract_type_raw="CURRENT_MONTH",
+        delivery_ms=delivery_ms,
+    )
+
+
+def closing_at(end_ms: int, *, after: SessionType = SessionType.NO_TRADING) -> TradingSchedule:
+    """A commodity schedule: REGULAR from an hour before ``NOW_MS`` to ``end_ms``, then a session
+    of type ``after`` from ``end_ms`` for 8 h."""
+    regular = session(SessionType.REGULAR, end_ms=end_ms)
+    following = session(after, start_ms=end_ms, end_ms=end_ms + 8 * HOUR_MS)
+    return TradingSchedule(sessions=(regular, following), fetched_utc_ns=1)
+
+
+def risk_admitted_session_types() -> frozenset[SessionType]:
+    """The session types the risk session gate admits: the set literal of
+    ``segment.session_type not in {...}`` in ``risk_evaluate._GateRun.sessions``.
+
+    Read from the imported module's own source, so the pre-gate's import graph selects this test
+    whenever risk_evaluate changes (risk_evaluate is read here, never edited).
+    """
+    source = textwrap.dedent(inspect.getsource(risk_evaluate._GateRun.sessions))
+    literals: list[ast.Set] = []
+    for node in ast.walk(ast.parse(source)):
+        if (
+            isinstance(node, ast.Compare)
+            and isinstance(node.left, ast.Attribute)
+            and node.left.attr == "session_type"
+            and len(node.ops) == 1
+            and isinstance(node.ops[0], ast.NotIn)
+        ):
+            comparator = node.comparators[0]
+            assert isinstance(comparator, ast.Set), "the admitted types are a set literal"
+            literals.append(comparator)
+    assert len(literals) == 1, "the session gate compares session_type with one set literal"
+    admitted: list[SessionType] = []
+    for element in literals[0].elts:
+        assert isinstance(element, ast.Attribute)
+        assert isinstance(element.value, ast.Name)
+        assert element.value.id == "SessionType"
+        admitted.append(SessionType[element.attr])
+    assert len(set(admitted)) == len(admitted)
+    return frozenset(admitted)
+
+
 def test_the_fixtures_are_the_captured_contracts() -> None:
     assert mark_tick().event_ms == NOW_MS
     assert mark_tick().next_funding_ms == SIXTEEN_UTC_MS
@@ -289,6 +385,16 @@ def test_the_fixtures_are_the_captured_contracts() -> None:
     assert pre_ipo().underlying is UnderlyingKind.PREMARKET
     assert pre_ipo().session_group is SessionGroup.NONE
     assert quarterly(delivery_ms=None, onboard_ms=None).family is ContractFamily.QUARTERLY_DELIVERY
+    for dated in (delivering_perpetual(), monthly()):
+        assert dated.family is ContractFamily.UNKNOWN
+        assert dated.delivery_ms == NOW_MS + HOUR_MS
+        assert dated.underlying is UnderlyingKind.COIN
+    schedule = closing_at(HORIZON_MS)
+    assert [row.session_type for row in schedule.sessions] == [
+        SessionType.REGULAR,
+        SessionType.NO_TRADING,
+    ]
+    assert schedule.sessions[0].end_ms == schedule.sessions[1].start_ms == HORIZON_MS
     front = seeded_view(FRONT_BIDS, FRONT_ASKS, limit=FRONT_LIMIT)
     assert (front.bid_frontier, front.ask_frontier) == (Decimal("99.2"), Decimal("101.8"))
     assert (front.complete_bid, front.complete_ask) == (False, False)
@@ -297,15 +403,6 @@ def test_the_fixtures_are_the_captured_contracts() -> None:
 
 
 # --- controls: each runs on the real module and on a faulty copy -------------------------------
-
-
-def _grouped(m: ModuleType, view: BookView, step: Decimal, levels: int | None = None) -> Any:
-    """``m.group_book``; a refusal of a valid view fails the control instead of erroring it."""
-    try:
-        grouped = m.group_book(view, step) if levels is None else m.group_book(view, step, levels)
-    except ValueError as error:
-        raise AssertionError(f"group_book refused a valid view: {error}") from error
-    return grouped
 
 
 def check_countdown_uses_t(m: ModuleType) -> None:
@@ -321,41 +418,49 @@ def check_countdown_uses_t(m: ModuleType) -> None:
 
 
 def check_grouping_goldens(m: ModuleType) -> None:
-    """Bids group down and asks group up: the tight top 100.1 / 100.2 groups to 100 / 101."""
+    """Bids group down and asks group up: 99.4 / 100.2 groups to 99 / 101 and the tight top
+    100.1 / 100.2 to 100 / 101. The first view is one whose asks, grouped down, still lie above
+    its bids, so a fault there fails this oracle, not the crossed-top invariant of GroupedBook."""
+    apart = m.group_book(seeded_view(TIGHT_BIDS[1:], TIGHT_ASKS), Decimal(1))
+    assert apart.bids == ladder(("99", "2"), ("98", "3"))
+    assert apart.asks == ladder(("101", "0.3"), ("102", "5"))
     view = seeded_view(TIGHT_BIDS, TIGHT_ASKS)
-    whole = _grouped(m, view, Decimal(1))
+    whole = m.group_book(view, Decimal(1))
     assert whole.bids == ladder(("100", "1.5"), ("99", "2"), ("98", "3"))
     assert whole.asks == ladder(("101", "0.3"), ("102", "5"))
     assert whole.bids[0][0] < whole.asks[0][0]
     assert (whole.complete_bid, whole.complete_ask) == (True, True)
-    half = _grouped(m, view, Decimal("0.5"))
+    half = m.group_book(view, Decimal("0.5"))
     assert half.bids == ladder(("100", "1.5"), ("99", "2"), ("98.5", "3"))
     assert half.asks == ladder(("100.5", "0.1"), ("101", "0.2"), ("101.5", "5"))
 
 
 def check_at_most_twenty_levels(m: ModuleType) -> None:
-    """25 buckets a side give the best 20, and the side is no longer complete."""
+    """25 buckets a side give the best ``levels``: 5 when 5 are asked for, else 20, and the side
+    is no longer complete. The 5-level case comes first, so a count fault fails this oracle below
+    the 20-level invariant of GroupedBook."""
     view = seeded_view(WIDE_BIDS, WIDE_ASKS)
-    full = _grouped(m, view, Decimal(1))
+    five = m.group_book(view, Decimal(1), 5)
+    assert len(five.bids) == 5
+    assert len(five.asks) == 5
+    full = m.group_book(view, Decimal(1))
     assert len(full.bids) == 20
     assert len(full.asks) == 20
     assert full.bids[0] == (Decimal(1000), Decimal(1))
     assert full.bids[-1] == (Decimal(981), Decimal(20))
     assert full.asks[-1] == (Decimal(1020), Decimal(20))
     assert (full.complete_bid, full.complete_ask) == (False, False)
-    five = _grouped(m, view, Decimal(1), 5)
-    assert len(five.bids) == 5
-    assert len(five.asks) == 5
 
 
 def check_spread_exact(m: ModuleType) -> None:
-    """Exact Decimal basis points of the mid, never a float approximation."""
+    """Exact Decimal basis points of the mid, never a float approximation; a non-terminating one
+    is rounded once to the portal's ``CALCULATION_PRECISION``."""
     tenths = m.spread_bps(top_view("0.1", "0.3"))
     assert type(tenths.bps) is Decimal
     assert tenths.bps == Decimal(10000)
     assert m.spread_bps(top_view("99.9975", "100.0025")).bps == Decimal("0.5")
     captured = m.spread_bps(top_view("82784.30", "82784.40"))
-    oracle = Context(prec=80, rounding=ROUND_HALF_EVEN).divide(
+    oracle = Context(prec=CALCULATION_PRECISION, rounding=ROUND_HALF_EVEN).divide(
         Decimal("2000.0"), Decimal("165568.70")
     )
     assert captured.bps == oracle
@@ -398,6 +503,7 @@ def check_unknown_is_never_clear(m: ModuleType) -> None:
         sessions=None,
         listing_cooldown_ms=COOLDOWN_MS,
         delivery_window_ms=DELIVERY_WINDOW_MS,
+        pre_close_cutoff_ms=PRE_CLOSE_CUTOFF_MS,
         facts=m.CallerChipFacts(
             below_volume_floor=None, reduce_only=None, locked_for_you=None, managed_by_brain=None
         ),
@@ -412,19 +518,41 @@ def check_unknown_is_never_clear(m: ModuleType) -> None:
         ("MANAGED_BY_BRAIN", "NOT_SUPPLIED"),
     ]
     assert state_of(undated.reading(m.EligibilityChip.SESSION_CLOSED)) == "CLEAR"
-    unscheduled = m.session_closed(gold(), None, NOW_MS)
+    unscheduled = m.session_closed(gold(), None, NOW_MS, PRE_CLOSE_CUTOFF_MS)
     assert (state_of(unscheduled), reason_of(unscheduled)) == ("UNKNOWN", "NO_SESSION_SOURCE")
+
+
+def check_unknown_family_is_never_clear(m: ModuleType) -> None:
+    """A contract of an UNKNOWN family one hour before its real delivery is UNKNOWN
+    (FAMILY_UNKNOWN), directly and among the chips: never a clear delivery chip."""
+    record = delivering_perpetual()
+    direct = m.delivery_chip(record, NOW_MS, DELIVERY_WINDOW_MS)
+    assert (state_of(direct), reason_of(direct)) == ("UNKNOWN", "FAMILY_UNKNOWN")
+    chips = module_chips(m, record, NOW_MS)
+    assert chips.held == ()
+    assert pairs_of(chips.unknown) == [("DELIVERY_WITHIN_48H", "FAMILY_UNKNOWN")]
+
+
+def check_chips_carry_the_applied_window(m: ModuleType) -> None:
+    """72 h before delivery under a tightened 72 h limit the chip holds and the chips carry 72 h,
+    the window their label shows, not the 48 h default; at the default limit they carry 48 h."""
+    at_72h = QUARTER_DELIVERY_MS - TIGHTER_WINDOW_MS
+    tightened = module_chips(m, quarterly(), at_72h, window_ms=TIGHTER_WINDOW_MS)
+    assert [chip.value for chip in tightened.held] == ["DELIVERY_WITHIN_48H"]
+    assert tightened.delivery_window_ms == TIGHTER_WINDOW_MS
+    assert module_chips(m, quarterly(), at_72h).delivery_window_ms == DELIVERY_WINDOW_MS
 
 
 def check_session_states(m: ModuleType) -> None:
     """NO_TRADING holds, an open type is clear, and what the risk gate cannot judge is UNKNOWN."""
+    cutoff = PRE_CLOSE_CUTOFF_MS
     readings = {
-        "closed": m.session_closed(gold(), session(SessionType.NO_TRADING), NOW_MS),
-        "regular": m.session_closed(gold(), session(SessionType.REGULAR), NOW_MS),
-        "type unknown": m.session_closed(gold(), session(SessionType.UNKNOWN), NOW_MS),
-        "no source": m.session_closed(gold(), None, NOW_MS),
-        "no key": m.session_closed(pre_ipo(), session(SessionType.REGULAR), NOW_MS),
-        "coin": m.session_closed(make_record(), None, NOW_MS),
+        "closed": m.session_closed(gold(), session(SessionType.NO_TRADING), NOW_MS, cutoff),
+        "regular": m.session_closed(gold(), session(SessionType.REGULAR), NOW_MS, cutoff),
+        "type unknown": m.session_closed(gold(), session(SessionType.UNKNOWN), NOW_MS, cutoff),
+        "no source": m.session_closed(gold(), None, NOW_MS, cutoff),
+        "no key": m.session_closed(pre_ipo(), session(SessionType.REGULAR), NOW_MS, cutoff),
+        "coin": m.session_closed(make_record(), None, NOW_MS, cutoff),
     }
     assert {name: (state_of(it), reason_of(it)) for name, it in readings.items()} == {
         "closed": ("HOLDS", None),
@@ -436,13 +564,42 @@ def check_session_states(m: ModuleType) -> None:
     }
 
 
+def check_pre_close_horizon(m: ModuleType) -> None:
+    """The risk gate refuses unless open sessions reach BEYOND ``now + cutoff``: a REGULAR session
+    that ends exactly at the horizon, followed by NO_TRADING, holds the chip; one that ends a
+    millisecond later outlives the horizon and the chip is clear."""
+    cutoff = PRE_CLOSE_CUTOFF_MS
+    at = m.session_closed(gold(), closing_at(HORIZON_MS), NOW_MS, cutoff)
+    beyond = m.session_closed(gold(), closing_at(HORIZON_MS + 1), NOW_MS, cutoff)
+    assert (state_of(at), reason_of(at)) == ("HOLDS", None)
+    assert (state_of(beyond), reason_of(beyond)) == ("CLEAR", None)
+
+
+def check_open_sessions_are_the_risk_engines(m: ModuleType) -> None:
+    """The open session types are exactly the set literal of the risk session gate."""
+    assert risk_admitted_session_types() == m._OPEN_SESSIONS
+
+
+def check_no_bid_priced_zero(m: ModuleType) -> None:
+    """A step above the bid refuses the grouping (STEP_ABOVE_BID) instead of listing a bid at
+    price 0; a step equal to the bid groups it at its own price."""
+    view = seeded_view(ladder(("0.0001", "5")), ladder(("0.00012", "3")))
+    coarse = m.group_book(view, Decimal("0.0002"))
+    assert coarse.reason is m.BookReason.STEP_ABOVE_BID
+    assert (coarse.bids, coarse.asks) == ((), ())
+    even = m.group_book(view, Decimal("0.0001"))
+    assert even.reason is None
+    assert even.bids == ladder(("0.0001", "5"))
+    assert even.asks == ladder(("0.0002", "3"))
+
+
 def check_frontier_respected(m: ModuleType) -> None:
     """A bucket that reaches past the frontier is left out; one that ends on it is listed."""
-    cut = _grouped(m, seeded_view(FRONT_BIDS, FRONT_ASKS, limit=FRONT_LIMIT), Decimal(1))
+    cut = m.group_book(seeded_view(FRONT_BIDS, FRONT_ASKS, limit=FRONT_LIMIT), Decimal(1))
     assert cut.bids == ladder(("100", "3"))
     assert cut.asks == ladder(("101", "3"))
     assert (cut.complete_bid, cut.complete_ask) == (False, False)
-    edge = _grouped(m, seeded_view(EDGE_BIDS, EDGE_ASKS, limit=FRONT_LIMIT), Decimal(1))
+    edge = m.group_book(seeded_view(EDGE_BIDS, EDGE_ASKS, limit=FRONT_LIMIT), Decimal(1))
     assert edge.bids == ladder(("100", "3"), ("99", "12"))
     assert edge.asks == ladder(("101", "3"), ("102", "12"))
 
@@ -481,7 +638,12 @@ CHECKS: tuple[Check, ...] = (
     check_delivery_window_is_the_callers,
     check_delivery_label_is_the_registered_limit,
     check_unknown_is_never_clear,
+    check_unknown_family_is_never_clear,
+    check_chips_carry_the_applied_window,
     check_session_states,
+    check_pre_close_horizon,
+    check_open_sessions_are_the_risk_engines,
+    check_no_bid_priced_zero,
     check_frontier_respected,
     check_delivery_family_only,
     check_listing_cooldown,
@@ -505,9 +667,9 @@ FAULTS: tuple[tuple[str, Check, tuple[tuple[str, str], ...]], ...] = (
         ),
     ),
     (
-        "21 levels returned",
+        "levels beyond the count returned",
         check_at_most_twenty_levels,
-        (("bids=_levels_of(bids[:count], size),", "bids=_levels_of(bids[: count + 1], size),"),),
+        (("listed_bids = bids[:count]", "listed_bids = bids[: count + 1]"),),
     ),
     (
         "spread through float",
@@ -568,14 +730,44 @@ FAULTS: tuple[tuple[str, Check, tuple[tuple[str, str], ...]], ...] = (
         (("return _unknown(ChipReason.NO_ONBOARD_DATE)", "return _CLEAR"),),
     ),
     (
+        "an unknown family read as clear",
+        check_unknown_family_is_never_clear,
+        (("return _unknown(ChipReason.FAMILY_UNKNOWN)", "return _CLEAR"),),
+    ),
+    (
+        "the default window carried instead of the applied one",
+        check_chips_carry_the_applied_window,
+        (("delivery_window_ms=delivery_window_ms,", "delivery_window_ms=DELIVERY_CHIP_MS,"),),
+    ),
+    (
         "an UNKNOWN session type read as open",
         check_session_states,
+        (("        if kind not in _OPEN_SESSIONS:\n", "        if False:\n"),),
+    ),
+    (
+        "the pre-close horizon ended a millisecond early",
+        check_pre_close_horizon,
+        (("if moment > horizon:", "if moment >= horizon:"),),
+    ),
+    (
+        "the pre-close cutoff ignored",
+        check_pre_close_horizon,
         (
             (
-                "return _CLEAR if kind in _OPEN_SESSIONS else _unknown(",
-                "return _CLEAR if True else _unknown(",
+                "return _session_reading(group, sessions, now, now + cutoff)",
+                "return _session_reading(group, sessions, now, now)",
             ),
         ),
+    ),
+    (
+        "an open session type dropped",
+        check_open_sessions_are_the_risk_engines,
+        (("        SessionType.OVERNIGHT,\n", ""),),
+    ),
+    (
+        "a bid bucket priced 0",
+        check_no_bid_priced_zero,
+        (("if listed_bids and listed_bids[-1][0] <= 0:", "if False:"),),
     ),
     (
         "no session source read as clear",
@@ -595,7 +787,7 @@ FAULTS: tuple[tuple[str, Check, tuple[tuple[str, str], ...]], ...] = (
     (
         "delivery chip for every family",
         check_delivery_family_only,
-        (("    if not checked.is_delivery:\n", "    if False:\n"),),
+        (("    if not family.is_delivery:\n", "    if False:\n"),),
     ),
     (
         "cooldown ends late",
@@ -636,6 +828,9 @@ def mutant(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Mutant:
 
 
 def _bites(check: Check, module: ModuleType) -> None:
+    """The fault must fail the control's own assertion. An exception of the module itself (an
+    invariant such as GroupedBook's ValueError) is not caught here: it errors the fault test, so a
+    control that only an invariant would stop never counts as one that caught its fault."""
     try:
         check(module)
     except AssertionError:
@@ -670,6 +865,15 @@ def test_a_fault_turns_its_control_red(
 
 def test_every_check_has_a_fault() -> None:
     assert {check for _, check, _ in FAULTS} == set(CHECKS)
+
+
+def test_every_fault_anchor_occurs_once_in_the_source() -> None:
+    """Each fault changes exactly one place of the real source (lesson 46), checked here directly
+    as well as inside the loader."""
+    for fault, _, changes in FAULTS:
+        for old, new in changes:
+            assert REAL.count(old) == 1, fault
+            assert old != new, fault
 
 
 # --- funding countdown --------------------------------------------------------------------------
@@ -764,16 +968,20 @@ def test_a_countdown_is_a_positive_time_or_a_closed_reason(remaining_ms: Any, re
 
 
 def test_the_risk_limit_defaults_are_the_registered_keys() -> None:
-    """Lesson 10: the test's window and cooldown, and the module's label, are the registered
-    defaults of the risk limits the chips explain."""
+    """Lesson 10: the test's window, cooldown and pre-close cutoff, and the module's default
+    window, are the registered defaults of the risk limits the chips explain."""
     delivery = RISK_MIN_TIME_TO_DELIVERY_S.default
     cooldown = RISK_NEW_LISTING_COOLDOWN_HOURS.default
+    pre_close = RISK_TRADFI_PRE_CLOSE_CUTOFF_S.default
     assert delivery.kind is DefaultKind.VALUE
     assert cooldown.kind is DefaultKind.VALUE
+    assert pre_close.kind is DefaultKind.VALUE
     assert delivery.value is not None
     assert cooldown.value is not None
+    assert pre_close.value is not None
     assert delivery.value * MS_PER_S == DELIVERY_CHIP_MS == DELIVERY_WINDOW_MS
     assert cooldown.value * HOUR_MS == COOLDOWN_MS
+    assert pre_close.value * MS_PER_S == PRE_CLOSE_CUTOFF_MS
 
 
 def test_the_delivery_window_is_the_same_for_both_delivery_families() -> None:
@@ -805,6 +1013,30 @@ def test_no_perpetual_shows_the_delivery_chip() -> None:
     assert delivery_chip(make_record(delivery_ms=None), NOW_MS, window).state is ChipState.CLEAR
 
 
+@pytest.mark.parametrize(
+    "record",
+    [
+        pytest.param(delivering_perpetual(), id="PERPETUAL_DELIVERING"),
+        pytest.param(monthly(), id="CURRENT_MONTH"),
+        pytest.param(quarterly(underlying_raw="INDEX"), id="a quarterly on an index"),
+        pytest.param(quarterly(pair="BTCUSDT_261225"), id="a quarterly that is its own pair"),
+    ],
+)
+def test_an_unknown_family_is_unknown_never_clear(record: ContractRecord) -> None:
+    """classify_contract maps these dated rows to no family; whether they deliver is not known,
+    so the chip is UNKNOWN (FAMILY_UNKNOWN) one hour before their delivery and far from it."""
+    assert record.family is ContractFamily.UNKNOWN
+    family_unknown = ChipReading(ChipState.UNKNOWN, ChipReason.FAMILY_UNKNOWN)
+    near = record.delivery_ms
+    assert near is not None
+    for now in (near - HOUR_MS, near - 30 * 24 * HOUR_MS, near):
+        assert delivery_chip(record, now, DELIVERY_WINDOW_MS) == family_unknown
+    chips = chips_of(record, near - HOUR_MS, same_facts(value=False))
+    assert chips.reading(EligibilityChip.DELIVERY_WITHIN_48H) == family_unknown
+    assert (EligibilityChip.DELIVERY_WITHIN_48H, ChipReason.FAMILY_UNKNOWN) in chips.unknown
+    assert EligibilityChip.DELIVERY_WITHIN_48H not in chips.held
+
+
 def test_an_undated_delivery_contract_is_unknown() -> None:
     for record in (quarterly(delivery_ms=None), coin_m_record_undated()):
         undated = delivery_chip(record, NOW_MS, DELIVERY_WINDOW_MS)
@@ -833,25 +1065,164 @@ OPEN_TYPES = (
     SessionType.AFTER_MARKET,
     SessionType.OVERNIGHT,
 )
-"""The session types in which risk_evaluate's session gate admits an entry."""
+"""The session types in which risk_evaluate's session gate admits an entry (pinned to its set
+literal below)."""
 
 
 def test_the_session_gate_is_the_risk_engine_s() -> None:
+    admitted = risk_admitted_session_types()
     assert portal_markets._ROUND_THE_CLOCK == risk_evaluate._ROUND_THE_CLOCK
-    assert frozenset(OPEN_TYPES) == portal_markets._OPEN_SESSIONS
-    assert set(SessionType) == {*OPEN_TYPES, SessionType.NO_TRADING, SessionType.UNKNOWN}
+    assert admitted == portal_markets._OPEN_SESSIONS == frozenset(OPEN_TYPES)
+    assert set(SessionType) == {*admitted, SessionType.NO_TRADING, SessionType.UNKNOWN}
+
+
+def chip_of(
+    record: ContractRecord,
+    sessions: SessionState | TradingSchedule | None,
+    cutoff_ms: int = PRE_CLOSE_CUTOFF_MS,
+) -> ChipReading:
+    """``session_closed`` at ``NOW_MS`` with the registered default pre-close cutoff."""
+    return session_closed(record, sessions, NOW_MS, cutoff_ms)
 
 
 def test_session_closed_comes_from_a_state_or_from_a_schedule() -> None:
     closed = session(SessionType.NO_TRADING)
-    assert session_closed(gold(), closed, NOW_MS) == ChipReading(ChipState.HOLDS)
+    assert chip_of(gold(), closed) == ChipReading(ChipState.HOLDS)
     for open_type in OPEN_TYPES:
-        assert session_closed(gold(), session(open_type), NOW_MS) == ChipReading(ChipState.CLEAR)
+        assert chip_of(gold(), session(open_type)) == ChipReading(ChipState.CLEAR)
     schedule = TradingSchedule(sessions=(closed,), fetched_utc_ns=1)
-    assert session_closed(gold(), schedule, NOW_MS).state is ChipState.HOLDS
+    assert chip_of(gold(), schedule).state is ChipState.HOLDS
     regular = session(SessionType.REGULAR, start_ms=NOW_MS + HOUR_MS, end_ms=NOW_MS + 2 * HOUR_MS)
     upcoming = TradingSchedule(sessions=(closed, regular), fetched_utc_ns=1)
-    assert session_closed(gold(), upcoming, NOW_MS).state is ChipState.HOLDS
+    assert chip_of(gold(), upcoming).state is ChipState.HOLDS
+
+
+def test_a_session_that_closes_by_the_horizon_holds_the_chip() -> None:
+    """The risk gate's pre-close rule: REGULAR to exactly ``now + cutoff`` then NO_TRADING holds,
+    one millisecond later is clear; so does a NO_TRADING reached after a chain of open sessions,
+    and the chips list it as held."""
+    assert chip_of(gold(), closing_at(HORIZON_MS)) == ChipReading(ChipState.HOLDS)
+    assert chip_of(gold(), closing_at(HORIZON_MS + 1)) == ChipReading(ChipState.CLEAR)
+    assert chip_of(gold(), closing_at(NOW_MS + 1)) == ChipReading(ChipState.HOLDS)
+    first_end = NOW_MS + 10 * 60_000
+    second_end = HORIZON_MS - 1
+    chain = TradingSchedule(
+        sessions=(
+            session(SessionType.REGULAR, end_ms=first_end),
+            session(SessionType.AFTER_MARKET, start_ms=first_end, end_ms=second_end),
+            session(SessionType.NO_TRADING, start_ms=second_end, end_ms=second_end + HOUR_MS),
+        ),
+        fetched_utc_ns=1,
+    )
+    assert chip_of(gold(), chain) == ChipReading(ChipState.HOLDS)
+    held = chips_of(gold(), NOW_MS, same_facts(value=False), closing_at(HORIZON_MS))
+    assert held.held == (EligibilityChip.SESSION_CLOSED,)
+
+
+def test_open_sessions_that_reach_beyond_the_horizon_are_clear() -> None:
+    """Open sessions, each starting where the one before it ends, that reach beyond the horizon
+    keep the chip clear, whatever follows them after the horizon."""
+    first_end = NOW_MS + 10 * 60_000
+    for after in (SessionType.OVERNIGHT, SessionType.AFTER_MARKET):
+        assert chip_of(gold(), closing_at(first_end, after=after)) == ChipReading(ChipState.CLEAR)
+    beyond = HORIZON_MS + 1
+    chain = TradingSchedule(
+        sessions=(
+            session(SessionType.REGULAR, end_ms=first_end),
+            session(SessionType.AFTER_MARKET, start_ms=first_end, end_ms=beyond),
+            session(SessionType.NO_TRADING, start_ms=beyond, end_ms=beyond + HOUR_MS),
+            session(SessionType.UNKNOWN, start_ms=beyond + HOUR_MS, end_ms=beyond + 2 * HOUR_MS),
+        ),
+        fetched_utc_ns=1,
+    )
+    assert chip_of(gold(), chain) == ChipReading(ChipState.CLEAR)
+
+
+def test_a_zero_cutoff_reads_the_session_at_now_only() -> None:
+    """With no cutoff the horizon is now: a session that outlives now by a millisecond is clear,
+    and the same session under a one-millisecond cutoff ends at the horizon with nothing after
+    it in the source."""
+    state = session(SessionType.REGULAR, end_ms=NOW_MS + 1)
+    assert chip_of(gold(), state, 0) == ChipReading(ChipState.CLEAR)
+    assert chip_of(gold(), state, 1) == ChipReading(ChipState.UNKNOWN, ChipReason.NO_NEXT_SESSION)
+
+
+GAP_MS = 60_000
+"""A minute between two sessions of a schedule."""
+
+
+@pytest.mark.parametrize(
+    ("sessions", "reason"),
+    [
+        pytest.param(
+            session(SessionType.REGULAR, end_ms=HORIZON_MS),
+            ChipReason.NO_NEXT_SESSION,
+            id="a state that ends at the horizon",
+        ),
+        pytest.param(
+            TradingSchedule(
+                sessions=(
+                    session(SessionType.REGULAR, end_ms=HORIZON_MS - GAP_MS),
+                    session(SessionType.NO_TRADING, start_ms=HORIZON_MS, end_ms=HORIZON_MS + 1),
+                ),
+                fetched_utc_ns=1,
+            ),
+            ChipReason.NO_NEXT_SESSION,
+            id="a schedule with a gap before the horizon",
+        ),
+        pytest.param(
+            closing_at(HORIZON_MS, after=SessionType.UNKNOWN),
+            ChipReason.SESSION_TYPE_UNKNOWN,
+            id="a session of type UNKNOWN before the horizon",
+        ),
+        pytest.param(
+            TradingSchedule(
+                sessions=(
+                    *closing_at(HORIZON_MS).sessions,
+                    session(SessionType.REGULAR, start_ms=HORIZON_MS, end_ms=HORIZON_MS + HOUR_MS),
+                ),
+                fetched_utc_ns=1,
+            ),
+            ChipReason.SESSION_AMBIGUOUS,
+            id="two sessions after the open one",
+        ),
+        pytest.param(
+            TradingSchedule(
+                sessions=(
+                    session(SessionType.REGULAR, end_ms=NOW_MS + 2 * HOUR_MS),
+                    session(SessionType.NO_TRADING, start_ms=NOW_MS + GAP_MS, end_ms=HORIZON_MS),
+                ),
+                fetched_utc_ns=1,
+            ),
+            ChipReason.SESSION_AMBIGUOUS,
+            id="a session inside the open one before the horizon",
+        ),
+    ],
+)
+def test_a_close_the_source_cannot_tell_is_unknown_never_clear(
+    sessions: SessionState | TradingSchedule, reason: ChipReason
+) -> None:
+    assert chip_of(gold(), sessions) == ChipReading(ChipState.UNKNOWN, reason)
+
+
+def test_a_session_starting_after_the_horizon_is_not_read() -> None:
+    """A session that only starts beyond the horizon inside a long open one does not decide the
+    chip: the risk gate does not read it either."""
+    schedule = TradingSchedule(
+        sessions=(
+            session(SessionType.REGULAR, end_ms=NOW_MS + 2 * HOUR_MS),
+            session(SessionType.NO_TRADING, start_ms=HORIZON_MS + 1, end_ms=HORIZON_MS + 2),
+        ),
+        fetched_utc_ns=1,
+    )
+    assert chip_of(gold(), schedule) == ChipReading(ChipState.CLEAR)
+
+
+def test_session_closed_refuses_a_bad_cutoff() -> None:
+    for bad in (-1, True, float(PRE_CLOSE_CUTOFF_MS)):
+        bad_cutoff: Any = bad
+        with pytest.raises(ValueError, match="pre_close_cutoff_ms"):
+            session_closed(gold(), session(SessionType.REGULAR), NOW_MS, bad_cutoff)
 
 
 CLOSED = session(SessionType.NO_TRADING)
@@ -900,31 +1271,30 @@ UNTYPED = session(SessionType.UNKNOWN)
 def test_a_session_nobody_can_tell_is_unknown_never_clear(
     sessions: SessionState | TradingSchedule | None, reason: ChipReason
 ) -> None:
-    reading = session_closed(gold(), sessions, NOW_MS)
-    assert reading == ChipReading(ChipState.UNKNOWN, reason)
+    assert chip_of(gold(), sessions) == ChipReading(ChipState.UNKNOWN, reason)
 
 
 def test_a_coin_or_an_index_never_shows_session_closed() -> None:
     closed = session(SessionType.NO_TRADING, group=SessionGroup.EQUITY)
     index = make_record(symbol="BTCDOMUSDT", pair="BTCDOMUSDT", underlying_raw="INDEX")
     assert index.family is ContractFamily.CRYPTO_PERPETUAL
-    for record in (make_record(), index, quarterly()):
-        assert session_closed(record, closed, NOW_MS) == ChipReading(ChipState.CLEAR)
-        assert session_closed(record, None, NOW_MS) == ChipReading(ChipState.CLEAR)
+    for record in (make_record(), index, quarterly(), delivering_perpetual()):
+        assert chip_of(record, closed) == ChipReading(ChipState.CLEAR)
+        assert chip_of(record, None) == ChipReading(ChipState.CLEAR)
 
 
 def test_a_scheduled_underlying_without_a_schedule_key_is_unknown() -> None:
     unknown_underlying = make_record(underlying_raw="SOMETHING_NEW")
     assert unknown_underlying.underlying is UnderlyingKind.UNKNOWN
     for record in (pre_ipo(), unknown_underlying):
-        reading = session_closed(record, session(SessionType.REGULAR), NOW_MS)
+        reading = chip_of(record, session(SessionType.REGULAR))
         assert reading == ChipReading(ChipState.UNKNOWN, ChipReason.NO_SCHEDULE_KEY)
 
 
 def test_session_closed_refuses_another_source() -> None:
     not_a_source: Any = {"group": "COMMODITY", "session_type": "NO_TRADING"}
     with pytest.raises(TypeError, match="SessionState"):
-        session_closed(gold(), not_a_source, NOW_MS)
+        session_closed(gold(), not_a_source, NOW_MS, PRE_CLOSE_CUTOFF_MS)
 
 
 def test_the_listing_cooldown_follows_the_onboard_date() -> None:
@@ -961,6 +1331,7 @@ def chips_of(
         sessions=sessions,
         listing_cooldown_ms=COOLDOWN_MS,
         delivery_window_ms=DELIVERY_WINDOW_MS,
+        pre_close_cutoff_ms=PRE_CLOSE_CUTOFF_MS,
         facts=facts,
     )
 
@@ -995,10 +1366,40 @@ def test_the_chips_follow_the_delivery_limit_they_are_given() -> None:
         sessions=None,
         listing_cooldown_ms=COOLDOWN_MS,
         delivery_window_ms=TIGHTER_WINDOW_MS,
+        pre_close_cutoff_ms=PRE_CLOSE_CUTOFF_MS,
         facts=same_facts(value=False),
     )
     assert tightened.held == (EligibilityChip.DELIVERY_WITHIN_48H,)
     assert chips_of(quarterly(), at_72h, same_facts(value=False)).held == ()
+
+
+def test_the_chips_carry_the_window_they_applied_at_72_hours() -> None:
+    """The label of DELIVERY_WITHIN_48H is rendered from the window the chips carry: 72 h under a
+    tightened limit (the chip holds 72 h before delivery), 48 h under the default; the constant
+    DELIVERY_CHIP_MS is only that default."""
+    at_72h = QUARTER_DELIVERY_MS - TIGHTER_WINDOW_MS
+    tightened = eligibility_chips(
+        quarterly(),
+        at_72h,
+        sessions=None,
+        listing_cooldown_ms=COOLDOWN_MS,
+        delivery_window_ms=TIGHTER_WINDOW_MS,
+        pre_close_cutoff_ms=PRE_CLOSE_CUTOFF_MS,
+        facts=same_facts(value=False),
+    )
+    assert tightened.delivery_window_ms == TIGHTER_WINDOW_MS == 72 * HOUR_MS
+    assert tightened.reading(EligibilityChip.DELIVERY_WITHIN_48H) == ChipReading(ChipState.HOLDS)
+    default = chips_of(quarterly(), at_72h, same_facts(value=False))
+    assert default.delivery_window_ms == DELIVERY_CHIP_MS == 48 * HOUR_MS
+
+
+def test_the_chips_refuse_a_bad_applied_window() -> None:
+    readings = (ChipReading(ChipState.CLEAR),) * len(EligibilityChip)
+    for bad in (-1, True, float(DELIVERY_WINDOW_MS), None):
+        bad_window: Any = bad
+        with pytest.raises(ValueError, match="applied delivery window"):
+            EligibilityChips(readings=readings, delivery_window_ms=bad_window)
+    assert EligibilityChips(readings=readings, delivery_window_ms=0).delivery_window_ms == 0
 
 
 def test_the_caller_facts_pass_through_unchanged() -> None:
@@ -1057,6 +1458,7 @@ def test_caller_facts_are_native_bools_or_none() -> None:
             sessions=None,
             listing_cooldown_ms=0,
             delivery_window_ms=0,
+            pre_close_cutoff_ms=0,
             facts=not_facts,
         )
 
@@ -1086,7 +1488,7 @@ def test_eligibility_chips_hold_one_reading_per_chip() -> None:
     with_text: Any = ("CLEAR",) * len(EligibilityChip)
     for readings in (six, as_list, with_text):
         with pytest.raises(ValueError, match="one ChipReading per EligibilityChip"):
-            EligibilityChips(readings=readings)
+            EligibilityChips(readings=readings, delivery_window_ms=DELIVERY_WINDOW_MS)
 
 
 # --- spread -------------------------------------------------------------------------------------
@@ -1179,6 +1581,47 @@ def test_a_crossed_or_locked_view_is_refused(bid: str, ask: str) -> None:
     assert grouped.reason is BookReason.CROSSED_VIEW
     assert (grouped.bids, grouped.asks) == ((), ())
     assert (grouped.complete_bid, grouped.complete_ask) == (False, False)
+
+
+@pytest.mark.parametrize(
+    ("bids", "step"),
+    [
+        pytest.param(ladder(("0.00001234", "5")), "0.0001", id="a step above the only bid"),
+        pytest.param(
+            ladder(("0.0002", "1"), ("0.00015", "2")), "0.0002", id="a step equal to the best bid"
+        ),
+        pytest.param(ladder(("0.15", "1"), ("0.05", "2")), "0.1", id="a deep bid below one step"),
+    ],
+)
+def test_a_grouping_that_would_list_a_bid_at_price_0_is_refused(
+    bids: tuple[Level, ...], step: str
+) -> None:
+    view = seeded_view(bids, ladder(("0.3", "1")))
+    assert view.complete_bid
+    grouped = group_book(view, Decimal(step))
+    assert grouped.reason is BookReason.STEP_ABOVE_BID
+    assert (grouped.bids, grouped.asks) == ((), ())
+    assert (grouped.complete_bid, grouped.complete_ask) == (False, False)
+
+
+def test_a_bid_below_one_step_that_is_not_listed_refuses_nothing() -> None:
+    """The level count or the frontier leaves the 0 bucket out, so it is never listed and the
+    grouping stands, its side not complete."""
+    many = tuple((Decimal(21 - offset), Decimal(1)) for offset in range(20))
+    deep = seeded_view((*many, (Decimal("0.5"), Decimal(7))), ladder(("22", "1")))
+    cut = group_book(deep, Decimal(1))
+    assert cut.reason is None
+    assert len(cut.bids) == MAX_BOOK_LEVELS
+    assert cut.bids[-1] == (Decimal(2), Decimal(1))
+    assert cut.complete_bid is False
+    framed = seeded_view(
+        ladder(("0.15", "1"), ("0.05", "2")), ladder(("0.2", "1"), ("0.3", "1")), limit=2
+    )
+    assert framed.bid_frontier == Decimal("0.05")
+    beyond = group_book(framed, Decimal("0.1"))
+    assert beyond.reason is None
+    assert beyond.bids == ladder(("0.1", "1"))
+    assert beyond.complete_bid is False
 
 
 @pytest.mark.parametrize(

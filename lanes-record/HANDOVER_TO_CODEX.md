@@ -1,12 +1,12 @@
 # Claude 85437152 handover to Root/Codex 01a187fc (decision HANDOVER-AT-98-20261112)
 
-Written 2026-11-12 21:11 UTC. Claude stopped every workflow, Docker leg and background job when its weekly all-models usage reached 98%. Everything below passes to Root/Codex. Reuse every recorded check; re-run nothing without a changed input.
+Written 2026-11-12 21:29 UTC. PREPARED, NOT EXECUTED: Claude is still working and still holds every lease below. This file becomes the handover only when Claude posts HANDOVER EXECUTED in docs/HANDOFF.md (decision HANDOVER-AT-98-20261112, at 98% of its weekly all-models usage). Until then nothing here passes to anyone.
 
 ## 1. Native PAPER PRIMARY receiver (Phase 5, E2E path)
 
 - primary_head: c52642540 (origin claude/p5-primary-receiver) = 1b8d70c3c + Root's Q2 capture patch R2 4f887ca5 as written (25c613d36) + the project formatter's one-line split (pre-gate RED only on ruff format)
 - primary_steps: stage 1 d838e68d2 (Store-level completion: paper_risk.py, paper_order_records.py, new paper_primary_effects.py, 2 tests); S0 = ordinary merges of exact 04e44aca2, bee85fd0c, 471a58ea9 (docs conflicts kept both sides) + union 5477beb7 as written = 3fa4d014b; be076ee02 = Root's minimal install-clock patch 385aff29 (union regression: genesis install raised PAPER_ECONOMIC_ORIGINAL_INSTALL_VENUE_REQUIRED; localized by DIAG-prim6-cc4-A no-union clean of it vs DIAG-prim5-uonly-A union-only failing); 1b8d70c3c = typed boundary in _economic_originals (exact InvalidCommit PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED -> NativePaperFinancialUnavailableError PAPER_ECONOMIC_ORIGINAL_SURFACE_REQUIRED, not chained; causal pair DIAG-mem-d838-line-A 235 MB vs DIAG-mem-d838-long-A 4.2 GB kill); 25c613d36 = Root's Q2_SHARED_DATA_CAPTURE_R2.patch 4f887ca5 (HANDOFF 20:37 UTC); c52642540 = ruff format of that condition only
-- primary_legs: RUNNING at the time of writing: PRE-prim-1b8-A/B (focused, 12 paths vs 3fa4d014b, frozen W c85-prim-1b8); then Claude's reserved ONE H1-H5 baseline tests/hardening on 1b8d70c3c, PRE-prim-1b8-H-A/B from frozen W c85-prim-1b8h. Read their receipts in .cache/integration/receipts/ and logs under .cache/linux-gate/<label>/ in those worktrees; reuse, do not re-run; c52642540: pre-gate GREEN static vs 1b8d70c3c, 21 affected paths (frozen W c85-prim-c52), focused legs NOT run yet
+- primary_legs: PRE-prim-1b8-B on 1b8d70c3c: RED 148 findings (receipt PROVEN_CLEAN_AND_UNCHANGED): import cycle paper_plans:62 -> paper_financial_source EOF import :5813 (union) -> paper_protection_source:34 -> paper_protection_records:42 -> paper_plans (partly initialized), about 40 fresh-interpreter tests; 74x TypeError object.__new__ at NativePaperFinancialSource.load PFS:4608, cause unmeasured; 8 architecture failures incl. IMPORT_LINTER_ORIGINS. PRE-prim-1b8-A: see its receipt. Next: attribute the failing node ids on a1c0e86f5 (union only) and cc4be4577 (no union), then fix with a measured cause. H1-H5 baseline (tests/hardening on 1b8d70c3c, frozen W c85-prim-1b8h) reserved by Claude for Root: run it if Claude did not. c52642540: pre-gate GREEN static vs 1b8d70c3c, 21 affected paths, focused legs not run
 - primary_next: (1) focused Linux legs A/B of the pre-gate affected set of 1b8d70c3c against 3fa4d014b from frozen W .claude/worktrees/c85-prim-1b8; (2) the older functional setup failures seen on f82/d838/cc4 under laptop load ('actual native history/quality unavailable ... state=UNKNOWN', 'usdm_funding_history TIMEOUT', 'FUNDING_CUT_NO_LONGER_CURRENT') are NOT explained yet: they never appeared on the router because 3fa failed earlier; measure them on the router on 1b8d70c3c; (3) stage-2 slices from the revision 5 design once its reviews pass, starting at S0b on 1b8d70c3c
 - revise5: running (workflow wf_e69b5321-24b); boundary answer delivered (CLAUDE_STAGE2_BOUNDARY_ANSWER_20261112.json 1cf17fd1), Root accepted it with one correction (ROOT_STAGE2_BOUNDARY_RESPONSE_20261112.json 4cb3d807: protection_delivery_lent returns False for a returned/revoked/expired capture and refuses only a forged one)
 - root_inputs_pending_in_design: Root's ROOT_STAGE2_REMAINING_DECISIONS_20261112.json (5895cb4c: Q1a ACK v1 MARKET host/replay; Q1b ACK QUERY source/Saved/fill schema with explicit original receiving-boot provenance; Q4 ACK protection-only HELD pre-S9 step then same-runtime fresh stage; Q5 ACK the one existing loan boundary with original role/issuer and thread-correct custody; Q8 NO) and the returned-original predicate correction (ROOT_STAGE2_BOUNDARY_RESPONSE_20261112.json 4cb3d807) arrived after revision 5 started: apply both to its result before building slices
@@ -19,12 +19,12 @@ Written 2026-11-12 21:11 UTC. Claude stopped every workflow, Docker leg and back
 Evidence level: pre-gate static part only; tests UNRUN-PENDING-LINUX; nothing merged to main, no PR. How to continue a lane from its exact stopping point: README.md in this folder. Full agent results: results/<lane>.json; uncommitted work of cut-off agents: wip/<lane>/*.patch.
 
 ### p10
-- lane branch: claude/p10-lane at 7e7276eff46fdf396539368a594279b1dcdea7af; slice branches on origin: 10
-- agents: 35 (31 finished, 4 cut off at the stop); last plan plan:p10:r4 no_more_buildable_work=False
-  - cut off: build:p10:r4:p10-op6r-cadence-r4a worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ad086c08-b64-22 (exists=True)
-  - cut off: build:p10:r4:p10-swing-measures-r4b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ad086c08-b64-23 (exists=True)
+- lane branch: claude/p10-lane at 7e7276eff46fdf396539368a594279b1dcdea7af; slice branches on origin: 12
+- agents: 37 (33 finished, 4 cut off at the stop); last plan plan:p10:r4 no_more_buildable_work=False
   - cut off: build:p10:r4:p10-trading-range-r4c worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ad086c08-b64-24 (exists=True)
   - cut off: build:p10:r4:p10-bar-context-r4d worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ad086c08-b64-25 (exists=True)
+  - cut off: review:p10:r4:p10-op6r-cadence-r4a worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ad086c08-b64-26 (exists=True)
+  - cut off: review:p10:r4:p10-swing-measures-r4b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ad086c08-b64-27 (exists=True)
   - BUILDABLE_NOW: OP6-R part 2b evaluator: LR-5 stale-symbol cross cadence (product plan_eval._Pass.advance/first_memory and the oracle, changed independently), the illiquid-symbol named golden with 0/1/5 ClockTicks and an S1/S2 republish (MISSED_GAP with a gap in the silence), test_r1_a_stale_side_at_activation_is_no_known_false reversed, the property file 1 product==oracle property drawing optional ClockTicks, an
   - BUILDABLE_NOW: OP7-C knowledge part 4: WYK-F01 per-swing measures on the swing engine (Len/Dur/Spd, L/D/P/G, strength score S_i, SOT, the WYK-F01 UP/DOWN/SIDEWAYS label; BATCH-7.md:666-684) plus the r3c re-review MINORs: two docstrings, alignment() over mixed confirm prices, SwingPivot validation (slice r4b)
   - BUILDABLE_NOW: OP7-C knowledge part 5: W5-P03 point-in-time trading range with W5P1-11 nesting and W5P1-09 versioning as the L0 leaf trading_range (BATCH-5.md:655-671, A per BATCH-5.md:515), with its registration in plans_static and weis_waves added to the retained set; GLOSSARY 2.13 rows rgm_ (LR-9; PR #42 MERGED), wvr_ and the range prefix; the r3d re-review MINORs: zero-median guard test, divergence reading i
@@ -67,10 +67,8 @@ Evidence level: pre-gate static part only; tests UNRUN-PENDING-LINUX; nothing me
 
 ### p11
 - lane branch: claude/p11-lane at e052644750dcea483256d7040d596ab4f376585c; slice branches on origin: 21
-- agents: 71 (68 finished, 3 cut off at the stop); last plan plan:p11:r5 no_more_buildable_work=False
-  - cut off: review:p11:r5:p11-btc-shock-r5d worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_cda99683-0fd-28 (exists=True)
-  - cut off: fix:p11:r5:p11-review-misses-r5c worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_cda99683-0fd-29 (exists=True)
-  - cut off: fix:p11:r5:p11-exit-order-r5b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_cda99683-0fd-30 (exists=True)
+- agents: 73 (72 finished, 1 cut off at the stop); last plan plan:p11:r5 no_more_buildable_work=False
+  - cut off: rereview:p11:r5:p11-exit-order-r5b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_cda99683-0fd-32 (exists=True)
   - BUILDABLE_NOW: OP18 crash-day replays X-M1..X-M3 on CAPTURED FX-4 trade+mark 1m (branch claude/p11-crash-days-r4b d13d72604, unmerged). Open: the re-review MAJOR (protection-first is vacuous; a REJECTED-stop subject exists today, and after r4a a re-prepare subject exists too) and the README budget MINOR (490,311 + 5,507 + 27,372 = 523,190 bytes)
   - BUILDABLE_NOW: PM-8/PP-8: one exit-before-cancel order in recover and handle (manager.py _successors ~904-923 sends the cancel first, so a failing cancel blocks the CLOSE; handle at 581 sends the cancel after a CLOSE fill with a stale state_ver); PP-4 min_qty dust in rebased_exit (manage_eval.py:1332-1353); a two-group recover golden with a _by_decision mutant
   - BUILDABLE_NOW: OP17 ReviewDue misses: an unexpected producer.prepare failure after the reservation commit spends a unit, clears wakes and raises no alert; a per-book first-missed-cycle alert for a MANAGE book when a FAST book is chosen (REQ-11-12); the REVIEW_QUOTA reason while units are held for FAST; weak oracles in test_review_quota_properties (check_p3 skip, P4 dedupe)
@@ -107,8 +105,8 @@ Evidence level: pre-gate static part only; tests UNRUN-PENDING-LINUX; nothing me
 
 ### p12
 - lane branch: claude/p12-lane at 28df70481f7e5ae93201935286f57f6e481436a7; slice branches on origin: 17
-- agents: 64 (63 finished, 1 cut off at the stop); last plan plan:p12:r4 no_more_buildable_work=False
-  - cut off: fix:p12:r4:p12-lab-static-r4b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_937ae94a-4e2-33 (exists=True)
+- agents: 65 (64 finished, 1 cut off at the stop); last plan plan:p12:r4 no_more_buildable_work=False
+  - cut off: rereview:p12:r4:p12-lab-static-r4b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_937ae94a-4e2-34 (exists=True)
   - BUILDABLE_NOW: BT9 L0 CostTable builder: move r2c cost_table out of trader.labdata into trader_domain and close its review (slice r4a)
   - BUILDABLE_NOW: BT0 LAB-1/3/5/6 static rules: carry r1d onto the lane and close its rereview MAJOR and MINOR findings (slice r4b)
   - BUILDABLE_NOW: BT11 replay k-way merge and ReplayClock as pure L0 (move r1b out of the closed trader_lab), with a refusal latch and a ChunkStream-connected test (slice r4c)
@@ -139,11 +137,8 @@ Evidence level: pre-gate static part only; tests UNRUN-PENDING-LINUX; nothing me
 
 ### p13
 - lane branch: claude/p13-lane at 9f2278c11428244bc5e0456a41a697a84e8f2a14; slice branches on origin: 21
-- agents: 56 (52 finished, 4 cut off at the stop); last plan plan:p13:r5 no_more_buildable_work=False
-  - cut off: review:p13:r5:p13-shadow-admission-r5b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f9eea441-fa7-32 (exists=True)
-  - cut off: review:p13:r5:p13-bt17-closure-r5c worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f9eea441-fa7-33 (exists=True)
-  - cut off: review:p13:r5:p13-failsafe-repair-r5a worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f9eea441-fa7-34 (exists=True)
-  - cut off: review:p13:r5:p13-evidence-exit-closure-r5d worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f9eea441-fa7-35 (exists=True)
+- agents: 57 (56 finished, 1 cut off at the stop); last plan plan:p13:r5 no_more_buildable_work=False
+  - cut off: fix:p13:r5:p13-failsafe-repair-r5a worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f9eea441-fa7-36 (exists=True)
   - BUILDABLE_NOW: Merge and repair r4d fail-safe inputs (origin/claude/p13-failsafe-inputs-r4d ea68ad339): fix the BLOCKING GO LIVE mutant target, version-bind lowering evidence, record the r4d docstring debts, and fix the live_ladder _number overflow and the n_eff <= forward.count bound (slice r5a)
   - BUILDABLE_NOW: BT20b L0 shadow work admission: tape replay only for SH_1/SH_2 (LE9 Must NOT, learning plan line 1301); a governor PAUSE, NOT_MEASURED included, refuses all shadow work; GovernorVerdict pair validation. Also the three shadow_thinning MINORs: the admit_studies counting trap, ThinResult subset/coverage/minimum, and a control for the HYPOTHETICAL guard (slice r5b)
   - BUILDABLE_NOW: BT17 kernel review closure. paper_feed_plan: frames all-or-nothing across route connections; max_symbols bounds the union of hosts; canary-aware ceiling wording and test; duplicate pairs refused; mutant report corrected. latency_measurement: OffsetEstimate type fence, window membership by E before the offset check, sign-convention note, independent hash pin (slice r5c)
@@ -173,11 +168,10 @@ Evidence level: pre-gate static part only; tests UNRUN-PENDING-LINUX; nothing me
   - BLOCKED: Phase 13 acceptance (BT17-BT22 GREEN on x86 and arm64, integrated review, merge, release) | blocked by: Phase 12 not accepted; P5 E15, E16 and E17 not complete; the shells above; router legs; no lane PR or merge to main in this lane's mandate.
 
 ### p14
-- lane branch: claude/p14-lane at 57d5f0b6de1f60a46beb2891ae0746e4b94424eb; slice branches on origin: 17
-- agents: 62 (59 finished, 3 cut off at the stop); last plan plan:p14:r5 no_more_buildable_work=False
-  - cut off: build:p14:r5:p14-learn-lessons-pack-r5d worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_87c750d3-cef-28 (exists=True)
-  - cut off: review:p14:r5:p14-gate-stage-harden-r5a worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_87c750d3-cef-30 (exists=True)
-  - cut off: review:p14:r5:p14-learn-queue-r5c worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_87c750d3-cef-31 (exists=True)
+- lane branch: claude/p14-lane at 57d5f0b6de1f60a46beb2891ae0746e4b94424eb; slice branches on origin: 18
+- agents: 66 (64 finished, 2 cut off at the stop); last plan plan:p14:r5 no_more_buildable_work=False
+  - cut off: rereview:p14:r5:p14-gate-stage-harden-r5a worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_87c750d3-cef-34 (exists=True)
+  - cut off: fix:p14:r5:p14-learn-queue-r5c worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_87c750d3-cef-35 (exists=True)
   - BUILDABLE_NOW: Slice r5a. LE10 learn_gate/learn_stage verdict hardening:
 - PaperVerdict self-consistency for the refusals that need no policy;
 - a stale S2 refused at advance;
@@ -273,35 +267,15 @@ The Llama model file waits for the user's approval (P8-CO
 - COMPONENT-PHASE-EXIT evidence for DuckDB, APScheduler, Jesse and TradingAgents (HKUDS AI-Trader's license is unresolved). | blocked by: Needs Phase 5/6 closure, the dependency phases (12 backtester, 13 LE9 shadow) and the Core runtime. Component pins need network downloads. All of these are outside this lane.
 
 ### p15
-- lane branch: claude/p15-lane at e84331907791f3ea5dab1da7fddb3df309332e23; slice branches on origin: 10
-- agents: 38 (37 finished, 1 cut off at the stop); last plan plan:p15:r4 no_more_buildable_work=False
-  - cut off: rereview:p15:r4:p15-retune-study-r4a worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_00279948-f99-23 (exists=True)
-  - BUILDABLE_NOW: LE12 study reduction: per-candidate evaluation DATA (failures included) to CandidateNumbers (changes from the grid, plateau from J) to evaluate_study, ending in a content-addressed RetuneStudyResult bound to the plan's study_id (output for LE10 and the ledger)
-  - BUILDABLE_NOW: LE12 'Must NOT' static census over every src/trader_domain/lab_retune_*.py: no float/complex, no chance/clock/I-O modules, no dynamic import or exec, and no root package other than trader_domain
-  - BLOCKED: Objective J = 10th percentile of CPCV path mean R_net (LE12 PLAN.md:1390-1391; p12 PLAN:517) | blocked by: Phase 12 BT7 not on main. The CPCV path assignment (lab_splits.CpcvDesign.paths) and the quantile definition (lab_stats.empirical_quantile) exist only on claude/p12-lane and codex/p11-position-management. A second quantile here would be a second owner.
-  - BLOCKED: DSR family/global with N_eff = trial clusters at |rho|>=0.8, PBO by CSCV S=12 with CASH and NO_EDGE, paired status-quo LCB by stationary bootstrap (LE12 PLAN.md:1393-1396) | blocked by: Phase 12 BT7 (lab_stats.dsr, pbo_cscv, correlation_clusters, bootstrap_estimate) not on main; also a plan-owner decision on how the candidate and status-quo series are paired (daily or path), which no plan text fixes.
-  - BLOCKED: Hash-chained trial_ledger entries for every evaluated candidate, failures included (PLAN.md:381, 1397) | blocked by: Moved to Phase 12 BT8 by p12 PLAN C7 (:179-180). BT8 (TrialRecord in lab_records, the Store migration in core) waits on P5 E4 and LE0, and touches core Store files Root owns.
-  - BLOCKED: RetuneStudy runner src/trader_lab/retune.py (evaluate the roster, write hashed result files) | blocked by: Phase 12 BT12 BacktestRunner (after P4, P5 E11-E14, Phases 10-11 kernels), BT15 replay-screen API and the BT8 bundle/RunSeal writer are not on main. A port-only runner would be a disconnected helper (AGENTS execution contract preflight).
-  - BLOCKED: Hand ordered proposals to LE10 S0 (pre-registered Proposal with before/after, scope, criteria, proposer CODE, hash) | blocked by: LE10/LE2 types (learn_adapt.Proposer/Proposal, learn_stage) exist only on claude/p14-lane and the PR44 stack claude/stack-s1, not on main.
-  - BLOCKED: Derive RetuneAxis from ParamSpec (lo, hi, grid step) and keep candidates MINOR (<= 1 step, <= 20% relative, PLAN.md:259) | blocked by: LE2 ParamSpec and classify_change are not on main (PR44 stack and claude/p14-lane).
-  - BLOCKED: Schedule facts per lineage: last_run_ns, new trades since the last run, and the THROTTLE signal | blocked by: Needs the BT8 trial ledger, LE4 training records and the LE6 DecayWatch/RB2 THROTTLE, none of which is on main.
-  - BLOCKED: Register the lab.retune.* keys (7, 100, 365, 10, 2, 12, 81) and pin the lane policies to Settings (PLAN.md:746-747) | blocked by: Shared file src/trader/config/keys.py is changed on open codex/p5-* branches (open_branch_files.txt). lab.slip.stress_multiple is registered by P12 BT9.
-  - BLOCKED: Lab benchmarks (ratia-08), the CONCENTRATED flag (BUC-05), regime reports and crash replays | blocked by: Owned by Phase 12 BT13 under H-7 (p12 PLAN:540-556, 582, 1108); BT13 waits on BT7 and BT12.
-  - BLOCKED: Staleness canary, shuffled labels, time reversal and planted-edge leakage canary on real klines | blocked by: Phase 12 BT11 (p12 PLAN:1055-1078) not on main; the planted-edge replay also needs real archive data, which means a router or native run.
-  - BLOCKED: Compute policy: 3 lab workers, nice 19, RLIMIT_AS 1 GiB, 15m/1h screening and 1m finalists | blocked by: The lab supervisor and screen tier belong to Phase 12 (p12 PLAN:348, 1403-1406, BT15). Whether nice/SCHED_IDLE take effect inside the RouterOS container is unverified (F27, p12 PLAN:1555) and needs a router measurement. The finalist-selection rule is not specified (a decision).
-  - BLOCKED: Knowledge-card and TRIAGE (T162 Tier 1) candidates entered as pre-registered MAJOR hypotheses | blocked by: Needs LE2 RuleVersion.hypothesis_ref and the LE11 hypothesis records (claude/p14-lane only), plus the BT13/LE13 path.
-  - BLOCKED: Phase 15 external-component obligations (VectorBT, skfolio, TA-Lib, Freqtrade, APScheduler, Hummingbot MM/TWAP research, Jesse/Optuna, AI Hedge Fund, NautilusTrader, TradingAgents; ROADMAP.md:729-777) | blocked by: Network download and licence disposition (user, licence) are not allowed in this lane, and the Phase 12 lab seams are not on main.
-  - BLOCKED: Decide the PBO floor of 16 candidates against re-tunes of 1-2 parameters (at most 3 or 9 candidates are always INSUFFICIENT) | blocked by: Plan-owner decision: refuse to plan such studies, or plan them and count their trials.
-  - BLOCKED: Confirm the open decisions of earlier rounds (never-run lineage due on trades only; catch-up slot; closed plateau neighbourhood; window end at slot start, or at_ns for THROTTLE) | blocked by: Plan-owner confirmation.
-  - BLOCKED: Linux Docker legs and router legs of all lane tests (all UNRUN-PENDING-LINUX), integrated review, merge after Phase 12 and LE10, phase acceptance | blocked by: Coordinator-run Linux and router legs, then dependency order: Phase 12 and LE10 reach main first. Merges, deployment and acceptance are outside this lane.
+- lane branch: claude/p15-lane at 30fe38481f34946e4d5fc0ce7ae871b8abadfdfd; slice branches on origin: 10
+- agents: 40 (39 finished, 1 cut off at the stop); last plan plan:p15:r5 no_more_buildable_work=None
+  - cut off: plan:p15:r5 worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_00279948-f99-25 (exists=True)
 
 ### p16
-- lane branch: claude/p16-lane at 26a9a42b55d458f1428ed3ddfbf3e3868b86d0b3; slice branches on origin: 16
-- agents: 56 (52 finished, 4 cut off at the stop); last plan plan:p16:r5 no_more_buildable_work=False
-  - cut off: build:p16:r5:p16-demote-episode-r5a worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_296106c4-e66-26 (exists=True)
-  - cut off: build:p16:r5:p16-key-table-r5c worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_296106c4-e66-28 (exists=True)
-  - cut off: build:p16:r5:p16-desk-promote-r5d worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_296106c4-e66-29 (exists=True)
-  - cut off: review:p16:r5:p16-review-minors-r5b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_296106c4-e66-30 (exists=True)
+- lane branch: claude/p16-lane at 26a9a42b55d458f1428ed3ddfbf3e3868b86d0b3; slice branches on origin: 19
+- agents: 59 (57 finished, 2 cut off at the stop); last plan plan:p16:r5 no_more_buildable_work=False
+  - cut off: review:p16:r5:p16-demote-episode-r5a worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_296106c4-e66-32 (exists=True)
+  - cut off: review:p16:r5:p16-desk-promote-r5d worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_296106c4-e66-33 (exists=True)
   - BUILDABLE_NOW: r5a: bring LE13d promo_demote (r4b 98ccb1767) onto the lane and close the r4 re-review MAJOR (the refusal landing repeated per evaluation and counted toward retirement) plus its 7 MINORs.
   - BUILDABLE_NOW: r5b: close the MINORs of the round-4 CLEAN reviews of r4a and r4c: the stale waiver comment, the executed LM24 drawdown-inert mutant, the mutant text, the held-raise before-policy reading in promo_alloc, and the cosmetic docstrings.
   - BUILDABLE_NOW: r5c: the closed promo key table across the five lane kernels (consumed keys against the promo_pin REGISTER, cross-module spellings), and the value-domain superset control of promo_pin VALUE_KINDS against each kernel reader.
@@ -331,12 +305,12 @@ The Llama model file waits for the user's approval (P8-CO
   - BLOCKED: Hardening LH1-LH6 and the learning verifier LE-VL2 (.cache/ROADMAP.md:456-462). | blocked by: LE13 must be complete first.
 
 ### p17
-- lane branch: claude/p17-lane at c89e65669dc828e6e8ccf43c95dd0c8da577924f; slice branches on origin: 12
-- agents: 41 (37 finished, 4 cut off at the stop); last plan plan:p17:r4 no_more_buildable_work=False
+- lane branch: claude/p17-lane at c89e65669dc828e6e8ccf43c95dd0c8da577924f; slice branches on origin: 15
+- agents: 44 (40 finished, 4 cut off at the stop); last plan plan:p17:r4 no_more_buildable_work=False
   - cut off: build:p17:r4:p17-read-rows-r4a worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_852eb7f1-085-22 (exists=True)
-  - cut off: build:p17:r4:p17-markets-r4b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_852eb7f1-085-23 (exists=True)
-  - cut off: build:p17:r4:p17-account-kernel-r4c worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_852eb7f1-085-24 (exists=True)
-  - cut off: build:p17:r4:p17-request-policy-r4d worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_852eb7f1-085-25 (exists=True)
+  - cut off: review:p17:r4:p17-markets-r4b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_852eb7f1-085-26 (exists=True)
+  - cut off: review:p17:r4:p17-request-policy-r4d worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_852eb7f1-085-27 (exists=True)
+  - cut off: review:p17:r4:p17-account-kernel-r4c worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_852eb7f1-085-28 (exists=True)
   - BUILDABLE_NOW: FN0 read-row contracts of the portal read verbs: carry r2b (claude/p17-read-rows-r2b fab4735e1, src/trader_domain/portal_rows.py) onto the lane and close its re-review findings: the MAJOR settings.view default version 0 with no timestamp, guard.status view age, account.income, missing guard mutants, grammar drift. This is slice r4a of this round.
   - BUILDABLE_NOW: FN5 pure market read kernel: carry r3d (claude/p17-markets-r3d 0715e90de, src/trader_domain/portal_markets.py) onto the lane and close its re-review findings: the MAJOR UNKNOWN family read as delivery CLEAR, the chip window identity, the _OPEN_SESSIONS pin to risk_evaluate, the zero-price bid bucket, and the pre-close cutoff. This is slice r4b of this round.
   - BUILDABLE_NOW: FN3 pure account display kernel: used-of-limit rings for daily loss, open risk and fast budget; a provenance gate that admits only the real venue account on account cards; the pre-key no-number state; the display-only benchmark cards (10,000 USD daily line with no ring, and the M§46 1,000,000 card); the unprotected-position badge count. This is slice r4c of this round.
@@ -371,12 +345,9 @@ The Llama model file waits for the user's approval (P8-CO
   - BLOCKED: Phase 17 deployment and acceptance (router portal serving, release, merge to main). | blocked by: Needs router/native runs (test capacity stays with Phase 5/6), Phase 20 release tooling and the user's approval. This lane may not merge to main.
 
 ### p18
-- lane branch: claude/p18-lane at 673230644660021b2156d578742209b5ba3e7d41; slice branches on origin: 12
-- agents: 38 (34 finished, 4 cut off at the stop); last plan plan:p18:r3 no_more_buildable_work=False
-  - cut off: build:p18:r3:p18-archive-sweep-fix-r3b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e9e1921f-5cb-18 (exists=True)
-  - cut off: review:p18:r3:p18-sweep-followups-r3c worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e9e1921f-5cb-22 (exists=True)
-  - cut off: fix:p18:r3:p18-ms-catalogue-r3d worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e9e1921f-5cb-23 (exists=True)
-  - cut off: review:p18:r3:p18-sqlite-sweep-fix-r3a worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e9e1921f-5cb-24 (exists=True)
+- lane branch: claude/p18-lane at 673230644660021b2156d578742209b5ba3e7d41; slice branches on origin: 13
+- agents: 40 (39 finished, 1 cut off at the stop); last plan plan:p18:r3 no_more_buildable_work=False
+  - cut off: review:p18:r3:p18-archive-sweep-fix-r3b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e9e1921f-5cb-26 (exists=True)
   - BUILDABLE_NOW: FN15: close the r2b SQLite sweep rereview. Add the WAL commit-boundary control (the MAJOR finding), the salt-match control, and corruptions that produce OVERFLOW_LONG, OVERFLOW_SHARED, BAD_FREELIST and TOO_LARGE. Then merge r2b into the lane (slice r3a).
   - BUILDABLE_NOW: FN15: close the r2d archive sweep rereview's three MAJOR findings and the header-record memory cap: the swallowed tar header error with the rest check reading b'' (_Replay.recent:595); GNU.sparse.size=0 emptying members; the zip 0x7075 UnicodeEncodeError leaving sweep_archive (_zip_member:945, _step:980); and an unbounded pax or long-name record. Then merge r2d into the lane (slice r3b).
   - BUILDABLE_NOW: FN15 archive sweep MINOR follow-ups, for the round after r3b (same file):
@@ -415,14 +386,42 @@ The Llama model file waits for the user's approval (P8-CO
 
 ### p19
 - lane branch: claude/p19-lane at 88dd9bdbd4b41bd955743cc646ed65c17cf880bd; slice branches on origin: 17
-- agents: 50 (49 finished, 1 cut off at the stop); last plan plan:p19:r5 no_more_buildable_work=None
-  - cut off: plan:p19:r5 worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-29 (exists=True)
+- agents: 54 (50 finished, 4 cut off at the stop); last plan plan:p19:r5 no_more_buildable_work=False
+  - cut off: build:p19:r5:p19-power-start-r5a worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-30 (exists=True)
+  - cut off: build:p19:r5:p19-durability-static-r5b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-31 (exists=True)
+  - cut off: build:p19:r5:p19-guard-page-r5c worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-32 (exists=True)
+  - cut off: build:p19:r5:p19-snapshot-names-r5d worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-33 (exists=True)
+  - BUILDABLE_NOW: FN24/FN25 power start and clean-stop sequence. Read alive.json BEFORE the first new heartbeat, classify the restart, record the crash-log start with its alive credit, and compute crashes_in_hour, with UNKNOWN evidence typed and never a 0 or a crash of the start (slice r5a).
+  - BUILDABLE_NOW: FN23 static durability rules: no fsync retry in the store and journals; no -wal/-shm name outside the store's own derivation; no plain write-mode open, write_text or write_bytes on product state paths (slice r5b).
+  - BUILDABLE_NOW: FN28 dead-man page L0: the guard_view columns FN28 still owes (trailing callback rate, liquidation-price source), the page header, per-venue grouping, outage history and component rows, the fixed Arabic text, and the external-heartbeat ping decision (slice r5c).
+  - BUILDABLE_NOW: FN27 snapshot file naming, the COMPLETE marker codec and the snapshot directory census as pure DATA. This binds the 'snapshot/daily/<name>' debt that claude/p20-lane restore_plan.py names (slice r5d).
+  - BUILDABLE_NOW: FN24 ON_BATTERY durable power.json: a core-side recorder and reader on private_record (read, apply_power_event, write; since never reset by a repeated event) with a kill -9 loop. The writer uid and the reporting path stay with the wrapper decision below.
+  - BUILDABLE_NOW: FN29 DR-2 flush-honesty drill tool (scripts/router_drills/, stdlib, writes only /data/selftest, acks over the SSH stdout the laptop starts, plus a comparator) and its Linux tests. Running it is the user's act.
+  - BUILDABLE_NOW: r4d resume_outcome: re-review of the 541222ac6 and 59c816760 fixes and the merge into claude/p19-lane (lane coordinator, not a builder slice).
+  - BLOCKED: An UNKNOWN crash count or restart evidence must block resume. ResumeFacts.crashes_in_hour is a required int with no UNKNOWN form (resume_model.py). Add the block once r4d is merged, because r4d builds ResumeFacts. | blocked by: r4d (claude/p19-resume-outcome-r4d) not yet merged into claude/p19-lane; editing resume_model before that conflicts with r4d's tests
+  - BLOCKED: A CLOCK_BOOTTIME source for the power mono stamps. crash_log.py:12 names CLOCK_BOOTTIME; SystemClock.monotonic_ns is time.monotonic_ns (src/trader_domain/clock.py:107-109); host clocks may be read only in trader_domain/clock.py (pyproject.toml:186-206). | blocked by: shared clock module src/trader_domain/clock.py: needs an owner notice/decision in HANDOFF (shared infrastructure, not this lane's file)
+  - BLOCKED: FN23 store side: an open option create=False outside init (store.py:176), and fsync EIO/ENOSPC or SQLite IOERR on core.db = log, write nothing, exit 75. | blocked by: trader.store is the Phase 5 owner's (store files on open branches codex/p5-store-health, codex/p5-native-contract-price, codex/p5-system-startup-recovery)
+  - BLOCKED: FN23 install_id derivation from the vault key (HKDF derive_into over VaultKey.view()). | blocked by: vault owner lease (src/trader/admin/vault, Q-SI3-1/SI9) and its AST pins; reported in 29d80a258
+  - BLOCKED: FN23/FN24 startup wiring: install.json decide and exit 78, the mount assessment with HALTED STORE_READONLY and VolatileJournal safety exits, and starting the AliveLoop in the service. | blocked by: Root-owned src/trader/sys/service/app.py and the E13 start sequence (codex/p5-system-startup-recovery, Phase 5 not accepted)
+  - BLOCKED: FN23 container checks D1, D2 and FN26 K6, K9. | blocked by: scripts/container_checks.py on open branch codex/p5-system-startup-recovery; router/native capacity stays with Phase 5/6
+  - BLOCKED: FN24 settings keys runtime.heartbeat.interval_s and power.on_battery.block_after_min. | blocked by: src/trader/config/keys.py and deferred.py on open Codex branches (codex/p5-native-contract-price, codex/p5-system-startup-recovery)
+  - BLOCKED: FN24 NTC.ON_BATTERY risk code and risk-input wiring; NTC.CLOCK_SKEW ownership moved to Power. | blocked by: risk_codes.py and risk/inputs.py on claude/p10-op2 and claude/p10-lane; recon/recovery.py and sys/venues/registry.py on open Codex branches
+  - BLOCKED: FN24 'trader-ctl power on-battery|on-mains' root wrapper or AdminApi verb, and RS9 hookup. | blocked by: deploy/router/wrappers.sh on codex/p5-system-startup-recovery; AdminApi registration in Root-owned admin_composition.py; RS9 is a RouterOS user act
+  - BLOCKED: FN25 resume.py runtime (S0-S14 composition, S7 before any other write) and the kill -9 at every step SP-S0a..SP-S14 in 4 states (60 cases). | blocked by: P5 AMENDMENT 3 / E13 start sequence (codex/p5-system-startup-recovery) and the P5 E19 SimExchange harness; sys/control/actions.py and authority.py on open Codex branches
+  - BLOCKED: FN25 durable lva_ with the forged-hash refusal. | blocked by: src/trader/sys/control/authority.py (P5 E16, open Codex branches)
+  - BLOCKED: FN25 S12 OutageRecord persisted to core.db and the outbox. | blocked by: store repos/migrations (Codex open branches) and the Phase 5 outbox
+  - BLOCKED: FN25 S13 per-bar invalidation crossing from P10 plans, the S13 amendment applied to P10 trigger/arming hooks, and the REST gap kline read executor. | blocked by: plan_eval.py and plan_vocab.py changing on claude/p10-lane (Phase 10 not accepted); resume_gap.py says plan predicates are P10's; the REST read needs the Phase 5 adapters/hub
+  - BLOCKED: FN26 supervisor auto-trigger (core --emergency STOP, at most every 300 s, 60 s grace), the PID 1 rule, start ordering, and tape/archive services under uid 1006 (image 0.2.3). | blocked by: deploy/router/supervisor.py and entrypoint.sh on open Codex branches (stdlib supervisor; cannot import trader_domain); image build and router are not this lane's
+  - BLOCKED: FN27 I/O: the snapshots.py VACUUM INTO executor, quick_check on the copy and the COMPLETE marker write; store_policy.py S1 quick_check and the market.db rename; the trader-ctl store restore wrapper; the monthly drill. | blocked by: AR-R-01-SQL keeps sqlite3 inside trader.store (tests/architecture/rules/contracts.py:269-280); the store authorizer refuses VACUUM INTO 'file' (src/trader/store/authorizer.py:22-24); a new trader.sys.recovery package needs registering in the shared, open-branch contracts.py and scope.py; wrappers.sh
+  - BLOCKED: FN28 admin reads guard.status, outage.list and drills.status; the React guard page; the recovery/daily e-mail table in the FN12 templates; the external heartbeat GET. | blocked by: admin api/admin_composition (Root, codex/p5-e17-admin-reads); P17 React portal (PORTAL-REACT-TS-20261108, claude/p17-lane); notify_templates_ar.py on claude/p17-lane; SCOPE-NET in trader/notify and a vault URL entry set by the user
+  - BLOCKED: PORTAL-REACT-TS P19 qualification: refresh, disconnect, reconnect and backoff, stale state and stream ordering, epoch mismatch, idempotent user-action retries. | blocked by: the P17 React portal is not built or accepted (claude/p17-lane)
+  - BLOCKED: FN29 container/arm64 kill harness K1-K10, D1-D3, C1-C2, G1, REC1/MIR1; drill kit DR-1 and DR-3..DR-8 runs; DR-9. | blocked by: the P5 E19 harness and the E13 runtime, FN26/FN27 I/O, router capacity reserved for Phase 5/6; drill runs and DR-9 are user acts
+  - BLOCKED: V19 and Phase 19 acceptance; the open decisions RD-Q-58 (SQLite 3.46.1 WAL_RESET grade before V19) and the WEEKLY snapshot rule. | blocked by: needs V18 and the user's approval, Phases 5/6 accepted first, router runs; the decisions are the user's
 
 ### p20
 - lane branch: claude/p20-lane at 96079ee8a992a148d18b25b299ebaa61470e8e10; slice branches on origin: 16
-- agents: 53 (51 finished, 2 cut off at the stop); last plan plan:p20:r4 no_more_buildable_work=False
-  - cut off: fix:p20:r4:p20-fn32-owner-questions-r4b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3bd12f70-88f-36 (exists=True)
-  - cut off: rereview:p20:r4:p20-deploy-checklist-r4a worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3bd12f70-88f-37 (exists=True)
+- agents: 54 (53 finished, 1 cut off at the stop); last plan plan:p20:r4 no_more_buildable_work=False
+  - cut off: rereview:p20:r4:p20-fn32-owner-questions-r4b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3bd12f70-88f-38 (exists=True)
   - BUILDABLE_NOW: FN35 GO LIVE checklist completion: the paired-device fact (si-design :2537, r3d MAJOR), the restore drill required for each export (fail-closed), the DR-9-V D0-D8 exclusion, and the four-venue rehearsal named as outside the checklist (P17 AMENDMENT 4, kr-design :2433). Slice r4a.
   - BUILDABLE_NOW: FN32/FN31 AMENDMENT 3 owner questions recorded in backup_container.py (the r3b MINOR), ops_alerts.py (placement of the reminder and the vault rotation), release_status.py (the surface of the STUCK_SAFE restore) and restore_plan.py (the scope of the :1942 restore sentence). Docstrings only. Slice r4b.
   - BUILDABLE_NOW: FN31 plan mutations as lesson-81 source-mutant controls for release_model: activate with LIVE RUNNING; a rollback across the schema; the lva_ voided by UPDATE_HOLD; each precondition; the HX3 resume after a HUMAN-only stop. Slice r4c.
@@ -488,8 +487,10 @@ The Llama model file waits for the user's approval (P8-CO
 
 ### p5-stage2-revise5
 - lane branch: None at None; slice branches on origin: 0
-- agents: 6 (5 finished, 1 cut off at the stop); last plan None no_more_buildable_work=None
-  - cut off: revise6 worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e69b5321-24b-6 (exists=True)
+- agents: 9 (6 finished, 3 cut off at the stop); last plan None no_more_buildable_work=None
+  - cut off: challenge6:1 worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e69b5321-24b-7 (exists=True)
+  - cut off: challenge6:2 worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e69b5321-24b-8 (exists=True)
+  - cut off: challenge6:3 worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e69b5321-24b-9 (exists=True)
 
 ### p7
 - lane branch: claude/p07-lane at cbde3ecffafe070d0c64176a8f7c9f62f0fe1af8; slice branches on origin: 8
@@ -540,15 +541,33 @@ The Llama model file waits for the user's approval (P8-CO
 
 ### p8c
 - lane branch: None at None; slice branches on origin: 0
-- agents: 17 (16 finished, 1 cut off at the stop); last plan plan:p08:r3 no_more_buildable_work=None
-  - cut off: plan:p08:r3 worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_96c06fa5-ba6-17 (exists=True)
+- agents: 19 (17 finished, 2 cut off at the stop); last plan plan:p08:r3 no_more_buildable_work=False
+  - cut off: build:p08:r3:p08-codex-wire-replay-r3d worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_96c06fa5-ba6-18 (exists=True)
+  - cut off: build:p08:r3:p08-codex-m80-record-r3e worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_96c06fa5-ba6-19 (exists=True)
+  - BUILDABLE_NOW: Codex corpus wire truth and fake-CLI process replay. Put the K01/S11 status line on stderr as captured. Measure the runner-stop endings and correct S18-S21 only if the measurement shows exit 0 is impossible. Add codex_cli to the fake CLI and replay its 26 process fixtures. Add a Codex probe built from real fake processes (B6 parity with test_provider_status.py:263).
+  - BUILDABLE_NOW: Codex M§80 corpus exit check (m80_statuses_mapped for codex_cli; test_brain_status.py:168-178 covers only Claude and agy). Also refresh codex-copilot.md and the hunk README against lane head 4ddafd9be and origin/main.
+  - BLOCKED: Linux evidence for every lane test: x86 focused legs A/B on the pre-gate affected set, then the router legs. | blocked by: The coordinator runs the Linux Docker legs (NO-WINDOWS-TESTS-20261112). Router capacity stays with Root's Phase 5/6 (PARALLEL-PHASES-7-20-20261112).
+  - BLOCKED: Apply the CODEX_SPEC correction hunk (hunks/codex-copilot/brain_specs.py.patch) and run tests/unit/brain/test_specs_codex.py on Linux. | blocked by: src/trader_domain/brain_specs.py changes on 11 open codex/p5-* branches. The coordinator or Root applies it after the 5/6 qualification (hunk route, HANDOFF ANSWER 2026-11-12 18:51/18:56).
+  - BLOCKED: Missing Codex captures: the success stream under the exact production argv (without the -o pair), the device-auth sign-in screen (login_url_hosts, code_regex), logout_argv, a quota or throttle text (needed for the third B13 mutation), and a sandbox tool execution or the musl #14474 check (C14). | blocked by: A provider CLI run on the router with the user's sign-in (a user act and a router run). Lanes may not run provider CLIs.
+  - BLOCKED: Codex tree pin: CODEX_SPEC.tree_sha256 is None and deciders.toml:72 has tree_sha256 = "". | blocked by: Needs a Linux build of the real bundle (twice, equal sha256) and the measured installed tree. brain_specs.py and deciders.toml are HELD by Root or on open branches.
+  - BLOCKED: Codex runner wiring: the runner and account_control consume chatgpt prep and status. No src module imports trader_harness.providers.chatgpt. | blocked by: src/trader_harness/supervisor/runner.py, invocation.py and account_control.py are on Root's open branches (B6).
+  - BLOCKED: Observation for Root: account_control._report (account_control.py:352-363) parses the status only when wait_status is 0. The captured Codex and Claude signed-out statuses exit 1, so the runner reports CLI_ERROR, not NOT_SIGNED_IN. | blocked by: Root's file on open branches. Root must confirm the intent; the lane never edits it.
+  - BLOCKED: Codex L2 canary, the backstop for a revoked token that login status cannot see. | blocked by: B6/B7 runner runtime (Root/Phase 6), then a router run and the user's sign-in.
+  - BLOCKED: B10 install and activate for the Codex/Copilot/Kimi pinned bundles. Phase 7's r4b installer approves only claude_cli with a plain-ELF artifact, while the pinned bundles carry a vendor tar.gz (tar.gz-single-member). | blocked by: A cross-lane decision: either a nested-archive path in Phase 7's brain_cli_install.py hunk, or the Phase 8 producer emitting the qualified member. The producer is lane 8b's file, and trader_release.py is HELD.
+  - BLOCKED: Build the real Codex and Copilot bundles twice on Linux with equal tar/bundle sha256 (B10 acceptance). | blocked by: A Linux run by the coordinator over the .cache/p8-cli-artifacts archives. No test or probe runs on Windows.
+  - BLOCKED: Copilot O2 capture, cases 01-05 (.cache/brain-design/capture-kit/copilot/copilot_capture.sh; the 2026-10-15 attempt was refused). | blocked by: A router run of the Copilot CLI under the user's authorization and sign-in (a user act).
+  - BLOCKED: Copilot spec row, parsers and classifier strings (EXTRACT mode), CAPTURED S01/S02/S10-S11 fixtures, the prep module (COPILOT_HOME), the status report and the three B13 mutations. | blocked by: Waits for the Copilot O2 capture (no guessing from docs). The spec row also needs brain_specs.py, which changes on open branches (hunk route).
+  - BLOCKED: Copilot keys.py _never_true removal (keys.py:490), its EARLY_BRAIN_PACKAGES row (scope_brain.py) and its deciders.toml profile. | blocked by: keys.py and deciders.toml are HELD by Root, and scope_brain.py is on open branches. These also wait for the Copilot provider code.
+  - BLOCKED: Record the Llama 3.2 3B choice and the user's approval in readme-answers. Update the stale captures/codex/README.md and the HANDOFF Phase 8 row, which does not name Codex or Copilot. | blocked by: docs/spec/**, .cache/** and docs/HANDOFF.md are forbidden to the lane; these are coordinator steps.
+  - BLOCKED: The local model beside Qwen (providers/local/ollama.py, BR6 memory, O3 per model, B14), and the Gemini/agy, Grok and Kimi provider work. The Grok bundle branches r2e and r3b are pending. Lane 8b's Grok S19-S21 fixtures also record exit 0 with a runner stop. | blocked by: Owned by Phase 8 lane 8b (one writer per file). O3 also needs a router measurement.
+  - BLOCKED: The user signs in to each provider from the portal (B13 acceptance); full x86 and ARM gates, the integrated review, the FINAL TRAIN merge, release and phase acceptance. | blocked by: User acts after B11/B12. Phases 5 and 6 are accepted first (dependency order), followed by Root's train.
 
 ### p9
 - lane branch: claude/p09-lane at d7ba4fbbc91a09e71f939242c710a4751ee8ca18; slice branches on origin: 16
-- agents: 56 (53 finished, 3 cut off at the stop); last plan plan:p09:r4 no_more_buildable_work=False
-  - cut off: fix:p09:r4:p09-read-views-fix-r4a worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_cfe98485-082-28 (exists=True)
-  - cut off: fix:p09:r4:p09-provider-performance-fix-r4c worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_cfe98485-082-29 (exists=True)
-  - cut off: fix:p09:r4:p09-ai-availability-fix-r4b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_cfe98485-082-30 (exists=True)
+- agents: 59 (56 finished, 3 cut off at the stop); last plan plan:p09:r4 no_more_buildable_work=False
+  - cut off: rereview:p09:r4:p09-provider-performance-fix-r4c worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_cfe98485-082-31 (exists=True)
+  - cut off: rereview:p09:r4:p09-read-views-fix-r4a worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_cfe98485-082-32 (exists=True)
+  - cut off: rereview:p09:r4:p09-ai-availability-fix-r4b worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_cfe98485-082-33 (exists=True)
   - BUILDABLE_NOW: Fix the r2a read views. 2 MAJOR: a DECISION is visible before it existed; cycle ends are counted after as_of. 2 MINOR: the at_utc_ns content comparison; a second CYCLE_STARTED silently replaces the first. This is slice r4a.
   - BUILDABLE_NOW: Fix the r3a AAL. 2 MAJOR: the canary is not bound to the span it opens; the routable hand-over names forecast_routes. 3 MINOR: day-roll canary, read cost, two hand-over consequences. This is slice r4b.
   - BUILDABLE_NOW: Fix the r3c ProvPerf. 1 MAJOR: a departed provider can lead. 3 MINOR: uncompared rivals with strong paired evidence, newest cell as ScoreBook's _seen, the call cut at the boundary. This is slice r4c.

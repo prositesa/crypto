@@ -1106,6 +1106,9 @@ ULID = 26 characters of Crockford base32 (10 for a millisecond timestamp taken f
 | `opportunity_id` | `opp_` + first 26 characters of Crockford base32 of SHA-256 of canonical `{v:1, symbol, setup_id, timeframe, trigger_open_time_ms}` | yes | same trigger gives the same id |
 | `plan_id` | `pln_` + 26 Crockford characters of the canonical plan SHA-256 | yes | OP6 / plan_vocab owns the exact canonical inputs |
 | `surge_id`, `shortlist_id` | `srg_`, `shl_` + 26 Crockford characters of the canonical payload SHA-256 | yes | OP7 / scan_vocab owns the exact canonical inputs |
+| `classifier_version` (regime) | `rgm_` + 26 Crockford characters of the SHA-256 of canonical `{v:1, formula, enter_threshold, enter_bars, exit_threshold, min_dwell_ms, flip_window_ms, max_flips, lock_ms}` | yes | OP7 / regime_v1 owns the exact canonical inputs (LR-9); a changed rule or parameter is a new version and stored states are never relabelled |
+| wave reading id (`r_id`) | `wvr_` + 26 Crockford characters of the SHA-256 of canonical `{formula, scale, k_r, m_tick, m_cost, tick, cost_rt}`, plus `coarse_mult` on the COARSE scale | yes | OP7 / weis_waves (W5-P01) owns the exact canonical inputs; one reading per scale and configuration |
+| `range_id` | `rng_` + 26 Crockford characters of the SHA-256 of canonical `{formula, symbol, timeframe, pivots, established_open_ms}`, each pivot as `{type, pivot_open_ms, confirm_open_ms, price}` | yes | OP7 / trading_range (W5-P03) owns the exact canonical inputs; a range is never redrawn (W5P1-09); its parent range id (W5P1-11) is stored, not hashed |
 | arming id | `arm_` (brain vocabulary) | content-addressed | OP10; not a second plan-id namespace |
 | `cycle_id`, `episode_id`, `session_id` | `cyc_`, `epi_`, `ses_` + ULID | no | one `session_id` per Form T episode |
 | `request_id`, `response_id` | `req_`, `rsp_` + ULID | no | `AIRequest`, `AIResponse` |

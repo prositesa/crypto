@@ -77,9 +77,13 @@ Owner document: .cache/p10-design/PLAN.md task OP7, REQ-10-25 ADOPT cards W5-P01
 Filled in: Phase 10 OP7-C knowledge part 3 (round 3, slice r3d), 2026-11-12. Decisions taken here
     (the cards give the rules, not these readings): the first wave holds every bar from the first
     one; a day without ATR_d is a data gap; the WYK-F03 history restarts with the builder; "down_i"
-    of the advance flags is the down-wave just before up_i; the absorption length is len_px; a
-    zero dominance sum is no flip; the reading id includes tick and cost_rt, so a configuration
-    change of the cost bucket starts a new reading. Integration: slice r3c registers
+    of the advance flags is the down-wave just before up_i; divergence (a) compares the waves'
+    extreme closes (``to_px``), not their wick extremes ``hl_ext``; the absorption length is
+    len_px; a zero dominance sum is no flip; the reading id includes tick and cost_rt, so a
+    configuration change of the cost bucket starts a new reading; the record's ``len_pct`` is
+    the percent of the start price, while W5-P02 uses the same name for a percentile rank among
+    the last N_w waves: the slice that builds W5-P02 gives its rank another name (or renames this
+    field) before any consumer binds to either. Integration: slice r3c registers
     ``weis_waves`` as an exact L0 leaf in tests/architecture/rules/plans_static.py; this module
     lands after or together with r3c.
 
@@ -319,6 +323,7 @@ class WaveRecord:
 
     ``start_open_ms`` is the open of bar e0+1, ``end_open_ms`` of the extreme bar e,
     ``confirm_open_ms`` of the bar t whose close confirmed the reversal (``confirm_px``).
+    ``len_pct`` is 100 x len_px / from_px, not the W5-P02 percentile rank of the same name.
     """
 
     symbol: str

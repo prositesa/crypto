@@ -47,6 +47,7 @@ L0_PLAN_FILES: Final = frozenset(
         "plan_ports",
         "swing_pivots",
         "weis_waves",
+        "trading_range",
     )
 )
 PLAN_ROOT: Final = "src/trader/plans/"

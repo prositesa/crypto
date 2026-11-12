@@ -2609,13 +2609,13 @@ def _derivative_data(raw: bytes) -> dict[str, Any]:
     return cast("dict[str, Any]", body)
 
 
-def _derivative_output(
-    held: _DerivativeFiles, data_fd: int, context: dict[str, Any], result: dict[str, Any]
+def _derivative_output_data(
+    held: _DerivativeFiles, descriptors: tuple[int, int, int], result: dict[str, Any]
 ) -> dict[str, Any]:
-    leaf = PurePosixPath(context["destination"]).name
-    directory = held.open(leaf, data_fd, directory=True)
+    """Observe real held output bytes; the native wrapper separately admits root ownership."""
+    directory, archive, receipt = descriptors
+    _derivative_live(held.timer)
     directory_info = os.fstat(directory)
-    require(directory_info.st_uid == 0 and directory_info.st_gid == 0)
     require(stat.S_IMODE(directory_info.st_mode) == DERIVATIVE_DIRECTORY_MODE)
     remaining = {"VARIANT.json", "variant.tar"}
     with os.scandir(directory) as entries:
@@ -2625,11 +2625,9 @@ def _derivative_output(
             remaining.remove(entry.name)
     require(not remaining)
     _derivative_live(held.timer)
-    archive = held.open("variant.tar", directory)
-    receipt = held.open("VARIANT.json", directory)
     for fd in (archive, receipt):
         info = os.fstat(fd)
-        require(info.st_uid == 0 and info.st_gid == 0 and info.st_nlink == 1)
+        require(info.st_nlink == 1)
         require(stat.S_IMODE(info.st_mode) == DERIVATIVE_FILE_MODE)
     archive_info = _derivative_id(os.fstat(archive))
     require(result["output_identity"] == [archive_info[i] for i in (0, 1, 2, 5)])
@@ -2651,6 +2649,20 @@ def _derivative_output(
         "receipt_sha256": receipt_hash,
         "receipt_bytes": receipt_size,
     }
+
+
+def _derivative_output(
+    held: _DerivativeFiles, data_fd: int, context: dict[str, Any], result: dict[str, Any]
+) -> dict[str, Any]:
+    leaf = PurePosixPath(context["destination"]).name
+    directory = held.open(leaf, data_fd, directory=True)
+    archive = held.open("variant.tar", directory)
+    receipt = held.open("VARIANT.json", directory)
+    descriptors = (directory, archive, receipt)
+    for fd in descriptors:
+        info = os.fstat(fd)
+        require(info.st_uid == 0 and info.st_gid == 0)
+    return _derivative_output_data(held, descriptors, result)
 
 
 def _derivative_builder_valid(result: dict[str, Any], inputs: dict[str, Any]) -> None:
@@ -2870,6 +2882,40 @@ def _derivative_fork_entry(
         os._exit(status)
 
 
+def _derivative_retire(fds: tuple[int, ...], pid: int, *, reaped: bool, timer: int) -> int:
+    """Retire owned resources under the same timer without replacing an active failure."""
+    primary = sys.exception()
+    failures: list[OSError | ControlError] = []
+    remaining = 0
+    try:
+        _retire(fds, pid, reaped=reaped)
+    except (OSError, ControlError) as error:
+        failures.append(error)
+    if timer >= 0:
+        try:
+            _derivative_live(timer)
+            remaining, _interval = os.timerfd_gettime_ns(timer)
+            require(remaining > 0)
+        except (OSError, ControlError) as error:
+            failures.append(error)
+        try:
+            os.close(timer)
+        except (OSError, ControlError) as error:
+            failures.append(error)
+    elif primary is None:
+        failures.append(ControlError("SI9B_DERIVATIVE_TIMER_NOT_OWNED"))
+    if failures:
+        failure = (
+            primary
+            if primary is not None
+            else ControlError("SI9B_DERIVATIVE_RETIREMENT_UNCONFIRMED")
+        )
+        for cleanup_error in failures:
+            failure.add_note("SI9B_DERIVATIVE_CLEANUP_DEBT: " + type(cleanup_error).__name__)
+        raise failure from failures[0]
+    return DERIVATIVE_SECONDS * 1_000_000_000 - remaining
+
+
 def run_derivative() -> dict[str, Any]:
     """One original physical timer, fork/drain/reap and retained output; DATA only."""
     require(sys.platform == "linux" and os.getresuid() == (0, 0, 0) and os.getresgid() == (0, 0, 0))
@@ -2953,12 +2999,15 @@ def run_derivative() -> dict[str, Any]:
         require(
             not derivative_findings(report, raw, context, report["source"], inputs["source_inputs"])
         )
-        _derivative_live(timer)
-        return report
     finally:
-        _retire(
-            (*(held.fds if held is not None else ()), reader, writer, timer), pid, reaped=reaped
+        elapsed_ns = _derivative_retire(
+            (*(held.fds if held is not None else ()), reader, writer),
+            pid,
+            reaped=reaped,
+            timer=timer,
         )
+    report["elapsed_ns"] = elapsed_ns
+    return report
 
 
 def main() -> int:

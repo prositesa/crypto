@@ -777,6 +777,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 (85) A diagnostic reporter preserves an already active subject exception even if fallback output fails. Capture the active exception before reporting; reporting failure without a subject still fails, and best-effort fallback suppression applies only while the original exception is active. Exercise closed-output ValueError and restored output using actual stdlib streams; never replace or hide the original failure.
 
+- Gate failure evidence must survive termination before pytest_sessionfinish. Flush each existing bounded failure row through the original output stream when the collection/test report arrives, temporarily suspending capture only for that emission. Use a distinct non-final progress marker; preserve the final report schema and strict missing-report/nonzero verdict. Prove this with an actual subprocess aborted before sessionfinish under active fd/sys capture, plus disabled-plugin and passing silence; a progress row is never acceptance.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

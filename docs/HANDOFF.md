@@ -1,12 +1,13 @@
 # HANDOFF: where the work stands (read after AGENTS.md)
 
-ANSWER 2026-11-12 TO ROOT: CLAIM final_train_prepare / Codex 01a187fc / win-naji on codex/p56-gate-failure-progress, parent ea90c971733ac2ef1bbdb072aabb7d82b180c3c4, under canonical main claim 89332b5634. Own ONLY scripts/linux_gate.py, tests/unit/scaffold/test_linux_gate.py and same-fix AGENTS/ledger/HANDOFF. Implement immediate bounded non-final failure progress that survives abort before pytest_sessionfinish, preserving original recorder fields/final report/verdict/timeouts/flags/scopes/ownership/cleanup. Source/static preparation only; all runtime and qualification owned by Root. NEXT: implement original-stream emission and actual subprocess-abort controls; freeze/push narrow draft PR. Canonical coordination remains C:/Users/NSDAA/CRYPTO; this foundation worktree is temporary. Initial normal sync/status pending; never override lock.
 
 Keep this file current: the "Now" section and the work board change with the work, in the same
 commit. History stays in git; this file says only what is true now (finished, merged, superseded and
 historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
+
+- إصلاح حفظ تفاصيل الفشل قبل انتهاء الفحص جاهز للمراجعة؛ الفحوص الثابتة للملفين ناجحة، وست حالات جديدة وحالة تقوية لم تُشغّل بعد. لا يغيّر نتيجة الفحص أو المهلة ولا يعني إغلاق المرحلتين.
 
 - اجتازت اختبارات عميل اقتران Root الـ٩٨ واختبارات الصحة المتغيرة الـ١٨ على Linux التطوير، ونجحت الحزمة نفسها بـ١١٦ حالة على معمارية الراوتر؛ تطابقت ملفات المصدر الـ٢٥٠٧ واكتمل تنظيف الفحص. المراجعة المستقلة للمصدر والفحص الساكن ناجحان؛ الفحوص الشاملة والتشغيل الفعلي بصلاحيات Root وباقي الربط والنشر والقبول ما زالت باقية.
 
@@ -47,6 +48,9 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+ANSWER 2026-11-12 TO ROOT: Gate failure progress SOURCE READY FOR REVIEW, runtime UNRUN. Owner final_train_prepare / Codex 01a187fc / win-naji; branch codex/p56-gate-failure-progress from exact ea90c971733ac2ef1bbdb072aabb7d82b180c3c4 under canonical main claim 89332b5634. ONLY scripts/linux_gate.py and tests/unit/scaffold/test_linux_gate.py plus this same-fix rule/ledger/board changed. Exact newly appended bounded recorder rows flush through original stdout with capture disabled only for emission; non-final marker LINUX-GATE-FAILURE-PROGRESS, final recorder/report/verdict and all gate controls unchanged. Six new abort/silence cases and one strengthened original nested-session case are UNRUN. Ruff/format/Mypy2 PASS; original Ruff preparation refusal archived. Evidence .cache/p6-full-closure/gate-failure-progress-v1. Initial normal sync49260/status9091 LOCK_HELD without override, claim df8b2ab8a pushed. NEXT freeze exact source/push new draft PR, then Root independent review/current tool-derived qualification. This task does not replay the original timed-out EAE gate or alter frozen cold observer6c8/PR176/shared pregate.
+
 
 - **Final-train foundation draft PR173:** https://github.com/prositesa/crypto/pull/173. Source-only assembly from exact PR170/171/172 is pushed. Its combined checks/review/final-train acceptance remain OPEN; no auto-merge or main mutation. FOUNDATION.json binds the source assembly; PR_HANDOFF.json binds this docs-only delivery head and unchanged source blobs. Root owns continuation and canonical work-board update.
 
@@ -1624,6 +1628,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
+| P5/6 gate failure progress | final_train_prepare / Codex 01a187fc / win-naji | Source prepared on codex/p56-gate-failure-progress from ea90; original bounded rows flushed before sessionfinish; Ruff/format/Mypy2 PASS, six new and one strengthened case UNRUN; .cache/p6-full-closure/gate-failure-progress-v1; NEXT freeze/push draft, Root review and affected qualification. Canonical main claim89332b; no gates/router effects by author. |
 | P5/P6 local snapshot protected-name refusal | Rootqualification / E11Sourceheld / ReconCLOSED / win-naji; DRAFTPR171 | f407/429e/reviewc327/defaultPG0/FIRSTformal7affectedA1923PASS1approvednativeSI5skip/8cc807eb/CLEAN/all2487RAWmetadata. New7actualexecuted+old81/cross-ownerpaths; nativeNEW7pending, finaltrain/gates/review/merge OPEN. Localprivate-exclusionhistoricaldebt notrewritten. |
 | P6 governed SI9 test fixture deploy manifest | Root / win-naji; DRAFT PR170 | Current3a8 qualifiedfullaffected1914+native20 with prior6e1894/30 retained. Actualoriginaltwofiledeploy0/a898 and postoriginalIDjoin9155 COMPLETE; native1dprepare/O0e15 accepted forU1only. No transfer replay; finaltrain/review/merge/roles/release/whole6 OPEN. |
 | P6 sync/deploy mutex lifecycle | Root / win-naji | Current3a8 qualification1914+20 retained. Actualoriginaltwo-fileoperation80999 exit0/a898; actualpostoriginalIDjoin exit0/9155ce1beb3b, no sidecars, RSCc76/tar metadata exact. Transfer boundedCOMPLETE, notphase6. Finalsync0/up202 with18447deletions refused; currentlatermirror not implied. No repeat. Next governed1d prepare/O0 under SAME RouteBwindow, no user role start. |

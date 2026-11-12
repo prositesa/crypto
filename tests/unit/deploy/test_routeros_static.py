@@ -362,7 +362,8 @@ def rule_stop_order(text: str) -> tuple[Finding, ...]:
 def rule_container_add(text: str) -> tuple[Finding, ...]:
     found: list[Finding] = []
     for statement in _statements(text):
-        if statement.head[:1] != ("container",) or "add" not in statement.head[1:]:
+        # Only a container creation: sub-menu adds (/container/mounts/add, envs/add) are not.
+        if statement.head[:2] != ("container", "add"):
             continue
         names = statement.values("name")
         name = names[-1] if names else ""
@@ -490,6 +491,11 @@ set [find where name=watch] comment="no source here"
     restart-policy=on-failure
 /container/add name=trader-vps root-dir=nvme1/vps/root2 start-on-boot=no
 /container/set [find where name=trader-vps] memory-high=5G
+/container/mounts/add name=sbox-data src=/nvme1/sbox/data dst=/data
+/container/envs/add list=sbox key=HOSTNAME value=trader-sbox
+/container mounts
+add name=workshop-data src=/nvme1/sbox/data dst=/data
+/container envs add list=workshop key=HOSTNAME value=trader-workshop
 """
 )
 
@@ -708,6 +714,16 @@ CONTROLS = (
         ('!= ("on-failure",)', '== ("on-failure",)'),
     ),
     _appended(
+        "add-not-sub-menu",
+        rule_container_add,
+        "CONTAINER_ADD_START_ON_BOOT",
+        "/container add name=trader-brain root-dir=nvme1/brain/root",
+        (
+            'statement.head[:2] != ("container", "add")',
+            'statement.head[:1] != ("container",) or "add" not in statement.head[1:]',
+        ),
+    ),
+    _appended(
         "add-unnamed",
         rule_container_add,
         "CONTAINER_ADD_NAME",
@@ -805,6 +821,23 @@ def test_scanner_reads_words_menus_continuations_and_nested_groups() -> None:
     assert statements[1].values("name") == ("a b",)
     assert [word.key for word in statements[1].words] == [None, "name", "source"]
     assert rule_file_nvme1(text) == ()
+
+
+def test_container_sub_menu_adds_are_not_container_creations() -> None:
+    lines = (
+        "/container/mounts/add name=sbox-data src=/nvme1/sbox/data dst=/data",
+        "/container/envs/add list=sbox key=HOSTNAME value=trader-sbox",
+        "/container mounts\nadd name=x src=a dst=b",
+        "/container envs add list=x key=K value=v",
+    )
+    assert [rule_container_add(line) for line in lines] == [(), (), (), ()]
+    assert [_statements(line)[-1].head[:2] for line in lines] == [
+        ("container", "mounts"),
+        ("container", "envs"),
+        ("container", "mounts"),
+        ("container", "envs"),
+    ]
+    assert rule_container_add("/container\nadd name=x") == (("CONTAINER_ADD_START_ON_BOOT", 2),)
 
 
 def test_kit_discovery_and_findings_on_synthetic_trees(tmp_path: Path) -> None:

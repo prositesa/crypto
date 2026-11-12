@@ -1588,3 +1588,17 @@ ordering with checked per-item heap build/drain, retaining the actual imported
 primitive identities in the original consumer. A private incidental reexport is
 not a declared typed API; donor tests can inspect the actual raw module namespace
 and assert the original FunctionType without inventing an export or relaxing typing.
+
+
+Protection delivery completion (2026-11-13): a terminal reception checkpoint must
+carry the original Source-owned delivery and fixed deadline in the existing
+issued capture witness; intermediate persistence cannot acknowledge it. Bind
+full actual Saved fills to the exact delivered child/order identity, not every
+fill sharing the instrument, and preserve cumulative quantities. A FLAT label
+alone is not the original TradeRecord CLOSED state: let actual reconciliation
+apply genuine reductions first, retain UNKNOWN/debt on failed readback, and
+advance progress only from the accepted event timestamp. Defining parser guards
+include the actual TypeAdapter class/code and event Pydantic schema/validator/
+serializer operands before decoding. Format and check shared-file hunks against
+immutable real supplier bytes before handing them to their owner; keep original
+failed patches and do not claim incomplete producer wiring is runnable.

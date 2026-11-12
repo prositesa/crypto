@@ -13,7 +13,7 @@ from decimal import Decimal
 from fractions import Fraction
 from hashlib import sha256
 from heapq import heappop, heappush
-from typing import TYPE_CHECKING, Literal, cast
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import TypeAdapter
 
@@ -56,7 +56,7 @@ from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import NEW_TRADE, RiskBook, WorkingType
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.user_events import AlgoEvent, OrderEvent
-from trader_domain.venue_models import CancelRequest, OrderRequest, VenueFill
+from trader_domain.venue_models import AlgoType, CancelRequest, OrderRequest, VenueFill
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
@@ -687,10 +687,13 @@ def _check_current_stop(
         or trade.open_quantity <= 0
         or trade.protection_verified_mono_ns is None
         or trade.first_fill_mono_ns is None
+        or trade.protection_verified_mono_ns < trade.first_fill_mono_ns
         or algo is None
         or algo.state is not AlgoState.ACKED
         or algo.pending_op is not PendingOp.NONE
         or algo.algo_id is None
+        or algo.protection_deadline_mono_ns != trade.protection_deadline_mono_ns
+        or algo.entry_client_id != trade.entry_client_id
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_VERIFIED_CURRENT_STOP_REQUIRED")
     stop = algo.request
@@ -699,6 +702,7 @@ def _check_current_stop(
         or stop.key != trade.key
         or stop.dispatch_key.intent_id != image.intent_id
         or stop.dispatch_key.purpose is not DispatchPurpose.PROTECT_STOP
+        or stop.algo_type is not AlgoType.STOP_MARKET
         or stop.side is trade.entry_side
         or stop.working_type is not WorkingType.MARK_PRICE
         or stop.price_protect
@@ -826,9 +830,11 @@ def _delivery_event(saved: PaperSaved, event_ordinal: int) -> AlgoEvent | OrderE
     if type(event_ordinal) is not int or not 0 <= event_ordinal < len(saved.transition.events):
         raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_ORDINAL_REQUIRED")
     event = saved.transition.events[event_ordinal].event
-    if type(event) not in {AlgoEvent, OrderEvent}:
-        raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_EVENT_OWNER_REQUIRED")
-    return cast("AlgoEvent | OrderEvent", event)
+    if type(event) is AlgoEvent:
+        return event
+    if type(event) is OrderEvent:
+        return event
+    raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_EVENT_OWNER_REQUIRED")
 
 
 def _delivery_key(
@@ -875,6 +881,57 @@ def _delivery_record(
     if len(records) != 1 or records[0].key != key:
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_DELIVERY_DISPATCH_REQUIRED")
     return records[0]
+
+
+def capture_delivery_protection_origin(
+    paper: PaperRepository, writer: WriterConnection, data: ProtectionCheckpointDeliveryData
+) -> PaperProtectionOrigin:
+    """Historical owner DATA after the original Store checks the actual lent reception.
+
+    The shared wrapper obtains ``data`` from the original PFS check outside its
+    read budget, then invokes this helper after same-Writer replay in that exact
+    reception's budget. This function issues neither a stage nor a reception.
+    """
+    paper._home(writer)
+    if type(data) is not ProtectionCheckpointDeliveryData or writer.transaction_active:
+        raise RepositoryConflictError("PAPER_PROTECTION_COMMITTED_DELIVERY_READ_REQUIRED")
+    journal = paper._risk
+    if journal is None or paper._risk_publication is None:
+        raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
+    chains = tuple(
+        chain for chain in read_items(writer, paper._chains.values()) if chain.scope == data.scope
+    )
+    if len(chains) != 1:
+        raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_SCOPE_HISTORY_REQUIRED")
+    _saved_ancestor(paper, writer, data.saved, chains[0].latest)
+    event = _delivery_event(data.saved, data.event_ordinal)
+    record = _delivery_record(paper, writer, _delivery_key(writer, data.saved, event))
+    if record.origin is not GateOrigin.SYSTEM or record.trade_id is None:
+        raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_SYSTEM_DELIVERY_REQUIRED")
+    rows = writer.query(
+        "SELECT event_id FROM event_outbox WHERE kind=? AND seq<=? AND "
+        "json_extract(payload_json,'$.trade_id')=? ORDER BY seq DESC LIMIT 1",
+        (PROTECTION_CHECKPOINT_KIND, paper._after, record.trade_id),
+    )
+    if len(rows) != 1 or len(rows[0]) != 1 or type(rows[0][0]) is not str:
+        raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_CHECKPOINT_REQUIRED")
+    checkpoint = journal._event(writer, rows[0][0])
+    if AuditLog(writer, paper.owner.clock).payload(checkpoint.audit_sequence) != checkpoint.payload:
+        raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_AUDIT_CHANGED")
+    ordinal = checkpoint.payload["event_ordinal"]
+    if type(ordinal) is not int:
+        raise AuditIntegrityError("PAPER_PROTECTION_EFFECT_COORDINATES_CHANGED")
+    origin = _capture_protection_origin(
+        paper, writer, _checkpoint_text(checkpoint, "primary_publication_id"), ordinal
+    )
+    if (
+        origin.trade_id != record.trade_id
+        or origin.dispatch.key.intent_id != record.key.intent_id
+        or origin.dispatch.scope != record.scope
+        or origin.dispatch.instrument != record.instrument
+    ):
+        raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_ORIGINAL_TRADE_CHANGED")
+    return origin
 
 
 def _check_delivery_parent(
@@ -958,7 +1015,10 @@ def checkpoint_consumption_candidate(
         return None
     if type(data) is not ProtectionCheckpointDeliveryData:
         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_TERMINAL_DELIVERY_DATA_REQUIRED")
-    if not operations["protection_delivery_lent"](source, data.delivery):
+    lent = operations["protection_delivery_lent"](source, data.delivery)
+    if type(lent) is not bool:
+        raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_DELIVERY_LENT_REQUIRED")
+    if not lent:
         return None
     image = _checkpoint_image(
         paper, writer, _checkpoint_text(checkpoint, "cover_json").encode("ascii")

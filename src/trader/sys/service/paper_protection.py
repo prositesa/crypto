@@ -295,6 +295,47 @@ class NativePaperProtection:
             if task is not None:
                 owner.pending.pop(cast("asyncio.Task[None]", task), None)
 
+    async def receive_market(self, captured: object) -> None:
+        """Retain one original MARKET delivery; only durable rows can acknowledge it."""
+        owner = _owner(self)
+        caller = asyncio.current_task()
+        if caller is None or owner.closed or owner.pending:
+            raise InvalidCommit("PAPER_PROTECTION_FRESH_RETAINED_CALL_REQUIRED")
+        # The genuine lender owns the fixed reception deadline and cancellation.
+        # No caller value starts a fresh protection window here.
+        retained = asyncio.create_task(self._run_market(captured))
+        owner.pending[retained] = caller
+        retained.add_done_callback(_observe_task)
+        try:
+            await asyncio.shield(retained)
+        except BaseException:
+            source_module.revoke(owner.binding, retained)
+            raise
+
+    async def _run_market(self, captured: object) -> None:
+        owner = _owner(self)
+        retained = asyncio.current_task()
+        if retained is None or retained not in owner.pending:
+            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_RETAINED_RECEIVER_REQUIRED")
+        stage = None
+        try:
+            stage, event, fills = await source_module.begin_market_stage(
+                owner.binding,
+                captured,
+                owner.desk,
+                verify_deadline_ms=owner.keys.verify_deadline_ms,
+            )
+            await owner.desk.on_native_event(stage.origin.trade_id, event, fills)
+            # Desk's intermediate checkpoints never consume this delivery. The
+            # original Source issues its terminal capture only after processing.
+            await source_module.finish_market_stage(stage, captured)
+        except BaseException as error:
+            owner.failures.append(error)
+            raise
+        finally:
+            await source_module.retire_stage(owner.binding, stage)
+            owner.pending.pop(cast("asyncio.Task[None]", retained), None)
+
     async def close(self) -> None:
         owner = _owner(self)
         owner.closed = True

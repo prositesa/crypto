@@ -198,7 +198,9 @@ def test_historical_verified_does_not_replace_current_saved_stop(
         protection._check_current_stop(physical_writer, case.image, changed)
 
 
-@pytest.mark.parametrize("mutation", ["pending", "undercovered", "wrong_intent"])
+@pytest.mark.parametrize(
+    "mutation", ["pending", "undercovered", "wrong_intent", "wrong_kind", "renewed", "early"]
+)
 def test_cover_machine_cannot_donate_stop_coverage(
     physical_writer: WriterConnection,
     mutation: str,
@@ -215,9 +217,19 @@ def test_cover_machine_cannot_donate_stop_coverage(
         )
         changed = replace(case.image, algo=replace(algo, request=request))
         reason = "CURRENT_STOP_COVERAGE_REQUIRED"
-    else:
+    elif mutation == "wrong_intent":
         changed = replace(case.image, intent_id="ti_" + "1" * 26)
         reason = "CURRENT_STOP_COVERAGE_REQUIRED"
+    elif mutation == "wrong_kind":
+        request = algo.request.model_copy(update={"algo_type": AlgoType.TAKE_PROFIT_MARKET})
+        changed = replace(case.image, algo=replace(algo, request=request))
+        reason = "CURRENT_STOP_COVERAGE_REQUIRED"
+    elif mutation == "renewed":
+        changed = replace(case.image, algo=replace(algo, protection_deadline_mono_ns=6_000_000_000))
+        reason = "VERIFIED_CURRENT_STOP_REQUIRED"
+    else:
+        changed = replace(case.image, trade=replace(case.image.trade, first_fill_mono_ns=2))
+        reason = "VERIFIED_CURRENT_STOP_REQUIRED"
     with pytest.raises(AuditIntegrityError, match=reason):
         protection._check_current_stop(physical_writer, changed, case.engine)
 

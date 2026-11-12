@@ -768,3 +768,36 @@ admission's independent health fence otherwise preempts this test subject.
 Complete helper inverse to8ba, all old17 protection functions and original
 Writer/venue/Store-runtime inverses remain exact. Four new cases/29 total are
 still UNRUN; source review/current union/runtime remain distinct obligations.
+
+### P5-Q2-Q7-TERMINAL-DELIVERY-01 (2026-11-13)
+
+During source integration, the first MARKET adapter selected all same-instrument
+fills from Saved, which includes PRIMARY fills and other orders. Root traced
+the actual complete Saved ledger and exact Desk order-ID predicate before any
+runtime. The receiver now passes the full cumulative native fill window only
+for the delivered child/order ID, with exact scope/key/OWN checks and the same
+stage lifetime budget. No event or quantity is synthesized.
+
+Independent Desk review found that a FLAT cover did not necessarily close the
+original TradeRecord, and accepted AlgoEvent progress was not retained. Root's
+repaired original adapter applies real reductions before actual reconciliation,
+requires actual confirmation to reach CLOSED and preserves UNKNOWN plus debt
+on read failure; progress comes from the accepted event timestamp. Review00b9
+closes only these source findings. Its nine cases and the Store eighteen DATA
+cases remain UNRUN-PENDING-LINUX, not genuine reception/closure evidence.
+
+The new TypeAdapter was in the original PPS defining class surface; inspection
+showed default method/layout capture did not pin event Pydantic schema objects.
+The same source change adds explicit schema/validator/serializer operands for
+AlgoEvent and OrderEvent before decoding. Actual Source receipt and Store
+closure authority remain separate required producers, not donated booleans.
+
+Initial proposed shared bridge c701 had import order/format problems. Preserved
+it and its first inverse-proof failure; regenerated formatted exact1b8 shadows,
+then proved the whole original function inverse including only the intentional
+issuer registry tuple. Successor6932987f passes Ruff/format on all3 shadows.
+Actual shared files were never edited. Source statics do not establish runtime.
+Evidence: native-protection-v1/q2-checkpoint-completion-v1 current source proof
+886e33df; original preparation failuresR1-R11 retained. Current original
+function structure remains held except declared additive witness fields/checks;
+historical/pending split awaits the coordinated current H1-H5 baseline.

@@ -1,0 +1,212 @@
+diff --git a/src/trader_domain/lab_retune_design.py b/src/trader_domain/lab_retune_design.py
+new file mode 100644
+index 000000000..f5394f3a0
+--- /dev/null
++++ b/src/trader_domain/lab_retune_design.py
+@@ -0,0 +1,206 @@
++"""The study design of one bounded Lab re-tune: the LE12 numbers and their derived counts (L0).
++
++Owner document: .cache/learning-design/PLAN.md, task LE12 "Lab bridge": the config rows
++    ``lab.retune.window_days`` 365, ``.cpcv_groups`` 10, ``.cpcv_test_groups`` 2,
++    ``.cscv_blocks`` 12, ``.max_candidates`` 81 and ``lab.slip.stress_multiple`` 2.0
++    (PLAN.md:746-747), and the behaviour lines "+/-1 grid step on at most 4 parameters, so at
++    most 81 candidates", "window 365 days, N = 10 groups, k = 2 (45 splits, 9 paths)" and "PBO
++    <= 0.20 by CSCV with S = 12 (924 combinations). The paper prints 12,780 for S = 16; the
++    correct value is 12,870" (PLAN.md:1386-1397); the Phase 12 plan repeats the same counts
++    (.cache/p12-design/PLAN.md:517,527).
++Filled in: Phase 15 (LE12), the study design slice.
++
++``RetuneStudyDesign`` is DATA only. It holds the declared numbers and derives the counts the plan
++quotes, with ``math.comb`` and integer arithmetic only (no float anywhere):
++
++* ``cpcv_split_count`` = C(N, k): 45 for N = 10, k = 2.
++* ``cpcv_path_count`` = k * C(N, k) / N, an exact integer (it equals C(N-1, k-1)): 9.
++* ``cscv_combination_count`` = C(S, S/2): 924 for S = 12 (12,870 for S = 16, the erratum).
++* ``max_grid_params`` = log3(max_candidates): 4 for 81.
++* ``window_ns`` = window_days whole days in nanoseconds, from the ``trader_domain.clock``
++  constants.
++
++What this module deliberately does NOT do:
++
++* It does not redefine the schedule keys ``lab.retune.interval_days`` and ``.min_new_trades``;
++  they stay in ``trader_domain.lab_retune_schedule.RetuneSchedulePolicy``.
++* It does not reimplement the CPCV group-shrink rule (fewer groups when the window is short
++  against the embargo) or the embargo formula max(max_hold, lookback, 1% of the window). Both
++  belong to the Phase 12 split kernel (``trader_domain.lab_splits._design_shape``). The counts
++  here are the DECLARED design's counts; the counts of an actual run come from that kernel, which
++  may shrink N for a short window.
++
++Decisions the plan leaves open, taken here (each only tightens or is neutral):
++
++* ``max_candidates`` must be 3**k for k in 1..4: a full +/-1 grid on k parameters has exactly
++  3**k points, so any other cap would not be the cap of a whole grid.
++* ``cscv_blocks`` must be even (CSCV splits the blocks into two halves) and at most 16, the
++  largest S the plan quotes.
++* ``cpcv_groups`` is at most 64 and C(N, k) at most 10,000, the Phase 12 split kernel's
++  ``MAX_GROUPS`` and ``MAX_FOLDS``, so a design here is never one that kernel would refuse for
++  size.
++* ``stress_multiple`` is a finite ``Decimal`` with 1 < m <= 10: a stress that does not raise the
++  cost is no stress.
++* ``check_design_consistency`` refuses a schedule whose ``interval_days`` is longer than the
++  study window: a re-tune cadence longer than the window it studies would leave trades between
++  two re-tunes that no study ever sees.
++
++No I/O, no clock read, no randomness.
++"""
++
++from dataclasses import dataclass
++from decimal import Decimal
++from math import comb
++from typing import Final
++
++from trader_domain.clock import NS_PER_S, SECONDS_PER_DAY
++from trader_domain.lab_retune_grid import RETUNE_GRID_POLICY, RetuneGridPolicy
++from trader_domain.lab_retune_schedule import RetuneSchedulePolicy
++
++NS_PER_DAY: Final = SECONDS_PER_DAY * NS_PER_S
++GRID_BRANCHING: Final = 3
++"""One axis of a +/-1 grid has three values: -step, current, +step."""
++MAX_GRID_PARAMS: Final = 4
++MAX_WINDOW_DAYS: Final = 3_650
++MIN_CPCV_GROUPS: Final = 2
++MAX_CPCV_GROUPS: Final = 64
++"""The Phase 12 split kernel's ``MAX_GROUPS``."""
++MAX_CPCV_SPLITS: Final = 10_000
++"""The Phase 12 split kernel's ``MAX_FOLDS``."""
++MIN_CSCV_BLOCKS: Final = 2
++MAX_CSCV_BLOCKS: Final = 16
++_HALVES: Final = 2
++MAX_STRESS_MULTIPLE: Final = Decimal(10)
++
++
++class RetuneDesignError(ValueError):
++    """A study design, or a design that disagrees with its sibling policies, that is refused."""
++
++
++def _require_int(name: str, value: object, low: int, high: int) -> int:
++    """Return ``value`` when it is exactly an ``int`` (a ``bool`` is refused) in ``low..high``."""
++    if type(value) is not int:
++        raise RetuneDesignError(f"{name} must be an int, not {type(value).__name__}")
++    if not low <= value <= high:
++        raise RetuneDesignError(f"{name} must be in {low}..{high}, not {value}")
++    return value
++
++
++def _grid_exponent(max_candidates: int) -> int | None:
++    """k when ``max_candidates`` is 3**k for k in 1..MAX_GRID_PARAMS, else ``None``."""
++    for exponent in range(1, MAX_GRID_PARAMS + 1):
++        if GRID_BRANCHING**exponent == max_candidates:
++            return exponent
++    return None
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class RetuneStudyDesign:
++    """The declared numbers of one LE12 re-tune study. The defaults are the plan's values."""
++
++    window_days: int = 365
++    cpcv_groups: int = 10
++    cpcv_test_groups: int = 2
++    cscv_blocks: int = 12
++    max_candidates: int = 81
++    stress_multiple: Decimal = Decimal("2.0")
++
++    def __post_init__(self) -> None:
++        _require_int("window_days", self.window_days, 1, MAX_WINDOW_DAYS)
++        groups = _require_int("cpcv_groups", self.cpcv_groups, MIN_CPCV_GROUPS, MAX_CPCV_GROUPS)
++        _require_int("cpcv_test_groups", self.cpcv_test_groups, 1, MAX_CPCV_GROUPS)
++        if self.cpcv_test_groups >= groups:
++            raise RetuneDesignError("cpcv_test_groups must be fewer than cpcv_groups")
++        if comb(groups, self.cpcv_test_groups) > MAX_CPCV_SPLITS:
++            raise RetuneDesignError(f"C(N, k) exceeds {MAX_CPCV_SPLITS} splits")
++        blocks = _require_int("cscv_blocks", self.cscv_blocks, MIN_CSCV_BLOCKS, MAX_CSCV_BLOCKS)
++        if blocks % _HALVES != 0:
++            raise RetuneDesignError("cscv_blocks must be even")
++        if type(self.max_candidates) is not int:
++            raise RetuneDesignError(
++                f"max_candidates must be an int, not {type(self.max_candidates).__name__}"
++            )
++        if _grid_exponent(self.max_candidates) is None:
++            raise RetuneDesignError(f"max_candidates must be 3**k for k in 1..{MAX_GRID_PARAMS}")
++        stress = self.stress_multiple
++        if type(stress) is not Decimal:
++            raise RetuneDesignError(
++                f"stress_multiple must be a Decimal, not {type(stress).__name__}"
++            )
++        if not stress.is_finite() or not Decimal(1) < stress <= MAX_STRESS_MULTIPLE:
++            raise RetuneDesignError(f"stress_multiple must be finite with 1 < m <= {MAX_STRESS_MULTIPLE}")
++
++    @property
++    def cpcv_split_count(self) -> int:
++        """C(N, k): the number of CPCV train/test splits (45 for the plan's N = 10, k = 2)."""
++        return comb(self.cpcv_groups, self.cpcv_test_groups)
++
++    @property
++    def cpcv_path_count(self) -> int:
++        """k * C(N, k) / N, the number of backtest paths (9 for the plan); exact or refused."""
++        paths, remainder = divmod(
++            self.cpcv_test_groups * self.cpcv_split_count, self.cpcv_groups
++        )
++        if remainder:
++            raise RetuneDesignError("k * C(N, k) / N is not an integer")
++        return paths
++
++    @property
++    def cscv_combination_count(self) -> int:
++        """C(S, S/2): the number of CSCV combinations (924 for S = 12)."""
++        return comb(self.cscv_blocks, self.cscv_blocks // _HALVES)
++
++    @property
++    def max_grid_params(self) -> int:
++        """log3(max_candidates): the most parameters a whole +/-1 grid can hold (4 for 81)."""
++        exponent = _grid_exponent(self.max_candidates)
++        if exponent is None:
++            raise RetuneDesignError("max_candidates is not a power of 3")
++        return exponent
++
++    @property
++    def window_ns(self) -> int:
++        """The study window in nanoseconds: ``window_days`` whole UTC days."""
++        return self.window_days * NS_PER_DAY
++
++
++RETUNE_STUDY_DESIGN: Final = RetuneStudyDesign()
++
++
++def check_design_consistency(
++    design: RetuneStudyDesign,
++    grid_policy: RetuneGridPolicy = RETUNE_GRID_POLICY,
++    schedule_policy: RetuneSchedulePolicy | None = None,
++) -> None:
++    """Refuse a design that disagrees with the grid policy or the schedule policy.
++
++    ``schedule_policy`` ``None`` means the schedule module's own defaults (the plan's values).
++
++    Raises:
++        RetuneDesignError: an argument of the wrong class; ``design.max_candidates`` differs from
++            ``grid_policy.max_candidates``; ``design.max_grid_params`` differs from
++            ``grid_policy.max_params``; or the schedule's ``interval_days`` is longer than the
++            study window.
++    """
++    schedule = RetuneSchedulePolicy() if schedule_policy is None else schedule_policy
++    if type(design) is not RetuneStudyDesign:
++        raise RetuneDesignError("design must be a RetuneStudyDesign")
++    if type(grid_policy) is not RetuneGridPolicy:
++        raise RetuneDesignError("grid_policy must be a RetuneGridPolicy")
++    if type(schedule) is not RetuneSchedulePolicy:
++        raise RetuneDesignError("schedule_policy must be a RetuneSchedulePolicy")
++    if design.max_candidates != grid_policy.max_candidates:
++        raise RetuneDesignError(
++            f"max_candidates {design.max_candidates} differs from the grid policy's "
++            f"{grid_policy.max_candidates}"
++        )
++    if design.max_grid_params != grid_policy.max_params:
++        raise RetuneDesignError(
++            f"the parameter cap {design.max_grid_params} differs from the grid policy's "
++            f"{grid_policy.max_params}"
++        )
++    if schedule.interval_days > design.window_days:
++        raise RetuneDesignError(
++            f"the re-tune interval of {schedule.interval_days} days is longer than the "
++            f"{design.window_days}-day study window"
++        )

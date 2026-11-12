@@ -968,10 +968,19 @@
      "status_summary": "Lane head 1274fefe6 holds rounds 1 and 2. The OP15 L0 work is built on host:\n- manage_vocab/manage_eval with goldens for PM-1 to PM-9.\n- PM-1 bound to P4's liquidation function (manage_liquidation), with the M10-43 recompute after funding (manage_facts.funding_recomputed).\n- PM-7 and PP-9 bound to P4 BookMetrics (manage_cluster).\n- ParamSpecs for the manage.* keys (manage_params).\n- ExitProfile fixed at entry (manage_entry).\n- Property file 3: test_position_properties.py and test_position_properties_bound.py cover PP-1 to PP-9.\n- All of M10-29 to M10-44 are named in tests/unit/position.\n\nFor OP16, positions/manager.py (PositionManager, from PR28) runs management through ports, with exit-scenario goldens (r1d). For OP17, plans/review.py (ReviewDue queue, from PR28) and manage_review.py (ReviewV1 parser and validator, r2b) exist. For OP18, manage_campaign.py has the worst-intrabar mark path and a SYNTHETIC X-M4 cascade through PositionManager (r2d).\n\nNot built yet:\n- The bridge from ReviewV1 bytes to review.ReviewReply and the ReviewSink path. The architecture contract AR-P-10-PLANS (tests/architecture/rules/contracts.py:672-684) forbids trader.plans from importing trader.positions, so the concrete sink into PositionManager is service composition, which is Root's.\n- The MANAGE pack content.\n- An OP18 recorder that turns management state into TrainingExample fields (learn_records.py:520-720 already has TradePath, TradeTiming.entry_to_stop_window_ms, FrozenContext.regime_entry/ex"
     },
     {
+     "blockers": [
+      "Nothing blocks this slice. Pre-existing on base 1274fefe6 (measured with my files removed): test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service and test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier fail with AssertionError: trader.labdata. These belong to the lane or labdata owner.",
+      "Host environment: the sandbox denies Python directory creation under the session scratchpad (os.mkdir raises WinError 5), so 99 tmp_path-based architecture fixture tests errored at setup and did not run on the host. The prescribed focused Docker leg covers them.",
+      "The pre-gate's focused leg (tests/architecture and tests/unit/position/test_review_bridge.py) has not been run, as instructed."
+     ],
+     "branch": "claude/p11-review-bridge-r3a",
+     "head_sha": "5732c5dba329bf4400647b9caaf7c5775b3c1e25",
+     "host_tests": "These are Windows host results only (lesson 80). The import origin was checked first: trader resolves to C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_4816961f-339-20\\src\\trader\\__init__.py.\n(1) tests/unit/position/test_review_bridge.py, test_review_due.py and test_review_v1.py: \"144 passed in 6.34s\".\n(2) Those three files plus tests/architecture/test_import_contracts.py: \"2 failed, 283 passed, 99 errors in 26.16s\".\n- Inside that run, test_the_real_tree_keeps_every_contract passed with the new module present, and so did the AR-P-10-PLANS contract tests.\n- The 2 failures are test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service and test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier. Both fail with \"AssertionError: trader.labdata\". I measured them on base 1274fefe6 with my two files moved out of the tree, and they fail the same way (\"2 failed\"), so they are not caused by this slice.\n- The 99 errors are fixture setup errors, not test results. Python cannot create the pytest basetemp in the scratchpad (\"PermissionError: [WinError 5] Access is denied\"). I reproduced it with a bare os.mkdir there, while bash mkdir works. Those tests never ran on the host.\n(3) Mutant measurement: a script ran each of the 10 bridge mutants against its control. Every one turned its control RED at the assertion it targets, for example widening at \"assert run.producer.replies == [None]\" and old_pack at \"assert run.producer.replies[1] is None\".\n(4) ruff check, ruff fo",
      "label": "build:p11:r3:p11-review-bridge-r3a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-20",
-     "worktree_exists": true
+     "pregate": "GREEN (static), base 1274fefe648b639d96e3e0e2f4eaa26a2fe99ef8, HEAD 5732c5dba, 2 changed .py files. Affected set: [\"tests/architecture\", \"tests/unit/position/test_review_bridge.py\"]. As instructed, I did not run the focused Docker leg it prints: run_with_receipt.py ... pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/position/test_review_bridge.py, from a dedicated detached worktree (lesson 73).",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "I added src/trader/plans/review_bridge.py, which imports only trader.plans.review and trader_domain (AR-P-10-PLANS).\n\nWhat the module provides:\n- review_index_of(batch, pack_ref) returns a ReviewPackIndex. Each ReviewPosition becomes PackedPosition(state.state_ver, profile.side, state.stop), so the index holds the stop in force, not the entry stop.\n- reply_of(prepared, index, data) runs review_v1_of_bytes, then validate_review, and maps each ReviewAnswer to ReviewedPosition(trade_ref, directive.state_ver, directive). Every parse or validation refusal returns None, which means no answer and HOLD. A prepared.pack_ref that differs from index.pack_ref raises ValueError, because it is a wiring fault rather than a reply. Non-native inputs raise TypeError.\n- ReviewApplySink implements ReviewSink, and intake() returns a ReviewIntake value. It checks, in order:\n  1. the delivery_ref is the same content_id(\"rvd_\", batch/trade/state_ver) that ReviewDue computes;\n  2. the port has not already applied it (DUPLICATE);\n  3. the port's current_state_ver(book, trade_ref) equals the answer's version (STALE_VERSION; closed or unknown also counts as stale);\n  4. the exchange clock, read after that await, is still before the prepared deadline (LATE).\n  Only then does it call ReviewApplyPort.apply(delivery_ref, book, answer). Idempotency comes from the port's durable applied() record, which must be committed together with the effect.\n\nWhat tests/unit/position/test_review_bridge.py covers:\n- It run"
     },
     {
      "blockers": [
@@ -990,21 +999,61 @@
      "summary": "I added src/trader_domain/manage_pack.py, a pure L0 module that builds the MANAGE pack document for one book. I also added tests/unit/position/test_manage_pack.py. The branch is pushed and no pull request was opened.\n\nWhat the pack holds:\n- Per open position: trade_ref, the instrument (InstrumentKey text), side, thesis_ref, state_ver and the entry price.\n- R: the exact stop distance, plus the entry and open quantities.\n- MFE and MAE in R, each with its mark and time.\n- The ExitProfile summary: the entry stop and the stop in force, the take-profit ladder with which targets are used up, the break-even trigger, the trail settings and whether its exchange order is placed, and the hard and soft time stops.\n- Ten caller-supplied context records: structure, momentum, liquidity, volatility, funding, oi, opposing_signals, regime_at_entry, regime_now and btc_state. Each is either a ContextFact (the caller's reading plus its data_ref) or the explicit string \"UNKNOWN\".\n\nHash, reference and index:\n- The document is written with canonical_json.canonical_bytes, and positions are sorted by trade_ref.\n- pack_sha256 is the sha256 of those bytes. pack_ref is content_id(\"mpk_\", document), the same convention review.py uses for its references.\n- The ReviewPackIndex is read back from those same bytes by index_of_document, so the validator checks a reply against exactly what was packed.\n\nWhat it refuses: an empty trade set, a repeated trade_ref, more than MAX_REVIEW_POSITIONS (64) positions, a clos"
     },
     {
+     "blockers": [
+      "Schema gap for the learning lead (HLE-01): TrainingExample (learn_records.py, open on claude/le1-le2) has no exit_source or partials field. Until LE2 adds them, ExitSummary carries both.",
+      "Host infra: the venv python is denied os.mkdir in the scratchpad (WinError 5), so the 99 tmp_path-based architecture tests could not run on this host. They need the Docker or Linux focused leg the pre-gate printed.",
+      "Base state, not this slice: two tests in tests/architecture/test_import_contracts.py (the phase-5 trade-face frontier test and the phase-10 contract pins test) fail with 'trader.labdata' at base 1274fefe6, with or without this slice's files.",
+      "Not run, as instructed: the pre-gate's focused Docker legs A and B on tests/architecture and tests/unit/position/test_manage_record.py."
+     ],
+     "branch": "claude/p11-training-record-r3c",
+     "head_sha": "0e72d17cdd18b96ad557cddc55dfa91c7fc503ff",
+     "host_tests": "Host only (Windows). Import origin checked: trader resolves to the worktree's src. Results by run:\n- tests/unit/position/test_manage_record.py: 30 passed.\n- Same file plus tests/unit/learn/test_records.py: 90 passed in 4.50s.\n- With tests/architecture/test_import_contracts.py added: 2 failed, 229 passed, 99 errors.\n  - The 2 failures are test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service and test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier, both \"AssertionError: trader.labdata\". They fail the same way with the two new files moved out of the tree, so they come from the base, not this slice.\n  - The 99 errors happen while pytest sets up tmp_path. Measured: the venv python gets PermissionError WinError 5 on os.mkdir anywhere in the scratchpad, even with the sandbox off. C:/Python314 can make the same folder.\n  - A retry under C:/Python314 using the venv's site-packages gave \"99 failed, 231 passed\". Those failures are lint-imports subprocess assertions in a non-venv interpreter, so this run does not count as evidence.\n- lint-imports run directly with the venv on the worktree: \"Contracts: 34 kept, 0 broken\" (AR-P-11 and AR-P-12 KEPT).\n- ruff check, ruff format --check and mypy pass on both files.",
      "label": "build:p11:r3:p11-training-record-r3c",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-22",
-     "worktree_exists": true
+     "pregate": "PREGATE GREEN (static) on HEAD 0e72d17cd against base 1274fefe6 (2 changed .py files). PREGATE-AFFECTED is tests/architecture and tests/unit/position/test_manage_record.py. The Docker focused leg was not run, as instructed. It still has to run from a dedicated detached worktree: C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/position/test_manage_record.py (and leg B).",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Added src/trader_domain/manage_record.py, a pure mapper that imports only trader_domain. It takes explicit observations through a ManageObservation input:\n- the ExitProfile and the final ManageState;\n- whether the whole in-trade mark path was seen;\n- the first touch times of TP1 and of the entry stop;\n- the protection VERIFIED time;\n- the exit source (CODE_RULE, REVIEW, GUARD or MANUAL_STOP);\n- every reducing fill in time order, the last one being the final exit;\n- signed funding CashEvents (or None when unknown);\n- protection incident refs (or None);\n- the 1h, 4h and 24h post-exit marks, each None when unknown.\n\nIt returns ManageRecordFields with three parts:\n1. A real learn_records.TradePath:\n   - mfe_r and mae_r with their times; these are None when the mark path has a gap, never zero;\n   - barrier_label: the earlier touch wins, a tie is STOP_FIRST (the brain_targets convention), no touch is NONE, an incomplete path is UNKNOWN;\n   - post_exit_1h/4h/24h_r, measured as R(mark) minus R(final exit price);\n   - path_complete, true only when the in-trade path and all three post-exit marks are known.\n2. entry_to_stop_window_ms: exact milliseconds from the first fill to protection VERIFIED, or None if never verified.\n3. An ExitSummary with exit_source, the final exit, the earlier partials (each with its R), funding paid and received per asset, and the incident refs.\n\nAll R values come from manage_eval.r_multiple as exact Fractions and become record Decimals only through ExactRatio"
     },
     {
+     "blockers": [
+      "None for this slice. Still open: the focused Docker legs A/B printed by the pre-gate (not run here) and native router legs. This file is host evidence only, not OP18 acceptance: SimExchange, the kill harness, real X-M1..3 crash-day data (BLOCKED) and the power-cut day are still needed."
+     ],
+     "branch": "claude/p11-fault-campaign-r3d",
+     "head_sha": "355a5fc26d6a82ae726a4b6e63c543d557745f1c",
+     "host_tests": "Import origin checked first: trader resolved to C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_4816961f-339-23\\src\\trader\\__init__.py (setting PYTHONPATH from Git Bash had resolved the canonical checkout, so the tests were run from PowerShell with Windows paths). Command: pytest tests/integration/campaigns/test_crash_day_faults.py tests/unit/position/test_campaign_paths.py tests/unit/position/test_manager_runtime.py -q -p no:cacheprovider --basetemp=<scratchpad>/bt-p11-faults4. Result: \"84 passed in 9.66s\". The new file alone: \"13 passed\" (3 campaign goldens, a test pinning what each campaign actually exercised, a determinism test, 8 mutant tests). ruff check, ruff format and mypy on tests/integration/campaigns are clean. This is host evidence from Windows only (lesson 80).",
      "label": "build:p11:r3:p11-fault-campaign-r3d",
+     "pregate": "GREEN (static) at base 1274fefe6 and HEAD 355a5fc26, 2 changed files. PREGATE-AFFECTED [\"tests/integration/campaigns/test_crash_day_faults.py\"]. Still to run, not done here (no Docker): the focused leg the pre-gate printed. It must run from a dedicated detached worktree: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/integration/campaigns/test_crash_day_faults.py (plus leg B).",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Added tests/integration/campaigns/ with __init__.py and test_crash_day_faults.py.\n\n**The fake port (_FaultPort).** It plays the venue: one position, the exchange stop and an order book keyed by intent id, so a resubmit of a known id never writes twice. Its fault schedule is seeded and deterministic (FaultPlan):\n- **Latency:** 300-2000 ms per call, drawn with random.Random(seed). It only moves the real ManualClock (through an ExchangeClock wrapper). No real wait, no busy spin, so FUNCTIONAL_JOURNAL_WAIT_MS is not needed.\n- **429 bursts:** 2-3 submits refused before dispatch.\n- **503:** a lost reply after the venue applied the write, and 503 bursts on status reads.\n- **-2021:** on scheduled stop placements, and on any stop placed at or through the mark.\n- **30 s mark gap:** in the manager's mark stream only. The venue still sees every mark and its stop fill still reaches the manager.\n- **Slippage x10:** on every reduce-only fill.\n\n**The three SYNTHETIC campaigns.** Each runs the real PositionManager (open/handle/recover/filled) over the 4 worst-order events per bar from manage_campaign.worst_intrabar_path:\n- **crash-long:** break-even stop plus a cluster reduction, then a crash through the stop.\n- **squeeze-short:** a 429 burst, then -2021 on the break-even stop, a PM-2 BREAK_EVEN_GAP hold, then the squeeze into the entry stop.\n- **gap-long:** a lost stop reply, a 503 on status, and the crash low inside the gap.\n\nIt reuses the support.py builders, the _Journal/_Risk/_trade doub"
+    },
+    {
+     "findings": [
+      "MINOR: The pack does not check that a position's profile and state agree with each other, or that as_of_ns falls after the fill. A probe showed that a state with tp_filled=3 against a profile with an empty ladder, an open quantity of 99 against an entry quantity of 10, and as_of_ns=0 before fill_ns are all accepted. The pack then writes those contradictions into a document that the brain treats as fact. ",
+      "MINOR: The row has no current mark and no current R (unrealized R now). It carries only the extremes, MFE and MAE. M§22 asks the reviewer to judge 'profit protection', and time_stop_due itself depends on r_now. Plan OP17 lists only 'R', and the author reads that as the stop distance, so this is a reading of the plan, not a contradiction of it.",
+      "MINOR: Plan OP17 says the pack carries the 'thesis', but the pack carries only an opaque thesis_ref. The slice text explicitly says 'thesis ref', so this is within the claimed scope. It still means the POSITION_MANAGER sees no thesis content unless the brain wiring resolves the reference.",
+      "MINOR: Context for the reruns, not caused by this slice. With the named host command, test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service and test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier FAIL with 'AssertionError: trader.labdata'. Both fail in the same way at base 1274fefe6 (measured), so they are inherited. The 99 setup ERRORs are a Windows PermissionError"
+     ],
+     "label": "review:p11:r3:p11-manage-pack-r3b",
+     "state": "DONE",
+     "verdict": "CLEAN"
+    },
+    {
+     "label": "review:p11:r3:p11-fault-campaign-r3d",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-23",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-25",
      "worktree_exists": true
     },
     {
-     "label": "review:p11:r3:p11-manage-pack-r3b",
+     "label": "review:p11:r3:p11-review-bridge-r3a",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-24",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-26",
+     "worktree_exists": true
+    },
+    {
+     "label": "review:p11:r3:p11-training-record-r3c",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-27",
      "worktree_exists": true
     }
    ],
@@ -1014,11 +1063,14 @@
     "claude/p11-entry-profile-r2c": "22f0aced424e95ac9bdb7313e1de112fcd43b4e4",
     "claude/p11-exit-scenarios-r1d": "81f59e34073b57580c86859fea9eac0ca504df3a",
     "claude/p11-facts-assembly-r2a": "a95e552dead04da0ed07b78b5cce6c0da46b56fd",
+    "claude/p11-fault-campaign-r3d": "355a5fc26d6a82ae726a4b6e63c543d557745f1c",
     "claude/p11-lane": "1274fefe648b639d96e3e0e2f4eaa26a2fe99ef8",
     "claude/p11-liq-binding-r1a": "0b5acc57b240c86a874273dca8dd3cc062a9ade9",
     "claude/p11-manage-pack-r3b": "70acf3d21d7c72480aab9899116139aa27e32fe5",
     "claude/p11-manage-params-r1b": "75c6f0b406a872d3aee6b18e4fe9b0f8b3d7020b",
-    "claude/p11-review-v1-r2b": "4f80e225e8cf53a7280a4b50b69cb7117d5a7794"
+    "claude/p11-review-bridge-r3a": "5732c5dba329bf4400647b9caaf7c5775b3c1e25",
+    "claude/p11-review-v1-r2b": "4f80e225e8cf53a7280a4b50b69cb7117d5a7794",
+    "claude/p11-training-record-r3c": "0e72d17cdd18b96ad557cddc55dfa91c7fc503ff"
    },
    "full_results": "results/p11.json",
    "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_56aceace-d02/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_4816961f-339/journal.jsonl",
@@ -2439,8 +2491,105 @@
     },
     {
      "label": "plan:p14:r3",
+     "lane_head": "698d2050823acb8c3a2d45e8355f033f547e23ff",
+     "no_more_buildable_work": false,
+     "remaining": [
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "LE10 S0 pre-registration record and hash (bound before window_open), replay-screen verdict from a hashed result DATA (paired mean d >= -0.02R, own expectancy >= 0), the S0->S1->S2->S3->S4 stage ladder with no stage skip, probation exit max(50 trades, 5 days) at m_state 0.5, refusal of unpaired or pairing-key-mismatched evidence (LM19), refusal of hypothetical/PAPER rows for a LIVE up-move (LM18)"
+      },
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "LE10 ChangeGate admission rules (pure): step caps (one parameter, <=1 grid step, <=20%, bounds, predicted frequency +50% refused), cooldowns (max(7d,100 trades); 14d after rollback with only post-rollback rows; 3 rollbacks in 90d retire the lineage), global caps (3 per UTC day, 1 per lineage per 7d, 20% of lineages per week, probation <=30% of trailing-7d trades), one in flight per scope with overlap serialised, TIGHTEN without cooldown, per-symbol LOOSEN refused, loss hold, ESTIMATE 2x episodes, K<=4 variants with deterministic e-LOND numbering; mutations for cooldown, loss hold, step cap, per-symbol, E<1/alpha_j and LM07"
+      },
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "LE11 AI autopsy policy (pure): selection (every BAD_LOSS, every win >= 1R, deterministic 20% hash sample of other wins), outcome-blind pass 1 stored before pass 2, SKIPPED_BUDGET recorded and never fabricated, lowest quota priority, code verdict overrides the AI, AI never supplies a statistic"
+      },
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "LE11 pack sections (B2 amendment content, pure): playbook with INSUFFICIENT_DATA, track records by role, VALIDATED lessons only <=300 chars, <=5 cards of <=80 words and <=8 KiB, fenced and stripped free text, injection corpus changes no decision field"
+      },
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "LE11 report builders (pure): daily 00:15 UTC (M50) and weekly Monday (M51) windows by integer ns arithmetic (no datetime in learn_*), learning sections for changes, rollbacks, freezes, promotions and degradations; report goldens"
+      },
+      {
+       "blocked_by": "LE4 measurement core and LE5 AdaptBook/m_learn in P4 (need Phase 5 E19, B17, E17) plus Store schema files owned by Root/Phase 5",
+       "state": "BLOCKED",
+       "task": "LE10 Core runtime src/trader/learn/adapt (ProposalQueue, ChangeGate, ProbationMonitor, RollbackGuard) and tables adapt_proposal and adapt_eval"
+      },
+      {
+       "blocked_by": "LE4 (training examples and the C1 autopsy feed) and the Store, both waiting on Phase 5 closure; the TRADE_REVIEWER brain runtime and provider CLIs are Root's Phase 5/6",
+       "state": "BLOCKED",
+       "task": "LE11 Core runtime src/trader/learn/memory (MemoryBook, PatternScanner, ReportBuilder service, autopsy_ai invocation) and tables pattern, memory_record, lesson, hypothesis and report"
+      },
+      {
+       "blocked_by": "Phase 12 backtester (LE9/BT20) not integrated on main",
+       "state": "BLOCKED",
+       "task": "Replay-screen call into the Phase 12 backtester through a hashed result file"
+      },
+      {
+       "blocked_by": "P5 E19 kill infrastructure, a native router run, and the LE5 AdaptBook",
+       "state": "BLOCKED",
+       "task": "RB3 crash mid-rollback with a real kill; RB2 exact restore on a real book"
+      },
+      {
+       "blocked_by": "ValidationRecord contract from LE12 (Phase 15) does not exist in source yet",
+       "state": "BLOCKED",
+       "task": "LM23: refuse a LIVE vector without a ValidationRecord"
+      },
+      {
+       "blocked_by": "shared files: brain_packs.py is changed on many codex/p5-* open branches; brain_pack.py belongs to the B2 owner",
+       "state": "BLOCKED",
+       "task": "Brain pack B2 integration of the learning sections into brain_pack.py and sys/service/brain_packs.py"
+      },
+      {
+       "blocked_by": "no KnowledgeCard / Strategy Lab card contract in source (Phase 15 lab); needs measurement before design",
+       "state": "BLOCKED",
+       "task": "STRATEGY-LAB CANDIDATE cards become hypothesis rows (origin KNOWLEDGE)"
+      },
+      {
+       "blocked_by": "files owned by the open branches claude/le1-le2 and codex/p11-position-management; their owner must fix them",
+       "state": "BLOCKED",
+       "task": "Pre-gate GREEN on the lane: replace subprocess.run(timeout=...) at tests/unit/learn/test_seq.py:368 and test_worlds.py:131 with run_bounded"
+      },
+      {
+       "blocked_by": "outside this lane (FINAL TRAIN, Phase 5/6 first, router runs)",
+       "state": "BLOCKED",
+       "task": "Phase acceptance: Docker x86 legs, router A/B, LH mutations, integrated review, merge to main"
+      }
+     ],
+     "state": "DONE",
+     "status_summary": "The lane head is 698d20508 on origin/claude/p14-lane. Rounds 1 and 2 merged four slices: learn_gate S1 (fc30ef24d), learn_gate S2 with the completed robustness checks (48596f7b0), learn_rollback RB1-RB10 with quarantine (5ece13289, 16406afc6), gate-scale worlds CC1/CC2/MT1/IND1 (24a036d5c, 7c1b73ba6) and the LE11 kernel (ad7d7966e, 2349789de). The LE11 kernel covers the lesson ladder, pattern discovery V0-V5 and MemoryRecord. Then 698d20508 rebound the properties to the S2 GatePolicy.\n\nWhat these cover in the PLAN (C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md lines 1303-1378): the LE10 pure functions evaluate_study, robustness, next_variants and rollback_triggers, the CC1/CC2/MT1/IND1 tests and RB acceptance at 500 pairs (tests/unit/learn/test_learn_rollback.py:606). For LE11 they cover the ladder, the pattern pipeline and MemoryRecord.\n\nPure L0 work still buildable now:\n- S0 pre-registration and the S0-S4 stage ladder (no stage skip, probation exit).\n- The ChangeGate admission rules of PLAN 5.5: step caps, cooldowns, global caps, in-flight serialisation, refusal of a per-symbol LOOSEN, the loss hold and the ESTIMATE 2x rule.\n- AI autopsy selection and two-pass ordering.\n- Pack sections and the report builders.\n\nBlocked:\n- All Core runtime (src/trader/learn/adapt and src/trader/learn/memory, and their tables). It needs LE4/LE5 and the Store, which wait on Phase 5 E19/B17.\n- The replay-screen backtester call (Phase 12).\n- RB3 real-kill (E19 plus a native run).\n- LM23 V"
+    },
+    {
+     "label": "build:p14:r3:p14-learn-stage-r3a",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-21",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-22",
+     "worktree_exists": true
+    },
+    {
+     "label": "build:p14:r3:p14-learn-admission-r3b",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-23",
+     "worktree_exists": true
+    },
+    {
+     "label": "build:p14:r3:p14-learn-autopsy-r3c",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-24",
+     "worktree_exists": true
+    },
+    {
+     "label": "build:p14:r3:p14-learn-pack-report-r3d",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-25",
      "worktree_exists": true
     }
    ],
@@ -2688,8 +2837,78 @@
     },
     {
      "label": "plan:p15:r2",
+     "lane_head": "7913386ff371eb018b9f28b1f3a204da391a64b5",
+     "no_more_buildable_work": false,
+     "remaining": [
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "Narrow and finish the LE12 re-tune admission gate (r1c, e6d6904eb). Explicit policy values with no module defaults and POLICY_INCOMPLETE on a missing value, consistent with P12 lab_gate. Keep only the LE12-specific rules (paired status-quo LCB > 0, study-level PBO with >= 16 candidates and NO_EDGE, one outcome per candidate, ordered proposals by plateau score). Take the per-candidate LAB threshold verdict as DATA instead of re-judging the thresholds."
+      },
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "LE12 study design bundle: the lab.retune.* values (interval 7, min_new_trades 100, window_days 365, cpcv_groups 10, cpcv_test_groups 2, cscv_blocks 12, max_candidates 81) and lab.slip.stress_multiple 2.0 as frozen DATA, with derived combinatorics (45 CPCV splits, 9 paths, 924 CSCV combinations, 3^4 = 81) and a consistency check against the grid and schedule policies."
+      },
+      {
+       "blocked_by": "The narrowed gate API (r2a) must land on claude/p15-lane first. A real evaluator needs the Phase 12 backtester and BT7 kernel (lab_stats/lab_splits on origin/claude/p12-lane, not on main).",
+       "state": "BLOCKED",
+       "task": "RetuneStudy orchestration (src/trader_lab/retune.py): due decision -> grid -> evaluator port -> plateau -> gate -> trial handoff and ordered proposals."
+      },
+      {
+       "blocked_by": "Phase 12 BT7 kernel (src/trader_domain/lab_stats.py, lab_splits.py) is unmerged, on origin/claude/p12-lane and codex/p11-position-management (PR28 DRAFT/FROZEN). Reimplementing it here would duplicate another owner's files.",
+       "state": "BLOCKED",
+       "task": "Validation numbers for re-tune candidates: CPCV 10/2 with purge and embargo max(max_hold, 1%), J = p10 of path mean R_net, DSR with N_eff at rho 0.8, PBO-CSCV S=12, paired status quo by stationary bootstrap."
+      },
+      {
+       "blocked_by": "Owned by P12 BT13 (p12 PLAN:535, 1123 'parameter perturbation +/-1 step, stability >= 0.6'). The exact fraction definition is not stated in either plan, so it needs the BT13 owner's definition or a decision.",
+       "state": "BLOCKED",
+       "task": "param_stability computation over the +/-1 re-tune grid."
+      },
+      {
+       "blocked_by": "P12 BT8 TrialLedger (src/trader_lab/ledger.py) and the core store table trial_ledger in src/trader/store/repos/lab.py plus its migration (p12 PLAN:374,383). These are a Phase 12 deliverable and a shared core store file.",
+       "state": "BLOCKED",
+       "task": "Trial ledger: every evaluated candidate (failures and aborts included) appended as a trial to the hash-chained trial_ledger, with N never decreasing."
+      },
+      {
+       "blocked_by": "P12 BT13 deliverables (p12 PLAN:544-549, 1069, 1108-1140, IP12-08), not yet built on any branch.",
+       "state": "BLOCKED",
+       "task": "Lab benchmarks (ratia-08), CONCENTRATED flag (BUC-05), staleness canary / shuffled labels / time reversal (ratia-07), crash replays."
+      },
+      {
+       "blocked_by": "LE10 forward ladder (Phase 14 lane, claude/p14-lane) is not on main. The LE10 S0 consumer contract is unavailable.",
+       "state": "BLOCKED",
+       "task": "Knowledge-card and TRIAGE candidates entering as pre-registered MAJOR hypotheses; proposals handed to LE10 stage S0."
+      },
+      {
+       "blocked_by": "Shared config registry (src/trader/config) is shared infrastructure outside this lane's area. It also needs a HANDOFF notice under the PARALLEL WORK LAW.",
+       "state": "BLOCKED",
+       "task": "Registering the lab.retune.* and lab.slip.stress_multiple Settings keys."
+      },
+      {
+       "blocked_by": "Lab job runner and core store job table belong to P12. Lineage trade counts come from the core store. nice/SCHED_IDLE honouring needs the router P3 benchmark kit (native run).",
+       "state": "BLOCKED",
+       "task": "Compute policy: 3 lab workers at nice 19, RLIMIT_AS 1 GiB, 15m/1h screening and 1m finalists, running the weekly job per lineage with last_run and new-trade state."
+      },
+      {
+       "blocked_by": "Outside this lane by PARALLEL-PHASES-7-20-20261112 (no router/native runs or merges). Also depends on Phase 12 and LE10 landing first.",
+       "state": "BLOCKED",
+       "task": "Phase 15 acceptance: full x86 gate, router A/B legs, mutations, integrated review, merge to main, release."
+      }
+     ],
+     "state": "DONE",
+     "status_summary": "The lane head is 7913386ff. It holds the round-1 grid slice (fa3b926eb..a3d49bf08, src/trader_domain/lab_retune_grid.py) and the schedule slice (a3e9adcae..c5ed58d82, src/trader_domain/lab_retune_schedule.py), merged at f3ffcfa33 and 7913386ff. That is 4 files and 1496 lines over main. The round-1 gate slice claude/p15-retune-gate-r1c (e6d6904eb: src/trader_domain/lab_retune_gate.py plus its test) is NOT ready and NOT merged into the lane.\n\nA measured contract conflict now exists. origin/claude/p12-lane already has src/trader_domain/lab_gate.py (P12 BT13). It judges the same stress.param_stability, dsr_family, dsr_global and pbo thresholds (lab_gate.py:70-73, 298-302), and its contract (docstring lines 1-24) says every threshold arrives as an explicit argument, the module holds no default, and a missing policy value is SYS.POLICY_INCOMPLETE. r1c instead hard-codes RETUNE_GATE_POLICY defaults and re-judges those thresholds. r1c must therefore be narrowed to the LE12-only rules before it lands.\n\nMost remaining LE12 machinery is owned by Phase 12 and is not on main:\n- DSR, PBO-CSCV, the stationary bootstrap, correlation clusters (N_eff) and the empirical quantile (J) are in lab_stats.py.\n- The CPCV design with purge and embargo is in lab_splits.py (CpcvSpec, _design_shape).\n- TrialRecord is in lab_records.py.\n- The TrialLedger is BT8 (p12 PLAN:374,582 H-7: \"LE12 uses the BT7 kernel ... and the BT8 TrialLedger\").\n- Benchmarks, CONCENTRATED, leakage canaries and the crash suite ar"
+    },
+    {
+     "label": "build:p15:r2:p15-retune-gate-r2a",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e6b42096-5d4-9",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e6b42096-5d4-10",
+     "worktree_exists": true
+    },
+    {
+     "label": "build:p15:r2:p15-retune-design-r2b",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e6b42096-5d4-11",
      "worktree_exists": true
     }
    ],
@@ -4514,8 +4733,105 @@
     },
     {
      "label": "plan:p20:r2",
+     "lane_head": "957ecff785be3b649b555c4b3354542eab73cf8d",
+     "no_more_buildable_work": false,
+     "remaining": [
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "FN33: merge the RouterOS static checker (origin/claude/p20-routeros-static-r1d, commits 9c6db477c and 2d0ecb9c0, only tests/unit/deploy/test_routeros_static.py) into claude/p20-lane after its round-1 review closes"
+      },
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "FN32: pure .tbk1 container framing (64-byte header as AAD, 4 MiB chunk index, counter nonces, AAD binding header+index+last-flag; AEAD injected, tests use the real AESGCM)"
+      },
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "FN31: release status payload, /healthz-200-until-deadline policy during a planned activation, and the STUCK_SAFE typed 'restore pre-update snapshot' action model"
+      },
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "FN32: restore plan model (every chunk verified, manifest diff, typed confirmation bound to the backup id/hash, core restart and reconcile before any entry)"
+      },
+      {
+       "blocked_by": "",
+       "state": "BUILDABLE_NOW",
+       "task": "FN32/FN33: ops alert policy (watch: CRITICAL after 3 bad minutes, repeated every 15 min, then RECOVERED; weekly backup export reminder after 7 days; old key kept 30 days after vault rotate)"
+      },
+      {
+       "blocked_by": "deploy/router/{Dockerfile,entrypoint.sh,trader_release.py} are changed on open branches codex/p5-native-contract-price and claude/p6-si9-init; the build needs Docker and the router (outside this lane)",
+       "state": "BLOCKED",
+       "task": "FN30: image 0.3.0 (Dockerfile, entrypoint.sh /data/.layout exit 78, trader_release image-receive, container checks C15-C17, reproducible arm64 build)"
+      },
+      {
+       "blocked_by": "the portal (trader_dash is empty) belongs to the Phase 17 portal work; the core link state is Phase 5/6 runtime",
+       "state": "BLOCKED",
+       "task": "FN30: /healthz/brain answered by the portal from core's link state"
+      },
+      {
+       "blocked_by": "deploy/router/trader_release.py is on open branches; the admin verbs need trader_domain/admin_wire.py and src/trader/admin/api/api.py (E17 lease on codex/p5-e17-admin-reads); control.sock is Root's Phase 5/6 runtime; portal static is Phase 17",
+       "state": "BLOCKED",
+       "task": "FN31: trader_release activate/rollback with gates, src/trader/admin/api/release.py, control.sock peer 1001 for release.activate and release.rollback, static/updates.*"
+      },
+      {
+       "blocked_by": "vault custody in src/trader/admin/vault/fileformat.py stays under Q-SI3-1/A3 until SI9 and is the only allowed AEAD/HKDF importer (architecture contracts AR-SB-03 and AR-B-01-NOCRED); trader_release.py is on open branches; the admin verb needs the E17 lease",
+       "state": "BLOCKED",
+       "task": "FN32: .tbk1 key derivation (HKDF of tvk1), backup.export verb, trader_release backup-pull, root wrapper 'trader-vault backup restore', sys/recovery/export.py"
+      },
+      {
+       "blocked_by": "waits for SI9 and the user's RS0 readings (r1d test docstring; PLAN FN33 marks the value names UNVERIFIED until RS0); installing it is the user's RouterOS act",
+       "state": "BLOCKED",
+       "task": "FN33: RouterOS kit deploy/router/routeros/*.rsc plus the Arabic/English README"
+      },
+      {
+       "blocked_by": "portal/trader_dash is Phase 17 territory and its health reads come from E17 admin reads (open lease)",
+       "state": "BLOCKED",
+       "task": "FN33: portal monitoring page (weight per minute, loop lag, brain quota, disk alarms)"
+      },
+      {
+       "blocked_by": "a new verb needs trader_domain/admin_wire.py and admin/api/api.py (E17 lease on codex/p5-e17-admin-reads); the portal static belongs to Phase 17",
+       "state": "BLOCKED",
+       "task": "FN34: src/trader/admin/api/wizard.py (wizard.status verb) and static/wizard.*"
+      },
+      {
+       "blocked_by": "needs native router runs and user acts; emulated arm64 on the laptop is forbidden; depends on FN30-FN34 and V19",
+       "state": "BLOCKED",
+       "task": "FN35: dress rehearsal (both containers, image-receive, activate with forced failure, rollback, backup and restore, loopback SMTP), user's RS blocks, DR-1..DR-8 and D1-D6 drills, V20"
+      },
+      {
+       "blocked_by": "depends on Phases 5-19 closure (V19), router gates and the user's approval",
+       "state": "BLOCKED",
+       "task": "Phase 20 acceptance: V20 GREEN, the hardening round (PLAN section 7), the user's approval"
+      }
+     ],
+     "state": "DONE",
+     "status_summary": "The lane head is 957ecff78 on origin/claude/p20-lane. It merges three round-1 slices onto 8e709fbb4:\n- FN31 release gate judge: release_gates.py, commit 0e1ecf13f.\n- FN35 GO LIVE checklist and drill record: deploy_checklist.py, commit 6d8d1ae61.\n- FN34 wizard.status payload: wizard_status.py, commits 1cc9ef9a9 and cf50c3384.\n\nThese sit on the release_model.py (PR109) and wizard_model.py (PR110) models already merged to main. Every Phase 20 piece built so far is a pure L0 model.\n\nThe round-1 FN33 RouterOS static checker is not merged into the lane yet. It is on origin/claude/p20-routeros-static-r1d: commit 9c6db477c, plus fix 2d0ecb9c0 (the container-add rule now matches only /container add), and adds only tests/unit/deploy/test_routeros_static.py. The orchestrator should close its review and merge it; it is not sliced again here.\n\nEverything that runs code needs files Phase 20 does not own, or native/user acts:\n- image 0.3.0, the trader_release activate/image-receive/backup-pull verbs and the entrypoint layout check (deploy/router is held on two open branches);\n- the release.activate, release.rollback and wizard.status admin verbs (admin_wire.py and api.py, held by E17);\n- the .tbk1 key derivation (vault custody until SI9);\n- the RouterOS .rsc kit (SI9 and the user's RS0 readings);\n- the portal pages (trader_dash is empty and owned by Phase 17);\n- the dress rehearsal and V20 (router, native runs, user drills).\n\nWhat can still be built now is pure models: .tbk1 framing, the re"
+    },
+    {
+     "label": "build:p20:r2:p20-backup-container-r2a",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a1c7c87f-885-12",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a1c7c87f-885-13",
+     "worktree_exists": true
+    },
+    {
+     "label": "build:p20:r2:p20-release-status-r2b",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a1c7c87f-885-14",
+     "worktree_exists": true
+    },
+    {
+     "label": "build:p20:r2:p20-restore-plan-r2c",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a1c7c87f-885-15",
+     "worktree_exists": true
+    },
+    {
+     "label": "build:p20:r2:p20-ops-alerts-r2d",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a1c7c87f-885-16",
      "worktree_exists": true
     }
    ],
@@ -5023,9 +5339,23 @@
      "verdict": "CLEAN"
     },
     {
+     "host_tests": "Ran the HOST tests on the Windows laptop only; this does not qualify the Linux legs (lesson 80). The lane-local branch name claude/p07-lane was already checked out in another worktree (wf_1bf8a0ce-214-1), so I worked on the local alias p07-lane-int-r2 and pushed HEAD:claude/p07-lane.\n\nInterpreter problem, measured: the venv launcher C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe gets WinError 5 on os.mkdir anywhere under AppData/Local/Temp, including the scratchpad and a bare probe dir. That broke every tmp_path setup (2 passed, 111 errors). The base C:/Python314/python.exe is the same 3.14.6 build and mkdir works there. So pytest ran on the base interpreter with PYTHONPATH=\"<worktree>/src;C:/Users/NSDAA/CRYPTO/.venv/Lib/site-packages\". Import origins were proven: trader comes from the worktree src, pytest 9.1.1 from the venv.\n\nResults:\n(1) tests/unit/deploy/test_build_claude_bundle.py plus tests/unit/deploy/test_verify_claude_bundle.py, which are the merged slices' tests and the only tests importing the changed modules: 111 passed, 2 failed. The 2 failures are test_symlink_inputs_are_refused[manifest] and [artifact], both OSError WinError 1314 from os.symlink in test setup (this host has no symlink privilege). That test is unchanged by both merges, so this is host environment, not the combination.\n(2) tests/architecture, which the pre-gate named: 133 failed, 1275 passed in 1023.76 s (an earlier run with the deploy files included gave 135 failed, 1386 passed). Measured causes",
      "label": "integrate:p07:r2",
+     "lane_head": "095e090c4bfbe6c7108cc639aecced2edeec5715",
+     "merged": [
+      "claude/p07-bundle-identity-r2a (0268b3ac0) -> merge 9cfb16293",
+      "claude/p07-b12-runbook-r2b (872226db0) -> merge 095e090c4"
+     ],
+     "pregate": "GREEN (static) on clean committed HEAD 095e090c4, base 8e709fbb4537e9b49193ec1258cde959422e87a1 (= merge-base HEAD origin/main). 6 changed files (4 .py). PREGATE-AFFECTED: tests/architecture, tests/unit/deploy/test_build_claude_bundle.py, tests/unit/deploy/test_verify_claude_bundle.py. Its focused Docker leg is NOT run, as instructed: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/deploy/test_build_claude_bundle.py tests/unit/deploy/test_verify_claude_bundle.py (and leg B), from a dedicated detached worktree at 095e090c4.",
+     "pushed": true,
+     "skipped": [],
+     "state": "DONE",
+     "summary": "Phase 7 lane round 2 is integrated and pushed. claude/p07-lane fast-forwarded a4f6a98b7 -> 095e090c4 (no force). Both slice branches merged cleanly with --no-ff, in order. bundle-identity-r2a changes scripts/deploy/build_claude_bundle.py, scripts/deploy/verify_claude_bundle.py, their two unit tests and docs/evidence/phase-7/report.md. b12-runbook-r2b adds docs/evidence/phase-7/b12-runbook-draft.md. Nothing was skipped, and no fix commit was needed: no combined failure was traced to the combination.\n\nThe pre-gate is GREEN (static). Host tests are not GREEN:\n- The two affected deploy test files: 111 passed, 2 failed. Both failures are os.symlink WinError 1314 (no symlink privilege on this Windows host) in a test the merges did not change.\n- tests/architecture: 133 failed, 1275 passed, all from host-environment causes: fcntl missing on Windows, and the import-linter analysing 0 files under the base interpreter. That interpreter was used because the venv launcher gets WinError 5 on mkdir under AppData/Local/Temp. No failure references a merged file.\n\nStill owed: the pre-gate's focused Docker legs A/B on a detached worktree at 095e090c4, and the router legs. Worktree: C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_b7dd4c06-4ce-10 (clean). Full architecture log: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p07-arch-r2.log"
+    },
+    {
+     "label": "plan:p07:r3",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_b7dd4c06-4ce-10",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_b7dd4c06-4ce-11",
      "worktree_exists": true
     }
    ],
@@ -5240,13 +5570,30 @@
      "status_summary": "The Phase 8 lane head is c6f457683 (origin/claude/p08-lane). It carries the saved Gemini work (b6941e0e4 and the PR53/PR143 bundle qualifier, both ancestors of the lane) and round 1's Grok L0/L1 status report (merge c6f457683). The lane's Grok L0 is close to complete: GROK_SPEC is in SPECS (src/trader_domain/brain_specs.py:812-884). The parsers parse_grok_envelope and parse_grok_models_status are in brain_cli.py:863,1038. Captured fixtures s01-s26/k01/k02 are under tests/fixtures/brain/grok_cli. prep.py and status.py exist. keys.py:489 already allows GROK_CLI, and the package is in EARLY_BRAIN_PACKAGES. The remaining work for Kimi, the local model and Grok wiring is blocked. Nothing in it can be built honestly without a forbidden shared file or a missing capture:\n(a) A Kimi or local provider package may hold code only after a row is added to EARLY_BRAIN_PACKAGES (tests/architecture/rules/scope_brain.py:26-35). That set is pinned by tests/architecture/test_tripwires.py:1229-1241 and tests/unit/brain/test_prep_grok.py:205-217, and the file is on Codex's open branches (codex/p5-native-contract-price, codex/p5-store-health and others).\n(b) KIMI_SPEC and an Ollama row need brain_specs.py, and Kimi's enable row needs keys.py:491. Both files are on 11 open codex/p5-* branches.\n(c) .cache/brain-design/captures has no Kimi or Ollama capture at all (only agy, claude, codex, copilot and grok). PLAN D25 says Kimi classifiers wait for O2, and the plan requires CAPTURED S01/S02/S10/S11 fix"
     },
     {
+     "blockers": [
+      "No blocker for this docs slice.",
+      "Phase 8 work outside this slice stays blocked as recorded in the report: Kimi and the local model need edits to src/trader_domain/brain_specs.py, src/trader/config/keys.py and tests/architecture/rules/scope_brain.py. These files are changed on open Codex branches (for example codex/p5-native-order-machine), which makes them forbidden for this lane until they are released.",
+      "There are no Kimi or Ollama captures. Renewing the Kimi subscription is a user act. The O3 Ollama measurement is router-only, and router capacity stays with Phase 5/6.",
+      "Grok's x86 focused legs on the 7 round-1 affected paths, and the router legs, have not run."
+     ],
+     "branch": "claude/p08-evidence-report-r2a",
+     "head_sha": "089a3ea2b5868ef7a911cef170fe2bba63f6d3ab",
+     "host_tests": "HOST evidence only (lesson 80). Import origin: C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_a4a8534d-aa7-4\\src\\trader\\__init__.py, which is inside this worktree. Run: tests/unit/scaffold/test_layout.py and tests/architecture/test_tripwires.py with the venv Python and the scratchpad basetemp. Result: \"2 failed, 250 passed, 4 errors in 557.78s (0:09:17)\" (log: C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\p08-r2-host.log). Causes measured from the E lines; none comes from this docs-only change, and they match round 1: (a) the 4 ERRORs are in test_layout git-ignore tests: PermissionError WinError 5, because the venv Python cannot mkdir the scratchpad basetemp bt-p08-r2b. (b) FAILED test_package_imports_and_names_owner_document_and_phase[trader.store]: ModuleNotFoundError: No module named 'fcntl' (Linux only). (c) FAILED test_section_6_names_every_top_level_directory_and_file_of_the_tree: assert ['tmp6_4qfdfl', 'tmpm8p0ff5o'] == []. Under the same mkdir denial, tempfile created these temporary folders in the worktree root. They were gone afterwards and git status was clean. An earlier attempt with `timeout 600` was killed at the 600 s limit before it finished. Its faulthandler dump was the 120 s faulthandler_timeout from pyproject (a slow test, not a hang), and its result is not used.",
      "label": "build:p08:r2:p08-evidence-report-r2a",
+     "pregate": "PREGATE GREEN (static) on clean committed HEAD 089a3ea2b with --base c6f4576836c5b7f57c99ae113056ae2ecf386801: 1 changed file (0 .py), PREGATE-AFFECTED []. The focused leg it prints has 0 affected paths. No Docker or router leg was run.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "I updated docs/evidence/phase-8/report.md on the lane base c6f457683. The report does not claim acceptance. The two lane-base copies of the file on other branches, kimi/p8-cli-bundle 38de5d5ec and codex/p8-gemini-provider add652385, are ancestors of the lane and have identical bytes, so this file changes only on the lane's own base.\n\n(1) Title and status. The title now names all four providers. The status stays OPEN, not accepted and not complete. The owner is the one in the docs/HANDOFF.md board row 'Phase 8 Gemini provider continuation' (Claude 85437152 lane p8, taking over from Codex p78-20261108, win-naji, resumed under PARALLEL-PHASES-7-20-20261112). The earlier ROOT and Codex owner lines are kept as history.\n\n(2) New Scope section. It names Gemini agy_cli, the local model Ollama, Grok grok_cli and Kimi kimi_cli. It points to GROK-P8-20261109 and KIMI-P8-20261109 by reference instead of copying them, and to PLAN B13/B14, the AGENTS section 2 rule and COMPONENT-PHASE-EXIT-20261108. A table gives the state of each provider.\n\n(3) Grok section, with file:line citations measured on this tree:\n- GROK_SPEC at brain_specs.py:812, GROK_VERSION_PIN at :758 and the SPECS row at :884.\n- parse_grok_envelope at brain_cli.py:863 and parse_grok_models_status at :1038.\n- The fixtures s01-s26/k01/k02, added in 7664700b4.\n- prep.py, added in b3ab9a91d, with GROK_MEMORY at :24.\n- status.py from commit 1dcc33940, merged by c6f457683. It states that nothing consumes status.py yet.\n- keys.py:4"
+    },
+    {
+     "label": "review:p08:r2:p08-evidence-report-r2a",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a4a8534d-aa7-4",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a4a8534d-aa7-5",
      "worktree_exists": true
     }
    ],
    "branches_on_origin": {
+    "claude/p08-evidence-report-r2a": "089a3ea2b5868ef7a911cef170fe2bba63f6d3ab",
     "claude/p08-grok-status-r1a": "1dcc33940094e0c49784f371bc95bd9509c9e4d6",
     "claude/p08-lane": "c6f4576836c5b7f57c99ae113056ae2ecf386801"
    },
@@ -5681,27 +6028,49 @@
      "verdict": "FINDINGS"
     },
     {
+     "findings": [
+      "MAJOR: A DECISION can still be seen before it existed. _visible() (line ~455) shows a DecisionRecord once the last PREDICTION receipt of its (cycle, symbol) is at or before as_of. But a DECISION is the outcome of a discussion episode: BULL/BEAR/RISK/FINAL calls in rounds 1-3 that run after the CANDIDATE gate. Their answers carry only received_utc_ns (BrainCallResult / AiCallRecord) and no exchange time, ",
+      "MAJOR: Status counts include cycle ends that come after as_of. _ended() counts every CYCLE_ABORTED and CYCLE_FINISHED in the whole journal and ignores as_of_ms, while cycles_started is filtered by boundary <= as_of. At as_of before any cycle starts, the status can report cycles_started 0 with cycles_aborted 1 (and the same for finished), so an end is counted before its own cycle's boundary. test_a_symbol",
+      "MINOR: _skips() and _log_rows() compare canonical_sha256(record.body()), and body() includes at_utc_ns (the host time of the write). Two CYCLE_SKIPPED records for one (cycle, symbol) with the same reasons, journaled at different host times (for example re-recorded after a restart), therefore refuse the whole status view with READ_SKIP_AMBIGUOUS. The status view also refuses on any log ambiguity because i",
+      "MINOR: _journal() builds `cycles` with a dict comprehension, so a second CYCLE_STARTED for the same cycle_id (for example a v1 and a v2 with different packs or providers) silently replaces the first. The module docstring promises that two different records of one key refuse the view. The boundary itself cannot differ because cycle_id_of pins it, so the impact is low."
+     ],
      "label": "rereview:p09:r2:p09-read-views-r2a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-17",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "FINDINGS"
     },
     {
+     "findings": [
+      "MINOR: _critique_fault accepts a round-2 answer with no peer_refs and no critiques (pinned as valid by test_a_round_two_view_states_its_round_even_without_critiques). Nothing at model level ties peer_refs to the peers actually offered in the request, and a peer_ref may be the empty string because RefText has no minimum length. A round-2 answer can therefore name no peer, a peer it was never shown, or its",
+      "MINOR: FREE_TEXT_FIELDS pins every model's free_text, but nothing pins OutputModel.appended per model. If a mutant adds a non-default-carrying field of ForecastV1 or DecisionV1 to appended, the field drops out of structured_view whenever it equals its default, and no test turns RED. AdvisorV1 is protected only by the round-1 key-list test.",
+      "MINOR: The plan text for B9 says 'goldens updated in this task'. The second commit instead keeps all structured digests unchanged by omitting default-valued appended fields from structured_view. This is a reasonable, measured design: the golden digests of test_ensemble_determinism and test_records were re-verified GREEN on host with no pin edited. But it departs from the plan wording, and the rule that a"
+     ],
      "label": "review:p09:r2:p09-advisor-critiques-r2b",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-18",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     },
     {
+     "blockers": [
+      "Focused Docker legs A/B (tests/architecture, tests/unit/brain/test_debate.py) and router legs not run: forbidden by this task's rules; they remain for the coordinator from a detached worktree at 46d0db0a6."
+     ],
+     "branch": "claude/p09-debate-engine-r2c",
+     "head_sha": "46d0db0a65495c97c0792f965b19e8573b9b797f",
+     "host_tests": "Windows host only, so this is HOST evidence (lesson 80). Import origin checked first: trader resolves inside worktree wf_d02b348a-16c-19. tests/unit/brain/test_debate.py: 48 passed. ruff check, ruff format --check and mypy are clean on both files. Each new control was measured RED on the old engine (faaa142eb debate.py restored temporarily) and GREEN after the fix. On the old engine, test_a_late_answer_after_a_hop_is_never_read and test_a_round_two_abstain_leaves_the_round_one_answer_standing each failed with 'assert False'. A side note: running all of tests/unit/brain on the host gives 39 collection ImportErrors. They come from test modules importing names from each other (e.g. 'cannot import name P from tests.unit.brain.test_budget'), are not in this slice's scope and do not involve test_debate.py.",
      "label": "fix:p09:r2:p09-debate-engine-r2c",
+     "pregate": "GREEN (static), base 4d99736c9, HEAD 46d0db0a6, 2 changed .py files. PREGATE-AFFECTED: [\"tests/architecture\", \"tests/unit/brain/test_debate.py\"]. The focused Docker leg it prints was NOT run (rule 4): from a detached worktree, run_with_receipt.py <W> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/brain/test_debate.py (leg B likewise).",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Finding 1 (BLOCKING) is fixed. Measured cause: when a call already had an answer, _Board.failed did not check whether a hop had replaced that call. So a late answer from the replaced brain counted again, and latest() kept it as its own seat. Measured with a new Late driver entry on faaa142eb, all three cases reproduced. FINAL: claude answered late after the hop to codex, and the engine crashed with decide_quorum's ValueError 'two FINAL answers count'. BULL: agy answered late after the hop to grok, giving two BULL votes and two BULL quotes in RISK's material. RISK: agy's late NONE answer acted as second-family relief and lifted codex's BLOCKING veto. Fix: the new _Board.superseded(key) is True when a later call of the same (round, role) was issued, and failed() then returns True. The new _Board.chosen() lists only answers of calls that have not failed. counted_in, latest and the peer material in _order now read only chosen(), and the step docstring and module docstring state that such late answers are accepted but never read. Test test_a_late_answer_after_a_hop_is_never_read covers FINAL, BULL and RISK and checks each late answer really reached the engine. Its mutant 'no supersession' (_Board.superseded always False) turns it RED. Finding 2 (MAJOR) is fixed with rule (a): _Board.latest() now keeps each role's latest COUNTED held answer. A round-2 ABSTAIN or failure leaves the counted round-1 answer standing, which is the same answer quote_peers shows FINAL, so the moderator re"
+    },
+    {
+     "label": "rereview:p09:r2:p09-debate-engine-r2c",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-19",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-20",
      "worktree_exists": true
     }
    ],
    "branches_on_origin": {
     "claude/p09-advisor-critiques-r2b": "8f29f627297ab9888fead62208092b8583cbd137",
-    "claude/p09-debate-engine-r2c": "faaa142eb003dd938ec80ccc2de6b5d71540d149",
+    "claude/p09-debate-engine-r2c": "46d0db0a65495c97c0792f965b19e8573b9b797f",
     "claude/p09-discussion-material-r1d": "60bb7ee8411e00f63d4bf9bde832175a1d1b4393",
     "claude/p09-family-voting-units-r1c": "6ce5cc86b1c3fea5a0d6a87794daa8b4f142b3c8",
     "claude/p09-lane": "4d99736c9184055370ede09994d6c979f09d3f9a",

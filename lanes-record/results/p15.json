@@ -386,5 +386,117 @@
   "host_tests": "Import origin proven inside worktree (src/trader and src/trader_domain). Merged slices together: tests/unit/domain/test_lab_retune_grid.py + test_lab_retune_schedule.py -> 126 passed in 11.97s. No other module imports lab_retune_grid/lab_retune_schedule (grep), so no further importers. tests/architecture on the Windows host (same run): 3 failed, 1400 passed, 131 errors in 1034.82s. Measured causes of the sampled reruns: the 3 failures are ModuleNotFoundError 'fcntl' (src/trader/store/writer_lock.py:68, src/trader_safebox/gate/server.py:44), a POSIX-only module missing on Windows; the errors are PermissionError [WinError 5] at setup on the basetemp dir (host tmp ACLs under heavy parallel load). None touch the merged files (both are new and imported only by their own tests). This is Windows HOST evidence only (lesson 80); the architecture leg must be judged on the Linux leg.",
   "pregate": "GREEN (static) on HEAD 7913386ff, --base 8e709fbb4 (= merge-base with origin/main), 4 changed .py files. Affected set: tests/architecture, tests/unit/domain/test_lab_retune_grid.py, tests/unit/domain/test_lab_retune_schedule.py. A first pre-gate run was RED only for 'tree not clean' (two transient untracked tmp* dirs that existed while my own concurrent architecture rerun overlapped its start; they were gone afterwards and the tree was clean); the rerun, done alone, was GREEN. Docker focused leg NOT run (per task): run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_lab_retune_grid.py tests/unit/domain/test_lab_retune_schedule.py (and leg B).",
   "summary": "Phase 15 lane round 1: checked out claude/p15-lane at the expected 8e709fbb4, merged both slices with --no-ff in the given order, with no conflicts (they touch disjoint new files: src/trader_domain/lab_retune_grid.py, lab_retune_schedule.py and their tests under tests/unit/domain; none are on the open-branch file list). No fix commits were needed. Combined slice tests 126 passed on the host. tests/architecture on Windows shows host-only fcntl and basetemp-permission failures that have nothing to do with the merge. Pre-gate GREEN. Pushed claude/p15-lane as a fast-forward 8e709fbb4..7913386ff. Still to do: the Docker focused legs A/B on a detached worktree, plus router legs, under the final train."
+ },
+ "plan:p15:r2": {
+  "lane_head": "7913386ff371eb018b9f28b1f3a204da391a64b5",
+  "phase_area": "src/trader_domain/lab_retune_*.py and tests/unit/domain/test_lab_retune_*.py (the pure L0 LE12 parts; round 1 placed them here). Also src/trader_lab/retune.py with its own new test file, which is the plan's RetuneStudy (PLAN.md:1382). Not in the area: src/trader_lab/{validation,ledger,benchmarks,crash,montecarlo,replay}.py and src/trader_domain/lab_{stats,splits,records,rng,spec,vocab,gate}.py. The Phase 12 BT7/BT8/BT13 lanes own those (p12 PLAN:355,374,1111; open on origin/claude/p12-lane and codex/p11-position-management). Settings registration of lab.retune.* and core store trial_ledger tables are shared or forbidden files.",
+  "status_summary": "The lane head is 7913386ff. It holds the round-1 grid slice (fa3b926eb..a3d49bf08, src/trader_domain/lab_retune_grid.py) and the schedule slice (a3e9adcae..c5ed58d82, src/trader_domain/lab_retune_schedule.py), merged at f3ffcfa33 and 7913386ff. That is 4 files and 1496 lines over main. The round-1 gate slice claude/p15-retune-gate-r1c (e6d6904eb: src/trader_domain/lab_retune_gate.py plus its test) is NOT ready and NOT merged into the lane.\n\nA measured contract conflict now exists. origin/claude/p12-lane already has src/trader_domain/lab_gate.py (P12 BT13). It judges the same stress.param_stability, dsr_family, dsr_global and pbo thresholds (lab_gate.py:70-73, 298-302), and its contract (docstring lines 1-24) says every threshold arrives as an explicit argument, the module holds no default, and a missing policy value is SYS.POLICY_INCOMPLETE. r1c instead hard-codes RETUNE_GATE_POLICY defaults and re-judges those thresholds. r1c must therefore be narrowed to the LE12-only rules before it lands.\n\nMost remaining LE12 machinery is owned by Phase 12 and is not on main:\n- DSR, PBO-CSCV, the stationary bootstrap, correlation clusters (N_eff) and the empirical quantile (J) are in lab_stats.py.\n- The CPCV design with purge and embargo is in lab_splits.py (CpcvSpec, _design_shape).\n- TrialRecord is in lab_records.py.\n- The TrialLedger is BT8 (p12 PLAN:374,582 H-7: \"LE12 uses the BT7 kernel ... and the BT8 TrialLedger\").\n- Benchmarks, CONCENTRATED, leakage canaries and the crash suite are BT13 (p12 PLAN:544-549,1069,1108-1140).\n\nDuplicating any of these here is forbidden by single ownership, so they are BLOCKED on Phase 12. This round has two buildable slices: (a) narrow and finish the re-tune gate, and (b) the LE12 study-design value bundle. No full gate, router run, merge or phase acceptance has happened for Phase 15.",
+  "remaining": [
+   {
+    "task": "Narrow and finish the LE12 re-tune admission gate (r1c, e6d6904eb). Explicit policy values with no module defaults and POLICY_INCOMPLETE on a missing value, consistent with P12 lab_gate. Keep only the LE12-specific rules (paired status-quo LCB > 0, study-level PBO with >= 16 candidates and NO_EDGE, one outcome per candidate, ordered proposals by plateau score). Take the per-candidate LAB threshold verdict as DATA instead of re-judging the thresholds.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LE12 study design bundle: the lab.retune.* values (interval 7, min_new_trades 100, window_days 365, cpcv_groups 10, cpcv_test_groups 2, cscv_blocks 12, max_candidates 81) and lab.slip.stress_multiple 2.0 as frozen DATA, with derived combinatorics (45 CPCV splits, 9 paths, 924 CSCV combinations, 3^4 = 81) and a consistency check against the grid and schedule policies.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "RetuneStudy orchestration (src/trader_lab/retune.py): due decision -> grid -> evaluator port -> plateau -> gate -> trial handoff and ordered proposals.",
+    "state": "BLOCKED",
+    "blocked_by": "The narrowed gate API (r2a) must land on claude/p15-lane first. A real evaluator needs the Phase 12 backtester and BT7 kernel (lab_stats/lab_splits on origin/claude/p12-lane, not on main)."
+   },
+   {
+    "task": "Validation numbers for re-tune candidates: CPCV 10/2 with purge and embargo max(max_hold, 1%), J = p10 of path mean R_net, DSR with N_eff at rho 0.8, PBO-CSCV S=12, paired status quo by stationary bootstrap.",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 12 BT7 kernel (src/trader_domain/lab_stats.py, lab_splits.py) is unmerged, on origin/claude/p12-lane and codex/p11-position-management (PR28 DRAFT/FROZEN). Reimplementing it here would duplicate another owner's files."
+   },
+   {
+    "task": "param_stability computation over the +/-1 re-tune grid.",
+    "state": "BLOCKED",
+    "blocked_by": "Owned by P12 BT13 (p12 PLAN:535, 1123 'parameter perturbation +/-1 step, stability >= 0.6'). The exact fraction definition is not stated in either plan, so it needs the BT13 owner's definition or a decision."
+   },
+   {
+    "task": "Trial ledger: every evaluated candidate (failures and aborts included) appended as a trial to the hash-chained trial_ledger, with N never decreasing.",
+    "state": "BLOCKED",
+    "blocked_by": "P12 BT8 TrialLedger (src/trader_lab/ledger.py) and the core store table trial_ledger in src/trader/store/repos/lab.py plus its migration (p12 PLAN:374,383). These are a Phase 12 deliverable and a shared core store file."
+   },
+   {
+    "task": "Lab benchmarks (ratia-08), CONCENTRATED flag (BUC-05), staleness canary / shuffled labels / time reversal (ratia-07), crash replays.",
+    "state": "BLOCKED",
+    "blocked_by": "P12 BT13 deliverables (p12 PLAN:544-549, 1069, 1108-1140, IP12-08), not yet built on any branch."
+   },
+   {
+    "task": "Knowledge-card and TRIAGE candidates entering as pre-registered MAJOR hypotheses; proposals handed to LE10 stage S0.",
+    "state": "BLOCKED",
+    "blocked_by": "LE10 forward ladder (Phase 14 lane, claude/p14-lane) is not on main. The LE10 S0 consumer contract is unavailable."
+   },
+   {
+    "task": "Registering the lab.retune.* and lab.slip.stress_multiple Settings keys.",
+    "state": "BLOCKED",
+    "blocked_by": "Shared config registry (src/trader/config) is shared infrastructure outside this lane's area. It also needs a HANDOFF notice under the PARALLEL WORK LAW."
+   },
+   {
+    "task": "Compute policy: 3 lab workers at nice 19, RLIMIT_AS 1 GiB, 15m/1h screening and 1m finalists, running the weekly job per lineage with last_run and new-trade state.",
+    "state": "BLOCKED",
+    "blocked_by": "Lab job runner and core store job table belong to P12. Lineage trade counts come from the core store. nice/SCHED_IDLE honouring needs the router P3 benchmark kit (native run)."
+   },
+   {
+    "task": "Phase 15 acceptance: full x86 gate, router A/B legs, mutations, integrated review, merge to main, release.",
+    "state": "BLOCKED",
+    "blocked_by": "Outside this lane by PARALLEL-PHASES-7-20-20261112 (no router/native runs or merges). Also depends on Phase 12 and LE10 landing first."
+   }
+  ],
+  "slices": [
+   {
+    "title": "LE12 re-tune gate narrowed to LE12-only rules with explicit policy values (L0)",
+    "goal": "Rework src/trader_domain/lab_retune_gate.py from r1c (e6d6904eb) so it no longer duplicates the P12 BT13 LAB thresholds and no longer holds module defaults. Policy values (stress_multiple, min_pbo_candidates, pbo_max, paired LCB rule) arrive as an explicit typed argument whose fields may be None; any None gives the reason POLICY_INCOMPLETE and admits nobody, mirroring P12 lab_gate.py docstring lines 1-24. Per candidate, the LAB threshold judgement (param_stability, dsr_family, dsr_global) arrives as DATA (a verdict enum PASS/FAIL/INSUFFICIENT plus reason codes as opaque strings, or None), not as re-judged numbers. Keep the LE12-only rules: study-level PBO present, >= min_pbo_candidates and <= pbo_max; a new study-level NO_EDGE input (CASH in-sample best in >= 50% of CSCV combinations, p12 PLAN:528-529) that admits nobody; cost_multiple equal to stress_multiple; paired status-quo LCB strictly > 0 (not read for the status quo); one outcome per supplied candidate in input order, failures included; proposals = ADMITTED non-status-quo candidates by plateau score descending then id, ranked from 1, with exact changes. plateau_score accepts the Fraction from lab_retune_grid.plateau_scores or a Decimal quantized by quantize_plateau_score; read lab_retune_grid.py before choosing. Do not import lab_stats, lab_splits, lab_gate or learn_*. Tests: every rule with its adjacent failing value, POLICY_INCOMPLETE for each None field, NO_EDGE, ordering ties broken by id, failures retained, and a mutant per rule turning a control RED (lesson 81). Start the new branch from origin/claude/p15-retune-gate-r1c (e6d6904eb) and pass --base 8e709fbb4 to the pre-gate (the lane base r1c was cut from).",
+    "plan_reference": ".cache/learning-design/PLAN.md:1390-1399 (LE12 objective/selection, DSR, PBO, every candidate a trial, ORDERED proposals); .cache/p12-design/PLAN.md:526-531 (PBO with CASH column, NO_EDGE, >= 16 candidates), 582 (H-7: LE12 uses BT7/BT8), 1123 (promo.lab.* keys); origin/claude/p12-lane:src/trader_domain/lab_gate.py:1-24,121-136,298-302 (explicit values, POLICY_INCOMPLETE, overlapping clauses); origin/claude/p15-retune-gate-r1c e6d6904eb.",
+    "branch_name": "claude/p15-retune-gate-r2a",
+    "owned_files": [
+     "src/trader_domain/lab_retune_gate.py",
+     "tests/unit/domain/test_lab_retune_gate.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/domain/test_lab_retune_gate.py",
+     "tests/unit/domain/test_lab_retune_grid.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p15-retune-gate-r1c:src/trader_domain/lab_retune_gate.py",
+     "origin/claude/p12-lane:src/trader_domain/lab_gate.py (read-only reference; do not import or copy)",
+     "src/trader_domain/lab_retune_grid.py (plateau_scores returns Fraction; quantize_plateau_score)",
+     ".cache/p12-design/PLAN.md lines 518-545",
+     "tests/architecture/rules/contracts.py (trader_domain import rules)"
+    ]
+   },
+   {
+    "title": "LE12 study design bundle: lab.retune values and derived CPCV/CSCV counts (L0)",
+    "goal": "New pure module src/trader_domain/lab_retune_design.py with a frozen RetuneStudyDesign DATA class and the constant RETUNE_STUDY_DESIGN, pinned to the plan values of PLAN.md:746-747: window_days 365, cpcv_groups 10, cpcv_test_groups 2, cscv_blocks 12, max_candidates 81, stress_multiple Decimal('2.0'). It refuses bool-as-int, non-int, out-of-domain values, test_groups >= groups, an odd cscv_blocks, and a max_candidates that is not 3**k for k in 1..4. Derived read-only properties use math.comb, never floats: cpcv_split_count = C(N,k) (45), cpcv_path_count = k*C(N,k)/N exact integer (9, refused if not integral), cscv_combination_count = C(S,S/2) (924; tests also pin S=16 -> 12870, PLAN.md:1397 erratum), max_grid_params = log3(max_candidates) (4), and window_ns via trader_domain.clock constants. Also add a pure consistency check that refuses a design whose max_candidates or parameter cap disagrees with lab_retune_grid.RETUNE_GRID_POLICY, or whose interval disagrees with lab_retune_schedule's policy. The schedule keys (interval_days, min_new_trades) stay in lab_retune_schedule; this module must not redefine them. Do NOT reimplement the CPCV group-shrink rule or the embargo formula: they belong to P12 lab_splits._design_shape. State that in the module docstring. Tests use literal plan values, the adjacent failing value at each bound, and a mutant per control (lesson 81).",
+    "plan_reference": ".cache/learning-design/PLAN.md:746-747 (lab.retune.* and lab.slip.stress_multiple values), 1386-1397 (grid cap 81, CPCV N=10 k=2 45 splits 9 paths, CSCV S=12 924 and the 12,870 erratum); .cache/p12-design/PLAN.md:517,527 (same counts).",
+    "branch_name": "claude/p15-retune-design-r2b",
+    "owned_files": [],
+    "new_files": [
+     "src/trader_domain/lab_retune_design.py",
+     "tests/unit/domain/test_lab_retune_design.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_lab_retune_design.py",
+     "tests/unit/domain/test_lab_retune_grid.py",
+     "tests/unit/domain/test_lab_retune_schedule.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/lab_retune_grid.py (RetuneGridPolicy, RETUNE_GRID_POLICY)",
+     "src/trader_domain/lab_retune_schedule.py (RetuneSchedulePolicy fields and validators)",
+     "src/trader_domain/clock.py (ns constants)",
+     "origin/claude/p12-lane:src/trader_domain/lab_splits.py CpcvSpec/_design_shape (read-only; do not duplicate)",
+     "tests/architecture/rules/contracts.py"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

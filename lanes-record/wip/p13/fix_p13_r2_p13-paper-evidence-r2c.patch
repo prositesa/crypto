@@ -1,6 +1,6 @@
 # ---- uncommitted tracked changes (git diff HEAD) ----
 diff --git a/src/trader_domain/paper_evidence.py b/src/trader_domain/paper_evidence.py
-index 4900dfca1..d8658b9cd 100644
+index 4900dfca1..97452a4b3 100644
 --- a/src/trader_domain/paper_evidence.py
 +++ b/src/trader_domain/paper_evidence.py
 @@ -37,7 +37,7 @@ in matching order.
@@ -30,7 +30,7 @@ index 4900dfca1..d8658b9cd 100644
              raise ValueError(f"net_r magnitude must be at most {MAX_ABS_NET_R}")
  
  
-@@ -181,25 +181,21 @@ def paper_days_between(first_exchange_ms: int, last_exchange_ms: int) -> int:
+@@ -181,25 +181,20 @@ def paper_days_between(first_exchange_ms: int, last_exchange_ms: int) -> int:
  
  
  def _mean(values: list[Decimal]) -> Decimal:
@@ -52,22 +52,22 @@ index 4900dfca1..d8658b9cd 100644
 -        tag = Decimal("0.25")
 -    elif rest == _HALF:
 -        tag = Decimal("0.5")
-+    if rest > _HALF or (rest == _HALF and floor % 2 == 1):
-+        units = floor + 1
-     else:
+-    else:
 -        tag = Decimal("0.75")
 -    units = (Decimal(floor) + tag).quantize(Decimal(1), rounding=EPISODE_ROUNDING, context=_CONTEXT)
 -    if units == 0:
 -        units = Decimal(0)  # no negative zero
 -    return units.scaleb(EPISODE_EXPONENT, _CONTEXT)
-+        units = floor
++    round_up = rest > _HALF or (rest == _HALF and floor % 2 == 1)  # half-even
++    units = floor + 1 if round_up else floor
 +    # Built from its integer digits: exact, no context, and never a negative zero.
-+    return Decimal((0 if units >= 0 else 1, tuple(int(d) for d in str(abs(units))), EPISODE_EXPONENT))
++    digits = tuple(int(digit) for digit in str(abs(units)))
++    return Decimal((0 if units >= 0 else 1, digits, EPISODE_EXPONENT))
  
  
  _Key = tuple[str, int, str, str]
 diff --git a/tests/unit/domain/test_paper_evidence.py b/tests/unit/domain/test_paper_evidence.py
-index 821896824..f1f01596d 100644
+index 821896824..d4f3ea559 100644
 --- a/tests/unit/domain/test_paper_evidence.py
 +++ b/tests/unit/domain/test_paper_evidence.py
 @@ -4,7 +4,7 @@ import ast
@@ -79,7 +79,7 @@ index 821896824..f1f01596d 100644
  from typing import Any
  
  import pytest
-@@ -226,6 +226,40 @@ def test_a_long_mean_is_not_double_rounded() -> None:
+@@ -226,6 +226,43 @@ def test_a_long_mean_is_not_double_rounded() -> None:
      assert only(build_episodes(rows, PAPER)).episodes[0].mean_net_r == Decimal("0.142857142857")
  
  
@@ -96,7 +96,9 @@ index 821896824..f1f01596d 100644
 +
 +@pytest.mark.parametrize("rounding", [ROUND_HALF_EVEN, ROUND_DOWN, ROUND_UP, ROUND_FLOOR])
 +@pytest.mark.parametrize("precision", [1, 3, 6, 28])
-+def test_the_mean_does_not_depend_on_the_ambient_decimal_context(precision: int, rounding: str) -> None:
++def test_the_mean_does_not_depend_on_the_ambient_decimal_context(
++    precision: int, rounding: str
++) -> None:
 +    for values, mean in _CONTEXT_MEAN_CASES:
 +        rows = [trade(net_r=Decimal(value)) for value in values]
 +        with localcontext() as context:
@@ -108,10 +110,11 @@ index 821896824..f1f01596d 100644
 +
 +
 +def test_the_net_r_bound_does_not_depend_on_the_ambient_decimal_context() -> None:
-+    above = MAX_ABS_NET_R + Decimal("0.4")
++    # Built before entering the low-precision context: arithmetic there would round them too.
++    values = (MAX_ABS_NET_R + Decimal("0.4"), -MAX_ABS_NET_R - Decimal("0.4"))
 +    with localcontext() as context:
 +        context.prec = 6
-+        for value in (above, -above):
++        for value in values:
 +            with pytest.raises(ValueError, match="net_r magnitude"):
 +                trade(net_r=value)
 +        assert trade(net_r=-MAX_ABS_NET_R).net_r == -MAX_ABS_NET_R
@@ -120,9 +123,9 @@ index 821896824..f1f01596d 100644
  # --- order independence -----------------------------------------------------------------------
  
  
-diff --git a/tmpgaay9lev b/tmpgaay9lev
+diff --git a/tmpbszf4atp b/tmpbszf4atp
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpnrgt8vzq b/tmpnrgt8vzq
+diff --git a/tmpudfbaq7n b/tmpudfbaq7n
 new file mode 100644
 index 000000000..e69de29bb

@@ -690,5 +690,204 @@
   "host_tests": "Import origin checked: trader and trader_domain load from inside the worktree. First combined run of tests/unit/learn plus tests/architecture: 3 failed, 1911 passed, 120 errors. 2 of the failures were caused by the combination and are fixed (see summary). The third failure, test_venue_static[market_render_observe.py], is host-only: ModuleNotFoundError 'fcntl' on Windows. The 120 architecture errors are host-only Windows basetemp PermissionError [WinError 5]. None of those files is touched by this lane. After the repair commit 698d20508: tests/unit/learn 799 passed, 0 failed. Ruff check and format are clean on the repaired file. This is Windows HOST evidence only (lesson 80).",
   "pregate": "RED, run with --base 449b605f03bd6e7f857155d5297932e8d33f4d1a on clean HEAD 698d20508 (29 changed .py files). The two RED lines are:\n - guard (lesson 6): tests/unit/learn/test_seq.py:368 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner\n - guard (lesson 6): tests/unit/learn/test_worlds.py:131 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner\nBoth files are unchanged in this round (git diff fc30ef24..HEAD on them is empty), so the same RED already exists on the lane base fc30ef24 from round 1. It is not caused by the combination. Fixing it needs a new bounded own-session runner: no run_bounded or start_new_session helper exists on this base, and tests/support is forbidden. That is outside this integration's mechanical scope, so it is left for a learn slice owner. The Docker legs the pre-gate prints were not run, and its focused-leg list was not printed because it stopped RED.",
   "summary": "The lane branch was checked out in another worktree (wf_741a4312-39c-4), so I built the integration on a local branch, p14-lane-r2-integ, started from origin/claude/p14-lane at fc30ef24. I pushed it with HEAD:claude/p14-lane as a fast-forward, with no force: fc30ef24d..698d20508.\n\nAll four slices merged with --no-ff and no conflicts; their file sets are disjoint:\n- r2a: learn_gate.py and its test\n- r2b: learn_rollback.py and its test\n- r2c: test_learn_properties_adapt.py\n- r2d: learn_memory.py and its test\n\nThe combination broke r2c's test in two measured ways, both coming from r2a's new contract:\n1. GatePolicy ValidationError, \"7 validation errors ... s2_* Field required\", in _policy(). r2a made the seven s2_* fields required.\n2. TypeError, \"evaluate_study() got an unexpected keyword argument 'neighbour_centres'\". r2a moved the cell facts into evidence=LoosenEvidence(...).\n\nThe repair is a separate commit, 698d20508, and touches only tests/unit/learn/test_learn_properties_adapt.py. The helpers now pass the same domain-valid s2 values as r2a's own gate fixture. They also pass the same cell facts as before: centres and means 0.1, the r2a interior grid point, no change point, and estimate_share 0, which leaves the S1 n_eff floor unchanged. Oracles and the reversed-order mutant are unchanged. After the repair tests/unit/learn has 799 passed.\n\nThe pre-gate stays RED on two lesson-6 subprocess.run(timeout, captured pipes) lines in test_seq.py:368 and test_worlds.py:131. They were already on the lane base and still need a bounded own-session runner. The Docker and router legs were not run."
+ },
+ "plan:p14:r3": {
+  "lane_head": "698d2050823acb8c3a2d45e8355f033f547e23ff",
+  "phase_area": "src/trader_domain/learn_gate.py, learn_rollback.py, learn_memory.py and new src/trader_domain/learn_<name>.py modules (stage, admission, autopsy, pack, report); tests/unit/learn/test_learn_gate.py, test_learn_rollback.py, test_learn_memory.py, test_learn_properties_adapt.py and new tests/unit/learn/test_learn_<name>.py. src/trader/learn/** is Phase 14's runtime package, but it is blocked by LE4/LE5/Store (see remaining). Off limits: every other learn_*/lab_* module and every tests/unit/learn support/test file listed on claude/le1-le2 or codex/p11-position-management (learn_adapt, learn_records, learn_seq, learn_stats, learn_view, learn_vocab, lab_vocab, support/*, test_seq, test_worlds, test_learn_static and the rest).",
+  "status_summary": "The lane head is 698d20508 on origin/claude/p14-lane. Rounds 1 and 2 merged four slices: learn_gate S1 (fc30ef24d), learn_gate S2 with the completed robustness checks (48596f7b0), learn_rollback RB1-RB10 with quarantine (5ece13289, 16406afc6), gate-scale worlds CC1/CC2/MT1/IND1 (24a036d5c, 7c1b73ba6) and the LE11 kernel (ad7d7966e, 2349789de). The LE11 kernel covers the lesson ladder, pattern discovery V0-V5 and MemoryRecord. Then 698d20508 rebound the properties to the S2 GatePolicy.\n\nWhat these cover in the PLAN (C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md lines 1303-1378): the LE10 pure functions evaluate_study, robustness, next_variants and rollback_triggers, the CC1/CC2/MT1/IND1 tests and RB acceptance at 500 pairs (tests/unit/learn/test_learn_rollback.py:606). For LE11 they cover the ladder, the pattern pipeline and MemoryRecord.\n\nPure L0 work still buildable now:\n- S0 pre-registration and the S0-S4 stage ladder (no stage skip, probation exit).\n- The ChangeGate admission rules of PLAN 5.5: step caps, cooldowns, global caps, in-flight serialisation, refusal of a per-symbol LOOSEN, the loss hold and the ESTIMATE 2x rule.\n- AI autopsy selection and two-pass ordering.\n- Pack sections and the report builders.\n\nBlocked:\n- All Core runtime (src/trader/learn/adapt and src/trader/learn/memory, and their tables). It needs LE4/LE5 and the Store, which wait on Phase 5 E19/B17.\n- The replay-screen backtester call (Phase 12).\n- RB3 real-kill (E19 plus a native run).\n- LM23 ValidationRecord (LE12, Phase 15).\n- The brain pack B2 integration, a shared file.\n\nKnown RED inherited from the lane base: the pre-gate lesson-6 guard flags tests/unit/learn/test_seq.py:368 and tests/unit/learn/test_worlds.py:131. Both files belong to claude/le1-le2 and codex/p11-position-management, so the lane cannot fix them. Nothing has run on Docker or the router, so there is no phase acceptance.",
+  "done": [
+   "LE10 learn_gate S1: paired d/x, +/-1 grid next_variants, robustness (7 rows), evaluate_study StudyVerdict (merged fc30ef24d)",
+   "LE10 learn_gate S2: evaluate_paper_stage PaperVerdict and PaperRefusal; ChangePoint exception and GridPoint plateau at a bound (48596f7b0)",
+   "LE10 learn_rollback: RB1-RB10 pure evaluator, component-wise targets, quarantine_after_rollbacks by vector hash (5ece13289, 16406afc6 RB5 never rolls back a cost TIGHTEN)",
+   "LE10 gate-scale worlds: CC1 (3/400 e-process vs naive 205/400, mutant LM05), CC2 power and mutant LM08, MT1 200 cells, IND1 rho 0.6 (24a036d5c, 7c1b73ba6, 698d20508)",
+   "LE10 RB acceptance 5.7 in a 500-pair window (tests/unit/learn/test_learn_rollback.py:606-629)",
+   "LE11 kernel: lesson ladder with 180-day expiry, discover_patterns V0-V5 (1000-draw baseline, BH, >=3 symbols, halves, regime split), MemoryRecord with per-window n_eff tied to the sample size (ad7d7966e, 2349789de)"
+  ],
+  "remaining": [
+   {
+    "task": "LE10 S0 pre-registration record and hash (bound before window_open), replay-screen verdict from a hashed result DATA (paired mean d >= -0.02R, own expectancy >= 0), the S0->S1->S2->S3->S4 stage ladder with no stage skip, probation exit max(50 trades, 5 days) at m_state 0.5, refusal of unpaired or pairing-key-mismatched evidence (LM19), refusal of hypothetical/PAPER rows for a LIVE up-move (LM18)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LE10 ChangeGate admission rules (pure): step caps (one parameter, <=1 grid step, <=20%, bounds, predicted frequency +50% refused), cooldowns (max(7d,100 trades); 14d after rollback with only post-rollback rows; 3 rollbacks in 90d retire the lineage), global caps (3 per UTC day, 1 per lineage per 7d, 20% of lineages per week, probation <=30% of trailing-7d trades), one in flight per scope with overlap serialised, TIGHTEN without cooldown, per-symbol LOOSEN refused, loss hold, ESTIMATE 2x episodes, K<=4 variants with deterministic e-LOND numbering; mutations for cooldown, loss hold, step cap, per-symbol, E<1/alpha_j and LM07",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LE11 AI autopsy policy (pure): selection (every BAD_LOSS, every win >= 1R, deterministic 20% hash sample of other wins), outcome-blind pass 1 stored before pass 2, SKIPPED_BUDGET recorded and never fabricated, lowest quota priority, code verdict overrides the AI, AI never supplies a statistic",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LE11 pack sections (B2 amendment content, pure): playbook with INSUFFICIENT_DATA, track records by role, VALIDATED lessons only <=300 chars, <=5 cards of <=80 words and <=8 KiB, fenced and stripped free text, injection corpus changes no decision field",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LE11 report builders (pure): daily 00:15 UTC (M50) and weekly Monday (M51) windows by integer ns arithmetic (no datetime in learn_*), learning sections for changes, rollbacks, freezes, promotions and degradations; report goldens",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LE10 Core runtime src/trader/learn/adapt (ProposalQueue, ChangeGate, ProbationMonitor, RollbackGuard) and tables adapt_proposal and adapt_eval",
+    "state": "BLOCKED",
+    "blocked_by": "LE4 measurement core and LE5 AdaptBook/m_learn in P4 (need Phase 5 E19, B17, E17) plus Store schema files owned by Root/Phase 5"
+   },
+   {
+    "task": "LE11 Core runtime src/trader/learn/memory (MemoryBook, PatternScanner, ReportBuilder service, autopsy_ai invocation) and tables pattern, memory_record, lesson, hypothesis and report",
+    "state": "BLOCKED",
+    "blocked_by": "LE4 (training examples and the C1 autopsy feed) and the Store, both waiting on Phase 5 closure; the TRADE_REVIEWER brain runtime and provider CLIs are Root's Phase 5/6"
+   },
+   {
+    "task": "Replay-screen call into the Phase 12 backtester through a hashed result file",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 12 backtester (LE9/BT20) not integrated on main"
+   },
+   {
+    "task": "RB3 crash mid-rollback with a real kill; RB2 exact restore on a real book",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E19 kill infrastructure, a native router run, and the LE5 AdaptBook"
+   },
+   {
+    "task": "LM23: refuse a LIVE vector without a ValidationRecord",
+    "state": "BLOCKED",
+    "blocked_by": "ValidationRecord contract from LE12 (Phase 15) does not exist in source yet"
+   },
+   {
+    "task": "Brain pack B2 integration of the learning sections into brain_pack.py and sys/service/brain_packs.py",
+    "state": "BLOCKED",
+    "blocked_by": "shared files: brain_packs.py is changed on many codex/p5-* open branches; brain_pack.py belongs to the B2 owner"
+   },
+   {
+    "task": "STRATEGY-LAB CANDIDATE cards become hypothesis rows (origin KNOWLEDGE)",
+    "state": "BLOCKED",
+    "blocked_by": "no KnowledgeCard / Strategy Lab card contract in source (Phase 15 lab); needs measurement before design"
+   },
+   {
+    "task": "Pre-gate GREEN on the lane: replace subprocess.run(timeout=...) at tests/unit/learn/test_seq.py:368 and test_worlds.py:131 with run_bounded",
+    "state": "BLOCKED",
+    "blocked_by": "files owned by the open branches claude/le1-le2 and codex/p11-position-management; their owner must fix them"
+   },
+   {
+    "task": "Phase acceptance: Docker x86 legs, router A/B, LH mutations, integrated review, merge to main",
+    "state": "BLOCKED",
+    "blocked_by": "outside this lane (FINAL TRAIN, Phase 5/6 first, router runs)"
+   }
+  ],
+  "slices": [
+   {
+    "title": "LE10 learn_stage: S0 pre-registration, replay-screen verdict, S0-S4 ladder without stage skip",
+    "goal": "Add a new pure L0 module with five parts. (1) A PreRegistration model holding the exact before/after values, the scope (a ParamChange or CellKey reference), the success criteria (GatePolicy.policy_hash), the Proposer and the variant set (K<=4). It has a canonical sha256 and a registered_ns strictly before window_open_ns. (2) A ReplayScreenVerdict that reads a hashed backtest result as DATA (result_sha256, paired mean d, own expectancy, cost multiple 2x) and passes only with mean d >= -0.02R (a policy field) and own expectancy >= 0; None refuses. (3) StageState S0..S4 and a transition function. Each step needs the previous stage's passed verdict bound to the same pre-registration hash and policy_hash: StudyVerdict for S1->S2, PaperVerdict for S2->S3, probation exit for S3->S4. No stage is skipped. Probation lasts max(min trades, min days) at m_state 0.5. The S3->S4 step is one up-level to m_state 1. (4) Refusal when the pairing key of the evidence (study id or episode-slot binding) differs from the pre-registration (LM19). (5) Refusal of HYPOTHETICAL or PAPER evidence for a LIVE up-move (LM18). Tests cover goldens, a mutant per refusal (skip, prereg after window, LM18, LM19) and lesson 81 controls. Use integer ns only; datetime, float and math are forbidden (test_learn_static scans learn_*.py).",
+    "plan_reference": "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md LE10 (lines 1303-1344: 'Pre-registration is hashed before the window opens', 'No stage skip', 'Unpaired evidence is refused', LM18, LM19) and 5.5 Stages table (lines 525-533)",
+    "branch_name": "claude/p14-learn-stage-r3a",
+    "owned_files": [
+     "src/trader_domain/learn_stage.py",
+     "tests/unit/learn/test_learn_stage.py"
+    ],
+    "new_files": [
+     "src/trader_domain/learn_stage.py",
+     "tests/unit/learn/test_learn_stage.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/learn/test_learn_stage.py",
+     "tests/unit/learn/test_learn_static.py",
+     "tests/unit/learn/test_learn_gate.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/learn_gate.py (GatePolicy, StudyVerdict, PaperVerdict, PairedEpisode, evaluate_paper_stage)",
+     "src/trader_domain/learn_adapt.py (ParamSpec, ParamChange, Proposer, EvidenceSnapshot, Proposal, ChangeRecord, RuleState, STATE_FACTOR)",
+     "src/trader_domain/learn_vocab.py (LearnLayer, Direction)",
+     "src/trader_domain/lab_vocab.py (LabModel, Ref, Sha256Hex)",
+     "src/trader_domain/learn_records.py (TrainingOrigin, LearningRawDecimal)",
+     "tests/unit/learn/test_learn_static.py (LRN-1/LRN-2 rules)"
+    ]
+   },
+   {
+    "title": "LE10 learn_admission: step caps, cooldowns, global caps, in-flight serialisation",
+    "goal": "Add a new pure L0 admission evaluator for a LOOSEN or TIGHTEN candidate, the code behind the future ChangeGate. Given typed facts it returns a frozen AdmissionVerdict with a closed refusal enum in canonical order. Rules, all from PLAN 5.5:\n- Step caps: one parameter per change (or one Lab-validated pair), at most 1 grid step and at most 20% relative (reuse learn_gate.next_variants or the learn_adapt cap; do not copy it), never outside bounds; a predicted frequency increase above 50% is refused.\n- Scope cooldown: max(7 days, 100 scope trades) after a LOOSEN.\n- After a rollback: 14 days, and only rows recorded after the rollback count.\n- 3 rollbacks or demotions in 90 days retire the lineage.\n- Global caps: 3 LOOSEN effects per UTC day, 1 per lineage per 7 days, 20% of active lineages per week, probation scopes at most 30% of trailing-7-day trades.\n- One LOOSEN in flight per scope; overlapping scopes are serialised. TIGHTEN has no cooldown.\n- A per-symbol LOOSEN is refused, and so is a LOOSEN during a loss hold or with a quarantined vector hash (read learn_rollback.QuarantineVerdict).\n- A LOOSEN carried mainly by ESTIMATE features needs 2x the episodes (count episodes, not trades: LM07).\n- At most K=4 variants per study, numbered for e-LOND by plateau score, then id.\nNone never passes. Each rule gets a test and a mutant that turns it RED: cooldown removed, loss hold removed, step cap removed, per-symbol accepted, E < 1/alpha_j accepted, LM07.",
+    "plan_reference": "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md 5.5 'Step caps' and 'Cooldowns and rate limits' (lines 543-561), e-LOND numbering (line 520), LE10 Mutations line (LM07, cooldown/loss hold/step cap removed, per-symbol LOOSEN, LOOSEN without E >= 1/alpha_j)",
+    "branch_name": "claude/p14-learn-admission-r3b",
+    "owned_files": [
+     "src/trader_domain/learn_admission.py",
+     "tests/unit/learn/test_learn_admission.py"
+    ],
+    "new_files": [
+     "src/trader_domain/learn_admission.py",
+     "tests/unit/learn/test_learn_admission.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/learn/test_learn_admission.py",
+     "tests/unit/learn/test_learn_static.py",
+     "tests/unit/learn/test_learn_rollback.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/learn_gate.py (next_variants, GatePolicy, ADAPT_RELATIVE_CAP, StudyVerdict)",
+     "src/trader_domain/learn_rollback.py (QuarantineVerdict, quarantine_after_rollbacks, RollbackEvent)",
+     "src/trader_domain/learn_adapt.py (ParamSpec, ParamChange, classify_change, DIRECTION_REGISTER, SymbolChange, CellKey)",
+     "src/trader_domain/learn_seq.py (ELondBudget)",
+     "src/trader_domain/learn_vocab.py (Direction, LearnLayer)",
+     "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md sections 3.3 and 5.5 for the loss-hold definition"
+    ]
+   },
+   {
+    "title": "LE11 learn_autopsy: AI autopsy selection, two-pass ordering, SKIPPED_BUDGET, code override",
+    "goal": "Add a new pure L0 module for the TRADE_REVIEWER autopsy policy. (1) A selection function choosing every BAD_LOSS, every win >= 1R and a deterministic 20% sample of the other wins. The sample uses a sha256 bucket of the trade identity with an explicit sample-rate field; there is no random module. (2) A two-pass state machine. The outcome-blind pass 1 record (hash, stored_ns) must exist before a pass 2 request is admitted. The pass 2 input must hold the pass 1 hash and a time strictly later than pass 1. Pass 1 input carries no outcome field; check this structurally. (3) Budget handling: lowest quota priority. When budget is denied the result is SKIPPED_BUDGET, a typed row with no verdict fields, never a fabricated review. (4) Merging: the code verdict (C1Report causes and LossClass from learn_records) overrides any disagreeing AI verdict, and the AI text carries no statistic or gate field. Tests: pass ordering, budget skip, selection goldens, sample determinism and rate, the code override, and mutants (pass 2 before pass 1 accepted, fabricated skip, AI overrides code).",
+    "plan_reference": "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md LE11 Behaviour 'AI autopsy (TRADE_REVIEWER)' and Tests 'ordering of the two passes; budget skip' (lines 1346-1378)",
+    "branch_name": "claude/p14-learn-autopsy-r3c",
+    "owned_files": [
+     "src/trader_domain/learn_autopsy.py",
+     "tests/unit/learn/test_learn_autopsy.py"
+    ],
+    "new_files": [
+     "src/trader_domain/learn_autopsy.py",
+     "tests/unit/learn/test_learn_autopsy.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/learn/test_learn_autopsy.py",
+     "tests/unit/learn/test_learn_static.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/learn_records.py (LossClass, loss_class, LossInputs, C1Report, CauseCode, TradeIdentity, TradeOutcome, TrainingExample)",
+     "src/trader_domain/learn_adapt.py (Proposer AI provenance fields)",
+     "src/trader_domain/lab_vocab.py (LabModel, Ref, Sha256Hex)",
+     "src/trader_domain/learn_memory.py (Lesson text rules, for consistency)",
+     "tests/unit/learn/test_learn_static.py"
+    ]
+   },
+   {
+    "title": "LE11 learn_pack and learn_report: fenced pack sections and daily/weekly learning report builders",
+    "goal": "Add two new pure L0 modules.\n(1) learn_pack.py builds the B2 learning pack sections as typed, capped DATA:\n- a playbook entry per champion version for the candidate's cell (n, LCB, UCB, state, m), or INSUFFICIENT_DATA;\n- track records by role;\n- VALIDATED lessons only (learn_memory.Lesson state VALIDATED, <=300 chars via brain_pack.MAX_LESSON_CHARS);\n- at most 5 knowledge cards of <=80 words each and <=8 KiB in total;\n- the two named free-text exceptions fenced and stripped.\nAn injection corpus test shows that lesson/card text changes no decision field and sets no gate statistic or prior. brain_pack.py and brain_packs.py are not edited; the Core pack integration stays blocked.\n(2) learn_report.py builds the daily report (window ending 00:15 UTC, M50) and the weekly report (Monday, M51). Windows use integer ns arithmetic from the epoch; datetime is forbidden in learn_*. Each report has learning sections for changes, rollbacks, freezes, promotions and degradations, built from typed rows (ChangeRecord, learn_rollback.RollbackDecision/RollbackEvent and the like). Use canonical ordering and report goldens.",
+    "plan_reference": "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md LE11 'Reports' and 'Pack sections (B2 amendment)', Tests 'injection corpus ... changes no decision field; report goldens', Must NOT 'let a lesson or card set any gate statistic or prior' (lines 1346-1378)",
+    "branch_name": "claude/p14-learn-pack-report-r3d",
+    "owned_files": [
+     "src/trader_domain/learn_pack.py",
+     "src/trader_domain/learn_report.py",
+     "tests/unit/learn/test_learn_pack.py",
+     "tests/unit/learn/test_learn_report.py"
+    ],
+    "new_files": [
+     "src/trader_domain/learn_pack.py",
+     "src/trader_domain/learn_report.py",
+     "tests/unit/learn/test_learn_pack.py",
+     "tests/unit/learn/test_learn_report.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/learn/test_learn_pack.py",
+     "tests/unit/learn/test_learn_report.py",
+     "tests/unit/learn/test_learn_static.py",
+     "tests/unit/learn/test_learn_memory.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/brain_pack.py (MAX_LESSON_CHARS, PackModel, _printable_ascii, RegimeBucket) - read only",
+     "src/trader_domain/learn_memory.py (Lesson, LessonState, MemoryRecord, PatternVerdict)",
+     "src/trader_domain/learn_adapt.py (ChangeRecord, RuleState, RuleVersion, ChampionBinding)",
+     "src/trader_domain/learn_rollback.py (RollbackDecision, RollbackEvent, RollbackAction)",
+     "src/trader_domain/lab_vocab.py (LabModel)",
+     "tests/unit/learn/test_learn_static.py"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

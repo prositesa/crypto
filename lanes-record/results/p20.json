@@ -431,5 +431,182 @@
   "host_tests": "HOST evidence only (lesson 80). The three merged slice suites (tests/unit/domain/test_release_gates.py, test_deploy_checklist.py, test_wizard_status.py) ran together and gave 370 passed in 22.85s. Import origin was checked first: trader and trader_domain loaded from this worktree's src/.\n\nThe tests could not run with the venv interpreter. Under C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe they gave 316 passed, 54 errors. All 54 errors were PermissionError [WinError 5] when creating the --basetemp directory. I measured the cause directly: os.mkdir is refused for the venv launcher in the scratchpad and in %TEMP%, sandboxed or not. In the same directory C:/Python314/python.exe is allowed. So I ran the tests with C:/Python314/python.exe and PYTHONPATH set to this worktree's src plus .venv/Lib/site-packages, with the same pytest from the venv.\n\nNo other src or test file imports the three new modules, so no further tests were selected on that basis. tests/architecture (in the pre-gate affected set) is not GREEN on this Windows host under either interpreter. Venv run: 3 failed, 1590 passed, 185 errors. The 185 errors are the same mkdir denial. The 3 failures are test_venue_static binance_scoped_mapping for market_render_observe.py, listenkey.py and shell.py. Base-interpreter run: 133 failed, 1275 passed. Its failure causes, read from the log: ModuleNotFoundError fcntl (Windows) through src/trader/store/writer_lock.py; ModuleNotFoundError importlinter in -I subprocesses; and -I subprocesses unable to import trader_domain because PYTHONPATH is dropped. None of these failures names release_gates, deploy_checklist or wizard_status. The three merged modules import only trader_domain modules and the stdlib. tests/architecture must be qualified on the Linux legs.",
   "pregate": "GREEN (static) on the clean committed tree at HEAD 957ecff78, base 8e709fbb4. Affected set: tests/architecture, tests/unit/domain/test_deploy_checklist.py, tests/unit/domain/test_release_gates.py, tests/unit/domain/test_wizard_status.py.\n\nThe first pre-gate run was RED with \"tree not clean: ?? tmp_w5jd47p, ?? tmpbdhogo8v\". These were transient directories created by my concurrent host tests/architecture run; they were gone when I checked. The rerun with nothing else running in this worktree was GREEN.\n\nDocker focused leg printed but NOT run (forbidden here): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_deploy_checklist.py tests/unit/domain/test_release_gates.py tests/unit/domain/test_wizard_status.py (leg A as printed; the matching leg B is still owed).",
   "summary": "I merged all three slices into claude/p20-lane, skipped none, and pushed it as a fast-forward: 8e709fbb4 to 957ecff78. The lane started at the expected 8e709fbb4. Each slice merged with an ordinary --no-ff merge, in order, with no conflicts. Each slice adds only its own two new files, none listed in open_branch_files.txt:\n- release_gates: src/trader_domain/release_gates.py and its test\n- deploy_checklist: src/trader_domain/deploy_checklist.py and its test\n- wizard_status: src/trader_domain/wizard_status.py and its test\n\nCombined host result for the three slice suites: 370 passed. No fix commit was needed.\n\nEnvironment problem: the venv launcher is refused directory creation (WinError 5), so host tests ran with the base Python 3.14 interpreter and the venv's site-packages.\n\ntests/architecture is still not GREEN on the host. Its failures are host-environment ones: fcntl on Windows, importlinter missing, and -I subprocess paths. None involves the merged modules. The printed Docker focused leg (tests/architecture plus the three domain tests, leg A as printed, leg B owed) and the router legs are still owed and were not run here."
+ },
+ "plan:p20:r2": {
+  "lane_head": "957ecff785be3b649b555c4b3354542eab73cf8d",
+  "phase_area": "src/trader_domain/ (new Phase 20 pure modules only: release_model.py, release_gates.py, deploy_checklist.py, wizard_model.py, wizard_status.py, backup_model.py and new siblings), tests/unit/domain/ (their tests), tests/unit/deploy/test_routeros_static.py (FN33 checker, branch claude/p20-routeros-static-r1d), deploy/router/routeros/ (new kit directory, blocked today). Not editable by this lane: deploy/router/*.py|sh|Dockerfile (all on codex/p5-native-contract-price and claude/p6-si9-init), src/trader/admin/api/api.py and trader_domain/admin_wire.py (E17, codex/p5-e17-admin-reads), src/trader/admin/vault/* (program vault custody until SI9).",
+  "status_summary": "The lane head is 957ecff78 on origin/claude/p20-lane. It merges three round-1 slices onto 8e709fbb4:\n- FN31 release gate judge: release_gates.py, commit 0e1ecf13f.\n- FN35 GO LIVE checklist and drill record: deploy_checklist.py, commit 6d8d1ae61.\n- FN34 wizard.status payload: wizard_status.py, commits 1cc9ef9a9 and cf50c3384.\n\nThese sit on the release_model.py (PR109) and wizard_model.py (PR110) models already merged to main. Every Phase 20 piece built so far is a pure L0 model.\n\nThe round-1 FN33 RouterOS static checker is not merged into the lane yet. It is on origin/claude/p20-routeros-static-r1d: commit 9c6db477c, plus fix 2d0ecb9c0 (the container-add rule now matches only /container add), and adds only tests/unit/deploy/test_routeros_static.py. The orchestrator should close its review and merge it; it is not sliced again here.\n\nEverything that runs code needs files Phase 20 does not own, or native/user acts:\n- image 0.3.0, the trader_release activate/image-receive/backup-pull verbs and the entrypoint layout check (deploy/router is held on two open branches);\n- the release.activate, release.rollback and wizard.status admin verbs (admin_wire.py and api.py, held by E17);\n- the .tbk1 key derivation (vault custody until SI9);\n- the RouterOS .rsc kit (SI9 and the user's RS0 readings);\n- the portal pages (trader_dash is empty and owned by Phase 17);\n- the dress rehearsal and V20 (router, native runs, user drills).\n\nWhat can still be built now is pure models: .tbk1 framing, the release status and planned-activation health policy, the restore plan, and the ops reminder/escalation policy. Phase 20 acceptance stays far off, behind V19, V20, the hardening round and the user's approval.",
+  "remaining": [
+   {
+    "task": "FN33: merge the RouterOS static checker (origin/claude/p20-routeros-static-r1d, commits 9c6db477c and 2d0ecb9c0, only tests/unit/deploy/test_routeros_static.py) into claude/p20-lane after its round-1 review closes",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN32: pure .tbk1 container framing (64-byte header as AAD, 4 MiB chunk index, counter nonces, AAD binding header+index+last-flag; AEAD injected, tests use the real AESGCM)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN31: release status payload, /healthz-200-until-deadline policy during a planned activation, and the STUCK_SAFE typed 'restore pre-update snapshot' action model",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN32: restore plan model (every chunk verified, manifest diff, typed confirmation bound to the backup id/hash, core restart and reconcile before any entry)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN32/FN33: ops alert policy (watch: CRITICAL after 3 bad minutes, repeated every 15 min, then RECOVERED; weekly backup export reminder after 7 days; old key kept 30 days after vault rotate)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN30: image 0.3.0 (Dockerfile, entrypoint.sh /data/.layout exit 78, trader_release image-receive, container checks C15-C17, reproducible arm64 build)",
+    "state": "BLOCKED",
+    "blocked_by": "deploy/router/{Dockerfile,entrypoint.sh,trader_release.py} are changed on open branches codex/p5-native-contract-price and claude/p6-si9-init; the build needs Docker and the router (outside this lane)"
+   },
+   {
+    "task": "FN30: /healthz/brain answered by the portal from core's link state",
+    "state": "BLOCKED",
+    "blocked_by": "the portal (trader_dash is empty) belongs to the Phase 17 portal work; the core link state is Phase 5/6 runtime"
+   },
+   {
+    "task": "FN31: trader_release activate/rollback with gates, src/trader/admin/api/release.py, control.sock peer 1001 for release.activate and release.rollback, static/updates.*",
+    "state": "BLOCKED",
+    "blocked_by": "deploy/router/trader_release.py is on open branches; the admin verbs need trader_domain/admin_wire.py and src/trader/admin/api/api.py (E17 lease on codex/p5-e17-admin-reads); control.sock is Root's Phase 5/6 runtime; portal static is Phase 17"
+   },
+   {
+    "task": "FN32: .tbk1 key derivation (HKDF of tvk1), backup.export verb, trader_release backup-pull, root wrapper 'trader-vault backup restore', sys/recovery/export.py",
+    "state": "BLOCKED",
+    "blocked_by": "vault custody in src/trader/admin/vault/fileformat.py stays under Q-SI3-1/A3 until SI9 and is the only allowed AEAD/HKDF importer (architecture contracts AR-SB-03 and AR-B-01-NOCRED); trader_release.py is on open branches; the admin verb needs the E17 lease"
+   },
+   {
+    "task": "FN33: RouterOS kit deploy/router/routeros/*.rsc plus the Arabic/English README",
+    "state": "BLOCKED",
+    "blocked_by": "waits for SI9 and the user's RS0 readings (r1d test docstring; PLAN FN33 marks the value names UNVERIFIED until RS0); installing it is the user's RouterOS act"
+   },
+   {
+    "task": "FN33: portal monitoring page (weight per minute, loop lag, brain quota, disk alarms)",
+    "state": "BLOCKED",
+    "blocked_by": "portal/trader_dash is Phase 17 territory and its health reads come from E17 admin reads (open lease)"
+   },
+   {
+    "task": "FN34: src/trader/admin/api/wizard.py (wizard.status verb) and static/wizard.*",
+    "state": "BLOCKED",
+    "blocked_by": "a new verb needs trader_domain/admin_wire.py and admin/api/api.py (E17 lease on codex/p5-e17-admin-reads); the portal static belongs to Phase 17"
+   },
+   {
+    "task": "FN35: dress rehearsal (both containers, image-receive, activate with forced failure, rollback, backup and restore, loopback SMTP), user's RS blocks, DR-1..DR-8 and D1-D6 drills, V20",
+    "state": "BLOCKED",
+    "blocked_by": "needs native router runs and user acts; emulated arm64 on the laptop is forbidden; depends on FN30-FN34 and V19"
+   },
+   {
+    "task": "Phase 20 acceptance: V20 GREEN, the hardening round (PLAN section 7), the user's approval",
+    "state": "BLOCKED",
+    "blocked_by": "depends on Phases 5-19 closure (V19), router gates and the user's approval"
+   }
+  ],
+  "slices": [
+   {
+    "title": "FN32 pure .tbk1 encrypted backup container framing",
+    "goal": "Add src/trader_domain/backup_container.py, a pure framing layer with no I/O or clock and no cryptography import (AR-B-01-NOCRED and AR-SB-03 forbid cryptography in trader_domain).\n- Fixed 64-byte header: magic, version, key_id, created_utc, release, chunk size, salt. The byte layout is documented in the module; encode/decode is closed and strict.\n- Chunk index and 4 MiB chunk split.\n- Nonce = counter, with a per-chunk index.\n- AAD = header || index || last-flag.\n- seal/open go through an injected AEAD Protocol (encrypt/decrypt(nonce, data, aad)).\n- open() refuses truncation, reorder, a missing last chunk, extra trailing data, wrong key and a header change, with closed error codes and no payload text in errors.\n- The archive tar and the HKDF file-key derivation are out of scope (vault custody until SI9).\n\nTests in tests/unit/domain/test_backup_container.py use the real cryptography AESGCM from the shared venv:\n- truncation, reorder, wrong-key and flipped-header refusals;\n- round trip on 0, 1, chunk-1, chunk and chunk+1 bytes with a small injected chunk size;\n- lesson-81 source mutants, including the two plan mutants: AAD without the last-flag, and a reused nonce (detected by a recording AEAD that refuses a repeated nonce);\n- an AST purity test.",
+    "plan_reference": ".cache/p17-design/PLAN.md FN32 (lines ~1555-1570): .tbk1 header/AAD/chunks, tests truncation/reorder/wrong-key, mutations 'AAD without last-flag' and 'nonce reused'",
+    "branch_name": "claude/p20-backup-container-r2a",
+    "owned_files": [
+     "src/trader_domain/backup_container.py",
+     "tests/unit/domain/test_backup_container.py"
+    ],
+    "new_files": [
+     "src/trader_domain/backup_container.py",
+     "tests/unit/domain/test_backup_container.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_backup_container.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "pyproject.toml import-linter contracts AR-B-01-NOCRED and AR-SB-03 (cryptography forbidden in trader_domain)",
+     "src/trader/admin/vault/fileformat.py (existing program-vault header/AEAD style and closed errors; read only, do not edit)",
+     "src/trader_domain/backup_model.py (FN27 naming and native-type validation style)",
+     "tests/unit/domain/test_deploy_checklist.py (lesson-81 exec'd source-mutant rig used in this lane)"
+    ]
+   },
+   {
+    "title": "FN31 release status view, planned-activation health policy and STUCK_SAFE restore action",
+    "goal": "Add src/trader_domain/release_status.py, pure, consuming the existing public APIs of release_model (ReleaseProgress, ReleaseState, GATE_ORDER, ReleaseGate.deadline_s, resume_path) and release_gates.\n\n(1) A ReleaseStatus view built from a ReleaseProgress: state, current gate, gates passed, rollback flag, STUCK_SAFE, resume path, and whether the fast path is disarmed for a brain-target release. to_payload/from_payload are closed and versioned, with a fixed key order, through trader_domain.canonical_json; unknown, missing or mistyped keys are refused with fixed codes (same pattern as wizard_status.py).\n\n(2) healthz_during_activation(progress, started_mono_ns, now_mono_ns): 200 while ACTIVATING or HEALTH_WAIT and before the current gate's deadline, otherwise the ordinary health answer. The router watchdog stays quiet only until the deadline, never after it.\n\n(3) RestorePreUpdateSnapshot: a typed portal action model offered only in STUCK_SAFE. It binds the pre-activation snapshot id and the release hashes and needs an exact typed confirmation phrase. It is refused in any other state, with a wrong phrase, or with a mismatched id.\n\nNo I/O, clock, verb or audit. Tests in tests/unit/domain/test_release_status.py:\n- goldens for each ReleaseState;\n- deadline edges at exactly the deadline and one ns before;\n- a refusal table;\n- lesson-81 mutants: 200 after the deadline, restore offered outside STUCK_SAFE, the confirmation not checked.",
+    "plan_reference": ".cache/p17-design/PLAN.md FN31 (lines ~1522-1553): rollback/STUCK_SAFE 'restore the pre-update snapshot becomes a typed portal action', '/healthz answers 200 until the deadline', brain-target fast path disarm",
+    "branch_name": "claude/p20-release-status-r2b",
+    "owned_files": [
+     "src/trader_domain/release_status.py",
+     "tests/unit/domain/test_release_status.py"
+    ],
+    "new_files": [
+     "src/trader_domain/release_status.py",
+     "tests/unit/domain/test_release_status.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_release_status.py",
+     "tests/unit/domain/test_release_model.py",
+     "tests/unit/domain/test_release_gates.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/release_model.py (ReleaseState, ReleaseProgress fields and invariants, GATE_ORDER, deadline_s, resume_path, ReleaseRefusalCode)",
+     "src/trader_domain/release_gates.py (judge/step, monotonic-ns convention)",
+     "src/trader_domain/wizard_status.py (closed payload codec pattern and refusal codes)",
+     "src/trader_domain/canonical_json.py canonical_bytes/loads_strict"
+    ]
+   },
+   {
+    "title": "FN32 pure restore plan: chunk verification result, manifest diff, typed confirmation",
+    "goal": "Add src/trader_domain/restore_plan.py, pure.\n\nInputs:\n- a verified-backup summary: backup id, key_id, release, created_utc, a frozen manifest of (logical path, size, sha256 lowercase hex), and a bool for all chunks verified;\n- the current installation's manifest in the same shape.\n\nOutputs:\n- a RestorePlan with the sorted diff (added, removed, changed, unchanged count);\n- the closed list of what is restored (daily snapshot, vault.tv1, portal CA and leaf keys) and of what is never restored (brain logins Q14, archive, tape);\n- the required exact typed confirmation phrase, bound to the backup id and a short hash.\n\nconfirm(plan, typed) returns the ordered restore steps: stop entries, restore, restart core, reconcile, and only then entries may resume. It refuses an unverified backup, a manifest path outside the closed set, a duplicate path, a wrong phrase and a stale plan (diff changed).\n\nThe module must not import backup_container (slice r2a) so the file sets stay disjoint; the verification result arrives as plain data. No I/O, clock or secret.\n\nTests in tests/unit/domain/test_restore_plan.py: goldens, a refusal table with exact codes, and lesson-81 mutants (unverified accepted, reconcile step dropped or reordered before entry, confirmation not bound to the backup id, brain logins included).",
+    "plan_reference": ".cache/p17-design/PLAN.md FN32 'Restore: verifies every chunk; shows a diff; typed confirmation; core restarts and reconciles before any entry' and Contents/Not included lists",
+    "branch_name": "claude/p20-restore-plan-r2c",
+    "owned_files": [
+     "src/trader_domain/restore_plan.py",
+     "tests/unit/domain/test_restore_plan.py"
+    ],
+    "new_files": [
+     "src/trader_domain/restore_plan.py",
+     "tests/unit/domain/test_restore_plan.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_restore_plan.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/backup_model.py (identifier regex, native-type checks, SnapshotKind)",
+     "src/trader_domain/deploy_checklist.py (64-hex validation, closed codes, frozen result style)",
+     "tests/unit/domain/test_deploy_checklist.py (mutant rig)"
+    ]
+   },
+   {
+    "title": "FN32/FN33 pure ops alert policy: watch escalation and backup/rotation reminders",
+    "goal": "Add src/trader_domain/ops_alerts.py, pure, with caller-supplied monotonic or UTC integers.\n\n(1) Watch escalation (the reference oracle for watch.rsc, checked every minute):\n- per-check states for nvme1, container running, /healthz, brain running and UPS;\n- CRITICAL after 3 consecutive bad minutes;\n- repeated every 15 minutes while bad;\n- one RECOVERED when it turns good after a CRITICAL;\n- nothing for a bad streak shorter than 3.\nThis is a step function (state, observation, now) -> (state, emitted alerts), with closed alert kinds.\n\n(2) Backup export reminder: a weekly e-mail reminder when the last export is older than 7 days; at most one reminder per 7 days; no reminder when there was never a vault.\n\n(3) Vault rotation: after vault rotate a fresh export is required, and the old key is kept for 30 days and becomes eligible for removal only after 30 days and a fresh export.\n\nNo I/O, mail or clock read: it emits typed intents only (AR-SB-03 forbids smtplib).\n\nTests in tests/unit/domain/test_ops_alerts.py:\n- edge minutes at 2, 3, 17 and 18 bad minutes, with recovery at each phase;\n- the 7-day and 30-day boundaries;\n- refusal of non-native or backwards time;\n- lesson-81 mutants: >3 instead of >=3, 14 instead of 15 minutes, RECOVERED without a prior CRITICAL, 7-day >= versus > as decided and documented, key removal before the fresh export.",
+    "plan_reference": ".cache/p17-design/PLAN.md FN33 'watch.rsc (every 1 min) ... CRITICAL after 3 bad minutes, repeated every 15 minutes, then RECOVERED' and FN32 'weekly e-mail reminder when the last export is older than 7 days', 'After vault rotate: a fresh export; the old key is kept 30 days'",
+    "branch_name": "claude/p20-ops-alerts-r2d",
+    "owned_files": [
+     "src/trader_domain/ops_alerts.py",
+     "tests/unit/domain/test_ops_alerts.py"
+    ],
+    "new_files": [
+     "src/trader_domain/ops_alerts.py",
+     "tests/unit/domain/test_ops_alerts.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_ops_alerts.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "pyproject.toml contract AR-SB-03 (no smtplib/cryptography in trader_domain)",
+     "src/trader_domain/release_gates.py (monotonic-ns and time-refusal conventions)",
+     "tests/unit/deploy/test_routeros_static.py on origin/claude/p20-routeros-static-r1d (watch.rsc expectations, read only)",
+     "tests/unit/domain/test_release_gates.py (mutant rig)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

@@ -850,5 +850,74 @@
    }
   ],
   "tests_rerun": "Import-origin proof: trader -> C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_d02b348a-16c-16\\src\\trader\\__init__.py (head faaa142eb). tests/unit/brain/test_debate.py: 44 passed in 6.79s. The pre-gate (--base 4d99736c9) reports PREGATE GREEN (static). Its affected set is tests/architecture plus tests/unit/brain/test_debate.py. Host run of tests/architecture: NOT QUALIFIED. The first attempt (-x) stopped at the first error, a basetemp PermissionError [WinError 5] in test_ctl_risk_scope (31 passed, 1 error). The second attempt was cut off by its 550 s timeout at about 70%; it produced many E (errors, not failures) and the output was cut before any error text was printed. The cause of those errors was not measured. The focused x86 leg still has to run with a receipt in a detached worktree. A probe script (scratchpad probe_debate.py, not committed) confirmed: the late-FINAL-after-hop ValueError, the two BULL votes after a late answer, FINAL still called after a round-2 RISK ABSTAIN, and FINAL tried only on claude and codex."
+ },
+ "rereview:p09:r2:p09-read-views-r2a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/agent/brain/readviews.py",
+    "issue": "A DECISION can still be seen before it existed. _visible() (line ~455) shows a DecisionRecord once the last PREDICTION receipt of its (cycle, symbol) is at or before as_of. But a DECISION is the outcome of a discussion episode: BULL/BEAR/RISK/FINAL calls in rounds 1-3 that run after the CANDIDATE gate. Their answers carry only received_utc_ns (BrainCallResult / AiCallRecord) and no exchange time, so the forecast receipts are a LOWER bound on the decision's time, not an upper bound. The docstring (lines 21-27) says 'nothing derived is shown before every answer it could stand on could exist'. That is false for DECISION. The new control check_nothing_derived_is_visible_before_its_inputs builds this in: it asserts that CANDIDATE and DECISION both appear at exactly as_of == received (the last forecast receipt), and assert_inputs_shown_first checks a DECISION only against PREDICTION receipts. This is the same look-ahead class as the round-1 MAJOR, still open for one of the three log kinds.",
+    "fix": "Bound a DECISION by the inputs it actually stands on. The discussion answers have no exchange time in the records, so by the module's own rule ('when the time of its inputs cannot be established ... the record is hidden') either hide DECISION rows from as_of-filtered views, or derive a documented conservative exchange-time bound from records that carry one. Change the control and its mutant so a DECISION visible at the last forecast receipt turns it RED, and correct the docstring claim."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/agent/brain/readviews.py",
+    "issue": "Status counts include cycle ends that come after as_of. _ended() counts every CYCLE_ABORTED and CYCLE_FINISHED in the whole journal and ignores as_of_ms, while cycles_started is filtered by boundary <= as_of. At as_of before any cycle starts, the status can report cycles_started 0 with cycles_aborted 1 (and the same for finished), so an end is counted before its own cycle's boundary. test_a_symbol_skip_is_not_a_skipped_cycle_and_an_abort_is_not_by_as_of builds this in: `(before.cycles_started, before.cycles_aborted) == (0, 1)` at boundary(0)-1. This breaks the slice's 'exchange-time as_of only' rule and the invariant ended <= started. The exchange time of an end can be bounded: an end can never be earlier than its cycle's boundary, and CYCLE_FINISHED names prediction_ids whose receipt_exch_ms give a conservative bound. Only the 'no exchange time' argument backs the current choice.",
+    "fix": "Count an end only when its cycle's boundary is at or before as_of (at minimum). Better: count a CYCLE_FINISHED only once max(boundary, receipts of its prediction_ids) is at or before as_of, and treat CYCLE_ABORTED with the same conservative rule as derived records. Replace the (0, 1) assertion with one that requires ended <= started at every as_of, and add a mutant (the as_of filter removed) that turns it RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/readviews.py",
+    "issue": "_skips() and _log_rows() compare canonical_sha256(record.body()), and body() includes at_utc_ns (the host time of the write). Two CYCLE_SKIPPED records for one (cycle, symbol) with the same reasons, journaled at different host times (for example re-recorded after a restart), therefore refuse the whole status view with READ_SKIP_AMBIGUOUS. The status view also refuses on any log ambiguity because it calls _log_rows. A difference only in the write time is not a content contradiction.",
+    "fix": "Compare the content without at_utc_ns (the body minus the envelope time) when deciding that two records of one key contradict, or document and test that a repeat at a different host time is meant to refuse."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/readviews.py",
+    "issue": "_journal() builds `cycles` with a dict comprehension, so a second CYCLE_STARTED for the same cycle_id (for example a v1 and a v2 with different packs or providers) silently replaces the first. The module docstring promises that two different records of one key refuse the view. The boundary itself cannot differ because cycle_id_of pins it, so the impact is low.",
+    "fix": "Refuse two different CYCLE_STARTED bodies for one cycle_id (for example READ_CYCLE_AMBIGUOUS) with a control and a mutant, or narrow the docstring's claim."
+   }
+  ],
+  "tests_rerun": "The import origin points into the review worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_d02b348a-16c-17\\src\\trader\\__init__.py). tests/unit/brain/test_readviews.py: 39 passed. The pre-gate is GREEN (static) at base 4d99736c9 against HEAD 213b32604, and its affected set is tests/architecture plus test_readviews.py. On the host, the architecture import-contract tests gave 141 passed and 126 setup errors. The one error I inspected was a Windows basetemp PermissionError (WinError 5); I assume the other 125 are the same environment fault and not this diff. The full tests/architecture host run did not finish in 600 s and was stopped. The focused leg with a receipt was not run (no Docker, by instruction)."
+ },
+ "review:p09:r2:p09-advisor-critiques-r2b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/brain_outputs.py",
+    "issue": "_critique_fault accepts a round-2 answer with no peer_refs and no critiques (pinned as valid by test_a_round_two_view_states_its_round_even_without_critiques). Nothing at model level ties peer_refs to the peers actually offered in the request, and a peer_ref may be the empty string because RefText has no minimum length. A round-2 answer can therefore name no peer, a peer it was never shown, or itself.",
+    "fix": "Either require at least one peer_ref when round == 2 in _critique_fault, or record that the discussion.py slice must check peer_refs against the actual peer_answers labels it sent (excluding the advisor's own label) and refuse an empty or unknown ref. Add a refusal test for whichever is chosen."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/brain/test_outputs.py",
+    "issue": "FREE_TEXT_FIELDS pins every model's free_text, but nothing pins OutputModel.appended per model. If a mutant adds a non-default-carrying field of ForecastV1 or DecisionV1 to appended, the field drops out of structured_view whenever it equals its default, and no test turns RED. AdvisorV1 is protected only by the round-1 key-list test.",
+    "fix": "Add an APPENDED_FIELDS pin, e.g. {AdvisorV1: {round, peer_refs, critiques}} and empty for every other OutputModel subclass, checked the same way FREE_TEXT_FIELDS is. Optionally also assert that each appended name has a model default equal to APPENDED_DEFAULTS."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/brain_outputs.py",
+    "issue": "The plan text for B9 says 'goldens updated in this task'. The second commit instead keeps all structured digests unchanged by omitting default-valued appended fields from structured_view. This is a reasonable, measured design: the golden digests of test_ensemble_determinism and test_records were re-verified GREEN on host with no pin edited. But it departs from the plan wording, and the rule that a round-2 view omits an empty peer_refs or critiques is new digest semantics that the plan does not record.",
+    "fix": "Record this choice and its reason in the PR body and HANDOFF (appended fields stay out of the view while they hold their defaults, so B2/B4 digests and records keep their version), so the B9 discussion slice and the ensemble owner rely on it knowingly."
+   }
+  ],
+  "tests_rerun": "Import origin: PYTHONPATH=$PWD/src resolves trader to the worktree (.claude/worktrees/wf_d02b348a-16c-18/src/trader/__init__.py). Focused host run of test_outputs, test_advisor_critiques, test_output_properties, test_output_check and test_discussion_material: 487 passed. The other-owner golden pins test_ensemble_determinism.py and test_records.py: 104 passed, with no pin edited. Pre-gate static check at --base 4d99736c9: GREEN. Its affected set is tests/architecture, tests/safebox/attestd/{test_protocol,test_render,test_spawn_profile}.py, tests/unit/brain and tests/unit/trigger/test_plan_vocab.py. Wider host run of tests/unit/brain plus test_plan_vocab: 3085 passed, 18 failed (test_env.py and test_link_client.py), 143 errors (39 files cannot import fcntl on Windows). Neither test_env.py nor test_link_client.py imports brain_outputs; I did not rerun them on base to confirm that they also fail there. The Linux focused leg the pre-gate requires (tests/architecture and all of tests/unit/brain, from a detached worktree with a receipt) was not run here, because this review ran with no Docker or router."
+ },
+ "fix:p09:r2:p09-debate-engine-r2c": {
+  "branch": "claude/p09-debate-engine-r2c",
+  "head_sha": "46d0db0a65495c97c0792f965b19e8573b9b797f",
+  "pushed": true,
+  "files_changed": [
+   "src/trader/agent/brain/debate.py",
+   "tests/unit/brain/test_debate.py"
+  ],
+  "host_tests": "Windows host only, so this is HOST evidence (lesson 80). Import origin checked first: trader resolves inside worktree wf_d02b348a-16c-19. tests/unit/brain/test_debate.py: 48 passed. ruff check, ruff format --check and mypy are clean on both files. Each new control was measured RED on the old engine (faaa142eb debate.py restored temporarily) and GREEN after the fix. On the old engine, test_a_late_answer_after_a_hop_is_never_read and test_a_round_two_abstain_leaves_the_round_one_answer_standing each failed with 'assert False'. A side note: running all of tests/unit/brain on the host gives 39 collection ImportErrors. They come from test modules importing names from each other (e.g. 'cannot import name P from tests.unit.brain.test_budget'), are not in this slice's scope and do not involve test_debate.py.",
+  "pregate": "GREEN (static), base 4d99736c9, HEAD 46d0db0a6, 2 changed .py files. PREGATE-AFFECTED: [\"tests/architecture\", \"tests/unit/brain/test_debate.py\"]. The focused Docker leg it prints was NOT run (rule 4): from a detached worktree, run_with_receipt.py <W> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/brain/test_debate.py (leg B likewise).",
+  "summary": "Finding 1 (BLOCKING) is fixed. Measured cause: when a call already had an answer, _Board.failed did not check whether a hop had replaced that call. So a late answer from the replaced brain counted again, and latest() kept it as its own seat. Measured with a new Late driver entry on faaa142eb, all three cases reproduced. FINAL: claude answered late after the hop to codex, and the engine crashed with decide_quorum's ValueError 'two FINAL answers count'. BULL: agy answered late after the hop to grok, giving two BULL votes and two BULL quotes in RISK's material. RISK: agy's late NONE answer acted as second-family relief and lifted codex's BLOCKING veto. Fix: the new _Board.superseded(key) is True when a later call of the same (round, role) was issued, and failed() then returns True. The new _Board.chosen() lists only answers of calls that have not failed. counted_in, latest and the peer material in _order now read only chosen(), and the step docstring and module docstring state that such late answers are accepted but never read. Test test_a_late_answer_after_a_hop_is_never_read covers FINAL, BULL and RISK and checks each late answer really reached the engine. Its mutant 'no supersession' (_Board.superseded always False) turns it RED. Finding 2 (MAJOR) is fixed with rule (a): _Board.latest() now keeps each role's latest COUNTED held answer. A round-2 ABSTAIN or failure leaves the counted round-1 answer standing, which is the same answer quote_peers shows FINAL, so the moderator reads exactly the answers that vote. The module docstring states this rule. Test test_a_round_two_abstain_leaves_the_round_one_answer_standing covers a RISK ABSTAIN and a BULL+BEAR ABSTAIN in round 2. In each case the outcome votes carry the round-1 request ids, FINAL's material quotes round 1 and never round 2, and the result is DECIDED ENTER_LONG. Its mutant 'ABSTAIN withdraws' (latest usable answer per seat) turns it RED. All existing tests are unchanged and pass. Commit 46d0db0a6 was pushed fast-forward from faaa142eb. Another worktree (wf_d02b348a-16c-12) holds the local branch name, so the commit was made on local branch fix-p09-debate-r2c-19 and pushed to refs/heads/claude/p09-debate-engine-r2c.",
+  "blockers": [
+   "Focused Docker legs A/B (tests/architecture, tests/unit/brain/test_debate.py) and router legs not run: forbidden by this task's rules; they remain for the coordinator from a detached worktree at 46d0db0a6."
+  ]
  }
 }

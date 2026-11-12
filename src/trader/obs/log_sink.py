@@ -94,12 +94,24 @@ class RedactingLogHandler(logging.Handler):
         """Format the whole record (arguments, ``exc_info``, ``stack_info``) for ``writer``."""
         super().__init__(level)
         self._writer = writer
+        self._owner: CoreLogSinks | None = None
         self.setFormatter(logging.Formatter(_LOG_FORMAT))
 
     @property
     def writer(self) -> RedactingWriter:
         """The writer this handler sends its text to."""
         return self._writer
+
+    @property
+    def owner(self) -> "CoreLogSinks | None":
+        """The installation this handler belongs to; ``None`` for a handler built alone."""
+        return self._owner
+
+    def adopt(self, owner: "CoreLogSinks") -> None:
+        """Record the one installation this handler belongs to."""
+        if self._owner is not None or self not in (owner.root_handler, owner.last_resort):
+            raise ValueError("a handler belongs to the one installation that holds it")
+        self._owner = owner
 
     def emit(self, record: logging.LogRecord) -> None:
         """Write one record; never call ``handleError``, which prints the raw record."""
@@ -162,7 +174,7 @@ def _build(writer: RedactingWriter) -> CoreLogSinks:
 
         writer.write(text)
 
-    return CoreLogSinks(
+    sinks = CoreLogSinks(
         writer=writer,
         root_handler=RedactingLogHandler(writer),
         last_resort=RedactingLogHandler(writer),
@@ -170,10 +182,23 @@ def _build(writer: RedactingWriter) -> CoreLogSinks:
         thread_excepthook=thread_excepthook,
         unraisablehook=unraisablehook,
     )
+    sinks.root_handler.adopt(sinks)
+    sinks.last_resort.adopt(sinks)
+    return sinks
 
 
 _install_lock: Final = threading.Lock()
-_installed: CoreLogSinks | None = None
+
+
+def installed_core_log_sinks() -> CoreLogSinks | None:
+    """The installation whose handler is on the root logger or is ``logging.lastResort``.
+
+    The process state itself is the record: this module keeps no mutable global.
+    """
+    for handler in (*logging.getLogger().handlers, logging.lastResort):
+        if type(handler) is RedactingLogHandler and handler.owner is not None:
+            return handler.owner
+    return None
 
 
 def install_core_log_sinks(stream: TextIO) -> CoreLogSinks:
@@ -184,9 +209,8 @@ def install_core_log_sinks(stream: TextIO) -> CoreLogSinks:
     ``threading.excepthook`` and ``sys.unraisablehook``. A repeated call with the same stream
     returns the same sinks and adds nothing; a call with another stream is refused.
     """
-    global _installed  # noqa: PLW0603 -- One process-wide installation.
     with _install_lock:
-        sinks = _installed
+        sinks = installed_core_log_sinks()
         if sinks is None:
             sinks = _build(RedactingWriter(stream))
         elif sinks.writer.stream is not stream:
@@ -197,5 +221,4 @@ def install_core_log_sinks(stream: TextIO) -> CoreLogSinks:
         sys.excepthook = sinks.excepthook
         threading.excepthook = sinks.thread_excepthook
         sys.unraisablehook = sinks.unraisablehook
-        _installed = sinks
         return sinks

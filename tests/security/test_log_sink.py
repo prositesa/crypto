@@ -21,13 +21,14 @@ from tests.conftest import PROJECT_ROOT
 from tests.security.test_secret_sinks import CANARIES
 from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader.admin.vault.scrub import Masker
-from trader.obs import log_sink, sink_scanner
+from trader.obs import sink_scanner
 from trader.obs.log_sink import (
     WITHHELD_LINE,
     CoreLogSinks,
     RedactingLogHandler,
     RedactingWriter,
     install_core_log_sinks,
+    installed_core_log_sinks,
 )
 from trader.obs.sink_scanner import REDACTED
 
@@ -78,13 +79,13 @@ class _Stream(io.StringIO):
 
 
 @pytest.fixture
-def stream(monkeypatch: pytest.MonkeyPatch) -> Iterator[_Stream]:
+def stream() -> Iterator[_Stream]:
     """A fresh stream; root handlers, lastResort and the three hooks are restored exactly."""
     root = logging.getLogger()
     handlers = list(root.handlers)
     last_resort = logging.lastResort
     hooks = (sys.excepthook, threading.excepthook, sys.unraisablehook)
-    monkeypatch.setattr(log_sink, "_installed", None)
+    assert installed_core_log_sinks() is None
     try:
         yield _Stream()
     finally:
@@ -359,6 +360,25 @@ def test_install_is_idempotent_and_refuses_another_stream(stream: _Stream) -> No
     assert stream.writes == ["WARNING p18.log_sink.test: value plain end\n"]
 
 
+def test_the_installation_is_found_from_the_process_state_alone(stream: _Stream) -> None:
+    lone = RedactingLogHandler(RedactingWriter(stream))
+    logging.getLogger().addHandler(lone)
+    assert lone.owner is None
+    assert installed_core_log_sinks() is None
+    sinks = install_core_log_sinks(stream)
+    assert installed_core_log_sinks() is sinks
+    assert sinks.root_handler.owner is sinks
+    assert sinks.last_resort.owner is sinks
+    with pytest.raises(ValueError, match="one installation"):
+        sinks.root_handler.adopt(sinks)
+    with pytest.raises(ValueError, match="one installation"):
+        lone.adopt(sinks)
+    logging.getLogger().removeHandler(sinks.root_handler)
+    assert installed_core_log_sinks() is sinks
+    logging.lastResort = None
+    assert installed_core_log_sinks() is None
+
+
 def test_a_repeated_install_puts_back_a_hook_something_else_replaced(
     stream: _Stream,
 ) -> None:
@@ -392,14 +412,12 @@ def test_the_fixture_restores_the_process_state_exactly() -> None:
         threading.excepthook,
         sys.unraisablehook,
     )
-    patch = pytest.MonkeyPatch()
-    generator = stream.__wrapped__(patch)  # type: ignore[attr-defined]
+    generator = stream.__wrapped__()  # type: ignore[attr-defined]
     sinks = install_core_log_sinks(next(generator))
     assert sinks.root_handler in root.handlers
     assert sys.excepthook is sinks.excepthook
     with pytest.raises(StopIteration):
         next(generator)
-    patch.undo()
     after = (
         list(root.handlers),
         logging.lastResort,
@@ -410,7 +428,7 @@ def test_the_fixture_restores_the_process_state_exactly() -> None:
     assert len(after[0]) == len(before[0])
     assert all(left is right for left, right in zip(after[0], before[0], strict=True))
     assert all(left is right for left, right in zip(after[1:], before[1:], strict=True))
-    assert log_sink._installed is None
+    assert installed_core_log_sinks() is None
     assert not any(type(handler) is RedactingLogHandler for handler in root.handlers)
 
 

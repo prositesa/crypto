@@ -196,7 +196,7 @@ index c20110dc4..c4a1e197c 100644
      version_id: str
      from_stage: Stage
 diff --git a/tests/unit/promo/test_promo_desk.py b/tests/unit/promo/test_promo_desk.py
-index 6edb1677b..b25cfc161 100644
+index 6edb1677b..3becc6eef 100644
 --- a/tests/unit/promo/test_promo_desk.py
 +++ b/tests/unit/promo/test_promo_desk.py
 @@ -15,6 +15,14 @@ at the first evaluation after release), the millisecond time bridge at its bound
@@ -230,7 +230,7 @@ index 6edb1677b..b25cfc161 100644
 +    refused = {**PAPER_FIELDS, "evidence_snapshot_id": f"evs_{first}{SNAPSHOT_TAIL}"}
 +    records = [evaluate_promotion(_request(evidence_snapshot_id=sid)) for sid in accepted]
 +
-+    assert SNAPSHOT == accepted[0]
++    assert accepted[0] == SNAPSHOT
 +    assert [record.evidence_snapshot_id for record in records] == accepted
 +    with pytest.raises(DeskError) as error:
 +        PromotionRequest(**refused)
@@ -611,7 +611,7 @@ index 6edb1677b..b25cfc161 100644
  MUTANTS: Final[Mapping[str, tuple[tuple[str, str], ...]]] = {
      "lm24_vs_champion_dropped": (DECISION_HOLD_DROPPED, MOVE_GUARD_DROPPED),
      "lm24_decision_only": (DECISION_HOLD_DROPPED,),
-@@ -1067,13 +1380,40 @@ MUTANTS: Final[Mapping[str, tuple[tuple[str, str], ...]]] = {
+@@ -1067,13 +1380,45 @@ MUTANTS: Final[Mapping[str, tuple[tuple[str, str], ...]]] = {
              "",
          ),
      ),
@@ -631,7 +631,9 @@ index 6edb1677b..b25cfc161 100644
 +        E_VALUES_VERSION_UNCHECKED,
 +        E_VALUE_CALL_REMOVED,
 +    ),
-+    "e_value_sign_strict": (("value.is_finite() and value >= 0", "value.is_finite() and value > 0"),),
++    "e_value_sign_strict": (
++        ("value.is_finite() and value >= 0", "value.is_finite() and value > 0"),
++    ),
 +    "timing_pins_unchecked": (
 +        ("return not pinned or (last is not None and max(pinned) <= last)", "return True"),
 +    ),
@@ -647,13 +649,16 @@ index 6edb1677b..b25cfc161 100644
 +        ),
 +    ),
 +    "not_applied_unrequired": (
-+        ("        required=True,\n", "        required=row.outcome is not RowOutcome.NOT_APPLIED,\n"),
++        (
++            "        required=True,\n",
++            "        required=row.outcome is not RowOutcome.NOT_APPLIED,\n",
++        ),
 +    ),
 +    "held_check_hoisted": (HELD_CHECK_IN_MOVE, HELD_CHECK_BEFORE_DECIDE),
  }
  """Each mutant: its exact source replacements. Every snippet occurs once in the module."""
  
-@@ -1453,6 +1793,206 @@ def test_the_stage_check_removed_leaves_only_the_ladder_s_refusal(
+@@ -1453,6 +1798,206 @@ def test_the_stage_check_removed_leaves_only_the_ladder_s_refusal(
      assert skipped.move_refusals == (MoveRefusal.STAGE_SKIP,)
  
  

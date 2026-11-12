@@ -32,7 +32,7 @@ index 4b4bdbbbc..4459be667 100644
  
  # ---------------------------------------------------------------------------------------------
 diff --git a/tests/unit/trigger/oracles/fraction_eval.py b/tests/unit/trigger/oracles/fraction_eval.py
-index 130f475ce..d62751919 100644
+index 130f475ce..bb3805f55 100644
 --- a/tests/unit/trigger/oracles/fraction_eval.py
 +++ b/tests/unit/trigger/oracles/fraction_eval.py
 @@ -73,6 +73,27 @@ here from the amendment's text, not from the product:
@@ -130,10 +130,10 @@ index 130f475ce..d62751919 100644
 -            self.exact_facts[ev.symbol, ev.name] = ev.exact
 -            self.fact_units[ev.symbol, ev.name] = ev.unit
 +        if t == "fact":
-+            key = (ev.symbol, ev.name, ev.tf or "NONE", ev.window_s)
-+            self.facts[key] = (ev.E, dec(ev.value))
-+            self.exact_facts[key] = ev.exact
-+            self.fact_units[key] = ev.unit
++            held = (ev.symbol, ev.name, ev.tf or "NONE", ev.window_s)
++            self.facts[held] = (ev.E, dec(ev.value))
++            self.exact_facts[held] = ev.exact
++            self.fact_units[held] = ev.unit
 +            return {"*"} if ev.symbol == "GLOBAL" else {ev.symbol}
 +        if t in {"state", "guard"}:
 +            self.states[ev.symbol, ev.name, ev.tf or "NONE"] = (ev.E, ev.value)
@@ -321,9 +321,18 @@ index 9968ca9ab..52dc92232 100644
          scope = CELL_SCOPE_PREFIX + event.symbol
          return GuardUpdate(*head, scope, GuardName.DATA_OK, event.value == "ON")
 diff --git a/tests/unit/trigger/support/events.py b/tests/unit/trigger/support/events.py
-index 52110fcdd..ba2b299cb 100644
+index 52110fcdd..7a04559e4 100644
 --- a/tests/unit/trigger/support/events.py
 +++ b/tests/unit/trigger/support/events.py
+@@ -100,7 +100,7 @@ class Stream:
+         self.events.append(row)
+         return self
+ 
+-    def fact(
++    def fact(  # noqa: PLR0913 - a fact's fields and its two coordinates, keyword-only
+         self,
+         e: int,
+         name: str,
 @@ -109,18 +109,34 @@ class Stream:
          symbol: str = SYMBOL,
          exact: bool = False,
@@ -366,10 +375,10 @@ index 52110fcdd..ba2b299cb 100644
  
 diff --git a/tests/unit/trigger/test_state_frames.py b/tests/unit/trigger/test_state_frames.py
 new file mode 100644
-index 000000000..18846989c
+index 000000000..a5cc9cc3b
 --- /dev/null
 +++ b/tests/unit/trigger/test_state_frames.py
-@@ -0,0 +1,369 @@
+@@ -0,0 +1,377 @@
 +"""States and facts at their coordinates, product and oracle side by side (task OP6-R, round 5).
 +
 +The product keys a state by (scope, kind, tf) and a fact by (scope, name, tf, window_s) and reads
@@ -399,12 +408,20 @@ index 000000000..18846989c
 +* M6 ``>`` for ``>=`` at the age edge (a row exactly its max age old read as stale): every age
 +  row ending in ``_at``.
 +* M7 the bridge publishing every fact at NONE/0 and every state at NONE: the S5 rows
-+  ``down_1h``, ``up_1h`` and ``inside_1h`` (the product reads nothing at 1h and suspends), the
-+  S3 row ``range_1h``, the S7 row ``true_5m``, every V7 and P5 row and the age rows ``s5_1h_at``,
-+  ``s7_5m_at`` and ``s3_4h_at``.
++  ``down_1h``, ``up_1h``, ``inside_1h`` and ``up_1h_then_down_4h`` (the product reads nothing
++  at 1h and suspends), both S3 rows, the S7 rows ``true_5m`` and ``false_5m``, the V7 rows
++  ``80_at_300_20_at_3600`` and ``20_at_300_80_at_3600``, both P5 rows, the age rows
++  ``s5_1h_at``, ``s7_5m_at`` and ``s3_4h_at``, and
++  ``test_an_invalidation_s5_past_its_age_suspends[republished]``.
 +* M8 a numeric state (S10) read at the fact age (60 s): the age row ``s10_none_at``.
 +* M9 S1/S2 read at the state age of their frame (2 h): the age row ``s2_none_past``.
 +* M10 bars keyed without their timeframe: ``test_v1_reads_the_bars_of_its_own_timeframe[1m]``.
++* M11 the age check dropped (a state never ages): every age row ending in ``_past`` and
++  ``test_an_invalidation_s5_past_its_age_suspends[stale]``.
++* M12 a newer row not replacing the older one at its key:
++  ``test_an_invalidation_s5_past_its_age_suspends[republished]``.
++* M13 the V1 window counted in 1m bars whatever its tf (5 bars, ratio 9000 / 5000 = 1.8):
++  ``test_v1_reads_the_bars_of_its_own_timeframe[5m]``.
 +
 +Not restated here: the product's bar-series age (a series whose newest closed bar is older than
 +one bar plus the grace is UNKNOWN, plan_eval.py ``_Pass.bars``). The plan gives a bar series no

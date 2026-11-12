@@ -1,4 +1,72 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
+From e0211fdc8b7ea4d28dc8d3aa06acaac3ac4c8bc5 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Fri, 13 Nov 2026 01:28:52 +0300
+Subject: [PATCH] fix(p15): LE12 ingest binds the gate policy to the core and
+ states what acceptance proves
+
+Review round 5 of claude/p15-retune-ingest-r5a, two MAJOR findings.
+
+Finding 1 (gate policy chosen by the Lab file). Measured cause, read from the source at
+e4d5b2f0a: _policy() built RetuneGatePolicy from the file's "policy" object and
+ingest_study_result passed that record to reduce_study; nothing compared pbo_max,
+min_pbo_candidates or paired_lcb_above with the core's settings (only stress_multiple met the
+plan design inside reduce_study). The old test a_genuine_file_is_accepted_as_its_result accepted
+OTHER_RESULT, written under pbo_max 0.19, for the same plan, which shows it. Fix:
+- ingest_study_result takes a required keyword-only policy: RetuneGatePolicy, the core's own
+  settings, checked by exact type (TypeError otherwise).
+- The file's policy is still read with its key set and its record. A new step 7 (_check_policy)
+  refuses a file whose policy is not equal to the core's, before the producer runs, with one
+  RetuneIngestError naming the fields that differ.
+- reduce_study now runs with the core's policy, so the byte equality also checks the policy text
+  of the file, and the returned result holds the core's policy record itself.
+- New control a_policy_that_is_not_the_cores_is_refused: a self-consistent forgery (the real
+  producer under pbo_max 1, min_pbo_candidates 1, PBO 0.9 over one candidate, under its own
+  content id) admits candidates, the core's gate admits none of the same numbers, and the ingest
+  refuses it; OTHER_RESULT under the core policy is refused; each policy field changed alone is
+  refused; the forged bytes under a core holding the forger's policy are accepted (adjacent).
+  Mutants: policy-not_compared, policy-from_the_file (drops the comparison and passes the parsed
+  policy to reduce_study), policy-one_field_compared. The genuine control now pins
+  ingested.policy is the core's record (also for an equal record spelled otherwise); mutant
+  genuine-reduced_with_the_written_policy. Argument types: LoosePolicy, None and dict refused;
+  mutant types-any_policy. Step order: inputs before policy, policy before the reduction;
+  mutant order-reduction_before_policy. The reduction stress control passes a core policy at
+  stress 3 so the reduction still refuses it.
+  This changes the slice signature (the slice text parsed study and policy from the file and
+  passed both to reduce_study): lane-owner decision needed before merge.
+
+Finding 2 (docstring claimed more than the module checks). Measured cause, read from the
+docstring at e4d5b2f0a: line 1 "authenticated by running its producer again", lines 13-14 "never
+takes the word of that file for anything the gate decides", and the C8 / BundleIngest "recompute"
+cited as if done here, while J, paired LCB, cost multiples, the LAB/DSR judgement, PBO, NO_EDGE
+and candidate_count are taken from the file as written and the result_id is an unkeyed content
+hash. Fix: the docstring now says "checked against its producer"; names only the gate's answer
+(outcomes, proposals, plateau scores, changes, is_status_quo) and the core's policy as not taken
+from the file; states what acceptance establishes (the producer's canonical answer to the
+inputs the bytes state, for this plan, lineage, roster, grid and the core's policy; the id proves
+no origin) and what it does not (those numbers are Lab-reported DATA, not recomputed); records
+the C8 / BundleIngest recompute of DSR and PBO as OPEN, owned by a later slice; adds decision 6
+(the policy is the core's). docstring_records_the_decisions pins each corrected sentence and
+refuses the two old claims, with one mutant each (15 new doc mutants).
+
+Imports from trader_domain (r4b LRT-1 DOMAIN_NAMES cross-impact), unchanged by this fix:
+canonical_json {CanonicalJsonError, canonical_bytes, loads_strict}; lab_retune_gate
+{LabJudgement, LabVerdict, RetuneGatePolicy, StudyNumbers}; lab_retune_grid {RetuneGrid};
+lab_retune_plan {RetuneStudyPlan}; lab_retune_study {CandidateEvaluation, Evaluation,
+EvaluationFailure, RetuneStudyResult, reduce_study}. Added stdlib name: dataclasses.fields.
+
+Host result: no test was run on this Windows host (lesson 82). Static text check only: every
+module and text mutant anchor occurs exactly once in the module source and every mutated source
+compiles; every docstring pin occurs once in the flattened docstring. The pre-gate runs on this
+committed tree. Tests in tests/unit/domain/test_lab_retune_ingest.py: UNRUN-PENDING-LINUX.
+HANDOFF note owed by the coordinator (docs/HANDOFF.md is outside this fixer's files): the C8 /
+BundleIngest recompute of DSR and PBO on ingest is OPEN for a later slice.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/lab_retune_ingest.py      | 111 +++++--
+ tests/unit/domain/test_lab_retune_ingest.py | 337 ++++++++++++++++++--
+ 2 files changed, 394 insertions(+), 54 deletions(-)
+
 diff --git a/src/trader_domain/lab_retune_ingest.py b/src/trader_domain/lab_retune_ingest.py
 index ea09c1294..8ebecf968 100644
 --- a/src/trader_domain/lab_retune_ingest.py
@@ -718,3 +786,6 @@ index a0b0971fa..5349f714c 100644
      assert canonical_bytes(loads_strict(GENUINE)) == GENUINE
      assert len(GENUINE) < BOUND
      payload = _payload()
+-- 
+2.56.0.windows.3
+

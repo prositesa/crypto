@@ -21,7 +21,12 @@ Rules (each one its own refusal, reported in the canonical order of ``AdmissionR
   scopes at most 30% of trailing-7-day trades; one LOOSEN in flight per scope, overlapping
   scopes serialised;
 * the LOOSEN evidence: a passed S1 study whose e-value reached 1/alpha_j, with enough paired
-  EPISODES (never trades, LM07), twice the floor when ESTIMATE features carry it.
+  EPISODES (the verdict's n_eff, never trades, LM07), twice the floor when ESTIMATE features
+  carry it. The verdict is bound to the gate it claims: its min_obs must be the floor its own
+  estimate share implies under ``gate``, its N_EFF_BELOW_FLOOR and NO_DISCOVERY refusals must
+  agree with its measured n_eff and e-value; an inconsistent verdict is refused as DATA error.
+* the quarantine verdict is re-derived from its measured rollback count; a flag that disagrees
+  with the count is refused as an inconsistent verdict, never trusted.
 TIGHTEN has no cooldown, cap, hold or evidence rule; only the step caps apply to it.
 
 Fail closed: a fact the rule needs that is absent (None) refuses that rule and is listed in
@@ -49,11 +54,16 @@ from trader_domain.learn_gate import (
     ESTIMATE_FLOOR_MULTIPLE,
     ESTIMATE_MAJORITY,
     GatePolicy,
+    GateRefusal,
     StudyVerdict,
     next_variants,
 )
-from trader_domain.learn_records import LearningRawDecimal, Share
-from trader_domain.learn_rollback import QUARANTINE_WINDOW_NS, QuarantineVerdict
+from trader_domain.learn_records import LearningRawDecimal, LearningRecordDecimal, Share
+from trader_domain.learn_rollback import (
+    QUARANTINE_ROLLBACKS,
+    QUARANTINE_WINDOW_NS,
+    QuarantineVerdict,
+)
 from trader_domain.learn_seq import ELondBudget
 from trader_domain.learn_stats import quantize
 from trader_domain.learn_vocab import Direction
@@ -232,7 +242,8 @@ class AdmissionVerdict(LabModel):
     """The refusals caused by an absent fact (a subset of ``refusals``)."""
     retire_lineage: StrictBool
     setbacks_in_window: Nanoseconds
-    episodes: Nanoseconds | None
+    episodes: Annotated[LearningRecordDecimal, Field(ge=0)] | None
+    """The paired episodes of the S1 study (its n_eff); None for a TIGHTEN or unknown."""
     episode_floor: Count | None
 
     @model_validator(mode="after")
@@ -348,7 +359,13 @@ def _quarantined(verdict: QuarantineVerdict | None, vector: str, now_ns: int) ->
         0, now_ns - QUARANTINE_WINDOW_NS
     ):
         raise ValueError("the quarantine verdict belongs to another vector or time")
-    return verdict.quarantined
+    count, flag = verdict.rollbacks_in_window, verdict.quarantined
+    if type(count) is not int or count < 0 or type(flag) is not bool:
+        raise TypeError("the quarantine verdict holds a native count and flag")
+    quarantined = count >= QUARANTINE_ROLLBACKS
+    if flag is not quarantined:
+        raise ValueError("the quarantine verdict is inconsistent with its rollback count")
+    return quarantined
 
 
 def _setbacks_in_window(
@@ -428,9 +445,13 @@ def _in_flight(facts: AdmissionFacts, candidate: AdmissionCandidate) -> bool:
     )
 
 
-def _episodes(study: StudyVerdict, _facts: AdmissionFacts) -> int:
-    """The paired EPISODES of the study (LM07): never the scope's trade count."""
-    return study.n
+def _episodes(study: StudyVerdict, _facts: AdmissionFacts) -> LearningRecordDecimal | None:
+    """The paired EPISODES of the study, its n_eff (LM07): never the scope's trade count."""
+    return study.n_eff
+
+
+def _below_floor(episodes: LearningRecordDecimal | None, floor: int) -> bool:
+    return episodes is None or episodes < floor
 
 
 def _episode_floor(study: StudyVerdict, gate: GatePolicy) -> int:
@@ -439,9 +460,13 @@ def _episode_floor(study: StudyVerdict, gate: GatePolicy) -> int:
     return gate.s1_min_obs * (ESTIMATE_FLOOR_MULTIPLE if estimate else 1)
 
 
-def _discovered(study: StudyVerdict) -> bool:
+def _reached(study: StudyVerdict) -> bool:
     """E >= 1/alpha_j, read from the measured log e-value and its own threshold."""
-    return study.discovered and quantize(study.log_e) >= quantize(study.log_threshold)
+    return quantize(study.log_e) >= quantize(study.log_threshold)
+
+
+def _discovered(study: StudyVerdict) -> bool:
+    return study.discovered and _reached(study)
 
 
 def _study(study: StudyVerdict | None, gate: GatePolicy, now_ns: int) -> StudyVerdict | None:
@@ -452,6 +477,14 @@ def _study(study: StudyVerdict | None, gate: GatePolicy, now_ns: int) -> StudyVe
         raise ValueError("the S1 verdict was made under another gate policy")
     if checked.window_end_ns > now_ns:
         raise ValueError("the S1 verdict holds evidence after now")
+    if checked.min_obs != _episode_floor(checked, gate):
+        raise ValueError("the S1 verdict floor is inconsistent with its estimate share and gate")
+    if _below_floor(checked.n_eff, checked.min_obs) is not (
+        GateRefusal.N_EFF_BELOW_FLOOR in checked.refusals
+    ):
+        raise ValueError("the S1 verdict n_eff is inconsistent with its floor refusal")
+    if checked.discovered is not _reached(checked):
+        raise ValueError("the S1 verdict discovery is inconsistent with its e-value")
     return checked
 
 
@@ -492,7 +525,7 @@ def _loosen_rules(
         AdmissionRefusal.EPISODES_BELOW_FLOOR: (
             None
             if evidence is None
-            else _episodes(evidence, facts) < _episode_floor(evidence, gate)
+            else _below_floor(_episodes(evidence, facts), _episode_floor(evidence, gate))
         ),
     }
 

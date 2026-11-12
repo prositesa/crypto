@@ -3,14 +3,17 @@
 The golden is a LOOSEN that every rule admits; each case changes ONE input and asserts the
 exact refusal tuple (canonical order) and the exact ``unknown`` subset. Boundary neighbours
 (a value exactly at a cap or a cooldown end) are admitted, so a >= mutant of a > comparison is
-RED too. Named mutants (lesson 81, PLAN LE10 Mutations) replace one rule of the module and turn
-their golden RED: cooldown removed, rollback cooldown removed, loss hold removed, step cap
-removed, per-symbol LOOSEN accepted, LOOSEN without E >= 1/alpha_j accepted, LM07 (trades
-counted instead of episodes) and the K-variant cap removed.
+RED too. Named mutants (lesson 81, PLAN LE10 Mutations) replace one rule of the module and
+remove its refusal from a case that carries it: cooldown removed, rollback cooldown removed,
+loss hold removed, step cap removed, per-symbol LOOSEN accepted, LOOSEN without E >= 1/alpha_j
+accepted, the K-variant cap removed; LM07 (trades counted instead of episodes) refuses the
+golden that the healthy code admits.
 
-The S1 verdict comes from the real producer ``learn_gate.evaluate_study`` on the healthy study
-of test_learn_gate (120 paired episodes, discovered and passed); a case that needs a different
-window or an inconsistent e-value revalidates that DATA through StudyVerdict itself.
+Every S1 verdict that carries an evidence rule comes from the real producer
+``learn_gate.evaluate_study`` (test_learn_gate's study: 120 paired episodes, n_eff 120): the
+ESTIMATE floor, the episode floor and the missing discovery are measured, never forged. Only a
+window shift (the rollback cases) revalidates the healthy DATA through StudyVerdict; forged
+inconsistent verdicts appear only in the tests that prove they are refused.
 """
 
 from collections.abc import Callable
@@ -21,7 +24,7 @@ from typing import Any, Final
 import pytest
 from pydantic import ValidationError
 
-from tests.unit.learn.test_learn_gate import POLICY_VALUES, study, verdict
+from tests.unit.learn.test_learn_gate import POLICY_VALUES, policy, study, verdict
 from tests.unit.learn.test_learn_static import learn_modules
 from trader_domain import learn_admission
 from trader_domain.brain_pack import RegimeBucket
@@ -43,8 +46,13 @@ from trader_domain.learn_admission import (
     evaluate_admission,
     number_variants,
 )
-from trader_domain.learn_gate import GatePolicy, GateRefusal, StudyVerdict
-from trader_domain.learn_rollback import RollbackEvent, quarantine_after_rollbacks
+from trader_domain.learn_gate import GatePolicy, StudyVerdict
+from trader_domain.learn_rollback import (
+    QUARANTINE_WINDOW_NS,
+    QuarantineVerdict,
+    RollbackEvent,
+    quarantine_after_rollbacks,
+)
 from trader_domain.learn_seq import ELondBudget
 from trader_domain.learn_vocab import Direction
 
@@ -155,6 +163,18 @@ def study_with(**changes: Any) -> StudyVerdict:
     return StudyVerdict.model_validate(healthy_study().model_dump() | changes)
 
 
+@cache
+def estimate_study(s1_min_obs: int = POLICY_VALUES["s1_min_obs"]) -> StudyVerdict:
+    """The real producer's verdict of an ESTIMATE-carried LOOSEN (share 0.6: doubled floor)."""
+    return verdict(study(), estimate_share=D("0.6"), gate=policy(s1_min_obs=s1_min_obs))
+
+
+@cache
+def undiscovered_study() -> StudyVerdict:
+    """The real producer's verdict of a small edge: log E 0.75 < ln(1/alpha_j), NO_DISCOVERY."""
+    return verdict(study(d=lambda _: D("0.05")))
+
+
 def scope(lineage: str = LINEAGE, family: Any = PERP, regime: Any = UP) -> AdmissionScope:
     return AdmissionScope(lineage_id=lineage, family=family, regime_bucket=regime)
 
@@ -177,13 +197,14 @@ def admit(
     s1: Any = _ABSENT,
     quarantine: Any = _ABSENT,
     policy: AdmissionPolicy = POLICY,
+    gate: GatePolicy = GATE,
     **facts: Any,
 ) -> AdmissionVerdict:
     return evaluate_admission(
         cand or candidate(),
         AdmissionFacts(**(FACTS | facts)),
         policy=policy,
-        gate=GATE,
+        gate=gate,
         specs=SPECS,
         study=healthy_study() if s1 is _ABSENT else s1,
         quarantine=QUARANTINE_CLEAR if quarantine is _ABSENT else quarantine,
@@ -194,7 +215,8 @@ def test_the_golden_loosen_is_admitted() -> None:
     result = admit()
     assert result.direction is Direction.LOOSEN
     assert (result.admitted, result.refusals, result.unknown) == (True, (), ())
-    assert (result.episodes, result.episode_floor) == (120, 100)
+    assert healthy_study().n_eff == D("120.000000000000")
+    assert (result.episodes, result.episode_floor) == (healthy_study().n_eff, 100)
     assert (result.retire_lineage, result.setbacks_in_window) == (False, 0)
     assert result.policy_hash == POLICY.policy_hash
     assert tuple(AdmissionRefusal) == REFUSAL_ORDER
@@ -382,23 +404,29 @@ def _cases() -> list[Any]:
         _case(
             "study_not_passed",
             (R.STUDY_NOT_PASSED,),
-            s1=study_with(passed=False, refusals=(GateRefusal.DAYS_BELOW_FLOOR,), days=2),
+            s1=verdict(study(days=2)),
         ),
         _case(
             "e_below_threshold",
-            (R.NO_DISCOVERY,),
-            s1=study_with(log_e=D("2.995732273553")),
+            (R.STUDY_NOT_PASSED, R.NO_DISCOVERY),
+            s1=undiscovered_study(),
         ),
         _case(
             "estimate_carried_needs_twice",
-            (R.EPISODES_BELOW_FLOOR,),
-            s1=study_with(estimate_share=D("0.6")),
+            (R.STUDY_NOT_PASSED, R.EPISODES_BELOW_FLOOR),
+            s1=estimate_study(),
             scope_trades_since_loosen=500,
         ),
         _case(
+            "estimate_carried_one_above_floor",
+            (R.STUDY_NOT_PASSED, R.EPISODES_BELOW_FLOOR),
+            s1=estimate_study(61),
+            gate=policy(s1_min_obs=61),
+        ),
+        _case(
             "estimate_share_unknown",
-            (R.EPISODES_BELOW_FLOOR,),
-            s1=study_with(estimate_share=None),
+            (R.STUDY_NOT_PASSED, R.EPISODES_BELOW_FLOOR),
+            s1=verdict(study(), estimate_share=None),
         ),
         _case(
             "no_study",
@@ -496,7 +524,11 @@ def _boundaries() -> list[Any]:
             {"in_flight": (InFlightLoosen(candidate_ref="cand-1", scope=SCOPE),)},
             id="itself_in_flight",
         ),
-        pytest.param({"s1": study_with(estimate_share=D("0.5"))}, id="estimate_exactly_half"),
+        pytest.param({"s1": verdict(study(), estimate_share=D("0.5"))}, id="estimate_exactly_half"),
+        pytest.param(
+            {"s1": estimate_study(60), "gate": policy(s1_min_obs=60)},
+            id="estimate_carried_at_twice_the_floor",
+        ),
     ]
 
 
@@ -580,6 +612,7 @@ MUTANTS: Final = [
             "loosen_effects": (effect("chg-l", NOW - 8 * DAY_NS),),
             "scope_trades_since_loosen": 99,
         },
+        R.SCOPE_COOLDOWN,
         id="cooldown_removed",
     ),
     pytest.param(
@@ -589,58 +622,81 @@ MUTANTS: Final = [
             "setbacks": (setback("ROLLBACK", "chg-r", NOW - 13 * DAY_NS),),
             "s1": study_with(**LATER_STUDY),
         },
+        R.ROLLBACK_COOLDOWN,
         id="rollback_cooldown_removed",
     ),
-    pytest.param("_loss_hold", lambda *_: False, {"daily_latch": True}, id="loss_hold_removed"),
+    pytest.param(
+        "_loss_hold", lambda *_: False, {"daily_latch": True}, R.LOSS_HOLD, id="loss_hold_removed"
+    ),
     pytest.param(
         "_step_cap",
         lambda *_: False,
         {"cand": candidate(param(new="0.8"))},
+        R.STEP_CAP,
         id="step_cap_removed",
     ),
     pytest.param(
         "_per_symbol",
         lambda *_: False,
         {"cand": candidate(SymbolChange(symbol="BTCUSDT", old=D("0.5"), new=D(1), until_ns=NOW))},
+        R.PER_SYMBOL_LOOSEN,
         id="per_symbol_loosen_accepted",
     ),
     pytest.param(
         "_discovered",
         lambda *_: True,
-        {"s1": study_with(log_e=D("2.995732273553"))},
+        {"s1": undiscovered_study()},
+        R.NO_DISCOVERY,
         id="loosen_without_e_at_one_over_alpha_j",
-    ),
-    pytest.param(
-        "_episodes",
-        lambda _study, facts: facts.scope_trades_since_loosen,
-        {"s1": study_with(estimate_share=D("0.6")), "scope_trades_since_loosen": 500},
-        id="LM07_trades_counted_not_episodes",
     ),
     pytest.param(
         "_in_flight",
         lambda *_: False,
         {"in_flight": (InFlightLoosen(candidate_ref="cand-0", scope=SCOPE),)},
+        R.IN_FLIGHT,
         id="in_flight_serialisation_removed",
     ),
     pytest.param(
         "_quarantined",
         lambda *_: False,
         {"quarantine": None},
+        R.VECTOR_QUARANTINED,
         id="quarantine_unknown_read_as_clear",
     ),
 ]
 
 
-@pytest.mark.parametrize(("name", "replacement", "case"), MUTANTS)
+@pytest.mark.parametrize(("name", "replacement", "case", "rule"), MUTANTS)
 def test_named_mutant_turns_its_golden_red(
     monkeypatch: pytest.MonkeyPatch,
     name: str,
     replacement: Callable[..., Any],
     case: dict[str, Any],
+    rule: AdmissionRefusal,
 ) -> None:
+    """The healthy code refuses the case for ``rule``; the mutant drops exactly that refusal.
+    On consistent producer DATA a missing discovery also fails the study, so that mutant is RED
+    on its refusal, not on the admission flag."""
     healthy, mutated = _mutant_admits(monkeypatch, name, replacement, **case)
     assert healthy.admitted is False
-    assert mutated.admitted is True
+    assert rule in healthy.refusals
+    assert mutated.refusals == tuple(x for x in healthy.refusals if x is not rule)
+
+
+def test_lm07_trades_counted_instead_of_episodes_refuses_the_golden(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The golden's scope has 0 trades since its last LOOSEN but its study 120 paired episodes
+    (n_eff): the healthy code admits on episodes, the LM07 mutant refuses on trades."""
+    healthy, mutated = _mutant_admits(
+        monkeypatch,
+        "_episodes",
+        lambda _study, facts: D(facts.scope_trades_since_loosen),
+        scope_trades_since_loosen=0,
+    )
+    assert (healthy.admitted, healthy.episodes) == (True, D("120.000000000000"))
+    assert (mutated.admitted, mutated.refusals) == (False, (R.EPISODES_BELOW_FLOOR,))
+    assert mutated.episodes == D(0)
 
 
 # --- validation -----------------------------------------------------------------------------
@@ -680,6 +736,92 @@ def test_a_foreign_quarantine_or_study_is_refused() -> None:
         admit(s1=study_with(policy_hash="aa" * 32))
     with pytest.raises(ValueError, match=r"after now"):
         admit(s1=study_with(window_end_ns=NOW + 1))
+
+
+FORGED_STUDIES: Final = [
+    pytest.param(
+        {"estimate_share": D("0.6")},
+        "_episode_floor",
+        lambda study, _gate: study.min_obs,
+        r"floor is inconsistent",
+        id="estimate_carried_with_single_floor",
+    ),
+    pytest.param(
+        {"n_eff": D(50)},
+        "_below_floor",
+        lambda *_: False,
+        r"n_eff is inconsistent",
+        id="passed_below_its_floor",
+    ),
+    pytest.param(
+        {"n_eff": None},
+        "_below_floor",
+        lambda *_: False,
+        r"n_eff is inconsistent",
+        id="passed_with_unknown_n_eff",
+    ),
+    pytest.param(
+        {"log_e": D("2.995732273553")},
+        "_reached",
+        lambda *_: True,
+        r"discovery is inconsistent",
+        id="discovered_below_one_over_alpha_j",
+    ),
+]
+
+
+@pytest.mark.parametrize(("changes", "name", "replacement", "match"), FORGED_STUDIES)
+def test_a_forged_study_verdict_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+    changes: dict[str, Any],
+    name: str,
+    replacement: Callable[..., Any],
+    match: str,
+) -> None:
+    """A verdict the producer cannot emit (passed with an evidence claim its own numbers deny)
+    is refused; the mutant that drops that binding admits the forged verdict."""
+    forged = study_with(**changes)
+    with pytest.raises(ValueError, match=match):
+        admit(s1=forged)
+    monkeypatch.setattr(learn_admission, name, replacement)
+    assert admit(s1=forged).admitted is True
+
+
+def test_a_study_from_another_floor_is_refused() -> None:
+    """The healthy verdict (min_obs 100) is not the verdict of a gate whose floor is 110."""
+    with pytest.raises(ValueError, match=r"floor is inconsistent"):
+        admit(gate=policy(s1_min_obs=110))
+
+
+FORGED_QUARANTINES: Final = [
+    pytest.param(5, False, id="five_rollbacks_flagged_clear"),
+    pytest.param(1, True, id="one_rollback_flagged_quarantined"),
+]
+
+
+@pytest.mark.parametrize(("rollbacks", "flag"), FORGED_QUARANTINES)
+def test_a_forged_quarantine_verdict_is_refused(
+    monkeypatch: pytest.MonkeyPatch, rollbacks: int, flag: bool
+) -> None:
+    """The outcome is re-derived from the measured count; a mutant reading the flag alone
+    admits the forged clear verdict (or refuses the forged quarantined one)."""
+    forged = QuarantineVerdict(VECTOR, NOW - QUARANTINE_WINDOW_NS, rollbacks, flag)
+    with pytest.raises(ValueError, match=r"inconsistent with its rollback count"):
+        admit(quarantine=forged)
+    monkeypatch.setattr(learn_admission, "_quarantined", lambda verdict, *_: verdict.quarantined)
+    assert admit(quarantine=forged).admitted is not flag
+
+
+def test_a_quarantine_verdict_with_a_foreign_count_type_is_refused() -> None:
+    """A bool count is not a native int count, even though bool subclasses int."""
+    forged = QuarantineVerdict(
+        vector_hash=VECTOR,
+        window_start_ns=NOW - QUARANTINE_WINDOW_NS,
+        rollbacks_in_window=True,
+        quarantined=True,
+    )
+    with pytest.raises(TypeError, match=r"native count and flag"):
+        admit(quarantine=forged)
 
 
 def test_the_scope_overlap_is_symmetric_with_wildcards() -> None:

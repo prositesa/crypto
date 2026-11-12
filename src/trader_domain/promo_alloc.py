@@ -32,25 +32,28 @@ order.
 * In force (LR-47, INV-05). ``share_in_force(before, after, applied=..., flags=...)`` gives the
   placement and the c that apply after one evaluation. ``before`` is the view of the previous
   evaluation, under the policy in force then; a newly installed policy (a TIGHTEN or a raise)
-  goes only in ``after``. ``applied`` is the c in force before this evaluation, exactly as the
-  caller persisted it from the previous one (``ShareInForce.share``); it is never recomputed
-  from a placement. An ``applied`` that cannot be the c in force at ``before`` (not a
-  ``Decimal`` in ``(0, 1]``, above the c of ``before``, or other than 1 off the live tiers) is
-  refused (``INPUT``), so a ``before`` built under a newly installed TIGHTEN, whose c is below
-  the persisted ``applied``, is refused rather than read as a stale higher c. The placement in
-  force is the requested one, except that a held raise keeps the earlier one (a held promotion
-  keeps its stage, a held handover end keeps the handover). Its c under the requested policy
-  applies, except that while a loss event is active a version on a live tier keeps
-  ``min(applied, that c)``: c never rises inside the event, whether through a held raise, a
-  demotion into a tier with a larger cap or a later evaluation under a newly installed policy,
-  and the new c applies only at the first evaluation after the release. A lower c (a demotion,
-  a TIGHTEN, the start of a handover) applies at once and a demotion never waits. The result
-  says whether the move was held (``held``, verdict HOLD) and whether the loss-event clamp kept
-  c down (``clamped``, with ``unclamped_share``). The ``loss_event_inactive`` row is FAILED only
-  when the move is held, which is ``promo_gate``'s own meaning of that criterion
-  (``_graded(Criterion.LOSS_EVENT_INACTIVE, ok=not held)``): a clamp without a hold, such as a
-  demotion inside the event, leaves the row PASSED and stays auditable through ``clamped`` and
-  ``unclamped_share``.
+  goes only in ``after``. A held raise is not in force: ``before`` keeps the old policy until
+  the raise applies, so every evaluation inside the event is HOLD with ``loss_event_inactive``
+  FAILED (LR-47); a ``before`` under the raised policy while the raise waits is a caller error
+  this kernel cannot detect, which keeps c clamped and leaves the row PASSED. ``applied`` is the
+  c in force before this evaluation, exactly as the caller persisted it from the previous one
+  (``ShareInForce.share``); it is never recomputed from a placement. An ``applied`` that cannot
+  be the c in force at ``before`` (not a ``Decimal`` in ``(0, 1]``, above the c of ``before``,
+  or other than 1 off the live tiers) is refused (``INPUT``), so a ``before`` built under a
+  newly installed TIGHTEN, whose c is below the persisted ``applied``, is refused rather than
+  read as a stale higher c. The placement in force is the requested one, except that a held
+  raise keeps the earlier one (a held promotion keeps its stage, a held handover end keeps the
+  handover). Its c under the requested policy applies, except that while a loss event is active
+  a version on a live tier keeps ``min(applied, that c)``: c never rises inside the event,
+  whether through a held raise, a demotion into a tier with a larger cap or a later evaluation
+  under a newly installed policy, and the new c applies only at the first evaluation after the
+  release. A lower c (a demotion, a TIGHTEN, the start of a handover) applies at once and a
+  demotion never waits. The result says whether the move was held (``held``, verdict HOLD) and
+  whether the loss-event clamp kept c down (``clamped``, with ``unclamped_share``). The
+  ``loss_event_inactive`` row is FAILED only when the move is held, which is ``promo_gate``'s
+  own meaning of that criterion (``_graded(Criterion.LOSS_EVENT_INACTIVE, ok=not held)``): a
+  clamp without a hold, such as a demotion inside the event, leaves the row PASSED and stays
+  auditable through ``clamped`` and ``unclamped_share``.
 * Challengers. ``challenger_admission`` refuses a new challenger (``CAP``) when the active count
   is already ``promo.max_concurrent_challengers``.
 * Summed live share (LR-24, LR-A6). ``within_live_share_bound(shares, bound)`` checks the exact
@@ -221,6 +224,12 @@ class ShareView:
 
     As the ``before`` of ``share_in_force`` it is the view of the previous evaluation, under the
     policy in force then; a newly installed policy (a TIGHTEN or a raise) goes only in ``after``.
+    A held raise is not in force: the caller keeps the OLD policy in ``before`` until the raise
+    applies, so every evaluation inside the loss event is HOLD with ``loss_event_inactive``
+    FAILED, as LR-47 reads it. A ``before`` built under the raised policy while the raise waits
+    is a caller error that ``share_in_force`` cannot detect (``applied`` is at most the c of such
+    a ``before``): c stays clamped either way and only the row differs (PASSED, the move then
+    being no raise).
     """
 
     policy: AllocPolicy
@@ -372,10 +381,15 @@ def share_in_force(
     ``before`` is the view of the previous evaluation, under the policy in force then; a newly
     installed policy (a TIGHTEN or a raise) goes only in ``after``. A ``before`` built under a
     newly installed TIGHTEN that lowers this version's c, with the old c as ``applied``, is
-    refused (``INPUT``): that ``applied`` is above the c of such a ``before``. ``applied`` is the
-    c in force before this evaluation as the caller persisted it, never recomputed from
-    ``before``. The row is FAILED only when the move is held. Template 1.00 / 1.00 / 0.5 with a
-    daily latch: the Champion at
+    refused (``INPUT``): that ``applied`` is above the c of such a ``before``. A held raise is
+    not in force: the caller keeps the OLD policy in ``before`` until the raise applies, so every
+    evaluation inside the loss event is HOLD with ``loss_event_inactive`` FAILED, as LR-47 reads
+    it, and the new c applies at the first evaluation after the release. A ``before`` built under
+    the raised policy while the raise waits is a caller error this function cannot detect
+    (``applied`` is at most the c of such a ``before``): c stays clamped either way and only the
+    row differs (PASSED, the move then being no raise). ``applied`` is the c in force before this
+    evaluation as the caller persisted it, never recomputed from ``before``. The row is FAILED
+    only when the move is held. Template 1.00 / 1.00 / 0.5 with a daily latch: the Champion at
     FULL_LIVE in handover (c 0.5) demoted to CONTROLLED_LIVE (cap 1.00) is at CONTROLLED_LIVE at
     once with c 0.5, and every later evaluation inside the same event keeps c 0.5 because the
     caller passes 0.5 back as ``applied``; c 1.00 applies at the first evaluation after release.

@@ -11,7 +11,7 @@ Two readings of this module are not in the LR-32 table and wait for an owner dec
 module docstring): the ``noworse_metrics`` members cannot be waived (M§37), and the approval tap
 ``promo.require_user_approval`` has an ORDERED row with ON as the tightest member.
 
-Tests added or changed in rounds r3a and r4a are UNRUN-PENDING-LINUX: no test runs on the
+Tests added or changed in rounds r3a, r4a and r5b are UNRUN-PENDING-LINUX: no test runs on the
 Windows host.
 """
 
@@ -128,7 +128,8 @@ FALLS_CRITERIA = (
 # LOOSEN when the value rises (register rows 2, 4 and 5).
 RISES_PLAIN = (
     # 8.3 gives the no-worse veto ONE margin ("at margin 0.10 relative"), register row 2: a
-    # number, not a criterion, so it is never waived (its members are, row 9)
+    # number, not a criterion, so it is never waived (its members cannot be waived either:
+    # M§37; register row 9 removal only)
     "promo.gate.vs_champion.noworse_metrics",
     "promo.tail_q",
     INT_KEY,
@@ -1211,8 +1212,11 @@ def test_a_waiver_refusal_counts_only_for_the_key_it_names() -> None:
     waiver in the policy (``min_trades`` NOT_REQUIRED, read first), probing the waivable
     ``max_drawdown_fraction`` raises a refusal that names ``min_trades``: the checked helper fails
     the test, where the helper of 23cd45a75 (any ``WaiverRefusedError`` counted) classed the
-    waivable key as refused. Mutant: the ``error.key`` check removed (the helper then returns
-    True and the ``pytest.fail`` expectation below turns RED)."""
+    waivable key as refused. Mutants: the ``pytest.fail`` guard removed (the helper then
+    silently returns ``named == key``, False for the foreign key, so the
+    ``pytest.raises(pytest.fail.Exception)`` expectation below turns RED); the helper of
+    23cd45a75 put back (any ``WaiverRefusedError`` returns True without ``pytest.fail``: the same
+    expectation turns RED)."""
     gate = Gate.PAPER_TO_SHADOW
     protected = "promo.gate.paper_to_shadow.min_trades"
     probed = "promo.gate.paper_to_shadow.max_drawdown_fraction"

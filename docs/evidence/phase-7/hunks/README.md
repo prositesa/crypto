@@ -30,12 +30,16 @@ The base is the `origin/main` commit at build time. It moved twice during the bu
 through HANDOFF or docs-only commits, and the target blob stayed `4286f1cc` throughout. The
 measured commits are `81162dc26` (the task's measurement), `d8243a266` (the scratch worktree) and
 `6485e752e` (the last re-measure). Both patches also pass `git apply --check` on `6485e752e` and on
-the lane head `095e090c4`.
+the lane head `095e090c4`. The round-4 fix (named isolation mutant, below) re-measured `origin/main`
+at `cd6b0db55`: it differs from `6485e752e` only in `docs/HANDOFF.md` and
+`docs/spec/readme-answers.md`, and the target blob is still `4286f1cc`.
 
-Applied results on `d8243a266` (`git hash-object`):
-- `deploy/router/trader_release.py`: blob `09466b83c0476590e0a2f283e903f191acfe19be`, 1083 lines.
-- `tests/unit/deploy/test_release_tool_cli.py`: blob `b7eed2211174d8636a4e5d545626f976175625f7`,
-  450 lines.
+Applied results (`git apply --cached` into a temporary index, then `git ls-files -s`), the same on
+`d8243a266` and `cd6b0db55`:
+- `deploy/router/trader_release.py`: blob `09466b83c0476590e0a2f283e903f191acfe19be`, 1083 lines
+  (patch unchanged by the fix).
+- `tests/unit/deploy/test_release_tool_cli.py`: blob `c7cd149eefad3e81005ced0f225295ea9fd68691`,
+  463 lines. The first version, blob `b7eed2211`, 450 lines, named a mutant that did not bite.
 
 ### Open branches that change `deploy/router/trader_release.py`
 
@@ -152,8 +156,32 @@ Source references are to `origin/main` `d8243a266` unless they say "applied".
    This fact comes from reading the source. The Linux tests that assert it are UNRUN-PENDING-LINUX:
    `test_intake_is_invisible_to_release_records_listing_and_have`,
    `test_release_install_and_listing_are_unchanged_beside_an_intake` and
-   `test_main_status_and_list_outputs_are_unchanged_by_an_intake`. Each names the mutant
-   `CLI_INTAKE = "0cli-intake"`.
+   `test_main_status_and_list_outputs_are_unchanged_by_an_intake`.
+
+   Each names the mutant `CLI_INTAKE = "0cli_intake"` (test constant `MUTANT_INTAKE`). Traced
+   through the source, not run:
+   - `_VERSION` allows `_`, and `_NAME` (`release_manifest.py` line 52) allows `_`, so
+     `_version("0cli_intake")` returns the name and `Directory.create` accepts it. `cli_install`
+     still writes the intake under it.
+   - `_records` then reaches `root.child(name, group=root.group)` and `_record(candidate)`
+     (lines 495-509). `_record`'s first step reads `_RECEIPT`, `receipt.json` (lines 49 and 445).
+     The intake has no receipt, so `os.open` raises `FileNotFoundError`.
+   - `_records`, `listing()`, `have()` and `install()` (through `_find`, before any stage is
+     created) therefore raise instead of returning. `main()` status and list take the `OSError`
+     handler (lines 881-883), print `RELEASE_COMMAND_REFUSED` and return 78.
+
+   This is the same path the existing `empty-version` row of
+   `test_empty_stage_recovery_never_masks_other_unqualified_release_directories`
+   (`test_release_tool.py` lines 576-598) shows for a receipt-less version directory `1.2.3`.
+   The isolation test also asserts, as a precondition, that `_version(MUTANT_INTAKE)` returns the
+   name, so the control fails loudly if the grammar ever stops accepting the mutant.
+
+   Correction (round-4 review): the first version named `CLI_INTAKE = "0cli-intake"`. That is no
+   mutant of this property. `_VERSION` has no hyphen, so `_version` still raises `BundleError` and
+   `_records` still skips the name. Under it, both rows of the main status and list control stay
+   GREEN, and the isolation test turned RED only through its literal `"cli-intake" in
+   root.names()` precondition. That precondition now reads `release.CLI_INTAKE`, so the named
+   mutant reaches the `_records` line.
 3. **One entry of the bound.** `Directory.names()` refuses more than `MAX_RECORDS` (256) entries
    per directory (lines 370-378). The intake takes one entry of `/data/releases`, as
    `.transaction` already does.
@@ -181,13 +209,23 @@ Source references are to `origin/main` `d8243a266` unless they say "applied".
 ## Host verification of this slice (static only)
 
 - `git apply --check -v` of both patches on a detached `d8243a266` scratch worktree: OK. After
-  `git apply`, the files hash to the blobs above.
+  `git apply`, the files hashed to `09466b83` and the first test version `b7eed2211`.
 - `git apply --cached --check` on `6485e752e` (main), on `095e090c4` (lane head) and on the 11
   branches above: rc=0 everywhere.
 - ruff 0.16.10 `check` and `format --check` on both applied files: clean. mypy 2.4.0 `--strict`
   (run with `--cache-dir=nul`) on both applied files: no issues in 2 source files. The same check on
   the 3 existing importers: no issues.
 - `pregate.py --check-controls` on the new test file: `CONTROLS-CHECK GREEN 0`.
+- Round-4 fix, test patch only (the `trader_release.py` patch is byte-identical): the harness
+  allows git only in the lane worktree, so each check used a temporary index there.
+  - `git apply --cached --check -v` of both patches on `cd6b0db55` (main) and on `095e090c4`
+    (lane head): OK. Applied, the files are the blobs above.
+  - The 11 branches: each still holds `trader_release.py` blob `4286f1cc`, the same as main, and
+    `git cat-file --batch-check` shows `tests/unit/deploy/test_release_tool_cli.py` missing on
+    each. So the result on each branch equals main's.
+  - ruff 0.16.10 `check --no-cache` and `format --no-cache --check` on both applied files: clean.
+    mypy 2.4.0 `--strict --cache-dir=nul`: no issues in 2 source files.
+    `pregate.py --check-controls`: `CONTROLS-CHECK GREEN 0`.
 - The Linux focused legs to run after applying, every test UNRUN-PENDING-LINUX:
   - `tests/unit/deploy/test_release_tool_cli.py`
   - `tests/unit/deploy/test_release_tool.py`
@@ -216,11 +254,14 @@ that turns it RED.
 | changed stored bytes | the stored-bytes digest dropped |
 | record fields (8 rows) | each record clause dropped |
 | member and link guards (3 rows) | the member-name check dropped; `follow_symlinks=True`; the `st_nlink` check dropped |
-| `_records`, listing and `have` isolation | `CLI_INTAKE = "0cli-intake"` |
-| release install beside an intake | (no mutant named) |
+| `_records`, listing and `have` isolation | `CLI_INTAKE = "0cli_intake"`: `_records` opens it as a release and `_record`'s read of the absent `receipt.json` raises `FileNotFoundError` |
+| release install beside an intake | `CLI_INTAKE = "0cli_intake"`: `install()`'s `_find` raises the same `FileNotFoundError` before any stage is created |
 | `cli-list` listing | the listing creates the intake; installed not UNKNOWN; a stage adopted |
 | foreign provider directory | the provider directory read without `_cli_provider` |
 | `main()` `cli-install` | the CLI_PENDING exit line or the `elif` dropped |
 | `main()` foreign envelope | the header comparison dropped |
 | `main()` `cli-list` | the `elif` dropped |
-| `main()` status and list unchanged | `CLI_INTAKE = "0cli-intake"` |
+| `main()` status and list unchanged | `CLI_INTAKE = "0cli_intake"`: `listing()` raises `FileNotFoundError`, and `main()` prints `RELEASE_COMMAND_REFUSED` and returns 78 |
+
+The three isolation rows share one mutant on purpose: each consumer of `_records` is checked
+separately. The earlier spelling `"0cli-intake"` did not bite (see measured fact 2).

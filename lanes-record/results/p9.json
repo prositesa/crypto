@@ -2182,5 +2182,113 @@
    "Tests are UNRUN-PENDING-LINUX: the coordinator must run the focused leg tests/architecture tests/unit/brain/test_availability.py (x86 legs A/B and router legs) from a detached worktree at 55fc55e5435632017853a0351cfc087a5f523abf before any GREEN claim.",
    "Open MINOR (not fixed here, needs a product decision): the time-based carry (kernel _counts, since <= previous.as_of_utc_ns) carries a span opened at exactly the previous view's time, and it is racy under concurrent appends. Fixing it needs a kernel change (strict '<' or a span-identity carry) plus a tie control and a named mutant."
   ]
+ },
+ "rereview:p09:r4:p09-provider-performance-fix-r4c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/agent/brain/provperf.py",
+    "issue": "The new departure rule fixes the r4 MAJOR. Throttled or out-of-quota providers now stay current, and the skipped-provider-stays-current control shows it. But the rule closes the r3c failure class only for the user's own switch. _switched_off/_roster (lines 523-576) treat a provider as departed only after a journaled PROVIDER_DISABLE. Core also journals lasting stops that keep a provider out of every route until a human acts. runtime._state (runtime.py:2368-2376) writes ProviderStateRecord SIGN_IN_NEEDED, and DISABLED with reason BLOCKED, LOCKDOWN, VERSION, AUTH_METHOD or POLICY. runtime.py:899 writes UNAVAILABLE. runtime._eligible_state (runtime.py:2049-2067), which forecast_routes calls, refuses DISABLED, UNAVAILABLE and NOT_INSTALLED with RuntimeRefusedError PROVIDER_DISABLED, not a backoff. brain_admin.py:111-113 already names these states _UNUSABLE_STATES. The docstring (lines 49-56) and the commit's measured-cause analysis mention only the ERROR backoff from _eligible_state. They call a missing sign-in a short-lived reason and never mention the hard states, so they misdescribe the same producer contract the r4 MAJOR said was misread. Concrete failure: take successor(sure), but replace the PROVIDER_DISABLE with the record runtime._state journals after an ACCOUNT_BLOCKED result: ProviderStateRecord(B, ACCOUNT, previous=OK, state=DISABLED, disabled_reason=BLOCKED, cause=ACCOUNT_BLOCKED), just before cycle 25. The starts of cycles 25-49 name A only. At ready_ms(49) with min_n_eff=50, _roster departs nobody. B becomes the candidate (n_eff 50, the largest mean). A3 shares no rows with B, so it is uncompared and never 'ahead'. B's lcb90 is above 0, so a provider core has blocked for 50 hours is named strongest. It stays named as long as the block lasts, which is exactly the r3c MAJOR ('every current cell shares no rows with it, so none blocks'). The same happens to a re-enabled provider that never forecasts again: the re-enable case of check_a_departed_provider_never_leads makes B the candidate again over A3 with no shared rows. No control covers a lasting stop by core.",
+    "fix": "Treat as departed, at the same UTC cut, a provider whose provider-level ProviderStateRecord is in brain_admin's _UNUSABLE_STATES (DISABLED, NOT_INSTALLED, UNAVAILABLE). Do the same when the active account's record is in that set (reuse the ProviderBook/AccountBook journal readers rather than copying them), and decide SIGN_IN_NEEDED explicitly. Correct the docstring list of 'short-lived' reasons, quoting _eligible_state's refusal branch. Add the control above (B DISABLED(BLOCKED) before cycle 25, never switched off; A3 must lead at ready_ms(49)) and a named mutant that ignores those states and names B. Keep skipped-provider-stays-current (QUOTA/ERROR with until stays current). If the lane prefers to keep only user switches as departure, that is a product decision: record it as open next to the 'recent performance' decision and pin the behaviour with a control, rather than describing these states as short-lived."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/provperf.py",
+    "issue": "r4 MINOR 1 is still open after this fix. _roster (line 557) still reads starts with boundary_exch_ms <= as_of_ms, while calls use the strict cut (line 672, boundary >= as_of_ms skips). The cycle engine journals the start at pack.as_of_exch_ms >= boundary + cycle_offset_s (cycle.py:569-572, 583). So at as_of == boundary, the view reads that start's providers and uses its later at_utc_ns as the cut for switches: a disable journaled up to about 120 s after as_of counts. Calls of cycles with boundary < as_of are still counted 'as journaled' even when they were dispatched or answered after as_of. Docstring lines 91-93 still say 'A call record carries UTC times only', although the original pack (as_of_exch_ms) and receipt_exch_ms give exchange times. The fixtures set start at_utc_ns to exactly boundary, so no control can see the gap.",
+    "fix": "Use the same strict cut for _roster as for the calls (boundary < as_of_ms), or cut both at the pack's as_of_exch_ms. Correct the 'UTC times only' wording. Add an as_of inside (boundary, boundary + offset) to check_nothing_is_read_before_as_of, with a mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/brain/test_provperf.py",
+    "issue": "r4 MINOR 2 is still open. _ahead (provperf.py:403-408) blocks naming on as few as MIN_SERIES = 2 shared rows. A newcomer whose first cycle beats the candidate on both symbols by different margins (-0.18 and -0.105) has a large negative DM statistic and greys the regime. No control pins this. check_a_lucky_small_sample_never_leads still names A only because LUCKY_ONE's two differences are equal by construction (zero variance, no statistic). That check's docstring does not say its pass depends on this.",
+    "fix": "Add a control with a one-cycle newcomer whose two margins differ, pinning that it blocks (counts (0,0,1,1,0,0)), with its mutant. Alternatively record a decision for a larger minimum of shared rows. Say in the lucky-sample check's docstring that it depends on zero variance."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/brain/test_provperf.py",
+    "issue": "Two boundary claims of the new rule are stated in docstrings but pinned by no control, so their mutants survive every test. (1) 'a disable and an enable at the same instant leave it current': `>` replaced by `>=` in _switched_off (provperf.py:537) changes no outcome, because no fixture has a tie. (2) The cut is inclusive ('both read up to the cut'): `<=` replaced by `<` at provperf.py:571 changes no outcome, because every fixture disable sits at start.at_utc_ns - 1. Lesson 81 asks that every claimed rule have a concrete case that a mutant turns RED.",
+    "fix": "Add cases to test_the_current_providers_come_from_the_cycle_starts_and_the_switches, or a named control: a disable and an enable with equal at_utc_ns (provider stays current), and a disable with at_utc_ns == the newest start's at_utc_ns (counted). Give each a mutant (`>=` and `<`)."
+   }
+  ],
+  "tests_rerun": "Nothing executed on this Windows host (lesson 82); every test is UNRUN-PENDING-LINUX. Pre-gate: GREEN (static) on f63790ed419bfa0d13a01f0cfe40cc93d5311766, --base d7ba4fbbc91a09e71f939242c710a4751ee8ca18; affected set tests/architecture, tests/unit/brain/test_provperf.py, tests/unit/brain/test_scores.py. Static anchor check (text counts plus compile() only, nothing executed): C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/anchors_082_31.py. All 21 CONTROLS anchors occur exactly once in provperf.py or scores.py and every mutated source compiles; the identity anchors and the scores import line each occur once; the test_scores.py anchors used against the changed scores.py occur once. I traced each control (departed, disable-cut, re-enable, skipped-provider, strong-unpaired, newest-cell, call cut) by hand against the real kernels. Each holds on f63790ed4 and turns RED on its mutant. The review worktree was left unchanged at f63790ed4."
+ },
+ "rereview:p09:r4:p09-read-views-fix-r4a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/readviews.py",
+    "issue": "New gap caused by the fix: brain.log can no longer show a CANDIDATE or a DECISION at any as_of. That includes the live read, where the composition passes the current exchange time (AdminRead/AdminReadV2 carry no as_of), so the operator never sees a verdict or a decision. The slice goal of plan:p09:r2 says 'the CANDIDATE/DECISION/PREDICTION log ordered by content', so brain.log now delivers PREDICTION rows only. Several parts are now unreachable and untested: the CANDIDATE/DECISION branches of _log_key (488-499), their _LOG_RANK entries (121), the _LogRecord union in LogRow, and the docstring's ordering claim 'then PREDICTION, CANDIDATE, DECISION' (17-19). The dependency (an exchange time on CandidateRecord and a receipt_exch_ms on DecisionRecord, owner Root/Codex) is documented in 36-39, but only inside the module.",
+    "fix": "Record this in the Phase 9 evidence report (B8 'Read views' row) and on the HANDOFF board: brain.log is PREDICTION-only, and the brain_records dependency is OPEN with Root/Codex as owner. Do not count the log part of B8 as delivered. Optionally let the lane owner add an explicitly unfiltered section, documented like the provider tiles as 'not by as_of'. Either mark the unreachable CANDIDATE/DECISION ordering branches and the docstring order as pending that dependency, or drop them."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/readviews.py",
+    "issue": "The new gated() fixture shows that cycle-end counts look ahead, the same way the CANDIDATE did. In gated(), Claude's receipts are at boundary+4 s. The COMPLETE CYCLE_FINISHED is written only after Codex's call ends at boundary+600 s, which is the fix's own premise for hiding the CANDIDATE. Yet _end_inputs_ms (594-609) counts that FINISHED from the receipts of the named predictions, so status_view(gated, as_of_ms=received).cycles_finished == 1 about 596 s before the record existed. Receipts are a LOWER bound on an end's time, so counting at them is not conservative. The docstring (48-58) admits that 'an end can be counted before it was written'. It still calls this 'the derived-record rule', a rule the log no longer applies. No test pins the count at received on gated(): check_a_gate_verdict_is_never_shown_by_as_of (test 581) asserts cycles_finished only at the deadline, so a later change to this residual would go unseen.",
+    "fix": "Let the lane owner decide explicitly, then pin the decision. Option 1: count a FINISHED/ABORTED only when every request it names has a PREDICTION receipt, and hide it otherwise, like the CANDIDATE. Option 2: keep the lower bound, but add an assertion on gated() that cycles_finished is 1 at received, name this case in the status docstring, and replace the 'derived-record rule' wording with 'counted from the latest receipt of its inputs, a lower bound of when it was written'."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/readviews.py",
+    "issue": "Carried over from round 3 and unchanged; it matters more now. The docstring (39) says both CANDIDATE and DECISION 'are still read and checked (id conflicts and unknown cycles refuse the view)', but no control pins this. Now that neither kind is ever shown, this check is the only use of those records. A one-place mutant of _log_rows (513), 'if type(record) not in {PredictionRecord, CandidateRecord, DecisionRecord}:' -> 'if type(record) is not PredictionRecord:', keeps every control and golden test GREEN. The reason: check_a_record_without_its_cycle_is_refused removes every start, so a PREDICTION refuses first, and the repeats used are identical.",
+    "fix": "Add a control on real constructors. It should refuse READ_LOG_AMBIGUOUS for a second DecisionRecord.of / CandidateRecord.of of the same identity with different content, and READ_CYCLE_UNKNOWN for a CANDIDATE and a DECISION whose cycle has no start while every PREDICTION keeps its cycle. Give it the named mutant above."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/readviews.py",
+    "issue": "Carried over from round 3 and unchanged. _ended (612-626) does not refuse conflicting ends of one cycle: two different CYCLE_FINISHED records, or a FINISHED plus an ABORTED. The real owner refuses both (cycle.recover, CYCLE_TERMINAL_BINDING_REFUSED and CYCLE_ABORT_BINDING_REFUSED, cycle.py:200-214). With one started cycle that has both ends, cycles_finished + cycles_aborted = 2 > cycles_started = 1. check_cycle_ends_never_outnumber_started_cycles (test 446-456) claims that invariant, but it holds only because no fixture journal contains such a pair.",
+    "fix": "Refuse a second end of a cycle whose content without at_utc_ns differs, and refuse a FINISHED together with an ABORTED (for example READ_CYCLE_END_AMBIGUOUS). Accept exact repeats. Add a control and a named mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/readviews.py",
+    "issue": "Carried over from round 3 and unchanged. cycles_started, latest_cycle_ms, cycles_skipped and symbols_skipped count at boundary_exch_ms (status_view 637, _skips 589). The engine writes CYCLE_STARTED and CYCLE_SKIPPED at exchange time now >= boundary + cycle_offset_s, where the offset is 5..120 s (cycle.py run_boundary 648-660). The status paragraph of the docstring (45-48) does not state this residual, though it states the one for ends.",
+    "fix": "State in the status docstring that starts and skips count from their boundary, at least cycle_offset_s before they were written. Record the dependency (an exchange time on CYCLE_STARTED/CYCLE_SKIPPED, owner Root/Codex), or bound a start with PREDICTIONs by their as_of_exch_ms."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/brain/test_readviews.py",
+    "issue": "The realism claims are still wider than the fixtures, and gated() repeats them. The module docstring (7-12), finished() (377-381) and gated() (515-520, 'Cycle 0 as the engine closes it') say the records are built as the cycle engine journals them. The journals have no AI_DISPATCH debit, yet cycle._check_finished requires a debit for every RESULT_RECORDED request (cycle.py:272-290), and pool._call_binding needs one too. cycle.recover() would therefore refuse these journals with CYCLE_TERMINAL_BINDING_REFUSED. The readviews outcome is unaffected, because the view does not read debits.",
+    "fix": "Either add the AiDispatchRecord debits the engine writes, or narrow the docstrings to the parts that match (a v2 START, the start's entry hash, the AI_CALL entry hashes, every PREDICTION of the cycle)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/readviews.py",
+    "issue": "Carried over from round 3 and unchanged. _started runs inside _journal (318), so READ_CYCLE_AMBIGUOUS also refuses scoreboard_view and calibration_view, which never join cycles. check_two_starts_of_one_cycle_are_refused (test 584-601) checks only status_view and log_view, and its docstring says 'every view that joins cycles'.",
+    "fix": "Either pin the refusal on all four views and correct the test docstring, or move the start-conflict check into the views that join cycles."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/readviews.py",
+    "issue": "Carried over from the r2 review; it was never fixed or raised again. _journal (298-308) checks links only between consecutive entries and never ties entries[0].prev_hash to GENESIS_HASH, so it accepts a truncated tail. The provider tiles depend on 'the authenticated hash-chain order of the entries' (docstring 61-63), so a dropped prefix (older transitions or snapshots) goes unnoticed. BrainJournal.replay returns the whole chain from genesis, so any input missing that anchor is not genuine.",
+    "fix": "Require entries[0].prev_hash == GENESIS_HASH, or reuse brain_records.verify_chain over the entry lines, and refuse with READ_CHAIN_BROKEN otherwise. Add a control for a truncated head with a named mutant."
+   }
+  ],
+  "tests_rerun": "No tests were run on this Windows host (NO-WINDOWS-TESTS-20261112, lesson 82). Every test stays UNRUN-PENDING-LINUX.\n\nPre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base d7ba4fbbc91a09e71f939242c710a4751ee8ca18 was GREEN (static) on HEAD 2a74be17f. It reported 2 changed files, both .py. Affected legs: tests/architecture and tests/unit/brain/test_readviews.py. They are not run here and still need the focused leg with a receipt on Linux, from a detached worktree.\n\nStatic check: an AST and compile pass in the scratchpad, with no exec of the product. All 28 CONTROLS mutant anchors and the identity anchor occur exactly once in readviews.py, and every mutated source compiles.\n\nBy reading the source, each new or moved mutant makes its control fail on the intended assertion, not on an unrelated exception. Specifically, candidate_hidden_without_gate_time shows the sample CANDIDATE at Claude's receipt on gated(), and derived_after_last_answer counts the abort before the late answer.\n\nThe worktree was left clean at 2a74be17f02f0a83260ca3bad058082ef6c2b8a0. Nothing was committed or pushed."
+ },
+ "rereview:p09:r4:p09-ai-availability-fix-r4b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/brain_availability.py",
+    "issue": "The carry rule in _counts (`since <= previous.as_of_utc_ns`) is still the open product decision. The r4b fix (b.tick() in the_active_account_decides_and_two_accounts_are_one_family) steps around the tie, so no control now pins it. The problem is also wider than an exact ManualClock tie. SystemClock.now_utc_ns is time.time_ns, and BrainJournal.append only refuses an earlier DAY; it does not refuse an earlier at_utc_ns within a day. So after a UTC step-back, an ACCOUNT_ACTIVATE or ENABLE journaled after the previous view's replay can carry a time below previous.as_of. Its span (canary None) is then carried. A strict '<' would not close this; only a carry bound to journal position or span identity would. The recover hold is also measured on wall-clock UTC. The hand-over (items 2-3) does not say what the reader does with `previous` after an AvailabilityRefusedError. With AAL_TIME_BACKWARDS the refusal lasts until UTC passes the old as_of. Today the required `routable` set (configure and account_switched clear runtime canaries) covers the fail-open side.",
+    "fix": "Keep this as the recorded open item for the product decision. The coordinator records it in HANDOFF and in mistakes-ledger: the r4 BLOCKING was this tie. When the decision is made, add a tie control and a UTC step-back control, each with a named mutant, and say in hand-over items 2-3 what happens to `previous` after a refusal."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/availability.py",
+    "issue": "In _span (lines 260-265), `position < self._switched(activation)` and `canary.dispatch.context_generation <= 0` each follow from the context_ref check. BrainRuntime._prepare writes context_ref 'core:'+record_hash[:59] of an activation only while that activation is current, so after its ACCOUNT_ACTIVATE record. It always writes it with that activation's generation, and accounts.Activation.generation is 1-based. A gen-0 canary carries the brain.account.add hash instead. So deleting either line alone survives every control. The mutant table removes them only together with _CONTEXT ('a canary from before the switch counts', 'a canary of an earlier activation...', 'a generation-0 canary counts'). Behaviour is correct, but no test covers these two clauses on their own.",
+    "fix": "Per lesson 46, measure each single-clause deletion. Then say in the _span comment that the switched and generation clauses are defence-in-depth implied by the context check, or drop them. Do not add guards that no control can turn RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/availability.py",
+    "issue": "Hand-over item 4 (lines 74-78) says a provider is in `routable` 'exactly when' it meets a listed set of conditions. The list leaves out two conditions that BrainRuntime._prepare/_one enforce before every DECISION call: no account operation in progress (check_account_operation_idle, via _eligible_state), and a charter owner present (CHARTER_OWNER_UNAVAILABLE). A per-provider predicate written to this exact list would put a provider in routable while every DECISION call to it is refused. ai_available would then be True with no brain able to act. No decision would be invented, but the drop to AI_NONE (HOLD_PROTECTED) would not happen.",
+    "fix": "Define the open-dependency predicate as the DECISION admission of _prepare/_one with cadence and budget pacing removed, and list the account-operation-idle and charter clauses as well."
+   }
+  ],
+  "tests_rerun": "No tests run: this is a Windows host (lesson 82), and every test in tests/unit/brain/test_availability.py remains UNRUN-PENDING-LINUX.\n\nPre-gate at 55fc55e54 with --base d7ba4fbbc91a09e71f939242c710a4751ee8ca18: GREEN (static only). Affected paths: tests/architecture and tests/unit/brain/test_availability.py.\n\nStatic AST check of the mutant table:\n- 43 mutants (19 kernel, 24 owner).\n- Each anchor occurs exactly once in its source.\n- Every mutated source compiles.\n\nHand trace of all 11 owner controls on the real owner with exact ManualClock times at this head:\n- All 11 hold. For the fixed C13 control the levels are [S,N,S,N,N,S,N], families {CLAUDE}, (added, current, switched) = (0, 2, (B, None)), stale (True, None), fresh canary = received.\n- Each of the 24 owner mutants turns its control RED.\n\nKernel source changed only in docstrings since r3a. The diff touches only the 3 owned files."
  }
 }

@@ -1,0 +1,742 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/guard_view.py b/src/trader_domain/guard_view.py
+index f9de028d3..39f2c67ea 100644
+--- a/src/trader_domain/guard_view.py
++++ b/src/trader_domain/guard_view.py
+@@ -28,10 +28,11 @@ view's ``freshness`` follows its OLDEST row read, and its ``protection_verified_
+ oldest verification among the open positions, only while every position is VERIFIED. That is
+ not the core heartbeat's ``last_protect_verified_ns`` (P5 HO19-01), which is a separate fact.
+ 
+-Columns FN28 must still add (not in this L0 slice): the trailing stop's callback rate; the
+-source of the liquidation price (the exchange's position read or a computed estimate,
+-VERIFICATION P17-34); the page header facts (core state, heartbeat age, LIVE state with its
+-reason, last restart class); the fixed Arabic texts and the per-venue grouping of the page.
++The two FN28 columns of a row: a TRAILING leg's ``callback_rate`` (percent, as read back from
++the venue, or ``None`` while not read), and a shown liquidation price's ``liquidation_source``
++(the exchange's position read or a computed estimate, VERIFICATION P17-34). The page header
++facts, the fixed Arabic text and the per-venue grouping of the page live in
++``trader_domain.guard_page``.
+ """
+ 
+ from dataclasses import dataclass
+@@ -62,6 +63,17 @@ class ProtectiveKind(StrEnum):
+     TRAILING = "TRAILING"
+ 
+ 
++class LiquidationSource(StrEnum):
++    """Where a shown liquidation price comes from (VERIFICATION P17-34).
++
++    Binance's ACCOUNT_UPDATE event carries no liquidation price: the portal takes it from the
++    exchange's position read (``GET /fapi/v3/positionRisk``) or computes an estimate.
++    """
++
++    EXCHANGE_POSITION = "EXCHANGE_POSITION"
++    COMPUTED_ESTIMATE = "COMPUTED_ESTIMATE"
++
++
+ def _positive_decimal(value: object, name: str) -> Decimal:
+     if type(value) is not Decimal or not value.is_finite() or value <= 0:
+         raise ValueError(f"{name} must be a positive finite Decimal")
+@@ -98,12 +110,19 @@ class ProtectiveLeg:
+     ``price`` is the trigger price; a TRAILING leg may have none (a trailing stop without an
+     activation price follows the market). ``verified_at_utc_ns`` is when this order was last
+     read back from the venue, or ``None`` while it is not verified.
++
++    ``callback_rate`` is a TRAILING leg's callback rate in percent (``Decimal(1)`` is 1 %, the
++    unit of ``AlgoRequest.callback_rate``). ``None`` means it was not read: the write model
++    requires it, but the venue read models do not carry it everywhere (``VenueAlgo`` has no
++    callback rate, and the Bybit and OKX user streams report none), so it is never invented.
++    A STOP or TAKE_PROFIT leg has no callback rate.
+     """
+ 
+     kind: ProtectiveKind
+     exchange_order_id: str
+     price: Decimal | None
+     verified_at_utc_ns: int | None = None
++    callback_rate: Decimal | None = None
+ 
+     def __post_init__(self) -> None:
+         if type(self.kind) is not ProtectiveKind:
+@@ -115,6 +134,10 @@ class ProtectiveLeg:
+             raise ValueError("a stop or take-profit order requires its price")
+         if self.verified_at_utc_ns is not None:
+             _time(self.verified_at_utc_ns, "verified_at_utc_ns")
++        if self.callback_rate is not None:
++            _positive_decimal(self.callback_rate, "callback_rate")
++            if self.kind is not ProtectiveKind.TRAILING:
++                raise ValueError("only a trailing order carries a callback rate")
+ 
+     @property
+     def verified(self) -> bool:
+@@ -126,7 +149,8 @@ class ProtectionView:
+     """One LIVE position and its exchange-side protection at ``as_of_ms``.
+ 
+     ``size`` is signed (LONG positive, SHORT negative) and never zero, in ``size_unit``.
+-    ``liquidation_price`` is ``None`` only with a ``liquidation_reason`` (shown as a dash).
++    ``liquidation_price`` is ``None`` only with a ``liquidation_reason`` (shown as a dash); a
++    shown price always names its ``liquidation_source``, and a dash has none.
+     """
+ 
+     instrument: InstrumentKey
+@@ -139,6 +163,7 @@ class ProtectionView:
+     mark_price: Decimal
+     liquidation_price: Decimal | None = None
+     liquidation_reason: str | None = None
++    liquidation_source: LiquidationSource | None = None
+     legs: tuple[ProtectiveLeg, ...] = ()
+     reason: str | None = None
+ 
+@@ -166,11 +191,24 @@ class ProtectionView:
+             _positive_decimal(self.liquidation_price, "liquidation_price")
+             if self.liquidation_reason is not None:
+                 raise ValueError("a liquidation price carries no missing reason")
++        self._check_liquidation_source()
+         if self.reason is not None:
+             _text(self.reason, "reason")
+         self._check_legs()
+         self._check_state()
+ 
++    def _check_liquidation_source(self) -> None:
++        """A shown liquidation price names where it came from; a dash names no source."""
++        source = self.liquidation_source
++        if self.liquidation_price is None:
++            if source is not None:
++                raise ValueError("a missing liquidation price has no source")
++            return
++        if source is None:
++            raise ValueError("a liquidation price needs its source")
++        if type(source) is not LiquidationSource:
++            raise TypeError("a native liquidation source is required")
++
+     def _check_legs(self) -> None:
+         _native_tuple(self.legs, "legs")
+         if any(type(leg) is not ProtectiveLeg for leg in self.legs):
+diff --git a/tests/unit/domain/test_guard_view.py b/tests/unit/domain/test_guard_view.py
+index 9e4027b93..792d7b6f0 100644
+--- a/tests/unit/domain/test_guard_view.py
++++ b/tests/unit/domain/test_guard_view.py
+@@ -1,13 +1,24 @@
+-"""Router-down protection evidence remains factual, worst-case and never grants readiness."""
++"""Router-down protection evidence remains factual, worst-case and never grants readiness.
+ 
++The FN28 columns (a trailing leg's callback rate, a liquidation price's source) have controls
++that run their subject on concrete inputs; a mutation test beside each rewrites the original
++module source once (exact single match), executes it in a fresh namespace and shows the same
++control RED. The controls take a module namespace, so the original and every mutant build
++their own inputs.
++"""
++
++from collections.abc import Callable, Mapping
+ from dataclasses import replace
+ from decimal import Decimal
+-from typing import Any, cast
++from typing import Any, Final, cast
+ 
+ import pytest
+ 
++from tests.conftest import PROJECT_ROOT
++from trader_domain import guard_view
+ from trader_domain.contract_family import ContractVenue, QuantityUnit
+ from trader_domain.guard_view import (
++    LiquidationSource,
+     ProtectionState,
+     ProtectionView,
+     ProtectiveKind,
+@@ -24,6 +35,11 @@ ETH = InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
+ OKX_BTC = InstrumentKey(ContractVenue.OKX_SWAP, "BTC-USDT-SWAP")
+ MS = 1_000_000
+ 
++type Namespace = Mapping[str, Any]
++
++_ORIGINAL: Final[Namespace] = vars(guard_view)
++_SOURCE: Final = PROJECT_ROOT / "src" / "trader_domain" / "guard_view.py"
++
+ 
+ def stop(verified_at_utc_ns: int | None = 42, order_id: str = "stop-1") -> ProtectiveLeg:
+     return ProtectiveLeg(ProtectiveKind.STOP, order_id, D("81518.60"), verified_at_utc_ns)
+@@ -51,6 +67,10 @@ def row(
+         "legs": (stop(), take_profit()) if legs is None else legs,
+     }
+     fields.update(overrides)
++    if "liquidation_source" not in overrides:
++        # FN28: a shown liquidation price names its source; a dash names none.
++        shown = fields["liquidation_price"] is not None
++        fields["liquidation_source"] = LiquidationSource.EXCHANGE_POSITION if shown else None
+     return ProtectionView(**fields)
+ 
+ 
+@@ -335,3 +355,177 @@ def test_rows_stay_as_validated() -> None:
+     verified = row()
+     with pytest.raises(ValueError, match="verified protection requires"):
+         replace(verified, legs=(take_profit(),))
++
++
++# --- FN28 columns: the callback rate and the liquidation source -------------------------------
++
++
++def _mutant(old: str, new: str) -> Namespace:
++    """The original module source with one exact edit, executed in a fresh namespace."""
++    text = _SOURCE.read_text(encoding="utf-8")
++    assert text.count(old) == 1, f"mutation anchor not unique: {old!r}"
++    namespace: dict[str, Any] = {"__name__": "mutant_guard_view"}
++    exec(compile(text.replace(old, new), str(_SOURCE), "exec"), namespace)  # noqa: S102
++    return namespace
++
++
++def _refused(build: Callable[[], object]) -> bool:
++    """Whether building the value is refused by its own validation."""
++    try:
++        build()
++    except (TypeError, ValueError):
++        return True
++    return False
++
++
++def _check_callback_rate(ns: Namespace) -> list[str]:
++    """A TRAILING leg keeps a positive callback rate or None (not read); no other leg has one."""
++    leg, kind = ns["ProtectiveLeg"], ns["ProtectiveKind"]
++    cases: tuple[tuple[str, Any, object, bool], ...] = (
++        ("trailing 0.5 %", kind.TRAILING, D("0.5"), False),
++        ("trailing not read", kind.TRAILING, None, False),
++        ("stop with a callback rate", kind.STOP, D("0.5"), True),
++        ("take-profit with a callback rate", kind.TAKE_PROFIT, D("0.5"), True),
++        ("trailing 0 %", kind.TRAILING, D(0), True),
++        ("trailing -1 %", kind.TRAILING, D(-1), True),
++        ("trailing NaN", kind.TRAILING, D("NaN"), True),
++        ("trailing Infinity", kind.TRAILING, D("Infinity"), True),
++        ("trailing float", kind.TRAILING, 0.5, True),
++    )
++    faults: list[str] = []
++    for label, leg_kind, rate, expected in cases:
++
++        def build(leg_kind: Any = leg_kind, rate: object = rate) -> object:
++            return leg(leg_kind, "leg-1", D("81518.60"), 42, rate)
++
++        refused = _refused(build)
++        if refused is not expected:
++            faults.append(f"{label}: refused={refused}")
++    kept = leg(kind.TRAILING, "trail-1", None, 42, D("0.5"))
++    if kept.callback_rate != D("0.5"):
++        faults.append(f"trailing 0.5 % kept as {kept.callback_rate!r}")
++    if leg(kind.TRAILING, "trail-1", None, 42).callback_rate is not None:
++        faults.append("a trailing leg without a read rate invents one")
++    return faults
++
++
++def test_a_trailing_leg_carries_its_callback_rate_and_no_other_leg_does() -> None:
++    assert _check_callback_rate(_ORIGINAL) == []
++
++
++@pytest.mark.parametrize(
++    ("old", "new", "faults"),
++    [
++        (
++            'raise ValueError("only a trailing order carries a callback rate")',
++            "pass",
++            [
++                "stop with a callback rate: refused=False",
++                "take-profit with a callback rate: refused=False",
++            ],
++        ),
++        (
++            '_positive_decimal(self.callback_rate, "callback_rate")',
++            "pass",
++            [
++                "trailing 0 %: refused=False",
++                "trailing -1 %: refused=False",
++                "trailing NaN: refused=False",
++                "trailing Infinity: refused=False",
++                "trailing float: refused=False",
++            ],
++        ),
++    ],
++    ids=["callback-rate-on-stop", "callback-rate-unchecked"],
++)
++def test_callback_rate_control_is_red_for_each_mutant(
++    old: str, new: str, faults: list[str]
++) -> None:
++    assert _check_callback_rate(_mutant(old, new)) == faults
++
++
++def _check_liquidation_source(ns: Namespace) -> list[str]:
++    """A shown liquidation price names its native source; a dash (with its reason) names none."""
++    source = ns["LiquidationSource"]
++    leg = ns["ProtectiveLeg"](ns["ProtectiveKind"].STOP, "stop-1", D("81518.60"), 42)
++    dash = "cross margin: not read yet"
++    cases: tuple[tuple[str, Decimal | None, str | None, object, bool], ...] = (
++        ("an exchange position read", D("41000.00"), None, source.EXCHANGE_POSITION, False),
++        ("a computed estimate", D("41000.00"), None, source.COMPUTED_ESTIMATE, False),
++        ("a price without a source", D("41000.00"), None, None, True),
++        ("a price with a plain-text source", D("41000.00"), None, "EXCHANGE_POSITION", True),
++        ("a dash with a source", None, dash, source.EXCHANGE_POSITION, True),
++        ("a dash without a source", None, dash, None, False),
++    )
++    faults: list[str] = []
++    for label, price, reason, given, expected in cases:
++
++        def build(price: Decimal | None = price, reason: str | None = reason, given: object = given) -> object:
++            return ns["ProtectionView"](
++                instrument=BTC,
++                mode=RiskBook.LIVE,
++                state=ns["ProtectionState"].VERIFIED,
++                as_of_ms=40,
++                source_version="fixture-v1",
++                size=D("0.002"),
++                entry_price=D("82000.00"),
++                mark_price=D("82100.00"),
++                liquidation_price=price,
++                liquidation_reason=reason,
++                liquidation_source=given,
++                legs=(leg,),
++            )
++
++        refused = _refused(build)
++        if refused is not expected:
++            faults.append(f"{label}: refused={refused}")
++    return faults
++
++
++def test_a_shown_liquidation_price_names_its_source() -> None:
++    assert _check_liquidation_source(_ORIGINAL) == []
++    estimate = row(liquidation_source=LiquidationSource.COMPUTED_ESTIMATE)
++    assert estimate.liquidation_source is LiquidationSource.COMPUTED_ESTIMATE
++    assert row().liquidation_source is LiquidationSource.EXCHANGE_POSITION
++    dash = row(liquidation_price=None, liquidation_reason="cross margin: not read yet")
++    assert dash.liquidation_source is None
++    assert [member.value for member in LiquidationSource] == [
++        "EXCHANGE_POSITION",
++        "COMPUTED_ESTIMATE",
++    ]
++
++
++@pytest.mark.parametrize(
++    ("old", "new", "faults"),
++    [
++        (
++            "self._check_liquidation_source()",
++            "pass",
++            [
++                "a price without a source: refused=False",
++                "a price with a plain-text source: refused=False",
++                "a dash with a source: refused=False",
++            ],
++        ),
++        (
++            'raise ValueError("a liquidation price needs its source")',
++            "return",
++            ["a price without a source: refused=False"],
++        ),
++        (
++            'raise TypeError("a native liquidation source is required")',
++            "pass",
++            ["a price with a plain-text source: refused=False"],
++        ),
++        (
++            'raise ValueError("a missing liquidation price has no source")',
++            "pass",
++            ["a dash with a source: refused=False"],
++        ),
++    ],
++    ids=["source-unchecked", "price-without-source", "plain-text-source", "dash-with-source"],
++)
++def test_liquidation_source_control_is_red_for_each_mutant(
++    old: str, new: str, faults: list[str]
++) -> None:
++    assert _check_liquidation_source(_mutant(old, new)) == faults
+diff --git a/src/trader_domain/guard_page.py b/src/trader_domain/guard_page.py
+new file mode 100644
+index 000000000..b7326d5da
+--- /dev/null
++++ b/src/trader_domain/guard_page.py
+@@ -0,0 +1,391 @@
++"""The FN28 dead-man page as pure L0 facts, and the Q9 external-heartbeat decision; no I/O.
++
++Owner document: .cache/p17-design/PLAN.md FN28 (the page, its header facts, the "if the router
++dies now" table per venue, the outage history, the components and the fixed text), C19 (the same
++table in the recovery and daily e-mails) and Q9 (the external heartbeat). The page itself is the
++P17 React portal (readme-answers PORTAL-REACT-TS-20261108); this module holds only the facts it
++shows. ``trader_domain.guard_view`` holds the router-down table rows.
++
++Every time is supplied integer local milliseconds; this module never reads a clock. ``None``
++means UNKNOWN; an empty tuple is a known empty set.
++
++Header facts (``GuardHeader``): the core state, taken from the existing vocabulary
++``CoreHealth.service_state`` (STARTING, RUNNING, STOPPING) or ``None`` when the core did not
++answer; the heartbeat age as an ``AgeState``; the LIVE state (``live_on``, ``None`` when not
++read) with its reason; the last restart class as an ``outage_model.BootClass`` or ``None``.
++
++The external heartbeat (Q9): ``external_heartbeat_due`` says whether the core should GET the
++ping URL now. The vault entry ``notify.heartbeat_url``, the GET itself and its SCOPE-NET grant
++belong to trader/notify; this decision only reads facts. Recorded decisions and gaps:
++
++* The plan says "while RUNNING or DEGRADED". ``CoreHealth.service_state`` has no DEGRADED, so it
++  is not invented here and is refused as a core state: only RUNNING allows the ping until the
++  core's own vocabulary gains a DEGRADED state (a recorded gap).
++* "With every position VERIFIED" is a statement over the open LIVE positions. A KNOWN empty set
++  (a ``RouterDownView`` with no row) satisfies it: no position is unprotected, and a flat account
++  must keep pinging, or healthchecks.io would report a dead router whenever he is flat. An
++  UNREAD set (``None``) never does: an unread position is never claimed protected.
++* The plan sets no freshness bound on the protection read for the ping; the caller passes its
++  current ``RouterDownView``. The age of protection is the supervisor's ``protect.watch`` rule.
++* A clock that went backwards (the last ping, or the protection read, later than now) is
++  refused: the 60 s spacing and the evidence order cannot be judged.
++"""
++
++from dataclasses import dataclass
++from enum import StrEnum
++from typing import Final, get_args
++
++from trader_domain.guard_view import ProtectionState, ProtectionView, RouterDownView
++from trader_domain.health_wire import CoreHealth
++from trader_domain.outage_model import BootClass, OutageRecord
++from trader_domain.portal_view import AgeState
++from trader_domain.risk_intent import RiskBook
++from trader_domain.venues import VenueId
++
++GUARD_FIXED_TEXT_AR: Final = (
++    "إذا انقطعت الكهرباء أو الإنترنت فالبوابة تتوقف ولا يصلك شيء من الراوتر؛ أوامر "
++    "الوقف على Binance تبقى تعمل، ويمكنك رؤيتها في تطبيق Binance. الصمت ليس دليلاً "
++    "على السلامة"
++)
++"""The fixed text of the page (PLAN FN28), byte for byte; it is never composed or translated."""
++
++CORE_SERVICE_STATES: Final[tuple[str, ...]] = get_args(
++    CoreHealth.model_fields["service_state"].annotation
++)
++"""The core states the page accepts: exactly ``CoreHealth.service_state``'s vocabulary."""
++
++PING_CORE_STATES: Final = frozenset({"RUNNING"})
++"""The core states that allow the external heartbeat (Q9 says RUNNING or DEGRADED; see above)."""
++
++EXTERNAL_HEARTBEAT_INTERVAL_MS: Final = 60_000
++"""Q9: the core GETs the ping URL every 60 s."""
++
++
++def _ms(value: object, name: str) -> int:
++    if type(value) is not int or value < 0:
++        raise ValueError(f"{name} must be a non-negative integer timestamp")
++    return value
++
++
++def _text(value: object, name: str) -> None:
++    if type(value) is not str or not value.strip():
++        raise ValueError(f"{name} must be non-empty text")
++
++
++def _core_state(value: object) -> str | None:
++    """A ``CoreHealth.service_state`` value, or ``None`` (UNKNOWN: the core did not answer)."""
++    if value is None:
++        return None
++    if type(value) is not str or value not in CORE_SERVICE_STATES:
++        raise ValueError("core_state must be a CoreHealth service_state or None (unknown)")
++    return value
++
++
++def _check_age(value: object, name: str) -> None:
++    if value is not None and type(value) is not AgeState:
++        raise TypeError(f"{name} must be an AgeState or None")
++
++
++def _native_tuple(value: object, name: str) -> None:
++    if type(value) is not tuple:
++        raise TypeError(f"{name} must be a native tuple")
++
++
++# ---------------------------------------------------------------------------------------------
++# the header
++# ---------------------------------------------------------------------------------------------
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class GuardHeader:
++    """The page header facts.
++
++    A known ``core_state`` comes with its ``heartbeat`` age (a state without its age is a number
++    without its age, law 6); an unknown core state may still show the last heartbeat's age.
++    ``live_reason`` says why LIVE is not on: it is required while LIVE is off or unknown, and a
++    LIVE that is on carries none.
++    """
++
++    core_state: str | None
++    heartbeat: AgeState | None
++    live_on: bool | None
++    live_reason: str | None
++    last_restart: BootClass | None
++
++    def __post_init__(self) -> None:
++        state = _core_state(self.core_state)
++        _check_age(self.heartbeat, "heartbeat")
++        if state is not None and self.heartbeat is None:
++            raise ValueError("a known core state needs its heartbeat age")
++        if self.live_on is not None and type(self.live_on) is not bool:
++            raise TypeError("live_on must be a native bool or None (unknown)")
++        if self.live_on is True:
++            if self.live_reason is not None:
++                raise ValueError("LIVE on carries no reason")
++        else:
++            _text(self.live_reason, "live_reason")
++        if self.last_restart is not None and type(self.last_restart) is not BootClass:
++            raise TypeError("last_restart must be a BootClass or None (unknown)")
++
++
++# ---------------------------------------------------------------------------------------------
++# the router-down table, per venue (P17 AMENDMENT 2)
++# ---------------------------------------------------------------------------------------------
++
++
++@dataclass(frozen=True, slots=True)
++class VenueGroup:
++    """One venue's (one account's) rows of the router-down table, in the view's row order."""
++
++    venue: VenueId
++    rows: tuple[ProtectionView, ...]
++
++    def __post_init__(self) -> None:
++        if type(self.venue) is not VenueId:
++            raise TypeError("a native venue id is required")
++        _native_tuple(self.rows, "rows")
++        if not self.rows:
++            raise ValueError("a venue group holds at least one row")
++        if any(type(row) is not ProtectionView for row in self.rows):
++            raise TypeError("every venue group row must be a ProtectionView")
++        if any(row.venue is not self.venue for row in self.rows):
++            raise ValueError("a venue group holds that venue's rows only")
++        instruments = [row.instrument for row in self.rows]
++        if len(set(instruments)) != len(instruments):
++            raise ValueError("duplicate instrument rows in a venue group")
++
++    @property
++    def verified_count(self) -> int:
++        return sum(row.state is ProtectionState.VERIFIED for row in self.rows)
++
++    @property
++    def unprotected_count(self) -> int:
++        """This venue's positions that are not VERIFIED (PENDING, MISSING or UNKNOWN)."""
++        return len(self.rows) - self.verified_count
++
++
++def group_by_venue(view: RouterDownView) -> tuple[VenueGroup, ...]:
++    """The rows of ONE view per venue, in the fixed ``VenueId`` member order.
++
++    A venue without an open position has no group; both Binance segments are one account.
++    """
++    if type(view) is not RouterDownView:
++        raise TypeError("venue groups come from one RouterDownView")
++    groups: list[VenueGroup] = []
++    for venue in VenueId:
++        rows = tuple(row for row in view.rows if row.venue is venue)
++        if rows:
++            groups.append(VenueGroup(venue, rows))
++    return tuple(groups)
++
++
++# ---------------------------------------------------------------------------------------------
++# the outage history
++# ---------------------------------------------------------------------------------------------
++
++
++@dataclass(frozen=True, slots=True)
++class OutageRow:
++    """One outage history row, read from its FN24/FN25 record; ``None`` is UNKNOWN.
++
++    ``duration_ms`` is the outage itself (the window), never the recovery. ``live_protected``
++    says whether every LIVE after-position was VERIFIED (the LIVE resume predicate); it is
++    UNKNOWN when the after-positions were not read.
++    """
++
++    record: OutageRecord
++
++    def __post_init__(self) -> None:
++        if type(self.record) is not OutageRecord:
++            raise TypeError("an outage row is read from an OutageRecord")
++
++    @property
++    def boot_class(self) -> BootClass:
++        return self.record.boot_class
++
++    @property
++    def start_ms(self) -> int:
++        return self.record.window.start_ms
++
++    @property
++    def end_ms(self) -> int:
++        return self.record.window.end_ms
++
++    @property
++    def duration_ms(self) -> int:
++        return self.record.window.duration_ms
++
++    @property
++    def protected_ms(self) -> int | None:
++        return self.record.protected_ms
++
++    @property
++    def recovered_ms(self) -> int | None:
++        return self.record.recovered_ms
++
++    @property
++    def live_protected(self) -> bool | None:
++        if self.record.positions_after is None:
++            return None
++        return self.record.protected_in(RiskBook.LIVE)
++
++
++# ---------------------------------------------------------------------------------------------
++# the components
++# ---------------------------------------------------------------------------------------------
++
++
++class GuardComponent(StrEnum):
++    """The closed set of components the page lists, in its fixed order (PLAN FN28)."""
++
++    RECORDER = "RECORDER"
++    ARCHIVE = "ARCHIVE"
++    BRAINS = "BRAINS"
++    DISK = "DISK"
++    CLOCK = "CLOCK"
++    DRILLS = "DRILLS"
++
++
++class ComponentState(StrEnum):
++    """A component's last observed state; anything but OK is not OK."""
++
++    OK = "OK"
++    FAILED = "FAILED"
++    UNKNOWN = "UNKNOWN"
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class ComponentRow:
++    """One component, its state and the age of that observation.
++
++    OK and FAILED were observed, so they carry their ``age``; FAILED and UNKNOWN say why in
++    ``reason``; UNKNOWN may carry the age of its last attempt, or none when never observed.
++    """
++
++    component: GuardComponent
++    state: ComponentState
++    age: AgeState | None
++    reason: str | None = None
++
++    def __post_init__(self) -> None:
++        if type(self.component) is not GuardComponent:
++            raise TypeError("a native guard component is required")
++        if type(self.state) is not ComponentState:
++            raise TypeError("a native component state is required")
++        _check_age(self.age, "age")
++        if self.state is not ComponentState.UNKNOWN and self.age is None:
++            raise ValueError("an observed component state needs its age")
++        if self.state is ComponentState.OK:
++            if self.reason is not None:
++                raise ValueError("an OK component carries no reason")
++        else:
++            _text(self.reason, "reason")
++
++
++# ---------------------------------------------------------------------------------------------
++# the page
++# ---------------------------------------------------------------------------------------------
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class GuardPage:
++    """Every fact of the page at the local instant ``as_of_ms``.
++
++    Every age on the page (the heartbeat and each component) is taken at ``as_of_ms``. Facts
++    are never refused for being later than the page: a clock step shows as a FUTURE age, so the
++    page still renders when the clock is wrong. The outage history keeps the given order; one
++    window is listed once.
++    """
++
++    as_of_ms: int
++    header: GuardHeader
++    router_down: RouterDownView
++    outages: tuple[OutageRecord, ...]
++    components: tuple[ComponentRow, ...]
++
++    def __post_init__(self) -> None:
++        _ms(self.as_of_ms, "as_of_ms")
++        if type(self.header) is not GuardHeader:
++            raise TypeError("the page header must be a GuardHeader")
++        if type(self.router_down) is not RouterDownView:
++            raise TypeError("the router-down table must be one RouterDownView")
++        self._check_outages()
++        self._check_components()
++        self._check_ages()
++
++    def _check_outages(self) -> None:
++        _native_tuple(self.outages, "outages")
++        if any(type(record) is not OutageRecord for record in self.outages):
++            raise TypeError("every outage must be an OutageRecord")
++        windows = [(record.window.start_ms, record.window.end_ms) for record in self.outages]
++        if len(set(windows)) != len(windows):
++            raise ValueError("an outage window is listed twice")
++
++    def _check_components(self) -> None:
++        _native_tuple(self.components, "components")
++        if any(type(row) is not ComponentRow for row in self.components):
++            raise TypeError("every component must be a ComponentRow")
++        if tuple(row.component for row in self.components) != tuple(GuardComponent):
++            raise ValueError("the page lists every component exactly once, in the fixed order")
++
++    def _check_ages(self) -> None:
++        ages = (self.header.heartbeat, *(row.age for row in self.components))
++        for age in ages:
++            if age is not None and age.as_of_ms + age.age_ms != self.as_of_ms:
++                raise ValueError("every age on the page is taken at the page's own instant")
++
++    @property
++    def fixed_text(self) -> str:
++        return GUARD_FIXED_TEXT_AR
++
++    @property
++    def venue_groups(self) -> tuple[VenueGroup, ...]:
++        return group_by_venue(self.router_down)
++
++    @property
++    def outage_rows(self) -> tuple[OutageRow, ...]:
++        return tuple(OutageRow(record) for record in self.outages)
++
++
++# ---------------------------------------------------------------------------------------------
++# the external heartbeat (Q9)
++# ---------------------------------------------------------------------------------------------
++
++
++def _all_verified(view: RouterDownView) -> bool:
++    """Every open LIVE position VERIFIED; a known empty set is (see the module docstring)."""
++    return all(row.state is ProtectionState.VERIFIED for row in view.rows)
++
++
++def external_heartbeat_due(
++    *,
++    core_state: str | None,
++    router_down: RouterDownView | None,
++    last_ping_ms: int | None,
++    now_ms: int,
++) -> bool:
++    """Whether the core should ping the external heartbeat now.
++
++    True only while the core state allows it (``PING_CORE_STATES``), every open LIVE position
++    is VERIFIED (``router_down``; ``None`` is an unread set and never qualifies) and at least
++    ``EXTERNAL_HEARTBEAT_INTERVAL_MS`` passed since the last ping (``None``: never pinged).
++
++    Raises:
++        ValueError: a core state outside ``CoreHealth.service_state``, a bad time, or a clock
++            that went backwards (the last ping or the protection read later than ``now_ms``).
++        TypeError: ``router_down`` is neither a ``RouterDownView`` nor ``None``.
++    """
++    state = _core_state(core_state)
++    now = _ms(now_ms, "now_ms")
++    last = None if last_ping_ms is None else _ms(last_ping_ms, "last_ping_ms")
++    if router_down is not None and type(router_down) is not RouterDownView:
++        raise TypeError("router_down must be a RouterDownView or None (unread)")
++    if last is not None and now < last:
++        raise ValueError("the clock went backwards since the last ping")
++    if router_down is not None and now < router_down.as_of_ms:
++        raise ValueError("the clock went backwards since the protection read")
++    if state not in PING_CORE_STATES:
++        return False
++    if router_down is None or not _all_verified(router_down):
++        return False
++    return last is None or now - last >= EXTERNAL_HEARTBEAT_INTERVAL_MS

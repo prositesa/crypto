@@ -1297,5 +1297,219 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "GREEN (static) on clean tree 30fe38481 with --base 8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base with origin/main): 12 changed files (12 .py). PREGATE-AFFECTED: tests/architecture, tests/unit/domain/test_lab_retune_design.py, test_lab_retune_gate.py, test_lab_retune_grid.py, test_lab_retune_plan.py, test_lab_retune_schedule.py, test_lab_retune_study.py. The printed focused leg was not run (coordinator runs it on Linux from a detached worktree): run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_lab_retune_{design,gate,grid,plan,schedule,study}.py, plus leg B and the router legs.",
   "summary": "Round 4 integration of the Phase 15 lane is done. claude/p15-lane started at the expected e84331907791f3ea5dab1da7fddb3df309332e23. That branch name was already checked out in another worktree (wf_e6b42096-5d4-8). I did not touch that worktree, and as in round 3 I worked on a local branch, p15-lane-int-r4, made from origin/claude/p15-lane in my own worktree (C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_00279948-f99-24). I merged origin/claude/p15-retune-study-r4a (5bc943c07) with an ordinary --no-ff merge commit. There were no conflicts. The merge adds only src/trader_domain/lab_retune_study.py and tests/unit/domain/test_lab_retune_study.py; neither is in open_branch_files.txt or on the forbidden list. No repair commit was needed. The static pre-gate is GREEN on the clean merged tree (base 8e709fbb4 = merge-base with origin/main). Before pushing I re-fetched and confirmed the remote lane was still at e84331907 and is an ancestor of the new head. I pushed HEAD:claude/p15-lane as a fast-forward (e84331907..30fe38481), with no force, and a second fetch shows the remote lane head equals 30fe38481f34946e4d5fc0ce7ae871b8abadfdfd. No tests were run on this Windows host (lesson 82): every test is UNRUN-PENDING-LINUX. The focused Linux Docker legs A and B on the 7 affected paths and the router legs still need to be run by the coordinator from a detached worktree at 30fe38481."
+ },
+ "plan:p15:r5": {
+  "lane_head": "30fe38481f34946e4d5fc0ce7ae871b8abadfdfd",
+  "phase_area": "The LE12 L0 modules and their tests: src/trader_domain/lab_retune_*.py and tests/unit/domain/test_lab_retune_*.py. Today the lane adds 12 files on top of main base 8e709fbb4: 6 modules (schedule, grid, gate, design, plan, study) and 6 test files. Later, once Phase 12 has landed on main, the area also covers src/trader_lab/retune.py and its tests (\".cache/learning-design/PLAN.md:1382\", \"LE12 Files\"). The trial ledger, kernels, lab_gate, ExperimentRegistry, jobs and replay-screen are Phase 12 files (BT7/BT8/BT13/BT15, .cache/p12-design/PLAN.md:179-189, 325-383, 582), not this lane's.",
+  "status_summary": "Lane head 30fe38481 (claude/p15-lane) is main base 8e709fbb4 plus the merged LE12 L0 chain:\n- schedule (r1b, a3e9adcae..c5ed58d82)\n- grid (r1a, fa3b926eb..a3d49bf08)\n- gate (r1c, then r2a 112bcf017/1129a614b, then r3a 971d15ef7)\n- design (r2b, c8ae67771/481b6615d)\n- plan (r3b, 2ba1ad8c5)\n- study reduction (r4a, 7e1ce14b7/5bc943c07)\n\nNot merged: claude/p15-retune-static-r4b at 34c3f5e1a, the LE12 \"Must NOT\" AST census. Its last commit fixes a review-r4 MAJOR finding, and its re-review and merge are still pending.\n\nCross-impact to handle at integration: the r4b LRT-1 rule pins DOMAIN_NAMES to the use measured at e84331907. For canonical_json that admits only CanonicalJsonError and content_id. The r5a/r5b/r5c codecs must import canonical_bytes, loads_strict and canonical_sha256, so whichever of r4b or r5 merges second must extend that pin with the measured names. Each r5 commit message must list its trader_domain names for this.\n\nUnder lesson 82 no lane test result from this Windows host counts. Every lane test is UNRUN-PENDING-LINUX until the coordinator's Linux and router legs run.\n\nThe phase is far from exit. LE12 needs Phase 12 and LE10 (.cache/ROADMAP.md:450):\n- lab_stats, lab_splits, lab_gate, cost_model and lab_spec exist only on PR28 (codex/p11-position-management, DRAFT/FROZEN per HANDOFF:2112) and claude/p12-lane, not on main (cc0b34d4e, 98062c3bd, f25c61e24).\n- LE10's ParamSpec/Proposal (learn_adapt.py) exist only on claude/p14-lane.\n\nSo everything that computes or consumes real statistics, ledgers or proposals is BLOCKED. The work still buildable on main's contracts is the Lab-bridge record layer:\n- the canonical bytes and authenticated decode of the study result (core-side ingest that re-runs reduce_study);\n- the grid and candidate-parameter references (the sha256 forms P12's ExperimentSpec.grid_sha256 and JobSpec.parameters_sha256 expect);\n- the plan bytes and their decode;\n- the lineage last-run fact that the schedule needs.\n\nThese four make up this round. Nothing was committed or pushed by this planner.",
+  "remaining": [
+   {
+    "task": "LE12 study-result canonical bytes and authenticated core-side ingest (re-run reduce_study, byte and rtr_ id equality)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LE12 grid and candidate-parameter canonical bytes, sha256 references (P12 ExperimentSpec.grid_sha256 / JobSpec.parameters_sha256 form) and strict grid decode",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LE12 study-plan canonical bytes and strict decode by study_id (public RetuneStudyPlan.to_payload)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LE12 lineage last-run fact (last_run_ns for retune_due) from completed (plan, result) pairs",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Integrate r4b static census (34c3f5e1a): re-review, merge into claude/p15-lane, re-measure LRT-1 DOMAIN_NAMES for the r5 codec imports",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "RetuneStudy runner src/trader_lab/retune.py: run each planned candidate through the replay/backtest runner on CPCV splits at the stressed costs, then reduce_study",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 12 BT11 replay, BT12 BacktestRunner, BT7 lab_splits/lab_stats and the trader_lab satellite are not on main (PR28 DRAFT/FROZEN, claude/p12-lane only)"
+   },
+   {
+    "task": "Candidate evaluation assembly: J = P10 of CPCV path mean R_net (lab_stats.empirical_quantile), paired status-quo LCB by stationary bootstrap, PBO-CSCV with CASH/NO_EDGE, DSR family/global with N_eff complete-linkage clusters at |rho| >= 0.8, to CandidateEvaluation/StudyNumbers/LabJudgement",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 12 BT7 kernel (lab_stats.py on claude/p12-lane) and BT13 lab_gate (f25c61e24) not on main; H-7 forbids a second copy"
+   },
+   {
+    "task": "Trial ledger handoff: every candidate (failures included) registered as a trial in the hash-chained trial_ledger and ExperimentRegistry before the job",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 12 BT8 (C7: the ledger lands in BT8, LE12 reuses it; p12 PLAN.md:179-180, 957-988); Store migration/repos are core files outside this lane"
+   },
+   {
+    "task": "Ordered proposals handed to LE10 stage S0 (ProposalQueue)",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 14 LE10 contract (learn_adapt.Proposal/Proposer on claude/p14-lane, not main) and P12 BT15 replay-screen API"
+   },
+   {
+    "task": "Re-tune axes from the lineage's ParamSpec (LE8/LE9)",
+    "state": "BLOCKED",
+    "blocked_by": "learn_adapt.ParamSpec exists only on claude/p14-lane (Phase 14 not merged)"
+   },
+   {
+    "task": "new_trades fact (lineage trades since the last re-tune) and the THROTTLE fact source",
+    "state": "BLOCKED",
+    "blocked_by": "LE4 TrainingRecorder records and LE7 throttle/rollback (Phase 13/14) not on main"
+   },
+   {
+    "task": "Weekly re-tune wiring in core: slot trigger, LabJobs spool and supervisor start, pause rules",
+    "state": "BLOCKED",
+    "blocked_by": "P12 BT8 jobs.py/ExperimentRegistry and core runtime/supervisor files (Root-owned); APScheduler disposition pending"
+   },
+   {
+    "task": "Settings registration of lab.retune.* and lab.slip.stress_multiple",
+    "state": "BLOCKED",
+    "blocked_by": "keys are registered by P12 BT7/BT9 (p12 PLAN.md:933-941, 1006) in the shared config registry, outside this lane"
+   },
+   {
+    "task": "Lab benchmarks (ratia-08), CONCENTRATED flag (BUC-05), staleness canary, shuffled labels and time reversal (ratia-07), crash replays",
+    "state": "BLOCKED",
+    "blocked_by": "P12 BT11 leakage canaries, BT13 gate/regime/benchmarks and the P12 crash suite are not on main"
+   },
+   {
+    "task": "Knowledge-card and TRIAGE (T162 Tier 1) candidates as pre-registered MAJOR hypotheses",
+    "state": "BLOCKED",
+    "blocked_by": "P12 BT8 ExperimentRegistry (211 knowledge-card hypotheses REGISTERED, p12 PLAN.md:976) and LE13 (Phase 16)"
+   },
+   {
+    "task": "Compute: 3 lab workers at nice 19 with RLIMIT_AS 1 GiB; 15m/1h screening and 1m finalists",
+    "state": "BLOCKED",
+    "blocked_by": "P12 trader_lab satellite (pool.py, supervisor start) and a router measurement (nice/SCHED_IDLE in the RouterOS container is UNVERIFIED)"
+   },
+   {
+    "task": "LE12 tests on real data: planted-edge replay on real klines caught by the leakage canary; DSR golden, PBO noise/planted, CPCV purge/embargo and ledger-chain tests reused from P12",
+    "state": "BLOCKED",
+    "blocked_by": "router archive klines (native run) and the P12 BT7/BT8/BT11 tests not on main"
+   },
+   {
+    "task": "External-component obligations for P15 (VectorBT, skfolio, TA-Lib, Freqtrade, APScheduler, Jesse/Optuna, Hummingbot MM/TWAP research, TradingAgents/AI Hedge Fund comparison): pin, license, measured gap, disposition",
+    "state": "BLOCKED",
+    "blocked_by": "network downloads, upstream/license pinning and evidence under .cache/docs (forbidden here); COMPONENT-PHASE-EXIT-20261108"
+   },
+   {
+    "task": "Phase 15 acceptance: Linux Docker focused legs for every UNRUN-PENDING-LINUX lane test, router A/B legs, mutation run, integrated review, merge to main, release",
+    "state": "BLOCKED",
+    "blocked_by": "coordinator/router runs and the FINAL TRAIN after Phase 5/6 closure; Phase 12 and LE10 acceptance first"
+   }
+  ],
+  "slices": [
+   {
+    "title": "LE12 study-result bytes and authenticated ingest (L0)",
+    "goal": "Build the core-side check of a Lab result file. New module src/trader_domain/lab_retune_ingest.py provides two functions.\n\n`study_result_bytes(result) -> bytes` returns canonical_bytes(result.to_payload()).\n\n`ingest_study_result(plan, grid, data, *, result_id) -> RetuneStudyResult` works in this order:\n1. Exact argument types: RetuneStudyPlan, RetuneGrid, bytes, str. A wrong type is a TypeError.\n2. Refuse data longer than a documented engineering bound BEFORE parsing. Test exactly at the bound and at bound+1.\n3. Parse with canonical_json.loads_strict.\n4. Require exact key sets:\n   - top level: the 9 field names of RetuneStudyResult;\n   - each candidate row: the 7 keys of _candidate_payload;\n   - lab: {reasons, verdict};\n   - each failure: {candidate_id, code};\n   - study and policy: the dataclasses.fields names of StudyNumbers and RetuneGatePolicy, pinned by a test against fields().\n5. Require payload study_id and lineage_id to equal the plan's.\n6. Parse ONLY the producer inputs:\n   - per candidate: cost_multiple, paired_lcb and lab (LabVerdict value plus reason strs), with j taken from the aligned objectives;\n   - the failures;\n   - study and policy.\n   Turn them into CandidateEvaluation, EvaluationFailure, StudyNumbers and RetuneGatePolicy through their constructors. A JSON str becomes a Decimal only where the field is a Decimal. JSON true/false is never an int.\n7. Re-run the original producer: reduce_study(plan, grid, evaluations, study, policy).\n8. Accept only when canonical_bytes(rebuilt.to_payload()) == data byte for byte AND rebuilt.result_id == result_id.\n\nThe derived fields (changes, is_status_quo, plateau_score, outcomes, proposals) are authenticated by that byte equality and are never read as authority. This follows lesson 31: re-run the original selector, do not copy it.\n\nErrors: every refusal caused by the bytes is one RetuneIngestError(ValueError), chained to its cause (CanonicalJsonError, RetuneStudyError, RetuneRosterError, RetuneGridError, or a record's ValueError/TypeError).\n\nRecord in the docstring (Owner document / Filled in / decisions) that the output is DATA only, with no authority.\n\nControls, each run on concrete bytes, each with a named source mutant that lets it through (lesson 81):\n- positive: a genuine round trip with a failure and a proposal present;\n- refused: a changed outcome verdict, swapped proposal ranks, an edited quantized plateau score, a flipped is_status_quo, an extra key, a missing key, non-canonical decimal text such as \"1.50\", a JSON fraction number, a duplicate key, a BOM, a foreign study_id or lineage_id, a wrong result_id, and a failed candidate given numbers.\n\nImports from trader_domain: only canonical_json {canonical_bytes, loads_strict, CanonicalJsonError} and lab_retune_*. Name them in the commit message for the r4b LRT-1 DOMAIN_NAMES cross-impact.\n\nNo I/O, clock, float or randomness. Static pre-gate only. Report the tests as UNRUN-PENDING-LINUX.",
+    "plan_reference": ".cache/learning-design/PLAN.md:1380-1410 (LE12: \"Every evaluated candidate is a trial ... failures included\", \"ORDERED proposals\", \"A Lab result never activates anything by itself\"; :366 trader_lab writes hashed result files only); .cache/p12-design/PLAN.md:182-189 (C8: core recomputes on ingest) and :378 (BundleIngest: seal check, recompute, trial count = registered grid); .cache/ROADMAP.md:450 (LE-12)",
+    "branch_name": "claude/p15-retune-ingest-r5a",
+    "owned_files": [
+     "src/trader_domain/lab_retune_ingest.py",
+     "tests/unit/domain/test_lab_retune_ingest.py"
+    ],
+    "new_files": [
+     "src/trader_domain/lab_retune_ingest.py",
+     "tests/unit/domain/test_lab_retune_ingest.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_lab_retune_ingest.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/lab_retune_study.py:146-179 (CandidateEvaluation, EvaluationFailure), :272-371 (payload helpers, RetuneStudyResult.to_payload/result_id), :374-521 (_checked_rows, _check_grid, reduce_study)",
+     "src/trader_domain/lab_retune_gate.py:119-133 (TrialVerdict, LabVerdict), :208-266 (RetuneGatePolicy, LabJudgement), :285-356 (CandidateNumbers, StudyNumbers)",
+     "src/trader_domain/lab_retune_grid.py:72-80, 253-313 (PLATEAU_SCORE_QUANTUM, plateau_scores, quantize_plateau_score)",
+     "src/trader_domain/lab_retune_plan.py:236-280 (RetuneStudyPlan, study_id), :341-367 (require_full_roster, RetuneRosterError)",
+     "src/trader_domain/canonical_json.py:1-30 (Decimal as canonical text string, int-only numbers), :139-160 (canonical_bytes), :219-250 (loads_strict)",
+     "tests/unit/domain/test_lab_retune_study.py:90-345 (fixture builders and the source-mutation harness to follow)",
+     "AGENTS.md lessons 31, 46, 58, 81 and lesson 82 (no Windows test runs)"
+    ]
+   },
+   {
+    "title": "LE12 grid and candidate-parameter references and strict grid decode (L0)",
+    "goal": "Give the retune grid and each candidate's parameters the canonical byte form and the sha256 reference that P12's pre-registration expects. Read the P12 shapes first, as reference only and never imported (not on main): claude/p12-lane src/trader_domain/lab_spec.py:35-75 has ExperimentSpec.grid_sha256 and JobSpec.parameters_sha256, and Sha256Hex is 64 lower-case hex (risk_records.py:167-170).\n\nNew module src/trader_domain/lab_retune_grid_codec.py provides:\n- `grid_payload(grid)`: {\"axes\": [{\"current\",\"lower\",\"name\",\"step\",\"upper\"} in grid.axes order, which is name-sorted], \"candidate_ids\": [grid order]}. The derived ids bind the whole grid, a tightening per lesson 31.\n- `grid_bytes(grid)`.\n- `grid_sha256(grid)`, computed with canonical_sha256.\n- `candidate_params_sha256(candidate)`: canonical_sha256 over the same [[name, value], ...] list that the rtc_ id hashes (lab_retune_grid.py:166-170). Refuse a candidate that is not exactly a RetuneCandidate, and one whose candidate_id is not content_id(\"rtc_\", that list), so a hand-built candidate cannot borrow another's id.\n- `decode_grid(data, policy, *, grid_sha256) -> RetuneGrid`:\n  1. exact types;\n  2. a documented byte bound checked before parsing, tested at the bound and at bound+1;\n  3. loads_strict;\n  4. exact keys; each axis value must be a str, decoded to a Decimal; the name must be a str;\n  5. build each RetuneAxis through its constructor, then the grid with the original producer retune_grid(axes, policy);\n  6. refuse unless the rebuilt candidate ids equal the payload ids, canonical_bytes(grid_payload(rebuilt)) == data, and the sha equals grid_sha256.\n- One RetuneGridCodecError(ValueError) for every refusal caused by the bytes, chained to its cause; a wrong argument type is a TypeError.\n\nThe docstring records the decisions, including no format tag, which is consistent with the rts_/rtr_ payloads.\n\nControls, each with a named mutant (lesson 81):\n- positive: a round trip on a clipped grid and on a 4-axis/81-candidate grid; non-canonical \"1.50\" refused by byte inequality; axes out of name order refused; a dropped or added candidate id refused; a wrong sha refused; a policy whose max_candidates is too small refused;\n- a forged candidate refused by candidate_params_sha256;\n- the sha value pinned on a literal fixture grid, checked against an independently written canonical JSON string.\n\nImports from trader_domain: only canonical_json {canonical_bytes, canonical_sha256, content_id, loads_strict, CanonicalJsonError} and lab_retune_*. Name them in the commit message (r4b LRT-1 cross-impact).\n\nNo I/O, clock, float or randomness. Static pre-gate only; report the tests as UNRUN-PENDING-LINUX.",
+    "plan_reference": ".cache/learning-design/PLAN.md:1382-1387 and :1788 (LE12 grid; \"pin data/code/seed\"); .cache/p12-design/PLAN.md:325 (ExperimentSpec pre-registration holds the grid by hash), :966 (pre-registration chained BEFORE the job); claude/p12-lane src/trader_domain/lab_spec.py:35-75 (grid_sha256, parameters_sha256, reference only); .cache/ROADMAP.md:450",
+    "branch_name": "claude/p15-retune-grid-codec-r5b",
+    "owned_files": [
+     "src/trader_domain/lab_retune_grid_codec.py",
+     "tests/unit/domain/test_lab_retune_grid_codec.py"
+    ],
+    "new_files": [
+     "src/trader_domain/lab_retune_grid_codec.py",
+     "tests/unit/domain/test_lab_retune_grid_codec.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_lab_retune_grid_codec.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/lab_retune_grid.py:66-222 (CANDIDATE_ID_PREFIX, RetuneGridPolicy, RetuneAxis, RetuneCandidate, RetuneGrid, _candidate_id, _sorted_axes, retune_grid)",
+     "src/trader_domain/lab_retune_design.py:181-235 (max_grid_params/max_candidates as the grid bounds a caller passes)",
+     "src/trader_domain/lab_retune_study.py:396-413 (_check_grid: how the study authenticates a grid; decision 8 at :74-85)",
+     "src/trader_domain/canonical_json.py:1-30, :139-190 (canonical_bytes, canonical_sha256, content_id), :219-250 (loads_strict)",
+     "src/trader_domain/risk_records.py:167-180 (Sha256Hex form)",
+     "claude/p12-lane:src/trader_domain/lab_spec.py:35-75 (read with git show; reference only)",
+     "tests/unit/domain/test_lab_retune_grid.py (fixture style and mutation harness)"
+    ]
+   },
+   {
+    "title": "LE12 study-plan bytes and strict decode (L0)",
+    "goal": "Let a Lab job carry the pre-registered study plan as canonical bytes and get the exact RetuneStudyPlan back.\n\n(1) In src/trader_domain/lab_retune_plan.py, rename RetuneStudyPlan._payload to a public `to_payload()` (lines 264-280), so study_id = content_id(\"rts_\", self.to_payload()) and every id stays unchanged. Change nothing else there and no import. Before committing, verify statically:\n- every mutation anchor of tests/unit/domain/test_lab_retune_plan.py still occurs exactly once in the new source (_PAYLOAD_LINES :848-863, MODULE_MUTANTS from :866; _replace_once :265-268 raises otherwise);\n- the ALLOWED_IMPORTS pin (:100-111) still holds.\nAdd a test that to_payload() is the id payload.\n\n(2) New module src/trader_domain/lab_retune_plan_codec.py provides `study_plan_bytes(plan)` (canonical_bytes(plan.to_payload())) and `decode_study_plan(data, *, study_id) -> RetuneStudyPlan`:\n1. exact types;\n2. a documented byte bound checked before parsing, tested at the bound and at bound+1;\n3. loads_strict;\n4. exact keys: the 8 top-level keys; the design keys are the dataclasses.fields(RetuneStudyDesign) names, pinned by a test;\n5. types: an int field must be exactly an int (JSON true/false refused); a Decimal field must be a str turned into a Decimal; reason through RetuneReason(value); slot_start_ns null or int; candidate_ids a list of str;\n6. build RetuneStudyDesign and RetuneStudyPlan through their constructors, so their own checks run;\n7. refuse unless the payload window_start_ns equals plan.window_start_ns, canonical_bytes(plan.to_payload()) == data, and plan.study_id == study_id.\nOne RetunePlanCodecError(ValueError) for every refusal caused by the bytes, chained to its cause; a wrong argument type is a TypeError.\n\nInclude a test that the default design's stress_multiple Decimal(\"2.0\") is written as \"2\" and decodes to an equal plan with the same id.\n\nControls, each with a named mutant (lesson 81): round trips of a TRADES plan, a THROTTLE plan without a slot, and a THROTTLE plan with a slot. Each of these is refused:\n- a non-due reason;\n- a forged window_start_ns;\n- a design field missing or extra;\n- a bool where an int is expected;\n- non-canonical text;\n- a reordered candidate_ids list (its id differs);\n- a wrong study_id.\n\nImports from trader_domain in the codec: canonical_json {canonical_bytes, loads_strict, CanonicalJsonError} and lab_retune_*. Name them in the commit message (r4b LRT-1 cross-impact).\n\nStatic pre-gate only; report the tests as UNRUN-PENDING-LINUX. The pre-gate's affected set includes test_lab_retune_plan.py and test_lab_retune_study.py, the importers of the plan module.",
+    "plan_reference": ".cache/learning-design/PLAN.md:1384-1399 and :1788 (pre-registered, pinned trials); src/trader_domain/lab_retune_plan.py module docstring (the plan is fixed BEFORE any evaluation; study_id payload); .cache/p12-design/PLAN.md:372 and :966 (pre-registration chained BEFORE the job); .cache/ROADMAP.md:450",
+    "branch_name": "claude/p15-retune-plan-codec-r5c",
+    "owned_files": [
+     "src/trader_domain/lab_retune_plan.py",
+     "tests/unit/domain/test_lab_retune_plan.py",
+     "src/trader_domain/lab_retune_plan_codec.py",
+     "tests/unit/domain/test_lab_retune_plan_codec.py"
+    ],
+    "new_files": [
+     "src/trader_domain/lab_retune_plan_codec.py",
+     "tests/unit/domain/test_lab_retune_plan_codec.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_lab_retune_plan_codec.py",
+     "tests/unit/domain/test_lab_retune_plan.py",
+     "tests/unit/domain/test_lab_retune_study.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/lab_retune_plan.py:1-110 (docstring, decisions 1-4, constants), :170-281 (_check_window, _check_reason_and_slot, _check_roster, RetuneStudyPlan, study_id, _payload)",
+     "tests/unit/domain/test_lab_retune_plan.py:95-115 (ALLOWED_IMPORTS), :265-290 (_replace_once/_execute), :467-490, :848-990 (payload anchors and MODULE_MUTANTS)",
+     "src/trader_domain/lab_retune_design.py:114-235 (RetuneStudyDesign fields, defaults and checks)",
+     "src/trader_domain/lab_retune_schedule.py:108-122 (RetuneReason, DUE_REASONS), :61 (MAX_TS_UTC_NS)",
+     "src/trader_domain/canonical_json.py:1-30, :139-160, :219-250",
+     "tests/unit/domain/test_lab_retune_study.py:60, :194-210 (it imports the plan module; it must stay GREEN)"
+    ]
+   },
+   {
+    "title": "LE12 lineage last-run fact from completed studies (L0)",
+    "goal": "Supply the `last_run_ns` fact that retune_due and plan_retune_study take, from the lineage's own completed re-tunes.\n\nNew module src/trader_domain/lab_retune_history.py provides `last_retune_ns(lineage_id, completed) -> int | None`. `completed` is an iterable of (RetuneStudyPlan, RetuneStudyResult) pairs.\n\nChecks:\n- exact types, and lineage_id checked with plan_vocab.is_lineage_id;\n- every plan.lineage_id equals lineage_id;\n- result.study_id equals plan.study_id and result.lineage_id equals plan.lineage_id, so a result proves its own plan;\n- each study id appears at most once.\nIt returns the largest plan.window_end_ns, or None when nothing has completed. One RetuneHistoryError(ValueError) covers every refusal; a wrong type is a TypeError.\n\nThe decision the plan leaves open must be documented in the docstring and pinned by tests: the run instant is the plan's window end. That is the slot start for TRADES and QUIET_DAYS, and the THROTTLE instant for THROTTLE. This is consistent with lab_retune_plan decision 1 and the schedule's slot-start judgement (commit 9f1bbf8e2). A plan without a result, such as a crashed study, is not a run: its slot stays open, and planning again gives the same study id.\n\nControls, run with the real retune_due and plan_retune_study, each with a named mutant (lesson 81):\n- a completed TRADES study at slot S gives SLOT_ALREADY_RUN at S+1h;\n- the next slot is due only on TRADES, or on QUIET_DAYS counted from S;\n- a completed THROTTLE at T inside a week uses up the slot that started before T and leaves the next slot open;\n- an empty history gives None;\n- a foreign lineage, a result of another plan and a repeated study are each refused.\n\nThe new_trades fact stays out: it is BLOCKED on the LE4 records.\n\nImports: lab_retune_* and plan_vocab.is_lineage_id only. Both are admitted by the r4b census.\n\nNo I/O, clock, float or randomness. Static pre-gate only; report the tests as UNRUN-PENDING-LINUX.",
+    "plan_reference": ".cache/learning-design/PLAN.md:1385 (\"a weekly bounded re-tune per lineage (Sunday 01:00 UTC) when at least 100 new trades or 30 days have passed, or at once on a THROTTLE\"); src/trader_domain/lab_retune_schedule.py (retune_due semantics, r1b decisions 1-3) and lab_retune_plan.py decision 1; .cache/ROADMAP.md:450",
+    "branch_name": "claude/p15-retune-history-r5d",
+    "owned_files": [
+     "src/trader_domain/lab_retune_history.py",
+     "tests/unit/domain/test_lab_retune_history.py"
+    ],
+    "new_files": [
+     "src/trader_domain/lab_retune_history.py",
+     "tests/unit/domain/test_lab_retune_history.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_lab_retune_history.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/lab_retune_schedule.py:1-60 (decisions), :125-232 (RetuneDue, latest_slot_ns, retune_due)",
+     "src/trader_domain/lab_retune_plan.py:1-80 (decision 1: where the window ends), :236-340 (RetuneStudyPlan, study_id, plan_retune_study)",
+     "src/trader_domain/lab_retune_study.py:327-371 (RetuneStudyResult study_id/lineage_id), :467-521 (reduce_study, to build genuine results in fixtures)",
+     "src/trader_domain/plan_vocab.py:715 (is_lineage_id)",
+     "tests/unit/domain/test_lab_retune_schedule.py and test_lab_retune_plan.py (fixed literal ns instants, e.g. 2026-01-04T01:00:00Z = 1_767_488_400 s)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

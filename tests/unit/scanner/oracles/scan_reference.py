@@ -518,6 +518,16 @@ def _w5_p04(
     }
 
 
+def _primitive_state(table: dict[int, list[RefKline]], run: list[RefKline]) -> str:
+    """OK with the evaluated bar and 21 clean predecessors; else INSUFFICIENT when the clean run
+    reaches the oldest bar of the input (warm-up), UNKNOWN otherwise."""
+    if len(run) >= PRIMITIVE_LOOKBACK + 2:
+        return "OK"
+    if run and min(table) == run[0].open_ms:
+        return "INSUFFICIENT"
+    return "UNKNOWN"
+
+
 def reference_bar_primitives(
     bars: Sequence[RefKline], timeframe: str, evaluated_open_ms: int, tick: Fraction
 ) -> dict[str, object]:
@@ -530,11 +540,10 @@ def reference_bar_primitives(
     result: dict[str, object] = dict.fromkeys(PRIMITIVE_KEYS)
     result["clean_bars"] = len(run)
     result["clean_for_entries"] = len(run) >= PRIMITIVE_CLEAN
+    state = _primitive_state(table, run)
+    result["state"] = state
     if len(run) < PRIMITIVE_LOOKBACK + 2:
-        warm_up = bool(run) and min(table) == run[0].open_ms
-        result["state"] = "INSUFFICIENT" if warm_up else "UNKNOWN"
         return result
-    result["state"] = "OK"
     bar, prior = run[-1], run[-2]
     atr = _reference_atr(run[:-1][-PRIMITIVE_ATR_BARS:])
     window = run[-1 - PRIMITIVE_LOOKBACK : -1]

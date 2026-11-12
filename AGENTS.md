@@ -823,3 +823,19 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
 - Workflow preparation metadata must bind its own input values in the builder process, not only inside a generated child script. A script generator can compile successfully while its final evidence writer raises NameError. Finish and verify the complete preparation result before dependent dispatch; when orchestrating tool calls, inspect the returned exit code and stop on nonzero. Preserve any partial preparation and exact already-started governed run instead of replaying it.
 
 - When qualifying a protected path by Git metadata only, bind the expected presence or absence to each exact tree before indexing a blob row. A metadata-only OID from a different supplier does not imply that the path exists in main; never probe its physical path to resolve an absent row.
+
+
+(90) A lock wait is an elapsed budget, not a count of sleeps: every blocking liveness query has its own finite
+  timeout, an unknown/failed/timed-out query still means alive, and expiration never authorizes takeover. Without
+  host-clock reads, the sync tool owns and retires a Timer/Event; document the final bounded probe overrun rather
+  than claiming a hard deadline or FIFO. Tests must expire the budget before/during a query and during the wait,
+  keep the original lock intact, preserve zero-wait stale handling, and prove its real Timer is joined on every exit.
+
+- A lock-busy fixture must use a genuinely live different process and the actual holder-liveness contract. The synchronizer deliberately reclaims its own PID as stale; nesting held_lock in the test process cannot prove another process blocks deploy. Preserve the original refusal, unchanged-lock and zero-network oracles, without replacing liveness with a forced boolean.
+
+- Run a task checkout's configured lint from that checkout with its repository-relative paths. Invoking canonical lint against a nested .claude/worktrees/tests path changes per-file configuration matching and cannot qualify that source; preserve the failed preparation and correct only the invocation.
+
+
+
+
+Governed test deployment selection (2026-11-10): a test fixture destination does not justify ad-hoc SCP, changing the production manifest, or bypassing a live sync lock. Select an optional deploy manifest per invocation only inside the original canonical checkout's .cache/sync-router; reject unsafe lexical spelling before filesystem inspection, reject every symlink or junction in the selected chain from canonical .cache through sync-router to the target (including internal links), and retain resolved folder/file containment before reading JSON. This explicit selector policy does not alter the legacy defaultNone loader. Keep the original manifest schema, local tests before copying, self-check/rollback/restart, SSH-agent transport and lock. The selection must not persist into default sync/watch/inventory or restore a linked worktree's own cache. A new selector is development plumbing, not runtime/Root/RouterOS permission; actual deployment still requires the original authorized operation and lock.

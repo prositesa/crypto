@@ -46,6 +46,9 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
+- **Foundation integration 2026-11-12 10:26 UTC, Root/final_train_prepare:** Ordinary merge PR170 exact head `3a8771be7fa963469f81c6db77ff1698cd00fc8e` onto `67bbfaeaf6f771ab8b089c24c73b0e4563107fa9`. Its source paths are byte-identical Git blobs to the supplier; only documentation union required resolution. Current main/claim HANDOFF retained, incoming historical status is in the supplier history. Qualification evidence is reused only for its exact supplier; this combined candidate has NO current gate/review/runtime acceptance yet. Next remaining suppliers, then exact inclusion/dependency packet to Root.
+
+
 - **CLAIM 2026-11-12 10:24 UTC Root/final_train_prepare / win-naji:** Continue authorized Phase5/6 final-train foundation on `codex/p56-final-integration` from main `a98aaf3d6cede39e3219c00a5f4e577632540a85`. Exact initial suppliers: PR170 3a8771be7fa963469f81c6db77ff1698cd00fc8e, PR171 2e7f96937bb7b7a531101912c71a582917eceb63, PR172 d1b51a108fbb8ebe8db69961a63ce69531cfe8a0; only ordinary integration of their qualified tool/test sources and necessary documentation union. Old train-20261109a is already included in main, not a pending foundation. No supplier edits, full gate, native job, router action, main merge or ready/phase acceptance. Inflight quality/AnyIO/S9/PRIMARY/RouteB remain separate pending inputs. Exact dependency/evidence manifest is `.cache/p6-full-closure/final-train-foundation-20261112/`; Root owns canonical HANDOFF and final acceptance.
 
 

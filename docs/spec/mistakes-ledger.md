@@ -301,3 +301,44 @@ Claude wrote four HANDOFF entries on 2026-11-12 with guessed UTC times (10:05, 1
 ### 2026-11-12 final-train metadata preflight
 
 Root/final_train_prepare initially indexed an empty Git ls-tree row for the protected name, assuming the metadata OID supplied for a different branch implied presence in main. The preparation stopped before branch/worktree/source mutation (IndexError). Measured main and all three PR suppliers have no such tracked name; the builder now asserts that exact absence before continuing, without any physical file access. AGENTS protected-metadata rule added in the same claim commit; original failure retained in final-train-foundation-20261112/PREPARATION_FAILURE.json.
+
+
+## Historical supplier preparation records retained by final foundation
+
+The following source-preparation checkpoints are historical; later qualified results remain in current HANDOFF and the foundation evidence manifest.
+
+
+## 2026-11-10: optional governed test-deploy manifest
+
+The actual deploy CLI loaded only the fixed production manifest, so a separately reviewed SI9 test fixture could not use the user's required existing deployer without repointing that default or bypassing transport. Neither workaround was used. Root released one optional per-call JSON selection inside canonical .cache/sync-router. The existing context already resolves a linked checkout to the original project; the new selector uses that owner, checks unsafe spelling before filesystem access and verifies resolved containment before JSON read. Original parse_manifest/TestSpec/after/restart/rollback/SSH-agent/lock/default load/watch/inventory functions and production12-entry manifest remain held. There is no live-watch lock fix, runtime/Root grant or RouterOS execution.
+
+The first no-checkout worktree preparation set sparse patterns while its index was still empty; reading HANDOFF failed before any claim/source write. The same worktree was materialized with read-tree under the already installed protected-NAME exclusion. No branch restart, reset, protected file read or lost work occurred. Initial new-code Ruff/format preparation refused nine style findings; they were fixed without changing test payloads or adding waivers. Current configured Ruff/format/Mypy2 are GREEN. Source-only inverse proves378 old definitions:373 exact/five declared additive inverses, all137 old test definitions and the whole old test prefix held. New nine functions/28 cases are ALL UNRUN; no project import, pytest, network, gate, native or deployment was executed by the author. Root owns actual tests/review/gates/merge/transfer.
+
+The final index proof initially assumed the protected bootstrap NAME was tracked on this different06add base; its metadata query is actually absent. That assertion stopped before commit without source/index loss. The corrected proof derives actual membership from the one index table, preserves the pre-materialization literal sparse exclusion, and never borrows another branch's old OID/SHA or inspects the target. Current2487 tracked Git metadata and only five leased physical files are qualified; no full physical-tree proof is claimed.
+
+
+## 2026-11-10: explicit deploy selector internal-link policy
+
+The independent PR170 source review DEPLOY-MANIFEST-LINK-01 found that the new selected path helper correctly refused escaping links but still accepted file/directory links whose target remained inside the cache. Root confirmed that the governed optional selector must reject the entire symlink/junction chain, including internal links. This is a configuration-scope mismatch, not a claimed runtime exploit or native RED. The fix checks each component from canonical .cache through sync-router to the target after lexical validation and before resolution/JSON read, retaining original containment and the old external-refusal message. DefaultNone returns before the new guard.
+
+Exactly two new causal internal file/directory controls are authored with a healthy regular-file read, refusal before any JSON read, and restoration to ordinary storage of the same JSON. They have NOT run. Original28 controls/raw prefix, original default12 manifest31f9, schema, tests-before-copy, self-check/rollback/restart, lock/watch/inventory remain held. Configured Ruff/format/Mypy2 are GREEN; the same integrated review and Root actual tests/gates/merge/transfer remain due. Old7cd/018d packet and immutable pregate are historical inputs, not current-source acceptance. No protected bootstrap, default configuration, process/lock override, deploy, Source import or native action occurred.
+
+
+## 2026-11-11: sync lock poll count was not an elapsed budget
+
+The original acquire_lock counted one-second polling waits while each Windows tasklist query could independently
+take120seconds. Three governed file-transfer attempts ended LockBusyError; a later read-only observation found the
+live watcher owned the current lock for more than76minutes, and one actual tasklist query took4.3686seconds. These
+facts do not prove a stuck or stale owner and do not permit its removal. The 120poll budget also was not120elapsed
+seconds; merely raising it could wait many hours.
+
+Under Root83dfd2b2, the same PR170 producer now owns one Timer/Event for a positive elapsed polling budget, bounds
+each Windows liveness call to5seconds, checks expiration before/after queries and retires its Timer in finally.
+The honest limit is wait_s plus at most one final probe and local filesystem/scheduling overhead; no hard deadline,
+FIFO, host-clock exception, priority registry or watch intervention is claimed. Zero retains its immediate attempt
+and bounded stale-owner checks. Unknown and timeout remain alive. Original tokens, exclusive creation, race-safe
+stale takeover, release and deployment controls stay unchanged. Lesson90 and new refusal/actual Timer controls
+prevent this class. Source-only preparation and tests are not runtime acceptance; Root qualifies the frozen source
+before any separately released long acquisition or transfer. All three original failed attempts remain preserved.
+
+Static preparation first refused complexity13/limit12, composite test assertions, missing error match, formatting and imported threading export references. Those source bytes and the refusal summary remain in elapsed-wait-proposal-v1/static1-preparation; no runtime ran. The repair keeps all three original functions in place, uses the expiration condition before the liveness call and accesses threading through its actual declaring module in tests. Current configured Ruff/format/Mypy2 pass. Final source also rejects finite waits above threading.TIMEOUT_MAX before any timer can silently fail. Exactly20 new cases remain UNRUN; no static pass substitutes for runtime qualification.

@@ -13,7 +13,15 @@ from threading import Lock
 from typing import TYPE_CHECKING, Final
 from weakref import WeakKeyDictionary
 
-from trader.store.connection import ReaderConnection, WriterConnection
+from trader.store.connection import (
+    _NATIVE_STORE_APPEND_AUDIT,
+    _NATIVE_STORE_APPEND_AUDIT_DEFINITION,
+    _NATIVE_STORE_CHAIN_FAILURE,
+    _NATIVE_STORE_CHAIN_FAILURE_DEFINITION,
+    _NATIVE_STORE_IO_CODES,
+    ReaderConnection,
+    WriterConnection,
+)
 from trader_domain.canonical_json import loads_strict
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import GENESIS_HASH, JsonObject, canonical_json, plain_object
@@ -171,12 +179,13 @@ class AuditLog:
         row_hash = hashlib.sha256(
             bytes.fromhex(head.row_hash) + canonical_json(body).encode("ascii")
         ).hexdigest()
-        self.handle.execute(
-            "INSERT INTO audit_log("
-            + _FIELDS
-            + ") VALUES("
-            + ",".join("?" for _ in _FIELDS.split(","))
-            + ")",
+        if _NATIVE_STORE_APPEND_AUDIT is not _NATIVE_STORE_APPEND_AUDIT_DEFINITION[0] or any(
+            method.__code__ is not code or method.__globals__ is not globals_
+            for method, code, globals_ in _NATIVE_STORE_IO_CODES
+        ):
+            raise AuditIntegrityError("AUDIT_NATIVE_HEALTH_DEFINITION_CHANGED")
+        _NATIVE_STORE_APPEND_AUDIT(  # Same original fixed INSERT; no mutable method lookup.
+            self.handle,
             (
                 head.sequence + 1,
                 self.database_name,
@@ -260,6 +269,14 @@ class AuditLog:
         return head
 
     def _verify_after(self, expected: AuditHead, *, anchor: AuditHead | None = None) -> AuditHead:
+        if type(self.handle) is WriterConnection and (
+            _NATIVE_STORE_CHAIN_FAILURE is not _NATIVE_STORE_CHAIN_FAILURE_DEFINITION[0]
+            or any(
+                method.__code__ is not code or method.__globals__ is not globals_
+                for method, code, globals_ in _NATIVE_STORE_IO_CODES
+            )
+        ):
+            raise AuditIntegrityError("AUDIT_NATIVE_HEALTH_DEFINITION_CHANGED")
         while True:
             if self._abort_check is not None:
                 self._abort_check()
@@ -270,12 +287,33 @@ class AuditLog:
             if not rows:
                 return expected
             for values in rows:
-                expected = self._checked_row(expected, values)
+                try:
+                    expected = self._checked_row(expected, values)
+                except AuditIntegrityError as error:
+                    # _checked_row also calls an optional abort callback. Only
+                    # a direct original checker raise proves a bad owned row;
+                    # a donated callback with the same error/message does not.
+                    origin = error.__traceback__
+                    for _ in range(64):
+                        if origin is None or origin.tb_next is None:
+                            break
+                        origin = origin.tb_next
+                    else:
+                        origin = None
+                    if (
+                        type(self.handle) is WriterConnection
+                        and origin is not None
+                        and origin.tb_frame.f_code is _NATIVE_AUDIT_ROW_CODE
+                    ):
+                        _NATIVE_STORE_CHAIN_FAILURE(self.handle)
+                    raise
                 if (
                     anchor is not None
                     and expected.sequence == anchor.sequence
                     and (expected.row_hash != anchor.row_hash)
                 ):
+                    if type(self.handle) is WriterConnection:
+                        _NATIVE_STORE_CHAIN_FAILURE(self.handle)
                     raise AuditIntegrityError("AUDIT_VERIFIED_ANCHOR_CHANGED")
 
     def _checked_row(self, expected: AuditHead, values: tuple[object, ...]) -> AuditHead:
@@ -536,3 +574,6 @@ class NativeAuditPrefix:
                 self._read_store = None
                 self._offered = self._confirmed = None
         reader.audit_prefix_owner = None
+
+
+_NATIVE_AUDIT_ROW_CODE = AuditLog._checked_row.__code__  # noqa: SLF001 -- Fixed original row validator, never an abort callback.

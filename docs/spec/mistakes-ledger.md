@@ -10,6 +10,7 @@ Key: L<n> means lesson n in AGENTS.md section 4. Two different lessons are both 
 
 | Date | Who | Mistake | Cost | Cause | Prevention now | Source |
 |---|---|---|---|---|---|---|
+| 2026-11-12 | Codex s9_completion | Native protection draft guessed OutboxEvent/transition codec and a DispatchKey member; incomplete shared ABI produced typing errors | Source prep only; no runtime dispatched; WIP explicitly not importable | Defining modules and complete dependency graph were not checked before draft use | Read exact defining APIs, correct local types, construct source-identified leased-file shadow patch, and type-check complete graph before readiness; retained preparation lesson in AGENTS | native-protection-v1/PREP_R1_*.txt; WIP_SOURCE_R2.json |
 | 2026-11-11 | Codex nested-resume helper; Root review | New942 nested copier authenticated a callback against the role in the same mutable global pair | Independent review8d61516e OPEN1 before any new50 runtime;942/currentPG0 retained | Joint callback+role substitution self-attested; direct frame copies did not traverse row origin | Fixed lexical entry inlines selected strict copy and independently holds original generic body; complete all five contract witnesses after binding and validate actual consumer closure/defaults; cold joint donation plus real candle reader controls | NESTED-COPY-ORIGIN-1; origin-remedy-v1/ORIGIN_SOURCE_FINAL.json; AGENTS92 |
 | 2026-11-11 | Codex nested-resume helper | Source proof matched function/rebinding as one name and missed tuple targets; new test exceeded branch budget, used exec, and indexed heterogeneous roles; factory Callable annotation lost named-parameter compatibility | Source-preparation guards/Ruff3/Mypy10 stopped before runtime; failures retained | AST target shape, callable contract and test-helper size were not fully represented | Match FunctionDef/tuple targets explicitly; keep finite test-only mutation helper, construct donor FunctionType from compiled Code, call original typed read, compile-check actual one-argument entry; repeat only affected failed source checks | origin-remedy-v1/PREPARATION_FINDINGS.json and MYPY5_RESULT.json; AGENTS90/92 |
 | 2026-11-11 | Codex/Root + nested-resume helper | Generic OwnedSession/OwnedSeries copy pretyped nested originals then the same checked constructor copied them again | Source duplicate proven; original3bd financial1FAIL1ERROR retained, dominant runtime cost unproven | Nested checked kinds still used the generic preclone path | Isolated selected-kind metadata guards followed by the same strict constructor once;50new controls use original constructor Code and actual captured child count, runtimeUNRUN | Root f472 proposal; nested-checked-copy-v1; AGENTS89 |
@@ -709,3 +710,61 @@ Actual source inspection at frozen1cd found NativePaperService._start always dis
 New source-only controls preserve the original 40 operating controls and startup positives, adding actual pristine initial FULL, incomplete issued census refusal, post-selection RAM drift refusal, original Writer cancellation/quiescence and real NOT_SENT persisted Store reopening through default Service. Runtime/PG/native are Root-owned and UNRUN on this source. Static preparation R1 preserved: constant getattr and nested with in new controls, one51-statement full lifecycle and formatting. Use the actual typed snapshot access and combined contexts; keep the genuine full-lifecycle test together under the repository's existing documented PLR0915 convention, with every assertion retained. No old function moved, renamed or split. Evidence: existing nonempty-recovery-v1/startup-selection-20261112.
 
 R2 new-test preparation also preserved: adding a real pending-quiescence assertion made the new cancellation body57 statements; only new postcondition assertions were factored into a new helper, preserving all old definitions. Strict typing rejected four imports reached through a test module that does not reexport them; use their actual defining modules, not transitive aliases. These are static preparation refusals, not exercised runtime results.
+
+
+### P5-NATIVE-PROTECTION-PREPARATION-01 (2026-11-12)
+
+Preserved WIP48a and PREP_R1/R3/R4/R5/R7/R9/R10: guessed declaring imports/model members, incomplete future shared ABI, accidental transitive reexports, cold completion ordering, incomplete VenueReads hidden behind a cast, and one guessed market-owner chain were identified during source preparation. R5 type success was diagnostic on changing source, not frozen acceptance. Repairs use actual defining interfaces, original Service inputs.public_source, complete typed delegation to original queries, distinct fixed actor/Source/Store closure witnesses, and proposed-only six-file shadows from exact04e. No product import, native test or router action occurred. Type-narrowing identity checks were reordered without removing predicates; literal parameter list/import-alias spelling/format errors were fixed, not waived. New-module helpers alone were factored; no original product function move/rename/split. Three exact old-function complexity annotations retain the original guard branches plus the additive protection branch; they waive no product predicate or acceptance gate.
+
+Current proposed graph R11 has configured Ruff14 and strict Mypy14 GREEN with unchanged hashes; full original venue inverse AST exact and all six shared leased files physically held. Ten actual controls are authored but UNRUN, including four separate-process import orders. No real filled-positive fixture is fabricated: original available PRIMARY helper returns NEW with zero fills. Genuine Saved fill + PROTECT_FILL + receiver closure, pending-debt bootstrap before S9, partial/ADD and ongoing protection lifetime remain explicit integration/acceptance debt.
+
+
+### P5-NATIVE-PROTECTION-INTEGRATED-REPAIR-02 (2026-11-12)
+
+Frozen74f3 and exact patchf82a remain preserved. Integrated source review a066f712 found the joint mutable accessor tuple/callee self-attestation and an issued origin retained when initial binding fails before stage creation; supplement dabd5c46 found new full-history reads lacked a physical Writer callback deadline. Source tracing also disproved the earlier proposed Service inputs.public_source handle, and identified the missing stop-only lower first-fill horizon. These are source findings, not measured runtime overruns or acceptance results. The prior preparation entry's public Source claim is historical and incorrect for this native binder.
+
+This repair uses the existing completed native operation registry and independently retained consumer resolver metadata; exact caller-bound origin transfer/retirement; same-Writer strict readonly SQL/progress/decoder budget with original observer restoration and actual deadline; real native Source field yielded by the original wiring plus original provider holder/member-slot authentication; and lower stop-only original-first-fill TX1/TX2/send cap. The inherited PR165 health producer was ordinarily merged at30de7d666 with both original runtime EOF groups held, then its complete Writer source inverse and the merged Store/runtime inverse proved exact. Original health methods and current failures remain preserved. R12/R13 static failures and the embedded child-string import edit failure remain saved, fixed with no product import or test execution. Dependent orchestration now explicitly checks native exit codes.
+
+R14 strict Mypy19/Ruff19 GREEN on unchanged inputs; source/ownership/inverse proofs GREEN. Protection17 and Writer8 controls are authored but UNRUN; the joint donor now uses the actual native defining namespace, not a false early-rejected tuple. Real-clock SQL/decoder checks use a real100k-row Store fixture; functional writes use the shared30s standard. No fake filled PRIMARY, checkpoint or origin is supplied. The true issued-origin pre-stage/transfer positive still requires Claude's genuine filled producer. Original startup constructor replay needs the actual retained startup deadline, not a new timeout; before-S9 recovery/ACTIVE sequencing, receiver closure, partialADD/polling/changed-boot/emergency/nonflat/midnight/native/full gates remain OPEN. None of these static results close a whole phase.
+
+
+### P5-NATIVE-PROTECTION-RESIDUAL-03 (2026-11-12)
+
+Independent repair review3b0ee23 on immutable8ba/21668 found two real residuals:
+read_check called the imported health function without its actual Store helper
+completion retaining that namespace operand (the earlier added name was in the
+risk helper instead), and new dispatch/ledger/fill/Saved-ancestry in-memory passes
+could finish before the next physical budget check. Original tuple/accessor and
+unused-issued-origin source fixes remain accepted separately; no runtime result
+was inferred. The final complete census sort was also a whole-size operation
+between checks and is included in the same repair, not left as hidden work.
+
+The successor retains the health callback in the actual Store completion,
+removes the misplaced risk entry, and uses one DATA-only same-Writer checked
+iterator for the complete history passes. Checked heap build/drain preserves
+lexical order without whole-history sorted/heapify; original completion retains
+the two imported primitives before use. Original deadlines, complete-history
+semantics and durable debt remain unchanged. Original17 protection cases and8
+Writer cases remain; new health alias/Code donor-zero/restoration plus actual
+100k persisted DATA decode and ordering controls add4 cases, all UNRUN.
+
+R15 strict typing rejected a new donor test's incidental private reexport;
+its original failure is saved in PREP_R15_mypy and RESIDUAL_R15_TYPE_FAILURE.
+The test now reads the actual raw namespace and checks FunctionType. No product
+predicate was weakened. An initially guessed test path failed read-only lookup;
+rg found the existing tests/unit/service path before edits. Earlier evidence
+lookup exceeded Windows ordinary path length, then used the existing extended
+path convention; no missing evidence was treated as empty. Frozen8ba bytes,
+shared patch and six proposed files are preserved in frozen-8ba. Author source
+changes, statics and DATA controls do not establish genuine filled protection,
+issued-origin positive, runtime closure or full phases5/6 acceptance.
+
+R16 Mypy19 passed while Ruff rejected factory complexity13/12; the exact imported
+heap identity predicate was folded into the existing original-helper refusal,
+with no removed predicate, waiver or moved old function. R17 Mypy19/Ruff19 then
+passed on unchanged inputs. Source tracing placed health Code donation after
+genuine Writer admission and before the original Store wrapper, because the
+admission's independent health fence otherwise preempts this test subject.
+Complete helper inverse to8ba, all old17 protection functions and original
+Writer/venue/Store-runtime inverses remain exact. Four new cases/29 total are
+still UNRUN; source review/current union/runtime remain distinct obligations.

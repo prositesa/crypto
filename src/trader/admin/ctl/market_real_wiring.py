@@ -327,6 +327,7 @@ class BinanceMarketWiring:
                     waiter=waiter,
                     policy=config.policy,
                     exchange_time=bundle.exchange_time,
+                    native_source=source,
                 )
             finally:
                 await hub.stop()

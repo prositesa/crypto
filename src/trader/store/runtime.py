@@ -26,7 +26,12 @@ from trader.store.repos.portfolio import PortfolioRepository
 from trader.store.repos.reconciliation import ReconciliationRepository
 from trader.store.repos.risk import RiskAuditSink, SqlRiskStore
 from trader.store.settings import DatabaseSettings, SynchronousMode
-from trader.store.writer_thread import WriterClosedError, WriterThread
+from trader.store.writer_thread import (
+    _NATIVE_STORE_WRITER_HEALTH,
+    _NATIVE_STORE_WRITER_HEALTH_DEFINITION,
+    WriterClosedError,
+    WriterThread,
+)
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
@@ -80,6 +85,16 @@ class ConfigurationGeneration:
     config_epoch: int
 
 
+type NativeStoreHealth = tuple[
+    Clock,
+    WriterThread,
+    tuple[bool | None, bool | None],
+    WriterThread | None,
+    tuple[bool | None, bool | None] | None,
+]
+_LIFETIME_LOCK_TYPE = type(RLock())
+
+
 class ExecutionStoreRuntime:
     """One lifetime for the actual durable execution ports of this Core process.
 
@@ -123,6 +138,49 @@ class ExecutionStoreRuntime:
         if self._closed or self._core is None:
             raise WriterClosedError("EXECUTION_STORE_NOT_OPEN")
         return self._core
+
+    def health_snapshot(self) -> NativeStoreHealth | None:  # noqa: PLR0911 -- Keep each original-owner refusal ahead of the scalar observation.
+        """Short lifetime metadata only: no Writer call, SQL, queue or future wait."""
+        if type(self) is not ExecutionStoreRuntime:
+            return None
+        original, code, globals_ = _NATIVE_STORE_WRITER_HEALTH_DEFINITION
+        if (
+            _NATIVE_STORE_WRITER_HEALTH is not original
+            or original.__code__ is not code
+            or original.__globals__ is not globals_
+        ):
+            return None
+        namespace = object.__getattribute__(self, "__dict__")
+        lock = namespace.get("_lifetime")
+        if type(lock) is not _LIFETIME_LOCK_TYPE:
+            return None
+        with lock:
+            core, paper = namespace.get("_core"), namespace.get("_paper")
+            clock = namespace.get("clock")
+            if namespace.get("_closed") is not False or type(core) is not WriterThread:
+                return None
+            original = object.__getattribute__(core, "__dict__")
+            if original.get("clock") is not clock or original.get("_closed") is not False:
+                return None
+            if paper is not None:
+                if type(paper) is not WriterThread:
+                    return None
+                other = object.__getattribute__(paper, "__dict__")
+                if other.get("clock") is not clock or other.get("_closed") is not False:
+                    return None
+            core_health = _NATIVE_STORE_WRITER_HEALTH(core)
+            paper_health = None if paper is None else _NATIVE_STORE_WRITER_HEALTH(paper)
+            # Every exposed original Writer completed S1. Both unknown means
+            # missing/closed/untrusted observation, never a valid Core fallback.
+            if core_health == (None, None) or paper_health == (None, None):
+                return None
+            return (
+                clock,
+                core,
+                core_health,
+                paper,
+                paper_health,
+            )
 
     @property
     def core_writer(self) -> WriterThread:
@@ -464,7 +522,7 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
     Callable[[_PaperServiceProviderDeclaration], None],
 ]:
     import sys  # noqa: PLC0415 -- Defining completion after every original Store definition.
-    from types import FunctionType, GetSetDescriptorType, ModuleType  # noqa: PLC0415
+    from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, ModuleType  # noqa: PLC0415
     from typing import Any, cast  # noqa: PLC0415 -- Fixed metadata only, not input validation or a new grant.
 
     declaration_kind = _PaperServiceProviderDeclaration
@@ -672,7 +730,7 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
             (("parts", function_role(parts)), ("construct", function_role(construct))),
         )
 
-    def declare_wiring() -> _PaperServiceProviderDeclaration:
+    def declare_wiring() -> _PaperServiceProviderDeclaration:  # noqa: C901 -- Preserve original fixed completion and add its native DATA holder/slot fence.
         module = sys.modules.get("trader.admin.ctl.market_real_wiring")
         if type(module) is not ModuleType:
             raise ValueError("PAPER_SERVICE_WIRING_DEFINING_MODULE_REQUIRED")
@@ -699,6 +757,52 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
         ):
             raise ValueError("PAPER_SERVICE_ORIGINAL_MARKET_GENERATOR_REQUIRED")
 
+        runtime_module = sys.modules.get("trader.admin.ctl.market_wiring")
+        if type(runtime_module) is not ModuleType:
+            raise ValueError("PAPER_SERVICE_MARKET_RUNTIME_DEFINING_MODULE_REQUIRED")
+        runtime_namespace = vars(runtime_module)
+        runtime_kind = runtime_namespace.get("MarketRuntime")
+        if type(runtime_kind) is not type:
+            raise ValueError("PAPER_SERVICE_ORIGINAL_MARKET_RUNTIME_REQUIRED")
+        runtime_image = class_image(
+            runtime_kind,
+            (
+                "__init__",
+                "__slots__",
+                "hub",
+                "rest",
+                "clock",
+                "waiter",
+                "policy",
+                "exchange_time",
+                "native_source",
+            ),
+        )
+        native_slot = vars(runtime_kind).get("native_source")
+        if (
+            type(native_slot) is not MemberDescriptorType
+            or native_slot.__objclass__ is not runtime_kind
+            or native_slot.__name__ != "native_source"
+        ):
+            raise ValueError("PAPER_SERVICE_ORIGINAL_NATIVE_SOURCE_SLOT_REQUIRED")
+
+        def native_source(declaration: _PaperServiceProviderDeclaration, owner: object) -> object:
+            canonical(declaration)
+            if (
+                sys.modules.get("trader.admin.ctl.market_wiring") is not runtime_module
+                or runtime_namespace.get("MarketRuntime") is not runtime_kind
+                or type(owner) is not runtime_kind
+            ):
+                raise ValueError("PAPER_SERVICE_ORIGINAL_MARKET_RUNTIME_REQUIRED")
+            current_image(runtime_image)  # Original holder/slot before any descriptor execution.
+            try:
+                source = native_slot.__get__(owner, runtime_kind)
+            except AttributeError as error:
+                raise ValueError("PAPER_SERVICE_NATIVE_SOURCE_SLOT_UNINITIALIZED") from error
+            if source is None:
+                raise ValueError("PAPER_SERVICE_ACTUAL_NATIVE_SOURCE_REQUIRED")
+            return source
+
         def fields(declaration: _PaperServiceProviderDeclaration, owner: object) -> object:
             canonical(declaration)
             if type(owner) is not owner_kind:
@@ -717,7 +821,11 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
             "_PAPER_SERVICE_WIRING_ORIGINALS",
             image,
             (function_role(original), function_role(generator)),
-            (("fields", function_role(fields)), ("market", function_role(market))),
+            (
+                ("fields", function_role(fields)),
+                ("market", function_role(market)),
+                ("native_source", function_role(native_source)),
+            ),
         )
 
     def declare_service_bridge() -> _PaperServiceProviderDeclaration:
@@ -771,3 +879,9 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
     _PAPER_SERVICE_PROVIDER_CANONICAL,
 ) = _make_paper_service_provider_completions()
 _PAPER_SERVICE_OPEN_ORIGINALS = _DECLARE_PAPER_SERVICE_OPEN()
+_NATIVE_OPERATING_STORE_HEALTH = ExecutionStoreRuntime.health_snapshot
+_NATIVE_OPERATING_STORE_HEALTH_DEFINITION = (
+    _NATIVE_OPERATING_STORE_HEALTH,
+    _NATIVE_OPERATING_STORE_HEALTH.__code__,
+    _NATIVE_OPERATING_STORE_HEALTH.__globals__,
+)

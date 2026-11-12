@@ -66,6 +66,7 @@ from trader.sys.service.operating_reader import (
     _NATIVE_OPERATING_CLASS,
     _NATIVE_OPERATING_LAYOUT,
     _NATIVE_OPERATING_METHODS,
+    _NATIVE_OPERATING_STORE_BINDING,
     NativeOperatingReader,
 )
 from trader.sys.service.order_records import NativeOrderRecords
@@ -183,7 +184,12 @@ def _check_operating_definition(
 
 
 def _check_native_operating_reader(
-    reader: OperatingReader | None, hub: MarketHub, clock: Clock, repository: object
+    reader: OperatingReader | None,
+    hub: MarketHub,
+    clock: Clock,
+    repository: object,
+    *,
+    store: ExecutionStoreRuntime | None = None,
 ) -> None:
     if reader is None:
         return
@@ -218,13 +224,24 @@ def _check_native_operating_reader(
         or owned_namespace.get("_clock") is not clock
     ):
         raise ValueError("NATIVE_OPERATING_READER_OWNER_CHANGED")
+    health_store = namespace.get("_store")
+    if health_store is not None and (
+        (store is not None and health_store is not store)
+        or _NATIVE_OPERATING_STORE_BINDING(reader) is None
+    ):
+        raise ValueError("NATIVE_OPERATING_STORE_OWNER_CHANGED")
 
 
 def _native_operating_port(
-    reader: OperatingReader | None, hub: MarketHub, clock: Clock, repository: object
+    reader: OperatingReader | None,
+    hub: MarketHub,
+    clock: Clock,
+    repository: object,
+    *,
+    store: ExecutionStoreRuntime | None = None,
 ) -> OperatingReader:
     if reader is not None:
-        _check_native_operating_reader(reader, hub, clock, repository)
+        _check_native_operating_reader(reader, hub, clock, repository, store=store)
         return reader
     _check_operating_definition(
         _UnobservedOperating,
@@ -241,6 +258,8 @@ def _check_bound_operating_reader(
     clock: Clock,
     repository: object,
     current: OperatingReader,
+    *,
+    store: ExecutionStoreRuntime | None = None,
 ) -> None:
     if current is not expected:
         raise ValueError("NATIVE_OPERATING_READER_OWNER_CHANGED")
@@ -255,7 +274,7 @@ def _check_bound_operating_reader(
         if type(namespace) is not dict or names.intersection(namespace):
             raise ValueError("NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED")
         return
-    _check_native_operating_reader(current, hub, clock, repository)
+    _check_native_operating_reader(current, hub, clock, repository, store=store)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1140,7 +1159,9 @@ class RuntimeInputs:
         financial = bundle.financial
         if type(financial) is not DurableRiskPublication:
             raise TypeError("NATIVE_RUNTIME_FINANCIAL_OWNER_REQUIRED")
-        operating_port = _native_operating_port(operating, hub, store.clock, financial.repository)
+        operating_port = _native_operating_port(
+            operating, hub, store.clock, financial.repository, store=store
+        )
         self.financial, self.registry = financial, registry
         if configuration is not None and (
             type(configuration) is not NativeRuntimeConfiguration
@@ -1194,6 +1215,7 @@ class RuntimeInputs:
                 hub,
                 store.clock,
                 financial.repository,
+                store=store,
             ),
             clock=RepositoryClock(self.financial.repository),
             terms=self._terms,

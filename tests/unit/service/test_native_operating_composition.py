@@ -36,7 +36,7 @@ from trader.sys.service.runtime_inputs import RuntimeInputs
 from trader_domain.clock import ManualClock
 from trader_domain.clock_service import ClockRefreshResult
 from trader_domain.market_quality import GlobalState
-from trader_domain.risk_inputs import GlobalQuality
+from trader_domain.risk_inputs import GlobalQuality, OperatingFacts
 from trader_domain.risk_intent import RiskBook
 
 
@@ -110,7 +110,13 @@ def test_actual_bootstrap_composes_same_native_reader_and_observed_quality(tmp_p
             assert type(quality) is GlobalQuality
             assert quality == GlobalQuality.of(verdict, as_of_utc_ns=corrected - 250_000_000)
             assert quality.state is GlobalState.OK
-            assert reader.operating() is None
+            assert reader.operating() == OperatingFacts(
+                as_of_utc_ns=corrected,
+                ai_available=None,
+                db_ok=True,
+                audit_ok=True,
+                malformed_ai_response=None,
+            )
         finally:
             if inputs is not None:
                 asyncio.run(inputs.quiesce())

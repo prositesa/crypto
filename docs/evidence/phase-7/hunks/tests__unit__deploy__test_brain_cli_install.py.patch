@@ -1,9 +1,9 @@
 diff --git a/tests/unit/deploy/test_brain_cli_install.py b/tests/unit/deploy/test_brain_cli_install.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..2208425e72bd3975acdeb3e6b63608b22c6fb9a0
+index 0000000000000000000000000000000000000000..086bdd1f2bfb8cca8c8aeb3a98faf35d1833f20a
 --- /dev/null
 +++ b/tests/unit/deploy/test_brain_cli_install.py
-@@ -0,0 +1,1171 @@
+@@ -0,0 +1,1964 @@
 +# ruff: noqa: INP001 - standalone deploy-test namespace, no new package marker.
 +"""IMAGE CLI bundle verifier and tree installer controls (B10).
 +
@@ -15,25 +15,33 @@ index 0000000000000000000000000000000000000000..2208425e72bd3975acdeb3e6b63608b2
 +install-and-measure controls run only in the explicit native root mode at the end of this
 +file, following tests/unit/deploy/test_brain_root_policy.py. Synthetic bytes never qualify
 +a native release, a published tree pin, an activation or an execution of any CLI.
++
++The deploy intake the root reader consumes is written by the real r4c producer
++(deploy/router/trader_release.py ``Receiver.cli_install``), so this module needs the r4c
++trader_release hunk applied before it; the intake constants are bound to that producer.
 +"""
 +
 +from __future__ import annotations
 +
 +import ast
++import contextlib
 +import dataclasses
 +import errno
 +import fcntl
 +import gzip
 +import hashlib
++import inspect
 +import io
 +import json
 +import os
 +import shutil
++import signal
 +import stat
 +import struct
 +import sys
 +import tarfile
 +import tempfile
++import textwrap
 +import tomllib
 +import zlib
 +from pathlib import Path, PurePosixPath
@@ -44,11 +52,12 @@ index 0000000000000000000000000000000000000000..2208425e72bd3975acdeb3e6b63608b2
 +from deploy.router import brain_cli_install as install
 +from deploy.router import brain_root_policy as policy
 +from deploy.router import brain_spawn_helper as helper
++from deploy.router import trader_release as release
 +from scripts.deploy import build_claude_bundle as builder
 +from scripts.deploy import verify_claude_bundle as verifier
 +
 +if TYPE_CHECKING:
-+    from collections.abc import Callable
++    from collections.abc import Callable, Iterator
 +
 +PROVIDER = "claude_cli"
 +VERSION = "2.1.292"
@@ -69,6 +78,9 @@ index 0000000000000000000000000000000000000000..2208425e72bd3975acdeb3e6b63608b2
 +    "symlink",
 +    "fsync",
 +)
++# Native watchdog only: a planted FIFO that blocked the root reader's open would otherwise
++# hang the run instead of failing its control.
++_FIFO_WATCHDOG_SECONDS = 10.0
 +
 +
 +class Built(NamedTuple):
@@ -715,6 +727,53 @@ index 0000000000000000000000000000000000000000..2208425e72bd3975acdeb3e6b63608b2
 +    assert list(bin_root.iterdir()) == []
 +
 +
++@pytest.mark.parametrize(
++    "path",
++    [
++        # Mutant: drop the is_absolute clause of _walk. parts[1:] is ("usr",), so the walk
++        # holds /usr, which passes every check, and the listing returns an ABSENT row.
++        pytest.param(Path("relative/usr"), id="relative"),
++        # Mutant: drop the normpath clause. The walk descends /usr, .. (back to /) and usr,
++        # every one an admitted root directory, and the listing returns an ABSENT row.
++        pytest.param(Path("/usr/../usr"), id="not-normalized"),
++        # Mutant: drop the OSError mapping of the component loop: FileNotFoundError escapes.
++        pytest.param(Path("/nonexistent-p07-cli-root/bin"), id="missing-component"),
++    ],
++)
++def test_bin_root_walk_refuses_open_path_shapes(
++    monkeypatch: pytest.MonkeyPatch, path: Path
++) -> None:
++    # Measured preconditions (lesson 75): / and /usr are root directories at admitted modes
++    # and the missing name is absent, so only the clause named for each row refuses it.
++    for system, modes in ((Path("/"), {0o711, 0o755}), (Path("/usr"), {0o755})):
++        details = system.lstat()
++        assert stat.S_ISDIR(details.st_mode), system
++        assert details.st_uid == 0, system
++        assert stat.S_IMODE(details.st_mode) in modes, system
++    assert not os.path.lexists("/nonexistent-p07-cli-root")
++    monkeypatch.setattr(install, "_BIN_ROOT", path)
++    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$") as caught:
++        install.list_installed()
++    assert caught.value.__cause__ is None
++
++
++def test_bin_root_walk_maps_an_unopenable_root(monkeypatch: pytest.MonkeyPatch) -> None:
++    original = os.open
++    opened: list[object] = []
++
++    def refuse_root(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
++        opened.append(path)
++        if path == "/":
++            raise OSError(errno.EMFILE, "synthetic descriptor exhaustion")
++        return original(path, flags, *args, **kwargs)
++
++    monkeypatch.setattr(os, "open", refuse_root)
++    # Mutant: drop the OSError mapping of os.open("/") in _walk: the raw OSError escapes.
++    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
++        install.list_installed()
++    assert opened == ["/"]
++
++
 +def test_root_handoff_and_invocation_point_are_held(capsys: pytest.CaptureFixture[str]) -> None:
 +    with pytest.raises(install.CliInstallHeldError) as caught:
 +        install.install_from_handoff()
@@ -765,6 +824,322 @@ index 0000000000000000000000000000000000000000..2208425e72bd3975acdeb3e6b63608b2
 +    assert PurePosixPath(profiles[0]["binary"]) == expected / row.binary_name
 +
 +
++class _NoCommands:
++    """The deploy intake never runs a command; any call fails the test."""
++
++    def run(self, argv: tuple[str, ...], directory: Path) -> object:
++        raise AssertionError((argv, directory.name))
++
++
++def test_intake_constants_equal_the_deploy_intake_producer() -> None:
++    # Lesson 10: every IMAGE copy equals the r4c producer (trader_release hunk applied first).
++    # Mutant: change any copied value, e.g. CLI_RECORD = "record.jsn" or _INTAKE_GROUP = 1003.
++    assert install.CLI_INTAKE == release.CLI_INTAKE == "cli-intake"
++    assert install.CLI_BUNDLE == release.CLI_BUNDLE
++    assert install.CLI_RECORD == release.CLI_RECORD
++    assert install.CLI_PENDING == release.CLI_PENDING
++    assert install._CLI_FIELDS == release._CLI_FIELDS
++    assert install.CLI_GZIP_HEADER == release.CLI_GZIP_HEADER == install.GZIP_HEADER
++    assert install._RELEASES == release.RELEASES
++    assert (install._INTAKE_OWNER, install._INTAKE_GROUP) == (
++        release.DEPLOY_UID,
++        release.RELEASE_GROUP,
++    )
++    # The producer's modes: Directory.write's default and Directory.create's mkdir literal.
++    write = inspect.signature(release.Directory.write).parameters["mode"].default
++    assert write == install._INTAKE_FILE_MODE == 0o640
++    create = ast.parse(textwrap.dedent(inspect.getsource(release.Directory.create)))
++    mkdirs = [
++        node
++        for node in ast.walk(create)
++        if isinstance(node, ast.Call)
++        and isinstance(node.func, ast.Attribute)
++        and node.func.attr == "mkdir"
++    ]
++    assert len(mkdirs) == 1
++    mode = mkdirs[0].args[1]
++    assert isinstance(mode, ast.Constant)
++    assert mode.value == install._INTAKE_DIRECTORY_MODE == 0o750
++    # The image entrypoint provisions /data/releases with exactly this owner and mode.
++    entrypoint = Path(__file__).resolve().parents[3] / "deploy/router/entrypoint.sh"
++    row = (
++        f"{install._RELEASES}:{install._INTAKE_OWNER}:{install._INTAKE_GROUP}:"
++        f"{install._RELEASES_MODE:o}"
++    )
++    assert row == "/data/releases:1003:1004:755"
++    assert row in entrypoint.read_text(encoding="utf-8").split()
++
++
++def _record_fields(data: bytes) -> dict[str, object]:
++    """The closed r4c record for these bytes, spelled out independently of both modules."""
++    return {
++        "v": 1,
++        "provider": PROVIDER,
++        "version": VERSION,
++        "bundle_sha256": hashlib.sha256(data).hexdigest(),
++        "bundle_bytes": len(data),
++        "state": "ROOT_INSTALL_PENDING",
++    }
++
++
++def _record_bytes(
++    fields: object, *, sort_keys: bool = True, separators: tuple[str, str] = (",", ":")
++) -> bytes:
++    return (json.dumps(fields, sort_keys=sort_keys, separators=separators) + "\n").encode("ascii")
++
++
++def test_deploy_producer_intake_is_accepted_by_the_root_reader(
++    built: Built, tmp_path: Path
++) -> None:
++    # The real r4c producer writes the intake (uid 1000, its own owner and group, as the r4c
++    # tests do); the root reader's pure record and binding accept exactly those bytes.
++    # Mutant: _canonical_record without the trailing LF, or with the default ", "/": "
++    # separators: the producer's record refuses INTAKE_RECORD. (sort_keys=False is no mutant
++    # here: the parsed dict keeps the sorted order; the record test's "unsorted" row bites it.)
++    path = tmp_path / "releases"
++    path.mkdir(mode=0o750)
++    root = release.Directory(path, os.getuid(), os.getgid())
++    try:
++        receiver = release.Receiver(root, _NoCommands(), None, None)
++        result = receiver.cli_install(PROVIDER, VERSION, built.bundle)
++    finally:
++        root.close()
++    assert result["intake"] == "RECEIVED"
++    assert result["state"] == install.CLI_PENDING
++    version = path / install.CLI_INTAKE / PROVIDER / VERSION
++    assert sorted(entry.name for entry in version.iterdir()) == [
++        install.CLI_BUNDLE,
++        install.CLI_RECORD,
++    ]
++    raw = (version / install.CLI_RECORD).read_bytes()
++    assert raw == _record_bytes(_record_fields(built.bundle))
++    record = install._intake_record(raw, PROVIDER, VERSION, _row())
++    assert record == install._IntakeRecord(
++        hashlib.sha256(built.bundle).hexdigest(), len(built.bundle)
++    )
++    data = (version / install.CLI_BUNDLE).read_bytes()
++    assert data == built.bundle
++    install._intake_binding(data, record)
++    assert install.verify_bundle(data, PROVIDER, VERSION).tar_sha256 == _row().tar_sha256
++
++
++def _record_set(key: str, value: object) -> Callable[[dict[str, object], int], bytes]:
++    def mutate(fields: dict[str, object], _bound: int) -> bytes:
++        assert key in fields
++        fields[key] = value
++        return _record_bytes(fields)
++
++    return mutate
++
++
++def _record_dropped(fields: dict[str, object], _bound: int) -> bytes:
++    del fields["state"]
++    return _record_bytes(fields)
++
++
++def _record_extra(fields: dict[str, object], _bound: int) -> bytes:
++    return _record_bytes({**fields, "installed": "UNKNOWN"})
++
++
++def _record_over_bound(fields: dict[str, object], bound: int) -> bytes:
++    fields["bundle_bytes"] = bound + 1
++    return _record_bytes(fields)
++
++
++def _record_float_size(fields: dict[str, object], _bound: int) -> bytes:
++    size = fields["bundle_bytes"]
++    assert type(size) is int
++    fields["bundle_bytes"] = float(size)
++    return _record_bytes(fields)
++
++
++def _record_names(fields: dict[str, object], _bound: int) -> bytes:
++    return _record_bytes(sorted(fields))
++
++
++def _record_spelled(
++    *, sort_keys: bool = True, separators: tuple[str, str] = (",", ":"), end: bytes = b"\n"
++) -> Callable[[dict[str, object], int], bytes]:
++    def mutate(fields: dict[str, object], _bound: int) -> bytes:
++        return _record_bytes(fields, sort_keys=sort_keys, separators=separators)[:-1] + end
++
++    return mutate
++
++
++def _record_raw(raw: bytes) -> Callable[[dict[str, object], int], bytes]:
++    def mutate(_fields: dict[str, object], _bound: int) -> bytes:
++        return raw
++
++    return mutate
++
++
++def _record_non_ascii(fields: dict[str, object], _bound: int) -> bytes:
++    return _record_bytes(fields).replace(b"PENDING", b"PENDIN\xc3\x89")
++
++
++@pytest.mark.parametrize(
++    "mutate",
++    [
++        # Each row is canonical except where the row says otherwise and changes one property;
++        # the comment names the single clause of _intake_record whose deletion turns it RED.
++        pytest.param(_record_set("v", 2), id="v-value"),  # the v value clause
++        pytest.param(_record_set("v", value=True), id="v-bool"),  # type(v) is int (True == 1)
++        pytest.param(_record_set("provider", "agy_cli"), id="provider"),
++        pytest.param(_record_set("version", "2.1.293"), id="version"),
++        pytest.param(_record_set("state", "INSTALLED"), id="state"),
++        pytest.param(_record_set("bundle_sha256", "A" * 64), id="digest-case"),  # fullmatch
++        pytest.param(_record_set("bundle_sha256", "0" * 63), id="digest-short"),  # fullmatch
++        # type(digest) is str: without it fullmatch(7) raises a raw TypeError.
++        pytest.param(_record_set("bundle_sha256", 7), id="digest-int"),
++        pytest.param(_record_float_size, id="bytes-float"),  # type(size) is int
++        pytest.param(_record_set("bundle_bytes", 10), id="bytes-header-only"),  # lower bound
++        pytest.param(_record_over_bound, id="bytes-over-bound"),  # upper bound
++        pytest.param(_record_extra, id="extra-field"),  # set(data) == _CLI_FIELDS
++        # Without the field-set clause the missing key raises a raw KeyError.
++        pytest.param(_record_dropped, id="missing-field"),
++        # type(data) is dict: a list of the six names has the same set; data[...] TypeError.
++        pytest.param(_record_names, id="array-of-names"),
++        pytest.param(_record_spelled(separators=(", ", ": ")), id="spaced"),  # canonical
++        pytest.param(_record_spelled(sort_keys=False), id="unsorted"),  # canonical bytes
++        pytest.param(_record_spelled(end=b""), id="no-final-lf"),  # canonical bytes
++        pytest.param(_record_spelled(end=b"\r\n"), id="crlf"),  # canonical bytes
++        # The ValueError mapping (UnicodeDecodeError and JSONDecodeError are ValueErrors).
++        pytest.param(_record_non_ascii, id="non-ascii"),
++        pytest.param(_record_raw(b"{\n"), id="not-json"),
++        # RecursionError mapping: the recursive C scanner's guard raises it far below this
++        # depth (UNMEASURED-PENDING-LINUX; without it the row is still refused as a list).
++        pytest.param(_record_raw(b"[" * 200_000), id="deep-nesting"),
++    ],
++)
++def test_intake_record_is_closed_canonical_and_bound_to_the_request(
++    built: Built, mutate: Callable[[dict[str, object], int], bytes]
++) -> None:
++    fields = _record_fields(built.bundle)
++    bound = len(built.archive) + len(built.archive) // 512 + 1024 * 1024
++    assert install._bundle_bound(_row()) == bound
++    canonical = _record_bytes(fields)
++    expected = install._IntakeRecord(hashlib.sha256(built.bundle).hexdigest(), len(built.bundle))
++    assert install._intake_record(canonical, PROVIDER, VERSION, _row()) == expected
++    raw = mutate(dict(fields), bound)
++    assert raw != canonical
++    with pytest.raises(install.CliInstallError, match=r"^INTAKE_RECORD$") as caught:
++        install._intake_record(raw, PROVIDER, VERSION, _row())
++    assert caught.value.__cause__ is None
++
++
++def test_intake_binding_refuses_other_bytes(built: Built) -> None:
++    record = install._IntakeRecord(hashlib.sha256(built.bundle).hexdigest(), len(built.bundle))
++    install._intake_binding(built.bundle, record)
++    flipped = bytearray(built.bundle)
++    flipped[-1] ^= 1
++    # Mutant: drop the digest comparison: the flipped bundle of the same size is accepted.
++    with pytest.raises(install.CliInstallError, match=r"^INTAKE_DIGEST$"):
++        install._intake_binding(bytes(flipped), record)
++    # Mutant: drop the size comparison: both rows then refuse INTAKE_DIGEST instead.
++    for other in (built.bundle + b"\0", built.bundle[:-1]):
++        with pytest.raises(install.CliInstallError, match=r"^INTAKE_BYTES$"):
++            install._intake_binding(other, record)
++
++
++def _details(
++    kind: int, mode: int, *, uid: int = 1003, gid: int = 1004, links: int = 1
++) -> os.stat_result:
++    return os.stat_result((kind | mode, 1, 1, links, uid, gid, 0, 0, 0, 0))
++
++
++@pytest.mark.parametrize(
++    ("details", "kind", "mode", "code"),
++    [
++        # The clause whose single deletion turns each refused row RED is named in its id.
++        pytest.param(_details(stat.S_IFREG, 0o640), stat.S_IFREG, 0o640, None, id="file"),
++        pytest.param(
++            _details(stat.S_IFDIR, 0o750, links=5), stat.S_IFDIR, 0o750, None, id="directory"
++        ),
++        pytest.param(
++            _details(stat.S_IFDIR, 0o755, links=3), stat.S_IFDIR, 0o755, None, id="releases"
++        ),
++        pytest.param(
++            _details(stat.S_IFIFO, 0o640), stat.S_IFREG, 0o640, "INTAKE_FILE", id="type-fifo"
++        ),
++        pytest.param(
++            _details(stat.S_IFREG, 0o750), stat.S_IFDIR, 0o750, "INTAKE_PARENT", id="type-file"
++        ),
++        pytest.param(
++            _details(stat.S_IFREG, 0o640, uid=1000),
++            stat.S_IFREG,
++            0o640,
++            "INTAKE_FILE",
++            id="owner-file",
++        ),
++        pytest.param(
++            _details(stat.S_IFDIR, 0o750, uid=0, links=2),
++            stat.S_IFDIR,
++            0o750,
++            "INTAKE_PARENT",
++            id="owner-directory",
++        ),
++        pytest.param(
++            _details(stat.S_IFREG, 0o640, gid=1003),
++            stat.S_IFREG,
++            0o640,
++            "INTAKE_FILE",
++            id="group-file",
++        ),
++        pytest.param(
++            _details(stat.S_IFREG, 0o644), stat.S_IFREG, 0o640, "INTAKE_FILE", id="mode-0644"
++        ),
++        pytest.param(
++            _details(stat.S_IFREG, 0o600), stat.S_IFREG, 0o640, "INTAKE_FILE", id="mode-0600"
++        ),
++        pytest.param(
++            _details(stat.S_IFDIR, 0o755, links=2),
++            stat.S_IFDIR,
++            0o750,
++            "INTAKE_PARENT",
++            id="mode-directory",
++        ),
++        pytest.param(
++            _details(stat.S_IFREG, 0o640, links=2),
++            stat.S_IFREG,
++            0o640,
++            "INTAKE_FILE",
++            id="links-file",
++        ),
++    ],
++)
++def test_intake_entries_are_exactly_deploy_owned(
++    details: os.stat_result, kind: int, mode: int, code: str | None
++) -> None:
++    # Mutants: drop the type, owner, group, mode or file-link clause of _deploy_owned (each
++    # turns its own row RED), or apply the link clause to directories ("directory" RED).
++    if code is None:
++        install._deploy_owned(details, kind, mode, code="INTAKE_FILE")
++        return
++    with pytest.raises(install.CliInstallError) as caught:
++        install._deploy_owned(details, kind, mode, code=code)
++    assert caught.value.code == code
++
++
++def test_install_from_intake_refuses_nonroot_before_any_effect(tmp_path: Path) -> None:
++    assert os.geteuid() == 1000
++    before = sorted(path.name for path in tmp_path.iterdir())
++    calls: list[str] = []
++    with pytest.MonkeyPatch.context() as patch:
++        patch.setattr(install, "_RELEASES", tmp_path / "releases")
++        patch.setattr(install, "_BIN_ROOT", tmp_path / "bin")
++        for name in _EFFECTS:
++            patch.setattr(os, name, _recorder(calls, name, getattr(os, name)))
++        patch.setattr(fcntl, "flock", _recorder(calls, "flock", fcntl.flock))
++        # Mutant: call _root() after the intake read: os.open is recorded and the code is
++        # INTAKE_PARENT; called after _approved, the second request refuses BUNDLE_NOT_APPROVED.
++        for provider, version in ((PROVIDER, VERSION), ("agy_cli", VERSION)):
++            with pytest.raises(install.CliInstallError, match=r"^INSTALL_NOT_ROOT$") as caught:
++                install.install_from_intake(provider, version)
++            assert caught.value.residue == ()
++    assert calls == []
++    assert sorted(path.name for path in tmp_path.iterdir()) == before
++
++
 +# Every closed code and the control that turns it RED when its guard is removed. Codes
 +# whose control needs actual root run in the native mode below (UNRUN on uid-1000 legs).
 +_CONTROLS = {
@@ -800,6 +1175,14 @@ index 0000000000000000000000000000000000000000..2208425e72bd3975acdeb3e6b63608b2
 +    "INSTALL_TARGET_RACE": "test_publication_never_replaces_an_existing_name",
 +    "INSTALL_IO": "_native_io_cleanup",
 +    "LIST_PARENT": "test_listing_refuses_an_unprotected_bin_root",
++    "INTAKE_PARENT": "test_intake_entries_are_exactly_deploy_owned",
++    "INTAKE_FILE": "test_intake_entries_are_exactly_deploy_owned",
++    "INTAKE_SIZE": "_native_intake_read_refusals",
++    "INTAKE_CHANGED": "_native_intake_read_refusals",
++    "INTAKE_IO": "_native_intake_read_refusals",
++    "INTAKE_RECORD": "test_intake_record_is_closed_canonical_and_bound_to_the_request",
++    "INTAKE_BYTES": "test_intake_binding_refuses_other_bytes",
++    "INTAKE_DIGEST": "test_intake_binding_refuses_other_bytes",
 +    "CLI_INSTALL_HANDOFF_HELD": "test_root_handoff_and_invocation_point_are_held",
 +}
 +
@@ -885,11 +1268,124 @@ index 0000000000000000000000000000000000000000..2208425e72bd3975acdeb3e6b63608b2
 +    ]
 +
 +
++def _assert_directory(path: Path, uid: int, mode: int) -> None:
++    """Measured precondition: a real directory (never a link) with this owner and mode."""
++    details = path.lstat()
++    assert stat.S_ISDIR(details.st_mode), path
++    assert (details.st_uid, stat.S_IMODE(details.st_mode)) == (uid, mode), path
++
++
++def _parent_refused(bin_root: Path, verified: install.VerifiedBundle) -> None:
++    """install refuses INSTALL_PARENT and the listing LIST_PARENT, both with zero effects:
++    no entry created (not even created and removed again) and an empty residue."""
++    entries = sorted(path.name for path in bin_root.iterdir())
++    unchanged = bin_root.lstat().st_mtime_ns
++    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$") as caught:
++        install.install_tree(verified)
++    assert caught.value.residue == ()
++    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
++        install.list_installed()
++    assert sorted(path.name for path in bin_root.iterdir()) == entries
++    assert bin_root.lstat().st_mtime_ns == unchanged
++
++
++def _native_intermediate_ancestors(
++    root: Path, bin_root: Path, verified: install.VerifiedBundle, patch: pytest.MonkeyPatch
++) -> list[str]:
++    """The bin root stays root 0755 while one intermediate ancestor is unsafe: only the
++    walk's ancestor check (_walk's loop call of _check_directory) refuses before any effect.
++    Without that call the walk passes, the provider and staging names are created, and the
++    policy's own ancestor check (helper _ancestor_refusal, through tree_sha256) refuses
++    only after them: INSTALL_TREE_DIGEST, and for the listing rows instead of LIST_PARENT."""
++    _assert_directory(bin_root, 0, 0o755)
++    assert list(bin_root.iterdir()) == []
++    root.chmod(0o775)
++    _assert_directory(root, 0, 0o775)
++    _parent_refused(bin_root, verified)
++    root.chmod(0o755)
++    os.chown(root, 1000, 1000)
++    _assert_directory(root, 1000, 0o755)
++    _parent_refused(bin_root, verified)
++    os.chown(root, 0, 0)
++    _assert_directory(root, 0, 0o755)
++    # A symlinked intermediate (the bin root's own link is _native_parent_refusals' case):
++    # O_NOFOLLOW on every component refuses it; dropping O_NOFOLLOW follows it, stages under
++    # the target and leaves the refusal to the policy's lstat ancestor check after effects.
++    real = root / "real"
++    real.mkdir(mode=0o755)
++    real.chmod(0o755)
++    (real / "bin").mkdir(mode=0o755)
++    (real / "bin").chmod(0o755)
++    via = root / "via"
++    via.symlink_to(real, target_is_directory=True)
++    patch.setattr(install, "_BIN_ROOT", via / "bin")
++    _parent_refused(real / "bin", verified)
++    # 0711 stays an admitted ANCESTOR mode (positive): the listing walks through it.
++    patch.setattr(install, "_BIN_ROOT", real / "bin")
++    real.chmod(0o711)
++    _assert_directory(real, 0, 0o711)
++    rows = install.list_installed()["rows"]
++    assert rows == [_listing_row(real / "bin", "ABSENT", None)]
++    patch.setattr(install, "_BIN_ROOT", bin_root)
++    via.unlink()
++    (real / "bin").rmdir()
++    real.rmdir()
++    assert list(bin_root.iterdir()) == []
++    return [
++        "actual_intermediate_ancestor_0775_refused_for_install_and_list",
++        "actual_intermediate_ancestor_uid1000_refused_for_install_and_list",
++        "actual_intermediate_ancestor_symlink_refused_for_install_and_list",
++        "actual_intermediate_ancestor_0711_admitted_for_list",
++    ]
++
++
++def _native_regular_file_parents(
++    root: Path, bin_root: Path, verified: install.VerifiedBundle, patch: pytest.MonkeyPatch
++) -> list[str]:
++    """O_DIRECTORY and the S_ISDIR clause of _check_directory overlap (lesson 46): each
++    single deletion is equivalent, deleting both lets a root 0755 regular file pass as the
++    bin root (install then fails INSTALL_IO, the listing returns a REFUSED row) or as the
++    provider directory (INSTALL_IO)."""
++    plain = root / "bin-file"
++    plain.write_bytes(b"")
++    plain.chmod(0o755)
++    details = plain.lstat()
++    assert stat.S_ISREG(details.st_mode)
++    assert (details.st_uid, stat.S_IMODE(details.st_mode)) == (0, 0o755)
++    patch.setattr(install, "_BIN_ROOT", plain)
++    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$") as caught:
++        install.install_tree(verified)
++    assert caught.value.residue == ()
++    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
++        install.list_installed()
++    assert plain.read_bytes() == b""
++    patch.setattr(install, "_BIN_ROOT", bin_root)
++    plain.unlink()
++    provider = bin_root / PROVIDER
++    provider.write_bytes(b"")
++    provider.chmod(0o755)
++    unchanged = bin_root.lstat().st_mtime_ns
++    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$") as caught:
++        install.install_tree(verified)
++    assert caught.value.residue == ()
++    assert [path.name for path in bin_root.iterdir()] == [PROVIDER]
++    assert stat.S_ISREG(provider.lstat().st_mode)
++    assert provider.read_bytes() == b""
++    assert bin_root.lstat().st_mtime_ns == unchanged
++    provider.unlink()
++    return [
++        "actual_bin_root_regular_file_refused_for_install_and_list",
++        "actual_provider_regular_file_refused",
++    ]
++
++
 +def _native_parent_refusals(
 +    root: Path, bin_root: Path, verified: install.VerifiedBundle, patch: pytest.MonkeyPatch
 +) -> list[str]:
 +    provider = bin_root / PROVIDER
 +    controls = _native_exact_parent_mode(bin_root, verified)
++    controls += _native_intermediate_ancestors(root, bin_root, verified, patch)
++    controls += _native_regular_file_parents(root, bin_root, verified, patch)
 +    bin_root.chmod(0o775)
 +    _assert_root_directory(bin_root, 0o775)
 +    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$"):
@@ -1133,6 +1629,295 @@ index 0000000000000000000000000000000000000000..2208425e72bd3975acdeb3e6b63608b2
 +    return ["actual_clean_reinstall_after_refusals"]
 +
 +
++def _assert_deploy_entry(path: Path, kind: int, mode: int) -> None:
++    """Measured precondition: exactly the entry the deploy intake producer writes."""
++    details = path.lstat()
++    assert stat.S_IFMT(details.st_mode) == kind, path
++    assert (details.st_uid, details.st_gid) == (release.DEPLOY_UID, release.RELEASE_GROUP), path
++    assert stat.S_IMODE(details.st_mode) == mode, path
++
++
++def _intake_paths(releases: Path) -> tuple[Path, Path, Path, Path]:
++    intake = releases / install.CLI_INTAKE
++    version = intake / PROVIDER / VERSION
++    return intake, version, version / install.CLI_BUNDLE, version / install.CLI_RECORD
++
++
++def _assert_intake(releases: Path, bundle: bytes) -> None:
++    intake, version, bundle_path, record_path = _intake_paths(releases)
++    _assert_deploy_entry(releases, stat.S_IFDIR, 0o755)
++    for directory in (intake, intake / PROVIDER, version):
++        _assert_deploy_entry(directory, stat.S_IFDIR, 0o750)
++    for path in (bundle_path, record_path):
++        _assert_deploy_entry(path, stat.S_IFREG, 0o640)
++        assert path.lstat().st_nlink == 1
++    assert sorted(path.name for path in version.iterdir()) == [
++        install.CLI_BUNDLE,
++        install.CLI_RECORD,
++    ]
++    assert bundle_path.read_bytes() == bundle
++    assert record_path.read_bytes() == _record_bytes(_record_fields(bundle))
++
++
++def _native_produce_intake(root: Path, bundle: bytes, patch: pytest.MonkeyPatch) -> Path:
++    """The real r4c producer writes the intake with the deploy owner, group and modes."""
++    releases = root / "releases"
++    releases.mkdir(mode=0o755)
++    os.chown(releases, release.DEPLOY_UID, release.RELEASE_GROUP)
++    releases.chmod(0o755)
++    # The producer's transaction lock must already be the deploy's (deploy runs it natively).
++    transaction = releases / ".transaction"
++    os.close(os.open(transaction, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600))
++    os.chown(transaction, release.DEPLOY_UID, release.RELEASE_GROUP)
++    transaction.chmod(0o600)
++    previous = os.umask(0o022)
++    try:
++        directory = release.Directory(releases, release.DEPLOY_UID, release.RELEASE_GROUP)
++        try:
++            receiver = release.Receiver(directory, _NoCommands(), None, None)
++            result = receiver.cli_install(PROVIDER, VERSION, bundle)
++        finally:
++            directory.close()
++    finally:
++        os.umask(previous)
++    assert result["intake"] == "RECEIVED"
++    _assert_intake(releases, bundle)
++    patch.setattr(install, "_RELEASES", releases)
++    return releases
++
++
++def _intake_stamps(releases: Path) -> list[tuple[object, ...]]:
++    """Every entry of the intake tree by lstat, with the bytes of each regular file."""
++    rows: list[tuple[object, ...]] = []
++    for path in sorted([releases, *releases.rglob("*")]):
++        details = path.lstat()
++        content = path.read_bytes() if stat.S_ISREG(details.st_mode) else None
++        rows.append((str(path), *_stamp_fields(details), content))
++    return rows
++
++
++def _stamp_fields(details: os.stat_result) -> tuple[int, ...]:
++    return (
++        details.st_ino,
++        details.st_mode,
++        details.st_uid,
++        details.st_gid,
++        details.st_nlink,
++        details.st_size,
++        details.st_mtime_ns,
++        details.st_ctime_ns,
++    )
++
++
++def _intake_refused(releases: Path, bin_root: Path, code: str) -> None:
++    """One refused intake read: exact code, no residue, nothing written into the intake
++    and nothing installed (no entry in the bin root, its mtime unchanged)."""
++    before = _intake_stamps(releases)
++    unchanged = bin_root.lstat().st_mtime_ns
++    with pytest.raises(install.CliInstallError) as caught:
++        install.install_from_intake(PROVIDER, VERSION)
++    assert caught.value.code == code, caught.value.code
++    assert caught.value.residue == ()
++    assert _intake_stamps(releases) == before
++    assert list(bin_root.iterdir()) == []
++    assert bin_root.lstat().st_mtime_ns == unchanged
++
++
++@contextlib.contextmanager
++def _open_watchdog() -> Iterator[None]:
++    """A planted FIFO must be refused without blocking; a blocked open fails the control."""
++
++    def expired(_signum: int, _frame: object) -> None:
++        raise RuntimeError("INTAKE_FIFO_OPEN_BLOCKED")
++
++    previous = signal.signal(signal.SIGALRM, expired)
++    signal.setitimer(signal.ITIMER_REAL, _FIFO_WATCHDOG_SECONDS)
++    try:
++        yield
++    finally:
++        signal.setitimer(signal.ITIMER_REAL, 0)
++        signal.signal(signal.SIGALRM, previous)
++
++
++def _native_intake_parent_refusals(root: Path, releases: Path, bin_root: Path) -> list[str]:
++    intake, version, _bundle, _record = _intake_paths(releases)
++    # An intermediate root ancestor of /data/releases: _walk's ancestor check.
++    root.chmod(0o775)
++    _assert_directory(root, 0, 0o775)
++    _intake_refused(releases, bin_root, "INTAKE_PARENT")
++    root.chmod(0o755)
++    # /data/releases not the deploy's: the _deploy_owned call on the releases descriptor.
++    os.chown(releases, 1000, release.RELEASE_GROUP)
++    _assert_directory(releases, 1000, 0o755)
++    _intake_refused(releases, bin_root, "INTAKE_PARENT")
++    os.chown(releases, release.DEPLOY_UID, release.RELEASE_GROUP)
++    # A version directory widened to 0755: the _deploy_owned call in _intake_directory.
++    version.chmod(0o755)
++    _intake_refused(releases, bin_root, "INTAKE_PARENT")
++    version.chmod(0o750)
++    # The intake directory replaced by a link to a valid deploy-owned copy: O_NOFOLLOW.
++    real = root / "intake-real"
++    intake.rename(real)
++    intake.symlink_to(real, target_is_directory=True)
++    os.chown(intake, release.DEPLOY_UID, release.RELEASE_GROUP, follow_symlinks=False)
++    _intake_refused(releases, bin_root, "INTAKE_PARENT")
++    intake.unlink()
++    real.rename(intake)
++    # A version never received: the OSError mapping of _intake_open (else INTAKE_IO).
++    aside = root / "version-aside"
++    version.rename(aside)
++    _intake_refused(releases, bin_root, "INTAKE_PARENT")
++    aside.rename(version)
++    _assert_directory(root, 0, 0o755)
++    return [
++        "actual_intake_intermediate_ancestor_0775_refused",
++        "actual_intake_releases_foreign_owner_refused",
++        "actual_intake_version_directory_0755_refused",
++        "actual_intake_directory_symlink_refused",
++        "actual_intake_version_missing_refused",
++    ]
++
++
++def _native_intake_file_refusals(root: Path, releases: Path, bin_root: Path) -> list[str]:
++    _intake, _version, bundle, record = _intake_paths(releases)
++    # The mode clause of _deploy_owned on the held file descriptor.
++    bundle.chmod(0o644)
++    _intake_refused(releases, bin_root, "INTAKE_FILE")
++    bundle.chmod(0o640)
++    # A second link: the file-link clause.
++    second = root / "second-link"
++    os.link(bundle, second)
++    assert bundle.lstat().st_nlink == 2
++    _intake_refused(releases, bin_root, "INTAKE_FILE")
++    second.unlink()
++    # A link to a valid deploy-owned bundle elsewhere: O_NOFOLLOW of _INTAKE_FILE_FLAGS.
++    aside = root / "bundle-aside"
++    bundle.rename(aside)
++    _assert_deploy_entry(aside, stat.S_IFREG, 0o640)
++    bundle.symlink_to(aside)
++    os.chown(bundle, release.DEPLOY_UID, release.RELEASE_GROUP, follow_symlinks=False)
++    _intake_refused(releases, bin_root, "INTAKE_FILE")
++    bundle.unlink()
++    # A FIFO with the deploy owner and file mode: the type clause; O_NONBLOCK keeps the
++    # open from waiting for a writer (dropping it blocks until the watchdog fails the run).
++    os.mkfifo(bundle, 0o640)
++    os.chown(bundle, release.DEPLOY_UID, release.RELEASE_GROUP)
++    bundle.chmod(0o640)
++    _assert_deploy_entry(bundle, stat.S_IFIFO, 0o640)
++    with _open_watchdog():
++        _intake_refused(releases, bin_root, "INTAKE_FILE")
++    bundle.unlink()
++    aside.rename(bundle)
++    # A record never written: the OSError mapping of _intake_open (else INTAKE_IO).
++    kept = root / "record-aside"
++    record.rename(kept)
++    _intake_refused(releases, bin_root, "INTAKE_FILE")
++    kept.rename(record)
++    assert bundle.lstat().st_nlink == 1
++    return [
++        "actual_intake_bundle_mode_0644_refused",
++        "actual_intake_bundle_second_link_refused",
++        "actual_intake_bundle_symlink_refused",
++        "actual_intake_bundle_fifo_refused_without_blocking",
++        "actual_intake_record_missing_refused",
++    ]
++
++
++def _native_intake_read_refusals(releases: Path, bin_root: Path, built: Built) -> list[str]:
++    _intake, _version, bundle, record = _intake_paths(releases)
++    _assert_intake(releases, built.bundle)
++    bound = install._bundle_bound(_row())
++    # Over the row's bundle bound, the record unchanged. Without the bound the bound+1
++    # bytes are read and the binding refuses INTAKE_BYTES instead.
++    with bundle.open("ab") as stream:
++        stream.write(bytes(bound + 1 - len(built.bundle)))
++    assert bundle.lstat().st_size == bound + 1
++    _intake_refused(releases, bin_root, "INTAKE_SIZE")
++    os.truncate(bundle, len(built.bundle))
++    # The same size, one byte changed: the record's SHA256 binding.
++    with bundle.open("r+b") as edited:
++        edited.seek(-1, os.SEEK_END)
++        edited.write(bytes([built.bundle[-1] ^ 1]))
++    _intake_refused(releases, bin_root, "INTAKE_DIGEST")
++    with bundle.open("r+b") as restored:
++        restored.seek(-1, os.SEEK_END)
++        restored.write(built.bundle[-1:])
++    # A canonical record of another state: the closed record parse.
++    original = record.read_bytes()
++    fields = _record_fields(built.bundle)
++    fields["state"] = "INSTALLED"
++    record.write_bytes(_record_bytes(fields))
++    _intake_refused(releases, bin_root, "INTAKE_RECORD")
++    record.write_bytes(original)
++    _assert_intake(releases, built.bundle)
++    reader = install._read_held
++
++    def held_name(descriptor: int) -> str:
++        return Path(f"/proc/self/fd/{descriptor}").readlink().name
++
++    def grow(descriptor: int, size: int) -> bytes:
++        if held_name(descriptor) == install.CLI_BUNDLE:
++            with bundle.open("ab") as stream:
++                stream.write(b"\0")
++        return reader(descriptor, size)
++
++    # Changed while read: without the stamp comparison size + 1 bytes are read and the
++    # binding refuses INTAKE_BYTES instead.
++    unchanged = bin_root.lstat().st_mtime_ns
++    with pytest.MonkeyPatch.context() as inner:
++        inner.setattr(install, "_read_held", grow)
++        with pytest.raises(install.CliInstallError, match=r"^INTAKE_CHANGED$") as caught:
++            install.install_from_intake(PROVIDER, VERSION)
++    assert caught.value.residue == ()
++    assert list(bin_root.iterdir()) == []
++    assert bin_root.lstat().st_mtime_ns == unchanged
++    assert bundle.lstat().st_size == len(built.bundle) + 1
++    os.truncate(bundle, len(built.bundle))
++
++    def failing(descriptor: int, size: int) -> bytes:
++        if held_name(descriptor) == install.CLI_BUNDLE:
++            raise OSError(errno.EIO, "synthetic read failure")
++        return reader(descriptor, size)
++
++    # A read failure on a held descriptor: without the mapping the raw OSError escapes.
++    with pytest.MonkeyPatch.context() as inner:
++        inner.setattr(install, "_read_held", failing)
++        _intake_refused(releases, bin_root, "INTAKE_IO")
++    _assert_intake(releases, built.bundle)
++    return [
++        "actual_intake_bundle_over_bound_refused",
++        "actual_intake_bundle_changed_bytes_refused",
++        "actual_intake_record_other_state_refused",
++        "actual_intake_bundle_changed_while_read_refused",
++        "actual_intake_read_failure_refused",
++    ]
++
++
++def _native_intake_install(releases: Path, bin_root: Path, built: Built) -> list[str]:
++    pin = _row().installed_tree_sha256
++    target = bin_root / PROVIDER / VERSION
++    _assert_intake(releases, built.bundle)
++    before = _intake_stamps(releases)
++    report = install.install_from_intake(PROVIDER, VERSION)
++    assert report["status"] == "CLI_TREE_INSTALLED"
++    assert report["installed_tree_sha256"] == pin
++    assert report["tar_sha256"] == built.report["tar_sha256"]
++    assert (report["activated"], report["executed"]) == (False, False)
++    assert (target / "bin/claude").read_bytes() == built.content
++    assert policy.tree_sha256(target) == pin
++    # The reader never writes, renames or removes anything of the intake.
++    assert _intake_stamps(releases) == before
++    again = install.install_from_intake(PROVIDER, VERSION)
++    assert again["status"] == "CLI_TREE_ALREADY_INSTALLED"
++    assert _intake_stamps(releases) == before
++    assert install.list_installed()["rows"] == [_listing_row(bin_root, "INSTALLED", pin)]
++    return [
++        "actual_intake_producer_bytes_installed_and_measured",
++        "actual_intake_never_written_by_the_reader",
++        "actual_intake_rerun_idempotent",
++    ]
++
++
 +def _native_cli_install_main() -> None:
 +    if sys.platform != "linux" or os.geteuid() != 0:
 +        raise RuntimeError("ROOT_NATIVE_INFRA: actual Linux root required")
@@ -1155,6 +1940,14 @@ index 0000000000000000000000000000000000000000..2208425e72bd3975acdeb3e6b63608b2
 +            controls += _native_race(bin_root, verified)
 +            controls += _native_io_cleanup(bin_root, verified)
 +            controls += _native_reinstall(bin_root, verified)
++            # The deploy intake path starts from an empty bin root again.
++            shutil.rmtree(bin_root / PROVIDER)
++            assert list(bin_root.iterdir()) == []
++            releases = _native_produce_intake(root, built.bundle, patch)
++            controls += _native_intake_parent_refusals(root, releases, bin_root)
++            controls += _native_intake_file_refusals(root, releases, bin_root)
++            controls += _native_intake_read_refusals(releases, bin_root, built)
++            controls += _native_intake_install(releases, bin_root, built)
 +        print(  # noqa: T201 - explicit supplemental native report.
 +            json.dumps(
 +                {

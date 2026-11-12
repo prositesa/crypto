@@ -1,9 +1,9 @@
 diff --git a/deploy/router/brain_cli_install.py b/deploy/router/brain_cli_install.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..ee593f104a4b170594f05228464fe3dbf1ae1bcd
+index 0000000000000000000000000000000000000000..0a8c058997afd355fa2f13191c0993064cc84f8e
 --- /dev/null
 +++ b/deploy/router/brain_cli_install.py
-@@ -0,0 +1,745 @@
+@@ -0,0 +1,945 @@
 +# IMAGE is a protected standalone script namespace, never a product import path.
 +# ruff: noqa: INP001
 +"""IMAGE root verifier and tree installer of an approved CLI bundle (B10).
@@ -31,10 +31,23 @@ index 0000000000000000000000000000000000000000..ee593f104a4b170594f05228464fe3db
 +accepted only when its measured digest equals the pin. On failure it removes only the
 +names it created and recorded, while they are still the same inodes.
 +
-+list_installed() is the read-only cli-list DATA. The root invocation point and the
-+deploy-to-root bundle handoff are HELD, a Root decision: install_from_handoff() and the
-+``install`` command refuse with CLI_INSTALL_HANDOFF_HELD. Activation, the current link,
-+any ai-uid ownership and execution of the CLI are out of scope and never performed here.
++list_installed() is the read-only cli-list DATA.
++
++install_from_intake(provider, version) is the root reader of the deploy-side intake that
++deploy/router/trader_release.py ``cli-install`` writes (the r4c hunk):
++/data/releases/cli-intake/<provider>/<version>/{bundle.tar.gz,record.json}. It checks euid 0
++first, then holds every directory through no-follow descriptors (/ and /data root-owned
++ancestors, /data/releases deploy 1003:1004 0755, each intake directory 1003:1004 0750),
++reads the record and then the bundle only through held no-follow descriptors (regular,
++1003:1004 0640, one link, bounded, unchanged while read), parses the closed canonical record
++and binds the bundle's size and SHA256 to it. All of it is untrusted deploy-owned DATA and
++advisory: only verify_bundle against the IMAGE pin admits the bytes, and install_tree
++installs them. The intake is opened read-only and never written, renamed or removed here.
++
++The root invocation point is HELD, a Root decision: install_from_handoff() and the
++``install`` command refuse with CLI_INSTALL_HANDOFF_HELD, and nothing here calls
++install_from_intake. Activation, the current link, any ai-uid ownership and execution of
++the CLI are out of scope and never performed here.
 +"""
 +
 +from __future__ import annotations
@@ -138,9 +151,36 @@ index 0000000000000000000000000000000000000000..ee593f104a4b170594f05228464fe3db
 +        "INSTALL_TARGET_RACE",
 +        "INSTALL_IO",
 +        "LIST_PARENT",
++        "INTAKE_PARENT",
++        "INTAKE_FILE",
++        "INTAKE_SIZE",
++        "INTAKE_CHANGED",
++        "INTAKE_IO",
++        "INTAKE_RECORD",
++        "INTAKE_BYTES",
++        "INTAKE_DIGEST",
 +        HELD_CODE,
 +    }
 +)
++# The deploy intake of deploy/router/trader_release.py (r4c hunk), copied as IMAGE names;
++# test_intake_constants_equal_the_deploy_intake_producer binds every copy (lesson 10).
++CLI_INTAKE: Final = "cli-intake"
++CLI_BUNDLE: Final = "bundle.tar.gz"
++CLI_RECORD: Final = "record.json"
++CLI_PENDING: Final = "ROOT_INSTALL_PENDING"
++CLI_GZIP_HEADER: Final = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
++_CLI_FIELDS: Final = frozenset(
++    {"v", "provider", "version", "bundle_sha256", "bundle_bytes", "state"}
++)
++_RELEASES: Final = Path("/data/releases")
++_INTAKE_OWNER: Final = 1003  # trader_release.DEPLOY_UID
++_INTAKE_GROUP: Final = 1004  # trader_release.RELEASE_GROUP
++_RELEASES_MODE: Final = 0o755  # entrypoint.sh provisions /data/releases:1003:1004:755
++_INTAKE_DIRECTORY_MODE: Final = 0o750  # trader_release Directory.create
++_INTAKE_FILE_MODE: Final = 0o640  # trader_release Directory.write default
++_MAX_RECORD: Final = 4096
++_RECORD_VERSION: Final = 1
++_SHA256_HEX: Final = re.compile(r"[0-9a-f]{64}")
 +_BIN_ROOT: Final = Path("/data/bin")
 +_BINARY_DIRECTORY: Final = "bin"
 +_STAGING_PREFIX: Final = ".staging-"
@@ -168,6 +208,8 @@ index 0000000000000000000000000000000000000000..ee593f104a4b170594f05228464fe3db
 +_PARENT_MODES: Final = frozenset({_DIRECTORY_MODE})
 +_RENAME_NOREPLACE: Final = 1
 +_DIRECTORY_FLAGS: Final = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
++# Read-only, no-follow; O_NONBLOCK so a planted FIFO is opened and refused, never waited on.
++_INTAKE_FILE_FLAGS: Final = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
 +_TOKEN: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
 +
 +
@@ -253,9 +295,14 @@ index 0000000000000000000000000000000000000000..ee593f104a4b170594f05228464fe3db
 +    return row
 +
 +
++def _bundle_bound(row: ApprovedBundle) -> int:
++    """The largest bundle a row admits: its tar, one byte per tar block and a fixed margin."""
++    return row.tar_bytes + row.tar_bytes // _BLOCK + _BUNDLE_MARGIN
++
++
 +def _gunzip(data: bytes, row: ApprovedBundle) -> bytes:
 +    """Return the payload of exactly one fixed-envelope gzip member, bounded by the pin."""
-+    if len(data) > row.tar_bytes + row.tar_bytes // _BLOCK + _BUNDLE_MARGIN:
++    if len(data) > _bundle_bound(row):
 +        raise CliInstallError("BUNDLE_SIZE")
 +    if data[: len(GZIP_HEADER)] != GZIP_HEADER:
 +        raise CliInstallError("GZIP_ENVELOPE")
@@ -443,10 +490,11 @@ index 0000000000000000000000000000000000000000..ee593f104a4b170594f05228464fe3db
 +        raise CliInstallError(code)
 +
 +
-+def _directory(path: Path, *, code: str) -> int:
-+    """Hold path through no-follow descriptors from /: every component root-owned at
-+    0711/0755 and the last exactly 0755. A symlink, other shape or missing component
-+    refuses with ``code``; the returned descriptor is the caller's to close."""
++def _walk(path: Path, *, code: str) -> int:
++    """Hold path through no-follow descriptors from /: / and every component before the
++    last root-owned at 0711/0755, each checked once, right before it is descended. A
++    symlink, other shape or missing component refuses with ``code``. The last component
++    is held unchecked: its owner rule is the caller's, and so is the descriptor."""
 +    if not path.is_absolute() or path != Path(os.path.normpath(str(path))):
 +        raise CliInstallError(code)
 +    try:
@@ -454,16 +502,26 @@ index 0000000000000000000000000000000000000000..ee593f104a4b170594f05228464fe3db
 +    except OSError:
 +        raise CliInstallError(code) from None
 +    try:
-+        _check_directory(current, _ANCESTOR_MODES, code=code)
 +        for component in path.parts[1:]:
++            _check_directory(current, _ANCESTOR_MODES, code=code)
 +            following = os.open(component, _DIRECTORY_FLAGS, dir_fd=current)
 +            os.close(current)
 +            current = following
-+            _check_directory(current, _ANCESTOR_MODES, code=code)
-+        _check_directory(current, _PARENT_MODES, code=code)
 +    except OSError:
 +        os.close(current)
 +        raise CliInstallError(code) from None
++    except BaseException:
++        os.close(current)
++        raise
++    return current
++
++
++def _directory(path: Path, *, code: str) -> int:
++    """Hold a root directory: _walk's ancestors, then the last component exactly root
++    0755. The returned descriptor is the caller's to close."""
++    current = _walk(path, code=code)
++    try:
++        _check_directory(current, _PARENT_MODES, code=code)
 +    except BaseException:
 +        os.close(current)
 +        raise
@@ -719,6 +777,148 @@ index 0000000000000000000000000000000000000000..ee593f104a4b170594f05228464fe3db
 +            }
 +        )
 +    return {"format": LIST_FORMAT, "rows": rows}
++
++
++@dataclass(frozen=True, slots=True)
++class _IntakeRecord:
++    """The bundle identity a deploy record claims: advisory DATA, never an approval."""
++
++    bundle_sha256: str
++    bundle_bytes: int
++
++
++def _canonical_record(data: dict[str, object]) -> bytes:
++    """The exact bytes trader_release ``_cli_write`` writes for this record."""
++    return (json.dumps(data, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
++
++
++def _intake_record(raw: bytes, provider: str, version: str, row: ApprovedBundle) -> _IntakeRecord:
++    """Pure: the closed, canonical ROOT_INSTALL_PENDING record of exactly this request."""
++    try:
++        data = json.loads(raw.decode("ascii"))
++    except (ValueError, RecursionError):  # UnicodeDecodeError and JSONDecodeError included
++        raise CliInstallError("INTAKE_RECORD") from None
++    if type(data) is not dict or set(data) != _CLI_FIELDS:
++        raise CliInstallError("INTAKE_RECORD")
++    digest, size = data["bundle_sha256"], data["bundle_bytes"]
++    if (
++        type(data["v"]) is not int
++        or data["v"] != _RECORD_VERSION
++        or data["provider"] != provider
++        or data["version"] != version
++        or data["state"] != CLI_PENDING
++        or type(digest) is not str
++        or _SHA256_HEX.fullmatch(digest) is None
++        or type(size) is not int
++        or not len(CLI_GZIP_HEADER) < size <= _bundle_bound(row)
++    ):
++        raise CliInstallError("INTAKE_RECORD")
++    if raw != _canonical_record(data):
++        raise CliInstallError("INTAKE_RECORD")
++    return _IntakeRecord(digest, size)
++
++
++def _intake_binding(data: bytes, record: _IntakeRecord) -> None:
++    """Pure: the bundle bytes read are the ones the record names, by size, then SHA256."""
++    if len(data) != record.bundle_bytes:
++        raise CliInstallError("INTAKE_BYTES")
++    if hashlib.sha256(data).hexdigest() != record.bundle_sha256:
++        raise CliInstallError("INTAKE_DIGEST")
++
++
++def _deploy_owned(details: os.stat_result, kind: int, mode: int, *, code: str) -> None:
++    """Exactly what the deploy intake writes: deploy 1003, group 1004, this type and mode,
++    and a single link for a file."""
++    if (
++        stat.S_IFMT(details.st_mode) != kind
++        or details.st_uid != _INTAKE_OWNER
++        or details.st_gid != _INTAKE_GROUP
++        or stat.S_IMODE(details.st_mode) != mode
++        or (kind == stat.S_IFREG and details.st_nlink != 1)
++    ):
++        raise CliInstallError(code)
++
++
++def _intake_open(parent: int, name: str, flags: int, *, code: str) -> int:
++    try:
++        return os.open(name, flags, dir_fd=parent)
++    except OSError:
++        raise CliInstallError(code) from None
++
++
++def _intake_directory(parent: int, name: str, held: list[int]) -> int:
++    descriptor = _intake_open(parent, name, _DIRECTORY_FLAGS, code="INTAKE_PARENT")
++    held.append(descriptor)
++    _deploy_owned(os.fstat(descriptor), stat.S_IFDIR, _INTAKE_DIRECTORY_MODE, code="INTAKE_PARENT")
++    return descriptor
++
++
++def _stamp(details: os.stat_result) -> tuple[int, ...]:
++    return (
++        details.st_dev,
++        details.st_ino,
++        details.st_mode,
++        details.st_uid,
++        details.st_gid,
++        details.st_nlink,
++        details.st_size,
++        details.st_mtime_ns,
++        details.st_ctime_ns,
++    )
++
++
++def _read_held(descriptor: int, size: int) -> bytes:
++    """At most size + 1 bytes, read only through the held descriptor."""
++    with os.fdopen(descriptor, "rb", closefd=False) as stream:
++        return stream.read(size + 1)
++
++
++def _intake_file(directory: int, name: str, maximum: int) -> bytes:
++    """One deploy-written intake file, read through its held no-follow descriptor."""
++    descriptor = _intake_open(directory, name, _INTAKE_FILE_FLAGS, code="INTAKE_FILE")
++    try:
++        before = os.fstat(descriptor)
++        _deploy_owned(before, stat.S_IFREG, _INTAKE_FILE_MODE, code="INTAKE_FILE")
++        if before.st_size > maximum:
++            raise CliInstallError("INTAKE_SIZE")
++        data = _read_held(descriptor, before.st_size)
++        if _stamp(os.fstat(descriptor)) != _stamp(before):
++            raise CliInstallError("INTAKE_CHANGED")
++        return data
++    finally:
++        os.close(descriptor)
++
++
++def _read_intake(provider: str, version: str, row: ApprovedBundle) -> bytes:
++    """The bundle bytes of /data/releases/cli-intake/<provider>/<version>, bound to its
++    record; every directory and file held through no-follow descriptors, nothing written."""
++    held: list[int] = []
++    try:
++        current = _walk(_RELEASES, code="INTAKE_PARENT")
++        held.append(current)
++        _deploy_owned(os.fstat(current), stat.S_IFDIR, _RELEASES_MODE, code="INTAKE_PARENT")
++        for name in (CLI_INTAKE, provider, version):
++            current = _intake_directory(current, name, held)
++        raw = _intake_file(current, CLI_RECORD, _MAX_RECORD)
++        record = _intake_record(raw, provider, version, row)
++        data = _intake_file(current, CLI_BUNDLE, _bundle_bound(row))
++        _intake_binding(data, record)
++    except OSError:
++        raise CliInstallError("INTAKE_IO") from None
++    else:
++        return data
++    finally:
++        for descriptor in reversed(held):
++            os.close(descriptor)
++
++
++def install_from_intake(provider: str, version: str) -> dict[str, object]:
++    """Root install of one deploy intake: euid 0 first, then the untrusted intake read,
++    then verify_bundle against the IMAGE pin (the only authority) and install_tree."""
++    _root()
++    row = _approved(provider, version)
++    data = _read_intake(provider, version, row)
++    return install_tree(verify_bundle(data, provider, version))
 +
 +
 +def install_from_handoff() -> NoReturn:

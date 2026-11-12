@@ -15,8 +15,10 @@ import os
 import re
 import subprocess
 import sys
+import tarfile
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import AbstractContextManager
 from dataclasses import replace
 from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
@@ -67,6 +69,7 @@ from scripts.linux_gate import (
 )
 
 from tests.conftest import PROJECT_ROOT
+from tests.unit.scaffold.test_hypothesis import run_bounded
 from tests.unit.scaffold.test_layout import GENERATED_DIRECTORIES
 
 NESTED_TIMEOUT_S = 300
@@ -745,6 +748,125 @@ def test_the_plugin_reports_a_real_nested_session(tmp_path: Path) -> None:
     assert document["skips"] == {"planted reason": 1}
     assert document["skip_ids"] == {"planted reason": ["test_planted.py::test_skip"]}
     assert document["exit_status"] == 1
+    assert _failure_progress_rows(done.stdout) == document["failures"]
+
+
+def _failure_progress_rows(output: str) -> list[dict[str, Any]]:
+    return [
+        json.loads(line.removeprefix(gate.FAILURE_PROGRESS_MARKER))
+        for line in output.splitlines()
+        if line.startswith(gate.FAILURE_PROGRESS_MARKER)
+    ]
+
+
+ABORT_AFTER_FAILURE = """
+import json
+import os
+from pathlib import Path
+
+import pytest
+from scripts import linux_gate as gate
+
+
+def pytest_configure(config):
+    global capture
+    capture = config.pluginmanager.getplugin("capturemanager")
+
+
+def abort_after_report(report, kind):
+    if not report.failed:
+        yield
+        return
+    # Make capture active around the original plugin hook, including fd capture.
+    # A saved sys.stdout alone cannot escape that original descriptor redirect.
+    capture.resume_global_capture()
+    yield
+    assert capture.is_globally_capturing(), "failure emission did not restore capture"
+    lines = gate.failure_lines(report.longreprtext)
+    expected = {
+        "id": report.nodeid,
+        "kind": kind,
+        "fingerprint": gate.fingerprint_of(lines),
+        "lines": [line[:gate.FAILURE_LINE_CHARS] for line in lines[:gate.FAILURE_LINES_KEPT]],
+    }
+    (Path(__file__).parent / "expected.json").write_text(json.dumps(expected), encoding="utf-8")
+    # No normal interpreter flush or pytest_sessionfinish can rescue the output.
+    os._exit(79)
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_logreport(report):
+    yield from abort_after_report(report, "failed" if report.when == "call" else "error")
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_collectreport(report):
+    yield from abort_after_report(report, "collect")
+"""
+
+
+def _progress_session(
+    tmp_path: Path, source: str, *, capture: str = "fd", enabled: bool = True
+) -> tuple[subprocess.CompletedProcess[str], Path]:
+    """Original plugin and capture in a bounded real subprocess, with no session reuse."""
+    (tmp_path / "pytest.ini").write_text("[pytest]\naddopts = -ra\n", encoding="utf-8")
+    (tmp_path / "test_subject.py").write_text(source, encoding="utf-8")
+    report = tmp_path / "report.json"
+    options = [gate.REPORT_OPTION, str(report)] if enabled else []
+    done = run_bounded(
+        [
+            sys.executable, "-m", "pytest", "-c", str(tmp_path / "pytest.ini"),
+            "--rootdir", str(tmp_path), "-p", "scripts.linux_gate", *options,
+            "--continue-on-collection-errors", "-q", f"--capture={capture}",
+            "-p", "no:cacheprovider", "-p", "no:hypothesispytest", str(tmp_path),
+        ],
+        cwd=PROJECT_ROOT, env={**os.environ, "PYTHONUTF8": "1"}, timeout_s=NESTED_TIMEOUT_S,
+    )  # fmt: skip
+    return done, report
+
+
+@pytest.mark.parametrize("capture", ["fd", "sys"])
+@pytest.mark.parametrize("kind", ["failed", "collect"])
+def test_failure_progress_survives_abort_before_sessionfinish(
+    tmp_path: Path, capture: str, kind: str
+) -> None:
+    (tmp_path / "conftest.py").write_text(ABORT_AFTER_FAILURE, encoding="utf-8")
+    source = (
+        "def test_failure():\n    assert 1 == 2\n"
+        if kind == "failed"
+        else 'raise RuntimeError("planted collection failure")\n'
+    )
+    done, report = _progress_session(tmp_path, source, capture=capture)
+    assert done.returncode == 79, done.stdout + done.stderr
+    assert not report.exists()
+    assert find_result(done.stdout) is None
+    expected = json.loads((tmp_path / "expected.json").read_text(encoding="utf-8"))
+    rows = _failure_progress_rows(done.stdout)
+    assert rows == [expected], done.stdout + done.stderr
+    assert rows[0]["kind"] == kind
+    assert rows[0]["id"] == (
+        "test_subject.py::test_failure" if kind == "failed" else "test_subject.py"
+    )
+    assert rows[0]["lines"]
+    assert HEX64.fullmatch(rows[0]["fingerprint"])
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_failure_progress_is_silent_for_pass_or_disabled_plugin(
+    tmp_path: Path, enabled: bool
+) -> None:
+    source = "def test_subject():\n    assert " + ("True\n" if enabled else "False\n")
+    done, report = _progress_session(tmp_path, source, enabled=enabled)
+    assert done.returncode == (0 if enabled else 1), done.stdout + done.stderr
+    assert _failure_progress_rows(done.stdout) == []
+    assert find_result(done.stdout) is None
+    if enabled:
+        document = json.loads(report.read_text(encoding="utf-8"))
+        assert document["exit_status"] == 0
+        assert document["outcomes"] == {"passed": 1}
+        assert document["failures"] == []
+    else:
+        assert not report.exists()
 
 
 def test_the_recorder_names_the_tests_each_skip_reason_skipped() -> None:
@@ -1282,3 +1404,123 @@ def test_uid_fixture_leaves_tools_at_original_uid_and_command() -> None:
     assert spec.command[:4] == ("/opt/venv/bin/python", "-I", "/src/scripts/linux_gate.py", "inner")
     assert "linux_uid_peer_fixture.py" not in " ".join(spec.command)
     assert spec.network is False
+
+
+@pytest.mark.parametrize(
+    "relative",
+    ["deploy/router/bootstrap.toml", "deploy/router/BOOTSTRAP.TOML", ".env", "config/local.pem"],
+)
+def test_local_snapshot_refuses_names_before_file_join_stat_or_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, relative: str
+) -> None:
+    source, target = tmp_path / "source", tmp_path / "target"
+    source.mkdir()
+    protected = source / relative
+    protected.parent.mkdir(parents=True, exist_ok=True)
+    protected.write_bytes(b"synthetic-name-only fixture\n")
+    (source / "public.txt").write_bytes(b"public\n")
+    protected_parts = protected.parts
+    parent_parts, leaf = protected.parent.parts, protected.name
+    original_join, original_stat = Path.__truediv__, Path.stat
+    original_lstat, original_read = Path.lstat, Path.read_bytes
+
+    def joined(path: Path, name: str | os.PathLike[str]) -> Path:
+        if path.parts == parent_parts and os.fspath(name) == leaf:
+            pytest.fail("refused file name reached Path construction")
+        return original_join(path, name)
+
+    def checked_stat(path: Path, *, follow_symlinks: bool = True) -> os.stat_result:
+        if path.parts == protected_parts:
+            pytest.fail("refused file name reached stat")
+        return original_stat(path, follow_symlinks=follow_symlinks)
+
+    def checked_lstat(path: Path) -> os.stat_result:
+        if path.parts == protected_parts:
+            pytest.fail("refused file name reached lstat")
+        return original_lstat(path)
+
+    def checked_read(path: Path) -> bytes:
+        if path.parts == protected_parts:
+            pytest.fail("refused file name reached read")
+        return original_read(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "__truediv__", joined)
+        patch.setattr(Path, "stat", checked_stat)
+        patch.setattr(Path, "lstat", checked_lstat)
+        patch.setattr(Path, "read_bytes", checked_read)
+        counts = snapshot(source, target)
+    assert counts["files"] == counts["skipped"] == 1
+    assert not (target / relative).exists()
+    assert (target / "public.txt").read_bytes() == b"public\n"
+
+
+@pytest.mark.parametrize("directory", ["secret", "SeCrEtS"])
+def test_local_snapshot_prunes_secret_directories_before_scandir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, directory: str
+) -> None:
+    source, target = tmp_path / "source", tmp_path / "target"
+    hidden = source / "pkg" / directory
+    (hidden / "nested").mkdir(parents=True)
+    (hidden / "nested" / "ordinary.txt").write_bytes(b"synthetic fixture\n")
+    (source / "pkg" / "public.py").write_bytes(b"PUBLIC = 1\n")
+    hidden_parts = hidden.parts
+    original_scandir = os.scandir
+
+    def scanned(
+        path: str | os.PathLike[str] = ".",
+    ) -> AbstractContextManager[Iterator[os.DirEntry[str]]]:
+        if Path(path).parts[: len(hidden_parts)] == hidden_parts:
+            pytest.fail("secret directory reached scandir before pruning")
+        return original_scandir(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "scandir", scanned)
+        counts = snapshot(source, target)
+    assert counts == {"files": 1, "directories": 2, "skipped": 0}
+    assert not (target / "pkg" / directory).exists()
+    assert (target / "pkg" / "public.py").read_bytes() == b"PUBLIC = 1\n"
+
+
+def test_local_and_router_snapshots_agree_on_public_bytes_modes_and_modification_times(
+    tmp_path: Path,
+) -> None:
+    source, target = tmp_path / "source", tmp_path / "target"
+    names = {
+        "src/public.py": b"PUBLIC = 1\n",
+        "tests/test_secret.py": b"def test_public(): pass\n",
+        "deploy/router/bootstrap.toml": b"synthetic fixture\n",
+        "config/.env.local": b"synthetic fixture\n",
+        "config/local.pem": b"synthetic fixture\n",
+        "SeCrEtS/ordinary.txt": b"synthetic fixture\n",
+    }
+    mtime = 1_234_567_890_000_000_000
+    for name, data in names.items():
+        path = source / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        path.chmod(0o777)
+        os.utime(path, ns=(mtime, mtime))
+    counts = snapshot(source, target)
+    pack = tmp_path / "snapshot.tar.gz"
+    packed = gate.write_pack(source, tuple(names), pack, {"schema": gate.ROUTER_JOB_SCHEMA})
+    public = {"src/public.py", "tests/test_secret.py"}
+    assert counts["files"] == packed["files"] == len(public)
+    assert counts["skipped"] == 3  # The secret directory is pruned, never descended into.
+    copied = {p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()}
+    assert copied == public
+    with tarfile.open(pack) as archive:
+        regular = {m.name.removeprefix("work/"): m for m in archive if m.isfile()}
+        assert set(regular) == public | {"job.json"}
+        for name in public:
+            copied_file = target / name
+            assert copied_file.read_bytes() == names[name]
+            assert copied_file.stat().st_mode & 0o777 == gate.FILE_MODE
+            assert copied_file.stat().st_mtime_ns == mtime
+            assert copied_file.parent.stat().st_mode & 0o777 == gate.DIRECTORY_MODE
+            member = regular[name]
+            assert member.mode == gate.FILE_MODE
+            assert member.mtime == mtime // gate.NS_PER_S
+            stream = archive.extractfile(member)
+            assert stream is not None
+            assert stream.read() == names[name]

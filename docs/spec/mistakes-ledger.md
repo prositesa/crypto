@@ -329,3 +329,80 @@ Root current63-path A completed7386PASS/3FAIL/1approvedskip, CLEAN13fc5974. Two 
 | 2026-11-10 | Root build / Codex UID binder | New c4 builder deliberately emits root.si9-route-b-current-c4-image-build.v1 while the existing host judge still expects the old exact claude build format | Caught before source/native execution; actual recorde78fb4ca/census56e6faf9 has23PASS and tar9d92eeda/168741376 | Replace only the closed expected-format constant with the actual producer tag in the SAME R8/size binder, no allowlist/parser widening. Exactly11 DATA literals plus derived nativechecksum, whole-module inverse/27functions/135assertions held |
 | 2026-11-10 | Codex UID [event] | Image is already built fromc4; control/test DATA and docs successor naturally has a different HEAD | Sourceproof0d64e69d:194 selected image source inputs exact c4,24router/164bootstrap/32contextpayload/167installedbootstrap; builder/static evidence reused, no new runtime verdict | Keep actual imageheadc4 distinct from successorcontrolhead; synthetic fixture fullhash stays synthetic, realfullSHA onlyactualrecord/census/KIT; no rebuild cycle, image execution, transport or operatorACK |
 | 2026-11-10 | Codex UID | First new synthetic-clarity comment exceeded configured line width; an unnecessary nonexistent evidence-name read also returned failure | Preparation-only/no source dependency or runtime step followed; no artifact was created by the missing read | Wrap comment under normal Ruff, and use only actual producer-derived artifact paths; final configured static3 must pass without waiver |
+
+### Quality evidence protected-NAME scope correction (2026-11-10)
+
+Codex UID generic final recorder read/hash all2564 tracked files including one protected deploy bootstrap NAME, then claimed all physical credit. Root rejected that scope. Original f167de4d packet/89b4ae56 manifest remain immutable historical; the read happened and is not relabelled never-read. Product/test source253ba is unchanged by docs carrierd90. Corrected scope92bb943d credits2563 physical rows and2564 Git/index entries; protected physical evidence stays UNQUALIFIED and no protected content is reopened, rehashed or old-hash-borrowed. Own recorderd848e5fc now branches on that NAME before any path/stat/read/hash, enforces separate counts, and its actual no-filesystem sentinel/AST guard passed7f749567. Root current qualification uses a separately guarded full physical boundary; no passing runtime or whole phase is inferred.
+
+### 2026-11-10 Root: raw native report versus host cleanup summary
+
+An archive-only helper required `router.removed` in raw `router-result.json`, borrowing the host-enriched summary schema, and stopped with KeyError before archiving. The native six-case run itself passed and was not repeated. Preserved R1 helper/failure under current P6 postserve r2. After reading actual linux_gate source and both reports, R2 requires host-summary removed=True, actual matching run basename/stale/swept, allsteps equality and inner complete=True; raw cleanup is never invented. Automated assertions now enforce the join.
+
+### 2026-11-10 Root: optional pytest diagnostic parameter rejected before tests
+
+The first call-cost probe added a default underscore keyword to an existing pytest function. Configured fixture/default-parameter rules PT019/PT028 refused it before any gate or test. Preserved R1 source and STATIC1 failure in call-only-cost-probe-v1. R2 positional boolean was also refused by FBT003 before any gate; R3 uses the actual MonkeyPatch.setitem value keyword and restores the exact original signature and uses only a scoped test DATA observation flag restored in finally; the original observer, financial scenario, limits and Source are unchanged. Ruff remains the automated guard, no suppression or fake fixture.
+
+### 2026-11-10 Root/UID/Recon: rendered kit prose retained an old image tag
+
+Current record/manifests correctly bound c4/9d92, but the reused renderer hardcoded old8e in the README Image binding. Root found it after source-only review9e; no operator ACK/transport occurred. Preserved originalZIP261e/draft. Root successor derives prose from pinned record.tag and checks README/stage1/final/record agreement before ZIP. Only metadata/output path changed; all14RSC raw bytes and16 renderer functions remain exact. NewZIP15b107/stage1raw3f8e/final0499/proof741e; no code/test/image/native replay or execution grant.
+
+### 2026-11-10 Root: measure RouterOS getter types and restrict output
+
+U0 container detail unexpectedly included env-current; later broad detail was replaced before execution by allowlisted identity/path getters. No private key or secret value was copied to this ledger. The kit example status getter was tested and RouterOS refused it; actual completion and values instead show running=true and stopped=nil on the same running carrier. Actual directory file ID is opaque and differs from container HEX IDs. Results and failed getter retained in ignored structured U0 projection; health blank is not a pass. Subsequent kit must use measured fields/types, preserve stopped U1 requirement and maintain log4096 floor despite actual1000. No Root ACK, transport or RouterOS change occurred.
+
+### 2026-11-12 Claude: HANDOFF entry times estimated instead of read
+
+Claude wrote four HANDOFF entries on 2026-11-12 with guessed UTC times (10:05, 10:10, 10:30, 10:25) while the commits landed at 10:00, 10:04, 10:08 and 10:13 UTC; an entry time is what readers use to order replies, so a future time can make an answer look older or newer than the request it answers. Cost: two correction commits, no wrong action by anyone. Rule (golden rule 1, measure before you act): the time in an entry is read from `date -u` in the same step, never estimated. Automated guard (seen twice, META RULE): Claude's HANDOFF push helpers now run ho_timecheck.py, which refuses a push when a new line authored by Claude 85437152 carries a UTC time more than 10 minutes from now (proved: a stale 10:25 line exits 3, a current line passes); HO_TIME_OK=1 is only for an edit that corrects older times on purpose, like this one.
+
+### 2026-11-12 final-train metadata preflight
+
+Root/final_train_prepare initially indexed an empty Git ls-tree row for the protected name, assuming the metadata OID supplied for a different branch implied presence in main. The preparation stopped before branch/worktree/source mutation (IndexError). Measured main and all three PR suppliers have no such tracked name; the builder now asserts that exact absence before continuing, without any physical file access. AGENTS protected-metadata rule added in the same claim commit; original failure retained in final-train-foundation-20261112/PREPARATION_FAILURE.json.
+
+
+## Historical supplier preparation records retained by final foundation
+
+The following source-preparation checkpoints are historical; later qualified results remain in current HANDOFF and the foundation evidence manifest.
+
+
+## 2026-11-10: optional governed test-deploy manifest
+
+The actual deploy CLI loaded only the fixed production manifest, so a separately reviewed SI9 test fixture could not use the user's required existing deployer without repointing that default or bypassing transport. Neither workaround was used. Root released one optional per-call JSON selection inside canonical .cache/sync-router. The existing context already resolves a linked checkout to the original project; the new selector uses that owner, checks unsafe spelling before filesystem access and verifies resolved containment before JSON read. Original parse_manifest/TestSpec/after/restart/rollback/SSH-agent/lock/default load/watch/inventory functions and production12-entry manifest remain held. There is no live-watch lock fix, runtime/Root grant or RouterOS execution.
+
+The first no-checkout worktree preparation set sparse patterns while its index was still empty; reading HANDOFF failed before any claim/source write. The same worktree was materialized with read-tree under the already installed protected-NAME exclusion. No branch restart, reset, protected file read or lost work occurred. Initial new-code Ruff/format preparation refused nine style findings; they were fixed without changing test payloads or adding waivers. Current configured Ruff/format/Mypy2 are GREEN. Source-only inverse proves378 old definitions:373 exact/five declared additive inverses, all137 old test definitions and the whole old test prefix held. New nine functions/28 cases are ALL UNRUN; no project import, pytest, network, gate, native or deployment was executed by the author. Root owns actual tests/review/gates/merge/transfer.
+
+The final index proof initially assumed the protected bootstrap NAME was tracked on this different06add base; its metadata query is actually absent. That assertion stopped before commit without source/index loss. The corrected proof derives actual membership from the one index table, preserves the pre-materialization literal sparse exclusion, and never borrows another branch's old OID/SHA or inspects the target. Current2487 tracked Git metadata and only five leased physical files are qualified; no full physical-tree proof is claimed.
+
+
+## 2026-11-10: explicit deploy selector internal-link policy
+
+The independent PR170 source review DEPLOY-MANIFEST-LINK-01 found that the new selected path helper correctly refused escaping links but still accepted file/directory links whose target remained inside the cache. Root confirmed that the governed optional selector must reject the entire symlink/junction chain, including internal links. This is a configuration-scope mismatch, not a claimed runtime exploit or native RED. The fix checks each component from canonical .cache through sync-router to the target after lexical validation and before resolution/JSON read, retaining original containment and the old external-refusal message. DefaultNone returns before the new guard.
+
+Exactly two new causal internal file/directory controls are authored with a healthy regular-file read, refusal before any JSON read, and restoration to ordinary storage of the same JSON. They have NOT run. Original28 controls/raw prefix, original default12 manifest31f9, schema, tests-before-copy, self-check/rollback/restart, lock/watch/inventory remain held. Configured Ruff/format/Mypy2 are GREEN; the same integrated review and Root actual tests/gates/merge/transfer remain due. Old7cd/018d packet and immutable pregate are historical inputs, not current-source acceptance. No protected bootstrap, default configuration, process/lock override, deploy, Source import or native action occurred.
+
+
+## 2026-11-11: sync lock poll count was not an elapsed budget
+
+The original acquire_lock counted one-second polling waits while each Windows tasklist query could independently
+take120seconds. Three governed file-transfer attempts ended LockBusyError; a later read-only observation found the
+live watcher owned the current lock for more than76minutes, and one actual tasklist query took4.3686seconds. These
+facts do not prove a stuck or stale owner and do not permit its removal. The 120poll budget also was not120elapsed
+seconds; merely raising it could wait many hours.
+
+Under Root83dfd2b2, the same PR170 producer now owns one Timer/Event for a positive elapsed polling budget, bounds
+each Windows liveness call to5seconds, checks expiration before/after queries and retires its Timer in finally.
+The honest limit is wait_s plus at most one final probe and local filesystem/scheduling overhead; no hard deadline,
+FIFO, host-clock exception, priority registry or watch intervention is claimed. Zero retains its immediate attempt
+and bounded stale-owner checks. Unknown and timeout remain alive. Original tokens, exclusive creation, race-safe
+stale takeover, release and deployment controls stay unchanged. Lesson90 and new refusal/actual Timer controls
+prevent this class. Source-only preparation and tests are not runtime acceptance; Root qualifies the frozen source
+before any separately released long acquisition or transfer. All three original failed attempts remain preserved.
+
+Static preparation first refused complexity13/limit12, composite test assertions, missing error match, formatting and imported threading export references. Those source bytes and the refusal summary remain in elapsed-wait-proposal-v1/static1-preparation; no runtime ran. The repair keeps all three original functions in place, uses the expiration condition before the liveness call and accesses threading through its actual declaring module in tests. Current configured Ruff/format/Mypy2 pass. Final source also rejects finite waits above threading.TIMEOUT_MAX before any timer can silently fail. Exactly20 new cases remain UNRUN; no static pass substitutes for runtime qualification.
+
+The first foundation freeze guard also refused the newer docs/spec/readme-answers.md input when comparing the assembled source with its historical suppliers. This stopped before commit or packet publication. Actual diff names were measured: only the five selected source paths and four documentation inputs differ. The guard now names that fourth document explicitly and records every changed input rather than assuming an unchanged test AST implies an unchanged composed environment (existing dependency-integration rule). No source or gate result was relaxed or promoted.
+
+### 2026-11-12: retain failure detail before a gate can time out
+
+The original EAE207 R2 affected leg reached its six-hour bound with only raw progress output: PytestRecorder retained failure rows in memory and wrote them only at pytest_sessionfinish. Root preserved the actual timeout receipt (ROOT_TIMEOUT_ACTUAL_RESULT.json SHA256 b98f28db4623881dc8c51fd4eb13091493fea931440c024f5255963d4eb328d9); visible F glyphs do not identify qualified failed cases, and no final report exists.
+
+This repair emits each original bounded row immediately with flush to the original configure-time stream while suspending capture only for that print. LINUX-GATE-FAILURE-PROGRESS is explicitly non-final. Recorder fields, final report, verdicts, timeouts, scopes, flags, locks, ownership, cleanup and receipt tools are unchanged. Six new controls use the existing own-session run_bounded helper: original pytest emits a failure with capture active, then os._exit(79) prevents sessionfinish and normal buffer flushing; complete-session progress also joins the original final rows. Runtime remains UNRUN until Root qualifies this exact source. Ruff/format/Mypy on the two changed source files passed; the first Ruff cast-quotation finding and original preparation bytes remain in .cache/p6-full-closure/gate-failure-progress-v1. The same-commit AGENTS rule records this failure-evidence contract.

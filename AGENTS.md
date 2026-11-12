@@ -90,6 +90,7 @@ ledger entry in the same commit as its fix.
   first), without waiving dependencies, phase order or gates. Its open PRs and follow-up rows are
   on the HANDOFF board.
 - Since 2026-11-09 Kimi Code is unavailable (readme-answers KIMI-ENDED-20261109): only Claude and Codex work; Kimi's saved branches and PRs stay preserved and its claimed tasks pass to Codex in their phase's turn.
+- Since 2026-11-12 (readme-answers PARALLEL-PHASES-7-20-20261112) Claude 85437152 runs agent lanes for Phases 7-20 in parallel with Root's 5/6 closure, each on its own claude/pNN-* branch, with no acceptance before its dependencies, no native run until Root releases router capacity and no edit of shared infrastructure or another owner's open files; the lines below about later phases waiting describe acceptance order only.
 - Phases 9-20: Codex 01a187fc continues them after 5-8, in their dependency order (user 2026-11-04,
   readme-answers "Continue every remaining phase through full closure without routine questions"),
   taking over the stopped assistants' saved work in place; Kimi Code's claimed 7-9 task above is the
@@ -682,6 +683,7 @@ they stay where Claude Code keeps them and on claude.ai.
   CENSUS-S1 controls set 'healthy_dirty_is_1_not_infra' = 'ok' without running diff-index 0/1 (Root found it). The
   pre-gate now flags a literal pass word assigned to a subscript in ADDED test lines outside a try success path, and
   `pregate.py --check-controls FILE...` checks untracked producers/controls the same way.
+- User exception SOLO-NO-CLAUDE-POLL-20261110: while Claude and the other external coding assistants are stopped and Root is continuing alone, suspend Claude inbox watcher/poll/ACK work. Preserve its pending state and implementation; never seed or mark unread requests handled. Root continues all inherited work without waiting for a message. Resume live coordination when another assistant actually returns. Internal disjoint helpers may continue the already-authorized Root tasks.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with
@@ -771,6 +773,16 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Captured child-process tests use the existing run_bounded session/reap boundary, including inherited dependency tests. Keep their original argv, environment, cwd, deadline and output assertions; when its strict UTF-8 text result feeds an existing byte oracle, adapt only that returned DATA without changing process policy or hiding decode failures. Resolve a manifest from its tracked path before a freeze proof; never assume it is at the repository root.
 
+(82) A diagnostic receipt, or a union of diagnostic passes across a repair, is not the required current scope-qualified affected leg. Preserve those facts, run the unchanged receipt tool without --diagnostic on the actual full affected set, and follow ONE-FINAL-TRAIN; do not start an intermediate whole gate to compensate for missing qualification. Explicitly qualify doc-carrier inputs before reusing any preflight.
+
+(83) After stopping an exactly identified owned Docker job, distinguish running state from retained stopped-container metadata. A successful stop does not prove removal; inspect running state, then join the original owner cleanup result before claiming retired. Never repeat a stop or touch another job because docker ps -a still lists a stopped container.
+
+(84) A source snapshot applies the existing secret-name refusal to relative NAME strings BEFORE constructing, statting or reading any file Path, and prunes protected directories before descending. Keep the same policy in Docker and native packing, with a synthetic no-filesystem sentinel and healthy public-file controls. A run lacking that exclusion retains its real outcomes but gains no private-input qualification.
+
+(85) A diagnostic reporter preserves an already active subject exception even if fallback output fails. Capture the active exception before reporting; reporting failure without a subject still fails, and best-effort fallback suppression applies only while the original exception is active. Exercise closed-output ValueError and restored output using actual stdlib streams; never replace or hide the original failure.
+
+- Gate failure evidence must survive termination before pytest_sessionfinish. Flush each existing bounded failure row through the original output stream when the collection/test report arrives, temporarily suspending capture only for that emission. Use a distinct non-final progress marker; preserve the final report schema and strict missing-report/nonzero verdict. Prove this with an actual subprocess aborted before sessionfinish under active fd/sys capture, plus disabled-plugin and passing silence; a progress row is never acceptance.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run
@@ -820,3 +832,54 @@ The current canonical amendments above govern. These exact old baseline excerpts
 
 
 Current-image DATA rebind (2026-11-10): derive the run R8/bytes and exact record-format tag from the actual reviewed build record/static census, then map each existing literal by its original function/fixture owner. Never globally replace an old image token or broaden accepted formats. Recompute the native AST companion with the original algorithm and prove a literal-only whole-module inverse/all135 assertions/cleanup/timers/state pins unchanged. Keep synthetic test full hashes visibly synthetic; actual full tar SHA is bound by real record/census/KIT only. A later non-delivered control/test/docs commit is not the image payload HEAD: prove the actual selected image input Git blobs unchanged, retain the built source HEAD/context/wheel/source.json, and do not rebuild merely to make HEAD strings equal. Actual U0/U1 identities/getters/modes/carrier/log/ACK/window remain separate HOLD prerequisites.
+
+- Protected-NAME evidence boundary (2026-11-10): before any generic tracked-file physical inventory, apply the current explicitly protected NAME table BEFORE path construction, stat, read or hash. Record only its original Git/index OID and UNREAD_UNQUALIFIED for future runs; never borrow an earlier derived content hash as acceptance. Enforce separate index/physical counts and a no-filesystem sentinel proving the protected branch returns first. Preserve an actual historical read/hash truthfully; withdraw its physical acceptance credit without relabelling it never-read. Identity Git probes always retain GIT_OPTIONAL_LOCKS=0.
+
+- Native receipt consumers must join the actual inner report to the host summary before interpreting cleanup: inner complete/run/steps are not host cleanup facts. Check actual host removed and matching run basename/steps; never assume the raw report shares the enriched summary schema.
+
+- A diagnostic must not add default/underscore parameters to a pytest test function: configured PT019/PT028 reject them. Keep the original test signature, reuse existing observation controls through scoped test-only DATA restored in finally, and preserve actual masks/overhead classification. Never waive the lint to run it.
+
+- Operator-kit prose image identity must derive from the pinned build record tag, not a copied prior tag. Before releasing a bundle, assert README tag equals both stage manifests and the actual record; a metadata-only correction reuses unchanged RSC/source tests but regenerates and binds manifest/ZIP hashes.
+
+- RouterOS operator preflight must use allowlisted property getters: broad container detail can emit env-current values even when no env command is requested. Inspect actual get completions and measure type/value before rendering state predicates; RouterOS7.25 here rejects status and represents the inactive stopped flag as nil. Never infer STOPPED or health success from a missing flag/empty field, and never impose container-ID grammar on opaque file IDs. Preserve failed getter evidence and require actual stopped-role U1 observation.
+
+- RouterOS command text containing quotes or dollar variables must be authored in a standalone UTF-8 workflow/data file, never nested inside PowerShell inline Python. Compile the workflow before running it and preserve parse failures; a parser error is not an executed router action.
+
+- A no-environment-output guard distinguishes broad container detail from an exact no-detail census. Preserve a correctly generated bundle when a validation guard itself fails; correct the narrow guard and verify the same immutable bytes rather than regenerate completed output.
+
+- Inline Python subprocess fixture strings are not type-checked as executable code by Mypy. Before their first run, compile them and validate concrete method owners, method names and keyword arguments against the actual Source AST; a similarly named issuer from another boundary does not share its API.
+
+- A capability observation on an image that lacks the tested feature does not qualify adoption of that feature from a different image. Join actual carrier/config identity to target config; when only created-stopped target rows can measure inherited defaults, require those original U1 fields before any start. Never replace an unmeasured healthcheck with a guessed disable or always-healthy command.
+
+- On Windows, an evidence archival target can exceed MAX_PATH even when its parent exists. Validate canonical workspace containment before extended-path IO, reject symlinks/unknown partial entries, and resume only byte-identical expected artifacts. Preserve the failed archive attempt; never rerun an already terminal test to repair copying or treat an unreadable path as an empty/complete inventory.
+
+- Workflow preparation metadata must bind its own input values in the builder process, not only inside a generated child script. A script generator can compile successfully while its final evidence writer raises NameError. Finish and verify the complete preparation result before dependent dispatch; when orchestrating tool calls, inspect the returned exit code and stop on nonzero. Preserve any partial preparation and exact already-started governed run instead of replaying it.
+
+- When qualifying a protected path by Git metadata only, bind the expected presence or absence to each exact tree before indexing a blob row. A metadata-only OID from a different supplier does not imply that the path exists in main; never probe its physical path to resolve an absent row.
+
+
+(90) A lock wait is an elapsed budget, not a count of sleeps: every blocking liveness query has its own finite
+  timeout, an unknown/failed/timed-out query still means alive, and expiration never authorizes takeover. Without
+  host-clock reads, the sync tool owns and retires a Timer/Event; document the final bounded probe overrun rather
+  than claiming a hard deadline or FIFO. Tests must expire the budget before/during a query and during the wait,
+  keep the original lock intact, preserve zero-wait stale handling, and prove its real Timer is joined on every exit.
+
+- A lock-busy fixture must use a genuinely live different process and the actual holder-liveness contract. The synchronizer deliberately reclaims its own PID as stale; nesting held_lock in the test process cannot prove another process blocks deploy. Preserve the original refusal, unchanged-lock and zero-network oracles, without replacing liveness with a forced boolean.
+
+- Run a task checkout's configured lint from that checkout with its repository-relative paths. Invoking canonical lint against a nested .claude/worktrees/tests path changes per-file configuration matching and cannot qualify that source; preserve the failed preparation and correct only the invocation.
+
+
+
+
+Governed test deployment selection (2026-11-10): a test fixture destination does not justify ad-hoc SCP, changing the production manifest, or bypassing a live sync lock. Select an optional deploy manifest per invocation only inside the original canonical checkout's .cache/sync-router; reject unsafe lexical spelling before filesystem inspection, reject every symlink or junction in the selected chain from canonical .cache through sync-router to the target (including internal links), and retain resolved folder/file containment before reading JSON. This explicit selector policy does not alter the legacy defaultNone loader. Keep the original manifest schema, local tests before copying, self-check/rollback/restart, SSH-agent transport and lock. The selection must not persist into default sync/watch/inventory or restore a linked worktree's own cache. A new selector is development plumbing, not runtime/Root/RouterOS permission; actual deployment still requires the original authorized operation and lock.
+
+
+- Every snapshot or generic file-copy loop must apply the shared secret-name refusal to the relative string BEFORE constructing a file Path, stat/lstat, read or hash, including bootstrap.toml. Prune the existing secret-directory names before descent. Git tracking or a passing suite does not qualify privacy exclusion; prove the early boundary with synthetic no-filesystem sentinels and preserve prior unqualified runs.
+
+
+- Native cleanup must establish the original live coordinator session and process birth before fork, then recheck actual session/parent/start metadata around each newly owned pidfd before any signal. A PID, parent PID as a group ID, same UID or missing children list is not cleanup authority. A children-list-only fallback may use current kernel metadata for that original session; total proc loss remains unqualified. Require positive wait and native ECHILD, preserve the original subject failure, and never turn cleanup SIGKILL into natural-death success.
+- A lost-birth cleanup control must prove an actual unregistered child exists and is still live before retirement; otherwise pipe EOF can make it pass without exercising the missing ownership path. Keep fault-only inherited descriptors bounded and reap them through genuine ownership. Patch lifecycle blocks by exact structural anchors and compile immediately: an unanchored whitespace replacement can put a signal outside its intended guard. Preserve such preparation failures; they are not runtime evidence.
+
+- When a test file doubles as an isolated -I child script, parent-only test helpers must not introduce tests/package imports into that child before its native subject. Keep the original child route standalone, reuse the existing bounded runner only in its actual parent context, and verify the complete module inverse and dependency edge before a native dispatch. Static checks are not import/runtime evidence.
+
+- A preserved original subprocess call is still part of current gate scope. When it captures pipes, subprocess.run(timeout=...) can hang on a surviving grandchild even if start_new_session=True; use the existing run_bounded own-session runner with the original argv, explicit inherited cwd/env, timeout and UTF-8/result/assertion contract. Record that call as an explicit old-body inverse rather than claiming the complete old function remains literal. A source-only or static pass never replaces the failed current pregate.

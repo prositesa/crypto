@@ -2268,3 +2268,531 @@ def test_install_task_falls_back_to_the_startup_folder(world: World, tmp_path: P
     code, text = laptop.run("uninstall-task", system="Windows")
     assert code == EXIT_OK, text
     assert not entry.exists()
+
+
+# Explicit test-deploy manifests: the original deploy pipeline, never a second transport.
+SELECTED_MANIFEST = ".cache/sync-router/si9-test.json"
+
+
+def _selected_manifest(laptop: Machine, entry: dict[str, object] | None = None) -> Path:
+    document = {**_manifest([entry or {**ENTRY, "name": "si9-test"}]), "host": "trader@172.31.0.3"}
+    return laptop.write(SELECTED_MANIFEST, json.dumps(document))
+
+
+@pytest.mark.parametrize("spelling", ["relative", "absolute", "windows_separators"])
+def test_selected_deploy_is_per_call_and_keeps_the_default_manifest(
+    world: World, spelling: str
+) -> None:
+    laptop = _router_machine(world, [ENTRY], Router())
+    selected = _selected_manifest(laptop)
+    default = laptop.cache("sync-router/manifest.json")
+    original_default = default.read_bytes()
+    argument = {
+        "relative": SELECTED_MANIFEST,
+        "absolute": selected.as_posix(),
+        "windows_separators": SELECTED_MANIFEST.replace("/", "\\"),
+    }[spelling]
+    code, text = laptop.run("deploy", "--yes", "--manifest", argument)
+    assert code == EXIT_OK, text
+    copies = laptop.runner.tool_calls("scp")
+    assert len(copies) == 1
+    assert copies[0][-1] == "trader@172.31.0.3:/home/trader/check.py.sync-new"
+    assert "si9-test: deployed" in text
+    assert default.read_bytes() == original_default
+    loaded = sync.load_manifest(_context(laptop.path))
+    assert loaded is not None
+    assert loaded.host == "trader@172.31.0.2"
+    code, text = laptop.run("deploy", "--dry-run")
+    assert code == EXIT_OK, text
+    assert "trader@172.31.0.2:/home/trader/check.py" in text
+    assert len(laptop.runner.tool_calls("scp")) == 1
+    assert default.read_bytes() == original_default
+
+
+@pytest.mark.parametrize(
+    "selection",
+    [
+        "",
+        "../outside.json",
+        ".cache/sync-router/../outside.json",
+        ".cache/sync-router//x.json",
+        ".cache/sync-router/./x.json",
+        ".cache/sync-router/x.txt",
+        ".cache/sync-router/x.json:stream",
+        ".cache/sync-router/CON.json",
+        ".cache/sync-router/x\x00.json",
+        "/elsewhere/x.json",
+        "C:/elsewhere/x.json",
+        "\\\\server\\share\\x.json",
+        "deploy/router/bootstrap.toml",
+    ],
+)
+def test_selected_manifest_lexical_refusal_precedes_filesystem(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, selection: str
+) -> None:
+    ctx = _context(tmp_path)
+    calls: list[Path] = []
+
+    def forbidden(path: Path, *_args: object, **_kwargs: object) -> None:
+        calls.append(path)
+        raise AssertionError("filesystem used before lexical manifest refusal")
+
+    with monkeypatch.context() as patch:
+        for name in ("resolve", "stat", "is_file", "read_text"):
+            patch.setattr(Path, name, forbidden)
+        with pytest.raises(sync.ManifestError, match=r"JSON path under \.cache/sync-router"):
+            sync.selected_manifest_file(ctx, selection)
+    assert calls == []
+
+
+@pytest.mark.parametrize("link_kind", ["file", "directory", "cache_anchor"])
+def test_selected_manifest_symlink_escape_is_not_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, link_kind: str
+) -> None:
+    repo, outside = tmp_path / "repo", tmp_path / "outside"
+    repo.mkdir()
+    outside.mkdir()
+    target = outside / "x.json"
+    target.write_text(json.dumps(_manifest([])), encoding="utf-8")
+    folder = repo / ".cache" / "sync-router"
+    folder.parent.mkdir()
+    if link_kind == "cache_anchor":
+        folder.symlink_to(outside, target_is_directory=True)
+        selected = ".cache/sync-router/x.json"
+    else:
+        folder.mkdir()
+        if link_kind == "directory":
+            (folder / "linked").symlink_to(outside, target_is_directory=True)
+            selected = ".cache/sync-router/linked/x.json"
+        else:
+            (folder / "x.json").symlink_to(target)
+            selected = ".cache/sync-router/x.json"
+    reads: list[Path] = []
+    original_read = Path.read_text
+
+    def read(path: Path, *args: Any, **kwargs: Any) -> str:
+        reads.append(path)
+        return original_read(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "read_text", read)
+        with pytest.raises(sync.ManifestError, match="stay inside canonical"):
+            sync.load_manifest(_context(repo), selected)
+    assert reads == []
+
+
+@pytest.mark.parametrize("body", [None, "{", '{"format": 2}'])
+def test_selected_missing_or_invalid_manifest_never_falls_back(
+    world: World, body: str | None
+) -> None:
+    laptop = _router_machine(world, [ENTRY], Router())
+    original_default = laptop.cache("sync-router/manifest.json").read_bytes()
+    if body is not None:
+        laptop.write(SELECTED_MANIFEST, body)
+    code, text = laptop.run("deploy", "--yes", "--manifest", SELECTED_MANIFEST)
+    assert code == EXIT_FAILED, text
+    assert laptop.runner.tool_calls("scp") == []
+    assert laptop.runner.tool_calls("ssh") == []
+    assert laptop.cache("sync-router/manifest.json").read_bytes() == original_default
+
+
+@pytest.mark.parametrize("failing", [False, True])
+def test_selected_deploy_still_tests_before_any_copy(world: World, failing: bool) -> None:
+    laptop = _router_machine(world, [ENTRY], Router())
+    code_text = "raise SystemExit(4)" if failing else "pass"
+    _selected_manifest(
+        laptop,
+        {
+            **ENTRY,
+            "name": "si9-test",
+            "test": {"cwd": "cache/okx-check", "argv": ["{python}", "-c", code_text]},
+        },
+    )
+    code, text = laptop.run("deploy", "--yes", "--manifest", SELECTED_MANIFEST)
+    local = next(i for i, call in enumerate(laptop.runner.calls) if call[1:] == ["-c", code_text])
+    copies = laptop.runner.tool_calls("scp")
+    if failing:
+        assert code == EXIT_FAILED, text
+        assert "si9-test:" in text
+        assert copies == []
+    else:
+        assert code == EXIT_OK, text
+        assert len(copies) == 1
+        assert local < laptop.runner.calls.index(copies[0])
+        assert copies[0][-1].startswith("trader@172.31.0.3:")
+
+
+def test_selected_deploy_selfcheck_failure_uses_original_rollback(world: World) -> None:
+    laptop = _router_machine(world, [ENTRY], Router(fail_after=True))
+    _selected_manifest(
+        laptop, {**ENTRY, "name": "si9-test", "restart": ["echo", "SI9_TEST_RESTART"]}
+    )
+    code, text = laptop.run("deploy", "--yes", "--manifest", SELECTED_MANIFEST)
+    assert code == EXIT_FAILED, text
+    assert "si9-test: check failed (selftest failed); rolled back" in text
+    assert laptop.runner.tool_calls("scp")[0][-1].startswith("trader@172.31.0.3:")
+    commands = [call[-1] for call in laptop.runner.tool_calls("ssh")]
+    check = "/data/recorder/venv/bin/python -I /home/trader/check.py '--self test;x'"
+    rollback = (
+        "if [ -e /home/trader/check.py.sync-prev ]; then mv /home/trader/check.py.sync-prev"
+        " /home/trader/check.py; else rm -f /home/trader/check.py; fi"
+    )
+    assert commands[commands.index(check) + 1] == rollback
+    assert "echo SI9_TEST_RESTART" not in commands
+
+
+def test_selected_deploy_from_linked_context_uses_only_the_original_cache(world: World) -> None:
+    laptop = _router_machine(world, [ENTRY], Router())
+    _selected_manifest(laptop)
+    linked = world.root / "linked"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    foreign = linked / SELECTED_MANIFEST
+    foreign.parent.mkdir(parents=True)
+    foreign.write_text("not JSON: foreign worktree cache", encoding="utf-8")
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = sync.main(
+            ["deploy", "--repo", str(linked), "--manifest", SELECTED_MANIFEST, "--dry-run"],
+            Host(runner=laptop.runner, environ=laptop.env, home=laptop.home, system="Linux"),
+        )
+    assert code == EXIT_OK, out.getvalue()
+    assert "trader@172.31.0.3:/home/trader/check.py" in out.getvalue()
+    assert foreign.read_text(encoding="utf-8") == "not JSON: foreign worktree cache"
+    assert laptop.runner.tool_calls("scp") == []
+
+
+def test_selected_deploy_does_not_bypass_the_existing_lock(
+    world: World, monkeypatch: pytest.MonkeyPatch, live_pid: int
+) -> None:
+    laptop = _router_machine(world, [ENTRY], Router())
+    _selected_manifest(laptop)
+    monkeypatch.setattr(sync, "LOCK_WAIT_S", 0.0)
+    ctx = sync.make_context(
+        laptop.path, runner=laptop.runner, environ=laptop.env, home=laptop.home, system="Linux"
+    )
+    holder = {
+        "pid": live_pid,
+        "token": "selected-deploy-holder",
+        "start": sync.process_start(live_pid),
+    }
+    assert live_pid != os.getpid()
+    assert sync.holder_alive(ctx, holder)
+    ctx.state_dir.mkdir(parents=True, exist_ok=True)
+    lock = laptop.state_dir / "lock"
+    lock.write_text(json.dumps(holder), encoding="utf-8")
+    before = lock.read_bytes()
+    code, text = laptop.run("deploy", "--yes", "--manifest", SELECTED_MANIFEST)
+    assert code == EXIT_FAILED
+    assert "the sync lock is held" in text
+    assert lock.read_bytes() == before
+    assert sync.holder_alive(ctx, holder)
+    assert laptop.runner.tool_calls("scp") == []
+    assert laptop.runner.tool_calls("ssh") == []
+
+
+def test_manifest_selection_is_not_a_watch_or_inventory_option(world: World) -> None:
+    laptop = world.clone("laptop")
+    for command in (("watch",), ("sync",), ("router", "inventory")):
+        code, _text = laptop.run(*command, "--manifest", SELECTED_MANIFEST)
+        assert code == EXIT_USAGE
+    assert laptop.runner.calls == []
+
+
+@pytest.mark.parametrize("link_kind", ["file", "directory"])
+def test_selected_manifest_internal_links_are_refused_before_read_and_restore(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, link_kind: str
+) -> None:
+    repo = tmp_path / "repo"
+    folder = repo / ".cache" / "sync-router"
+    real = folder / "real"
+    real.mkdir(parents=True)
+    body = json.dumps(_manifest([]))
+    target = real / "x.json"
+    target.write_text(body, encoding="utf-8")
+    ctx = _context(repo)
+    healthy = sync.load_manifest(ctx, ".cache/sync-router/real/x.json")
+    assert healthy is not None
+    if link_kind == "file":
+        link = folder / "selected.json"
+        link.symlink_to(target)
+        selected = ".cache/sync-router/selected.json"
+    else:
+        link = folder / "selected"
+        link.symlink_to(real, target_is_directory=True)
+        selected = ".cache/sync-router/selected/x.json"
+    reads: list[Path] = []
+    original_read = Path.read_text
+
+    def read(path: Path, *args: Any, **kwargs: Any) -> str:
+        reads.append(path)
+        return original_read(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "read_text", read)
+        with pytest.raises(sync.ManifestError, match="stay inside canonical"):
+            sync.load_manifest(ctx, selected)
+    assert reads == []
+    # Replace only this test-owned alias with ordinary storage of the original
+    # JSON DATA. The same selected spelling must then load normally.
+    link.unlink()
+    if link_kind == "file":
+        link.write_text(body, encoding="utf-8")
+    else:
+        link.mkdir()
+        (link / "x.json").write_text(body, encoding="utf-8")
+    assert sync.load_manifest(ctx, selected) == healthy
+
+
+@dataclass
+class _LockBudgetTimer:
+    """Controlled expiration; the real Timer lifecycle has a separate physical control."""
+
+    interval: float
+    function: Callable[[], None]
+    daemon: bool = False
+    started: bool = False
+    cancelled: bool = False
+    joined: bool = False
+
+    def start(self) -> None:
+        self.started = True
+
+    def cancel(self) -> None:
+        self.cancelled = True
+
+    def join(self) -> None:
+        assert self.started
+        assert self.cancelled
+        self.joined = True
+
+    def expire(self) -> None:
+        assert self.started
+        assert not self.cancelled
+        self.function()
+
+
+def _controlled_lock_timers(monkeypatch: pytest.MonkeyPatch) -> list[_LockBudgetTimer]:
+    timers: list[_LockBudgetTimer] = []
+
+    def create(interval: float, function: Callable[[], None]) -> _LockBudgetTimer:
+        timer = _LockBudgetTimer(interval, function)
+        timers.append(timer)
+        return timer
+
+    monkeypatch.setattr(threading, "Timer", create)
+    return timers
+
+
+def _owned_lock_fixture(ctx: Context) -> tuple[Path, bytes, int]:
+    """A test-owned file; the Windows runner below supplies its liveness answer."""
+    ctx.state_dir.mkdir(parents=True, exist_ok=True)
+    path = ctx.state_dir / "lock"
+    pid = os.getpid() + 1
+    raw = json.dumps({"pid": pid, "token": "held", "image": "python.exe"}).encode()
+    path.write_bytes(raw)
+    return path, raw, pid
+
+
+@pytest.mark.parametrize(
+    "wait_s",
+    [-1.0, float("nan"), float("inf"), float("-inf"), True, threading.TIMEOUT_MAX * 2],
+)
+def test_lock_budget_refuses_invalid_wait_before_filesystem_or_timer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, wait_s: float
+) -> None:
+    timers = _controlled_lock_timers(monkeypatch)
+    runner = FakeRunner()
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    with pytest.raises(sync.UsageError, match="finite and nonnegative"):
+        sync.acquire_lock(ctx, wait_s)
+    assert not ctx.state_dir.exists()
+    assert runner.calls == []
+    assert timers == []
+
+
+@pytest.mark.parametrize("probe_code", [sync.TIMEOUT_CODE, sync.MISSING_TOOL_CODE, 1])
+def test_windows_liveness_probe_timeout_is_explicit_and_unknown_is_alive(
+    tmp_path: Path, probe_code: int
+) -> None:
+    runner = FakeRunner(answers=lambda _argv: Done(probe_code))
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    assert sync.holder_alive(ctx, {"pid": os.getpid() + 1}, timeout=2.5)
+    assert runner.timeouts == [2.5]
+    assert len(runner.tool_calls("tasklist")) == 1
+
+
+@pytest.mark.parametrize("probe_code", [sync.TIMEOUT_CODE, 0])
+def test_elapsed_lock_budget_expiring_during_probe_never_steals_or_retries(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, probe_code: int
+) -> None:
+    timers = _controlled_lock_timers(monkeypatch)
+
+    def expire_probe(_argv: Sequence[str]) -> Done:
+        timers[0].expire()
+        # Even a final authoritative "absent" answer cannot extend the expired budget.
+        return Done(probe_code)
+
+    runner = FakeRunner(answers=expire_probe)
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    path, before, _pid = _owned_lock_fixture(ctx)
+    with pytest.raises(LockBusyError):
+        sync.acquire_lock(ctx, 0.25)
+    assert path.read_bytes() == before
+    assert sorted(item.name for item in ctx.state_dir.iterdir()) == ["lock"]
+    assert runner.timeouts == [sync.LOCK_PROBE_TIMEOUT_S]
+    assert runner.timeouts == [5.0]
+    assert len(timers) == 1
+    timer = timers[0]
+    assert timer.interval == 0.25
+    assert timer.daemon
+    assert timer.started
+    assert timer.cancelled
+    assert timer.joined
+
+
+def test_elapsed_lock_budget_expiring_before_probe_starts_no_liveness_call(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    timers = _controlled_lock_timers(monkeypatch)
+    runner = FakeRunner()
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    path, before, _pid = _owned_lock_fixture(ctx)
+    original = sync._lock_holder
+
+    def read_and_expire(candidate: Path) -> dict[str, object] | None:
+        holder = original(candidate)
+        timers[0].expire()
+        return holder
+
+    monkeypatch.setattr(sync, "_lock_holder", read_and_expire)
+    with pytest.raises(LockBusyError):
+        sync.acquire_lock(ctx, float(TIMEOUT_S))
+    assert path.read_bytes() == before
+    assert runner.calls == []
+    assert timers[0].cancelled
+    assert timers[0].joined
+
+
+def test_elapsed_lock_budget_wakes_poll_and_never_starts_another_attempt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    timers = _controlled_lock_timers(monkeypatch)
+    waits: list[float | None] = []
+
+    class ExpiringEvent(threading.Event):
+        def wait(self, timeout: float | None = None) -> bool:
+            waits.append(timeout)
+            timers[0].expire()
+            return super().wait(timeout)
+
+    monkeypatch.setattr(threading, "Event", ExpiringEvent)
+    runner = FakeRunner()
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    path, before, pid = _owned_lock_fixture(ctx)
+    runner.answers = lambda _argv: Done(0, f"python.exe {pid}".encode())
+    attempts: list[Path] = []
+    original_create = sync._create_lock
+
+    def create(candidate: Path, payload: bytes) -> bool:
+        attempts.append(candidate)
+        return original_create(candidate, payload)
+
+    monkeypatch.setattr(sync, "_create_lock", create)
+    with pytest.raises(LockBusyError):
+        sync.acquire_lock(ctx, float(TIMEOUT_S))
+    assert path.read_bytes() == before
+    assert attempts == [path]
+    assert waits == [sync.LOCK_POLL_S]
+    assert runner.timeouts == [sync.LOCK_PROBE_TIMEOUT_S]
+    assert timers[0].cancelled
+    assert timers[0].joined
+
+
+@pytest.mark.parametrize("outcome", ["success", "error", "busy"])
+def test_elapsed_lock_budget_retires_its_real_timer_on_every_outcome(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, outcome: str
+) -> None:
+    original_timer = threading.Timer
+    timers: list[threading.Timer] = []
+
+    def create(interval: float, function: Callable[[], None]) -> threading.Timer:
+        timer = original_timer(interval, function)
+        timers.append(timer)
+        return timer
+
+    monkeypatch.setattr(threading, "Timer", create)
+    runner = FakeRunner()
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    original_error = OSError("owned creation failure")
+
+    def fail(_path: Path, _payload: bytes) -> bool:
+        raise original_error
+
+    def expire(_argv: Sequence[str]) -> Done:
+        timers[0].function()
+        return Done(sync.TIMEOUT_CODE)
+
+    if outcome == "error":
+        monkeypatch.setattr(sync, "_create_lock", fail)
+        with pytest.raises(OSError, match="owned creation failure") as caught:
+            sync.acquire_lock(ctx, float(TIMEOUT_S))
+        assert caught.value is original_error
+    elif outcome == "busy":
+        path, before, _pid = _owned_lock_fixture(ctx)
+        runner.answers = expire
+        with pytest.raises(LockBusyError):
+            sync.acquire_lock(ctx, float(TIMEOUT_S))
+        assert path.read_bytes() == before
+    else:
+        token = sync.acquire_lock(ctx, float(TIMEOUT_S))
+        path = ctx.state_dir / "lock"
+        assert json.loads(path.read_bytes())["token"] == token
+        sync.release_lock(ctx, "foreign")
+        assert path.exists()
+        sync.release_lock(ctx, token)
+        assert not path.exists()
+    assert len(timers) == 1
+    assert timers[0].ident is not None
+    assert timers[0].daemon
+    assert timers[0].finished.is_set()
+    assert not timers[0].is_alive()
+
+
+@pytest.mark.parametrize("probe_kind", ["alive", "unknown", "stale"])
+def test_zero_lock_budget_keeps_original_immediate_and_stale_semantics(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, probe_kind: str
+) -> None:
+    timers = _controlled_lock_timers(monkeypatch)
+    runner = FakeRunner()
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    path, before, pid = _owned_lock_fixture(ctx)
+    answers = {
+        "alive": Done(0, f"python.exe {pid}".encode()),
+        "unknown": Done(sync.TIMEOUT_CODE),
+        "stale": Done(0, b"INFO: No tasks are running."),
+    }
+    runner.answers = lambda _argv: answers[probe_kind]
+    if probe_kind == "stale":
+        token = sync.acquire_lock(ctx, 0.0)
+        assert json.loads(path.read_bytes())["token"] == token
+        sync.release_lock(ctx, token)
+        assert not path.exists()
+    else:
+        with pytest.raises(LockBusyError):
+            sync.acquire_lock(ctx, 0.0)
+        assert path.read_bytes() == before
+    assert runner.timeouts == [sync.LOCK_PROBE_TIMEOUT_S]
+    assert timers == []
+
+
+def test_zero_lock_budget_without_contention_has_no_timer_or_probe(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    timers = _controlled_lock_timers(monkeypatch)
+    runner = FakeRunner()
+    ctx = _context(tmp_path, system="Windows", runner=runner)
+    token = sync.acquire_lock(ctx, 0.0)
+    sync.release_lock(ctx, token)
+    assert not (ctx.state_dir / "lock").exists()
+    assert runner.calls == []
+    assert timers == []

@@ -10,13 +10,22 @@ Plan sources (P17 PLAN FN32 and P17 AMENDMENT 3):
 - "Restore: verifies every chunk; shows a diff; typed confirmation; core restarts and
   reconciles before any entry." A backup whose chunks are not all verified is refused; the diff
   is sorted; the confirmation phrase is bound to the backup id and a short hash of the whole
-  plan; the returned steps are fixed: stop entries, restore, restart core, reconcile, and only
-  then may entries resume.
+  plan; the returned steps are fixed: stop entries, stop core, restore the files, start core,
+  reconcile, and only then may entries resume. The restart is split around the file restore
+  because FN27 ("Restore: only while core is stopped (SW-5)") and ARCHITECTURE SW-5 forbid
+  replacing core.db or vault.tv1 under a running core.
 - Contents: the daily snapshot, vault.tv1 and the portal leaf key. The FN32 text also names the
   portal CA key, but P17 AMENDMENT 3 (FN32 and FN17 TLS) says the export never contains a CA
   key and the old CA key files are excluded from it; the amendment wins, so the CA key is in
   the never-restored list.
-- Not included: brain logins (Q14), the archive (re-downloadable), the tape.
+- Not included: "brain logins (Q14), the archive (re-downloadable; its manifests are inside),
+  the tape". The archive data is never restored, but its manifests are restored so the archive
+  can be downloaded again and verified after a restore. Their only accepted paths are the files
+  the archive mirror writes, ``archive/manifests/stage<N><suffix>`` with the stages 1, 2 and
+  daily (numbered stages in general) and the suffixes .tsv, .summary.json, .complete and .retry;
+  every other ``archive/`` path, the mirror's .tmp files included, stays never-restored. They
+  are optional: the mirror writes them only after its first listing, so a backup without them
+  is still complete.
 
 Staleness needs the current manifest observed when the phrase is typed, so ``confirm`` takes
 it as a keyword: the plan is recomputed from its own backup and must come out unchanged.
@@ -36,21 +45,27 @@ SHA256_HEX_LENGTH: Final = 64
 SHORT_HASH_LENGTH: Final = 12
 PATH_MAX_LENGTH: Final = 255
 DAILY_SNAPSHOT_DEPTH: Final = 3
+ARCHIVE_MANIFEST_DEPTH: Final = 3
 _HEX: Final = frozenset("0123456789abcdef")
 _ID: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}")
 _ID_FIELDS: Final = ("backup_id", "key_id")
 _SEGMENT: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
 _VERSION: Final = re.compile(r"(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){2}")
 _DAILY_PREFIX: Final = ("snapshot", "daily")
+_ARCHIVE_MANIFEST_PREFIX: Final = ("archive", "manifests")
+_ARCHIVE_MANIFEST_NAME: Final = re.compile(
+    r"stage(?:[1-9][0-9]{0,2}|daily)(?:\.tsv|\.summary\.json|\.complete|\.retry)"
+)
 _DIGEST_DOMAIN: Final = "trader-restore-plan-v1"
 
 
 class RestoreItem(StrEnum):
-    """What a restore puts back (FN32 Contents without the CA key, P17 AMENDMENT 3)."""
+    """What a restore puts back (FN32 Contents without the CA key, plus the archive manifests)."""
 
     DAILY_SNAPSHOT = "DAILY_SNAPSHOT"
     VAULT_TV1 = "VAULT_TV1"
     PORTAL_LEAF_KEY = "PORTAL_LEAF_KEY"
+    ARCHIVE_MANIFESTS = "ARCHIVE_MANIFESTS"
 
 
 class NeverRestored(StrEnum):
@@ -63,6 +78,12 @@ class NeverRestored(StrEnum):
 
 
 RESTORED_ITEMS: Final[tuple[RestoreItem, ...]] = (
+    RestoreItem.DAILY_SNAPSHOT,
+    RestoreItem.VAULT_TV1,
+    RestoreItem.PORTAL_LEAF_KEY,
+    RestoreItem.ARCHIVE_MANIFESTS,
+)
+REQUIRED_ITEMS: Final[tuple[RestoreItem, ...]] = (
     RestoreItem.DAILY_SNAPSHOT,
     RestoreItem.VAULT_TV1,
     RestoreItem.PORTAL_LEAF_KEY,
@@ -91,19 +112,21 @@ _NEVER_EXACT: Final = MappingProxyType({"portal/ca.key": NeverRestored.PORTAL_CA
 
 
 class RestoreStep(StrEnum):
-    """The confirmed restore steps; entries may resume only after RECONCILE."""
+    """The confirmed restore steps: files only while core is stopped, entries after RECONCILE."""
 
     STOP_ENTRIES = "STOP_ENTRIES"
+    STOP_CORE = "STOP_CORE"
     RESTORE_FILES = "RESTORE_FILES"
-    RESTART_CORE = "RESTART_CORE"
+    START_CORE = "START_CORE"
     RECONCILE = "RECONCILE"
     RESUME_ENTRIES_ALLOWED = "RESUME_ENTRIES_ALLOWED"
 
 
 RESTORE_STEP_ORDER: Final[tuple[RestoreStep, ...]] = (
     RestoreStep.STOP_ENTRIES,
+    RestoreStep.STOP_CORE,
     RestoreStep.RESTORE_FILES,
-    RestoreStep.RESTART_CORE,
+    RestoreStep.START_CORE,
     RestoreStep.RECONCILE,
     RestoreStep.RESUME_ENTRIES_ALLOWED,
 )
@@ -154,12 +177,23 @@ def _segments_ok(path: str) -> bool:
     return all(_SEGMENT.fullmatch(part) is not None for part in path.split("/"))
 
 
+def _is_archive_manifest(parts: list[str]) -> bool:
+    """Exactly ``archive/manifests/<name>`` with a name the archive mirror writes."""
+    return (
+        len(parts) == ARCHIVE_MANIFEST_DEPTH
+        and tuple(parts[: len(_ARCHIVE_MANIFEST_PREFIX)]) == _ARCHIVE_MANIFEST_PREFIX
+        and _ARCHIVE_MANIFEST_NAME.fullmatch(parts[-1]) is not None
+    )
+
+
 def classify_path(path: object) -> RestoreItem:
     """Map one logical manifest path to its restored item, or refuse it with a fixed code."""
     text = _native_str(path, "path")
     if not _segments_ok(text):
         raise RestoreRefusalError(RestoreRefusalCode.PATH_GRAMMAR)
     parts = text.split("/")
+    if _is_archive_manifest(parts):
+        return RestoreItem.ARCHIVE_MANIFESTS
     if text in _NEVER_EXACT or parts[0] in _NEVER_PREFIXES:
         raise RestoreRefusalError(RestoreRefusalCode.PATH_NEVER_RESTORED)
     if text in _EXACT_PATHS:
@@ -316,7 +350,7 @@ def plan_restore(backup: VerifiedBackup, current: Manifest) -> RestorePlan:
     if backup.all_chunks_verified is not True:
         raise RestoreRefusalError(RestoreRefusalCode.UNVERIFIED_BACKUP)
     present_items = {entry.item for entry in backup.manifest.entries}
-    if any(item not in present_items for item in RESTORED_ITEMS):
+    if any(item not in present_items for item in REQUIRED_ITEMS):
         raise RestoreRefusalError(RestoreRefusalCode.INCOMPLETE_BACKUP)
     restored = {entry.path: entry for entry in backup.manifest.entries}
     present = {entry.path: entry for entry in current.entries}

@@ -27,13 +27,38 @@ _GOLDEN_DIGEST = "845e047586f5278a9cdd50ea2b5d9973123519fe434f4c9eba834df8bad706
 _GOLDEN_PHRASE = "RESTORE bk-20261112-01 845e047586f5"
 _STEPS = (
     "STOP_ENTRIES",
+    "STOP_CORE",
     "RESTORE_FILES",
-    "RESTART_CORE",
+    "START_CORE",
     "RECONCILE",
     "RESUME_ENTRIES_ALLOWED",
 )
-_RESTORED = ("DAILY_SNAPSHOT", "VAULT_TV1", "PORTAL_LEAF_KEY")
+_RESTORED = ("DAILY_SNAPSHOT", "VAULT_TV1", "PORTAL_LEAF_KEY", "ARCHIVE_MANIFESTS")
+_REQUIRED = ("DAILY_SNAPSHOT", "VAULT_TV1", "PORTAL_LEAF_KEY")
 _NEVER = ("BRAIN_LOGINS", "ARCHIVE", "TAPE", "PORTAL_CA_KEY")
+# The files the archive mirror writes under /data/archive/manifests (.cache/archive/mirror.py
+# stage_file: stage<N> with .tsv, .summary.json, .complete or .retry; CLI stages 1, 2, daily).
+_ARCHIVE_MANIFESTS = (
+    "archive/manifests/stage1.tsv",
+    "archive/manifests/stage1.summary.json",
+    "archive/manifests/stage1.complete",
+    "archive/manifests/stage1.retry",
+    "archive/manifests/stage2.tsv",
+    "archive/manifests/stagedaily.summary.json",
+)
+_NOT_ARCHIVE_MANIFESTS = (
+    "archive/data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2026-10.zip",
+    "archive/manifests/stage1.tsv.tmp",
+    "archive/manifests/stage0.tsv",
+    "archive/manifests/notes.txt",
+    "archive/manifests/sub/stage1.tsv",
+    "archive/manifests",
+    "archive/data/stage1.tsv",
+    "archive/stage1.tsv",
+    "archive/mirror.log",
+    "brain/manifests/stage1.tsv",
+    "tape/manifests/stage1.tsv",
+)
 
 Control = Callable[[ModuleType], None]
 
@@ -164,6 +189,7 @@ def diff_lists_are_sorted(m: ModuleType) -> None:
 
 def closed_restored_and_never_lists(m: ModuleType) -> None:
     assert tuple(item.value for item in m.RESTORED_ITEMS) == _RESTORED
+    assert tuple(item.value for item in m.REQUIRED_ITEMS) == _REQUIRED
     assert tuple(item.value for item in m.NEVER_RESTORED) == _NEVER
     assert tuple(item.value for item in m.RestoreItem) == _RESTORED
     assert tuple(item.value for item in m.NeverRestored) == _NEVER
@@ -187,8 +213,28 @@ def brain_logins_are_never_restored(m: ModuleType) -> None:
 
 
 def archive_and_tape_are_never_restored(m: ModuleType) -> None:
-    for path in ("archive/bybit/manifest.json", "archive", "tape/2026-11-12.bin", "tape"):
+    archive_data = "archive/data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2026-10.zip"
+    for path in (archive_data, "archive", "tape/2026-11-12.bin", "tape"):
         _refused(m, "PATH_NEVER_RESTORED", m.classify_path, path)
+
+
+def archive_manifests_are_restored(m: ModuleType) -> None:
+    """P17 PLAN FN32 Not included: the archive is re-downloadable; its manifests are inside."""
+    for path in _ARCHIVE_MANIFESTS:
+        assert m.classify_path(path) is m.RestoreItem.ARCHIVE_MANIFESTS
+    for path in _NOT_ARCHIVE_MANIFESTS:
+        _refused(m, "PATH_NEVER_RESTORED", m.classify_path, path)
+    manifest = _entry(m, "archive/manifests/stage1.tsv", 900, "aa")
+    assert manifest.item is m.RestoreItem.ARCHIVE_MANIFESTS
+    plan = m.plan_restore(_backup(m, (*_backup_entries(m), manifest)), _current(m))
+    assert plan.added == ("archive/manifests/stage1.tsv", "snapshot/daily/brain.db")
+    _refused(m, "PATH_NEVER_RESTORED", _entry, m, _NOT_ARCHIVE_MANIFESTS[0], 10, "77")
+
+
+def archive_manifests_are_optional(m: ModuleType) -> None:
+    assert [entry for entry in _backup_entries(m) if entry.path.startswith("archive/")] == []
+    assert tuple(item.value for item in m.REQUIRED_ITEMS) == _REQUIRED
+    assert m.plan_restore(_backup(m), _current(m)).unchanged_count == 2
 
 
 def the_portal_ca_key_is_never_restored(m: ModuleType) -> None:
@@ -368,7 +414,7 @@ def an_unverified_twin_cannot_be_confirmed(m: ModuleType) -> None:
 
 def an_incomplete_backup_is_refused(m: ModuleType) -> None:
     entries = _backup_entries(m)
-    for item in _RESTORED:
+    for item in _REQUIRED:
         kept = tuple(entry for entry in entries if entry.item.value != item)
         _refused(m, "INCOMPLETE_BACKUP", m.plan_restore, _backup(m, kept), _current(m))
 
@@ -452,12 +498,29 @@ def confirm_returns_the_exact_step_order(m: ModuleType) -> None:
 
 def a_reordered_or_shortened_sequence_is_refused(m: ModuleType) -> None:
     order = tuple(m.RestoreStep(step) for step in _STEPS)
-    swapped = (*order[:3], order[4], order[3])
+    swapped = (*order[:4], order[5], order[4])
     dropped = tuple(step for step in order if step.value != "RECONCILE")
-    early = (order[0], order[4], *order[1:4])
-    for steps in (swapped, dropped, early, order[::-1], (), (*order, order[4])):
+    early = (order[0], order[5], *order[1:5])
+    for steps in (swapped, dropped, early, order[::-1], (), (*order, order[5])):
         _refused(m, "PLAN_INCONSISTENT", m.RestoreSequence, _BACKUP_ID, _GOLDEN_DIGEST, steps)
     assert m.RestoreSequence(_BACKUP_ID, _GOLDEN_DIGEST, order).steps == order
+
+
+def core_is_stopped_while_files_are_restored(m: ModuleType) -> None:
+    """FN27 and ARCHITECTURE SW-5: a restore runs only while core is stopped."""
+    sequence = m.confirm(_plan(m), _GOLDEN_PHRASE, current=_current(m))
+    for steps in (m.RESTORE_STEP_ORDER, sequence.steps):
+        names = [step.value for step in steps]
+        assert names.index("STOP_ENTRIES") < names.index("STOP_CORE")
+        assert names.index("STOP_CORE") < names.index("RESTORE_FILES")
+        assert names.index("RESTORE_FILES") < names.index("START_CORE")
+        assert names.index("START_CORE") < names.index("RECONCILE")
+    order = tuple(m.RestoreStep(step) for step in _STEPS)
+    files_first = (order[0], order[2], order[1], *order[3:])
+    no_core_stop = tuple(step for step in order if step.value != "STOP_CORE")
+    start_first = (*order[:2], order[3], order[2], *order[4:])
+    for steps in (files_first, no_core_stop, start_first):
+        _refused(m, "PLAN_INCONSISTENT", m.RestoreSequence, _BACKUP_ID, _GOLDEN_DIGEST, steps)
 
 
 def sequence_fields_are_checked(m: ModuleType) -> None:
@@ -570,6 +633,8 @@ _CONTROLS: tuple[Control, ...] = (
     a_plan_cannot_change_the_closed_lists,
     brain_logins_are_never_restored,
     archive_and_tape_are_never_restored,
+    archive_manifests_are_restored,
+    archive_manifests_are_optional,
     the_portal_ca_key_is_never_restored,
     each_restored_path_maps_to_its_item,
     a_path_outside_the_set_is_refused,
@@ -599,6 +664,7 @@ _CONTROLS: tuple[Control, ...] = (
     a_plan_with_overlapping_diff_is_refused,
     confirm_returns_the_exact_step_order,
     a_reordered_or_shortened_sequence_is_refused,
+    core_is_stopped_while_files_are_restored,
     sequence_fields_are_checked,
     a_wrong_phrase_is_refused,
     a_stale_plan_is_refused,
@@ -613,14 +679,22 @@ _LOOSE_STR = (
     'if not isinstance(value, str):\n        raise TypeError(f"{what} must be a native str")'
 )
 _STEP_TAIL = (
-    "    RestoreStep.RESTART_CORE,\n    RestoreStep.RECONCILE,\n"
+    "    RestoreStep.START_CORE,\n    RestoreStep.RECONCILE,\n"
     "    RestoreStep.RESUME_ENTRIES_ALLOWED,\n)"
 )
 _STEP_TAIL_SWAPPED = (
-    "    RestoreStep.RESTART_CORE,\n    RestoreStep.RESUME_ENTRIES_ALLOWED,\n"
+    "    RestoreStep.START_CORE,\n    RestoreStep.RESUME_ENTRIES_ALLOWED,\n"
     "    RestoreStep.RECONCILE,\n)"
 )
-_STEP_TAIL_DROPPED = "    RestoreStep.RESTART_CORE,\n    RestoreStep.RESUME_ENTRIES_ALLOWED,\n)"
+_STEP_TAIL_DROPPED = "    RestoreStep.START_CORE,\n    RestoreStep.RESUME_ENTRIES_ALLOWED,\n)"
+_CORE_STOP_THEN_FILES = "    RestoreStep.STOP_CORE,\n    RestoreStep.RESTORE_FILES,\n"
+_FILES_THEN_CORE_START = "    RestoreStep.RESTORE_FILES,\n    RestoreStep.START_CORE,\n"
+_ARCHIVE_BRANCH = (
+    "    if _is_archive_manifest(parts):\n        return RestoreItem.ARCHIVE_MANIFESTS\n"
+)
+_ARCHIVE_PREFIX = "tuple(parts[: len(_ARCHIVE_MANIFEST_PREFIX)]) == _ARCHIVE_MANIFEST_PREFIX"
+_ARCHIVE_NAME = r'r"stage(?:[1-9][0-9]{0,2}|daily)(?:\.tsv|\.summary\.json|\.complete|\.retry)"'
+_REQUIRED_CHECK = "if any(item not in present_items for item in REQUIRED_ITEMS):"
 _OVERLAP = "if added & removed or added & changed or removed & changed:"
 _CLOSED = "if self.restored_items != RESTORED_ITEMS or self.never_restored != NEVER_RESTORED:"
 _SEQUENCE_RETURN = "return RestoreSequence(plan.backup.backup_id, plan.digest, RESTORE_STEP_ORDER)"
@@ -684,6 +758,11 @@ _MUTANTS: tuple[tuple[str, str, Control], ...] = (
         closed_restored_and_never_lists,
     ),
     (
+        "    RestoreItem.ARCHIVE_MANIFESTS,\n)",
+        "    RestoreItem.ARCHIVE_MANIFESTS,\n    NeverRestored.BRAIN_LOGINS,\n)",
+        closed_restored_and_never_lists,
+    ),
+    (
         "    RestoreItem.PORTAL_LEAF_KEY,\n)",
         "    RestoreItem.PORTAL_LEAF_KEY,\n    NeverRestored.BRAIN_LOGINS,\n)",
         closed_restored_and_never_lists,
@@ -707,6 +786,30 @@ _MUTANTS: tuple[tuple[str, str, Control], ...] = (
     ),
     ('        "archive": NeverRestored.ARCHIVE,\n', "", archive_and_tape_are_never_restored),
     ('        "tape": NeverRestored.TAPE,\n', "", archive_and_tape_are_never_restored),
+    (_ARCHIVE_BRANCH, "", archive_manifests_are_restored),
+    (
+        "_ARCHIVE_MANIFEST_NAME.fullmatch(parts[-1])",
+        "_ARCHIVE_MANIFEST_NAME.match(parts[-1])",
+        archive_manifests_are_restored,
+    ),
+    (
+        "len(parts) == ARCHIVE_MANIFEST_DEPTH\n        and ",
+        "",
+        archive_manifests_are_restored,
+    ),
+    (_ARCHIVE_PREFIX, "parts[0] == _ARCHIVE_MANIFEST_PREFIX[0]", archive_manifests_are_restored),
+    (_ARCHIVE_PREFIX, "parts[1] == _ARCHIVE_MANIFEST_PREFIX[1]", archive_manifests_are_restored),
+    (_ARCHIVE_NAME, r'r"stage[A-Za-z0-9_.-]*"', archive_manifests_are_restored),
+    (
+        _REQUIRED_CHECK,
+        "if any(item not in present_items for item in RESTORED_ITEMS):",
+        archive_manifests_are_optional,
+    ),
+    (
+        "    RestoreItem.PORTAL_LEAF_KEY,\n)",
+        "    RestoreItem.PORTAL_LEAF_KEY,\n    RestoreItem.ARCHIVE_MANIFESTS,\n)",
+        archive_manifests_are_optional,
+    ),
     (
         '_NEVER_EXACT: Final = MappingProxyType({"portal/ca.key": NeverRestored.PORTAL_CA_KEY})',
         "_NEVER_EXACT: Final = MappingProxyType({})",
@@ -850,14 +953,10 @@ _MUTANTS: tuple[tuple[str, str, Control], ...] = (
         "if False:",
         an_unverified_twin_cannot_be_confirmed,
     ),
+    (_REQUIRED_CHECK, "if False:", an_incomplete_backup_is_refused),
     (
-        "if any(item not in present_items for item in RESTORED_ITEMS):",
-        "if False:",
-        an_incomplete_backup_is_refused,
-    ),
-    (
-        "if any(item not in present_items for item in RESTORED_ITEMS):",
-        "if any(item not in present_items for item in RESTORED_ITEMS[:1]):",
+        _REQUIRED_CHECK,
+        "if any(item not in present_items for item in REQUIRED_ITEMS[:1]):",
         an_incomplete_backup_is_refused,
     ),
     (
@@ -919,6 +1018,26 @@ _MUTANTS: tuple[tuple[str, str, Control], ...] = (
         "if self.steps != RESTORE_STEP_ORDER:",
         "if False:",
         a_reordered_or_shortened_sequence_is_refused,
+    ),
+    (
+        _CORE_STOP_THEN_FILES,
+        "    RestoreStep.RESTORE_FILES,\n    RestoreStep.STOP_CORE,\n",
+        core_is_stopped_while_files_are_restored,
+    ),
+    (
+        _CORE_STOP_THEN_FILES,
+        "    RestoreStep.RESTORE_FILES,\n",
+        core_is_stopped_while_files_are_restored,
+    ),
+    (
+        _FILES_THEN_CORE_START,
+        "    RestoreStep.START_CORE,\n    RestoreStep.RESTORE_FILES,\n",
+        core_is_stopped_while_files_are_restored,
+    ),
+    (
+        "if self.steps != RESTORE_STEP_ORDER:",
+        "if RestoreStep.RECONCILE not in self.steps:",
+        core_is_stopped_while_files_are_restored,
     ),
     (
         'if _ID.fullmatch(_native_str(self.backup_id, "backup_id")) is None:',

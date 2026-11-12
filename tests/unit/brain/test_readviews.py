@@ -35,7 +35,7 @@ from tests.unit.brain.test_scores import (
 )
 from trader.agent.brain import readviews, scores
 from trader_domain.brain_adminwire import READ_VERBS
-from trader_domain.brain_ids import cycle_id_of
+from trader_domain.brain_ids import cycle_id_of, prediction_id_of
 from trader_domain.brain_records import (
     CalibrationSnapshotRecord,
     CandidateRecord,
@@ -213,9 +213,151 @@ def check_the_log_is_ordered_by_content(module: ModuleType) -> None:
     assert [row.kind for row in forward.rows[:2]] == [RecordKind.PREDICTION] * 2
 
 
-def check_a_prediction_is_visible_from_its_receipt(module: ModuleType) -> None:
-    view = module.log_view(golden().entries, as_of_ms=boundary(0))
-    assert [row.kind for row in view.rows] == [RecordKind.CANDIDATE, RecordKind.DECISION]
+def symbol_of(record: Any) -> str:
+    return str(record.outcome.symbol if type(record) is DecisionRecord else record.symbol)
+
+
+def assert_inputs_shown_first(module: ModuleType, given: World, as_of_ms: int) -> None:
+    """No row of the log is visible before the answers it stands on: a PREDICTION from its
+    receipt, a CANDIDATE or DECISION from the receipt of every PREDICTION of its (cycle, symbol)
+    in the whole journal, and a status count is the count of the visible log rows."""
+    view = module.log_view(given.entries, as_of_ms=as_of_ms)
+    answers = [row for row in given.records if type(row) is PredictionRecord]
+    for row in view.rows:
+        record = row.record
+        if type(record) is PredictionRecord:
+            assert record.receipt_exch_ms <= as_of_ms
+            continue
+        inputs = [
+            answer.receipt_exch_ms
+            for answer in answers
+            if (answer.cycle_id, answer.symbol) == (record.cycle_id, symbol_of(record))
+        ]
+        assert inputs
+        assert max(inputs) <= as_of_ms
+    status = module.status_view(given.entries, as_of_ms=as_of_ms)
+    kinds = [row.kind for row in view.rows]
+    assert (status.predictions, status.candidates, status.decisions) == (
+        kinds.count(RecordKind.PREDICTION),
+        kinds.count(RecordKind.CANDIDATE),
+        kinds.count(RecordKind.DECISION),
+    )
+
+
+def cycle_zero_received(given: World) -> int:
+    """The largest receipt of the cycle 0 answers on the sample candidate's symbol."""
+    candidate = next(row for row in given.records if type(row) is CandidateRecord)
+    return max(
+        row.receipt_exch_ms
+        for row in given.records
+        if type(row) is PredictionRecord
+        and (row.cycle_id, row.symbol) == (candidate.cycle_id, candidate.symbol)
+    )
+
+
+def check_nothing_derived_is_visible_before_its_inputs(module: ModuleType) -> None:
+    given = golden().journal
+    received = cycle_zero_received(given)
+    assert received > boundary(0)
+    for as_of in (boundary(0), received - 1):
+        assert module.log_view(given.entries, as_of_ms=as_of).rows == ()
+    view = module.log_view(given.entries, as_of_ms=received)
+    assert [row.kind for row in view.rows] == [RecordKind.PREDICTION] * 4 + [
+        RecordKind.CANDIDATE,
+        RecordKind.DECISION,
+    ]
+    for as_of in (boundary(0), received - 1, received, AS_OF_A, AS_OF_B):
+        assert_inputs_shown_first(module, given, as_of)
+
+
+def late_answer(given: World, delay_ms: int) -> PredictionRecord:
+    """A further cycle 0 answer on the candidate's symbol, received ``delay_ms`` after the rest."""
+    received = cycle_zero_received(given)
+    candidate = next(row for row in given.records if type(row) is CandidateRecord)
+    first = next(
+        row
+        for row in given.records
+        if type(row) is PredictionRecord
+        and (row.cycle_id, row.symbol) == (candidate.cycle_id, candidate.symbol)
+    )
+    model = "model-late"
+    return PredictionRecord.model_validate(
+        {
+            **first.model_dump(mode="python"),
+            "model_id": model,
+            "prediction_id": prediction_id_of(
+                first.cycle_id, first.symbol, first.provider, model, first.role
+            ),
+            "receipt_exch_ms": received + delay_ms,
+        }
+    )
+
+
+def check_the_last_answer_bounds_what_is_derived(module: ModuleType) -> None:
+    base = golden().journal
+    received = cycle_zero_received(base)
+    given = base.plus(late_answer(base, 1_000))
+    kinds = [row.kind for row in module.log_view(given.entries, as_of_ms=received).rows]
+    assert kinds == [RecordKind.PREDICTION] * 4
+    later = [row.kind for row in module.log_view(given.entries, as_of_ms=received + 1_000).rows]
+    assert later == [RecordKind.PREDICTION] * 5 + [RecordKind.CANDIDATE, RecordKind.DECISION]
+    for as_of in (received, received + 999, received + 1_000):
+        assert_inputs_shown_first(module, given, as_of)
+
+
+def check_a_derived_record_without_answers_is_hidden(module: ModuleType) -> None:
+    given = golden().journal.without(PredictionRecord)
+    assert module.log_view(given.entries, as_of_ms=AS_OF_B).rows == ()
+    status = module.status_view(given.entries, as_of_ms=AS_OF_B)
+    assert (status.candidates, status.decisions) == (0, 0)
+
+
+def skip(index: int, symbol: str | None, reasons: tuple[str, ...]) -> CycleSkippedRecord:
+    return CycleSkippedRecord(
+        at_utc_ns=boundary(index) * NS_PER_MS,
+        cycle_id=cycle_id_of(boundary(index)),
+        boundary_exch_ms=boundary(index),
+        symbol=symbol,
+        reason_codes=reasons,
+    )
+
+
+STALE: Final = ("NTC.STALE_MARKET_DATA",)
+
+
+def skipping() -> World:
+    """Cycle 1 skips XAUUSDT (twice, an exact repeat) and BTCUSDT; cycle 3 is skipped whole
+    (twice, an exact repeat) and never starts."""
+    return golden().journal.plus(
+        skip(1, "XAUUSDT", STALE),
+        skip(1, "BTCUSDT", STALE),
+        skip(1, "XAUUSDT", STALE),
+        skip(3, None, STALE),
+        skip(3, None, STALE),
+    )
+
+
+def check_skips_count_distinct_cycles_and_symbols(module: ModuleType) -> None:
+    given = skipping()
+    late = module.status_view(given.entries, as_of_ms=boundary(3))
+    assert (late.cycles_started, late.cycles_skipped, late.symbols_skipped) == (3, 1, 2)
+    before = module.status_view(given.entries, as_of_ms=boundary(3) - 1)
+    assert (before.cycles_skipped, before.symbols_skipped) == (0, 2)
+    first = module.status_view(given.entries, as_of_ms=boundary(1) - 1)
+    assert (first.cycles_skipped, first.symbols_skipped) == (0, 0)
+
+
+def check_two_skips_of_one_key_are_refused(module: ModuleType) -> None:
+    other = skip(1, "XAUUSDT", (*STALE, "PROV.DISABLED"))
+    entries = skipping().plus(other).entries
+    run = lambda: module.status_view(entries, as_of_ms=AS_OF_B)  # noqa: E731
+    assert refusal(module, run) == "READ_SKIP_AMBIGUOUS"
+
+
+def check_an_end_without_its_cycle_is_refused(module: ModuleType) -> None:
+    entries = World((sample_records()[RecordKind.CYCLE_ABORTED],), {}).entries
+    run = lambda: module.status_view(entries, as_of_ms=AS_OF_B)  # noqa: E731
+    assert refusal(module, run) == "READ_CYCLE_END_UNKNOWN"
 
 
 def check_an_aggregate_weights_each_cell_by_its_scored_rows(module: ModuleType) -> None:
@@ -296,9 +438,51 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
     ),
     (
         "prediction_from_receipt",
-        check_a_prediction_is_visible_from_its_receipt,
+        check_nothing_derived_is_visible_before_its_inputs,
         "return record.receipt_exch_ms <= as_of_ms",
-        "return cycle_ms <= as_of_ms",
+        "return record.as_of_exch_ms <= as_of_ms",
+    ),
+    (
+        "derived_not_at_cycle_boundary",
+        check_nothing_derived_is_visible_before_its_inputs,
+        "inputs = journal.answered.get((record.cycle_id, symbol))",
+        "inputs = journal.cycles.get(record.cycle_id)",
+    ),
+    (
+        "derived_after_last_answer",
+        check_the_last_answer_bounds_what_is_derived,
+        "answered[key] = max(answered.get(key, row.receipt_exch_ms), row.receipt_exch_ms)",
+        "answered.setdefault(key, row.receipt_exch_ms)",
+    ),
+    (
+        "derived_without_answers_hidden",
+        check_a_derived_record_without_answers_is_hidden,
+        "return inputs is not None and max(inputs, cycle_ms) <= as_of_ms",
+        "return inputs is None or max(inputs, cycle_ms) <= as_of_ms",
+    ),
+    (
+        "whole_cycle_skips_only",
+        check_skips_count_distinct_cycles_and_symbols,
+        "cycles_skipped=sum(1 for _, symbol in skips if symbol is None)",
+        "cycles_skipped=len(skips)",
+    ),
+    (
+        "skips_without_repeats",
+        check_skips_count_distinct_cycles_and_symbols,
+        "return set(found)",
+        "return found",
+    ),
+    (
+        "conflicting_skips_refused",
+        check_two_skips_of_one_key_are_refused,
+        "seen.setdefault(key, digest) != digest",
+        "False",
+    ),
+    (
+        "cycle_end_join",
+        check_an_end_without_its_cycle_is_refused,
+        'raise ReadViewRefusedError("READ_CYCLE_END_UNKNOWN")',
+        "continue",
     ),
     (
         "aggregate_weighted",
@@ -364,6 +548,7 @@ def test_the_status_counts_on_the_golden_journal() -> None:
     entries = golden().entries
     view = readviews.status_view(entries, as_of_ms=AS_OF_B)
     assert (view.cycles_started, view.cycles_skipped, view.cycles_aborted) == (3, 0, 0)
+    assert (view.symbols_skipped, view.cycles_finished) == (0, 0)
     assert view.latest_cycle_ms == boundary(2)
     predictions = sum(1 for e in entries if type(e.record) is PredictionRecord)
     assert view.predictions == predictions
@@ -378,21 +563,17 @@ def test_the_status_counts_on_the_golden_journal() -> None:
     assert (early.score_as_of_ms, early.calibration_as_of_ms) == (AS_OF_A, AS_OF_A)
 
 
-def test_skipped_and_aborted_cycles_count_at_their_boundary() -> None:
-    given = golden().journal.plus(
-        CycleSkippedRecord(
-            at_utc_ns=boundary(1) * NS_PER_MS,
-            cycle_id=cycle_id_of(boundary(1)),
-            boundary_exch_ms=boundary(1),
-            symbol="XAUUSDT",
-            reason_codes=("NTC.STALE_MARKET_DATA",),
-        ),
-        sample_records()[RecordKind.CYCLE_ABORTED],
-    )
+def test_a_symbol_skip_is_not_a_skipped_cycle_and_an_abort_is_not_by_as_of() -> None:
+    """A per-symbol skip inside a started cycle counts as a skipped symbol at its boundary; an
+    abort carries no exchange time and counts from the whole journal (module docstring)."""
+    aborted = sample_records()[RecordKind.CYCLE_ABORTED]
+    given = golden().journal.plus(skip(1, "XAUUSDT", STALE), aborted, aborted)
     late = readviews.status_view(given.entries, as_of_ms=AS_OF_B)
-    assert (late.cycles_skipped, late.cycles_aborted) == (1, 1)
+    assert (late.cycles_skipped, late.symbols_skipped, late.cycles_aborted) == (0, 1, 1)
     first = readviews.status_view(given.entries, as_of_ms=boundary(0))
-    assert (first.cycles_started, first.cycles_skipped, first.cycles_aborted) == (1, 0, 1)
+    assert (first.cycles_started, first.symbols_skipped, first.cycles_aborted) == (1, 0, 1)
+    before = readviews.status_view(given.entries, as_of_ms=boundary(0) - 1)
+    assert (before.cycles_started, before.cycles_aborted) == (0, 1)
 
 
 def test_the_log_rows_are_the_structured_records() -> None:

@@ -1,0 +1,300 @@
+"""Pure ops alert policy (Phase 20, P17 plan FN32 and FN33): watch escalation, backup reminders.
+
+Three questions, each answered from caller-supplied facts and integers only:
+
+1. Watch escalation, the reference oracle of ``watch.rsc`` (FN33, checked every minute): five
+   checks (nvme1, container running, /healthz, brain running, UPS). A check that is bad for
+   ``CRITICAL_AFTER_BAD_MINUTES`` consecutive observations emits CRITICAL; while it stays bad the
+   CRITICAL repeats every ``REPEAT_EVERY_MINUTES`` minutes; the first good observation after a
+   CRITICAL emits exactly one RECOVERED. A bad streak shorter than the threshold emits nothing,
+   not even when it recovers. ``watch_step`` is the step function
+   (state, observation, now) -> (state, alerts).
+2. Backup export reminder (FN32): a weekly e-mail reminder when the last export is older than
+   ``EXPORT_MAX_AGE_S``; at most one reminder per ``REMINDER_INTERVAL_S``; nothing when there was
+   never a vault.
+3. Vault rotation (FN32): after ``vault rotate`` a fresh export is required; the old key is kept
+   ``OLD_KEY_RETENTION_S`` and is removable only once that time has passed AND a fresh export
+   exists.
+
+Decided boundaries (documented here, pinned by tests/unit/domain/test_ops_alerts.py):
+
+- "older than 7 days" is STRICT: an export exactly 7 days old is not stale yet (``age > 7 d``).
+  A vault that was never exported ages from its creation.
+- "one reminder per 7 days" is INCLUSIVE: the next reminder may go exactly 7 days after the last
+  one (``since >= 7 d``).
+- A fresh export is one taken strictly after the rotation (an export of the same second may be the
+  old key's); the old key becomes removable at exactly 30 days (``elapsed >= 30 d``).
+- The watch streak counts observations: the caller observes once per minute, so the n-th bad
+  observation is the n-th bad minute. The repeat is timed on the caller's monotonic clock from the
+  previous CRITICAL of that check (``now - last >= 15 min``).
+
+This module does no I/O, sends no mail and reads no clock (AR-SB-03 forbids smtplib outside the
+safe box): it returns typed intents that a caller turns into e-mail. Watch times are nanoseconds of
+ONE monotonic clock (the caller's); backup and rotation times are UTC epoch seconds. Every time is a
+non-negative native integer and a time before an earlier recorded one is refused with an
+exception, never answered.
+"""
+
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Final
+
+NS_PER_S: Final = 1_000_000_000
+SECONDS_PER_MINUTE: Final = 60
+SECONDS_PER_DAY: Final = 86_400
+
+CRITICAL_AFTER_BAD_MINUTES: Final = 3
+"""FN33: CRITICAL after 3 bad minutes."""
+REPEAT_EVERY_MINUTES: Final = 15
+"""FN33: the CRITICAL repeats every 15 minutes while the check stays bad."""
+REPEAT_EVERY_NS: Final = REPEAT_EVERY_MINUTES * SECONDS_PER_MINUTE * NS_PER_S
+
+EXPORT_MAX_AGE_S: Final = 7 * SECONDS_PER_DAY
+"""FN32: a reminder when the last export is older than 7 days."""
+REMINDER_INTERVAL_S: Final = 7 * SECONDS_PER_DAY
+"""FN32: the reminder is weekly, at most one per 7 days."""
+OLD_KEY_RETENTION_S: Final = 30 * SECONDS_PER_DAY
+"""FN32: after vault rotate the old key is kept 30 days."""
+
+
+class WatchCheck(StrEnum):
+    """The five FN33 watch checks, in the order ``watch.rsc`` runs them."""
+
+    NVME1 = "NVME1"
+    CONTAINER_RUNNING = "CONTAINER_RUNNING"
+    HEALTHZ = "HEALTHZ"
+    BRAIN_RUNNING = "BRAIN_RUNNING"
+    UPS = "UPS"
+
+
+class AlertKind(StrEnum):
+    """The closed set of watch alert kinds."""
+
+    CRITICAL = "CRITICAL"
+    RECOVERED = "RECOVERED"
+
+
+class OldKeyDisposition(StrEnum):
+    KEEP = "KEEP"
+    REMOVABLE = "REMOVABLE"
+
+
+def _bool(value: object, what: str) -> bool:
+    if type(value) is not bool:
+        raise TypeError(f"{what} must be a native bool")
+    return value
+
+
+def _time(value: object, what: str) -> int:
+    if type(value) is not int or value < 0:
+        raise ValueError(f"{what} must be a non-negative native integer")
+    return value
+
+
+def _optional_time(value: object, what: str) -> int | None:
+    return None if value is None else _time(value, what)
+
+
+def _not_before(now: int, earlier: int | None, what: str) -> None:
+    if earlier is not None and now < earlier:
+        raise ValueError(f"time went backwards: now is before {what}")
+
+
+# --- 1. watch escalation --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class WatchObservation:
+    """One minute's results; True means the check is good."""
+
+    nvme1: bool
+    container_running: bool
+    healthz: bool
+    brain_running: bool
+    ups: bool
+
+    def __post_init__(self) -> None:
+        for check in WatchCheck:
+            _bool(getattr(self, check.value.lower()), check.value.lower())
+
+    def good(self, check: WatchCheck) -> bool:
+        if type(check) is not WatchCheck:
+            raise TypeError("check must be a WatchCheck")
+        result: bool = getattr(self, check.value.lower())
+        return result
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CheckState:
+    """One check's streak; ``last_critical_ns`` is set while the check is in CRITICAL."""
+
+    check: WatchCheck
+    bad_minutes: int = 0
+    last_critical_ns: int | None = None
+
+    def __post_init__(self) -> None:
+        if type(self.check) is not WatchCheck:
+            raise TypeError("check must be a WatchCheck")
+        _time(self.bad_minutes, "bad_minutes")
+        _optional_time(self.last_critical_ns, "last_critical_ns")
+        if self.last_critical_ns is not None and self.bad_minutes < CRITICAL_AFTER_BAD_MINUTES:
+            raise ValueError("a check is CRITICAL only after the bad-minute threshold")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class WatchState:
+    checks: tuple[CheckState, ...] = tuple(CheckState(check=check) for check in WatchCheck)
+    last_now_ns: int | None = None
+
+    def __post_init__(self) -> None:
+        if type(self.checks) is not tuple:
+            raise TypeError("checks must be a tuple")
+        for row in self.checks:
+            if type(row) is not CheckState:
+                raise TypeError("checks must contain only CheckState rows")
+        if tuple(row.check for row in self.checks) != tuple(WatchCheck):
+            raise ValueError("checks must hold one row per WatchCheck, in WatchCheck order")
+        _optional_time(self.last_now_ns, "last_now_ns")
+        for row in self.checks:
+            if row.last_critical_ns is not None and (
+                self.last_now_ns is None or row.last_critical_ns > self.last_now_ns
+            ):
+                raise ValueError("last_critical_ns cannot be after the last observation")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class WatchAlert:
+    """An e-mail intent: ``bad_minutes`` is the streak length at the alert."""
+
+    kind: AlertKind
+    check: WatchCheck
+    at_ns: int
+    bad_minutes: int
+
+    def __post_init__(self) -> None:
+        if type(self.kind) is not AlertKind:
+            raise TypeError("kind must be an AlertKind")
+        if type(self.check) is not WatchCheck:
+            raise TypeError("check must be a WatchCheck")
+        _time(self.at_ns, "at_ns")
+        if _time(self.bad_minutes, "bad_minutes") < CRITICAL_AFTER_BAD_MINUTES:
+            raise ValueError("an alert needs at least the bad-minute threshold")
+
+
+def _step_check(
+    row: CheckState, now_ns: int, *, good: bool
+) -> tuple[CheckState, WatchAlert | None]:
+    if good:
+        recovered = None
+        if row.last_critical_ns is not None:
+            recovered = WatchAlert(
+                kind=AlertKind.RECOVERED, check=row.check, at_ns=now_ns, bad_minutes=row.bad_minutes
+            )
+        return CheckState(check=row.check), recovered
+    streak = row.bad_minutes + 1
+    last = row.last_critical_ns
+    due = streak >= CRITICAL_AFTER_BAD_MINUTES if last is None else now_ns - last >= REPEAT_EVERY_NS
+    if not due:
+        return CheckState(check=row.check, bad_minutes=streak, last_critical_ns=last), None
+    alert = WatchAlert(kind=AlertKind.CRITICAL, check=row.check, at_ns=now_ns, bad_minutes=streak)
+    return CheckState(check=row.check, bad_minutes=streak, last_critical_ns=now_ns), alert
+
+
+def watch_step(
+    state: WatchState, observation: WatchObservation, now_ns: int
+) -> tuple[WatchState, tuple[WatchAlert, ...]]:
+    """Advance every check by one observation at ``now_ns``; return the new state and its alerts."""
+    if type(state) is not WatchState:
+        raise TypeError("state must be a WatchState")
+    if type(observation) is not WatchObservation:
+        raise TypeError("observation must be a WatchObservation")
+    now = _time(now_ns, "now_ns")
+    if state.last_now_ns is not None and now <= state.last_now_ns:
+        raise ValueError("time went backwards: now_ns must advance past the last observation")
+    rows: list[CheckState] = []
+    alerts: list[WatchAlert] = []
+    for row in state.checks:
+        new_row, alert = _step_check(row, now, good=observation.good(row.check))
+        rows.append(new_row)
+        if alert is not None:
+            alerts.append(alert)
+    return WatchState(checks=tuple(rows), last_now_ns=now), tuple(alerts)
+
+
+# --- 2. backup export reminder --------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class BackupReminder:
+    """Intent: export the vault (``export_age_s`` counts from creation if never exported)."""
+
+    export_age_s: int
+    never_exported: bool
+
+    def __post_init__(self) -> None:
+        if _time(self.export_age_s, "export_age_s") <= EXPORT_MAX_AGE_S:
+            raise ValueError("a reminder needs an export older than the maximum age")
+        _bool(self.never_exported, "never_exported")
+
+
+def backup_reminder(
+    *,
+    vault_created_utc_s: int | None,
+    last_export_utc_s: int | None,
+    last_reminder_utc_s: int | None,
+    now_utc_s: int,
+) -> BackupReminder | None:
+    """The weekly export reminder due at ``now_utc_s``, or None."""
+    created = _optional_time(vault_created_utc_s, "vault_created_utc_s")
+    exported = _optional_time(last_export_utc_s, "last_export_utc_s")
+    reminded = _optional_time(last_reminder_utc_s, "last_reminder_utc_s")
+    now = _time(now_utc_s, "now_utc_s")
+    if created is None and (exported is not None or reminded is not None):
+        raise ValueError("an export or reminder without a vault is inconsistent")
+    _not_before(now, created, "the vault creation")
+    _not_before(now, exported, "the last export")
+    _not_before(now, reminded, "the last reminder")
+    if created is None:
+        return None
+    age = now - (created if exported is None else exported)
+    if not age > EXPORT_MAX_AGE_S:
+        return None
+    if reminded is not None and not now - reminded >= REMINDER_INTERVAL_S:
+        return None
+    return BackupReminder(export_age_s=age, never_exported=exported is None)
+
+
+# --- 3. vault rotation ----------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RotationStatus:
+    """After ``vault rotate``: whether an export is still owed and what to do with the old key."""
+
+    export_required: bool
+    old_key: OldKeyDisposition
+
+    def __post_init__(self) -> None:
+        _bool(self.export_required, "export_required")
+        if type(self.old_key) is not OldKeyDisposition:
+            raise TypeError("old_key must be an OldKeyDisposition")
+        if self.export_required and self.old_key is OldKeyDisposition.REMOVABLE:
+            raise ValueError("the old key is never removable before a fresh export")
+
+
+def rotation_status(
+    *, rotated_utc_s: int, last_export_utc_s: int | None, now_utc_s: int
+) -> RotationStatus:
+    """What the rotation still owes at ``now_utc_s``."""
+    rotated = _time(rotated_utc_s, "rotated_utc_s")
+    exported = _optional_time(last_export_utc_s, "last_export_utc_s")
+    now = _time(now_utc_s, "now_utc_s")
+    _not_before(now, rotated, "the rotation")
+    _not_before(now, exported, "the last export")
+    fresh_export = exported is not None and exported > rotated
+    retention_over = now - rotated >= OLD_KEY_RETENTION_S
+    removable = fresh_export and retention_over
+    return RotationStatus(
+        export_required=not fresh_export,
+        old_key=OldKeyDisposition.REMOVABLE if removable else OldKeyDisposition.KEEP,
+    )

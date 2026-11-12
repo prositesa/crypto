@@ -196,6 +196,21 @@ class ReviewDelivery:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ReviewAlert:
+    """The first missed review cycle of a book (REQ-11-12), latched per book until a delivery.
+
+    ``reason`` names how the cycle of ``batch_ref`` was missed:
+
+    * ``REVIEW_QUOTA``: the day's units open to the batch's purpose are spent. For a MANAGE batch
+      that counts the units held for FIRST_FILL entries waiting behind their own book's call in
+      flight (FAST_REVIEW is served before MANAGE), so this alert can come while reserved_today is
+      still below max_per_day. Every due book a run refuses gets its own alert.
+    * ``NO_REVIEW_REPLY``: a reserved call got no answer by its deadline (none, lost or late).
+    * ``REVIEW_UNAVAILABLE``: the producer refused the batch with ``ReviewUnavailableError``.
+    * ``REVIEW_PREPARE_FAILED``: preparing the batch raised another error, or its result failed
+      the producer contract checks of ``ReviewDue.run_once``; no call was sent.
+    * ``NO_CURRENT_REVIEW``: the reply named no position still open at its captured version.
+    """
+
     alert_ref: str
     book: RiskBook
     batch_ref: str
@@ -284,6 +299,8 @@ class ReviewDue:
     A reserved uncertain call consumes quota and is never automatically repeated.
     FAST_REVIEW is served before MANAGE: a MANAGE batch never takes the last daily units
     while FIRST_FILL entries wait behind their own book's call in flight.
+    A reservation that is never prepared keeps its unit but is journalled as a missed cycle
+    and gives its FIRST_FILL wakes back before the error is re-raised (``_abandon``).
     """
 
     def __init__(
@@ -453,6 +470,34 @@ class ReviewDue:
             state, alerts=(*state.alerts, alert), missed_books=(*state.missed_books, batch.book)
         )
 
+    def _book_batch(self, state: ReviewQueueState, book: RiskBook, now: int) -> ReviewBatch:
+        """One batch of every open position of ``book``, its FIRST_FILL entries at the HEAD."""
+        book_slots = sorted(
+            (s for s in state.slots if s.position.book is book),
+            key=lambda s: (ReviewWake.FIRST_FILL not in s.wakes, s.position.trade_ref),
+        )
+        ref = content_id(
+            "rvb_",
+            {
+                "book": book.value,
+                "created_ns": now,
+                "revision": state.revision,
+                "positions": [
+                    [s.position.trade_ref, s.position.state.state_ver] for s in book_slots
+                ],
+            },
+        )
+        return ReviewBatch(
+            batch_ref=ref,
+            book=book,
+            positions=tuple(s.position for s in book_slots),
+            purpose=ReviewPurpose.FAST_REVIEW
+            if any(ReviewWake.FIRST_FILL in s.wakes for s in book_slots)
+            else ReviewPurpose.MANAGE,
+            created_ns=now,
+            deadline_ns=now + self._timeout_ns,
+        )
+
     def _begin(
         self, state: ReviewQueueState, now: int
     ) -> tuple[ReviewQueueState, ReviewBatch | None]:
@@ -497,31 +542,7 @@ class ReviewDue:
             ),
         )
         book = chosen.position.book
-        book_slots = sorted(
-            (s for s in slots if s.position.book is book),
-            key=lambda s: (ReviewWake.FIRST_FILL not in s.wakes, s.position.trade_ref),
-        )
-        ref = content_id(
-            "rvb_",
-            {
-                "book": book.value,
-                "created_ns": now,
-                "revision": state.revision,
-                "positions": [
-                    [s.position.trade_ref, s.position.state.state_ver] for s in book_slots
-                ],
-            },
-        )
-        batch = ReviewBatch(
-            batch_ref=ref,
-            book=book,
-            positions=tuple(s.position for s in book_slots),
-            purpose=ReviewPurpose.FAST_REVIEW
-            if any(ReviewWake.FIRST_FILL in s.wakes for s in book_slots)
-            else ReviewPurpose.MANAGE,
-            created_ns=now,
-            deadline_ns=now + self._timeout_ns,
-        )
+        batch = self._book_batch(state, book, now)
         # FAST_REVIEW before MANAGE (OP17, CallBudget order): a MANAGE batch never takes the
         # units still needed by FIRST_FILL entries waiting behind their own book's call in flight.
         held = (
@@ -536,7 +557,12 @@ class ReviewDue:
             )
         )
         if state.reserved_today + held >= self._max_per_day:
-            return self._miss(state, batch, "REVIEW_QUOTA"), None
+            # REQ-11-12 for every book: each due book this run refuses misses its cycle, and the
+            # first missed cycle of each one gets its own alert (_miss latches it per book).
+            state = self._miss(state, batch, "REVIEW_QUOTA")
+            for other in sorted({s.position.book for s in due} - {book}, key=lambda b: b.value):
+                state = self._miss(state, self._book_batch(state, other, now), "REVIEW_QUOTA")
+            return state, None
         state = replace(
             state,
             pending=(*state.pending, _Pending(batch=batch)),
@@ -553,16 +579,19 @@ class ReviewDue:
 
         The outbox is drained before the reservation: a stuck intake stops the run before any
         quota is spent or wake cleared, so every reservation is prepared in its own run.
+        Any other error of ``producer.prepare``, and a result that fails the producer contract
+        checks (``_bound``), is journalled by ``_abandon`` before it is re-raised unchanged.
         """
         await self.drain(sink)
         async with self._lock:
             state, expected, now = self._load()
+            first_fills = self._first_fills(state)
             state, batch = self._begin(state, now)
             self._save(state, expected, now)
         if batch is None:
             return None
         try:
-            prepared = producer.prepare(deepcopy(batch))
+            prepared = self._bound(batch, producer.prepare(deepcopy(batch)))
         except ReviewUnavailableError:
             async with self._lock:
                 state, expected, now = self._load()
@@ -578,14 +607,9 @@ class ReviewDue:
                     now,
                 )
             return deepcopy(batch)
-        if type(prepared) is not PreparedReview:
-            raise TypeError("native PreparedReview required")
-        prepared = replace(prepared)
-        if (
-            prepared.batch_ref != batch.batch_ref
-            or not batch.created_ns < prepared.deadline_ns <= batch.deadline_ns
-        ):
-            raise ValueError("prepared review does not bind this batch and deadline")
+        except Exception:
+            await self._abandon(batch, first_fills)
+            raise
         async with self._lock:
             state, expected, now = self._load()
             if now >= prepared.deadline_ns:
@@ -630,6 +654,55 @@ class ReviewDue:
             self._save(state, expected, now)
         await self.drain(sink)
         return deepcopy(batch)
+
+    @staticmethod
+    def _first_fills(state: ReviewQueueState) -> frozenset[tuple[str, str]]:
+        """The positions whose FIRST_FILL wake is queued before a reservation clears it."""
+        return frozenset(
+            (s.position.book.value, s.position.trade_ref)
+            for s in state.slots
+            if ReviewWake.FIRST_FILL in s.wakes
+        )
+
+    @staticmethod
+    def _bound(batch: ReviewBatch, prepared: PreparedReview) -> PreparedReview:
+        """The producer contract: a native PreparedReview binding this batch and its deadline."""
+        if type(prepared) is not PreparedReview:
+            raise TypeError("native PreparedReview required")
+        prepared = replace(prepared)
+        if (
+            prepared.batch_ref != batch.batch_ref
+            or not batch.created_ns < prepared.deadline_ns <= batch.deadline_ns
+        ):
+            raise ValueError("prepared review does not bind this batch and deadline")
+        return prepared
+
+    @staticmethod
+    def _given_back(slot: _Slot) -> _Slot:
+        """``slot`` with its FIRST_FILL wake queued again, the wakes kept in ReviewWake order."""
+        wakes = {*slot.wakes, ReviewWake.FIRST_FILL}
+        return replace(slot, wakes=tuple(w for w in ReviewWake if w in wakes))
+
+    async def _abandon(self, batch: ReviewBatch, first_fills: frozenset[tuple[str, str]]) -> None:
+        """Journal a reservation that was never prepared; the caller then re-raises its error.
+
+        As on the REVIEW_UNAVAILABLE path the batch leaves pending, so its book is free again,
+        keeps its quota unit (a reserved unit is spent) and records the book's first missed cycle
+        with its alert (REQ-11-12, REVIEW_PREPARE_FAILED). The FIRST_FILL wake of every FAST entry
+        the reservation took is given back, so the FAST review stays at the HEAD of the queue
+        instead of waiting for the next cadence. No provider call was sent. If this commit fails,
+        its error propagates with the original as its context and the reservation stays pending
+        until its deadline.
+        """
+        taken = first_fills & {(batch.book.value, p.trade_ref) for p in batch.positions}
+        async with self._lock:
+            state, expected, now = self._load()
+            state = self._miss(state, batch, "REVIEW_PREPARE_FAILED")
+            slots = tuple(
+                self._given_back(s) if self._key(s.position) in taken else s for s in state.slots
+            )
+            pending = tuple(p for p in state.pending if p.batch.batch_ref != batch.batch_ref)
+            self._save(replace(state, slots=slots, pending=pending), expected, now)
 
     def _finish(
         self,

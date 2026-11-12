@@ -7,10 +7,14 @@ import os
 import struct
 import tarfile
 from collections.abc import Callable
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 from scripts.deploy import build_claude_bundle as builder
+
+import trader_safebox
+from trader_domain import brain_specs
+from trader_safebox.attestd import spawn_profile
 
 
 def _elf() -> bytes:
@@ -288,3 +292,58 @@ def test_no_overwrite_and_main_has_data_free_refusal(
     manifest.write_text('{"secret-marker":NaN}', encoding="utf-8")
     assert builder.main(args) == 1
     assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "MANIFEST_JSON"}
+
+
+def _candidate_rows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[str, list[object]]:
+    """Provider and candidate installed rows the real builder wrote for the fixture inputs."""
+    manifest, artifact = _inputs(tmp_path, monkeypatch)
+    output = tmp_path / "binding.tar.gz"
+    builder.build_bundle(manifest, artifact, output)
+    data = _read_manifest(output)
+    provider, rows = data["provider"], data["candidate_installed_tree_inventory"]
+    assert type(provider) is str
+    assert type(rows) is list
+    return provider, rows
+
+
+def test_approved_pin_matches_b5_claude_spec(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # B5 consumer: the L0 provider spec that renders the started path. A pin moved on one
+    # side only would build a bundle the brain never starts.
+    spec = brain_specs.CLAUDE_SPEC
+    assert builder.APPROVED_VERSION == brain_specs.CLAUDE_VERSION_PIN == spec.version_pin
+    assert (
+        brain_specs.bin_dir(spec)
+        == f"/data/bin/{spec.provider.value}/{builder.APPROVED_VERSION}/bin"
+        == f"/data/bin/claude_cli/{builder.APPROVED_VERSION}/bin"
+    )
+    provider, rows = _candidate_rows(tmp_path, monkeypatch)
+    assert provider == spec.provider.value
+    files = [row for row in rows if type(row) is list and row[1] == "file"]
+    assert [row[0] for row in files] == ["bin/" + spec.binary_name]
+    install_root = PurePosixPath(brain_specs.bin_dir(spec)).parent
+    assert brain_specs.binary_path(spec) == str(install_root / str(files[0][0]))
+
+
+def test_candidate_install_matches_safebox_decider_profile(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # SAFE_BOX consumer (brain AMENDMENT 6): the packaged table attestd/runtime.py reads
+    # as <package>/attestd/data/deciders.toml and parses with load_profiles. The unpublished
+    # tree pin is deliberately not asserted here.
+    packaged = Path(trader_safebox.__file__).parent / "attestd/data/deciders.toml"
+    table = spawn_profile.load_profiles(packaged.read_bytes())
+    profiles = [profile for profile in table.profiles if profile.provider == "claude_cli"]
+    assert len(profiles) == 1
+    profile = profiles[0]
+    # Compared before the build: a moved pin must fail here, not as a builder refusal.
+    assert profile.version == builder.APPROVED_VERSION
+    provider, rows = _candidate_rows(tmp_path, monkeypatch)
+    assert provider == profile.provider
+    install_root = PurePosixPath("/data/bin") / profile.provider / profile.version
+    member = PurePosixPath(profile.binary).relative_to(install_root).as_posix()
+    assert rows == [
+        ["bin", "dir", 0o755, 0, None],
+        [member, "file", 0o555, len(_elf()), hashlib.sha256(_elf()).hexdigest()],
+    ]

@@ -7,9 +7,23 @@ no clock and holds no configuration value. It grants no activation and no resump
 only becomes a state through ``release_model.apply_gate``, which ``step`` calls.
 
 Every judgement is of one gate of one release target (``ReleaseTarget``): the new release, or its
-parent after the switch back (ROLLING_BACK). The target's gate sequence started at the activation
-(NEW) or at the switch back (PARENT); ``judge`` takes that instant as ``sequence_started_mono_ns``
-besides the gate's own start.
+parent after the switch back (ROLLING_BACK). ``judge`` takes the instant the target's gate sequence
+started as ``sequence_started_mono_ns``, besides the gate's own start. That instant is exact, and
+the caller (deploy/router/trader_release.py, which picks it) owes both of its bounds:
+
+- AFTER the previous core is confirmed stopped: the old release's core for NEW, the failed new
+  release's core for PARENT. Confirmed stopped means its process has exited, so none of its
+  core.alive writes (it rewrites core.alive every ``runtime.heartbeat.interval_s`` until it stops)
+  and none of its crashes can follow the instant.
+- BEFORE the target's services are started, so none of the target's core.alive writes and none of
+  its crashes can precede the instant; ``judge`` also refuses any gate, G1 included, started before
+  it.
+
+The activation itself (``begin_activation``) and the switch back itself (the step that returns
+ROLLING_BACK) are NOT that instant: at both the previous core still runs, so with the sequence
+started there a fresh RUNNING it writes afterwards would pass G2 for a target whose core never
+wrote one. G2 and G8 read the same instant in opposite directions: an earlier one lets the previous
+core's word pass G2, a later one loses target crashes from G8; the two bounds close both.
 
 Fail-closed rules:
 
@@ -30,14 +44,16 @@ Fail-closed rules:
 - G8 counts every crash since the sequence start, not only those since the G8 gate started: FN31
   :1540 ("3 crashes in 10 minutes means rollback") gives the crash rule no G8-only scope, so crashes
   during G1-G7 count too. This is the stricter fail-closed reading. A crash time before the sequence
-  start or after now is refused.
+  start (a crash of the previous core, never of the target) or after now is refused.
 - Everything else that is not a pass is PENDING until the gate's deadline. At an elapsed time at or
   past the deadline a gate that has not passed is FAIL with ``GateFailure.DEADLINE``. The deadlines
   are ``ReleaseGate.deadline_s`` of ``release_model``; they are never retyped here.
 - G8 is the stability window: it passes only once its whole deadline has elapsed since the G8 gate
   started without the crash limit, so it never fails with DEADLINE.
 - A core.alive written at or before the sequence start (not the G2 gate start), or older than
-  ``ALIVE_MAX_AGE_S``, is the previous process's word: it neither passes nor fails G2.
+  ``ALIVE_MAX_AGE_S``, is the previous process's word: it neither passes nor fails G2. The
+  previous core's last write, even a fresh one, is such a word only because the sequence start
+  follows its confirmed stop (above).
 - G4 requires every venue row the caller gives to be healthy, the Binance row always. This is
   stricter than the FN31 row, which names Binance only, and is kept as a documented choice.
 
@@ -212,7 +228,10 @@ class G2Observation:
     carries; both are None while no core.alive was read, and neither is given without the other.
     A core.alive written at or before the sequence start is the previous process's word, also when
     it is still fresh; one written by this target after the sequence start counts even if it was
-    written before the G2 gate started, so a HALTED written during G1 fails G2 at once.
+    written before the G2 gate started, so a HALTED written during G1 fails G2 at once. This holds
+    only with the exact sequence start of the module docstring, after the previous core's confirmed
+    stop: at the activation or the switch back that core still rewrites core.alive, so an anchor
+    there would let its fresh RUNNING pass G2.
     """
 
     alive_written_mono_ns: int | None
@@ -401,11 +420,11 @@ class G7Observation:
 class G8Observation:
     """G8: 10-minute stability; 3 crashes in 10 minutes means rollback.
 
-    ``crash_mono_ns`` are the crash times seen since the target's gate sequence started (the
-    activation for the new release, the switch back for the parent), oldest first, so crashes
-    during G1-G7 count as well as those during G8: the stricter fail-closed reading of FN31 :1540,
-    whose crash rule has no G8-only scope. The G8 refinement for SI releases (si-design :1234) is
-    deferred to SI22.
+    ``crash_mono_ns`` are the crash times seen since the target's gate sequence started (after the
+    previous core was confirmed stopped and before the target's services were started; see the
+    module docstring), oldest first, so crashes during G1-G7 count as well as those during G8: the
+    stricter fail-closed reading of FN31 :1540, whose crash rule has no G8-only scope. The G8
+    refinement for SI releases (si-design :1234) is deferred to SI22.
     """
 
     crash_mono_ns: tuple[int, ...]
@@ -543,10 +562,12 @@ def judge(
     """Judge one gate of one release target from its observation.
 
     ``target`` is the release that produced ``observation``. ``sequence_started_mono_ns`` is when
-    that target's gate sequence started (the activation for NEW, the switch back for PARENT),
-    ``started_mono_ns`` when this gate started and ``now_mono_ns`` now; sequence start <= gate start
-    <= now. An immediate failure keeps its own cause, also past the deadline. Otherwise a gate that
-    has not passed when ``now - started`` reaches its deadline is FAIL DEADLINE.
+    that target's gate sequence started: an instant after the previous core (the old release's for
+    NEW, the failed new release's for PARENT) is confirmed stopped and before the target's services
+    are started, never the activation or the switch back themselves (module docstring).
+    ``started_mono_ns`` is when this gate started and ``now_mono_ns`` now; sequence start <= gate
+    start <= now. An immediate failure keeps its own cause, also past the deadline. Otherwise a
+    gate that has not passed when ``now - started`` reaches its deadline is FAIL DEADLINE.
     """
     if type(gate) is not ReleaseGate:
         raise TypeError("gate must be a ReleaseGate")

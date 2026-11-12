@@ -4,7 +4,9 @@ release_model.
 Every control takes the module under test, so the same control runs on the real module and on an
 in-memory mutant of its source (one guard removed or changed); the mutant must turn its control RED.
 A judgement here is of the new release unless a control names the parent, and its gate sequence
-starts with the gate unless a control gives an earlier sequence start.
+starts with the gate unless a control gives an earlier sequence start. A sequence start stands for
+the exact instant of release_gates' module docstring: after the previous core is confirmed stopped,
+before the target's services are started.
 """
 
 import ast
@@ -237,6 +239,36 @@ def control_g2_anchor_is_the_sequence_start(m: Any) -> None:
         alive = _g2(m, written, state)
         judged = _judge(m, ReleaseGate.G2, alive, gate_start + S, gate_start, sequence=START)
         _is(m, judged, verdict, failure)
+
+
+def control_g2_previous_core_word_stays_pending(m: Any) -> None:
+    """The sequence start follows the previous core's confirmed stop (review r5c MAJOR). That core
+    still rewrites core.alive after the activation or the switch back; its last word, written
+    before its stop and still fresh, neither passes nor fails G2 of either target, while the
+    target's own word after the stop does."""
+    previous_word = START + 4 * S  # the previous core's last heartbeat, after the activation
+    stopped = START + 5 * S  # its exit is confirmed: the target's gate sequence starts
+    g2_start = START + 10 * S  # G1 passed
+
+    def g2(observation: Any, now: int, target: str) -> Any:
+        return _judge(
+            m, ReleaseGate.G2, observation, now, g2_start, sequence=stopped, target=target
+        )
+
+    for target in ("NEW", "PARENT"):
+        for state in ("RUNNING", "DEGRADED", "HALTED"):
+            word = _g2(m, previous_word, state)
+            # previous_word + 60 s is still fresh (ALIVE_MAX_AGE_S) and 6 s before the deadline.
+            for now in (g2_start, g2_start + 2 * S, previous_word + 60 * S):
+                _is(m, g2(word, now, target), "PENDING")
+            _is(m, g2(word, g2_start + 60 * S, target), "FAIL", "DEADLINE")
+        for state, verdict, failure in (
+            ("RUNNING", "PASS", None),
+            ("HALTED", "FAIL", "CORE_HALTED"),
+        ):
+            own = g2(_g2(m, stopped + 3 * S, state), g2_start + 2 * S, target)
+            _is(m, own, verdict, failure)
+            assert own.target is m.ReleaseTarget(target)
 
 
 def control_g2_age(m: Any) -> None:
@@ -600,6 +632,7 @@ _CONTROLS: Final[tuple[Callable[[Any], None], ...]] = (
     control_g2_states,
     control_g2_written_after_the_sequence_start,
     control_g2_anchor_is_the_sequence_start,
+    control_g2_previous_core_word_stays_pending,
     control_g2_age,
     control_g3_ahead,
     control_g4_offset,
@@ -741,11 +774,23 @@ _MUTANTS: Final[dict[str, _Mutant]] = {
         AssertionError,
         r"^judged PASS, wanted PENDING(?:\n|$)",
     ),
+    "G2 alive written at the sequence start accepted": _Mutant(
+        _one(_G2_ANCHOR, "        if written < at.sequence_start_ns:\n"),
+        control_g2_written_after_the_sequence_start,
+        AssertionError,
+        r"^judged PASS, wanted PENDING(?:\n|$)",
+    ),
     "G2 anchored to the G2 gate start": _Mutant(
         _one(_G2_ANCHOR, "        if written <= at.gate_start_ns:\n"),
         control_g2_anchor_is_the_sequence_start,
         AssertionError,
         r"^judged PENDING, wanted PASS(?:\n|$)",
+    ),
+    "G2 previous core's last word before its stop accepted": _Mutant(
+        _one(_G2_ANCHOR, "        if False:\n"),
+        control_g2_previous_core_word_stays_pending,
+        AssertionError,
+        r"^judged PASS, wanted PENDING(?:\n|$)",
     ),
     "G2 age unchecked": _Mutant(
         _one(

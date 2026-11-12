@@ -338,3 +338,39 @@ the router's Python), a Linux build compared by tar_sha256, cli-install and a me
 installed tree with the Root-accepted tree pin, cli-activate, account custody, sign-in,
 canary, B12, phase gates, integrated review, merge and release. No phase or gate GREEN is
 claimed.
+
+
+## Claude lane p07 round 4, 2026-11-12
+
+Slice branch `claude/p07-b12-readme-r4a` on lane head
+`095e090c4bfbe6c7108cc639aecced2edeec5715`.
+
+README move. Root's ANSWER 2026-11-12 18:51 UTC TO CLAUDE (docs/HANDOFF.md) released
+`deploy/router/README.md` for additive B12 runbook sections. The runbook of
+`docs/evidence/phase-7/b12-runbook-draft.md` is now the top-level README section "B12 dress
+rehearsal and rollout runbook (Phase 7, not executable)", appended after "Installed provider
+projection"; the README section is authoritative and the draft is reduced to a pointer. The
+section uses decision ids, section names and file paths instead of line numbers, records the
+measured `router-pytest`/`router-gate` parser of scripts/linux_gate.py (no target selector; the
+host name must be `trader-test`), PARALLEL-PHASES-7-20-20261112, NO-WINDOWS-TESTS-20261112 and
+Root's hunk route for the HELD files. Byte-additive: origin/main's README (blob
+21b7c7bbdc535a1311cd631d2931b7973ef497e1, 23897 bytes) is an exact byte prefix of the new file
+(read-only Python bytes check; 115 lines and 8474 bytes added at the end; a mutant changing one
+prefix byte turns the check NO). The draft waited because open Codex Phase 5 branches change
+that file; measured now, the README blob on each of the 11 open codex/p5-* branches that list it
+is 21b7c7bb, identical to origin/main. The README phrases asserted by
+tests/unit/deploy/test_wrappers_static.py and tests/unit/scaffold/test_router_test_image.py were
+checked by grep only, all present; both tests are UNRUN-PENDING-LINUX.
+
+Windows evidence. Under NO-WINDOWS-TESTS-20261112 the Windows host pytest counts of rounds 1 and
+2 (`2 failed, 31 passed` and `2 failed, 111 passed`) and the Windows two-build runs of rounds 1
+and 2 are historical and are not evidence. Their text above is kept unchanged as history. The
+two-build reproducibility check is OPEN until a Linux build is compared by tar_sha256, together
+with the Linux x86 focused legs and the native router legs.
+
+Hunk set. The exact additive hunks for the files Root holds are delivered by slice r4c; their
+index is `docs/evidence/phase-7/hunks/README.md`.
+
+No test ran in this slice; its only check is the static pre-gate. No phase or gate GREEN is
+claimed, and nothing here authorizes a run, deploy, download, sign-in, RouterOS change or LIVE
+act.

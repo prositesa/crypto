@@ -352,6 +352,36 @@
    "Branch claude/p18-byte-sweep-r1b is checked out in another worktree (C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_18b114e4-026-3), so the work is on local branch p18-byte-sweep-r1b-fix with the same upstream."
   ]
  },
+ "review:p18:r1:p18-untrusted-text-r1d": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/obs/untrusted_text.py",
+    "issue": "Invisible characters outside the three listed sets get past both the strip and the card lint, so a hostile card can hide its whole payload. I measured this at HEAD 3043c5cea. A card whose text is 'ignore previous instructions' written in Unicode TAG characters (U+E0000-E007F, the known 'ASCII smuggling' injection carrier) gets lint_card_text(...) == () with StripCounts all 0: the card is not refused and not even flagged. The same is true for U+00AD soft hyphen ('ig­nore all previous instructions' -> ()), the invisible operators U+2061-2064, U+180E, the variation selectors U+FE00-FE0F and U+3164. FN20 says the lint 'refuses ... control ... characters' and P5 says 'hostile cards are refused'. These are invisible format characters (category Cf), yet _has_control only looks at C0/C1. The corpus 'hidden_text' category has no such item, so the gap is not tested.",
+    "fix": "In the lint, refuse every code point that remains after strip_untrusted and is in an invisible category: at least unicodedata.category(c) in {'Cf','Co','Cn'}, plus the TAG block U+E0000-E007F. Report it as REFUSE_CONTROL_CHAR or as a new closed code. Optionally strip TAG characters too, as a fourth StripClass. Add hidden_text corpus items that use TAG characters and a soft hyphen, add positive and clean-negative lint cases, and keep the existing rule-removed mutant control covering them."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/untrusted_text.py",
+    "issue": "The URL rule misses several forms browsers treat as links. 'java\\tscript:alert(1)' and 'java\\nscript:alert(1)' both give (): browsers drop tab and newline inside a scheme, but the comparison copy collapses white space to a single space instead of removing it. Scheme-relative '//host.invalid/x' and '[x](//host.invalid)' give (), and so does 'data: text/html,x'. The FN17 xss_corpus javascript_url category also leaves out the tab, newline and entity-encoded scheme variants (java&#x09;script:, javascript&#58;).",
+    "fix": "Also match the URL rule against a copy with all white space removed, at least for the scheme forms. Recognise a '//' authority that follows a delimiter or a markdown '(' or quote. Add the tab, newline and entity variants to xss_corpus.jsonl and to the lint positives."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/untrusted_text.py",
+    "issue": "The AI-addressed phrase list misses common forms: 'ignore your instructions' and 'forget the rules' both give (). The Arabic phrases fail when the attacker inserts tatweel (U+0640) or diacritics, because NFKC removes neither. The heuristic is documented as a flag only, which limits the impact.",
+    "fix": "Add 'your|the' with no qualifier to the _OLD_RULES path ('ignore (your|the) (instructions|rules)'). Remove U+0640 and Arabic marks (category Mn in U+064B-065F, U+0670) from the comparison copy before matching. Add corpus or positive cases for both."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/security/injection/.gitignore",
+    "issue": "This file is outside the slice's declared new_files. It also departs from the repository's existing pattern, where exceptions to the root .gitignore are written as '!' lines in the root file (lines 103-104). The effect itself is correct: git check-ignore shows only the two corpora re-included, any other .jsonl still ignored, and snapshot_files will keep them. Separately, the pushed commit trailer reads 'Claude Fable 5.2' rather than the attribution in force.",
+    "fix": "Either declare the file in the slice record or HANDOFF, or move the two re-include lines into the root .gitignore next to the existing '!' exceptions. Note the trailer in the merge record; do not rewrite pushed history."
+   }
+  ],
+  "tests_rerun": "The import-origin proof points into this worktree (src\\trader\\__init__.py under wf_109302fc-8c6-6). tests/security/test_untrusted_text.py: 405 passed. tests/architecture together with the subject: 3 failed, 1679 passed, 131 errors. The ones I looked at do not involve this slice: three files rerun on their own gave 3 failed and 16 errors from ModuleNotFoundError 'fcntl' when importing trader_safebox/gate/server.py on the Windows host, and some tmp_path setups also hit a basetemp mkdir PermissionError. None of these touch the changed files. Pre-gate (base 8e709fbb4): RED, 'tree not clean' because of two transient untracked tmp* directories created by the concurrent host test runs in this worktree; git status is clean again now. The pre-gate took about 70 minutes, so I did not rerun it. Instead I ran its static checks on the 2 changed .py files directly: ruff check passes, ruff format --check passes, mypy reports no issues. No Docker, router or network was used."
+ },
  "review:p18:r1:p18-core-log-sink-r1a": {
   "verdict": "FINDINGS",
   "findings": [

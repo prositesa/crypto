@@ -1,0 +1,28 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/manage_review.py b/src/trader_domain/manage_review.py
+index 8d9e34193..b07f68ac0 100644
+--- a/src/trader_domain/manage_review.py
++++ b/src/trader_domain/manage_review.py
+@@ -479,6 +479,13 @@ def review_v1_of_bytes(data: bytes) -> ReviewV1 | ReviewRefusal:
+ # ---------------------------------------------------------------------------------------------
+ 
+ 
++def _is_open_side(side: object) -> bool:
++    """True only for the exact LONG or SHORT member: ``PositionDirection`` is a StrEnum, so a
++    membership test would let the plain string ``"LONG"`` through and ``_tightens`` would then
++    read it as neither side."""
++    return side is PositionDirection.LONG or side is PositionDirection.SHORT
++
++
+ @dataclass(frozen=True, slots=True)
+ class PackedPosition:
+     """What the pack captured of one open trade: its ``state_ver``, side and stop in force.
+@@ -496,7 +503,7 @@ class PackedPosition:
+         stop: object = self.stop
+         checks = (
+             type(version) is int and self.state_ver >= 0,
+-            self.side in {PositionDirection.LONG, PositionDirection.SHORT},
++            _is_open_side(self.side),
+             isinstance(stop, Decimal) and self.stop.is_finite() and self.stop > 0,
+         )
+         if not all(checks):

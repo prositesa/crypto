@@ -358,5 +358,204 @@
   "host_tests": "The import origin is this worktree's src (trader and trader_domain). The four slice test files together gave 399 passed in 23.64s on the Windows host. I also ran the combined set with tests/architecture: 3 failed, 1673 passed, 131 errors (939.74s). Those failures and errors are on the Windows host only. A spot rerun of failing architecture tests showed the cause: ModuleNotFoundError: No module named 'fcntl' in src/trader/store/writer_lock.py:68 and src/trader_safebox/gate/server.py:44 (Linux-only modules), plus one PermissionError on the pytest basetemp directory. None of these involve the merged modules, which import only the stdlib and trader_domain. The 4 named architecture errors and 3 FAILED binance-segment cases in the tail were not each traced individually, and tests/architecture was not run on the base a98aaf3d6 for comparison. This is HOST evidence only (lesson 80). The architecture leg still has to be judged on the Linux legs.",
   "pregate": "GREEN (static) against base a98aaf3d6 (= merge-base with origin/main), HEAD 1c9ce9039, 8 changed .py files. Affected set: tests/architecture plus tests/unit/domain/test_fill_calibration.py, test_latency_measurement.py, test_live_ladder.py and test_paper_readiness.py. The printed Docker focused leg A/B was not run (forbidden here). It must run from a detached worktree via run_with_receipt.py: pytest --leg A -- tests/architecture tests/unit/domain/test_fill_calibration.py tests/unit/domain/test_latency_measurement.py tests/unit/domain/test_live_ladder.py tests/unit/domain/test_paper_readiness.py",
   "summary": "The lane branch claude/p13-lane was created at the expected a98aaf3d6 and all 4 slices were merged in order with --no-ff and no conflicts. Each slice adds only its own new module under src/trader_domain (latency_measurement, fill_calibration, paper_readiness, live_ladder) and its test under tests/unit/domain. No existing module changed and no other code imports the new ones. Nothing was fixed or reverted, because no combined failure came from the combination. Lane pushed fast-forward a98aaf3d6..1c9ce9039. Pending: the Linux focused legs from the pre-gate (Docker x86 A/B, and router legs later), which must also show tests/architecture GREEN on Linux."
+ },
+ "plan:p13:r2": {
+  "lane_head": "1c9ce903961014bad3764fe8c5b5df2482626768",
+  "phase_area": "src/trader_domain/ (new Phase 13 L0 kernel modules only: latency_measurement.py, fill_calibration.py, paper_readiness.py, live_ladder.py and the new modules named in the slices; NOT paper_config.py, paper_financial.py, paper_native_flat.py, paper_ports.py, latency_model.py or risk_intent.py, which other owners' open branches change), tests/unit/domain/ (the matching new test files). The later shell homes are named in the plan but blocked now: src/trader/sys/latency_probe.py, src/trader/adapters/paper/broker.py and queue.py, src/trader/learn/calib/, src/trader/learn/shadow/, src/trader/learn/paper/, tests/security/test_paper_zero_writes.py, tests/integration/paper/test_separation.py and docs/evidence/phase-13/.",
+  "status_summary": "Lane claude/p13-lane is at 1c9ce9039. It holds four reviewed (CLEAN) round-1 merges on top of main a98aaf3d6, all pure L0 kernels with tests (4687 added lines, 8 files): BT17a latency_measurement.py (d2bcf49bf), BT19a fill_calibration.py (62695c22a), BT21a paper_readiness.py (73386e7d0) and BT21b live_ladder.py (6b03d76dd). None of BT17-BT22 is complete. Every shell, runtime, Store, key-registry, AdminApi and native/arm64 part is still open. Only host evidence exists, no gate. No router run, merge or phase acceptance has happened (ROADMAP rows 138-143 are empty; .cache/ROADMAP.md lines 429-434).\n\nMeasured dependency state:\n- BT10 (FM2 and the queue model in VenueCore, the Phase 12 fill_model.py) does not exist on main or on claude/p12-lane. That lane carries cost_model.py, lab_* and latency_model.py, but no fill_model or queue.\n- LE1 learn_stats (n_eff, e-process, CUSUM) exists only on the stack branches claude/le1-le2, claude/p12-lane and codex/p11. It is not on this lane's base.\n- The aggTrade route (D19/H-8) is not landed. src/trader/adapters/binance/stream_names.py:249 says aggTrade gives None.\n- The paper adapter files and src/trader_domain/paper_{config,financial,native_flat,ports}.py are on Codex's open p5 branches (open_branch_files.txt).\n\nThis leaves four coherent pure-L0 pieces buildable now:\n- the BT17 paper feed subscription plan;\n- the BT20/LE9 thinning and governor kernel;\n- the BT21 PaperEvidence episode kernel (without n_eff);\n- the BT21 PAPER-twin id plus the BT22 exit-key evaluator.",
+  "remaining": [
+   {
+    "task": "BT17b: paper feed subscription plan kernel (depth@100ms and aggTrade for every symbol with a paper working order or position, at most paper.feed.max_symbols, with diffs on open and close, frame chunking and the per-connection stream cap)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT17: D19 extension for <symbol>@aggTrade on the MARKET route (H-8): add AGG_TRADE to the shared stream catalogue and StreamKind",
+    "state": "BLOCKED",
+    "blocked_by": "Shared Phase 3 market contract: src/trader/adapters/binance/stream_names.py and its StreamKind enum. HANDOFF says market-wiring coordination returns to ROOT, and Root owns market_source. Phase 12 acceptance is also a stated prerequisite."
+   },
+   {
+    "task": "BT17: src/trader/sys/latency_probe.py shell with an additive TransportSettings fresh-connection flag, measuring connect_ms, tls_ms and ttfb_ms",
+    "state": "BLOCKED",
+    "blocked_by": "The shared transport (src/trader/adapters/base/transport/*, factory.py) is a P5/Root area; the needed transport hook is unbuilt (BT17a docstring). Needs Phase 12 accepted and P5 E15. arm64 acceptance is a router run."
+   },
+   {
+    "task": "BT17: version the weekly distributions into latency_model_version",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader_domain/latency_model.py is changed on the open branch codex/p11-position-management (and is on claude/p12-lane), not on this lane's base."
+   },
+   {
+    "task": "BT17/BT18/BT19/BT21 key registration (paper.probe.interval_s, paper.feed.max_symbols, paper.latency.source, paper.fill.profile_for_gates, learn.calib.*, promo.paper.*, promo.golive.*, promo.live.*)",
+    "state": "BLOCKED",
+    "blocked_by": "Shared hot file src/trader/config/keys.py (the key registry, serialized with P4/P5/brain per the learning plan line 810), and LE0 (promo.* class H) is not on main."
+   },
+   {
+    "task": "BT18: PaperBroker = PaperVenue v2 (broker.py, queue.py, the paper_fill v2 migration, FillAudit, gap_replay with adverse ordering, scope grant)",
+    "state": "BLOCKED",
+    "blocked_by": "BT10 (FM2/queue model in VenueCore, Phase 12) does not exist. P5 E15 paper adapter files (src/trader/adapters/paper/*) are on Codex's open branches. Store migrations are a hot shared file. arm64 kill test needs the router."
+   },
+   {
+    "task": "BT18: T2 queue model (displayed size x ahead_factor depleted by nq prints, Rule A, touch never fills)",
+    "state": "BLOCKED",
+    "blocked_by": "It is BT10's fill_model.py (Phase 12 owner, plan line 342); writing it in Phase 13 would duplicate an unbuilt Phase 12 file."
+   },
+   {
+    "task": "BT19: FillCalibrator shell (src/trader/learn/calib/fill_calib.py), learn_realism LE4 extension, m_exec CUSUM (k 2 bps, ARL0 600), UCB95/CS bounds",
+    "state": "BLOCKED",
+    "blocked_by": "BT18, LE4, LE6 and LE1 learn_stats (on claude/le1-le2 / PR44 stack, not on main)."
+   },
+   {
+    "task": "BT20a: shadow thinning (one observation per lineage, cluster and hour), SH-1..SH-5 instance vocabulary, governor pause at loop-lag p99 > 50 ms, variant and study caps, HYPOTHETICAL observation record (pure L0)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT20: ShadowEngine and ShadowLedger shell, shadow_run and shadow_obs tables, FM2 STRESS on both sides",
+    "state": "BLOCKED",
+    "blocked_by": "BT18, LE5, BT10 (FM2), the router benchmark P3 (router act), and Store migrations (shared)."
+   },
+   {
+    "task": "BT21c: PaperEvidence episode kernel (C10 episode key: lineage, source, cluster and 1-hour exchange-clock bucket; value = mean net R; books never pooled; HYPOTHETICAL never counted)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT21: n_eff, e-process and PaperGate (section 4.5 PAPER forward with the LE1 kernel; e-LOND at alpha 0.05 per 90-day epoch if Q12)",
+    "state": "BLOCKED",
+    "blocked_by": "LE1 learn_stats is not on main (claude/le1-le2 / PR44 stack). LE0 promo.* keys are not registered."
+   },
+   {
+    "task": "BT21d: PAPER twin intent identity (HO13-05: the LIVE IntentKey re-booked to PAPER, ti_ id with the book in the hash, twins never collide)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT21: live.go precondition hook (P5 E16), AdminApi verbs paper.report, paper.gate.status, golive.readiness, live.ladder.proposal, the twin feed into L8",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E16/E17 (Root/Codex Phase 5 closure), Root-owned admin_composition.py and app.py, BT19 and BT20."
+   },
+   {
+    "task": "BT22a: Phase 13 exit-key evaluator (paper_non_get_requests = 0, shadow_order_creating_requests = 0, paper_to_account_paths = 0, twin_collisions = 0, gap_replay goldens, calibration labels on every row, readiness computed, void soak absent; UNKNOWN never passes)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT22: tests/security/test_paper_zero_writes.py, tests/integration/paper/test_separation.py, the 24-hour virtual-clock session with faults and restarts, the pump catch-rate report, docs/evidence/phase-13/report.md, the full M13 mutation list",
+    "state": "BLOCKED",
+    "blocked_by": "BT17-BT21 shells (PaperBroker, ShadowEngine, calibration, readiness hook). arm64 and container acceptance are router runs. The user's acceptance check is a user act."
+   },
+   {
+    "task": "BT-BH1..BH6 hardening adversaries",
+    "state": "BLOCKED",
+    "blocked_by": "BT22 (plan section 7: after BT22)."
+   }
+  ],
+  "slices": [
+   {
+    "title": "BT17b: L0 paper feed subscription plan kernel",
+    "goal": "Pure L0 module that answers which market streams paper needs and how to move between two plans.\n\nInputs:\n- the frozenset of symbols with a paper working order;\n- the frozenset of symbols with a paper position;\n- an explicit max_symbols (paper.feed.max_symbols, plan value 50; the key is unregistered, so no default; record the debt in the docstring).\n\nOutput: a frozen FeedPlan with the ordered (symbol, PaperFeedStream) pairs. PaperFeedStream is the module's own closed enum {DEPTH_100MS, AGG_TRADE}. Symbols are sorted and unique; a symbol with both an order and a position appears once.\n\nOver the cap the plan does not silently drop symbols: return an explicit refusal or verdict that lists every symbol.\n\nplan_diff(previous, new) returns the subscribe and unsubscribe sets. Opening the first order or position adds the symbol; closing the last one removes it; an unchanged set gives an empty diff.\n\nControl-frame chunking uses at most stream_seam.MAX_PARAMS_PER_FRAME (50) params per frame. The total streams of the plan stay within the per-connection cap: restate the 900 as a module constant and pin it in the TEST by equality to trader.adapters.binance.stream_names.MAX_STREAMS_PER_CONNECTION (L0 must not import trader.*).\n\nValidate symbols with the existing domain Symbol type or the stream_names symbol rule (read it first). Refuse bool-for-int and max_symbols outside 1..cap. Docstring: aggTrade naming (D19/H-8) is not landed, so the module emits kinds, not wire names; the shell that maps kinds to names is a later task.\n\nTests: subscription lifecycle on open and close, dedup, ordering determinism, cap refusal, chunk boundaries at 50/51, cap pin equality. Every control needs at least one mutant that turns it RED (lesson 81); report the mutants and their counts.",
+    "plan_reference": ".cache/p12-design/PLAN.md lines 1219-1234 (BT17 Files: depth@100ms and aggTrade subscriptions for every symbol with a paper working order or position, HO13-03; Keys paper.feed.max_symbols 50; Tests: subscription lifecycle on open and close; Must NOT exceed the stream limits of Phase 3). src/trader_domain/stream_seam.py:134 (MAX_PARAMS_PER_FRAME 50). src/trader/adapters/binance/stream_names.py:47 (MAX_STREAMS_PER_CONNECTION 900) and :249 (aggTrade not yet a kind).",
+    "branch_name": "claude/p13-feed-plan-r2a",
+    "owned_files": [
+     "src/trader_domain/paper_feed_plan.py",
+     "tests/unit/domain/test_paper_feed_plan.py"
+    ],
+    "new_files": [
+     "src/trader_domain/paper_feed_plan.py",
+     "tests/unit/domain/test_paper_feed_plan.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_paper_feed_plan.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/stream_seam.py (MAX_PARAMS_PER_FRAME and the frame contract)",
+     "src/trader/adapters/binance/stream_names.py (MAX_STREAMS_PER_CONNECTION, _checked_symbol, DEPTH_SUFFIX_BY_SPEED_MS, kind_of)",
+     "src/trader_domain/risk_intent.py (Symbol type)",
+     "src/trader_domain/latency_measurement.py (round-1 lane style: StreamKind, debt docstring)",
+     "tests/architecture (L0 import rules)"
+    ]
+   },
+   {
+    "title": "BT20a: L0 shadow thinning and governor kernel (LE9)",
+    "goal": "Pure L0 module for the decidable parts of LE9.\n\n1. Closed ShadowInstance enum SH_1..SH_5 with their plan meaning in docstrings.\n2. A frozen HYPOTHETICAL ShadowObservation record:\n   - lineage ref, instance, cluster ref, symbol, trigger exchange-time ms, net R as Decimal;\n   - a fixed outcome label HYPOTHETICAL;\n   - no balance, USD or order field.\n3. thin(observations) -> ThinResult:\n   - keeps exactly one observation per (lineage, cluster, 1-hour UTC exchange-clock bucket of the trigger time);\n   - the deterministic choice is the earliest trigger time, with a total tie-break on canonical bytes; the agent states and pins it;\n   - order-independent (property: any permutation gives the same result);\n   - keeps every raw observation for diagnostics with a counted thinned_out;\n   - refuses ms values above a bound, like paper_readiness MAX_EXCHANGE_MS.\n4. governor_decision(loop_lag_p99_ms | None, pause_threshold_ms):\n   - PAUSE when p99 > threshold (plan 50 ms; strict >, boundary pinned);\n   - UNKNOWN or PAUSE when unmeasured (choose the safe side, PAUSE, and document it).\n5. Caps: admit_variants(requested, max_variants) and admit_studies(active, max_studies), refusing above the caps (plan 4 and 6; max_variants hard maximum 8 from C12).\n6. SH-4 plan-twin multipliers {0.8, 1.2} x {0.8, 1.25}, at most 4 per plan.\n\nAll thresholds are explicit validated arguments with no defaults: learn.shadow.* keys are unregistered (debt in the docstring). Imports only stdlib and trader_domain (canonical_json, clock).\n\nTests:\n- thinning determinism and permutation invariance;\n- the hour boundary at 3_599_999 / 3_600_000 ms;\n- distinct lineages and clusters never merged;\n- the governor boundary;\n- caps at the limit and limit + 1;\n- HYPOTHETICAL label fixed.\n\nMutants (thinning off, keyed without cluster, governor >= vs >, cap off by one, hour bucket by host time) must each turn tests RED; report the counts.",
+    "plan_reference": ".cache/learning-design/PLAN.md lines 1272-1301 (LE9: SH-1..SH-5, thinning one observation per (lineage, cluster, hour), governor pause at loop-lag p99 > 50 ms, caps K variants and max_studies, tests: thinning determinism, governor pause); keys lines 734-736 (learn.shadow.max_variants 4, max_studies 6, pause_loop_lag_ms 50); C12 line 212 (K = 4, maximum 8). .cache/p12-design/PLAN.md lines 1280-1291 (BT20 = LE9; Mutations: thinning off, governor ignored).",
+    "branch_name": "claude/p13-shadow-thin-r2b",
+    "owned_files": [
+     "src/trader_domain/shadow_thinning.py",
+     "tests/unit/domain/test_shadow_thinning.py"
+    ],
+    "new_files": [
+     "src/trader_domain/shadow_thinning.py",
+     "tests/unit/domain/test_shadow_thinning.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_shadow_thinning.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/canonical_json.py (canonical_bytes, canonical_sha256)",
+     "src/trader_domain/clock.py (NS_PER_MS, SECONDS_PER_DAY)",
+     "src/trader_domain/paper_readiness.py on origin/claude/p13-lane (MAX_EXCHANGE_MS, bool-for-int refusal style)",
+     "tests/architecture (L0 import and no-float rules)"
+    ]
+   },
+   {
+    "title": "BT21c: L0 PaperEvidence episode kernel",
+    "goal": "Pure L0 module that builds the PAPER evidence units.\n\nInput: a frozen PaperTrade record:\n- lineage ref, source, book, correlation cluster ref, symbol;\n- trigger exchange-time ms, net R as Decimal (clipped-R is the caller's input; document it);\n- outcome kind {PAPER_TRADE, HYPOTHETICAL}.\n\nbuild_episodes(trades, book) behaviour:\n- refuses any trade whose book differs from the requested one: books are never pooled, so the refusal is an explicit error, not a filter;\n- excludes HYPOTHETICAL rows from counts, with an excluded_hypothetical counter;\n- groups by the C10 episode key (lineage, source, cluster, 1-hour UTC bucket of the trigger time; the bucket comes from exchange-clock ms only, with no now parameter);\n- each episode value is the exact Decimal mean net R of its trades (state the quantum and rounding and pin them).\n\nOutput, per lineage: an ordered tuple of episodes, the trade count, the episode count, first and last exchange ms, and whole paper days (floor). paper_days must match paper_readiness' exchange-day convention; read it and reuse EXCHANGE_DAY_MS by import if allowed, else pin it by equality in the test.\n\nThe result is order-independent. It has no n_eff field: n_eff and the e-process come from LE1 learn_stats, which is not on this base. State that as debt and supply the cluster labels LE1 design_effect will need (values and cluster ids in matching order).\n\nNo USD or equity field. Refuse bool-for-int and ms above the bound.\n\nTests:\n- the hour boundary;\n- the four key fields each separating episodes;\n- a mixed-book refusal;\n- HYPOTHETICAL excluded (M13-06);\n- the exact mean;\n- permutation invariance;\n- days from exchange ms (M13-08: no host clock).\n\nMutants (HYPOTHETICAL counted, book filter instead of refusal, key without cluster, mean rounding changed, host-clock days) must each turn RED; report the counts.",
+    "plan_reference": ".cache/p12-design/PLAN.md lines 1293-1301 (BT21 PaperEvidence: episodes and n_eff per lineage; books never pooled; HYPOTHETICAL shadow rows never counted as paper trades) and line 642 (IP13-04); line 496 (episode unit). .cache/learning-design/PLAN.md lines 198-202 (C10 episode key and value = mean net R). Mutations M13-06 and M13-08 (plan line 1333).",
+    "branch_name": "claude/p13-paper-evidence-r2c",
+    "owned_files": [
+     "src/trader_domain/paper_evidence.py",
+     "tests/unit/domain/test_paper_evidence.py"
+    ],
+    "new_files": [
+     "src/trader_domain/paper_evidence.py",
+     "tests/unit/domain/test_paper_evidence.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_paper_evidence.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/paper_readiness.py on origin/claude/p13-lane (EXCHANGE_DAY_MS, MAX_EXCHANGE_MS, paper-days convention)",
+     "src/trader_domain/risk_intent.py (RiskBook enum values BACKTEST/SIMULATION/PAPER/LIVE; Symbol)",
+     "src/trader_domain/canonical_json.py",
+     "origin/claude/p12-lane:src/trader_domain/learn_stats.py design_effect signature (read only, to shape the cluster output; do not import or copy)",
+     "tests/architecture"
+    ]
+   },
+   {
+    "title": "BT21d+BT22a: L0 PAPER-twin identity and Phase 13 exit-key evaluator",
+    "goal": "Two pure L0 modules.\n\n(1) src/trader_domain/paper_twin.py, HO13-05:\n- paper_twin_key(live_key: IntentKey) -> IntentKey builds the PAPER twin of a LIVE intent through the original IntentKey constructor (read its validators first; never mutate);\n- it changes only book, LIVE to PAPER, and refuses a non-LIVE input;\n- twin_pair(live_key) returns a frozen TwinPair(live_intent_id, paper_intent_id) with both ids from risk_intent.trade_intent_id;\n- the pair refuses equal ids;\n- count_twin_collisions(pairs) counts any paper id equal to any live id, or one paper id shared by two live ids.\n\nTests:\n- the twin id differs from the live id because the book is in the ti_ hash (an independent canonical_json content_id computation pins it);\n- every other key field is unchanged;\n- non-LIVE refused;\n- the collision counter on crafted inputs.\n\nMutants (book not swapped, PAPER input accepted, collision counter ignoring cross-sets) must turn RED. Do NOT edit risk_intent.py (it is on the open branch claude/p10-op2); import only.\n\n(2) src/trader_domain/phase13_exit.py: frozen Phase13ExitFacts with each fact either measured or None:\n- paper_non_get_requests, shadow_order_creating_requests, paper_to_account_paths, twin_collisions (counts);\n- gap_replay_goldens_green, readiness_computed, void_soak_absent (bools);\n- paper_rows_total and paper_rows_unlabelled (calibration labels on every row).\n\nevaluate_exit(facts) returns the ordered per-key PASS/FAIL/UNKNOWN items with reasons, following the paper_readiness PASS/FAIL/UNKNOWN pattern: read it and reuse its ReadinessStatus by import if the module boundary allows, else define its own closed enum. The overall verdict is PASS only when every key is PASS; None gives UNKNOWN and UNKNOWN never passes. It refuses bool-for-int and negative counts. A positive count fails.\n\nTests: each key's boundary at 0 and 1, UNKNOWN propagation, and the fixed key order. Mutants (UNKNOWN treated as pass, >0 vs >=0, a key dropped from the verdict) must turn RED; report the counts.",
+    "plan_reference": ".cache/p12-design/PLAN.md lines 1293-1299 and 1331 (BT21: PAPER twin after GO LIVE, HO13-05, the book is in the ti_ hash; test: twin ids never collide; M13-01 twin reaching a venue), lines 1337-1356 (BT22 Phase 13 exit keys list). src/trader_domain/risk_intent.py:629-677 (IntentKey with book in the hash, trade_intent_id via canonical_json.content_id).",
+    "branch_name": "claude/p13-twin-exit-keys-r2d",
+    "owned_files": [
+     "src/trader_domain/paper_twin.py",
+     "src/trader_domain/phase13_exit.py",
+     "tests/unit/domain/test_paper_twin.py",
+     "tests/unit/domain/test_phase13_exit.py"
+    ],
+    "new_files": [
+     "src/trader_domain/paper_twin.py",
+     "src/trader_domain/phase13_exit.py",
+     "tests/unit/domain/test_paper_twin.py",
+     "tests/unit/domain/test_phase13_exit.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_paper_twin.py",
+     "tests/unit/domain/test_phase13_exit.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/risk_intent.py (IntentKey, _Spec model config, RiskBook, trade_intent_id, INTENT_ID_PREFIX, INTENT_ID_VERSION)",
+     "src/trader_domain/canonical_json.py (content_id)",
+     "src/trader_domain/exec_ids.py:154 (how ti is consumed)",
+     "src/trader_domain/paper_readiness.py on origin/claude/p13-lane (ReadinessStatus and the item/verdict pattern)",
+     "tests/architecture"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

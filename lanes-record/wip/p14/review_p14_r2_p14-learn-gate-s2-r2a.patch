@@ -1,0 +1,20 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/learn_gate.py b/src/trader_domain/learn_gate.py
+index d28c42698..e84f5d2c2 100644
+--- a/src/trader_domain/learn_gate.py
++++ b/src/trader_domain/learn_gate.py
+@@ -808,7 +808,7 @@ def evaluate_paper_stage(
+         cs_upper = quantize(sequence.upper * 2 * clip - clip)
+     failed = {
+         PaperRefusal.S1_NOT_PASSED: not prior.passed,
+-        PaperRefusal.DATA_NOT_FRESH: window.start_ns <= prior.window_end_ns,
++        PaperRefusal.DATA_NOT_FRESH: window.start_ns < prior.window_end_ns,
+         PaperRefusal.TRADES_BELOW_FLOOR: len(rows) < checked.s2_min_trades,
+         PaperRefusal.N_EFF_BELOW_FLOOR: effective is None or effective < checked.s2_min_n_eff,
+         PaperRefusal.DAYS_BELOW_FLOOR: days < checked.s2_min_days,
+diff --git a/tmp62jr_vz8 b/tmp62jr_vz8
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmprrvu75u6 b/tmprrvu75u6
+new file mode 100644
+index 000000000..e69de29bb

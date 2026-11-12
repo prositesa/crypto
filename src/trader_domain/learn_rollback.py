@@ -17,7 +17,8 @@ never read "no rollback" as "all clear" while a fact is absent.
 Order and scope rules (PLAN 5.7):
 * rows are always RB1..RB10 in that order;
 * a rollback is COMPONENT-WISE: RB1, RB2 (in probation), RB4 and RB9 (> freq_rollback) roll back
-  only the evaluated component; RB5 rolls back the execution-related changes in probation; RB8
+  only the evaluated component; RB5 rolls back the execution-related changes in probation (an L8
+  component only when it is a cost LOWER, never a cost-raising TIGHTEN) and raises L8; RB8
   reverts the L1-L3 map of the component;
 * RB6 rolls back every LOOSEN in probation touching the scope, RB7 every LOOSEN still in
   probation; neither has a sample floor;
@@ -564,7 +565,14 @@ def _targets(row: TriggerRow, facts: ProbationFacts) -> frozenset[str]:
         return frozenset({facts.change_ref})
     if row.scope is RollbackScope.EXECUTION_CHANGES:
         execution = set(facts.execution_changes_in_probation)
-        if facts.layer is LearnLayer.COST_MODEL and facts.in_probation:
+        # PLAN 5.7: RB5 raises L8 and a rollback is a TIGHTEN. An L8 TIGHTEN raises a cost
+        # (PLAN L8 row), so only a cost LOWER (LOOSEN) in probation is its own RB5 target;
+        # rolling back a cost raise would lower the model while asking to raise it.
+        if (
+            facts.layer is LearnLayer.COST_MODEL
+            and facts.in_probation
+            and facts.direction is Direction.LOOSEN
+        ):
             execution.add(facts.change_ref)
         return frozenset(execution)
     if row.scope is RollbackScope.SCOPE_PROBATION_LOOSENS:

@@ -339,23 +339,79 @@ def test_rb10_pauses_the_clock_never_rolls_back_and_is_inert_after_probation() -
     assert not after.pause_clock
 
 
-def test_rb5_slippage_part_fires_and_a_cost_model_component_is_its_own_target() -> None:
+def test_rb5_slippage_part_fires_on_the_execution_changes() -> None:
     slip = rollback_triggers(facts(slip_cap_hits=21), policy=POLICY)
     assert row_of(slip, RollbackTrigger.RB5).status is TriggerStatus.FIRED
     assert dict(row_of(slip, RollbackTrigger.RB5).measured)["slip_cap_share"] == D("0.21")
     assert slip.rollback_refs == (EXECUTION,)
-    cost_model = rollback_triggers(
+
+
+def _cost_model_decision(direction: Direction) -> RollbackDecision:
+    return rollback_triggers(
         facts(
             layer=LearnLayer.COST_MODEL,
-            direction=Direction.TIGHTEN,
+            direction=direction,
             cost_ratio=D(2),
             execution_changes_in_probation=(),
         ),
         policy=POLICY,
     )
-    assert cost_model.rollback_refs == (CHANGE,)
-    assert cost_model.component_action is RollbackAction.ROLLBACK
-    assert cost_model.raise_cost_model
+
+
+def check_cost_lower_is_rolled_back() -> None:
+    # PLAN L8 row: a LOOSEN lowers a cost. RB5 (cost above 1.5x the model) rolls it back.
+    lower = _cost_model_decision(Direction.LOOSEN)
+    assert row_of(lower, RollbackTrigger.RB5).status is TriggerStatus.FIRED
+    assert lower.rollback_refs == (CHANGE,)
+    assert lower.component_action is RollbackAction.ROLLBACK
+    assert lower.raise_cost_model
+
+
+def check_cost_raise_is_kept() -> None:
+    # PLAN L8 row: a TIGHTEN raises a cost; PLAN 5.7: RB5 raises L8 and a rollback is a TIGHTEN.
+    # Rolling back a cost raise would lower the model while asking to raise it.
+    raise_ = _cost_model_decision(Direction.TIGHTEN)
+    assert row_of(raise_, RollbackTrigger.RB5).status is TriggerStatus.FIRED
+    assert raise_.rollback_refs == ()
+    assert CHANGE not in raise_.rollback_refs
+    assert raise_.component_action is RollbackAction.NONE
+    assert raise_.raise_cost_model
+
+
+def test_rb5_rolls_back_a_cost_model_lower_in_probation() -> None:
+    check_cost_lower_is_rolled_back()
+
+
+def test_rb5_never_rolls_back_a_cost_model_raise() -> None:
+    check_cost_raise_is_kept()
+
+
+def test_rb5_mutant_without_the_direction_check_turns_red(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = learn_rollback._targets
+
+    def mutant(row: TriggerRow, row_facts: ProbationFacts) -> frozenset[str]:
+        return original(row, replace(row_facts, direction=Direction.LOOSEN))
+
+    monkeypatch.setattr(learn_rollback, "_targets", mutant)
+    check_cost_lower_is_rolled_back()
+    with pytest.raises(AssertionError):
+        check_cost_raise_is_kept()
+
+
+def test_rb5_mutant_without_the_cost_model_target_turns_red(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = learn_rollback._targets
+
+    def mutant(row: TriggerRow, row_facts: ProbationFacts) -> frozenset[str]:
+        return original(row, replace(row_facts, layer=LearnLayer.RULE_PARAM))
+
+    monkeypatch.setattr(learn_rollback, "_targets", mutant)
+    check_cost_raise_is_kept()
+    with pytest.raises(AssertionError):
+        check_cost_lower_is_rolled_back()
 
 
 def test_rb6_and_rb7_roll_back_without_a_floor_and_spare_other_scopes() -> None:

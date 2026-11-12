@@ -16,6 +16,7 @@ import sys
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
+from functools import partial
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import TYPE_CHECKING, Any, Final
@@ -32,6 +33,7 @@ from tests.unit.brain.pack_builders import (
 )
 from trader.agent.brain import scores
 from trader_domain.brain_catalog import ProviderId, Role
+from trader_domain.brain_ensemble import EnsemblePolicy, PoolForecast, PoolSubject, Voter, pool
 from trader_domain.brain_ids import (
     cycle_id_of,
     decision_id_of,
@@ -49,6 +51,7 @@ from trader_domain.brain_records import (
     ForecastCall,
     JournalEntry,
     OutcomeLabelRecord,
+    PoolRecord,
     PredictionRecord,
     ProviderStateRecord,
     ScoreRecord,
@@ -72,11 +75,13 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
     from types import CodeType
 
+    from trader_domain.brain_ensemble import PoolResult
     from trader_domain.brain_pack import EvidencePack
     from trader_domain.brain_records import JournalRecord
 
 A: Final = ProviderId.CLAUDE_CLI
 B: Final = ProviderId.CODEX_CLI
+LOCAL: Final = ProviderId.OLLAMA
 UP: Final = OutcomeClass.UP
 DOWN: Final = OutcomeClass.DOWN
 SYMBOL: Final = "BTCUSDT"
@@ -93,6 +98,8 @@ SOURCE_PATH: Final = Path(scores.__file__)
 SOURCE: Final = SOURCE_PATH.read_text(encoding="utf-8")
 POOL_PATH: Final = SOURCE_PATH.with_name("pool.py")
 H1_POOL: Final = (Role.FORECASTER, 1, HOUR_S)
+BOTH: Final = (HOUR_S, FOUR_HOURS_S)
+WEIGHT_KINDS: Final = (WeightSnapshotRecord, CalibrationSnapshotRecord)
 
 
 def boundary(index: int) -> int:
@@ -315,6 +322,7 @@ def books(
     as_of_ms: int,
     *,
     entries: Sequence[JournalEntry] | None = None,
+    **extra: Any,
 ) -> Any:
     return module.score_books(
         given.entries if entries is None else entries,
@@ -322,6 +330,7 @@ def books(
         as_of_ms=as_of_ms,
         at_utc_ns=NOW_NS,
         policy=policy(module),
+        **extra,
     )
 
 
@@ -380,6 +389,14 @@ def journaled_weights(
     )
 
 
+def rows_of(result: Any) -> dict[tuple[ProviderId, str, int], int]:
+    """The FORECAST rows each calibration map of the books stands on, by cell."""
+    return {
+        (row.cell.provider, row.cell.model_id, row.cell.horizon_s): row.rows
+        for row in result.calibration.snapshot.cells
+    }
+
+
 def shares_of(result: Any) -> dict[ProviderId, Decimal]:
     return {member.provider: member.weight for member in result.weights[0].snapshot.members}
 
@@ -428,15 +445,31 @@ def pool_reader() -> dict[str, Any]:
 
 
 def check_late_resolved_row_is_excluded(module: ModuleType) -> None:
-    """M54: a label final after ``as_of_ms`` gives no row, no cell and no member."""
+    """M54: a label final after ``as_of_ms`` gives no row: no score, and a member and a map
+    that stand on nothing. A brain that forecasts only after ``as_of_ms`` is no member."""
     given = world([Answer(A)], [Answer(A), Answer(B)])
     result = books(module, given, ready_ms(0))
     assert [row.score.cell.provider for row in result.scores] == [A]
     assert (result.scores[0].score.n_forecast, result.scores[0].score.skill_all.n) == (1, 1)
-    assert [member.provider for member in result.weights[0].snapshot.members] == [A]
-    assert [row.cell.provider for row in result.calibration.snapshot.cells] == [A]
+    assert [weights.snapshot.horizon_s for weights in result.weights] == list(BOTH)
+    for weights in result.weights:
+        assert [member.provider for member in weights.snapshot.members] == [A]
+    assert rows_of(result) == {(A, "model-a", HOUR_S): 1, (A, "model-a", FOUR_HOURS_S): 0}
     earlier = books(module, given, ready_ms(0) - 1)
-    assert (earlier.scores, earlier.weights, earlier.calibration, earlier.pending) == (
+    assert earlier.scores == ()
+    assert [
+        (member.provider, member.n_eff)
+        for weights in earlier.weights
+        for member in weights.snapshot.members
+    ] == [(A, 0), (A, 0)]
+    assert set(rows_of(earlier).values()) == {0}
+    assert [type(row).__name__ for row in earlier.pending] == [
+        "WeightSnapshotRecord",
+        "WeightSnapshotRecord",
+        "CalibrationSnapshotRecord",
+    ]
+    before_any = books(module, given, boundary(0) - 1)
+    assert (before_any.scores, before_any.weights, before_any.calibration, before_any.pending) == (
         (),
         (),
         None,
@@ -477,6 +510,7 @@ def check_hashes_bind_and_a_journaled_book_is_not_offered_again(module: ModuleTy
     assert [type(row).__name__ for row in result.pending] == [
         "ScoreRecord",
         "ScoreRecord",
+        "WeightSnapshotRecord",
         "WeightSnapshotRecord",
         "CalibrationSnapshotRecord",
     ]
@@ -546,7 +580,7 @@ def check_trade_results_are_never_an_input(module: ModuleType) -> None:
         if isinstance(row, PredictionRecord) and row.symbol == SYMBOL
     )
     expected = dump(books(module, given, ready_ms(0)))
-    assert len(expected) == 3
+    assert len(expected) == 4
     assert dump(books(module, given.plus(barrier_label(subject)), ready_ms(0))) == expected
 
 
@@ -597,6 +631,200 @@ def check_the_pool_reader_takes_the_produced_snapshots(module: ModuleType) -> No
         reader["_snapshots"](stale, HOUR_S)
 
 
+def reader_takes(reader: dict[str, Any], given: World, result: Any, as_of: int, model: str) -> None:
+    """``pool.py`` pools the newest FORECAST of ``model`` with the produced books, both horizons."""
+    cycle = SimpleNamespace(
+        prefix=sealed(result.pending),
+        start=SimpleNamespace(at_utc_ns=NOW_NS),
+        pack=SimpleNamespace(as_of_exch_ms=as_of),
+    )
+    prediction = [
+        row
+        for row in given.records
+        if isinstance(row, PredictionRecord) and row.symbol == SYMBOL and row.model_id == model
+    ][-1]
+    call = next(
+        row
+        for row in given.records
+        if isinstance(row, AiCallRecord) and row.request_id == prediction.request_id
+    )
+    major = reader["_major"](call.result.cli_version)
+    for horizon_s in BOTH:
+        weight, calibration = reader["_snapshots"](cycle, horizon_s)
+        (forecast,) = reader["_forecasts"](
+            ((prediction, major),), SYMBOL, horizon_s, weight, calibration
+        )
+        assert (forecast.voter.model_id, forecast.voter.calibration_a) == (model, Decimal(1))
+
+
+def check_the_member_is_the_brain_that_forecasts_now(module: ModuleType) -> None:
+    """A model change inside the last horizon, and a first day without any label: the produced
+    books name the forecasting cell in both pools, and ``pool.py`` pools it."""
+    reader = pool_reader()
+    changing = world(
+        [Answer(A, horizons=BOTH)],
+        [Answer(A, model="model-b", horizons=BOTH)],
+        [Answer(A, model="model-b", horizons=BOTH)],
+    )
+    as_of = ready_ms(0, FOUR_HOURS_S)
+    assert ready_ms(1) <= as_of < ready_ms(1, FOUR_HOURS_S)
+    result = books(module, changing, as_of)
+    assert [
+        (weights.snapshot.horizon_s, member.model_id, member.n_eff)
+        for weights in result.weights
+        for member in weights.snapshot.members
+    ] == [(HOUR_S, "model-b", Decimal("1.3")), (FOUR_HOURS_S, "model-b", Decimal("0.3"))]
+    assert [(row.score.cell.model_id, row.score.cell.horizon_s) for row in result.scores] == [
+        ("model-a", HOUR_S),
+        ("model-a", FOUR_HOURS_S),
+        ("model-b", HOUR_S),
+    ]
+    assert rows_of(result) == {
+        (A, "model-a", HOUR_S): 1,
+        (A, "model-a", FOUR_HOURS_S): 1,
+        (A, "model-b", HOUR_S): 1,
+        (A, "model-b", FOUR_HOURS_S): 0,
+    }
+    reader_takes(reader, changing, result, as_of, "model-b")
+    first_day = world([Answer(A, horizons=BOTH)])
+    result = books(module, first_day, boundary(0))
+    assert result.scores == ()
+    assert [
+        (weights.snapshot.horizon_s, member.model_id, member.n_eff)
+        for weights in result.weights
+        for member in weights.snapshot.members
+    ] == [(HOUR_S, "model-a", 0), (FOUR_HOURS_S, "model-a", 0)]
+    reader_takes(reader, first_day, result, boundary(0), "model-a")
+
+
+def served_pool(
+    index: int,
+    pack: EvidencePack,
+    voters: dict[ProviderId, tuple[tuple[int, int, int], str, str]],
+) -> tuple[PoolRecord, PoolResult]:
+    """The 1h BTCUSDT pool of cycle ``index`` by ``brain_ensemble.pool`` and its journal record;
+    ``voters`` gives each brain's percents, calibration ``a`` and weight of the day."""
+    stats = pack.facts_of(SYMBOL).stats  # type: ignore[union-attr]
+    assert stats is not None
+    result = pool(
+        [
+            PoolForecast(
+                Voter(provider, ACCOUNT, "model-a", Decimal(a)),
+                SYMBOL,
+                HOUR_S,
+                pack.pack_ref,
+                ForecastStatus.FORECAST,
+                probs_of_percents(*percents),
+            )
+            for provider, (percents, a, _) in voters.items()
+        ],
+        {provider: Decimal(weight) for provider, (_, _, weight) in voters.items()},
+        probs_of_counts(stats.clim_1h),
+        Decimal("0.25"),
+        subject=PoolSubject(pack.pack_ref, SYMBOL, HOUR_S),
+        policy=EnsemblePolicy(local_weight_cap=Decimal("0.15")),
+    )
+    record = PoolRecord.of(
+        result, cycle_id=cycle_id_of(boundary(index)), at_utc_ns=boundary(index) * NS_PER_MS + 9
+    )
+    return record, result
+
+
+def brains_part(result: PoolResult) -> tuple[Fraction, ...]:
+    """The exact brains' part of a pool: ``probs`` with the ``w_clim`` share taken out."""
+    share = Fraction(result.w_clim)
+    return tuple(
+        (value - share * clim) / (1 - share)
+        for value, clim in zip(result.probs, result.clim, strict=True)
+    )
+
+
+def pool_rows_of(module: ModuleType, given: World, as_of_ms: int) -> list[Any]:
+    journal = module._journal(given.entries)
+    by_cell = module._rows(journal, module._Packs(given.packs.get), as_of_ms)
+    scored = [item for rows in by_cell.values() for item in rows]
+    return list(module._pool_rows(journal, H1_POOL, scored))
+
+
+GRID: Final = Fraction(1, 10**8)
+"""The journaled pool is on the 1E-9 grid: its brains' part is the exact one within 1E-8."""
+
+
+def check_a_pool_row_is_the_pool_the_cycle_served(module: ModuleType) -> None:
+    """The row's brains are the journaled ``PoolRecord``'s: calibrated (a = 0.5), the local
+    model capped, the unweighted remainder as climatology. A cycle without a pool has no row."""
+    answers = [
+        Answer(A, h1=(60, 20, 20)),
+        Answer(LOCAL, h1=(20, 20, 60), cli_version="0.9.1"),
+    ]
+    alone = [Answer(LOCAL, h1=(20, 20, 60), cli_version="0.9.1")]
+    given = world(answers, alone, answers)
+    packs = list(given.packs.values())
+    mixed, mixed_result = served_pool(
+        0, packs[0], {A: ((60, 20, 20), "0.50", "0.2"), LOCAL: ((20, 20, 60), "1.00", "0.8")}
+    )
+    capped, capped_result = served_pool(1, packs[1], {LOCAL: ((20, 20, 60), "1.00", "1")})
+    assert [member.weight for member in mixed.pool.members] == [Decimal("0.85"), Decimal("0.15")]
+    assert (capped.pool.members[0].weight, capped.pool.unweighted) == (
+        Decimal("0.15"),
+        Decimal("0.85"),
+    )
+    rows = pool_rows_of(module, given.plus(mixed, capped), ready_ms(2))
+    assert [(row.cycle_ms, row.symbol, row.outcome) for row in rows] == [
+        (boundary(0), SYMBOL, UP),
+        (boundary(1), SYMBOL, UP),
+    ]
+    assert rows[0].resolved_ms == ready_ms(0)
+    for row, result in zip(rows, (mixed_result, capped_result), strict=True):
+        assert sum(row.brains) == 1
+        exact = brains_part(result)
+        assert all(abs(got - want) <= GRID for got, want in zip(row.brains, exact, strict=True))
+        assert all(abs(got - want) <= GRID for got, want in zip(row.clim, result.clim, strict=True))
+    raw_mix = Fraction(1, 5) * Fraction(3, 5) + Fraction(4, 5) * Fraction(1, 5)
+    assert abs(rows[0].brains[0] - raw_mix) > Fraction(1, 100)
+    assert abs(rows[1].brains[0] - Fraction(1, 5)) > Fraction(1, 100)
+    assert books(module, given.plus(mixed, capped), ready_ms(2)).weights[0].snapshot.w_clim == (
+        Decimal("0.25")
+    )
+    disagreeing = world([Answer(A), Answer(LOCAL, outcome=DOWN, cli_version="0.9.1")])
+    assert pool_rows_of(module, disagreeing.plus(mixed), ready_ms(0)) == []
+    assert pool_rows_of(module, given, ready_ms(2)) == []
+    foreign, _ = served_pool(0, packs[2], {A: ((60, 20, 20), "1.00", "1")})
+    code = refusal(module, lambda: pool_rows_of(module, given.plus(foreign), ready_ms(2)))
+    assert code == "SCORE_POOL_BINDING_REFUSED"
+    other, _ = served_pool(0, packs[0], {A: ((60, 20, 20), "1.00", "1")})
+    code = refusal(module, lambda: books(module, given.plus(mixed, other), ready_ms(2)))
+    assert code == "SCORE_POOL_AMBIGUOUS"
+
+
+def check_a_late_label_does_not_block_the_weights(module: ModuleType) -> None:
+    """Scores journaled, then a label that was final by ``as_of_ms`` arrives: the weight owner
+    is still offered the day's weights and calibration; only the score owner sees its own
+    journaled bytes contradicted."""
+    full = world([Answer(A)], [Answer(A)])
+    as_of = ready_ms(1)
+    late = [row for row in full.records if isinstance(row, OutcomeLabelRecord)][-1]
+    assert late.ready_ms == as_of
+    before = World(tuple(row for row in full.records if row is not late), full.packs)
+    scored = books(module, before, as_of, kinds=(ScoreRecord,))
+    assert [type(row).__name__ for row in scored.pending] == ["ScoreRecord"]
+    assert scored.pending[0].score.n_forecast == 1
+    after = before.plus(*scored.pending, late)
+    offered = books(module, after, as_of, kinds=WEIGHT_KINDS)
+    assert [type(row).__name__ for row in offered.pending] == [
+        "WeightSnapshotRecord",
+        "WeightSnapshotRecord",
+        "CalibrationSnapshotRecord",
+    ]
+    whole = books(module, full, as_of)
+    assert offered.pending == (*whole.weights, whole.calibration)
+    assert rows_of(offered)[(A, "model-a", HOUR_S)] == 2
+    assert books(module, after.plus(*offered.pending), as_of, kinds=WEIGHT_KINDS).pending == ()
+    code = refusal(module, lambda: books(module, after, as_of, kinds=(ScoreRecord,)))
+    assert code == "SCORE_REPLAY_BINDING_REFUSED"
+    assert refusal(module, lambda: books(module, after, as_of)) == "SCORE_REPLAY_BINDING_REFUSED"
+
+
 CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] = (
     (
         "late-resolved-row-excluded",
@@ -640,6 +868,30 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
         "return int(match[1])",
         "return int(match[1]) + 1",
     ),
+    (
+        "member-is-the-forecasting-brain",
+        check_the_member_is_the_brain_that_forecasts_now,
+        "            or prediction.status is not ForecastStatus.FORECAST\n",
+        "            or prediction.status is ForecastStatus.FORECAST\n",
+    ),
+    (
+        "pool-row-is-the-served-pool",
+        check_a_pool_row_is_the_pool_the_cycle_served,
+        "Fraction(member.weight) * Fraction(member.probs[index])",
+        "Fraction(member.weight) * Fraction(view.clim[index])",
+    ),
+    (
+        "pool-row-keeps-the-unweighted-remainder",
+        check_a_pool_row_is_the_pool_the_cycle_served,
+        "leftover = Fraction(view.unweighted)",
+        "leftover = Fraction(0)",
+    ),
+    (
+        "late-label-does-not-block-weights",
+        check_a_late_label_does_not_block_the_weights,
+        "mine = isinstance(record, kinds)",
+        "mine = True",
+    ),
 )
 """The control's name, its check, and the text of scores.py its mutant replaces."""
 
@@ -675,8 +927,11 @@ def test_an_abstain_scores_as_climatology_and_a_void_label_is_counted_not_scored
     assert codex.skill_all.mean == 0
     assert codex.mean_brier == codex.mean_brier_clim
     assert codex.hit_rate is None
-    maps = {row.cell.provider: row.rows for row in result.calibration.snapshot.cells}
-    assert maps == {A: 1, B: 0}
+    assert rows_of(result) == {
+        (A, "model-a", HOUR_S): 1,
+        (A, "model-a", FOUR_HOURS_S): 0,
+        (B, "model-a", HOUR_S): 0,
+    }
 
 
 def test_a_row_carries_the_packs_climatology_the_cycle_time_and_the_stated_confidence() -> None:
@@ -700,10 +955,13 @@ def test_a_new_model_is_one_voter_with_its_predecessors_prior() -> None:
     assert [row.score.cell.model_id for row in result.scores] == ["model-a", "model-b"]
     (member,) = result.weights[0].snapshot.members
     assert (member.model_id, member.n_eff) == ("model-b", Decimal("1.3"))
-    assert [row.cell.model_id for row in result.calibration.snapshot.cells] == [
-        "model-a",
-        "model-b",
-    ]
+    assert [
+        row.cell.model_id
+        for row in result.calibration.snapshot.cells
+        if row.cell.horizon_s == HOUR_S
+    ] == ["model-a", "model-b"]
+    (unlabelled,) = result.weights[1].snapshot.members
+    assert (unlabelled.model_id, unlabelled.n_eff) == ("model-b", 0)
 
 
 def test_the_policy_is_injected_and_the_share_stays_initial_below_the_floor() -> None:
@@ -728,43 +986,6 @@ def test_the_policy_is_injected_and_the_share_stays_initial_below_the_floor() ->
         Decimal("0.01"),
     )
     assert {record.at_utc_ns for record in result.pending} == {NOW_NS}
-
-
-def test_a_pool_row_is_mixed_with_the_journaled_weights_of_its_own_cycle() -> None:
-    """Walk-forward: the weights in force when the cycle started, not a later snapshot."""
-    first = journaled_weights(
-        boundary(0) - 1, {A: "0.75", B: "0.25"}, at_utc_ns=boundary(0) * NS_PER_MS - 1
-    )
-    second = journaled_weights(
-        boundary(1) - 1, {A: "0.25", B: "0.75"}, at_utc_ns=boundary(1) * NS_PER_MS - 1
-    )
-    answers = [
-        Answer(A, h1=(60, 20, 20)),
-        Answer(B, h1=(20, 20, 60), model="model-a", cli_version="2.0.0"),
-    ]
-    given = world(answers, answers).plus(first, second)
-    journal = scores._journal(given.entries)
-    by_cell = scores._rows(journal, scores._Packs(given.packs.get), ready_ms(1))
-    scored = [item for rows in by_cell.values() for item in rows]
-    rows = scores._pool_rows(journal, H1_POOL, scored)
-    assert [(row.cycle_ms, row.symbol, row.outcome) for row in rows] == [
-        (boundary(0), SYMBOL, UP),
-        (boundary(1), SYMBOL, UP),
-    ]
-    assert rows[0].brains == (Fraction(1, 2), Fraction(1, 5), Fraction(3, 10))
-    assert rows[1].brains == (Fraction(3, 10), Fraction(1, 5), Fraction(1, 2))
-    assert rows[0].resolved_ms == ready_ms(0)
-    disagreeing = world([Answer(A), Answer(B, outcome=DOWN, cli_version="2.0.0")]).plus(first)
-    journal = scores._journal(disagreeing.entries)
-    by_cell = scores._rows(journal, scores._Packs(disagreeing.packs.get), ready_ms(0))
-    scored = [item for rows in by_cell.values() for item in rows]
-    assert scores._pool_rows(journal, H1_POOL, scored) == []
-    assert scores._pool_rows(journal, H1_POOL, []) == []
-    unweighted = world([Answer(A)])
-    journal = scores._journal(unweighted.entries)
-    by_cell = scores._rows(journal, scores._Packs(unweighted.packs.get), ready_ms(0))
-    scored = [item for rows in by_cell.values() for item in rows]
-    assert scores._pool_rows(journal, H1_POOL, scored) == []
 
 
 # --- refusals -----------------------------------------------------------------------------------
@@ -806,6 +1027,11 @@ def test_missing_or_foreign_inputs_are_refused_by_name() -> None:
     }
     for code, run in cases.items():
         assert refusal(scores, run) == code
+    bad_kinds: tuple[object, ...] = ((), (ScoreRecord, ScoreRecord), (PoolRecord,), [ScoreRecord])
+    for kinds in bad_kinds:
+        code = refusal(scores, partial(books, scores, given, as_of, kinds=kinds))
+        assert code == "SCORE_KINDS_REQUIRED"
+    assert books(scores, given, as_of, kinds=(ScoreRecord,)).pending
 
 
 def test_a_call_of_another_account_or_an_unparsed_call_is_refused() -> None:
@@ -932,7 +1158,7 @@ def test_the_owners_append_their_own_kinds_once(tmp_path: Path) -> None:
         weight_book = scores.WeightBook(journal, clock, load_pack=given.packs.get, policy=policy)
         expected = books(scores, given, ready_ms(0))
         weights = weight_book.publish(ready_ms(0))
-        assert (weights.reason, len(weights.record_hashes)) == (None, 2)
+        assert (weights.reason, len(weights.record_hashes)) == (None, 3)
         scored = score_book.publish(ready_ms(0))
         assert (scored.reason, len(scored.record_hashes)) == (None, 2)
         kinds = (ScoreRecord, WeightSnapshotRecord, CalibrationSnapshotRecord)

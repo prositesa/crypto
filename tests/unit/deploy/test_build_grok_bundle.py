@@ -3,21 +3,28 @@
 """Grok npm bundle candidate controls; synthetic npm-shaped tarballs never qualify a release.
 
 No .cache file is read: every size, SHA256, SRI, census and payload pin is monkeypatched to
-synthetic bytes, except where the approved literals themselves are asserted. Each control
-names one mutant of the builder that turns it RED (lesson 81).
+synthetic bytes, except where the approved literals themselves are asserted. The installer
+statements, the launcher shebang, the npm end marker and the unmeasured field names are test
+literals measured independently of the builder, so no control draws its rows, its healthy
+fixture or its oracle from the constant it guards. Each control names one mutant of the
+builder that turns it RED (lesson 81); test_named_mutant_measurement executes the mutants of
+the controls whose fixtures used to follow the builder's own constants, in memory on the real
+builder text (lesson 46).
 """
 
 import ast
 import base64
 import dataclasses
+import functools
 import gzip
 import hashlib
 import io
 import json
+import sys
 import tarfile
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path, PurePosixPath
-from types import CodeType
+from types import CodeType, ModuleType
 from typing import Literal
 
 import pytest
@@ -35,6 +42,36 @@ PIN_ATTRIBUTES = {"wrapper": "WRAPPER_PIN", "platform": "PLATFORM_PIN"}
 INPUT_NAMES = {"wrapper": "grok-1.0.52.tgz", "platform": "grok-linux-arm64-1.0.52.tgz"}
 # Synthetic stand-in for package/bin/grok.br: neither brotli nor an ELF.
 PAYLOAD = bytes(range(256)) * 7
+# Measured 2026-11-12 in memory (stdlib zlib and tarfile.TarInfo.frombuf; nothing extracted, no
+# node) from package/bin/postinstall.js (10799 bytes) of the pinned wrapper tarball
+# .cache/p8-cli-artifacts/grok-1.0.52/grok-1.0.52.tgz (SHA256 6f257a46...0af98): the installer
+# statements of its lines 27, 72, 78, 92 and 196, each occurring there exactly once. The marker
+# controls compare builder.VENDOR_CONTRACT_MARKERS with this literal and never iterate it.
+POSTINSTALL_MARKERS: tuple[bytes, ...] = (
+    b"const CANONICAL_DIR = path.join(GROK_HOME, 'bin');",
+    b"zlib.brotliDecompressSync(fs.readFileSync(brotliPath))",
+    b"fs.chmodSync(tmp, 0o755)",
+    b"const versionedName = `${binName}-${version}${EXE}`;",
+    b"`grok${EXE}.br`",
+)
+# The first line of package/bin/grok (208 bytes, mode 0755) in the same tarball.
+NODE_SHEBANG = b"#!/usr/bin/env node\n"
+# npm pack ends both pinned tarballs with exactly two zero blocks and no record padding: their
+# uncompressed tars (23552 and 48850944 bytes) each end in 1024 zero bytes, measured as above.
+NPM_END_MARKER = bytes(2 * tarfile.BLOCKSIZE)
+# The record fields only a measured decoded binary could fill, null while it is unmeasured.
+# Independent of builder.UNMEASURED_FIELDS: a name dropped there keeps its rows here.
+UNMEASURED_NAMES = frozenset(
+    {
+        "tree_inventory",
+        "tree_sha256",
+        "candidate_installed_tree_inventory",
+        "candidate_installed_tree_sha256",
+        "decoded_binary_bytes",
+        "decoded_binary_sha256",
+        "decoded_elf_header",
+    }
+)
 BASE64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 CLAUDE_ENVELOPE_KEYS = frozenset(
     {
@@ -144,11 +181,15 @@ def _postinstall(markers: tuple[bytes, ...]) -> bytes:
 
 
 def _healthy() -> dict[str, list[Member]]:
-    """Synthetic bodies under the approved names and modes, in the approved order."""
+    """Synthetic bodies under the approved names and modes, in the approved order.
+
+    The launcher and installer bodies use the measured literals; the census names and modes are
+    fixed by test_approved_pins_are_the_measured_literals.
+    """
     wrapper = {
-        "package/bin/grok": builder.LAUNCHER_SHEBANG + b"require('./grok-bootstrap.js');\n",
+        "package/bin/grok": NODE_SHEBANG + b"require('./grok-bootstrap.js');\n",
         "package/bin/grok-bootstrap.js": b"// synthetic bootstrap\n",
-        "package/bin/postinstall.js": _postinstall(builder.VENDOR_CONTRACT_MARKERS),
+        "package/bin/postinstall.js": _postinstall(POSTINSTALL_MARKERS),
         "package/package.json": _json(_wrapper_package()),
         "package/README.md": b"# synthetic wrapper\n",
     }
@@ -185,7 +226,7 @@ def _entry(
     for key, value in (fields or {}).items():
         setattr(info, key, value)
     header = info.tobuf(tar_format, "utf-8", "strict")
-    return header + data + bytes(-len(data) % builder.TAR_BLOCK_BYTES)
+    return header + data + bytes(-len(data) % tarfile.BLOCKSIZE)
 
 
 def _entries(members: list[Member]) -> list[bytes]:
@@ -194,7 +235,7 @@ def _entries(members: list[Member]) -> list[bytes]:
 
 def _tar(entries: list[bytes]) -> bytes:
     """npm pack shape: the members, then exactly two zero blocks and no record padding."""
-    return b"".join(entries) + bytes(builder.TAR_END_BYTES)
+    return b"".join(entries) + NPM_END_MARKER
 
 
 def _gz(archive: bytes) -> bytes:
@@ -274,6 +315,17 @@ def _refused(reason: str, wrapper: Path, platform: Path, output: Path) -> None:
     assert not output.exists()
 
 
+def _outcome(wrapper: Path, platform: Path, output: Path) -> str:
+    """One build's refusal reason (no output left behind), or BUILT when it wrote the bundle."""
+    try:
+        builder.build_bundle(wrapper, platform, output)
+    except builder.QualificationError as exc:
+        assert not output.exists()
+        return str(exc)
+    assert output.is_file()
+    return "BUILT"
+
+
 def _refusal_path(reason: str, wrapper: Path, platform: Path, output: Path) -> list[CodeType]:
     """Refuse one build like ``_refused``; return the code objects from build_bundle down."""
     with pytest.raises(builder.QualificationError) as caught:
@@ -299,8 +351,11 @@ def _replace_pin(monkeypatch: pytest.MonkeyPatch, role: str, **changes: object) 
 
 
 def test_approved_pins_are_the_measured_literals() -> None:
-    # Mutant: any edited byte count, digest, SRI, URL, mode or census row turns this RED.
+    # Mutant: any edited byte count, digest, SRI, URL, mode or census row turns this RED, and so
+    # does launcher-other-interpreter (LAUNCHER_SHEBANG had no literal pin before; the healthy
+    # fixture now uses NODE_SHEBANG, so every positive control turns RED under it too).
     assert builder.APPROVED_VERSION == "1.0.52"
+    assert builder.LAUNCHER_SHEBANG == NODE_SHEBANG
     wrapper = builder.NpmPin(
         role="wrapper",
         package="@xai-official/grok",
@@ -545,8 +600,9 @@ def test_no_tree_digest_is_reported_while_the_binary_is_unmeasured(
         assert record["tree_sha256"] is None
         assert record["candidate_installed_tree_sha256"] is None
         builder.require_unmeasured_nulls(record)
-    assert all(data[name] is None for name in builder.UNMEASURED_FIELDS)
-    for name in builder.UNMEASURED_FIELDS:
+    # The literal names, not the builder's tuple: drop-unmeasured-field fails the lookup here.
+    assert all(data[name] is None for name in sorted(UNMEASURED_NAMES))
+    for name in sorted(UNMEASURED_NAMES):
         forged = {**data, name: "a" * 64}
         with pytest.raises(builder.QualificationError) as caught:
             builder.require_unmeasured_nulls(forged)
@@ -563,7 +619,28 @@ def test_no_tree_digest_is_reported_while_the_binary_is_unmeasured(
         assert str(caught.value) == "DECODED_BINARY_STATE"
 
 
-@pytest.mark.parametrize("name", builder.UNMEASURED_FIELDS)
+def test_unmeasured_fields_are_the_decoded_binary_fields() -> None:
+    # Mutant drop-unmeasured-field (decoded_elf_header removed from UNMEASURED_FIELDS) turns
+    # this RED, and so does an added or a repeated name. The forged rows cover the same names.
+    assert set(FORGED_MEASUREMENTS) == UNMEASURED_NAMES
+    assert len(builder.UNMEASURED_FIELDS) == len(UNMEASURED_NAMES)
+    assert set(builder.UNMEASURED_FIELDS) == UNMEASURED_NAMES
+
+
+def _forge_unmeasured(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    """Hand _manifest one forged measurement among the literal null fields."""
+    forged = {**dict.fromkeys(sorted(UNMEASURED_NAMES)), name: FORGED_MEASUREMENTS[name]}
+    monkeypatch.setattr(builder, "_unmeasured_fields", lambda: dict(forged))
+
+
+def _manifest_digest_outcome(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str) -> str:
+    """The outcome of a build whose _manifest receives one forged measurement."""
+    wrapper, platform = _inputs(tmp_path, monkeypatch)
+    _forge_unmeasured(monkeypatch, name)
+    return _outcome(wrapper, platform, tmp_path / "out.tar.gz")
+
+
+@pytest.mark.parametrize("name", sorted(UNMEASURED_NAMES))
 def test_build_refuses_a_digest_that_reaches_the_manifest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
 ) -> None:
@@ -572,9 +649,10 @@ def test_build_refuses_a_digest_that_reaches_the_manifest(
     # refusal. tree_sha256 and candidate_installed_tree_sha256 are copied into the report and
     # its own guard still refuses them (lesson 46), so on those two rows only the asserted
     # path through _manifest turns RED: the refusal then comes from build_bundle directly.
+    # The rows are the literal names: under drop-unmeasured-field the decoded_elf_header row
+    # stays and its forged value reaches a written bundle (test_named_mutant_measurement).
     wrapper, platform = _inputs(tmp_path, monkeypatch)
-    forged = {**dict.fromkeys(builder.UNMEASURED_FIELDS), name: FORGED_MEASUREMENTS[name]}
-    monkeypatch.setattr(builder, "_unmeasured_fields", lambda: dict(forged))
+    _forge_unmeasured(monkeypatch, name)
     path = _refusal_path("DIGEST_WITHOUT_MEASUREMENT", wrapper, platform, tmp_path / "out.tar.gz")
     assert path == [BUILD_CODE, MANIFEST_CODE, GUARD_CODE]
 
@@ -588,7 +666,7 @@ def test_build_refuses_a_digest_that_reaches_the_report(
     # on the genuine record, so the report guard is the one left before the output.
     wrapper, platform = _inputs(tmp_path, monkeypatch)
     healthy = builder.build_bundle(wrapper, platform, tmp_path / "healthy.tar.gz")
-    copied = {field for field in builder.UNMEASURED_FIELDS if field in healthy}
+    copied = {field for field in UNMEASURED_NAMES if field in healthy}
     assert copied == REPORT_COPIED_FIELDS
 
     def forged_manifest(
@@ -997,20 +1075,44 @@ def test_package_json_facts_are_closed(
     _refused(reason, wrapper, platform, tmp_path / "out.tar.gz")
 
 
-@pytest.mark.parametrize("index", range(len(builder.VENDOR_CONTRACT_MARKERS)))
+def test_installer_contract_markers_are_the_measured_statements() -> None:
+    # Mutant drop-marker-<i> (one statement dropped from VENDOR_CONTRACT_MARKERS) turns this
+    # RED, and so does an edited, added or reordered statement.
+    assert builder.VENDOR_CONTRACT_MARKERS == POSTINSTALL_MARKERS
+
+
+def _marker_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, markers: tuple[bytes, ...], label: str
+) -> str:
+    body = _postinstall(markers)
+    members = _with_member("wrapper", "package/bin/postinstall.js", body)
+    wrapper, platform = _inputs(tmp_path, monkeypatch, members=members)
+    return _outcome(wrapper, platform, tmp_path / f"{label}.tar.gz")
+
+
+def _marker_outcomes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, index: int
+) -> tuple[str, str]:
+    """Build with literal statement ``index`` missing, then duplicated; both build outcomes."""
+    missing = POSTINSTALL_MARKERS[:index] + POSTINSTALL_MARKERS[index + 1 :]
+    duplicated = (*POSTINSTALL_MARKERS, POSTINSTALL_MARKERS[index])
+    return (
+        _marker_build(tmp_path, monkeypatch, missing, "missing"),
+        _marker_build(tmp_path, monkeypatch, duplicated, "duplicated"),
+    )
+
+
+@pytest.mark.parametrize("index", range(len(POSTINSTALL_MARKERS)))
 def test_each_installer_contract_marker_is_required_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, index: int
 ) -> None:
-    # Mutant: one marker dropped from VENDOR_CONTRACT_MARKERS or the count check turned into
-    # a presence check turns the missing or duplicated half RED.
-    markers = builder.VENDOR_CONTRACT_MARKERS
-    for body in (
-        _postinstall(markers[:index] + markers[index + 1 :]),
-        _postinstall((*markers, markers[index])),
-    ):
-        members = _with_member("wrapper", "package/bin/postinstall.js", body)
-        wrapper, platform = _inputs(tmp_path, monkeypatch, members=members)
-        _refused("VENDOR_CONTRACT", wrapper, platform, tmp_path / "out.tar.gz")
+    # The rows and both bodies come from the measured literal, and the healthy fixture carries
+    # each literal statement once, so nothing here follows the builder's tuple. Mutants, executed
+    # by test_named_mutant_measurement: drop-marker-<index> builds both halves of its row, and
+    # count-to-presence (the count check weakened to a presence check) builds the duplicated
+    # half of every row.
+    outcomes = _marker_outcomes(tmp_path, monkeypatch, index)
+    assert outcomes == ("VENDOR_CONTRACT", "VENDOR_CONTRACT")
 
 
 def test_wrapper_launcher_must_be_the_node_launcher(
@@ -1089,3 +1191,123 @@ def test_main_prints_closed_reports(
     missing = ["--wrapper", str(absent), "--platform", str(platform), "--output", str(output)]
     assert builder.main(missing) == 1
     assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "INPUT_INVALID"}
+
+
+# --- named mutants of the controls that used to follow the builder's own constants --------
+
+Runner = Callable[[Path, pytest.MonkeyPatch], object]
+
+
+def _mutants() -> dict[str, tuple[tuple[str, str], ...]]:
+    """In-memory edits of the real builder text: (exact unique original, replacement)."""
+    mutants: dict[str, tuple[tuple[str, str], ...]] = {
+        "count-to-presence": (
+            (
+                "script.count(marker) != 1 for marker in VENDOR_CONTRACT_MARKERS",
+                "marker not in script for marker in VENDOR_CONTRACT_MARKERS",
+            ),
+        ),
+        "drop-unmeasured-field": (('    "decoded_elf_header",\n', ""),),
+        "launcher-other-interpreter": (
+            (
+                'LAUNCHER_SHEBANG: Final = b"#!/usr/bin/env node',
+                'LAUNCHER_SHEBANG: Final = b"#!/usr/bin/env python3',
+            ),
+        ),
+        "three-block-end-marker": (
+            (
+                "TAR_END_BYTES: Final = 2 * TAR_BLOCK_BYTES",
+                "TAR_END_BYTES: Final = 3 * TAR_BLOCK_BYTES",
+            ),
+        ),
+    }
+    for index, marker in enumerate(POSTINSTALL_MARKERS):
+        # The builder's own source line of this statement inside VENDOR_CONTRACT_MARKERS.
+        line = '    b"' + marker.decode("ascii") + '",\n'
+        mutants[f"drop-marker-{index}"] = ((line, ""),)
+    return mutants
+
+
+def _healthy_outcome(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> str:
+    """What every positive control relies on: the synthetic healthy inputs build."""
+    wrapper, platform = _inputs(tmp_path, monkeypatch)
+    return _outcome(wrapper, platform, tmp_path / "out.tar.gz")
+
+
+def _cases() -> dict[str, tuple[Runner, object]]:
+    """Each measured control's runner and its outcome on the real builder."""
+    cases: dict[str, tuple[Runner, object]] = {
+        "manifest-decoded_elf_header": (
+            functools.partial(_manifest_digest_outcome, name="decoded_elf_header"),
+            "DIGEST_WITHOUT_MEASUREMENT",
+        ),
+        "healthy-build": (_healthy_outcome, "BUILT"),
+    }
+    for index in range(len(POSTINSTALL_MARKERS)):
+        runner = functools.partial(_marker_outcomes, index=index)
+        cases[f"marker-{index}"] = (runner, ("VENDOR_CONTRACT", "VENDOR_CONTRACT"))
+    return cases
+
+
+MUTANTS: Mapping[str, tuple[tuple[str, str], ...]] = _mutants()
+CASES: Mapping[str, tuple[Runner, object]] = _cases()
+# (control, mutant, the control's outcome under that mutant). Every row bites: its outcome
+# differs from the control's outcome on the real builder, given in CASES.
+MEASURED: tuple[tuple[str, str, object], ...] = (
+    ("marker-0", "drop-marker-0", ("BUILT", "BUILT")),
+    ("marker-1", "drop-marker-1", ("BUILT", "BUILT")),
+    ("marker-2", "drop-marker-2", ("BUILT", "BUILT")),
+    ("marker-3", "drop-marker-3", ("BUILT", "BUILT")),
+    ("marker-4", "drop-marker-4", ("BUILT", "BUILT")),
+    # The presence check still refuses the missing half; only the duplicated half builds.
+    ("marker-0", "count-to-presence", ("VENDOR_CONTRACT", "BUILT")),
+    ("marker-1", "count-to-presence", ("VENDOR_CONTRACT", "BUILT")),
+    ("marker-2", "count-to-presence", ("VENDOR_CONTRACT", "BUILT")),
+    ("marker-3", "count-to-presence", ("VENDOR_CONTRACT", "BUILT")),
+    ("marker-4", "count-to-presence", ("VENDOR_CONTRACT", "BUILT")),
+    ("manifest-decoded_elf_header", "drop-unmeasured-field", "BUILT"),
+    ("healthy-build", "launcher-other-interpreter", "VENDOR_CONTRACT"),
+    ("healthy-build", "three-block-end-marker", "TAR_TRAILER"),
+)
+
+
+def _mutant_module(monkeypatch: pytest.MonkeyPatch, mutant: str) -> ModuleType:
+    """An executed copy of the real builder text with one named mutant applied in memory."""
+    filename = builder.__file__
+    source = Path(filename).read_text(encoding="utf-8")
+    for old, new in MUTANTS[mutant]:
+        assert source.count(old) == 1, (mutant, old)
+        source = source.replace(old, new)
+    name = builder.__name__ + "_mutant"
+    module = ModuleType(name)
+    module.__file__ = filename
+    monkeypatch.setitem(sys.modules, name, module)
+    exec(compile(source, filename, "exec"), module.__dict__)  # noqa: S102 - the in-memory mutant
+    return module
+
+
+def test_every_named_mutant_and_control_is_measured() -> None:
+    assert len({(case, mutant) for case, mutant, _ in MEASURED}) == len(MEASURED)
+    assert {mutant for _, mutant, _ in MEASURED} == set(MUTANTS)
+    assert {case for case, _, _ in MEASURED} == set(CASES)
+    assert all(outcome != CASES[case][1] for case, _, outcome in MEASURED)
+
+
+@pytest.mark.parametrize(
+    ("case", "mutant", "outcome"),
+    [pytest.param(*row, id=f"{row[0]}:{row[1]}") for row in MEASURED],
+)
+def test_named_mutant_measurement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str, mutant: str, outcome: object
+) -> None:
+    # Lessons 46 and 81: the control's runner gives its outcome on the real builder first, then
+    # the stated outcome on the mutant with the same inputs and the same comparison.
+    run, expected = CASES[case]
+    healthy, changed = tmp_path / "healthy", tmp_path / "mutant"
+    healthy.mkdir()
+    changed.mkdir()
+    assert run(healthy, monkeypatch) == expected
+    mutated = _mutant_module(monkeypatch, mutant)
+    # The helpers resolve ``builder`` when called, so the same runner now builds with the mutant.
+    monkeypatch.setitem(globals(), "builder", mutated)
+    assert run(changed, monkeypatch) == outcome

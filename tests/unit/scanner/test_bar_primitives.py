@@ -1,7 +1,8 @@
 """OP7-C knowledge part 1: the closed-bar candle and bar primitives (zero-weight DATA).
 
 NIS-C00 7.0 A (BATCH-3.md 643-652) and W5-P04 (BATCH-5.md 673-686, the merge of VSA-P0 and
-HS1-P01), with CANON E11 winning over W5-P04's 0.5 on a zero range. Hand-computed goldens at every
+HS1-P01), with CANON E11 winning over W5-P04's 0.5 on a zero range and the close class read from
+the close location in use (CLV_TR on a jump bar, CLV otherwise). Hand-computed goldens at every
 boundary of the card numbers, the reference scales from the bars before only, the exact ATR against
 ``risk_stats.wilder_atr``, the data hygiene (warm-up, gap, forming and mixed bars, the clean count
 and its 50-bar rule), a leakage canary and the product against the independent reference
@@ -13,6 +14,13 @@ L(t-1) = 95.
 
 Mutations (listed for the Linux leg, not run here); each must turn the named nodes RED:
 * CLV 0.5 on a zero range (W5-P04 literal instead of CANON E11):
+  test_a_zero_range_bar_has_no_close_location.
+* the close class from the raw CLV on a jump bar (review r3; ``_close_class(clv)`` instead of
+  ``_close_class(close_location)``): test_clv_tr_applies_only_above_a_tenth_of_an_atr_jump,
+  test_the_close_class_reads_clv_tr_on_a_jump_bar[gap-down-clv-high-clv-tr-low],
+  test_the_close_class_reads_clv_tr_on_a_jump_bar[clv-tr-at-0.67],
+  test_the_close_class_reads_clv_tr_on_a_jump_bar[clv-tr-at-0.33].
+* the close location from CLV_TR on a zero-range jump bar (E11 not applied to it):
   test_a_zero_range_bar_has_no_close_location.
 * the evaluated bar inside its own percentile window: every case of test_rng_pct_edges.
 * the evaluated bar inside its own BREF window; BREF over 19 or over 21 bars:
@@ -199,6 +207,7 @@ def test_one_bar_gives_every_primitive_exactly() -> None:
             true_range_down_atr=Fraction(1, 2),
             clv=Fraction(7, 9),
             clv_tr=None,
+            close_location=Fraction(7, 9),
             range_pct=Fraction(0),
             range_class=RangeClass.NARROW,
             close_class=CloseClass.HIGH,
@@ -462,18 +471,25 @@ def test_data_check_above_half_an_atr_jump(prices: Prices, flag: bool) -> None:
     ],
 )
 def test_clv_class_edges(close: str, clv: Fraction, close_class: CloseClass) -> None:
-    """R = 20: CLV = (C - 90) / 20; LOW <= 0.33, HIGH >= 0.67, MID between."""
-    _, _, ranges = _ok(("100", "110", "90", close))
+    """R = 20, opening at C(t-1) = 102 (no jump, so CLV is the close location in use):
+    CLV = (C - 90) / 20; LOW <= 0.33, HIGH >= 0.67, MID between."""
+    _, _, ranges = _ok(("102", "110", "90", close))
     assert ranges.clv == clv
+    assert ranges.clv_tr is None
+    assert ranges.close_location == clv
     assert ranges.close_class is close_class
 
 
 def test_a_zero_range_bar_has_no_close_location() -> None:
-    """CANON E11 wins over W5-P04's 0.5: no CLV, no close class, no NEARHI/NEARLO. The rest is
-    formed: TR 2 against C(t-1) = 102, CLV_TR 0 (|O - C(t-1)| = 2 > 1)."""
+    """CANON E11 wins over W5-P04's 0.5: no CLV, no close location, no close class, no
+    NEARHI/NEARLO. A jump does not give one back: VSA-P0 (BATCH-2.md 'Close location') makes a
+    bar with H = L ZERO_RANGE, and E11 makes that NULL canon-wide, so its measured CLV_TR 0
+    (TR 2 against C(t-1) = 102, |O - C(t-1)| = 2 > 1) is not a close class. The rest is formed.
+    Without a jump (O = C(t-1) = 102) nothing is measured: no CLV_TR either, TR 0."""
     anatomy, classes, ranges = _ok(("100", "100", "100", "100"))
     assert anatomy.bar_range == 0
     assert ranges.clv is None
+    assert ranges.close_location is None
     assert ranges.close_class is None
     assert (classes.near_high, classes.near_low) == (None, None)
     assert classes.sizes == frozenset({CandleSize.SMALL})
@@ -482,21 +498,90 @@ def test_a_zero_range_bar_has_no_close_location() -> None:
     assert ranges.clv_tr == 0
     assert ranges.range_atr == 0
     assert ranges.direction is BarDirection.DOWN
+    _, _, still = _ok(("102", "102", "102", "102"))
+    assert (still.clv, still.clv_tr, still.close_location, still.close_class) == (
+        None,
+        None,
+        None,
+        None,
+    )
+    assert still.true_range_atr == 0
+    assert still.direction is BarDirection.UNCHANGED
 
 
 def test_clv_tr_applies_only_above_a_tenth_of_an_atr_jump() -> None:
     """C(t-1) = 102 is below the bar's low 103: TR = 106 - 102 = 4 (not H - L = 3), TRu = 4,
-    TRd = -1; CLV_TR = (105 - 102) / 4 when |O - C(t-1)| > 0.1 ATRr = 1, else None."""
+    TRd = -1; CLV_TR = (105 - 102) / 4 when |O - C(t-1)| > 0.1 ATRr = 1, else None. The close
+    class reads the location in use: CLV 2/3 (MID) at the edge, CLV_TR 3/4 (HIGH) above it."""
     _, _, at_edge = _ok(("103", "106", "103", "105"))
     assert at_edge.clv_tr is None
     assert at_edge.clv == Fraction(2, 3)
+    assert at_edge.close_location == Fraction(2, 3)
+    assert at_edge.close_class is CloseClass.MID
     _, _, above = _ok(("103.01", "106", "103", "105"))
     assert above.clv_tr == Fraction(3, 4)
     assert above.clv == Fraction(2, 3)
+    assert above.close_location == Fraction(3, 4)
+    assert above.close_class is CloseClass.HIGH
     assert above.true_range_atr == Fraction(2, 5)
     assert above.range_atr == Fraction(3, 10)
     assert above.true_range_up_atr == Fraction(2, 5)
     assert above.true_range_down_atr == Fraction(-1, 10)
+
+
+@pytest.mark.parametrize(
+    ("prices", "clv", "clv_tr", "close_class"),
+    [
+        pytest.param(
+            ("98", "98.5", "97", "98.4"),
+            Fraction(14, 15),
+            Fraction(7, 25),
+            CloseClass.LOW,
+            id="gap-down-clv-high-clv-tr-low",
+        ),
+        pytest.param(
+            ("103.01", "112", "103", "108.7"),
+            Fraction(19, 30),
+            Fraction(67, 100),
+            CloseClass.HIGH,
+            id="clv-tr-at-0.67",
+        ),
+        pytest.param(
+            ("103.01", "112", "103", "108.69"),
+            Fraction(569, 900),
+            Fraction(669, 1000),
+            CloseClass.MID,
+            id="clv-tr-below-0.67",
+        ),
+        pytest.param(
+            ("100.99", "101", "92", "95.3"),
+            Fraction(11, 30),
+            Fraction(33, 100),
+            CloseClass.LOW,
+            id="clv-tr-at-0.33",
+        ),
+        pytest.param(
+            ("100.99", "101", "92", "95.31"),
+            Fraction(331, 900),
+            Fraction(331, 1000),
+            CloseClass.MID,
+            id="clv-tr-above-0.33",
+        ),
+    ],
+)
+def test_the_close_class_reads_clv_tr_on_a_jump_bar(
+    prices: Prices, clv: Fraction, clv_tr: Fraction, close_class: CloseClass
+) -> None:
+    """W5-P04: "CLV_TR ... used whenever |O - C(t-1)| > 0.1 A" (here 1, every bar opens more than
+    1 from C(t-1) = 102), so the close class is the class of CLV_TR, not of the raw CLV.
+    Gap down: TR = 102 - 97 = 5, CLV_TR = 1.4 / 5, CLV = 1.4 / 1.5. Gap up: TR = 112 - 102 = 10,
+    CLV_TR = (C - 102) / 10, CLV = (C - 103) / 9. Gap down to 92 .. 101: TR = 102 - 92 = 10,
+    CLV_TR = (C - 92) / 10, CLV = (C - 92) / 9."""
+    _, _, ranges = _ok(prices)
+    assert ranges.clv == clv
+    assert ranges.clv_tr == clv_tr
+    assert ranges.close_location == clv_tr
+    assert ranges.close_class is close_class
 
 
 def _width(width: int) -> Prices:

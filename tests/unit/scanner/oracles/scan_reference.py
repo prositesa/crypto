@@ -329,8 +329,9 @@ def reference_donchian(bars: Sequence[RefBar], timeframe: str, evaluated_open_ms
 #   * the evaluated bar needs itself and 21 clean predecessors: the 20 window bars and the bar whose
 #     close the oldest window bar's true range reads;
 #   * rng_pct is the percentile rank (number below + half the number equal) / 20;
-#   * a zero ATRr or BREF gives no size class and no shape; a zero range no CLV, close class,
-#     NEARHI or NEARLO; a zero ATRr no value in ATR units; a zero volume no net;
+#   * a zero ATRr or BREF gives no size class and no shape; a zero range no CLV, close location,
+#     close class, NEARHI or NEARLO (its CLV_TR is still measured on a jump); a zero ATRr no value
+#     in ATR units; a zero volume no net;
 #   * the state is UNKNOWN unless that span is clean, INSUFFICIENT when the clean run reaches the
 #     oldest bar of the input (warm-up); a clean bar is the only bar at its time, a closed TRADE bar
 #     of the timeframe and the evaluated symbol, with no other bar opening between it and the next.
@@ -343,8 +344,8 @@ PRIMITIVE_KEYS: Final = (
     "bar_range", "body", "upper_shadow", "lower_shadow", "top", "bottom", "mid", "colour",
     "atr_ref", "body_ref", "sizes", "shapes", "near_high", "near_low", "eq_tolerance", "eps_o",
     "buf", "data_check", "range_atr", "true_range_atr", "true_range_up_atr",
-    "true_range_down_atr", "clv", "clv_tr", "range_pct", "range_class", "close_class", "outside",
-    "inside", "direction", "taker_net",
+    "true_range_down_atr", "clv", "clv_tr", "close_location", "range_pct", "range_class",
+    "close_class", "outside", "inside", "direction", "taker_net",
 )  # fmt: skip
 """The measured values of one bar (all None unless the state is OK)."""
 
@@ -471,18 +472,18 @@ def _in_atr(distance: Fraction, atr: Fraction) -> Fraction | None:
     return None if atr == 0 else distance / atr
 
 
-def _classes(pct: Fraction, clv: Fraction | None) -> tuple[str, str | None]:
-    """(range class, close class) from rng_pct and CLV."""
+def _classes(pct: Fraction, location: Fraction | None) -> tuple[str, str | None]:
+    """(range class, close class) from rng_pct and the close location in use."""
     range_class = "NORMAL"
     if pct <= Fraction(1, 5):
         range_class = "NARROW"
     elif pct >= Fraction(4, 5):
         range_class = "WIDE"
-    if clv is None:
+    if location is None:
         return range_class, None
-    if clv <= Fraction(33, 100):
+    if location <= Fraction(33, 100):
         return range_class, "LOW"
-    if clv >= Fraction(67, 100):
+    if location >= Fraction(67, 100):
         return range_class, "HIGH"
     return range_class, "MID"
 
@@ -497,7 +498,14 @@ def _w5_p04(
     pct = (below + Fraction(equal, 2)) / PRIMITIVE_LOOKBACK
     clv = (bar.close - bar.low) / rng if rng != 0 else None
     jump = abs(bar.open - prior.close) > atr / 10
-    range_class, close_class = _classes(pct, clv)
+    clv_tr = (bar.close - min(bar.low, prior.close)) / tr if jump else None
+    # BATCH-5.md 6.4: "CLV_TR ... used whenever |O - C_{t-1}| > 0.1 A", and the close class reads
+    # the location in use; CANON E11 with BATCH-2.md VSA-P0: a bar with H = L is ZERO_RANGE and has
+    # no close location at all (NULL), whatever CLV_TR would measure.
+    location = None
+    if rng != 0:
+        location = clv_tr if jump else clv
+    range_class, close_class = _classes(pct, location)
     direction = "UNCHANGED"
     if bar.close != prior.close:
         direction = "UP" if bar.close > prior.close else "DOWN"
@@ -507,7 +515,8 @@ def _w5_p04(
         "true_range_up_atr": _in_atr(bar.high - prior.close, atr),
         "true_range_down_atr": _in_atr(prior.close - bar.low, atr),
         "clv": clv,
-        "clv_tr": (bar.close - min(bar.low, prior.close)) / tr if jump else None,
+        "clv_tr": clv_tr,
+        "close_location": location,
         "range_pct": pct,
         "range_class": range_class,
         "close_class": close_class,

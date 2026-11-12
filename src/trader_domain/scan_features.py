@@ -86,13 +86,15 @@ BOT, M, colour), its reference scales from the bars before it only (ATRr, Wilder
 the median body of the 20 bars before), size classes, NEARHI/NEARLO, the EQ tolerance, eps_o, buf,
 the shared shapes and the 0.5 ATRr data-check flag; and the W5-P04 primitives (the merge of VSA-P0
 and HS1-P01) in ATR or percent units: rng, TR, TRu, TRd, CLV, CLV_TR, rng_pct with its class, the
-close class, OUTSIDE/INSIDE, the direction and the taker net. CANON E11 wins over W5-P04's 0.5: a
-zero range gives no CLV. Data hygiene: UNKNOWN when the bar or its reference window is not clean,
-INSUFFICIENT in the warm-up, and the count of clean bars for the 50-bar entry rule. Every
-threshold is a ``Final`` constant of version ``BAR_PRIMITIVES_VERSION``, frozen before any backtest
-(NIS-C00). Not here, on purpose: relative volume (RV, VREF: CANON E12 R1, NIS-C00 VREF and W5-P02
-name three different baselines; the lead's PLAN record decides), ``open_loc`` (REJECT, W5P2-84),
-the TA-Lib reference arm (a new dependency) and every candle pattern (Lab).
+close location in use (CLV_TR on a bar opening more than 0.1 ATRr from the close before, CLV
+otherwise) with its class, OUTSIDE/INSIDE, the direction and the taker net. CANON E11 wins over
+W5-P04's 0.5: a zero range gives no CLV and no close location. Data hygiene: UNKNOWN when the
+bar or its reference window is not clean, INSUFFICIENT in the warm-up, and the count of clean
+bars for the 50-bar entry rule. Every threshold is a ``Final`` constant of version
+``BAR_PRIMITIVES_VERSION``, frozen before any backtest (NIS-C00). Not here, on purpose: relative
+volume (RV, VREF: CANON E12 R1, NIS-C00 VREF and W5-P02 name three different baselines; the
+lead's PLAN record decides), ``open_loc`` (REJECT, W5P2-84), the TA-Lib reference arm (a new
+dependency) and every candle pattern (Lab).
 
 Cross-section: ``market_breadth`` (the share of rising ``r_15m`` among the pairs given, CIQ-REG-04,
 the S10 BREADTH input). Scan rows: ``merge_features`` carries every symbol that did not change with
@@ -119,8 +121,9 @@ Filled in: Phase 10 Lane E (task OP7, L0 part), 2026-10-23. Not here (stated in 
     (PLN-3). OP7-C (S5 producer): ``donchian_break``, PLAN LR-2 S5 and LR-10 item 2. OP7-C
     knowledge part 1: ``bar_primitives`` (PLAN OP7 Behaviour on the REQ-10-25 ADOPT cards;
     .cache/knowledge/BATCH-3.md 7.0 A and the NIS-C00 row, BATCH-5.md 6.4 W5-P04, BATCH-2.md
-    VSA-P0 and HS1-P01, CANON.md E11 and E12), and the r2b ordering refusal of donchian_break.
-    The other REQ-10-25 cards stay in the hand-off.
+    VSA-P0 and HS1-P01, CANON.md E11 and E12), and the r2b ordering refusal of donchian_break;
+    review r3: the close class reads the close location in use (CLV_TR on a jump bar), not the
+    raw CLV. The other REQ-10-25 cards stay in the hand-off.
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -1779,9 +1782,10 @@ RANGE_NARROW_PCT: Final = Fraction("0.2")
 RANGE_WIDE_PCT: Final = Fraction("0.8")
 """W5-P04: rng_pct WIDE at least 0.8."""
 CLOSE_LOW_CLV: Final = Fraction("0.33")
-"""W5-P04: close LOW when CLV <= 0.33, HIGH when CLV >= 0.67, MID otherwise."""
+"""W5-P04: close LOW when the close location in use (CLV, or CLV_TR on a jump bar) is at most
+0.33, HIGH when it is at least 0.67, MID otherwise."""
 CLOSE_HIGH_CLV: Final = Fraction("0.67")
-"""W5-P04: close HIGH when CLV >= 0.67."""
+"""W5-P04: close HIGH when the close location in use is at least 0.67."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -1827,9 +1831,13 @@ class BarRanges:
 
     ``true_range_up_atr`` (TRu = H - C_(t-1)) and ``true_range_down_atr`` (TRd = C_(t-1) - L) are
     both given and keep their sign; the caller picks the one of its context. The ATR-unit values
-    are None when ATRr is zero; ``clv`` (and so ``close_class``) is None on a zero range (CANON
-    E11 wins over W5-P04's 0.5); ``clv_tr`` is None unless |O - C_(t-1)| > 0.1 A; ``taker_net``
-    (2 x taker-buy base volume / base volume - 1) is None on a zero volume.
+    are None when ATRr is zero; ``clv`` is None on a zero range (CANON E11 wins over W5-P04's
+    0.5); ``clv_tr`` is None unless |O - C_(t-1)| > 0.1 A. ``close_location`` is the one W5-P04
+    uses ("CLV_TR ... used whenever |O - C_(t-1)| > 0.1 A"): ``clv_tr`` on such a jump bar,
+    ``clv`` on any other, and None on a zero range even where ``clv_tr`` is measured (CANON E11
+    and VSA-P0's ZERO_RANGE: a zero-range bar has no close location and holds back every rule
+    over it); ``close_class`` is the class of ``close_location``. ``taker_net`` (2 x taker-buy
+    base volume / base volume - 1) is None on a zero volume.
     """
 
     range_atr: Fraction | None
@@ -1838,6 +1846,7 @@ class BarRanges:
     true_range_down_atr: Fraction | None
     clv: Fraction | None
     clv_tr: Fraction | None
+    close_location: Fraction | None
     range_pct: Fraction
     range_class: RangeClass
     close_class: CloseClass | None
@@ -2075,6 +2084,9 @@ def _bar_ranges(
     if abs(bar.open_price - previous.close) > CLV_TR_JUMP_ATR * atr:
         # |O - C_(t-1)| > 0 here, and the true range spans both, so it is above zero.
         clv_tr = (bar.close - min(bar.low, previous.close)) / true_range
+    # W5-P04: CLV_TR is the close location in use on a jump bar, CLV on any other; a zero range
+    # (clv None) has none at all, even where CLV_TR is measured (CANON E11, VSA-P0 ZERO_RANGE).
+    close_location = clv if clv is None or clv_tr is None else clv_tr
     range_pct = _range_pct(true_range, window_ranges)
     volume, taker_buy = flow
     return BarRanges(
@@ -2084,9 +2096,10 @@ def _bar_ranges(
         true_range_down_atr=_per_atr(previous.close - bar.low, atr),
         clv=clv,
         clv_tr=clv_tr,
+        close_location=close_location,
         range_pct=range_pct,
         range_class=_range_class(range_pct),
-        close_class=None if clv is None else _close_class(clv),
+        close_class=None if close_location is None else _close_class(close_location),
         outside=bar.high > previous.high and bar.low < previous.low,
         inside=bar.high <= previous.high and bar.low >= previous.low,
         direction=_bar_direction(bar.close, previous.close),

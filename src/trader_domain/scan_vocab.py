@@ -292,13 +292,14 @@ class RangeClass(StrEnum):
 
 
 class CloseClass(StrEnum):
-    """W5-P04: where the bar closes in its range (CLV)."""
+    """W5-P04: where the bar closes, from the close location in use (CLV_TR on a jump bar, CLV
+    otherwise)."""
 
     LOW = "LOW"
-    """CLV at most 0.33."""
+    """Close location at most 0.33."""
     MID = "MID"
     HIGH = "HIGH"
-    """CLV at least 0.67."""
+    """Close location at least 0.67."""
 
 
 class BarDirection(StrEnum):

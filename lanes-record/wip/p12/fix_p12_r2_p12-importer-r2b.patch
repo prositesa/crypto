@@ -1,4 +1,29 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
+From 34b9720ec5f29b381e1c12b0d6b79f4698ccc6cf Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 19:21:31 +0300
+Subject: [PATCH] labdata importer: chunk encoding refusal is a typed
+ ROWS_INVALID refusal
+
+Measured cause (review probe and local mutant): with the target ChunkSpec
+price_scale set to Decimal 7, chunk.canonical_bytes() raised a raw
+ValueError "candle value is off its explicit scale or exceeds signed int64"
+outside every try, so import_file escaped the ImportRefusedError contract.
+canonical_bytes, the digest/compress and the ImportRecord/ManifestFile
+construction now sit under the ROWS_INVALID refusal (pydantic validation
+errors are ValueError too); the disk check and sink writes stay after it.
+
+New test: target price_scale 7 and 1000 that the synthetic rows do not fit
+must raise ImportRefusedError(ROWS_INVALID) with an empty sink and no
+discard. Mutant (previous importer.py): both cases RED with the untyped
+ValueError above. Host (Windows): tests/unit/lab/test_importer.py 51 passed;
+ruff check/format clean.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader/labdata/importer.py  | 44 ++++++++++++++++++---------------
+ tests/unit/lab/test_importer.py |  6 +++++
+ 2 files changed, 30 insertions(+), 20 deletions(-)
+
 diff --git a/src/trader/labdata/importer.py b/src/trader/labdata/importer.py
 index 9957b97d5..e7575822c 100644
 --- a/src/trader/labdata/importer.py
@@ -71,9 +96,12 @@ index a91175fcd..9222faac3 100644
  def test_untyped_target_is_refused() -> None:
      _refused(_rig(target={"spec": _spec(), "disk_kind": KIND}), RefusalReason.TARGET_INVALID)
  
-diff --git a/tmp06ud4d5s b/tmp06ud4d5s
+-- 
+2.56.0.windows.3
+
+diff --git a/tmpbchob6ib b/tmpbchob6ib
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpxy_d_o00 b/tmpxy_d_o00
+diff --git a/tmpmrasqwh4 b/tmpmrasqwh4
 new file mode 100644
 index 000000000..e69de29bb

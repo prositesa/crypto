@@ -895,6 +895,36 @@
    "Focused Docker legs A/B for the 3 affected paths were not run (no Docker for this agent)."
   ]
  },
+ "review:p11:r2:p11-campaign-paths-r2d": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_campaign_paths.py",
+    "issue": "Line 252: `assert all(event.label == LIQUIDATION_PATH for event in liquidation_path_events(LONG, ()))` runs over an empty tuple, so it is always true and checks nothing. The label is never compared with the literal \"LIQUIDATION_PATH\" anywhere else either. The goldens build their expected reports with the same default label, so a mutant that renames the LIQUIDATION_PATH constant or the default label stays GREEN.",
+    "fix": "Assert the label on a non-empty report from golden_long_check, for example `liquidation_path_events(LONG, rows)[0].label == \"LIQUIDATION_PATH\"` against the literal string. Then drop the empty-tuple assertion."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_campaign.py",
+    "issue": "liquidation_path_events checks only the strict half of PM-1 (LP < S < mark). PLAN line 1937 and manage_eval.stop_beyond_liquidation also require the stop to lie beyond the liquidation price by at least the P4 buffer. The slice's goal text defines the check as the strict form, so this matches the task. Still, a stop that sits between LP and LP + buffer is never reported. The cascade covers this only indirectly, because its golden pins the restored stops at 98.20 and 98.60.",
+    "fix": "Either add an optional buffer argument and a STOP_WITHIN_BUFFER breach that reuses manage_eval.stop_beyond_liquidation, or state in the module docstring that the buffer half is left to manage_eval's own tests, so a reader does not take OP18 acceptance to cover it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_campaign_paths.py",
+    "issue": "No mutant shows the 'reduce/close is never blocked' check (exits_blocked == 0, plus the risk-call/execution-call equality) turning RED. The _Risk double from test_manager_runtime approves by default (reject=False), so the check can only catch the manager dropping an exit step. It is never exercised with a rejection. The only mutant in this file targets the liquidation rule (lesson 81/46: every new control shows one mutant that turns it RED).",
+    "fix": "Add a mutant, for example a patched manager path that drops CLOSE/REDUCE commands before execution, or risk.reject=True for the exit. Show that the cascade's blocked or equality assertion fails under it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_campaign_paths.py",
+    "issue": "The test imports the private helpers _runtime and _trade from another test module (tests/unit/position/test_manager_runtime.py) rather than from tests/unit/position/support.py. If that module renames or reshapes its private helpers, this file breaks without the change showing up as a shared-fixture change.",
+    "fix": "Move _runtime/_trade, or thin public wrappers of them, into tests/unit/position/support.py when that file's owner allows it. Otherwise record the dependency in the module docstring."
+   }
+  ],
+  "tests_rerun": "The import-origin proof points into the worktree: trader.__file__ = C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_4816961f-339-14\\src\\trader\\__init__.py. Running tests/unit/position/test_campaign_paths.py and tests/unit/position/test_manager_scenarios.py on HEAD 57122368c gave 37 passed in 16.47s. The pre-gate against base 8f1bd405e is GREEN (static), and its affected set is tests/architecture plus test_campaign_paths.py. A host (Windows) run of tests/architecture gave 7 failed, 1112 passed, 130 errors (the errors are Windows PermissionError and environment errors). The failures I inspected name trader.labdata, trader.positions, and PLN-5 TradeIntent in positions/manager.py. None of them involve manage_campaign or the new test file, so they are host or pre-existing failures outside this slice. The Linux focused leg with a receipt is still needed from a detached worktree."
+ },
  "fix:p11:r2:p11-review-v1-r2b": {
   "branch": "claude/p11-review-v1-r2b",
   "head_sha": "4f80e225e8cf53a7280a4b50b69cb7117d5a7794",
@@ -909,5 +939,41 @@
   "blockers": [
    "The focused x86 Docker legs A and B on tests/architecture and tests/unit/position/test_review_v1.py, which the pre-gate prints, were not run (no Docker in this task). They must run from a detached worktree at 4f80e225e with a receipt."
   ]
+ },
+ "rereview:p11:r2:p11-facts-assembly-r2a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_position_properties.py",
+    "issue": "The slice asked for the measured wall time of test_position_properties.py at the dev profile against the 3 s budget. The author summary does not report it. I measured it at HYPOTHESIS_PROFILE=dev on this head: the file's test call times add up to about 6.1 s (pp8 0.89, pp1 0.87, pp4 0.72, pp7 0.69, pp2/pp5 0.69, pp3 0.64, pp4-ladder 0.60, pp3/pp4 0.54, pp6 0.52). That is over the 3 s budget. The new bound PP-1 adds 0.85 s. The file itself is unchanged by this slice, so the overrun was already there.",
+    "fix": "Report the measured numbers and the overrun in HANDOFF or the PR body. Do not change the profile or the example counts to fit the budget."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_facts_assembly.py",
+    "issue": "test_mutant_a_spot_segment_turns_the_derivatives_pin_red mutates only the literal input of the _only_derivatives helper, not any subject. It proves the set comparison works, nothing more. The real protection is the equality pin of ContractVenue against the hand-written DERIVATIVES_SEGMENTS, which would go RED if a SPOT member were added.",
+    "fix": "Optional: drop the input-only 'mutant', or monkeypatch a fake enum in place of ContractVenue so the control mutates the consumed enumeration."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_facts_assembly.py",
+    "issue": "FUNDING_ROWS carry a side column that is always LONG and is deleted in each test. Neither the funding golden nor the end-to-end manager case covers the SHORT recompute direction. The SHORT recompute is covered only by the hypothesis property in test_position_properties_bound.py.",
+    "fix": "Optional: add a SHORT funding row with a hand-computed price, or remove the dead side parameter."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_facts.py",
+    "issue": "FactsUnknown.__post_init__ type-checks the liquidation reading. It does not type-check cluster, and it does not check that the reasons agree with the carried reading and cluster. Example: reasons=(LIQUIDATION_NONE,) with a reading that has PRICE facts, or a cluster reason with a ClusterBinding, is accepted. The assembler always builds consistent values, but the dataclass can be built directly.",
+    "fix": "Optional: require cluster to be ClusterBinding or ClusterUnknown. Require that a LIQUIDATION_* reason is present exactly when liquidation.facts is None and matches LIQUIDATION_REASON[status], and that a CLUSTER_* reason is present exactly when cluster is ClusterUnknown and matches CLUSTER_REASON."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_facts_assembly.py",
+    "issue": "The tests import private helpers (_inputs, _runtime, _trade) from other test modules (test_liquidation_binding, test_manager_runtime). If those helpers change, this file breaks with them. None of the imported names start with test_, so nothing is collected twice.",
+    "fix": "Optional: move the shared builders into tests/unit/position/support.py through that file's owner."
+   }
+  ],
+  "tests_rerun": "Import-origin proof: trader.__file__ resolves to C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_4816961f-339-17\\src\\trader\\__init__.py (HEAD a95e552dead04da0ed07b78b5cce6c0da46b56fd). The 6 named test paths at the default dev profile: 175 passed in 44.86s. Pre-gate with --base 8f1bd405e: GREEN (static). Affected set: tests/architecture, test_facts_assembly.py, test_position_properties_bound.py; I did not run the focused receipt leg. Diff scope: only the 3 owned new files. At HYPOTHESIS_PROFILE=dev, test_position_properties.py plus test_position_properties_bound.py: 11 passed in 14.95s. The calls in test_position_properties.py add up to about 6.1 s, over the 3 s budget (the file is unchanged by this slice), and the bound PP-1 takes 0.85 s. The round-1 MAJOR (NoMargin.CASH fail-open) is fixed: margin must be MarginInputs, which is consistent with the AMENDMENT 7 ISOLATED-only docstring in manage_liquidation.py. The refusal control's _cash_open mutant goes RED (DID NOT RAISE)."
  }
 }

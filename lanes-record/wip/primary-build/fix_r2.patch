@@ -1,16 +1,17 @@
 # ---- uncommitted tracked changes (git diff HEAD) ----
 diff --git a/src/trader/store/repos/paper_risk.py b/src/trader/store/repos/paper_risk.py
-index 1ea9fbde8..40c42d4f7 100644
+index 1ea9fbde8..693ca118c 100644
 --- a/src/trader/store/repos/paper_risk.py
 +++ b/src/trader/store/repos/paper_risk.py
-@@ -1016,7 +1016,6 @@ def _step_reservation(
-             and item.binding is not None
-             and item.binding.book is RiskBook.PAPER
-             and item.binding.key == order.key
--            and item.binding.client_order_id == order.client_id
-             and item.binding.trade_ref == item.spec.original.trade_ref
-         )
-     )
+@@ -1092,7 +1092,7 @@ def _reservation_discharge(
+         return "H1_TERMINAL_IN_PUBLICATION", cumulative
+     if effect.kind is not EffectKind.RELEASE_RESERVATION:
+         return "PAPER_PRIMARY_EFFECT_KIND_UNSUPPORTED"
+-    if not released or cumulative != 0 or effect.quantity is not None:
++    if not released or effect.quantity is not None:
+         return "PAPER_PRIMARY_EFFECT_RELEASE_RESERVATION_NOT_COMMITTED"
+     return "H1_TERMINAL_IN_PUBLICATION", cumulative
+ 
 diff --git a/tests/unit/service/test_native_paper_primary_effect_receiver.py b/tests/unit/service/test_native_paper_primary_effect_receiver.py
 index 59b846366..1fc0c9975 100644
 --- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
@@ -481,3 +482,9 @@ index 68e3d27c8..7e22b25ea 100644
  def test_reservation_effect_needs_its_own_applied_step(
      model: _Model, monkeypatch: pytest.MonkeyPatch
  ) -> None:
+diff --git a/tmp2nwzxkoy b/tmp2nwzxkoy
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmpevk4jtfp b/tmpevk4jtfp
+new file mode 100644
+index 000000000..e69de29bb

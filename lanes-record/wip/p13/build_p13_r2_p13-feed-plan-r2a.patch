@@ -541,9 +541,9 @@ index 000000000..af3090036
 +def test_chunking_refuses_what_is_not_a_tuple_of_pairs(pairs: object) -> None:
 +    with pytest.raises(ValueError, match=r"chunk_control_params|symbol"):
 +        chunk_control_params(pairs)  # type: ignore[arg-type]
-diff --git a/tmp3io4q7tb b/tmp3io4q7tb
+diff --git a/tmp52394dgn b/tmp52394dgn
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpf5y8evrx b/tmpf5y8evrx
+diff --git a/tmpr7mulmo3 b/tmpr7mulmo3
 new file mode 100644
 index 000000000..e69de29bb

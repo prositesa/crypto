@@ -1,6 +1,6 @@
 diff --git a/src/trader_domain/paper_twin.py b/src/trader_domain/paper_twin.py
 new file mode 100644
-index 000000000..dc08afe08
+index 000000000..c6c78f0c9
 --- /dev/null
 +++ b/src/trader_domain/paper_twin.py
 @@ -0,0 +1,95 @@
@@ -25,7 +25,7 @@ index 000000000..dc08afe08
 +from trader_domain.risk_intent import IntentKey, RiskBook, trade_intent_id
 +
 +_INTENT_ID_RE: Final = re.compile(r"^ti_[0-9A-HJKMNP-TV-Z]{26}$")
-+"""The shape of a ``trade_intent_id`` (the same pattern as ``risk_records`` and ``risk_verdict``)."""
++"""The shape of a ``trade_intent_id`` (the pattern of ``risk_records`` and ``risk_verdict``)."""
 +
 +
 +def paper_twin_key(live_key: IntentKey) -> IntentKey:
@@ -101,7 +101,7 @@ index 000000000..dc08afe08
 +    return cross + shared
 diff --git a/src/trader_domain/phase13_exit.py b/src/trader_domain/phase13_exit.py
 new file mode 100644
-index 000000000..8f06688df
+index 000000000..a7c6535c3
 --- /dev/null
 +++ b/src/trader_domain/phase13_exit.py
 @@ -0,0 +1,213 @@
@@ -276,7 +276,7 @@ index 000000000..8f06688df
 +    return _MET if count == 0 else _NOT_MET
 +
 +
-+def _true(flag: bool | None) -> _Outcome:
++def _true(*, flag: bool | None) -> _Outcome:
 +    if flag is None:
 +        return _NOT_MEASURED
 +    return _MET if flag else _NOT_MET
@@ -308,10 +308,10 @@ index 000000000..8f06688df
 +        ExitKey.SHADOW_ORDER_CREATING_REQUESTS: _zero(facts.shadow_order_creating_requests),
 +        ExitKey.PAPER_TO_ACCOUNT_PATHS: _zero(facts.paper_to_account_paths),
 +        ExitKey.TWIN_COLLISIONS: _zero(facts.twin_collisions),
-+        ExitKey.GAP_REPLAY_GOLDENS_GREEN: _true(facts.gap_replay_goldens_green),
++        ExitKey.GAP_REPLAY_GOLDENS_GREEN: _true(flag=facts.gap_replay_goldens_green),
 +        ExitKey.CALIBRATION_LABELS_PRESENT: _labels(facts),
-+        ExitKey.READINESS_COMPUTED: _true(facts.readiness_computed),
-+        ExitKey.VOID_SOAK_ABSENT: _true(facts.void_soak_absent),
++        ExitKey.READINESS_COMPUTED: _true(flag=facts.readiness_computed),
++        ExitKey.VOID_SOAK_ABSENT: _true(flag=facts.void_soak_absent),
 +    }
 +    items = tuple(
 +        ExitItemResult(key=key, status=outcomes[key][0], reason=outcomes[key][1])
@@ -320,10 +320,10 @@ index 000000000..8f06688df
 +    return Phase13ExitVerdict(items=items, overall=overall_exit_status(items))
 diff --git a/tests/unit/domain/test_paper_twin.py b/tests/unit/domain/test_paper_twin.py
 new file mode 100644
-index 000000000..6105a13b3
+index 000000000..af2d6a083
 --- /dev/null
 +++ b/tests/unit/domain/test_paper_twin.py
-@@ -0,0 +1,149 @@
+@@ -0,0 +1,151 @@
 +"""BT21d: the PAPER twin of a LIVE intent (HO13-05) and the twin collision counter.
 +
 +The twin id is pinned by an independent ``canonical_json.content_id`` computation over the GLOSSARY
@@ -331,7 +331,7 @@ index 000000000..6105a13b3
 +twin that kept the LIVE book (or a changed id formula) is caught.
 +"""
 +
-+from typing import Final
++from typing import Any, Final
 +
 +import pytest
 +from pydantic import ValidationError
@@ -359,7 +359,8 @@ index 000000000..6105a13b3
 +
 +
 +def _key(book: RiskBook = RiskBook.LIVE, **changes: object) -> IntentKey:
-+    return IntentKey(**{**_FIELDS, "book": book, **changes})
++    fields: dict[str, Any] = {**_FIELDS, "book": book, **changes}
++    return IntentKey(**fields)
 +
 +
 +def _independent_id(book: str) -> str:
@@ -418,7 +419,8 @@ index 000000000..6105a13b3
 +
 +
 +def test_twin_revalidates_through_the_constructor() -> None:
-+    forged = IntentKey.model_construct(**{**_FIELDS, "book": RiskBook.LIVE, "leg": -1})
++    fields: dict[str, Any] = {**_FIELDS, "book": RiskBook.LIVE, "leg": -1}
++    forged = IntentKey.model_construct(**fields)
 +    with pytest.raises(ValidationError):
 +        paper_twin_key(forged)
 +
@@ -475,10 +477,10 @@ index 000000000..6105a13b3
 +        count_twin_collisions([(_id(1), _id(2))])  # type: ignore[list-item]
 diff --git a/tests/unit/domain/test_phase13_exit.py b/tests/unit/domain/test_phase13_exit.py
 new file mode 100644
-index 000000000..0c28f56a7
+index 000000000..2fe23ae45
 --- /dev/null
 +++ b/tests/unit/domain/test_phase13_exit.py
-@@ -0,0 +1,186 @@
+@@ -0,0 +1,189 @@
 +"""BT22a: the Phase 13 exit-key evaluator.
 +
 +Every expectation is a literal (the key names and their order are spelled out here, not read from
@@ -487,7 +489,7 @@ index 000000000..0c28f56a7
 +"""
 +
 +from dataclasses import replace
-+from typing import Final
++from typing import Any, Final
 +
 +import pytest
 +
@@ -532,6 +534,11 @@ index 000000000..0c28f56a7
 +_NONE: Final = Phase13ExitFacts(*([None] * 9))
 +
 +
++def _with(field: str, *, value: object) -> Phase13ExitFacts:
++    changes: dict[str, Any] = {field: value}
++    return replace(_ALL_PASS, **changes)
++
++
 +def _statuses(facts: Phase13ExitFacts) -> dict[str, ReadinessStatus]:
 +    return {result.key.value: result.status for result in evaluate_exit(facts).items}
 +
@@ -555,8 +562,8 @@ index 000000000..0c28f56a7
 +
 +@pytest.mark.parametrize("key", _COUNT_KEYS)
 +def test_count_boundary_zero_passes_one_fails(key: str) -> None:
-+    at_zero = replace(_ALL_PASS, **{key: 0})
-+    at_one = replace(_ALL_PASS, **{key: 1})
++    at_zero = _with(key, value=0)
++    at_one = _with(key, value=1)
 +    assert _only(at_zero, key) == (PASS, ExitReason.MET)
 +    assert evaluate_exit(at_zero).overall is PASS
 +    assert _only(at_one, key) == (FAIL, ExitReason.NOT_MET)
@@ -566,15 +573,15 @@ index 000000000..0c28f56a7
 +
 +@pytest.mark.parametrize("key", _BOOL_KEYS)
 +def test_bool_keys(key: str) -> None:
-+    assert _only(replace(_ALL_PASS, **{key: True}), key) == (PASS, ExitReason.MET)
-+    failed = replace(_ALL_PASS, **{key: False})
++    assert _only(_with(key, value=True), key) == (PASS, ExitReason.MET)
++    failed = _with(key, value=False)
 +    assert _only(failed, key) == (FAIL, ExitReason.NOT_MET)
 +    assert evaluate_exit(failed).overall is FAIL
 +
 +
 +@pytest.mark.parametrize("key", [*_COUNT_KEYS, *_BOOL_KEYS])
 +def test_unknown_propagates_and_never_passes(key: str) -> None:
-+    facts = replace(_ALL_PASS, **{key: None})
++    facts = _with(key, value=None)
 +    assert _only(facts, key) == (UNKNOWN, ExitReason.NOT_MEASURED)
 +    assert evaluate_exit(facts).overall is UNKNOWN
 +
@@ -613,20 +620,18 @@ index 000000000..0c28f56a7
 +    assert _only(replace(_ALL_PASS, paper_rows_total=1), key) == (PASS, ExitReason.MET)
 +
 +
-+@pytest.mark.parametrize(
-+    "field", [*_COUNT_KEYS, "paper_rows_total", "paper_rows_unlabelled"]
-+)
++@pytest.mark.parametrize("field", [*_COUNT_KEYS, "paper_rows_total", "paper_rows_unlabelled"])
 +@pytest.mark.parametrize("value", [True, False, -1, 1.0, "0"])
 +def test_counts_refuse_bool_negative_and_non_int(field: str, value: object) -> None:
 +    with pytest.raises(ValueError, match=field):
-+        replace(_ALL_PASS, **{field: value})
++        _with(field, value=value)
 +
 +
 +@pytest.mark.parametrize("field", _BOOL_KEYS)
 +@pytest.mark.parametrize("value", [0, 1, "True"])
 +def test_flags_refuse_non_bool(field: str, value: object) -> None:
 +    with pytest.raises(ValueError, match=field):
-+        replace(_ALL_PASS, **{field: value})
++        _with(field, value=value)
 +
 +
 +def test_unlabelled_above_total_is_refused() -> None:
@@ -665,9 +670,9 @@ index 000000000..0c28f56a7
 +    )
 +    with pytest.raises(ValueError, match="reason does not belong"):
 +        Phase13ExitVerdict(items=unknown_as_pass, overall=PASS)
-diff --git a/tmpdpx621t0 b/tmpdpx621t0
+diff --git a/tmpm15qqhe0 b/tmpm15qqhe0
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpox33cpmq b/tmpox33cpmq
+diff --git a/tmpotnu2v18 b/tmpotnu2v18
 new file mode 100644
 index 000000000..e69de29bb

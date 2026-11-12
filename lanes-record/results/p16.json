@@ -803,6 +803,36 @@
   ],
   "tests_rerun": "HEAD is 33b3c2850b3d2e39c2ca032126d56ef3ff875eb7, as expected; the diff is 3 files.\n- Import origin: trader and trader_domain.promo_stage both load from the review worktree.\n- Focused tests: pytest tests/unit/promo/test_promo_stage.py gave 96 passed in 4.88s.\n- Pre-gate: GREEN (static) against base 8e709fbb4; affected set is tests/architecture plus tests/unit/promo/test_promo_stage.py.\n- Architecture on the Windows host: not proven here.\n  - The full tests/architecture run was killed by its 900 s timeout with no summary line.\n  - Partial runs had no FAILED tests; every non-pass was an ERROR from a Windows host PermissionError on the basetemp directory. test_import_contracts.py gave 134 passed and 98 such errors.\n  - The focused Linux leg (run_with_receipt pytest --leg A on tests/architecture plus this test) still has to run from a detached worktree.\n- Spec sources checked: r1b promo_pin STAGES (identical tuple) and its action order (PAPER, ONE_RUNG); r1c DemotionAction (NONE/THROTTLE/OFF, separate m_state semantics, no clash); LR-26 and LR 8.5; PLAN 5.9; LE13 tests."
  },
+ "review:p16:r2:p16-gate-criteria-r2b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_criteria.py",
+    "issue": "GateEvidence keeps the caller's `lab` mapping by reference. The frozen dataclass validates it once in __post_init__ and never copies it, so a later mutation slips past the type check. Probe: a dict of valid Decimals, then lab['dsr_min'] = '5' after construction. evaluate_gate then graded dsr_min PASSED, because _observed calls Decimal('5') on the string. The default_factory is MappingProxyType, which shows the field was meant to be immutable.",
+    "fix": "In __post_init__, copy the validated mapping into a MappingProxyType (object.__setattr__(self, 'lab', MappingProxyType(dict(self.lab)))). Add a test that mutates the source dict after construction."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_criteria.py",
+    "issue": "A policy value that overflows the exact context is refused with the wrong code. In _effective_bound, the min_days bound times DAY_NS is computed inside _rows. For example, promo.gate.paper_to_shadow.min_days = 1E+999990 gives GateRefusal.INEXACT with key None. The promo_gate convention is SYS.POLICY_INCOMPLETE naming the key when a policy key causes the failure, and this module's own docstring says the same. This refusal comes only after the policy has been read and dwell has been checked.",
+    "fix": "Convert days to ns in _gate_policy, or catch the exception there, and refuse with POLICY_INCOMPLETE naming the key. Alternatively, bound the COUNT domain for min_days."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_criteria.py",
+    "issue": "Some domains are looser than the quantities they hold. baseline_p, pbo_max and mc_drawdown_pctl_fraction are NONNEGATIVE with no upper limit of 1. wf_positive_window_fraction, param_stability_ratio and wf_degradation_ratio are ANY, so they accept negatives and values above 1. Probe: require.baseline_p = 7 is accepted as a policy value. With these values a nonsensical policy is graded and not refused as SYS.POLICY_INCOMPLETE.",
+    "fix": "Add a FRACTION domain [0,1] for the probability and fraction items, keeping the r1b register directions, and add matching out-of-domain cases to test_a_bad_lab_require_value_is_policy_incomplete. This is optional if the owner wants domains kept loose."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_criteria.py",
+    "issue": "Two design readings that the integrated review should confirm:\n- min_n_floor (a sample count, LR-16) also raises min_days, measured in days, and min_distinct_regimes. The slice requires this, but a floor of 30 then forces at least 30 days and 30 regimes, which no 8.3 gate can meet.\n- The PAPER forward alpha is derived as 1 - promo.ci_level and is not a fixed 0.05. This equals plan 5.9 only under the template's 0.95 level.",
+    "fix": "Record both readings in the slice evidence or HANDOFF for the integrated review. No code change is required for this slice."
+   }
+  ],
+  "tests_rerun": "The import-origin proof points into the review worktree (src/trader/__init__.py and src/trader_domain/promo_criteria.py under wf_ce09ce6c-75e-15).\n\n- **tests/unit/promo/test_promo_criteria.py:** 301 passed in 12.51s, run with --basetemp in the scratchpad.\n- **Pre-gate against base 8e709fbb:** GREEN (static). Its affected set is tests/architecture, tests/unit/promo/test_promo_criteria.py and tests/unit/promo/test_promo_gate.py.\n- **Host run of tests/architecture plus tests/unit/promo:** 1737 passed, 3 failed, 131 errors. No failure or error names a promo test.\n- **Host failures:**\n  - The 3 FAILED tests in test_venue_static binance_scoped_mapping fail with ModuleNotFoundError fcntl, a Windows host limitation. They fail the same way at base 8e709fbb (3 failed), so they predate this diff.\n  - The errors I inspected are Windows basetemp PermissionError, which is a host and sandbox problem.\n  - These are not attributable to the diff, which changes only promo files.\n\nThe diff adds only the two slice files on top of the r1a base and edits neither promo_gate.py nor tests/unit/promo/__init__.py.\n\nEach of the 8 guard controls runs the real evaluate_gate and goes RED under its monkeypatched mutant. Every boundary is graded exactly at the bound and one step beyond, on concrete evidence. There are no literal-pass rows, no clock use and no busy spin.\n\nAdversarial probes:\n- A post-construction mutation of the lab mapping is accepted.\n- A huge min_days gives INEXACT with key None.\n- baseline_p = 7 is accepted as a policy value.\n- An e-value with more than 4096 digits is refused as INEXACT."
+ },
  "review:p16:r2:p16-alloc-handover-r2d": {
   "verdict": "FINDINGS",
   "findings": [
@@ -826,5 +856,18 @@
    }
   ],
   "tests_rerun": "Import origin: trader resolved to the worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_ce09ce6c-75e-16\\src\\trader\\__init__.py). tests/unit/promo/test_promo_alloc.py: 149 passed in 8.59s. Pre-gate vs 8e709fbb: GREEN (static), affected set: tests/architecture, test_promo_alloc.py, test_promo_gate.py (focused receipt leg not run here: no Docker). Mutation probe, in place with byte-exact restore and git status clean afterwards: all 15 mutants KILLED. They were: loss hold removed, demotion guard, promotion raise, handover end, live-tier guard, share > to >=, handover product, cap >= to >, handover stage guard, persistence reset, warn_zone dropped, bound <= to <, share_in_force held branch, domain upper bound, count < 1. The r1a files are byte-identical to 2967f9d30 (the diff of HEAD vs r1a shows only the two new files)."
+ },
+ "fix:p16:r2:p16-alloc-handover-r2d": {
+  "branch": "claude/p16-alloc-handover-r2d",
+  "head_sha": "91fe7f3d0d5ca430f90fb78533e35f1149b95b60",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/promo_alloc.py",
+   "tests/unit/promo/test_promo_alloc.py"
+  ],
+  "host_tests": "Import origin is inside this worktree (src/trader/__init__.py and src/trader_domain/__init__.py under wf_ce09ce6c-75e-17). Windows host run of tests/unit/promo/test_promo_alloc.py: 162 passed. This is host evidence only (lesson 80). I ran 5 mutation probes on a scratch copy and restored the module after each (restore checked by sha256). Every mutant turned the tests RED: M1 new clamp removed: 6 failed, 156 passed. M2 flags.active dropped from the clamp: 18 failed, 144 passed. M3 live-tier condition dropped: 6 failed, 156 passed. M4 loss hold removed (held = False, from the LE13 mutation list): 6 failed, 156 passed. M5 clamp returns after.share: 6 failed, 156 passed.",
+  "pregate": "PREGATE GREEN (static) on clean HEAD 91fe7f3d0 with --base 8e709fbb4 (5 changed .py files since the base). Affected set: tests/architecture, tests/unit/promo/test_promo_alloc.py, tests/unit/promo/test_promo_gate.py. I did not run the focused Docker leg it prints. It is still to be run from a dedicated detached worktree: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/promo/test_promo_alloc.py tests/unit/promo/test_promo_gate.py",
+  "summary": "The MAJOR finding (src/trader_domain/promo_alloc.py) was correct and is fixed.\n\nMeasured cause: raises_share returns False for every demotion (new_rank < old_rank), and share_in_force then returned after.share. With the 8.3 template (1.00/1.00/0.5), a Champion at FULL_LIVE in handover has c = 0.5. When it was demoted to CONTROLLED_LIVE it got c = 1.00 at once inside a loss event, which LR-47 and INV-05 forbid.\n\nFix: the demotion stays un-held, so its stage still applies at once ('demotion never waits'). share_in_force now keeps the earlier c while a loss event is active whenever the new c would be larger at a live tier:\n\n    if flags.active and after.placement.stage in LIVE_TIERS and after.share > before.share:\n        return before.share\n\nOff the live tiers c = 1 is unchanged (RK-40). The module docstrings were updated.\n\nTests:\n- I kept the demotion rows of test_each_non_raise, because a demotion is correctly not classified as a held raise, and added the template handover-to-CONTROLLED_LIVE row.\n- New test_a_demotion_never_raises_c_inside_a_loss_event, run for each RK-28 flag. Under the template, c stays 1/2 during the event and becomes 1 after release. The staged (1, 0.5) case also stays at 1/2, and the summed live share does not rise.\n- New test_a_demotion_off_the_live_tiers_takes_the_non_live_share fixes the scope of the guard.\n\nMy local branch is named p16-alloc-r2d-fix because the claude/p16-alloc-handover-r2d name was already checked out in worktree wf_ce09ce6c-75e-12. It tracks origin and was pushed as a fast-forward to origin/claude/p16-alloc-handover-r2d (5ce86c202 to 91fe7f3d0).",
+  "blockers": []
  }
 }

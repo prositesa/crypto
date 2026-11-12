@@ -1,3 +1,38 @@
+From fcda3c9649a0dd1bdc07ae2eaa4c9e582223234f Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 19:25:15 +0300
+Subject: [PATCH] BT20a: L0 shadow thinning, governor and caps kernel (LE9)
+
+New pure L0 module trader_domain.shadow_thinning (stdlib + trader_domain
+canonical_json/clock only): closed ShadowInstance SH_1..SH_5; frozen
+HYPOTHETICAL ShadowObservation (outcome fixed, init=False; no balance/USD/
+order field); thin() keeps one observation per (lineage, cluster,
+exchange-clock UTC hour), earliest trigger then canonical bytes then exact
+net_r text, permutation-invariant, all raw kept with counted thinned_out,
+ms above MAX_EXCHANGE_MS (10**14) refused; governor_decision PAUSE when
+p99 > threshold (strict, 50 runs) and PAUSE/NOT_MEASURED when None;
+admit_variants (cap <= 8, C12) and admit_studies; SH-4 plan-twin
+multipliers {0.8,1.2} x {0.8,1.25}, at most 4. learn.shadow.* keys are
+unregistered: thresholds are explicit arguments (debt in docstring).
+
+Host (Windows, import origin in this worktree):
+tests/unit/domain/test_shadow_thinning.py: 43 passed in 10.75s.
+Mutants (each RED): thinning_off 5 failed; key_without_cluster 1;
+governor_ge 1; variant_cap_off_by_one 1; study_cap_off_by_one 1;
+hour_by_host_time 2; unmeasured_runs 1; tie_break_reversed 5.
+tests/architecture on the Windows host: 3 failed, 1317 passed, 131 errors;
+the sampled failures/errors are host-only (No module named 'fcntl',
+basetemp PermissionError under the sandbox), none in the new files; the
+Linux legs are authoritative.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/shadow_thinning.py      | 324 ++++++++++++++++++++
+ tests/unit/domain/test_shadow_thinning.py | 346 ++++++++++++++++++++++
+ 2 files changed, 670 insertions(+)
+ create mode 100644 src/trader_domain/shadow_thinning.py
+ create mode 100644 tests/unit/domain/test_shadow_thinning.py
+
 diff --git a/src/trader_domain/shadow_thinning.py b/src/trader_domain/shadow_thinning.py
 new file mode 100644
 index 000000000..4da05adcb
@@ -680,9 +715,6 @@ index 000000000..ca14954c8
 +    for bad in (5, -1, True):
 +        with pytest.raises(ValueError, match="count"):
 +            plan_twin_multipliers(bad)
-diff --git a/tmp6i19ji7j b/tmp6i19ji7j
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/tmpxbnx3661 b/tmpxbnx3661
-new file mode 100644
-index 000000000..e69de29bb
+-- 
+2.56.0.windows.3
+

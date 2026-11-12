@@ -628,5 +628,23 @@
    }
   ],
   "tests_rerun": "Import origin: trader and trader_domain both resolve into C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-17/src at HEAD 16406afc67c8dd61f71c65d03185dc837b7b37b0. pytest tests/unit/learn/test_learn_rollback.py tests/unit/learn/test_learn_static.py: 132 passed in 10.43s. pregate --base fc30ef24d: GREEN (static); affected set is tests/architecture and tests/unit/learn/test_learn_rollback.py. The focused receipt leg was not run (it needs Docker, which this review does not use)."
+ },
+ "rereview:p14:r2:p14-learn-memory-r2d": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_memory.py",
+    "issue": "_sample_ties (line 550) only bounds each window's n_eff by sample_size. Nothing ties the MEDIUM/RECENT windows to the LONG window (a sub-window's n_eff can exceed LONG's), and nothing ties average_return_r to windows[0].mean_r. A caller can still put a summary average_return_r next to a LONG interval that contradicts it, for example average_return_r 5 with LONG mean 0.1 and upper 0.3. This is caller-supplied DATA and the round-1 MAJOR is closed, so it is not blocking.",
+    "fix": "Optionally require MEDIUM and RECENT n_eff <= LONG n_eff, and require average_return_r to lie inside [windows[0].lower_r, windows[0].upper_r] (or equal its mean), each with a mutant control. Otherwise state in the docstring that these are trusted caller facts."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture",
+    "issue": "The pre-gate marks tests/architecture as affected. On the Windows host it gives 1114 passed, 1 failed, 120 errors. The causes are host environment: no module named 'fcntl', PermissionError on the basetemp, and a binance-mapping failure in src/trader/admin/ctl/market_render_observe.py, which this diff does not touch. None of them involve learn_memory. The required Linux focused leg has not been run.",
+    "fix": "Run the focused leg the pre-gate printed (tests/architecture plus tests/unit/learn/test_learn_memory.py) through run_with_receipt.py from a detached worktree on the Linux legs before the carrier gate."
+   }
+  ],
+  "tests_rerun": "Import-origin proof: trader resolves to C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_741a4312-39c-19\\src\\trader\\__init__.py. HEAD is 2349789deba66b7b6ff5e13b62fcc60f216f236e. tests/unit/learn/test_learn_memory.py plus tests/unit/learn/test_learn_static.py: 65 passed. pregate.py --base fc30ef24d: PREGATE GREEN (static); affected set is tests/architecture and tests/unit/learn/test_learn_memory.py. Host run of tests/architecture: 1114 passed, 1 failed, 120 errors. The failures are Windows-only (fcntl missing, basetemp PermissionError) or in an unrelated file. The Linux focused leg has not been run. I checked the fix's mutants: with _sample_ties patched out, the real model refuses 4 of 5 forgeries instead of 5, and the 2-of-2 record is accepted as ESTIMATED. learn_stats.n_eff requires deff and hac >= 1, so the Kish bound n_eff <= count holds. Worktree left clean, nothing committed."
  }
 }

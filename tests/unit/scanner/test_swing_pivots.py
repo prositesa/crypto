@@ -6,10 +6,18 @@ its exact confirm bars, the threshold exactly at k x ATR on both sides, the clos
 equal highs, an outside bar, the ATR of the confirm bar, the warm-up, the unpublished first-bar
 candidate, the initial-direction tie rule (both opening candidates passing at one bar: the earlier
 one first, the HIGH on one bar), the re-initialisation after a gap, a forming bar or a foreign
-bar, and the fractal edges; then the trend state at its tol edges and the alignment. The product
-is compared with the independent reference (``oracles.swing_reference``) on generated series, its
-ATR with ``risk_stats.wilder_atr`` at every bar, and it passes the WYK-F01 truncation invariance
-and a leakage canary.
+bar, and the fractal edges; then the trend state at its tol edges and the alignment, with its
+refusal of readings of mixed confirm prices, and the validation of a ``SwingPivot`` built by hand
+(a record no engine could publish is refused where it is built). The product is compared with the
+independent reference (``oracles.swing_reference``) on generated series, its ATR with
+``risk_stats.wilder_atr`` at every bar, and it passes the WYK-F01 truncation invariance and a
+leakage canary. The WYK-F01 per-swing measures are in ``test_swing_measures``.
+
+Mutations of round 4 (r3c re-review MINORs), not run here (Linux only):
+  * ``alignment`` accepting mixed confirm prices (its ``len({...confirm_price...}) != 1`` check
+    deleted): ``::test_alignment_refuses_readings_of_mixed_confirm_prices`` fails.
+  * ``SwingPivot.__post_init__`` deleted (no validation):
+    ``::test_a_swing_pivot_no_engine_could_publish_is_refused`` fails for every id.
 """
 
 from collections import Counter
@@ -450,9 +458,11 @@ TiePublished = dict[int, list[tuple[PivotType, Decimal, int, int, Decimal | None
 def test_both_opening_candidates_passing_at_one_bar_open_with_the_earlier_one(
     rows: tuple[Row, ...], expected: TiePublished
 ) -> None:
-    """The initial-direction tie rule: when both opening candidates pass at one bar, the one on
-    the earlier bar is published first and the other follows at that bar by the turn; on one bar
-    the HIGH is taken. Neither candidate is on the run's first bar, so both are published."""
+    """The initial-direction tie rule: when both opening candidates pass at one bar and lie on two
+    bars, the one on the earlier bar is published first and the other follows at that bar by the
+    turn. When both lie on one bar, the HIGH is taken and that bar's low is dropped (the next leg
+    starts after the pivot bar): only a later low follows. No candidate is on the run's first
+    bar, so every taken one is published."""
     bars = _bars(rows)
     head = bars[:ATR_BARS]
     opening = head[-1]
@@ -606,6 +616,8 @@ def test_a_fractal_needs_its_n_bars_on_both_sides_inside_the_run() -> None:
 
 
 def _pivot(kind: PivotType, price: str, confirm: int, atr: str = "10") -> SwingPivot:
+    """A MINOR pivot one bar before its confirm bar, in a run opening at bar -1 (a pivot on its
+    run's first bar is never published, so ``SwingPivot`` refuses one)."""
     return SwingPivot(
         pivot_type=kind,
         price=Decimal(price),
@@ -617,8 +629,73 @@ def _pivot(kind: PivotType, price: str, confirm: int, atr: str = "10") -> SwingP
         symbol=SYMBOL,
         timeframe=H1,
         kind=CandleKind.TRADE,
-        run_open_ms=BASE_MS,
+        run_open_ms=_at(-1),
     )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param({"price": Decimal("1" * 20 + "." + "1" * 21)}, id="price-41-digits"),
+        pytest.param({"price": Decimal("1E+31")}, id="price-exponent-31"),
+        pytest.param({"price": Decimal("1E-31")}, id="price-exponent-minus-31"),
+        pytest.param({"price": Decimal("NaN")}, id="price-nan"),
+        pytest.param({"price": Decimal(-1)}, id="price-negative-trade"),
+        pytest.param({"price": 100}, id="price-int"),
+        pytest.param({"atr": Decimal(0)}, id="atr-zero"),
+        pytest.param({"atr": Decimal(-10)}, id="atr-negative"),
+        pytest.param({"atr": Decimal("Infinity")}, id="atr-infinite"),
+        pytest.param({"atr": Decimal("1" * 35)}, id="atr-35-digits"),
+        pytest.param({"atr": 10}, id="atr-int"),
+        pytest.param({"prominence": Decimal("-0.5")}, id="prominence-negative"),
+        pytest.param({"prominence": Decimal("NaN")}, id="prominence-nan"),
+        pytest.param({"pivot_open_ms": _at(-1)}, id="pivot-on-the-run-first-bar"),
+        pytest.param({"run_open_ms": _at(2)}, id="run-after-the-pivot"),
+        pytest.param({"confirm_open_ms": _at(1)}, id="pivot-confirms-itself"),
+        pytest.param({"confirm_open_ms": _at(0)}, id="confirm-before-the-pivot"),
+        pytest.param({"pivot_open_ms": _at(1) + 1}, id="pivot-off-the-bar-boundary"),
+        pytest.param({"run_open_ms": -HOUR_MS}, id="run-negative"),
+        pytest.param({"confirm_open_ms": True}, id="confirm-bool"),
+        pytest.param({"pivot_type": "HIGH"}, id="text-pivot-type"),
+        pytest.param({"spec": "MINOR"}, id="text-spec"),
+        pytest.param({"timeframe": "1h"}, id="text-timeframe"),
+        pytest.param({"kind": "TRADE"}, id="text-kind"),
+        pytest.param({"symbol": ""}, id="empty-symbol"),
+    ],
+)
+def test_a_swing_pivot_no_engine_could_publish_is_refused(change: dict[str, Any]) -> None:
+    """r3c re-review MINOR: a hand-built record is validated where it is built. Before round 4 a
+    price beyond the ``Candle`` bounds was accepted here and raised ``decimal.Inexact`` only inside
+    ``trend_state``; a zero ATR or a pivot on its run's first bar was accepted silently."""
+    valid = _pivot(PivotType.HIGH, "100", 2)
+    assert replace(valid) == valid
+    assert (valid.run_open_ms, valid.pivot_open_ms, valid.confirm_open_ms) == (
+        _at(-1),
+        _at(1),
+        _at(2),
+    )
+    with pytest.raises(ValueError, match=r"a SwingPivot needs"):
+        replace(valid, **change)
+
+
+def test_a_pivot_at_the_candle_bounds_is_accepted_and_read_exactly() -> None:
+    """The healthy edges of the validation: a 40-digit price with the adjusted exponent 30, a
+    negative PREMIUM price, a 34-digit ATR and a zero prominence; ``trend_state`` reads 40-digit
+    highs exactly (the steps are 0, so RANGE)."""
+    big = "9" * 31 + "." + "9" * 9
+    small = "0." + "0" * 29 + "1" * 10
+    edge = _pivot(PivotType.HIGH, big, 2)
+    assert edge.price == Decimal(big)
+    assert len(edge.price.as_tuple().digits) == 40
+    assert edge.price.adjusted() == 30
+    assert replace(edge, price=Decimal(small)).price.adjusted() == -30
+    premium = replace(edge, kind=CandleKind.PREMIUM, price=Decimal("-0.0005"))
+    assert premium.price == Decimal("-0.0005")
+    assert replace(edge, atr=Decimal("1" * 34)).atr == Decimal("1" * 34)
+    assert replace(edge, prominence=Decimal(0)).prominence == 0
+    rows = _four((big, big), ("1", "1"))
+    reading = trend_state(rows, MINOR, as_of_open_ms=_at(4))
+    assert reading == TrendReading(state=TrendState.RANGE, spec=MINOR, tol=Decimal("2.5"))
 
 
 def _four(highs: tuple[str, str], lows: tuple[str, str]) -> list[SwingPivot]:
@@ -706,9 +783,11 @@ def test_trend_state_refuses_foreign_or_unordered_pivots() -> None:
         trend_state(rows, "MINOR", as_of_open_ms=_at(4))  # type: ignore[arg-type]
 
 
-def _reading(state: TrendState, degree: SwingDegree) -> TrendReading:
+def _reading(
+    state: TrendState, degree: SwingDegree, confirm: ConfirmPrice = ConfirmPrice.EXTREME
+) -> TrendReading:
     tol = None if state is TrendState.UNKNOWN else Decimal("2.5")
-    spec = SwingSpec(mode=PivotMode.ZIGZAG_ATR, degree=degree)
+    spec = SwingSpec(mode=PivotMode.ZIGZAG_ATR, degree=degree, confirm_price=confirm)
     return TrendReading(state=state, spec=spec, tol=tol)
 
 
@@ -750,6 +829,24 @@ def test_alignment_refuses_other_rungs_or_order() -> None:
         alignment(minor, intermediate, fractal)
     with pytest.raises(TypeError, match=r"TrendReading"):
         alignment(minor, intermediate, "UP")  # type: ignore[arg-type]
+
+
+def test_alignment_refuses_readings_of_mixed_confirm_prices() -> None:
+    """r3c re-review MINOR: EXTREME and CLOSE readings are of different primitives, so A refuses
+    to sum them; before round 4 the mixed triples below returned 3, 1 and 3. One confirm price of
+    either kind is accepted (the healthy controls)."""
+    extreme = [_reading(TrendState.UP, degree) for degree in LADDER]
+    close = [_reading(TrendState.UP, degree, ConfirmPrice.CLOSE) for degree in LADDER]
+    assert alignment(extreme[0], extreme[1], extreme[2]) == 3
+    assert alignment(close[0], close[1], close[2]) == 3
+    down = _reading(TrendState.DOWN, SwingDegree.MAJOR, ConfirmPrice.CLOSE)
+    assert alignment(close[0], close[1], down) == 1
+    with pytest.raises(ValueError, match=r"one confirm price"):
+        alignment(extreme[0], close[1], extreme[2])
+    with pytest.raises(ValueError, match=r"one confirm price"):
+        alignment(extreme[0], extreme[1], down)
+    with pytest.raises(ValueError, match=r"one confirm price"):
+        alignment(close[0], extreme[1], close[2])
 
 
 # --- generated series: the reference, the ATR, truncation invariance and the leakage canary ------

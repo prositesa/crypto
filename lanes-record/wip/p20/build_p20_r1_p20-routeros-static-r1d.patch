@@ -913,356 +913,11 @@ index 000000000..b409c1ad1
 -- 
 2.56.0.windows.3
 
-diff --git a/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/README.md b/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/README.md
-new file mode 100644
-index 000000000..c3ce5b910
---- /dev/null
-+++ b/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/README.md
-@@ -0,0 +1,4 @@
-+# RouterOS kit (synthetic control text, not the kit)
-+
-+RUN: import start-trader.rsc, then set `password=` by hand (password=<app password>).
-+DO NOT RUN: anything that prints secrets. RouterOS 7.25.1; scheduler interval 00:01:00.
-diff --git a/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/alert.rsc b/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/alert.rsc
-new file mode 100644
-index 000000000..1ce725d73
---- /dev/null
-+++ b/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/alert.rsc
-@@ -0,0 +1,26 @@
-+/system/script add name="start-trader" policy=read,write,test,password,sensitive \
-+    dont-require-permissions=no source="/log info \"policy=none inside a string\""
-+/system script
-+add name=watch policy=read,test source={
-+    /log info "tick"
-+}
-+set [find where name=watch] comment="no source here"
-+/system/scheduler add name=watch-every-minute interval=00:01:00 on-event=watch
-+# RouterOS 7.25.1, build 1.2.3.4.5, bridge AA:BB:CC:DD:EE:FF, digest 0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d
-+/file print
-+/file/remove [find where name="flash/old-export.rsc"]
-+/file print where name~"nvme10"
-+:if ([:len [/disk find where slot="nvme1"]] = 0) do={ /log error "nvme1 is missing" }
-+/log info "see /file later: nvme1 untouched; never use show-sensitive-like flags"
-+/tool/e-mail set tls=starttls password=$mailPassword
-+/tool/e-mail/send to=$alertTo subject="CRITICAL queued@$n"
-+:global alertToken
-+:local password ""
-+:local tokenState "idle"
-+# set password=<the second app password> by hand; password=[:tostr $entered] also passes
-+/container/add name="trader-sbox" file=nvme1/trader-sbox.tar root-dir=nvme1/sbox/root \
-+    start-on-boot=no restart-policy=on-failure logging=yes
-+/container add name=trader-workshop root-dir=nvme1/workshop/root start-on-boot="no" \
-+    restart-policy=on-failure
-+/container/add name=trader-vps root-dir=nvme1/vps/root2 start-on-boot=no
-+/container/set [find where name=trader-vps] memory-high=5G
-diff --git a/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/start-trader.rsc b/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/start-trader.rsc
-new file mode 100644
-index 000000000..a31c5c6aa
---- /dev/null
-+++ b/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/start-trader.rsc
-@@ -0,0 +1,13 @@
-+# synthetic start script (a control, not the kit)
-+:local waited 0
-+:while ([:len [/disk find where slot="nvme1"]] = 0 && $waited < 180) do={
-+    :delay 1s
-+    :set waited ($waited + 1)
-+}
-+/container/start [find where name="trader-sbox"]
-+:delay 60s
-+/container/start [find where name="trader-vps"]
-+:delay 20s
-+/container start [find where name=trader-brain]
-+:delay 60s
-+/container/start [find where name="trader-workshop"]
-diff --git a/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/stop-trader.rsc b/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/stop-trader.rsc
-new file mode 100644
-index 000000000..8612ca6b7
---- /dev/null
-+++ b/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/stop-trader.rsc
-@@ -0,0 +1,8 @@
-+# synthetic stop script (a control, not the kit)
-+/container/stop [find where name="trader-workshop"]
-+:delay 15s
-+/container/stop [find where name="trader-brain"]
-+:delay 15s
-+/container stop [find where name=trader-vps]
-+:delay 15s
-+/container/stop [find where name="trader-sbox"]
-diff --git a/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/upgrade.rsc b/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/upgrade.rsc
-new file mode 100644
-index 000000000..1ce725d73
---- /dev/null
-+++ b/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/upgrade.rsc
-@@ -0,0 +1,26 @@
-+/system/script add name="start-trader" policy=read,write,test,password,sensitive \
-+    dont-require-permissions=no source="/log info \"policy=none inside a string\""
-+/system script
-+add name=watch policy=read,test source={
-+    /log info "tick"
-+}
-+set [find where name=watch] comment="no source here"
-+/system/scheduler add name=watch-every-minute interval=00:01:00 on-event=watch
-+# RouterOS 7.25.1, build 1.2.3.4.5, bridge AA:BB:CC:DD:EE:FF, digest 0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d
-+/file print
-+/file/remove [find where name="flash/old-export.rsc"]
-+/file print where name~"nvme10"
-+:if ([:len [/disk find where slot="nvme1"]] = 0) do={ /log error "nvme1 is missing" }
-+/log info "see /file later: nvme1 untouched; never use show-sensitive-like flags"
-+/tool/e-mail set tls=starttls password=$mailPassword
-+/tool/e-mail/send to=$alertTo subject="CRITICAL queued@$n"
-+:global alertToken
-+:local password ""
-+:local tokenState "idle"
-+# set password=<the second app password> by hand; password=[:tostr $entered] also passes
-+/container/add name="trader-sbox" file=nvme1/trader-sbox.tar root-dir=nvme1/sbox/root \
-+    start-on-boot=no restart-policy=on-failure logging=yes
-+/container add name=trader-workshop root-dir=nvme1/workshop/root start-on-boot="no" \
-+    restart-policy=on-failure
-+/container/add name=trader-vps root-dir=nvme1/vps/root2 start-on-boot=no
-+/container/set [find where name=trader-vps] memory-high=5G
-diff --git a/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/ups.rsc b/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/ups.rsc
-new file mode 100644
-index 000000000..1ce725d73
---- /dev/null
-+++ b/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/ups.rsc
-@@ -0,0 +1,26 @@
-+/system/script add name="start-trader" policy=read,write,test,password,sensitive \
-+    dont-require-permissions=no source="/log info \"policy=none inside a string\""
-+/system script
-+add name=watch policy=read,test source={
-+    /log info "tick"
-+}
-+set [find where name=watch] comment="no source here"
-+/system/scheduler add name=watch-every-minute interval=00:01:00 on-event=watch
-+# RouterOS 7.25.1, build 1.2.3.4.5, bridge AA:BB:CC:DD:EE:FF, digest 0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d
-+/file print
-+/file/remove [find where name="flash/old-export.rsc"]
-+/file print where name~"nvme10"
-+:if ([:len [/disk find where slot="nvme1"]] = 0) do={ /log error "nvme1 is missing" }
-+/log info "see /file later: nvme1 untouched; never use show-sensitive-like flags"
-+/tool/e-mail set tls=starttls password=$mailPassword
-+/tool/e-mail/send to=$alertTo subject="CRITICAL queued@$n"
-+:global alertToken
-+:local password ""
-+:local tokenState "idle"
-+# set password=<the second app password> by hand; password=[:tostr $entered] also passes
-+/container/add name="trader-sbox" file=nvme1/trader-sbox.tar root-dir=nvme1/sbox/root \
-+    start-on-boot=no restart-policy=on-failure logging=yes
-+/container add name=trader-workshop root-dir=nvme1/workshop/root start-on-boot="no" \
-+    restart-policy=on-failure
-+/container/add name=trader-vps root-dir=nvme1/vps/root2 start-on-boot=no
-+/container/set [find where name=trader-vps] memory-high=5G
-diff --git a/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/watch.rsc b/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/watch.rsc
-new file mode 100644
-index 000000000..1ce725d73
---- /dev/null
-+++ b/.bt-p20-ros/test_kit_discovery_and_finding0/healthy/deploy/router/routeros/watch.rsc
-@@ -0,0 +1,26 @@
-+/system/script add name="start-trader" policy=read,write,test,password,sensitive \
-+    dont-require-permissions=no source="/log info \"policy=none inside a string\""
-+/system script
-+add name=watch policy=read,test source={
-+    /log info "tick"
-+}
-+set [find where name=watch] comment="no source here"
-+/system/scheduler add name=watch-every-minute interval=00:01:00 on-event=watch
-+# RouterOS 7.25.1, build 1.2.3.4.5, bridge AA:BB:CC:DD:EE:FF, digest 0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d
-+/file print
-+/file/remove [find where name="flash/old-export.rsc"]
-+/file print where name~"nvme10"
-+:if ([:len [/disk find where slot="nvme1"]] = 0) do={ /log error "nvme1 is missing" }
-+/log info "see /file later: nvme1 untouched; never use show-sensitive-like flags"
-+/tool/e-mail set tls=starttls password=$mailPassword
-+/tool/e-mail/send to=$alertTo subject="CRITICAL queued@$n"
-+:global alertToken
-+:local password ""
-+:local tokenState "idle"
-+# set password=<the second app password> by hand; password=[:tostr $entered] also passes
-+/container/add name="trader-sbox" file=nvme1/trader-sbox.tar root-dir=nvme1/sbox/root \
-+    start-on-boot=no restart-policy=on-failure logging=yes
-+/container add name=trader-workshop root-dir=nvme1/workshop/root start-on-boot="no" \
-+    restart-policy=on-failure
-+/container/add name=trader-vps root-dir=nvme1/vps/root2 start-on-boot=no
-+/container/set [find where name=trader-vps] memory-high=5G
-diff --git a/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/README.md b/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/README.md
-new file mode 100644
-index 000000000..319c0fdcd
---- /dev/null
-+++ b/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/README.md
-@@ -0,0 +1,5 @@
-+# RouterOS kit (synthetic control text, not the kit)
-+
-+RUN: import start-trader.rsc, then set `password=` by hand (password=<app password>).
-+DO NOT RUN: anything that prints secrets. RouterOS 7.25.1; scheduler interval 00:01:00.
-+write to ops@example.org; never use show-sensitive
-diff --git a/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/alert.rsc b/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/alert.rsc
-new file mode 100644
-index 000000000..1ce725d73
---- /dev/null
-+++ b/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/alert.rsc
-@@ -0,0 +1,26 @@
-+/system/script add name="start-trader" policy=read,write,test,password,sensitive \
-+    dont-require-permissions=no source="/log info \"policy=none inside a string\""
-+/system script
-+add name=watch policy=read,test source={
-+    /log info "tick"
-+}
-+set [find where name=watch] comment="no source here"
-+/system/scheduler add name=watch-every-minute interval=00:01:00 on-event=watch
-+# RouterOS 7.25.1, build 1.2.3.4.5, bridge AA:BB:CC:DD:EE:FF, digest 0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d
-+/file print
-+/file/remove [find where name="flash/old-export.rsc"]
-+/file print where name~"nvme10"
-+:if ([:len [/disk find where slot="nvme1"]] = 0) do={ /log error "nvme1 is missing" }
-+/log info "see /file later: nvme1 untouched; never use show-sensitive-like flags"
-+/tool/e-mail set tls=starttls password=$mailPassword
-+/tool/e-mail/send to=$alertTo subject="CRITICAL queued@$n"
-+:global alertToken
-+:local password ""
-+:local tokenState "idle"
-+# set password=<the second app password> by hand; password=[:tostr $entered] also passes
-+/container/add name="trader-sbox" file=nvme1/trader-sbox.tar root-dir=nvme1/sbox/root \
-+    start-on-boot=no restart-policy=on-failure logging=yes
-+/container add name=trader-workshop root-dir=nvme1/workshop/root start-on-boot="no" \
-+    restart-policy=on-failure
-+/container/add name=trader-vps root-dir=nvme1/vps/root2 start-on-boot=no
-+/container/set [find where name=trader-vps] memory-high=5G
-diff --git a/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/start-trader.rsc b/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/start-trader.rsc
-new file mode 100644
-index 000000000..8612ca6b7
---- /dev/null
-+++ b/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/start-trader.rsc
-@@ -0,0 +1,8 @@
-+# synthetic stop script (a control, not the kit)
-+/container/stop [find where name="trader-workshop"]
-+:delay 15s
-+/container/stop [find where name="trader-brain"]
-+:delay 15s
-+/container stop [find where name=trader-vps]
-+:delay 15s
-+/container/stop [find where name="trader-sbox"]
-diff --git a/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/stop-trader.rsc b/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/stop-trader.rsc
-new file mode 100644
-index 000000000..8612ca6b7
---- /dev/null
-+++ b/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/stop-trader.rsc
-@@ -0,0 +1,8 @@
-+# synthetic stop script (a control, not the kit)
-+/container/stop [find where name="trader-workshop"]
-+:delay 15s
-+/container/stop [find where name="trader-brain"]
-+:delay 15s
-+/container stop [find where name=trader-vps]
-+:delay 15s
-+/container/stop [find where name="trader-sbox"]
-diff --git a/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/upgrade.rsc b/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/upgrade.rsc
-new file mode 100644
-index 000000000..1ce725d73
---- /dev/null
-+++ b/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/upgrade.rsc
-@@ -0,0 +1,26 @@
-+/system/script add name="start-trader" policy=read,write,test,password,sensitive \
-+    dont-require-permissions=no source="/log info \"policy=none inside a string\""
-+/system script
-+add name=watch policy=read,test source={
-+    /log info "tick"
-+}
-+set [find where name=watch] comment="no source here"
-+/system/scheduler add name=watch-every-minute interval=00:01:00 on-event=watch
-+# RouterOS 7.25.1, build 1.2.3.4.5, bridge AA:BB:CC:DD:EE:FF, digest 0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d
-+/file print
-+/file/remove [find where name="flash/old-export.rsc"]
-+/file print where name~"nvme10"
-+:if ([:len [/disk find where slot="nvme1"]] = 0) do={ /log error "nvme1 is missing" }
-+/log info "see /file later: nvme1 untouched; never use show-sensitive-like flags"
-+/tool/e-mail set tls=starttls password=$mailPassword
-+/tool/e-mail/send to=$alertTo subject="CRITICAL queued@$n"
-+:global alertToken
-+:local password ""
-+:local tokenState "idle"
-+# set password=<the second app password> by hand; password=[:tostr $entered] also passes
-+/container/add name="trader-sbox" file=nvme1/trader-sbox.tar root-dir=nvme1/sbox/root \
-+    start-on-boot=no restart-policy=on-failure logging=yes
-+/container add name=trader-workshop root-dir=nvme1/workshop/root start-on-boot="no" \
-+    restart-policy=on-failure
-+/container/add name=trader-vps root-dir=nvme1/vps/root2 start-on-boot=no
-+/container/set [find where name=trader-vps] memory-high=5G
-diff --git a/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/watch.rsc b/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/watch.rsc
-new file mode 100644
-index 000000000..85d4ebd48
---- /dev/null
-+++ b/.bt-p20-ros/test_kit_discovery_and_finding0/hostile/deploy/router/routeros/watch.rsc
-@@ -0,0 +1,27 @@
-+/system/script add name="start-trader" policy=read,write,test,password,sensitive \
-+    dont-require-permissions=no source="/log info \"policy=none inside a string\""
-+/system script
-+add name=watch policy=read,test source={
-+    /log info "tick"
-+}
-+set [find where name=watch] comment="no source here"
-+/system/scheduler add name=watch-every-minute interval=00:01:00 on-event=watch
-+# RouterOS 7.25.1, build 1.2.3.4.5, bridge AA:BB:CC:DD:EE:FF, digest 0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d
-+/file print
-+/file/remove [find where name="flash/old-export.rsc"]
-+/file print where name~"nvme10"
-+:if ([:len [/disk find where slot="nvme1"]] = 0) do={ /log error "nvme1 is missing" }
-+/log info "see /file later: nvme1 untouched; never use show-sensitive-like flags"
-+/tool/e-mail set tls=starttls password=$mailPassword
-+/tool/e-mail/send to=$alertTo subject="CRITICAL queued@$n"
-+:global alertToken
-+:local password ""
-+:local tokenState "idle"
-+# set password=<the second app password> by hand; password=[:tostr $entered] also passes
-+/container/add name="trader-sbox" file=nvme1/trader-sbox.tar root-dir=nvme1/sbox/root \
-+    start-on-boot=no restart-policy=on-failure logging=yes
-+/container add name=trader-workshop root-dir=nvme1/workshop/root start-on-boot="no" \
-+    restart-policy=on-failure
-+/container/add name=trader-vps root-dir=nvme1/vps/root2 start-on-boot=no
-+/container/set [find where name=trader-vps] memory-high=5G
-+/export show-sensitive
-diff --git a/.bt-p20-ros/test_runtime_probe_sees_an_inv0/seeded/__init__.py b/.bt-p20-ros/test_runtime_probe_sees_an_inv0/seeded/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_runtime_probe_sees_an_inv0/seeded/public.py b/.bt-p20-ros/test_runtime_probe_sees_an_inv0/seeded/public.py
-new file mode 100644
-index 000000000..7adf0b0be
---- /dev/null
-+++ b/.bt-p20-ros/test_runtime_probe_sees_an_inv0/seeded/public.py
-@@ -0,0 +1,3 @@
-+def signed_factory():
-+    from seeded import vault
-+    return vault
-diff --git a/.bt-p20-ros/test_runtime_probe_sees_an_inv0/seeded/vault.py b/.bt-p20-ros/test_runtime_probe_sees_an_inv0/seeded/vault.py
-new file mode 100644
-index 000000000..ff673be1b
---- /dev/null
-+++ b/.bt-p20-ros/test_runtime_probe_sees_an_inv0/seeded/vault.py
-@@ -0,0 +1 @@
-+SYNTHETIC = True
-diff --git a/.bt-p20-ros/test_runtime_probe_sees_an_inv1/seeded/__init__.py b/.bt-p20-ros/test_runtime_probe_sees_an_inv1/seeded/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_runtime_probe_sees_an_inv1/seeded/public.py b/.bt-p20-ros/test_runtime_probe_sees_an_inv1/seeded/public.py
-new file mode 100644
-index 000000000..7adf0b0be
---- /dev/null
-+++ b/.bt-p20-ros/test_runtime_probe_sees_an_inv1/seeded/public.py
-@@ -0,0 +1,3 @@
-+def signed_factory():
-+    from seeded import vault
-+    return vault
-diff --git a/.bt-p20-ros/test_runtime_probe_sees_an_inv1/seeded/vault.py b/.bt-p20-ros/test_runtime_probe_sees_an_inv1/seeded/vault.py
-new file mode 100644
-index 000000000..ff673be1b
---- /dev/null
-+++ b/.bt-p20-ros/test_runtime_probe_sees_an_inv1/seeded/vault.py
-@@ -0,0 +1 @@
-+SYNTHETIC = True
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/pyproject.toml b/.bt-p20-ros/test_violating_fixture_breaks_0/pyproject.toml
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/pyproject.toml b/.bt-p20-ros/test_a_fixture_without_a_confi0/pyproject.toml
 new file mode 100644
 index 000000000..e556bbaa8
 --- /dev/null
-+++ b/.bt-p20-ros/test_violating_fixture_breaks_0/pyproject.toml
++++ b/.bt-p20-ros/test_a_fixture_without_a_confi0/pyproject.toml
 @@ -0,0 +1,702 @@
 +# Project metadata, dependency groups per process and tool configuration.
 +#
@@ -1966,228 +1621,218 @@ index 000000000..e556bbaa8
 +allow_indirect_imports = false
 +as_packages = false
 +broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/base/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/base/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/base/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/base/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/base/transport/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/base/transport/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/base/transport/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/base/transport/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/binance/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/binance/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/binance/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/binance/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/bybit/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/bybit/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/bybit/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/bybit/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/kraken/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/kraken/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/kraken/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/kraken/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/okx/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/okx/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/okx/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/okx/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/paper/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/paper/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/paper/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/paper/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/sim/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/adapters/sim/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/sim/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/adapters/sim/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/admin/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/admin/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/admin/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/admin/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/admin/api/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/admin/api/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/admin/api/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/admin/api/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/admin/audit/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/admin/audit/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/admin/audit/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/admin/audit/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/admin/ctl/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/admin/ctl/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/admin/ctl/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/admin/ctl/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/admin/ctl/marketcheck/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/admin/ctl/marketcheck/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/admin/ctl/marketcheck/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/admin/ctl/marketcheck/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/admin/ctl/preflight/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/admin/ctl/preflight/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/admin/ctl/preflight/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/admin/ctl/preflight/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/admin/vault/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/admin/vault/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/admin/vault/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/admin/vault/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/agent/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/agent/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/agent/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/agent/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/agent/brain/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/agent/brain/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/agent/brain/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/agent/brain/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/bus/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/bus/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/bus/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/bus/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/config/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/config/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/config/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/config/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/execution/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/execution/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/execution/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/execution/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/intel/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/intel/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/intel/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/intel/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/learn/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/learn/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/learn/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/learn/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/marketdata/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/marketdata/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/marketdata/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/marketdata/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/obs/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/obs/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/obs/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/obs/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/plans/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/plans/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/plans/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/plans/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/recon/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/recon/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/recon/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/recon/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/risk/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/risk/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/risk/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/risk/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/store/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/store/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/store/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/store/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/store/migrations/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/store/migrations/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/store/migrations/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/store/migrations/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/store/repos/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/store/repos/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/store/repos/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/store/repos/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/sys/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/sys/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/sys/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/sys/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/sys/control/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/sys/control/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/sys/control/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/sys/control/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/sys/marketcheck/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/sys/marketcheck/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/sys/marketcheck/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/sys/marketcheck/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/sys/power/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/sys/power/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/sys/power/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/sys/power/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/sys/preflight/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/sys/preflight/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/sys/preflight/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/sys/preflight/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/sys/service/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/sys/service/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/sys/service/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/sys/service/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/sys/venues/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/sys/venues/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/sys/venues/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/sys/venues/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/tools/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader/tools/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/tools/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader/tools/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_ctl/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_ctl/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_ctl/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_ctl/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_dash/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_dash/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_dash/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_dash/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_domain/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_domain/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_domain/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_domain/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/providers/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/providers/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/providers/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/providers/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/providers/chatgpt/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/providers/chatgpt/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/providers/chatgpt/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/providers/chatgpt/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/providers/claude/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/providers/claude/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/providers/claude/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/providers/claude/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/providers/gemini/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/providers/gemini/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/providers/gemini/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/providers/gemini/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/providers/grok/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/providers/grok/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/providers/grok/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/providers/grok/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/providers/local/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/providers/local/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/providers/local/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/providers/local/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/supervisor/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_harness/supervisor/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/supervisor/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_harness/supervisor/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_lab/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_lab/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_lab/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_lab/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/approve/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/approve/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/approve/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/approve/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/approve/static/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/approve/static/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/approve/static/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/approve/static/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/attestd/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/attestd/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/attestd/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/attestd/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/attestd/data/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/attestd/data/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/attestd/data/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/attestd/data/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/consent/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/consent/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/consent/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/consent/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/data/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/data/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/data/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/data/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/data/allowlist/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/data/allowlist/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/data/allowlist/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/data/allowlist/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/gate/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/gate/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/gate/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/gate/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/guard/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/guard/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/guard/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/guard/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/mail/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/mail/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/mail/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/mail/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/mail/data/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/mail/data/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/mail/data/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/mail/data/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/si/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/si/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/si/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/si/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/si/data/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/si/data/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/si/data/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/si/data/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/sign/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/sign/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/sign/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/sign/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/vault/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/vault/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/vault/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/vault/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/venues/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_safebox/venues/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/venues/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_safebox/venues/__init__.py
+diff --git a/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_shim/__init__.py b/.bt-p20-ros/test_a_fixture_without_a_confi0/src/trader_shim/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_shim/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_shim/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_shim/leak.py b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_shim/leak.py
-new file mode 100644
-index 000000000..c1b12b5bf
---- /dev/null
-+++ b/.bt-p20-ros/test_violating_fixture_breaks_0/src/trader_shim/leak.py
-@@ -0,0 +1 @@
-+import trader.store
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/pyproject.toml b/.bt-p20-ros/test_violating_fixture_breaks_1/pyproject.toml
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/pyproject.toml b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/pyproject.toml
 new file mode 100644
 index 000000000..e556bbaa8
 --- /dev/null
-+++ b/.bt-p20-ros/test_violating_fixture_breaks_1/pyproject.toml
++++ b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/pyproject.toml
 @@ -0,0 +1,702 @@
 +# Project metadata, dependency groups per process and tool configuration.
 +#
@@ -2891,228 +2536,228 @@ index 000000000..e556bbaa8
 +allow_indirect_imports = false
 +as_packages = false
 +broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/base/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/base/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/base/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/base/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/base/transport/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/base/transport/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/base/near.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/base/near.py
 new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/binance/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/binance/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/bybit/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/bybit/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/kraken/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/kraken/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/okx/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/okx/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/paper/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/paper/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/sim/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/adapters/sim/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/admin/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/admin/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/admin/api/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/admin/api/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/admin/audit/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/admin/audit/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/admin/ctl/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/admin/ctl/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/admin/ctl/marketcheck/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/admin/ctl/marketcheck/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/admin/ctl/preflight/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/admin/ctl/preflight/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/admin/vault/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/admin/vault/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/agent/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/agent/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/agent/brain/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/agent/brain/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/bus/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/bus/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/config/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/config/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/execution/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/execution/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/intel/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/intel/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/learn/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/learn/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/marketdata/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/marketdata/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/obs/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/obs/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/plans/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/plans/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/recon/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/recon/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/risk/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/risk/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/store/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/store/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/store/migrations/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/store/migrations/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/store/repos/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/store/repos/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/sys/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/sys/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/sys/control/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/sys/control/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/sys/marketcheck/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/sys/marketcheck/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/sys/power/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/sys/power/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/sys/preflight/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/sys/preflight/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/sys/service/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/sys/service/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/sys/venues/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/sys/venues/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/tools/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader/tools/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_ctl/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_ctl/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_dash/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_dash/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_dash/leak.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_dash/leak.py
-new file mode 100644
-index 000000000..383ad1a13
+index 000000000..3310abcc9
 --- /dev/null
-+++ b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_dash/leak.py
++++ b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/base/near.py
 @@ -0,0 +1 @@
-+import trader_lab
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_domain/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_domain/__init__.py
++import cryptography.hazmat.primitives.ciphers_extra
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/base/transport/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/base/transport/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/binance/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/binance/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/providers/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/providers/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/bybit/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/bybit/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/providers/chatgpt/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/providers/chatgpt/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/kraken/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/kraken/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/providers/claude/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/providers/claude/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/okx/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/okx/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/providers/gemini/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/providers/gemini/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/paper/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/paper/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/providers/grok/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/providers/grok/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/sim/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/sim/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/providers/local/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/providers/local/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/admin/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/admin/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/supervisor/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_harness/supervisor/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/admin/api/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/admin/api/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_lab/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_lab/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/admin/audit/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/admin/audit/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/admin/ctl/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/admin/ctl/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/approve/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/approve/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/admin/ctl/marketcheck/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/admin/ctl/marketcheck/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/approve/static/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/approve/static/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/admin/ctl/preflight/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/admin/ctl/preflight/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/attestd/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/attestd/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/admin/vault/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/admin/vault/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/attestd/data/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/attestd/data/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/agent/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/agent/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/consent/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/consent/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/agent/brain/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/agent/brain/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/data/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/data/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/bus/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/bus/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/data/allowlist/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/data/allowlist/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/config/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/config/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/gate/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/gate/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/execution/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/execution/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/guard/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/guard/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/intel/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/intel/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/mail/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/mail/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/learn/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/learn/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/mail/data/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/mail/data/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/marketdata/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/marketdata/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/si/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/si/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/obs/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/obs/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/si/data/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/si/data/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/plans/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/plans/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/sign/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/sign/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/recon/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/recon/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/vault/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/vault/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/risk/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/risk/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/venues/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_safebox/venues/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/store/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/store/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_shim/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_1/src/trader_shim/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/store/migrations/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/store/migrations/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/pyproject.toml b/.bt-p20-ros/test_violating_fixture_breaks_10/pyproject.toml
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/store/repos/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/store/repos/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/sys/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/sys/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/sys/control/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/sys/control/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/sys/marketcheck/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/sys/marketcheck/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/sys/power/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/sys/power/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/sys/preflight/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/sys/preflight/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/sys/service/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/sys/service/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/sys/venues/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/sys/venues/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/tools/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader/tools/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_ctl/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_ctl/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_dash/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_dash/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_domain/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_domain/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/chatgpt/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/chatgpt/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/claude/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/claude/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/gemini/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/gemini/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/grok/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/grok/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/local/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/local/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/supervisor/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_harness/supervisor/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_lab/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_lab/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/approve/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/approve/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/approve/static/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/approve/static/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/attestd/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/attestd/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/attestd/data/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/attestd/data/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/consent/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/consent/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/data/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/data/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/data/allowlist/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/data/allowlist/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/gate/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/gate/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/guard/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/guard/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/mail/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/mail/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/mail/data/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/mail/data/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/si/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/si/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/si/data/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/si/data/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/sign/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/sign/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/vault/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/vault/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/venues/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/venues/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_shim/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo0/src/trader_shim/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/pyproject.toml b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/pyproject.toml
 new file mode 100644
 index 000000000..e556bbaa8
 --- /dev/null
-+++ b/.bt-p20-ros/test_violating_fixture_breaks_10/pyproject.toml
++++ b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/pyproject.toml
 @@ -0,0 +1,702 @@
 +# Project metadata, dependency groups per process and tool configuration.
 +#
@@ -3816,115 +3461,178 @@ index 000000000..e556bbaa8
 +allow_indirect_imports = false
 +as_packages = false
 +broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/base/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/base/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/base/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/base/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/base/transport/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/base/transport/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/base/near.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/base/near.py
 new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/binance/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/binance/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/bybit/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/bybit/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/kraken/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/kraken/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/okx/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/okx/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/paper/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/paper/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/sim/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/adapters/sim/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/admin/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/admin/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/admin/api/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/admin/api/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/admin/audit/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/admin/audit/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/admin/ctl/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/admin/ctl/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/admin/ctl/marketcheck/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/admin/ctl/marketcheck/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/admin/ctl/preflight/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/admin/ctl/preflight/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/admin/vault/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/admin/vault/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/agent/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/agent/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/agent/brain/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/agent/brain/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/bus/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/bus/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/config/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/config/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/execution/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/execution/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/intel/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/intel/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/learn/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/learn/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/marketdata/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/marketdata/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/marketdata/leak.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/marketdata/leak.py
-new file mode 100644
-index 000000000..30a02147b
+index 000000000..4a0b0b1f8
 --- /dev/null
-+++ b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/marketdata/leak.py
++++ b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/base/near.py
 @@ -0,0 +1 @@
-+import trader.adapters.binance
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/obs/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/obs/__init__.py
++import cryptography.hazmat.primitives.kdf_extra
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/base/transport/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/base/transport/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/plans/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/plans/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/binance/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/binance/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/recon/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/recon/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/bybit/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/bybit/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/risk/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/risk/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/kraken/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/kraken/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/store/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/store/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/okx/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/okx/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/store/migrations/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/store/migrations/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/paper/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/paper/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/store/repos/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/store/repos/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/sim/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/sim/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/sys/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/sys/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/admin/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/admin/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/sys/control/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/sys/control/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/admin/api/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/admin/api/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/sys/marketcheck/__init__.py b/.bt-p20-ros/test_violating_fixture_breaks_10/src/trader/sys/marketcheck/__init__.py
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/admin/audit/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/admin/audit/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/admin/ctl/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/admin/ctl/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/admin/ctl/marketcheck/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/admin/ctl/marketcheck/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/admin/ctl/preflight/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/admin/ctl/preflight/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/admin/vault/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/admin/vault/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/agent/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/agent/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/agent/brain/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/agent/brain/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/bus/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/bus/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/config/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/config/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/execution/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/execution/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/intel/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/intel/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/learn/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/learn/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/marketdata/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/marketdata/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/obs/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/obs/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/plans/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/plans/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/recon/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/recon/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/risk/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/risk/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/store/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/store/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/store/migrations/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/store/migrations/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/store/repos/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/store/repos/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/sys/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/sys/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/sys/control/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/sys/control/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/sys/marketcheck/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/sys/marketcheck/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/sys/power/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/sys/power/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/sys/preflight/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/sys/preflight/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/sys/service/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/sys/service/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/sys/venues/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/sys/venues/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/tools/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader/tools/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_ctl/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_ctl/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_dash/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_dash/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_domain/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_domain/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/providers/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/providers/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/providers/chatgpt/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/providers/chatgpt/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/providers/claude/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/providers/claude/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/providers/gemini/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/providers/gemini/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/providers/grok/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/providers/grok/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/providers/local/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/providers/local/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/supervisor/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_harness/supervisor/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_lab/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_lab/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_safebox/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_safebox/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_safebox/approve/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_safebox/approve/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_safebox/approve/static/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_safebox/approve/static/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_safebox/attestd/__init__.py b/.bt-p20-ros/test_a_near_prefix_is_not_a_fo1/src/trader_safebox/attestd/__init__.py
 new file mode 100644
 index 000000000..e69de29bb

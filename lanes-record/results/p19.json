@@ -369,5 +369,47 @@
    "Install-id derivation must be added by the vault owner in trader.admin.vault: HKDF(...).derive_into from VaultKey.view(), info b\"trader-install-id-v1\", into a bytearray, returning only the 32-hex label, cross-checked against ce36eac1367ded3369e2d1a27828140e. It changes AST-pinned vault files and needs the owner's lease plus the pin updates in the same commit. Alternatively, the owner records a decision in HANDOFF/readme-answers to keep it in trader.sys. Both edits are forbidden to this fixer.",
    "Finding 2 is still open: the focused Linux legs A and B have not been run from a detached frozen worktree with a source receipt (Docker is not allowed here). They should cover tests/architecture, tests/unit/sys/preflight/test_data_volume.py, tests/unit/store/test_volume.py and tests/hardening. The 4 real-POSIX tests must show as executed on those legs."
   ]
+ },
+ "rereview:p19:r1:p19-data-volume-anchor-r1c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/sys/preflight/test_data_volume.py",
+    "issue": "No run of the subject's tests could be repeated, here or on Linux. On this Windows host the module fails at collection (ModuleNotFoundError: fcntl). The chain is trader.sys.preflight/__init__ -> facts -> trader.admin.ctl.preflight -> checks -> trader.store -> writer_lock imports fcntl. So the author's 'host results with 4 POSIX tests skipped' cannot be reproduced from this tree and interpreter. Prior Finding 2 (no Linux run) is still OPEN. The 4 real-POSIX tests (real write, symlink/FIFO/hard link/mode, directory unsafe, real failed fsync) have never run, and the rest exercise the writer and reader only through a fake os layer.",
+    "fix": "Run the pre-gate's focused leg (tests/architecture plus tests/unit/sys/preflight/test_data_volume.py) on both x86 Linux legs, through run_with_receipt from a detached frozen worktree at 29d80a258. Record the receipt with exact counts. If the earlier host evidence came from another interpreter or environment, name it, or withdraw it."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/sys/preflight/data_volume.py",
+    "issue": "The install-id derivation now lives nowhere in product code. FN23 requires install.json to carry first32hex(HKDF-SHA256(vault key, 'trader-install-id-v1')). This slice keeps only the label and a test-only reference. The vault-side producer is a blocker on another owner's AST-pinned files, so an anchor cannot yet be produced or checked against a real key. The change is acceptable only as a bounded component.",
+    "fix": "Record the vault-owner request in HANDOFF. Name the exact consumer contract: derive from VaultKey.view() into a wipeable buffer and return only the 32-hex label, checked against KEY_INSTALL_ID and ZERO_KEY_INSTALL_ID. Keep FN23 OPEN until that function exists and is wired."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/preflight/data_volume.py",
+    "issue": "write_install_anchor checks _present(install.json) and later calls os.replace, which silently overwrites. An anchor that appears between the check and the rename (a concurrent start or init) would be replaced. That breaks the stated rule 'an existing anchor is never replaced'.",
+    "fix": "Publish with an atomic no-replace step: os.link(temp, install.json, src_dir_fd/dst_dir_fd), which fails with EEXIST, then unlink the temp. Alternatively, document that a single-writer lock held by the caller is a precondition."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/preflight/data_volume.py",
+    "issue": "_present() catches only FileNotFoundError. A PermissionError or other OSError from os.stat (for example a non-searchable entry) escapes write_install_anchor as a raw OSError instead of a closed AnchorRefusal. A failing os.fstat in _open_directory also leaks the descriptor.",
+    "fix": "Map other OSError cases in _present to AnchorError(DIRECTORY_UNSAFE or RECORD_UNSAFE). Close the descriptor when fstat fails in _open_directory. Add a fake-layer test for each case."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/preflight/data_volume.py",
+    "issue": "Truth-table extension beyond the plan. With the vault present, core.db absent, the anchor absent and no token, decide() returns DATA_VOLUME_MISSING. The plan names DATA_VOLUME_MISSING only when install.json, core.db and the vault are ALL absent. Failing closed is defensible, but the reason label is wrong for a volume that holds a vault: it is not a missing volume, it is an interrupted init.",
+    "fix": "Either record this extension as a decision in the plan evidence or HANDOFF, or give it its own closed refusal (for example a partial or interrupted-init value that still exits 78)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/sys/preflight/test_data_volume.py",
+    "issue": "The keyed-import AST control checks ImportFrom.module only. 'from trader import admin' and an importlib.import_module('hashlib') call would not be caught.",
+    "fix": "Include the alias names of ImportFrom nodes (module + '.' + name) and flag importlib/__import__ calls with literal arguments. Add an inverse case for each."
+   }
+  ],
+  "tests_rerun": "Import origin proven: trader -> C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_62d2dfa6-c5b-3\\src\\trader\\__init__.py at HEAD 29d80a258 (detached, clean). Pre-gate pregate.py --base 8e709fbb4: PREGATE GREEN (static); affected set = tests/architecture + tests/unit/sys/preflight/test_data_volume.py. Host pytest of the requested set: collection ERROR (exit 4) in tests/unit/store/conftest.py, ModuleNotFoundError fcntl (writer_lock.py:68). test_data_volume.py alone: collection ERROR (exit 2), same fcntl import through trader.sys.preflight.__init__. tests/architecture + tests/hardening -x: ERROR tests/hardening/h1/test_concurrency.py (fcntl). tests/architecture alone did not finish within about 13 minutes on the loaded laptop; I stopped it, so it is UNRUN. Nothing was GREEN at test level on this host; no Docker, router or Linux run was made."
  }
 }

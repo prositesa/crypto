@@ -149,15 +149,28 @@
      "summary": "OP7-R is implemented per LR-8 (a) and LR-10 8 (c), committed and pushed as one commit on the lane head 33799a53b; no PR opened and claude/p10-lane untouched.\n\nMeasured before: during a flip-budget lock step_regime published RegimeReading.primary as the first active conservative group (STRESS, EVENT or THIN) with reason REGIME_UNSTABLE, and UNKNOWN only when none was active. regime_v1._primary used one rule for both the lock and missing 1h indicators. FORMULA_TAG was regime_v1.labels.2 and classifier_version(RegimeParams()) was rgm_K8CV2F1AVTWD1WGDGFZZNNCYNB.\n\nAfter:\n- **Product (regime_v1.py):** _primary returns UNKNOWN whenever the reason is REGIME_UNSTABLE. The lock/step logic, the hysteresis of the conservative groups inside the state, RegimeState.primary/active and the missing-indicators rule are unchanged. The active conservative groups still show in RegimeReading.active, so the unlock resumes from the true state.\n- **Version:** FORMULA_TAG is regime_v1.labels.3, so classifier_version(RegimeParams()) is rgm_91M37YDM007NG9XYRJEZA1T83A (computed by the real function). Module docstrings are updated.\n- **Reference Machine (regime_reference.py), changed independently:** primary() returns UNKNOWN for the whole lock, and a new running() returns the active groups.\n- **Tests:**\n  - test_a_lock_resets_the_market_groups_and_keeps_a_running_stress_episode asserts primary UNKNOWN with STRESS in reading.active at the lock and on a later locked step, and the state's own primary STRESS."
     },
     {
+     "findings": [
+      "MINOR: PLAN LR-10 5(b) says V6 in an INVALIDATION is refused 'with either op (KIND_NOT_IN_BLOCK ...)'. For V6 LE in an INVALIDATION, validate_predicate reports only OP_NOT_FOR_KIND, because the block check runs only when there are no other faults (existing design). The oracle reports both messages for the same plan. The plan is refused either way, so the behaviour is safe. The fault sets differ, though, ",
+      "MINOR: The new test-data file is not described in tests/unit/trigger/data/README.md, which is outside this slice's owned files. The author flagged this.",
+      "MINOR: The P14 equivalence (the deleted 'seen_ms > self.now' filter) holds only under run_plans' contract: every log observation is evaluated at its own E unless it is before activation. TriggerTape has no global E order, so a direct evaluate() caller that evaluates a late non-observation event could consume a newer logged observation. The docstring and PLAN 6(a) already bind OP11 to this contract, but t"
+     ],
      "label": "review:p10:r1:p10-op6r-failopen-r1a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d7a6e282-1aa-1",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     },
     {
+     "findings": [
+      "MINOR: The round-2 history note at lines ~70-72 still reads \"LE8's 'conservative state' read as STRESS, EVENT or THIN when active, else UNKNOWN\" without a marker that it is superseded. The new amendment paragraph right after it does say that OP7 wins, so this is only a readability issue.",
+      "MINOR: Neither regime golden (fx4, fx6) contains a LOCK transition, so the published primary during a lock is pinned only by the unit lock test and SP-7, not by any golden. Both goldens are byte-identical after the change: test_scanner_goldens regenerates fx4 and one fx6 symbol through the reference and passes."
+     ],
      "label": "review:p10:r1:p10-op7r-regime-lock-r1b",
+     "state": "DONE",
+     "verdict": "CLEAN"
+    },
+    {
+     "label": "integrate:p10:r1",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d7a6e282-1aa-2",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d7a6e282-1aa-3",
      "worktree_exists": true
     }
    ],
@@ -418,14 +431,26 @@
      "verdict": "FINDINGS"
     },
     {
+     "blockers": [
+      "The PLN-5 failure in tests/architecture/test_plans_static.py (src/trader/positions/manager.py:166,470) comes from the base and is outside this slice's files; its owner has to fix it before the focused leg can be GREEN.",
+      "The focused Docker/router legs were not run (forbidden for this agent); they are still needed with a source receipt."
+     ],
+     "branch": "claude/p11-cluster-binding-r1c",
+     "head_sha": "45cf6e58d41efa80d8cec5e60d7872027be471cb",
+     "host_tests": "Host only (Windows, dev hypothesis profile, import origin is inside the worktree): tests/unit/position + tests/architecture/test_plans_static.py gave 434 passed, 1 failed. The one failure is tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures: PLN-5 at src/trader/positions/manager.py:166 and :470 ('TradeIntent constructed outside its exact homes'). This branch does not change that file (the diff from base has only the 2 files listed), so the failure comes from the base and this fix did not cause it. test_cluster_binding.py: 26 tests, all passed. ruff check, ruff format --check and mypy are clean on both changed files. Mutants measured on the host: (1) linked filter removed: both measured COIN-M goldens, the hedge golden and the PP-9 property go RED. With the linked assertion also disabled, test_pp9_holds_when_a_coin_m_short_hedges_its_pool still fails, so the RED comes from the limit/use assertions. (2) coverage (NOT_COVERABLE) check removed: both measured goldens and test_a_reduction_the_members_cannot_cover_is_withheld go RED. Both mutants were reverted before the commit.",
      "label": "fix:p11:r1:p11-cluster-binding-r1c",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-2",
-     "worktree_exists": true
+     "pregate": "GREEN (static) on clean committed HEAD 45cf6e58d, base a578b26f. PREGATE-AFFECTED: tests/architecture and tests/unit/position/test_cluster_binding.py. The focused Docker leg it prints was not run, as instructed (run_with_receipt.py ... pytest --leg A -- tests/architecture tests/unit/position/test_cluster_binding.py, from a dedicated detached worktree).",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Finding 1 (BLOCKING), fixed. Cause measured on real P4 books: a 0.05 BTC pool (equity 15000, cap 150) with a 50-contract BTCUSD_PERP short uses 250 and binds cluster_reduce=0.4, but P4 counts 1500 after the close. With 20 contracts it binds cluster_reduce=1, and use goes from 1000 to 1500. This is because P4 carries a COIN-M position's price exposure in the pool's COLLATERAL row (delta 0 on the POSITION row).\n\nWhat changed in manage_cluster.py:\n- A POSITION row whose delta differs from its notional is now 'linked', never a member. Review and break-even still apply to it.\n- New ClusterBinding fields: linked, reducible (the sum of the members' contributions) and withheld (ReduceWithheld enum).\n- If the members cannot cover the excess (the rest is COLLATERAL, WORKING_ENTRY or RESERVATION rows, or linked legs), withheld=NOT_COVERABLE and no share is given. The plan no longer closes every member and stays above the cap.\n- UNRANKED_MEMBER keeps the existing rule for a missing remaining R.\n- manage_eval, manage_vocab and risk_* are not edited.\n\nNew goldens:\n- The exact measured case (50 and 20 contracts), checked against the P4 recompute (use 1500 after a close).\n- A linked COIN-M short skipped while the linear legs take the cluster to its cap (101). Closing the short instead would give 135.\n- A drift from a working entry that the members cannot cover.\n\nFinding 2 (MAJOR), fixed. PP-9 now asserts that if |net| was within its limit before, it is within it after, and keeps the long-sid"
+    },
+    {
+     "label": "rereview:p11:r1:p11-cluster-binding-r1c",
+     "state": "RUNNING_OR_CUT"
     }
    ],
    "branches_on_origin": {
-    "claude/p11-cluster-binding-r1c": "6f89a643e7a9e758c827e3da3b37c5320ce3d569",
+    "claude/p11-cluster-binding-r1c": "45cf6e58d41efa80d8cec5e60d7872027be471cb",
     "claude/p11-exit-scenarios-r1d": "81f59e34073b57580c86859fea9eac0ca504df3a",
     "claude/p11-lane": "a578b26f43f85c1ea1e686e65c249309f73fe967",
     "claude/p11-liq-binding-r1a": "0b5acc57b240c86a874273dca8dd3cc062a9ade9",
@@ -1004,9 +1029,21 @@
      "summary": "Created the pure L0 module src/trader_domain/learn_gate.py and tests/unit/learn/test_learn_gate.py (125 tests); no existing file was edited, no pull request opened, claude/p14-lane untouched.\n\nWhat the module holds:\n- GatePolicy: caller-owned required thresholds with no defaults, plus policy_hash. Field names: fdr_alpha, lambda_cap, clip_r (lower case for lint), s1_min_obs/_symbols/_regimes/_per_regime/_days, step_rel_max, grid_steps, concentration_symbol/_day, trim, max_excluded_share, stress_multiple (provenance only).\n- PairedEpisode: episode_ref, at_ns, symbol, regime_bucket (RegimeBucket or \"UNKNOWN\"), cluster_id, r_variant, r_champion, exclusion (closed ExclusionReason: INTEGRITY_NOT_CLEAN, DATA_QUALITY, LIQUIDITY_FLOOR, YOUNG_LISTING, OWN_IMPACT).\n- paired_d / paired_x: d = clip(r_variant - r_champion, +/-clip_r), x = (d+clip_r)/(2 clip_r).\n- next_variants(spec, current, *, policy): ascending +/-1 grid neighbours inside [lo, hi] that satisfy learn_adapt's cap (delta <= grid step and <= |old|/5); the policy can only tighten it; off-grid current is refused.\n- robustness(...) -> RobustnessReport: per-check results with the measured value; None/missing never passes.\n- evaluate_study(episodes, *, policy, budget, overlap_lags, neighbour_centres, long_mean, recent_mean) -> frozen StudyVerdict (stage S1) with the closed GateRefusal enum (NO_DISCOVERY, N_EFF_BELOW_FLOOR, SYMBOLS_BELOW_FLOOR, REGIMES_BELOW_FLOOR, DAYS_BELOW_FLOOR, OWN_LCB_BELOW_ZERO, ROBUSTNESS_FAILED) and Evide"
     },
     {
+     "findings": [
+      "BLOCKING: The variant's own LCB90 (_own_lcb, lines 437-456 and 495-496) uses the effective sample of the PAIRED DIFFERENCE d. design_effect and hac_factor are computed on row.d, not on the variant's own R. A shock shared by both sides cancels in d but stays in own R, so the own-R standard error is understated and the S1 floor 'own net LCB90 >= 0' can pass when it should fail. Measured with the scratchpad sc",
+      "MAJOR: The own LCB90 clips the variant's R to +/-clip_r before taking the MEAN (line 288, own = min(clip, max(-clip, r_variant))). PLAN 5.5 S1 asks for the variant's own NET LCB90 >= 0. PLAN 5.2/5.3 winsorise R at +/-3R only for VARIANCE estimates, under a separate key (learn.decay.winsor_R), not learn.gate.clip_R. Clipping the mean is anti-conservative for a fat-left-tail variant: a -10R loss counts as ",
+      "MINOR: Discovery is crossed(alpha=alpha_j), i.e. log E >= ln(1/alpha_j), where alpha_j is FLOORED to 1e-12. The verdict also reports threshold = budget.next_threshold, which is the CEIL of the exact threshold. For small alpha_j the two differ: the test at j=1001 needs a 1e-4 tolerance between log_threshold and ln(threshold). So a study can be NO_DISCOVERY in this verdict, while Core's later ELondBudget.a",
+      "MINOR: The trim removes floor(trim x n) slots, so fewer than 20 included slots trim nothing, and n=119 trims 5 rather than 6. PLAN 5.6 says 'removing the top 5%'; the conservative reading is ceil. The half-window split is by count of included rows, not by window time. Neither choice is stated in the plan, and both lean permissive.",
+      "MINOR: StudyVerdict count fields (n, j, symbols, regimes, days, excluded counts) are typed as Nanoseconds. A non-empty but empty-intersection CS (cs_lower > cs_upper) is emitted as measured, so such a verdict cannot be turned into an EvidenceSnapshot. The PUMP cell of PLAN 5.6 has no representation."
+     ],
      "label": "review:p14:r1:p14-learn-gate-s1-r1a",
+     "state": "DONE",
+     "verdict": "FINDINGS"
+    },
+    {
+     "label": "fix:p14:r1:p14-learn-gate-s1-r1a",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-1",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-2",
      "worktree_exists": true
     }
    ],
@@ -1379,10 +1416,18 @@
      "worktree_exists": true
     },
     {
+     "blockers": [
+      "Docker focused leg (run_with_receipt.py ... --leg A -- tests/architecture tests/unit/promo/test_promo_gate.py) not run; the task forbids Docker, so it needs a detached worktree run by an owner who may use Docker.",
+      "Host tests/architecture on Windows: 131 PermissionError errors on the basetemp and 3 fcntl ModuleNotFoundError failures in test_venue_static, all outside promo_gate. They are not proven to also fail on the base sha; only the Linux legs can qualify tests/architecture."
+     ],
+     "branch": "claude/p16-verdict-kernel-r1a",
+     "head_sha": "2967f9d3085131aa85e6fb8c4ee253d50d1bd73c",
+     "host_tests": "Import origin is inside the worktree. tests/unit/promo/test_promo_gate.py: 162 passed. Ruff check, ruff format and mypy are clean on both files. tests/architecture on the committed head 2967f9d30: 3 failed, 1274 passed, 131 errors. All 131 errors are PermissionError (WinError 5) on the pytest basetemp: 98 in test_import_contracts, 15 in _mv, 13 in _sb, 2 in test_ctl_risk_scope, 2 in test_risk_static, 1 in test_venue_static. The 3 failures are test_venue_static binance-segment cases that fail with ModuleNotFoundError 'fcntl', which Windows lacks (writer_lock.py:68, safebox gate/server.py:44). None involves promo_gate or the promo tests, but this lane did not measure the same failures on the base. Windows host evidence only (lesson 80). Mutation check: each mutant was applied and then the bytes were restored. 6 of 6 turned RED: ok=bool(selected) 1 failed; e-BH product at prec 34 3 failed; veto add at prec 34 4 failed; veto slack at prec 34 6 failed; alpha=_CTX.subtract 1 failed; tail count at prec 34 1 failed.",
      "label": "fix:p16:r1:p16-verdict-kernel-r1a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-2",
-     "worktree_exists": true
+     "pregate": "GREEN (static) on clean committed HEAD 2967f9d30 with --base 8e709fbb4537e9b49193ec1258cde959422e87a1. It found 3 changed .py files; PREGATE-AFFECTED is tests/architecture and tests/unit/promo/test_promo_gate.py. Not run, as instructed: the Docker focused leg it prints, run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A -- tests/architecture tests/unit/promo/test_promo_gate.py.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Both MAJOR findings are fixed. The predecessor worktree wf_7b7dfe27-168-8 had uncommitted work for this task; it was read without touching that worktree, copied in, checked, extended and corrected.\n\nFinding 1 (MAJOR, the test gap). Measured: the mutant ok=bool(selected) survived. A new verdict case uses {other: 100, ME: 1, third: 1} at alpha 0.05, which a Fraction oracle and e_bh both select as {other}. ME gets HOLD/CRITERIA_FAILED with failed == (E_BH,); candidate=other gets PROMOTE. The mutant is now RED.\n\nFinding 2 (MAJOR, rounded decisions). Measured cause: the prec-34 context did not trap Inexact, so a 34-digit e-value of 59.99..9 times 0.05 rounded to 3 and was selected. Every compared quantity now goes through _plus/_times under _EXACT, a prec-4096 context that traps Inexact and Rounded. That covers e*alpha*k, the veto slack and bound, alpha = 1 - ci_level, and the tail count q*n and tail sum. A result that cannot be exact is refused with the new GateRefusal.INEXACT (for promo.ci_level, SYS.POLICY_INCOMPLETE at construction). Only the CVaR mean's one division stays rounded at prec 34, and the docstring now says so.\n\nNew tests:\n- the 34-digit e-value just below 60 is not selected, and 60 and 60.0..01 are;\n- every veto metric and direction is graded by the exact bound beyond 34 digits (one unit inside, at, and outside the bound);\n- alpha is exact for ci_level 0.9{40}5;\n- alpha is exact for ci_level 0.5+1e-41, where e=2 is not selected and 2.0000000001 is (added in this r"
     },
     {
      "blockers": [
@@ -1402,6 +1447,12 @@
      "label": "rereview:p16:r1:p16-demotion-kernel-r1c",
      "state": "RUNNING_OR_CUT",
      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-4",
+     "worktree_exists": true
+    },
+    {
+     "label": "rereview:p16:r1:p16-verdict-kernel-r1a",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-5",
      "worktree_exists": true
     }
    ],
@@ -1977,9 +2028,22 @@
      "summary": "Finding 1 (MAJOR, derive_install_id) is FIXED by removing the derivation from trader.sys.\n\nMeasured cause:\n- VaultKey only exposes view(), a memoryview over a wipeable buffer.\n- The old function accepted only exact bytes, so the only possible caller was bytes(view), an unwipeable copy of the master key.\n- The hand-written RFC 2104/5869 code over hashlib left key-equivalent intermediates that were never cleared.\n- It did a keyed construction that EXC-8 cannot see.\n\nWhat changed:\n- data_volume.py now keeps only the install-id grammar, the INSTALL_ID_INFO label and anchor_state(expected_install_id).\n- It no longer imports hashlib, and its docstring states that the derivation belongs to the vault owner.\n- The tests drop derive_install_id and the RFC 4231 tests of the hand-written primitive.\n- The known-answer vector ce36eac1367ded3369e2d1a27828140e (and the zero-key vector) are kept. They are now checked by a test-only RFC 5869 reference over stdlib hmac, which is itself pinned by RFC 5869 A.3, so the vault owner's future function has its cross-check.\n- A new AST control proves the module imports no hashlib, hmac, cryptography or trader.admin and has no derive_install_id. Its inverse bites: adding `import hashlib` or a `trader.admin.vault` import is found.\n- The anchor_state test now uses literal expected ids.\n\nNot done: the vault-side function (HKDF derive_into from VaultKey.view(), returning only the 32-hex label). It changes AST-pinned vault files and needs the vault owner's l"
     },
     {
+     "findings": [
+      "MAJOR: No run of the subject's tests could be repeated, here or on Linux. On this Windows host the module fails at collection (ModuleNotFoundError: fcntl). The chain is trader.sys.preflight/__init__ -> facts -> trader.admin.ctl.preflight -> checks -> trader.store -> writer_lock imports fcntl. So the author's 'host results with 4 POSIX tests skipped' cannot be reproduced from this tree and interpreter. Pr",
+      "MAJOR: The install-id derivation now lives nowhere in product code. FN23 requires install.json to carry first32hex(HKDF-SHA256(vault key, 'trader-install-id-v1')). This slice keeps only the label and a test-only reference. The vault-side producer is a blocker on another owner's AST-pinned files, so an anchor cannot yet be produced or checked against a real key. The change is acceptable only as a bounded ",
+      "MINOR: write_install_anchor checks _present(install.json) and later calls os.replace, which silently overwrites. An anchor that appears between the check and the rename (a concurrent start or init) would be replaced. That breaks the stated rule 'an existing anchor is never replaced'.",
+      "MINOR: _present() catches only FileNotFoundError. A PermissionError or other OSError from os.stat (for example a non-searchable entry) escapes write_install_anchor as a raw OSError instead of a closed AnchorRefusal. A failing os.fstat in _open_directory also leaks the descriptor.",
+      "MINOR: Truth-table extension beyond the plan. With the vault present, core.db absent, the anchor absent and no token, decide() returns DATA_VOLUME_MISSING. The plan names DATA_VOLUME_MISSING only when install.json, core.db and the vault are ALL absent. Failing closed is defensible, but the reason label is wrong for a volume that holds a vault: it is not a missing volume, it is an interrupted init.",
+      "MINOR: The keyed-import AST control checks ImportFrom.module only. 'from trader import admin' and an importlib.import_module('hashlib') call would not be caught."
+     ],
      "label": "rereview:p19:r1:p19-data-volume-anchor-r1c",
+     "state": "DONE",
+     "verdict": "FINDINGS"
+    },
+    {
+     "label": "integrate:p19:r1",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_62d2dfa6-c5b-3",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_62d2dfa6-c5b-4",
      "worktree_exists": true
     }
    ],
@@ -2114,10 +2178,16 @@
      "worktree_exists": true
     },
     {
+     "findings": [
+      "MINOR: G8 refuses any crash time before the G8 gate start and counts only crashes inside G8 (l.352-356). The FN31 rule is '3 crashes in 10 minutes means rollback'. A core that crash-restarts during G1-G7 can still pass those gates, because G2 only needs a fresh RUNNING alive and the heartbeat is every 5 s. So, for example, 2 crashes during G5 plus 2 in G8, all within 600 s, never reach CRASH_LIMIT. If th",
+      "MINOR: G4 requires every venue row given to be healthy (l.266). The plan's G4 is 'Binance time read, |offset| < 1000 ms, account read if the key exists'. With this rule, a slow non-Binance venue clock or a failed account read forces a deadline failure and a rollback of an otherwise healthy release. That is stricter than the plan and not stated by the slice.",
+      "MINOR: G2 freshness is anchored to the G2 gate start (written <= started_mono_ns is PENDING), not to the activation start the slice names. With the 5 s heartbeat (RUNTIME_HEARTBEAT_INTERVAL_S=5) this only delays the pass. But a HALTED alive written during G1 and not rewritten is judged FAIL DEADLINE after 60 s instead of an immediate CORE_HALTED.",
+      "MINOR: The required mutant 'crash limit > instead of >=' (l.505-510) goes RED only through the GateJudgement invariant's ValueError. pytest.raises(ValueError) is broad and the message is not matched. The judge's own >= guard is therefore not proved independently of the overlapping invariant (lesson 46: an overlapping guard can make a mutant equivalent).",
+      "MINOR: step() accepts any public GateJudgement (l.479-513). A caller can build GateJudgement(gate=G5, verdict=PASS) directly without judge, and a judgement made for the new release can be fed to the parent's same gate during ROLLING_BACK. The judgement has no binding to an observation, a phase or an instant."
+     ],
      "label": "review:p20:r1:p20-release-gates-r1a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a1c7c87f-885-3",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     },
     {
      "findings": [
@@ -2130,10 +2200,14 @@
      "verdict": "FINDINGS"
     },
     {
+     "findings": [
+      "MINOR: test_each_guard_mutant_turns_its_control_red accepts any Exception as RED (pytest.raises((Exception, pytest.fail.Exception))). I ran all 53 mutants one at a time. Most go RED through the intended AssertionError or 'DID NOT RAISE'. Four go RED only through an incidental crash or a secondary guard: mutant 22 (empty version part) gives IndexError at text[0]; mutant 42 (outcome lookup) gives StopItera",
+      "MINOR: restore_drill_passed (checklist item 3) and DR-7 'restore' in the DrillRecord are two independent sources for the same fact, so restore_drill_passed=True with DR-7 FAILED (or the reverse) is accepted silently. Both still block the verdict, so the behaviour is not wrong, but the result can report the item as satisfied while its drill failed.",
+      "MINOR: DeployChecklistResult does not check that blocking_drills holds no duplicate drill codes or follows DRILL_ORDER. evaluate() always produces a well-formed result, but a hand-built result can have duplicate or unordered blockers."
+     ],
      "label": "review:p20:r1:p20-deploy-checklist-r1b",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a1c7c87f-885-5",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     },
     {
      "label": "fix:p20:r1:p20-wizard-status-r1c",
@@ -2161,10 +2235,9 @@
   "p5-emergency": {
    "agents": [
     {
+     "findings": "TASK E1: the ProtectionDesk emergency path, measured read-only on 04e44aca2cf5d8800bfcb067523dabd0cea14058. The worktree C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_f59708c9-51b-1 is detached on that commit and clean. Nothing was edited, committed or run (only git, grep and sed reads). No Docker, router or network was used. Evidence level: STATIC SOURCE ONLY.\nAbbreviations: PROT=src/trader/execution/protection.py, GRD=execution/guard.py, ENG=execution/engine.py, D=execution/dispatch.py, SYS=execution/system.py, EM=src/trader_domain/exec_machine.py, IDS=src/trader_domain/exec_ids.py, POR=src/trader/sys/service/paper_order_records.py, PFS=sys/service/paper_financial_source.py, V=src/trader/adapters/paper/venue.py, VC=src/trader_domain/venue_core.py, NP=src/trader/risk/native_paper.py, STORE=s",
      "label": "E1:desk-emergency",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f59708c9-51b-1",
-     "worktree_exists": true
+     "state": "DONE"
     },
     {
      "label": "E2:journal-roles",
@@ -2360,9 +2433,19 @@
      "summary": "Finding (MAJOR, gzip byte equality depends on the host zlib): ACCEPTED and fixed with a measured cause. Measurement (scratch probe, same synthetic 200000-byte artifact): bundle built under C:/Python314 3.14.6 (zlib 1.3.1.zlib-ng) = 101014 bytes; the builder's rebuild of the same manifest+artifact under Python 3.12.10 (classic zlib 1.3.1) = 100989 bytes, so the old check refused a genuine bundle there; the decompressed tar is identical. Fix in scripts/deploy/verify_claude_bundle.py only (builder untouched): (1) the rebuild equality now compares the decompressed builder serialisation (_gunzip(builder._bundle_bytes(...))) with the decompressed input payload, code BUNDLE_NOT_CANONICAL kept; (2) explicit envelope check after zlib accepted exactly one member (CRC32/ISIZE, no trailing bytes): first ten bytes must equal the builder's fixed header 1f 8b 08 00 00000000 02 ff (FLG 0, MTIME 0, XFL 2, OS 255), new code GZIP_ENVELOPE; (3) report adds tar_bytes and tar_sha256 (encoder-independent identity; bundle_sha256 identifies the given file only); (4) docstring states the measurement, the accepted envelope and that the router's Python is NOT measured. After the fix the same zlib-ng bundle verifies under both interpreters with one tar_sha256 (3.12.10: local rebuild differs, BUNDLE_VERIFIED_RUNTIME_OPEN; 3.14.6: equal, verified). Tests added: 3 re-encodings of the canonical tar (stored, level 1, two deflate blocks) verify with an identical report apart from bundle bytes/sha; 8 well-forme"
     },
     {
+     "findings": [
+      "MINOR: The docstring's measurement (lines 11-15) says 201139 input bytes at level 9 gave 72573 bytes under zlib 1.3.1.zlib-ng and 72576 under classic zlib. The author's fix summary gives a different measurement: a 200000-byte artifact gave 101014 bytes under zlib-ng and 100989 under classic zlib. The two disagree on the input, the sizes and which zlib produced the larger output. 201139 is not a multiple ",
+      "MINOR: Every genuine bundle is checked against GZIP_HEADER, including the builder's own rebuild output on line 276. If the router's CPython gzip ever writes a different XFL or OS byte, every genuine bundle is refused with GZIP_ENVELOPE, a code that names the input rather than the host. The docstring states the router has not been measured, so this is documented open debt and not a defect now.",
+      "MINOR: The cut-off predecessor worktree has an uncommitted change in scripts/deploy/verify_claude_bundle.py that flips the install-plan bin/claude mode from 0555 to 0755. It looks like a leftover mutant probe. It is not on origin, and this review did not reuse it. Its owner must not commit it."
+     ],
      "label": "rereview:p07:r1:p07-bundle-verify-r1b",
+     "state": "DONE",
+     "verdict": "CLEAN"
+    },
+    {
+     "label": "integrate:p07:r1",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_b7dd4c06-4ce-1",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_b7dd4c06-4ce-2",
      "worktree_exists": true
     }
    ],
@@ -2699,7 +2782,7 @@
     "claude/p09-family-voting-units-r1c": "6ce5cc86b1c3fea5a0d6a87794daa8b4f142b3c8",
     "claude/p09-lane": "8e709fbb4537e9b49193ec1258cde959422e87a1",
     "claude/p09-outcome-labels-r1a": "b1e2d24919123deed5324ebb3d863c22e825891a",
-    "claude/p09-score-weight-books-r1b": "a598af3396654d5950f8548670e22bf8d3f19786"
+    "claude/p09-score-weight-books-r1b": "2e1348b51c98c3af45ed924715ad5b27bb722784"
    },
    "full_results": "results/p9.json",
    "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_44d42c90-935/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_d02b348a-16c/journal.jsonl",
@@ -2746,10 +2829,19 @@
      "verdict": "FINDINGS"
     },
     {
+     "findings": [
+      "BLOCKING: None of the real-Writer controls has ever run. This test is the only one that covers the durable completion row, rollback leaving the debt, idempotent retry by debt identity, conflicting-identity refusal, the enumerator omitting re-verified rows, the original records/Source reader seeing (), and committed rows raising UNVERIFIED once the product rule is restored. The other 9 pre-gate affected path",
+      "MAJOR: The tamper guards on committed completion rows have no test: AUDIT_OWNER_CHANGED (the audit anchor action/book/component/database/actor/risk_record_hash), PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED, PAPER_PRIMARY_EFFECT_COMPLETION_ORPHANED, BEYOND_VERIFIED_HEAD, and an outbox payload that differs from its audit payload on a real row. The required control 'tampered completion row raises in primary_",
+      "MAJOR: The pure replay function check_primary_effect_completion(row, debt, audit_payload) is weaker than the enumerator's write-side check, which was one of the binding review findings ('replay weaker than write'). It joins only the audit payload. The audit row owner (action PAPER_PRIMARY_EFFECT_COMPLETION, book PAPER, component paper.risk, paper.db, actor SYSTEM, risk_record_hash NULL), duplicate and or",
+      "MAJOR: No real discharge rule ever runs on the real Writer. The real debts here are NEW receptions with VERIFY_ORDER only. The synthetic stand-in replaces _primary_effect_discharge for VERIFY_ORDER and widens _RESERVATION_EFFECTS, so every durable completion row in the test is synthetic. The real join from Writer-committed STEP/order/dispatch bytes into _step_reservation and _committed_lifecycle (binding",
+      "MINOR: The RELEASE_RESERVATION discharge rule has no measured producer case for a PRIMARY_OBSERVED debt. _native_step never emits it for a STREAM OrderEvent; it comes only from the result/absence paths, and those cannot be primary-observed. The test feeds a hand-made OrderEffect over CANCELED facts, so the rule is written without a measured producer case (golden rule 1).",
+      "MINOR: Every DUPLICATE-disposition debt is refused permanently (DUPLICATE_COMMITTED_NO_LIFECYCLE), so it can never complete, even after VERIFY_ORDER gets an executor. This prevents double discharge, but it creates a debt that stays forever and is not recorded as a Root decision.",
+      "MINOR: In the write path, _primary_effect_completions does not check ORPHANED (only the enumerator does). The audit anchor compares 6 columns but not user, ai_provider or ai_model. Every complete_primary_effect_pending call re-derives every existing completion row, so the receiver loop costs O(debts x completions) full re-derivations per FULL.",
+      "MINOR: The commit d485cd542 trailer is 'Co-Authored-By: Claude Fable 5.2', but the task and the session attribution both require 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'."
+     ],
      "label": "review2:r1",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_da9108ce-0f3-2",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "FINDINGS"
     },
     {
      "findings": [
@@ -2764,6 +2856,12 @@
      "label": "review3:r1",
      "state": "DONE",
      "verdict": "FINDINGS"
+    },
+    {
+     "label": "fix:r1",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_da9108ce-0f3-4",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {},

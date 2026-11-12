@@ -210,6 +210,42 @@
    "Sandbox: Python cannot create directories under the scratchpad or %TEMP% in this agent (PermissionError WinError 5, even with the sandbox disabled), so the --basetemp outside the worktree that the task requires is not usable here. I used a basetemp inside the worktree for the passing domain run and deleted it before the pre-gate."
   ]
  },
+ "review:p20:r1:p20-release-gates-r1a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/release_gates.py",
+    "issue": "G8 refuses any crash time before the G8 gate start and counts only crashes inside G8 (l.352-356). The FN31 rule is '3 crashes in 10 minutes means rollback'. A core that crash-restarts during G1-G7 can still pass those gates, because G2 only needs a fresh RUNNING alive and the heartbeat is every 5 s. So, for example, 2 crashes during G5 plus 2 in G8, all within 600 s, never reach CRASH_LIMIT. If the caller passes such earlier crash times, judge raises instead of counting them. The author documented this as a choice, but it is the weaker reading of the plan.",
+    "fix": "Decide explicitly, and record the decision in the plan or HANDOFF, whether the G8 window counts crashes since activation start. If it should, accept crash times from activation start (a separate activation_started_mono_ns) and count every 600 s window up to now. Add a control for crashes that span G7 and G8."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/release_gates.py",
+    "issue": "G4 requires every venue row given to be healthy (l.266). The plan's G4 is 'Binance time read, |offset| < 1000 ms, account read if the key exists'. With this rule, a slow non-Binance venue clock or a failed account read forces a deadline failure and a rollback of an otherwise healthy release. That is stricter than the plan and not stated by the slice.",
+    "fix": "Either judge only the Binance row (and keep the other rows as observed DATA), or record that all configured venues are required as an explicit decision and keep control_g4_every_venue."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/release_gates.py",
+    "issue": "G2 freshness is anchored to the G2 gate start (written <= started_mono_ns is PENDING), not to the activation start the slice names. With the 5 s heartbeat (RUNTIME_HEARTBEAT_INTERVAL_S=5) this only delays the pass. But a HALTED alive written during G1 and not rewritten is judged FAIL DEADLINE after 60 s instead of an immediate CORE_HALTED.",
+    "fix": "Take the activation start as a separate anchor for the 'written after start' check, or document the per-gate anchor as intended."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_release_gates.py",
+    "issue": "The required mutant 'crash limit > instead of >=' (l.505-510) goes RED only through the GateJudgement invariant's ValueError. pytest.raises(ValueError) is broad and the message is not matched. The judge's own >= guard is therefore not proved independently of the overlapping invariant (lesson 46: an overlapping guard can make a mutant equivalent).",
+    "fix": "Match the exact message (CRASH_LIMIT is the failure of a crash count at the limit). Add a combined mutant that also removes the GateJudgement crash invariant and must turn control_g8_crash_limit RED with an AssertionError."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/release_gates.py",
+    "issue": "step() accepts any public GateJudgement (l.479-513). A caller can build GateJudgement(gate=G5, verdict=PASS) directly without judge, and a judgement made for the new release can be fed to the parent's same gate during ROLLING_BACK. The judgement has no binding to an observation, a phase or an instant.",
+    "fix": "Optional: make GateJudgement constructible only by judge (a private token), or bind it to the phase (forward or rollback). Otherwise document that the pipeline must call judge and step together."
+   }
+  ],
+  "tests_rerun": "Import origin proven: trader -> C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_a1c7c87f-885-3\\src\\trader\\__init__.py at HEAD 0e1ecf13f. test_release_gates.py + test_release_model.py: 309 passed. Full command with tests/architecture: RED, 3 failed, 1583 passed, 131 errors in 1621 s. None of these touch release_gates. I re-ran the 3 failures in test_venue_static (binance-scoped mapping): they import Linux-only modules (store/writer_lock.py, trader_safebox/gate/server.py) and fail with ModuleNotFoundError fcntl on the Windows host. The one setup error I re-ran (test_risk_static) is a PermissionError (WinError 5) on the scratchpad --basetemp folder. The other 130 errors (import_contracts_mv/sb, the rest of risk_static/venue_static) were not diagnosed: the summary line in my capture has no error text; same environment class presumed, not proven. Ruff check, ruff format --check and mypy on both changed files: clean. The pre-gate (pregate.py --base 8e709fbb4) wrote nothing in about 70 minutes on a loaded laptop (about 15 pregate processes running at once) and was stopped, so I have no pre-gate verdict of my own. The predecessor worktree wf_70c607dc-5fe-7 is clean with nothing new to reuse. The branch adds only the two owned files and leaves release_model.py untouched."
+ },
  "review:p20:r1:p20-wizard-status-r1c": {
   "verdict": "FINDINGS",
   "findings": [
@@ -233,5 +269,29 @@
    }
   ],
   "tests_rerun": "Import origin: C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_a1c7c87f-885-4\\src\\trader\\__init__.py (review worktree at 1cc9ef9a96e8). Host: tests/unit/domain/test_wizard_status.py + test_wizard_model.py = 465 passed. Full requested set incl. tests/architecture = 3 failed, 1739 passed, 131 errors in 1603s; the measured causes are Windows-only (no fcntl module; scratchpad basetemp PermissionError), outside this slice. Pre-gate --base 8e709fbb4 = GREEN (static), affected [tests/architecture, tests/unit/domain/test_wizard_status.py]; its receipt focused leg was not run (no Docker/router per task). Extra: a 200k random fuzz of from_payload, with a solver back to WizardState, gave 52452 accepted and 0 unproducible. The predecessor worktree wf_70c607dc-5fe-6 was clean at the same commit 1cc9ef9a9, with nothing to reuse."
+ },
+ "review:p20:r1:p20-deploy-checklist-r1b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_deploy_checklist.py",
+    "issue": "test_each_guard_mutant_turns_its_control_red accepts any Exception as RED (pytest.raises((Exception, pytest.fail.Exception))). I ran all 53 mutants one at a time. Most go RED through the intended AssertionError or 'DID NOT RAISE'. Four go RED only through an incidental crash or a secondary guard: mutant 22 (empty version part) gives IndexError at text[0]; mutant 42 (outcome lookup) gives StopIteration; mutant 51 gives AttributeError; mutant 33 (verdict ignores blocking drills) is caught by DeployChecklistResult's RESULT_INCONSISTENT and not by the control's own assertion. Under lesson 46 a broad catch can hide a mutant that crashes for an unrelated reason.",
+    "fix": "Narrow the accepted outcomes to AssertionError and pytest.fail.Exception, plus the specific refusal type a control documents. Or have each mutant row name its expected RED exception type. Then adjust mutants 22 and 42 so their controls fail on the intended assertion and not on a crash."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/deploy_checklist.py",
+    "issue": "restore_drill_passed (checklist item 3) and DR-7 'restore' in the DrillRecord are two independent sources for the same fact, so restore_drill_passed=True with DR-7 FAILED (or the reverse) is accepted silently. Both still block the verdict, so the behaviour is not wrong, but the result can report the item as satisfied while its drill failed.",
+    "fix": "Optional: document that the two are recorded separately, or derive or cross-check item 3's restore part against DR-7 in evaluate()."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/deploy_checklist.py",
+    "issue": "DeployChecklistResult does not check that blocking_drills holds no duplicate drill codes or follows DRILL_ORDER. evaluate() always produces a well-formed result, but a hand-built result can have duplicate or unordered blockers.",
+    "fix": "Optional: in __post_init__, require that the blocking drill codes are unique and in DRILL_ORDER sequence."
+   }
+  ],
+  "tests_rerun": "Import origin: trader and trader_domain load from the review worktree (src/). Review head is 6d8d1ae61; the diff against 8e709fbb4 touches only src/trader_domain/deploy_checklist.py and tests/unit/domain/test_deploy_checklist.py.\n\nThe two domain test files were not GREEN under the requested --basetemp. With --basetemp under the session scratchpad: 400 passed, 54 errors. All 54 are setup errors of the tmp_path tests (PermissionError WinError 5 at os.mkdir). A standalone os.mkdir(path, 0o700) in that scratchpad also fails, so this is the host directory's permissions, not product code. The two files together were not rerun with pytest's default basetemp.\n\nWith the default basetemp, test_deploy_checklist.py alone gives 112 passed: 46 controls, 53 mutants, 1 unchanged copy, 7 bool-to-item mappings and 5 other tests. test_wizard_model.py was not rerun separately with the default basetemp.\n\nMutant probe: I loaded each of the 53 mutants and ran its control. None survived; failure types are as listed in the first finding.\n\nCombined run including tests/architecture with the requested basetemp: 1674 passed, 3 failed, 185 errors in 17 min. Not all of these are explained. The 3 FAILED (test_venue_static binance_scoped_mapping) give ModuleNotFoundError 'fcntl' from src/trader/store/writer_lock.py, which is Linux-only, on this Windows host; none of these tests involves the changed files. The 185 errors were not broken down. I captured only the last five lines of output, and that run used the same scratchpad basetemp that causes the domain errors above. So it is not established how many errors come from fcntl, the basetemp PermissionError, or anything else.\n\nPre-gate with --base 8e709fbb4: PREGATE GREEN (static). Affected set: tests/architecture and tests/unit/domain/test_deploy_checklist.py.\n\nNot run: no Docker, router, network or receipt runs."
  }
 }

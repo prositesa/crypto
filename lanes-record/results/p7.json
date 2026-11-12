@@ -240,5 +240,29 @@
    "Focused Docker leg A on tests/architecture + tests/unit/deploy/test_verify_claude_bundle.py not run (Docker forbidden for this agent).",
    "Host basetemp: scratchpad and %TEMP% give WinError 5 for the venv python; a worktree-local ignored .cache basetemp was used instead of the named location."
   ]
+ },
+ "rereview:p07:r1:p07-bundle-verify-r1b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "scripts/deploy/verify_claude_bundle.py",
+    "issue": "The docstring's measurement (lines 11-15) says 201139 input bytes at level 9 gave 72573 bytes under zlib 1.3.1.zlib-ng and 72576 under classic zlib. The author's fix summary gives a different measurement: a 200000-byte artifact gave 101014 bytes under zlib-ng and 100989 under classic zlib. The two disagree on the input, the sizes and which zlib produced the larger output. 201139 is not a multiple of 512, so it is not the tar this module checks. The cited evidence does not match the measurement reported for this fix (NO GUESSING / lesson 55: copy figures from the receipt).",
+    "fix": "Replace the numbers with the exact recorded scratch-probe measurement: interpreter versions, zlib versions, input description and both compressed sizes. Alternatively, cite only the qualitative fact and point to the saved probe evidence."
+   },
+   {
+    "severity": "MINOR",
+    "file": "scripts/deploy/verify_claude_bundle.py",
+    "issue": "Every genuine bundle is checked against GZIP_HEADER, including the builder's own rebuild output on line 276. If the router's CPython gzip ever writes a different XFL or OS byte, every genuine bundle is refused with GZIP_ENVELOPE, a code that names the input rather than the host. The docstring states the router has not been measured, so this is documented open debt and not a defect now.",
+    "fix": "Before any wiring into trader_release.py, measure the gzip header and decompression on the router's Python (trader-test) and record the result. Optionally assert that the builder's rebuild header equals GZIP_HEADER under a separate host-mismatch code."
+   },
+   {
+    "severity": "MINOR",
+    "file": "(predecessor worktree wf_1bf8a0ce-214-7)",
+    "issue": "The cut-off predecessor worktree has an uncommitted change in scripts/deploy/verify_claude_bundle.py that flips the install-plan bin/claude mode from 0555 to 0755. It looks like a leftover mutant probe. It is not on origin, and this review did not reuse it. Its owner must not commit it.",
+    "fix": "Its owner should discard it when that worktree is retired. It must never be pushed. The mutant plan_mode_0755 turns two tests in the new test file RED."
+   }
+  ],
+  "tests_rerun": "I reviewed HEAD 0597ffa884cd29b2c9de152e73f1e7f41d783335 against base 1739fe179. Only the two owned new files changed. Import origin: trader and scripts.deploy.verify_claude_bundle both resolve into this worktree (wf_b7dd4c06-4ce-1).\n\nThe given scratchpad basetemp failed at setup for this venv python with PermissionError WinError 5 (2 passed, 103 errors). A second basetemp under AppData/Local/Temp failed the same way. With basetemp C:/Users/NSDAA/CRYPTO/.claude/worktrees/bt-rv-b7dd (since removed), running test_verify_claude_bundle.py plus test_build_claude_bundle.py gave 103 passed, 2 failed. The 2 failures are the known baseline test_symlink_inputs_are_refused[manifest|artifact], WinError 1314 at fixture symlink creation. All 74 new tests passed.\n\nPre-gate with --base 1739fe179: PREGATE GREEN (static). Affected set: tests/architecture and tests/unit/deploy/test_verify_claude_bundle.py. A host run of tests/architecture did not finish within about 30 minutes and I stopped it, so it is UNRUN here. That focused leg belongs on the receipt runner.\n\nScratch mutants (C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/mut_b7dd.py), each RED:\n- drop member-set check: extra-member and missing-member fail\n- trust embedded tree digests: tree and installed-tree fail\n- skip rebuild equality: test_only_the_rebuild_equality_refuses_a_noncanonical_tar fails\n- drop gzip envelope check: 8 header variants fail\n- install plan mode 0755: 2 plan tests fail\n- truthy flag check: zero-is-not-false and null-flag fail\n- drop mtime check: 2 tests fail\n- drop owner-name check: 2 tests fail\n- drop tar trailing-data check: 1 test fails\n- drop '..'/'.' name check: 3 tests fail\n\nThe file was restored with git checkout, and the tree is clean."
  }
 }

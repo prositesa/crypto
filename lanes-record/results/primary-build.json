@@ -70,6 +70,60 @@
   "tests_rerun": "Checked out origin/claude/p5-primary-receiver at d485cd5420354be201e27078fbba9951e787bd4b (detached); diff f82a49486..HEAD has 4 files, +1502/-3. Pre-gate on the clean tree with --base f82a49486: PREGATE GREEN (static), 11 affected paths. No focused Docker leg was run (Docker is not allowed here). Host: trader.store cannot be imported on Windows (fcntl). With a diagnostic shim (fake fcntl/grp/pwd modules plus os.O_* constants; diagnostic only, never acceptance), run on tests/unit/store/test_paper_primary_effect_completion.py and tests/unit/service/test_native_paper_primary_effect_receiver.py: 19 passed, 1 error in 331.64s. The pure tier (19 tests) passed. The only real-Writer test, test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified, errored at setup with ConfigError 'PARSE <bootstrap>: not valid TOML: Invalid hex value' (Windows path in the bootstrap TOML). So no Writer-level code was executed. The predecessor worktree wf_716d3a0b-6d1-2 could not be inspected: the isolation guard refused cross-worktree git. The branch already exists on origin, so the review used it.",
   "verdict": "FINDINGS"
  },
+ "review2:r1": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "issue": "None of the real-Writer controls has ever run. This test is the only one that covers the durable completion row, rollback leaving the debt, idempotent retry by debt identity, conflicting-identity refusal, the enumerator omitting re-verified rows, the original records/Source reader seeing (), and committed rows raising UNVERIFIED once the product rule is restored. The other 9 pre-gate affected paths that import paper_risk.py were not run either. The Windows host cannot import trader.store (fcntl, os.O_NOFOLLOW, grp, os.O_PATH); I measured this myself and the builder reports the same. The lesson-81 mutants named in the docstrings were never executed, so there is no evidence that the controls turn RED. Lesson 80 applies: the fixture has not been checked on Linux.",
+    "fix": "Run the pre-gate focused leg on all 11 printed affected paths (tests/architecture, test_native_paper_primary_effect_receiver.py, test_paper_primary_effect_completion.py, test_e4_paper.py, test_native_paper_primary_observed.py, test_native_paper_order_records.py, test_native_paper_system_journal.py, test_paper_runtime.py, test_paper_configuration.py, test_native_paper_fresh_bootstrap.py, test_paper_native_issuer.py). Use leg A and leg B from a detached frozen worktree at d485cd542 through run_with_receipt.py. Execute at least one named mutant per new control (for example, make the enumerator skip a non-verifying row) and record it as RED."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "The tamper guards on committed completion rows have no test: AUDIT_OWNER_CHANGED (the audit anchor action/book/component/database/actor/risk_record_hash), PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED, PAPER_PRIMARY_EFFECT_COMPLETION_ORPHANED, BEYOND_VERIFIED_HEAD, and an outbox payload that differs from its audit payload on a real row. The required control 'tampered completion row raises in primary_effects_pending' is replaced by a rule change, where unpatching the stand-in makes the codec reject VERIFY_ORDER. That is not row tampering: deleting any of the guards above leaves every test GREEN, which violates lesson 81.",
+    "fix": "In the real-Writer test, corrupt committed completion rows using the existing test-only corruption pattern for the append-only trigger, restoring the exact captured trigger (lesson 62). Cover: an altered discharges_json or units in the outbox only; an audit row with a different action or actor; a duplicated completion row; a completion naming a non-debt publication. Assert the exact guard code each raises in primary_effects_pending and in complete_primary_effect_pending, and assert that the debt tuple never shortens."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "The pure replay function check_primary_effect_completion(row, debt, audit_payload) is weaker than the enumerator's write-side check, which was one of the binding review findings ('replay weaker than write'). It joins only the audit payload. The audit row owner (action PAPER_PRIMARY_EFFECT_COMPLETION, book PAPER, component paper.risk, paper.db, actor SYSTEM, risk_record_hash NULL), duplicate and orphan detection, and debt-within-verified-head are checked only in _primary_effect_completions. A later _consume that calls only this function would accept a completion outbox row paired with an audit row of another action or owner that carries an equal payload.",
+    "fix": "Make the pure function take the audit anchor columns, or the full audit row, and check the exact owner tuple inside it. Have _primary_effect_completions call that one function, so the replay path and the write path share a single check. Add a DATA control with a wrong action or actor that refuses."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "issue": "No real discharge rule ever runs on the real Writer. The real debts here are NEW receptions with VERIFY_ORDER only. The synthetic stand-in replaces _primary_effect_discharge for VERIFY_ORDER and widens _RESERVATION_EFFECTS, so every durable completion row in the test is synthetic. The real join from Writer-committed STEP/order/dispatch bytes into _step_reservation and _committed_lifecycle (binding client id, trade_ref, cause hash from the stored evidence_json) is proven only on MODEL publications with placeholder coordinates in the pure tier. The required positive reservation case on a real Store/Writer is therefore absent, even though it can be measured partially.",
+    "fix": "Add a real-Writer CANCELED stream reception, produced by the original producers, that leaves a (RELEASE_UNFILLED, VERIFY_ORDER) debt. Assert that the derivation discharges index 0 under the product rule on the Writer-committed bytes (for example via derive on the real outbox row with the VERIFY stand-in limited to index 1, or a direct _primary_effect_discharge call on the real row). Assert that the product refusal is at index 1 with VERIFY_ORDER and the debt stays."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "The RELEASE_RESERVATION discharge rule has no measured producer case for a PRIMARY_OBSERVED debt. _native_step never emits it for a STREAM OrderEvent; it comes only from the result/absence paths, and those cannot be primary-observed. The test feeds a hand-made OrderEffect over CANCELED facts, so the rule is written without a measured producer case (golden rule 1).",
+    "fix": "Either measure a real producer path that yields RELEASE_RESERVATION in a primary-observed debt, or refuse it as PAPER_PRIMARY_EFFECT_KIND_UNSUPPORTED until such a path exists."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "Every DUPLICATE-disposition debt is refused permanently (DUPLICATE_COMMITTED_NO_LIFECYCLE), so it can never complete, even after VERIFY_ORDER gets an executor. This prevents double discharge, but it creates a debt that stays forever and is not recorded as a Root decision.",
+    "fix": "Record this as an explicit open question for Root (blockers 1-2) in the design and evidence, not as silent behaviour."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "In the write path, _primary_effect_completions does not check ORPHANED (only the enumerator does). The audit anchor compares 6 columns but not user, ai_provider or ai_model. Every complete_primary_effect_pending call re-derives every existing completion row, so the receiver loop costs O(debts x completions) full re-derivations per FULL.",
+    "fix": "Move the orphan and owner checks into the shared verification function and include the remaining AuditContext columns. Compute the verified completion map once per receiver FULL and pass it in, or cache it in that call."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "The commit d485cd542 trailer is 'Co-Authored-By: Claude Fable 5.2', but the task and the session attribution both require 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'.",
+    "fix": "Use the required trailer on the next commit on this branch (never amend or force-push a shared branch)."
+   }
+  ],
+  "tests_rerun": "Reviewed d485cd542 against f82a49486. Pre-gate (static) on the clean detached tree: GREEN; it listed 11 affected paths. Its Docker legs were not run, as the task requires. The Windows host cannot import trader.store (fcntl, os.O_NOFOLLOW, grp, os.O_PATH), so the following ran only under a scratchpad shim and are diagnostic, not qualifying evidence: tests/unit/store/test_paper_primary_effect_completion.py, 19 passed in 352 s; tests/architecture, 137 failed and 1278 passed. Rerunning the four failing tripwire checks with -vv shows that none of the failures names a changed file. The listed items are pre-existing files (scripts/linux_gate.py ascii, paper_financial_source.py, adapters/paper/state.py and others), and the process-boundary failures come from the shim; no base-line comparison was run. tests/unit/service/test_native_paper_primary_effect_receiver.py and the other affected service/store tests are UNRUN; they need the Linux legs."
+ },
  "review3:r1": {
   "verdict": "FINDINGS",
   "findings": [

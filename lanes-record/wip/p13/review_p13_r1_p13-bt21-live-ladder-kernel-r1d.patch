@@ -202,11 +202,11 @@ index 000000000..cda500704
 @@ -0,0 +1 @@
 +77664
 \ No newline at end of file
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/pyproject.toml b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/pyproject.toml
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/pyproject.toml b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/pyproject.toml
 new file mode 100644
 index 000000000..e556bbaa8
 --- /dev/null
-+++ b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/pyproject.toml
++++ b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/pyproject.toml
 @@ -0,0 +1,702 @@
 +# Project metadata, dependency groups per process and tool configuration.
 +#
@@ -910,228 +910,218 @@ index 000000000..e556bbaa8
 +allow_indirect_imports = false
 +as_packages = false
 +broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/base/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/base/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/base/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/base/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/base/transport/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/base/transport/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/base/transport/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/base/transport/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/binance/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/binance/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/binance/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/binance/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/bybit/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/bybit/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/bybit/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/bybit/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/kraken/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/kraken/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/kraken/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/kraken/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/okx/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/okx/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/okx/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/okx/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/paper/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/paper/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/paper/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/paper/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/sim/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/adapters/sim/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/sim/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/adapters/sim/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/admin/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/admin/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/admin/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/admin/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/admin/api/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/admin/api/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/admin/api/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/admin/api/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/admin/audit/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/admin/audit/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/admin/audit/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/admin/audit/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/admin/ctl/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/admin/ctl/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/admin/ctl/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/admin/ctl/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/admin/ctl/marketcheck/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/admin/ctl/marketcheck/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/admin/ctl/marketcheck/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/admin/ctl/marketcheck/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/admin/ctl/preflight/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/admin/ctl/preflight/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/admin/ctl/preflight/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/admin/ctl/preflight/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/admin/vault/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/admin/vault/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/admin/vault/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/admin/vault/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/agent/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/agent/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/agent/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/agent/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/agent/brain/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/agent/brain/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/agent/brain/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/agent/brain/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/bus/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/bus/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/bus/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/bus/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/config/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/config/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/config/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/config/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/execution/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/execution/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/execution/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/execution/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/intel/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/intel/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/execution/emergency.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/execution/emergency.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/learn/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/learn/__init__.py
 new file mode 100644
-index 000000000..c1b12b5bf
---- /dev/null
-+++ b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/execution/emergency.py
-@@ -0,0 +1 @@
-+import trader.store
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/intel/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/intel/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/learn/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/learn/__init__.py
-new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/marketdata/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/marketdata/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/marketdata/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/marketdata/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/obs/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/obs/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/obs/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/obs/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/plans/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/plans/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/plans/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/plans/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/recon/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/recon/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/recon/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/recon/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/risk/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/risk/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/risk/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/risk/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/store/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/store/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/store/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/store/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/store/migrations/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/store/migrations/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/store/migrations/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/store/migrations/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/store/repos/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/store/repos/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/store/repos/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/store/repos/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/sys/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/sys/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/sys/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/sys/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/sys/control/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/sys/control/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/sys/control/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/sys/control/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/sys/marketcheck/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/sys/marketcheck/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/sys/marketcheck/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/sys/marketcheck/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/sys/power/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/sys/power/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/sys/power/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/sys/power/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/sys/preflight/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/sys/preflight/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/sys/preflight/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/sys/preflight/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/sys/service/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/sys/service/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/sys/service/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/sys/service/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/sys/venues/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/sys/venues/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/sys/venues/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/sys/venues/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/tools/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader/tools/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/tools/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader/tools/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_ctl/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_ctl/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_ctl/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_ctl/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_dash/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_dash/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_dash/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_dash/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_domain/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_domain/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_domain/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_domain/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/providers/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/providers/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/providers/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/providers/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/providers/chatgpt/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/providers/chatgpt/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/providers/chatgpt/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/providers/chatgpt/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/providers/claude/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/providers/claude/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/providers/claude/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/providers/claude/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/providers/gemini/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/providers/gemini/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/providers/gemini/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/providers/gemini/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/providers/grok/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/providers/grok/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/providers/grok/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/providers/grok/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/providers/local/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/providers/local/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/providers/local/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/providers/local/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/supervisor/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_harness/supervisor/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/supervisor/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_harness/supervisor/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_lab/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_lab/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_lab/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_lab/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/approve/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/approve/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/approve/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/approve/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/approve/static/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/approve/static/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/approve/static/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/approve/static/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/attestd/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/attestd/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/attestd/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/attestd/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/attestd/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/attestd/data/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/attestd/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/attestd/data/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/consent/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/consent/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/consent/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/consent/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/data/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/data/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/data/allowlist/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/data/allowlist/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/data/allowlist/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/data/allowlist/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/gate/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/gate/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/gate/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/gate/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/guard/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/guard/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/guard/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/guard/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/mail/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/mail/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/mail/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/mail/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/mail/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/mail/data/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/mail/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/mail/data/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/si/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/si/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/si/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/si/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/si/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/si/data/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/si/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/si/data/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/sign/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/sign/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/sign/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/sign/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/vault/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/vault/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/vault/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/vault/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/venues/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_safebox/venues/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/venues/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_safebox/venues/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_shim/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home0/src/trader_shim/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_shim/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_fixture_without_a_confi0/src/trader_shim/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/pyproject.toml b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/pyproject.toml
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/pyproject.toml b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/pyproject.toml
 new file mode 100644
 index 000000000..e556bbaa8
 --- /dev/null
-+++ b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/pyproject.toml
++++ b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/pyproject.toml
 @@ -0,0 +1,702 @@
 +# Project metadata, dependency groups per process and tool configuration.
 +#
@@ -1835,228 +1825,228 @@ index 000000000..e556bbaa8
 +allow_indirect_imports = false
 +as_packages = false
 +broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/base/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/base/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/base/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/base/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/base/transport/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/base/transport/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/base/near.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/base/near.py
 new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/binance/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/binance/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/bybit/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/bybit/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/kraken/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/kraken/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/okx/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/okx/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/paper/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/paper/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/sim/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/adapters/sim/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/admin/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/admin/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/admin/api/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/admin/api/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/admin/audit/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/admin/audit/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/admin/ctl/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/admin/ctl/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/admin/ctl/marketcheck/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/admin/ctl/marketcheck/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/admin/ctl/preflight/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/admin/ctl/preflight/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/admin/vault/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/admin/vault/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/agent/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/agent/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/agent/brain/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/agent/brain/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/bus/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/bus/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/config/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/config/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/execution/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/execution/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/execution/ejournal.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/execution/ejournal.py
-new file mode 100644
-index 000000000..c1b12b5bf
+index 000000000..3310abcc9
 --- /dev/null
-+++ b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/execution/ejournal.py
++++ b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/base/near.py
 @@ -0,0 +1 @@
-+import trader.store
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/intel/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/intel/__init__.py
++import cryptography.hazmat.primitives.ciphers_extra
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/base/transport/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/base/transport/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/learn/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/learn/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/binance/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/binance/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/marketdata/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/marketdata/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/bybit/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/bybit/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/obs/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/obs/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/kraken/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/kraken/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/plans/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/plans/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/okx/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/okx/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/recon/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/recon/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/paper/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/paper/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/risk/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/risk/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/sim/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/adapters/sim/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/store/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/store/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/admin/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/admin/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/store/migrations/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/store/migrations/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/admin/api/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/admin/api/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/store/repos/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/store/repos/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/admin/audit/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/admin/audit/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/sys/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/sys/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/admin/ctl/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/admin/ctl/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/sys/control/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/sys/control/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/admin/ctl/marketcheck/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/admin/ctl/marketcheck/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/sys/marketcheck/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/sys/marketcheck/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/admin/ctl/preflight/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/admin/ctl/preflight/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/sys/power/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/sys/power/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/admin/vault/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/admin/vault/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/sys/preflight/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/sys/preflight/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/agent/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/agent/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/sys/service/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/sys/service/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/agent/brain/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/agent/brain/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/sys/venues/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/sys/venues/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/bus/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/bus/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/tools/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader/tools/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/config/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/config/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_ctl/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_ctl/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/execution/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/execution/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_dash/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_dash/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/intel/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/intel/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_domain/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_domain/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/learn/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/learn/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/marketdata/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/marketdata/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/providers/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/providers/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/obs/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/obs/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/providers/chatgpt/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/providers/chatgpt/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/plans/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/plans/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/providers/claude/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/providers/claude/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/recon/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/recon/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/providers/gemini/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/providers/gemini/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/risk/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/risk/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/providers/grok/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/providers/grok/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/store/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/store/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/providers/local/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/providers/local/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/store/migrations/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/store/migrations/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/supervisor/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_harness/supervisor/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/store/repos/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/store/repos/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_lab/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_lab/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/sys/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/sys/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/sys/control/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/sys/control/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/approve/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/approve/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/sys/marketcheck/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/sys/marketcheck/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/approve/static/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/approve/static/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/sys/power/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/sys/power/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/attestd/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/attestd/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/sys/preflight/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/sys/preflight/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/attestd/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/attestd/data/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/sys/service/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/sys/service/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/consent/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/consent/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/sys/venues/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/sys/venues/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/data/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/tools/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader/tools/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/data/allowlist/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/data/allowlist/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_ctl/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_ctl/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/gate/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/gate/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_dash/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_dash/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/guard/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/guard/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_domain/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_domain/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/mail/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/mail/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/mail/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/mail/data/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/si/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/si/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/chatgpt/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/chatgpt/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/si/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/si/data/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/claude/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/claude/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/sign/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/sign/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/gemini/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/gemini/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/vault/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/vault/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/grok/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/grok/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/venues/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_safebox/venues/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/local/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/providers/local/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_shim/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home1/src/trader_shim/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/supervisor/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_harness/supervisor/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/pyproject.toml b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/pyproject.toml
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_lab/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_lab/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/approve/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/approve/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/approve/static/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/approve/static/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/attestd/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/attestd/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/attestd/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/attestd/data/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/consent/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/consent/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/data/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/data/allowlist/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/data/allowlist/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/gate/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/gate/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/guard/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/guard/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/mail/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/mail/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/mail/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/mail/data/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/si/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/si/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/si/data/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/si/data/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/sign/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/sign/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/vault/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/vault/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/venues/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_safebox/venues/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_shim/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo0/src/trader_shim/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/pyproject.toml b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/pyproject.toml
 new file mode 100644
 index 000000000..e556bbaa8
 --- /dev/null
-+++ b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/pyproject.toml
++++ b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/pyproject.toml
 @@ -0,0 +1,702 @@
 +# Project metadata, dependency groups per process and tool configuration.
 +#
@@ -2760,85 +2750,91 @@ index 000000000..e556bbaa8
 +allow_indirect_imports = false
 +as_packages = false
 +broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/base/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/base/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/base/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/base/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/base/transport/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/base/transport/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/base/near.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/base/near.py
 new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/binance/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/binance/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/bybit/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/bybit/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/kraken/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/kraken/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/okx/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/okx/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/paper/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/paper/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/sim/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/adapters/sim/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/admin/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/admin/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/admin/api/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/admin/api/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/admin/audit/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/admin/audit/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/admin/ctl/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/admin/ctl/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/admin/ctl/marketcheck/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/admin/ctl/marketcheck/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/admin/ctl/preflight/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/admin/ctl/preflight/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/admin/vault/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/admin/vault/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/agent/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/agent/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/agent/brain/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/agent/brain/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/bus/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/bus/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/config/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/config/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/execution/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/execution/__init__.py
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/execution/volatile.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/execution/volatile.py
-new file mode 100644
-index 000000000..c1b12b5bf
+index 000000000..4a0b0b1f8
 --- /dev/null
-+++ b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/execution/volatile.py
++++ b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/base/near.py
 @@ -0,0 +1 @@
-+import trader.store
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/intel/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/intel/__init__.py
++import cryptography.hazmat.primitives.kdf_extra
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/base/transport/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/base/transport/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/learn/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/learn/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/binance/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/binance/__init__.py
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/marketdata/__init__.py b/pytest-of-NSDAA/pytest-3/test_each_future_dispatch_home2/src/trader/marketdata/__init__.py
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/bybit/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/bybit/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/kraken/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/kraken/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/okx/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/okx/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/paper/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/paper/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/sim/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/adapters/sim/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/admin/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/admin/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/admin/api/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/admin/api/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/admin/audit/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/admin/audit/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/admin/ctl/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/admin/ctl/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/admin/ctl/marketcheck/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/admin/ctl/marketcheck/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/admin/ctl/preflight/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/admin/ctl/preflight/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/admin/vault/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/admin/vault/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/agent/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/agent/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/agent/brain/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/agent/brain/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/bus/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/bus/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/config/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/config/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/execution/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/execution/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/intel/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/intel/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/learn/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/learn/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/marketdata/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/marketdata/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/obs/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/obs/__init__.py
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/plans/__init__.py b/pytest-of-NSDAA/pytest-3/test_a_near_prefix_is_not_a_fo1/src/trader/plans/__init__.py
 new file mode 100644
 index 000000000..e69de29bb

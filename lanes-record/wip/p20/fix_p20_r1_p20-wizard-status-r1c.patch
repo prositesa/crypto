@@ -1,4 +1,34 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
+From cf50c3384b4c510c6c0fcc7e2fc6d6fe35650105 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 17:13:28 +0300
+Subject: [PATCH] FN34 wizard.status: per-step items with their own act surface
+
+Review finding (MAJOR): step 10 was one PORTAL row although its e-mail item
+(`trader-safebox mail set`, an SMTP app password at the shell; wizard_model
+l.26-27, PLAN l.1594/l.1934) and RS8 (a RouterOS hygiene.rsc block; PLAN
+l.1369/l.1953) happen elsewhere, and step 1 (LA-4 vs vault key) and step 7
+(local AI NOT_CONFIGURED vs SKIPPED without a CONNECTED provider) could not
+say which requirement was missing. Measured: the old payload carried no
+field that distinguished them.
+
+Change: every step row now carries a closed `items` list of
+(WizardItem, ready, ActSurface); ActSurface gains ROUTEROS; SHELL items are
+LA-4, the vault key and the e-mail; top-level closed enums `local_ai` and
+`phone_peer_recreation` added. Validator: item order per step (ITEMS), item
+surface (SURFACE), row ready == all items ready plus safe box on safe-box
+page steps (ITEM_READY), local-AI item vs its rule (LOCAL_AI), RS8 item vs
+its state (PEER). No secret-act item is a PORTAL item (tested).
+
+Host (Windows, HOST evidence only): tests/unit/domain/test_wizard_status.py
+178 passed (5 goldens incl. step-10 e-mail missing, 31 guard mutants each
+RED); ruff, format and mypy clean on both files.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/wizard_status.py      | 194 +++++++++++-
+ tests/unit/domain/test_wizard_status.py | 401 ++++++++++++++++++++++--
+ 2 files changed, 558 insertions(+), 37 deletions(-)
+
 diff --git a/src/trader_domain/wizard_status.py b/src/trader_domain/wizard_status.py
 index bbd48d0af..f3517486f 100644
 --- a/src/trader_domain/wizard_status.py
@@ -936,9 +966,12 @@ index a4b892a3c..bccee2f56 100644
  def test_one_mutant_per_guard_turns_its_refusal_red(
      site: int, monkeypatch: pytest.MonkeyPatch
  ) -> None:
-diff --git a/tmp2gl3zl33 b/tmp2gl3zl33
+-- 
+2.56.0.windows.3
+
+diff --git a/tmpat_qr5il b/tmpat_qr5il
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpu4bku4mn b/tmpu4bku4mn
+diff --git a/tmpmivxdklk b/tmpmivxdklk
 new file mode 100644
 index 000000000..e69de29bb

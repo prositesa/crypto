@@ -14,7 +14,9 @@ from typing import Any, Final
 import pytest
 from pydantic import ValidationError
 
+import trader_domain.learn_gate as gate_module
 from trader_domain.brain_pack import RegimeBucket
+from trader_domain.lab_vocab import INT64_MAX
 from trader_domain.learn_adapt import EvidenceSnapshot, ParamSpec
 from trader_domain.learn_gate import (
     DAY_NS,
@@ -1560,23 +1562,219 @@ def test_s2_input_order_never_changes_the_verdict() -> None:
     assert paper_verdict(episodes[::-1]) == paper_verdict(episodes)
 
 
+PASSES_WITHOUT_REFUSAL: Final = "a verdict passes exactly when it carries no refusal"
+WINDOW_ORDERED: Final = "evidence window is ordered"
+# The healthy paper window is [10 d, 11 d + 59 ns] after an S1 window ending at 4 d + 119 ns.
+# Ending it one ns before day 10 reverses it while it still starts after S1, so the window
+# order check alone refuses it: _paper_fresh has nothing to refuse (lesson 46).
+REVERSED_FRESH_WINDOW: Final[dict[str, Any]] = {"window_end_ns": 10 * DAY_NS - 1}
+
+
 def test_a_paper_verdict_cannot_claim_a_pass_beside_a_refusal() -> None:
     passed = paper_verdict(paper())
     refused = paper_verdict(paper(), incidents=1)
-    for tampered in (
-        passed.model_copy(update={"passed": False}),
-        refused.model_copy(update={"passed": True}),
-        refused.model_copy(update={"refusals": ()}),
-        refused.model_copy(
-            update={
-                "refusals": (PaperRefusal.PROTECTION_INCIDENT, PaperRefusal.S1_NOT_PASSED),
-            }
+    for tampered, message in (
+        (passed.model_copy(update={"passed": False}), PASSES_WITHOUT_REFUSAL),
+        (refused.model_copy(update={"passed": True}), PASSES_WITHOUT_REFUSAL),
+        # Also refused by _paper_protection (one incident, no refusal); the pass check runs first.
+        (refused.model_copy(update={"refusals": ()}), PASSES_WITHOUT_REFUSAL),
+        (
+            refused.model_copy(
+                update={
+                    "refusals": (PaperRefusal.PROTECTION_INCIDENT, PaperRefusal.S1_NOT_PASSED),
+                }
+            ),
+            "refusal reasons are distinct in catalogue order",
         ),
-        passed.model_copy(update={"window_end_ns": 0, "window_start_ns": 1}),
-        passed.model_copy(update={"excluded_counts": (("B", 1), ("A", 1))}),
-        passed.model_copy(update={"stage": "S1"}),
+        (passed.model_copy(update=REVERSED_FRESH_WINDOW), WINDOW_ORDERED),
+        (
+            passed.model_copy(update={"excluded_counts": (("B", 1), ("A", 1))}),
+            "excluded counts use distinct sorted reasons",
+        ),
+        (passed.model_copy(update={"stage": "S1"}), "Input should be 'S2'"),
     ):
-        with pytest.raises(ValidationError):
+        with pytest.raises(ValidationError, match=message):
             PaperVerdict.model_validate(tampered)
     assert PaperVerdict.model_validate(passed) == passed
     assert PaperVerdict.model_validate(refused) == refused
+
+
+# --- round 5: a PaperVerdict carries every refusal its own numbers decide -----------------------
+
+PAPER_GUARDS: Final = (
+    "_paper_window_ordered",
+    "_paper_fresh",
+    "_paper_protection",
+    "_paper_n_eff_measured",
+    "_paper_slippage_measured",
+    "_paper_frequency_measured",
+    "_paper_mean_sign",
+)
+"""The named policy-free guards of PaperVerdict (the window order and every refusal its own
+numbers decide); a mutant deletes exactly one of them."""
+FRESH_REFUSAL: Final = (
+    "DATA_NOT_FRESH is carried exactly when the paper window starts at or before the S1 window end"
+)
+PROTECTION_REFUSAL: Final = (
+    "PROTECTION_INCIDENT is carried exactly when the incidents are unmeasured or positive"
+)
+N_EFF_UNMEASURED: Final = "an unmeasured n_eff carries N_EFF_BELOW_FLOOR"
+SLIPPAGE_UNMEASURED: Final = "an unmeasured slippage ratio carries SLIPPAGE_ABOVE_MODEL"
+FREQUENCY_UNMEASURED: Final = "an unmeasured frequency ratio carries FREQUENCY_OUTSIDE_BAND"
+MEAN_NOT_ABOVE_ZERO: Final = "an unmeasured or negative mean_d carries MEAN_NOT_POSITIVE"
+MEAN_ABOVE_ZERO: Final = "a positive mean_d never carries MEAN_NOT_POSITIVE"
+
+
+def low_floor() -> GatePolicy:
+    """A CS floor no window misses (-clip_r), so the mean alone decides, as in the goldens above."""
+    return policy(s2_cs_lower_floor=D(-3))
+
+
+PAPER_GOLDENS: Final[dict[str, Callable[[], PaperVerdict]]] = {
+    # Every evaluate_paper_stage golden of the round-2 tests above, with its exact inputs.
+    "healthy": lambda: paper_verdict(paper()),
+    "stale": lambda: paper_verdict(paper(days=(4, 5), offset=119)),
+    "fresh": lambda: paper_verdict(paper(days=(4, 5), offset=120)),
+    "s1-not-passed": lambda: paper_verdict(paper(), s1=verdict(study(regime=lambda _: UP))),
+    "cs-tighter-level": lambda: paper_verdict(paper(), gate=policy(s2_cs_alpha=D("0.025"))),
+    "trades-at-floor": lambda: paper_verdict(paper(50), predicted=D(25)),
+    "trades-below-floor": lambda: paper_verdict(paper(49), predicted=D(25)),
+    "n-eff-at-floor": lambda: paper_verdict(paper(), gate=policy(s2_min_n_eff=60)),
+    "n-eff-below-floor": lambda: paper_verdict(paper(), gate=policy(s2_min_n_eff=61)),
+    "n-eff-unknown": lambda: paper_verdict(paper(), overlap_lags=None),
+    "one-day": lambda: paper_verdict(paper(days=(10,)), predicted=D(60)),
+    "cs-lower-noisy": lambda: paper_verdict(paper(d=lambda i: (D(2), D("-1.9"))[i % 2])),
+    "mean-zero": lambda: paper_verdict(paper(d=lambda i: (D(1), D(-1))[i % 2]), gate=low_floor()),
+    "mean-tilted": lambda: paper_verdict(
+        paper(d=lambda i: (D("1.000000000001"), D(-1))[i % 2]), gate=low_floor()
+    ),
+    # New edge: a mean of -5e-13 R is displayed as -0E-12 and still refuses.
+    "mean-negative-zero": lambda: paper_verdict(
+        paper(d=lambda i: (D(1), D("-1.000000000001"))[i % 2]), gate=low_floor()
+    ),
+    "slippage-above": lambda: paper_verdict(
+        paper(), slippage=SlippageEvidence(paper=D("1.500000000001"), model=D(1))
+    ),
+    "slippage-unmeasured": lambda: paper_verdict(paper(), slippage=None),
+    "frequency-outside": lambda: paper_verdict(paper(), predicted=D("19.99")),
+    "frequency-unmeasured": lambda: paper_verdict(paper(), predicted=None),
+    "frequency-spanned-days": lambda: paper_verdict(paper(days=(10, 12)), predicted=D(20)),
+    "incident": lambda: paper_verdict(paper(), incidents=1),
+    "incident-unmeasured": lambda: paper_verdict(paper(), incidents=None),
+    "excluded-within": lambda: paper_verdict(paper(excluded=25), predicted=D("42.5")),
+    "excluded-above": lambda: paper_verdict(paper(excluded=26), predicted=D(43)),
+    "fully-excluded": lambda: paper_verdict(paper(0, excluded=6), predicted=D(6)),
+    "every-input-missing": lambda: paper_verdict(
+        paper(), overlap_lags=None, slippage=None, predicted=None, incidents=None
+    ),
+}
+PAPER_TAMPERS: Final[list[tuple[str, str, dict[str, Any], str]]] = [
+    # (guard, golden it tampers, the one changed field, the guard's own message)
+    ("_paper_window_ordered", "healthy", REVERSED_FRESH_WINDOW, WINDOW_ORDERED),
+    ("_paper_fresh", "healthy", {"window_start_ns": 4 * DAY_NS + 119}, FRESH_REFUSAL),
+    ("_paper_fresh", "stale", {"window_start_ns": 4 * DAY_NS + 120}, FRESH_REFUSAL),
+    ("_paper_protection", "healthy", {"protection_incidents": 1}, PROTECTION_REFUSAL),
+    ("_paper_protection", "healthy", {"protection_incidents": None}, PROTECTION_REFUSAL),
+    ("_paper_protection", "incident", {"protection_incidents": 0}, PROTECTION_REFUSAL),
+    ("_paper_n_eff_measured", "healthy", {"n_eff": None}, N_EFF_UNMEASURED),
+    ("_paper_slippage_measured", "healthy", {"slippage_ratio": None}, SLIPPAGE_UNMEASURED),
+    ("_paper_frequency_measured", "healthy", {"frequency_ratio": None}, FREQUENCY_UNMEASURED),
+    ("_paper_mean_sign", "healthy", {"mean_d": D("-0.75")}, MEAN_NOT_ABOVE_ZERO),
+    ("_paper_mean_sign", "healthy", {"mean_d": None}, MEAN_NOT_ABOVE_ZERO),
+    ("_paper_mean_sign", "mean-zero", {"mean_d": D("0.5")}, MEAN_ABOVE_ZERO),
+]
+TAMPER_IDS: Final = [
+    f"{guard}-{golden}-{'-'.join(f'{key}={value}' for key, value in update.items())}"
+    for guard, golden, update, _ in PAPER_TAMPERS
+]
+
+
+def test_every_policy_free_guard_has_its_tampering_row() -> None:
+    assert sorted({row[0] for row in PAPER_TAMPERS}) == sorted(PAPER_GUARDS)
+    assert all(callable(getattr(gate_module, name)) for name in PAPER_GUARDS)
+
+
+@pytest.mark.parametrize(("guard", "golden", "update", "message"), PAPER_TAMPERS, ids=TAMPER_IDS)
+def test_a_paper_verdict_tampered_in_one_field_is_refused_by_its_own_guard(
+    monkeypatch: pytest.MonkeyPatch, guard: str, golden: str, update: dict[str, Any], message: str
+) -> None:
+    genuine = PAPER_GOLDENS[golden]()
+    assert PaperVerdict.model_validate(genuine) == genuine
+    tampered = genuine.model_copy(update=update)
+    with pytest.raises(ValidationError, match=message):
+        PaperVerdict.model_validate(tampered)
+    # Lesson 81: deleting exactly this guard lets the same tampered verdict through.
+    monkeypatch.setattr(gate_module, guard, lambda *_: None)
+    assert PaperVerdict.model_validate(tampered) == tampered
+
+
+@pytest.mark.parametrize("name", sorted(PAPER_GOLDENS))
+def test_every_paper_golden_satisfies_each_policy_free_guard(name: str) -> None:
+    genuine = PAPER_GOLDENS[name]()
+    assert PaperVerdict.model_validate(genuine) == genuine
+    for guard in PAPER_GUARDS:
+        getattr(gate_module, guard)(genuine)
+
+
+def test_a_displayed_zero_mean_comes_from_a_zero_and_from_either_side_of_it() -> None:
+    zero, tilted, negative = (
+        PAPER_GOLDENS[name]() for name in ("mean-zero", "mean-tilted", "mean-negative-zero")
+    )
+    assert zero.mean_d == tilted.mean_d == negative.mean_d == 0
+    assert PaperRefusal.MEAN_NOT_POSITIVE in zero.refusals
+    assert PaperRefusal.MEAN_NOT_POSITIVE not in tilted.refusals
+    assert PaperRefusal.MEAN_NOT_POSITIVE in negative.refusals
+
+
+def zero_mean_refuses(verdict: PaperVerdict) -> None:
+    """Over-strict mutant of _paper_mean_sign: a displayed zero is read as not positive."""
+    mean = verdict.mean_d
+    if (mean is None or mean <= 0) is not (PaperRefusal.MEAN_NOT_POSITIVE in verdict.refusals):
+        raise ValueError("over-strict mean guard")
+
+
+def zero_mean_passes(verdict: PaperVerdict) -> None:
+    """Over-strict mutant of _paper_mean_sign: a displayed zero is read as positive."""
+    mean = verdict.mean_d
+    if (mean is None or mean < 0) is not (PaperRefusal.MEAN_NOT_POSITIVE in verdict.refusals):
+        raise ValueError("over-strict mean guard")
+
+
+@pytest.mark.parametrize(
+    ("mutant", "golden"),
+    [
+        (zero_mean_refuses, "mean-tilted"),
+        (zero_mean_passes, "mean-zero"),
+        (zero_mean_passes, "mean-negative-zero"),
+    ],
+    ids=["zero-read-as-refusing", "zero-read-as-positive", "negative-zero-read-as-positive"],
+)
+def test_a_mean_guard_that_decides_a_displayed_zero_refuses_a_genuine_golden(
+    monkeypatch: pytest.MonkeyPatch, mutant: Callable[[PaperVerdict], None], golden: str
+) -> None:
+    assert PAPER_GOLDENS[golden]().mean_d == 0
+    monkeypatch.setattr(gate_module, "_paper_mean_sign", mutant)
+    with pytest.raises(ValidationError, match="over-strict mean guard"):
+        PAPER_GOLDENS[golden]()
+
+
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [
+        ("n", -1),
+        ("n", True),
+        ("n", INT64_MAX + 1),
+        ("days", -1),
+        ("days", D(2)),
+        ("protection_incidents", -1),
+        ("protection_incidents", True),
+        ("excluded_counts", (("DATA_QUALITY", -1),)),
+    ],
+)
+def test_paper_verdict_counts_are_native_non_negative_int64(field: str, bad: object) -> None:
+    genuine = PAPER_GOLDENS["healthy"]()
+    for good in ({"n": INT64_MAX}, {"days": 0}, {"excluded_counts": (("DATA_QUALITY", 0),)}):
+        checked = genuine.model_copy(update=good)
+        assert PaperVerdict.model_validate(checked) == checked
+    with pytest.raises(ValidationError):
+        PaperVerdict.model_validate(genuine.model_copy(update={field: bad}))

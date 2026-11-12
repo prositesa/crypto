@@ -3,7 +3,8 @@
 PLAN LE11 "Pack sections (B2 amendment)" and Tests "injection corpus in lesson and card text
 changes no decision field"; Must NOT "let a lesson or card set any gate statistic or prior".
 AMENDMENT 2026-10-15 (each brain learns from its own mistakes): SelfReview section (e) for every
-brain (brain plan AMENDMENT 3), parametrized over every ProviderId and two local models.
+brain (brain plan AMENDMENT 3), parametrized over every ProviderId and two local models; the local
+models are reviewed only in their roles (brain_catalog.LOCAL_ROLES: FORECASTER, SCREENER).
 
 The model ids below are fixture DATA in the ModelId grammar, not the models the user chose.
 """
@@ -11,9 +12,10 @@ The model ids below are fixture DATA in the ModelId grammar, not the models the 
 import re
 from collections.abc import Callable
 from decimal import Decimal
+from typing import Self
 
 import pytest
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ValidationError, model_validator
 
 from trader_domain import learn_pack
 from trader_domain.brain_catalog import ProviderId, Role
@@ -190,13 +192,14 @@ def wide_manifest(count: int) -> AdaptationSet:
     )
 
 
-def estimated(window: MemoryWindow = MemoryWindow.LONG, lower: str = "0.1") -> WindowEstimate:
+def estimated(window: MemoryWindow = MemoryWindow.LONG, half_width: str = "0.1") -> WindowEstimate:
+    """An ESTIMATED window centred on its mean 0.2 (learn_memory refuses an off-centre one)."""
     return WindowEstimate(
         window=window,
         n_eff=D(40),
         mean_r=D("0.2"),
-        lower_r=D(lower),
-        upper_r=D("0.3"),
+        lower_r=D("0.2") - D(half_width),
+        upper_r=D("0.2") + D(half_width),
         status=MemoryStatus.ESTIMATED,
     )
 
@@ -719,9 +722,9 @@ def changed_pack(change: str) -> LearningPack:
     elif change == "card id":
         card_rows = (*card_rows[:-1], card("card-z", 1, "one"))
     elif change == "playbook estimate":
-        lower = estimated(lower="0.05")
+        wider = estimated(half_width="0.15")  # LCB 0.05 and UCB 0.35 instead of 0.1 and 0.3
         evidence_rows = (
-            ChampionEvidence(rule_version_id=RV_A, cell=cell("a"), n=50, estimate=lower),
+            ChampionEvidence(rule_version_id=RV_A, cell=cell("a"), n=50, estimate=wider),
             evidence_rows[1],
         )
     else:
@@ -868,12 +871,13 @@ def test_shared_validated_lessons_still_reach_every_brain(brain: Brain) -> None:
         lesson("l-role", "role", LessonState.VALIDATED, 20),
         lesson("l-shared", "shared", LessonState.VALIDATED, 10),
     )
-    ties = (tie("l-own", brains=(LLAMA,)), tie("l-role", roles=(Role.RISK,)))
+    # SCREENER: a role every brain may hold, the local models included (LOCAL_ROLES).
+    ties = (tie("l-own", brains=(LLAMA,)), tie("l-role", roles=(Role.SCREENER,)))
     shared, omitted = select_lessons(every, at_ns=AT)
     assert [row.lesson_ref for row in shared] == ["l-own", "l-role", "l-shared"]
     assert omitted == 0
     assert review_refs(every, ties, brain, Role.FORECASTER) == (["l-own"] if brain == LLAMA else [])
-    assert review_refs(every, ties, brain, Role.RISK) == (
+    assert review_refs(every, ties, brain, Role.SCREENER) == (
         ["l-own", "l-role"] if brain == LLAMA else ["l-role"]
     )
 
@@ -881,14 +885,21 @@ def test_shared_validated_lessons_still_reach_every_brain(brain: Brain) -> None:
 WORST_TEXTS = (
     '"' * MAX_LESSON_CHARS,
     "\\" * MAX_LESSON_CHARS,
-    "x" * MAX_LESSON_CHARS,
-    'a"' * (MAX_LESSON_CHARS // 2),
+    '"' * MAX_LESSON_CHARS,
+    "\\" * MAX_LESSON_CHARS,
     "y" * MAX_LESSON_CHARS,
 )
+"""The four most recent are all JSON-escaped (2 bytes a character); the cap drops the fifth."""
+CUT_QUOTES = BEGIN + '"' * 125 + " [CUT]" + END
+CUT_BACKSLASHES = BEGIN + "\\" * 125 + " [CUT]" + END
+"""125 escaped characters are 250 of the 256 JSON characters the body keeps; the mark takes 6."""
+WORST_SELF_REVIEW_BYTES = 163 + 4 * 302
+"""Canonical bytes: the four INSUFFICIENT_DATA sections, the keys, brackets and commas take 163;
+each fenced lesson takes 2 + 23 + 250 + 6 + 21 = 302 (quotes, BEGIN, body, mark, END)."""
 
 
-@pytest.mark.parametrize("brain", BRAINS, ids=brain_id)
-def test_self_review_lessons_fit_the_real_self_review(brain: Brain) -> None:
+def worst_self_review(brain: Brain) -> SelfReview:
+    """The real SelfReview holding ``brain``'s section (e) for the WORST_TEXTS lessons."""
     own = tuple(
         lesson(f"l-{index}", text, LessonState.VALIDATED, 50 - index)
         for index, text in enumerate(WORST_TEXTS)
@@ -896,20 +907,34 @@ def test_self_review_lessons_fit_the_real_self_review(brain: Brain) -> None:
     ties = tuple(tie(f"l-{index}", brains=(brain,)) for index in range(len(WORST_TEXTS)))
     shown = review(own, ties, brain)
     assert isinstance(shown, tuple)
-    assert len(shown) == MAX_LESSONS
-    for text in shown:
-        assert text.startswith(BEGIN)
-        assert text.endswith(END)
-        assert len(text) <= MAX_LESSON_CHARS
-    self_review = SelfReview(
+    return SelfReview(
         invalid_outputs="INSUFFICIENT_DATA",
         late_answers="INSUFFICIENT_DATA",
         calibration="INSUFFICIENT_DATA",
         confident_misses="INSUFFICIENT_DATA",
         lessons=shown,
     )
-    assert self_review.lessons == shown
-    assert len(canonical_bytes(self_review.model_dump(mode="python"))) <= SELF_REVIEW_MAX_BYTES
+
+
+@pytest.mark.parametrize("brain", BRAINS, ids=brain_id)
+def test_self_review_lessons_fit_the_real_self_review(brain: Brain) -> None:
+    self_review = worst_self_review(brain)
+    assert self_review.lessons == (CUT_QUOTES, CUT_BACKSLASHES, CUT_QUOTES, CUT_BACKSLASHES)
+    assert len(self_review.lessons) == MAX_LESSONS
+    for text in self_review.lessons:
+        assert len(text) <= MAX_LESSON_CHARS
+    size = len(canonical_bytes(self_review.model_dump(mode="python")))
+    assert size == WORST_SELF_REVIEW_BYTES == 1371
+    assert size <= SELF_REVIEW_MAX_BYTES
+
+
+def test_a_python_length_cut_overflows_the_self_review(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Mutant control: counting Python characters (len) instead of JSON characters keeps 250
+    escaped characters a lesson (2 + 23 + 500 + 6 + 21 = 552 bytes), and four of them are
+    163 + 4 x 552 = 2,371 bytes: the real SelfReview refuses them."""
+    monkeypatch.setattr(learn_pack, "_json_chars", len)
+    with pytest.raises(ValidationError, match="a self-review is 2371 bytes; at most 2048"):
+        worst_self_review(LLAMA)
 
 
 def test_a_self_review_lesson_is_cut_only_past_its_share() -> None:
@@ -993,12 +1018,62 @@ def test_self_review_is_capped_and_counts_what_it_dropped() -> None:
     own = tuple(
         lesson(f"l-{index}", "tied", LessonState.VALIDATED, 10 + index) for index in range(6)
     )
-    ties = tuple(tie(f"l-{index}", roles=(Role.RISK,)) for index in range(6))
+    ties = tuple(tie(f"l-{index}", roles=(Role.SCREENER,)) for index in range(6))
     rows, omitted = self_review_rows(
-        own, ties, role=Role.RISK, provider=LLAMA[0], model=LLAMA[1], at_ns=AT
+        own, ties, role=Role.SCREENER, provider=LLAMA[0], model=LLAMA[1], at_ns=AT
     )
     assert [row.lesson_ref for row in rows] == ["l-5", "l-4", "l-3", "l-2"]
     assert omitted == 2
+
+
+LOCAL_GOLDEN = frozenset({Role.FORECASTER, Role.SCREENER})
+"""The roles a local model may hold, by hand (brain plan C21), not read from the product."""
+
+
+def accepted_roles(brain: Brain) -> frozenset[Role]:
+    """The roles in which ``brain`` gets a SelfReview (e) rather than a refusal."""
+    own = (lesson("l-1", "Name the horizon first.", LessonState.VALIDATED, 50),)
+    ties = (tie("l-1", brains=(brain,)),)
+    accepted: set[Role] = set()
+    for role in Role:
+        try:
+            refs = review_refs(own, ties, brain, role)
+        except ValidationError:
+            continue
+        assert refs == ["l-1"]
+        accepted.add(role)
+    return frozenset(accepted)
+
+
+@pytest.mark.parametrize("brain", BRAINS, ids=brain_id)
+def test_a_local_model_is_reviewed_only_in_its_local_roles(brain: Brain) -> None:
+    expected = LOCAL_GOLDEN if brain in {QWEN, LLAMA} else frozenset(Role)
+    assert accepted_roles(brain) == expected
+
+
+@pytest.mark.parametrize("role", [Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO, Role.FINAL])
+def test_a_local_model_outside_its_roles_is_refused(role: Role) -> None:
+    message = f"the local model holds FORECASTER and SCREENER only, not {role.value}"
+    for provider, model in (QWEN, LLAMA):
+        with pytest.raises(ValidationError, match=message):
+            self_review_rows((), (), role=role, provider=provider, model=model, at_ns=AT)
+        with pytest.raises(ValidationError, match=message):
+            self_review_lessons((), (), role=role, provider=provider, model=model, at_ns=AT)
+
+
+class LaxTarget(learn_pack._Target):
+    """Mutant model: the local-role check of _Target is deleted."""
+
+    @model_validator(mode="after")
+    def _seat(self) -> Self:
+        return self
+
+
+def test_a_deleted_local_role_check_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Mutant control: without the check a local model is reviewed in every role."""
+    monkeypatch.setattr(learn_pack, "_Target", LaxTarget)
+    assert accepted_roles(LLAMA) == frozenset(Role)
+    assert accepted_roles(QWEN) == frozenset(Role)
 
 
 def valid_tie() -> dict[str, object]:

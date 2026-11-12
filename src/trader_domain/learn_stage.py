@@ -28,7 +28,7 @@ from trader_domain.learn_adapt import (
     Proposer,
     RuleState,
 )
-from trader_domain.learn_gate import DAY_NS, PaperVerdict, StudyVerdict
+from trader_domain.learn_gate import DAY_NS, NonNegativeCount, PaperVerdict, StudyVerdict
 from trader_domain.learn_records import LearningRawDecimal, LearningRecordDecimal, Positive
 from trader_domain.risk_records import Sha256Hex
 
@@ -93,7 +93,10 @@ class PairingKey(LabModel):
 class StagePolicy(LabModel):
     """Required caller-owned stage thresholds (learn.gate.*); no defaults live here.
 
-    ``policy_hash`` is the same success-criteria hash GatePolicy.policy_hash carries."""
+    ``policy_hash`` is the same success-criteria hash GatePolicy.policy_hash carries. It is only
+    a label here: nothing in this module derives it from the thresholds below or checks it
+    against them, so a laxer StagePolicy carrying the registered hash passes advance's re-checks.
+    Core (ChangeGate) must bind the hash to the policy content before any step counts."""
 
     policy_hash: Sha256Hex
     replay_min_mean_d: LearningRawDecimal
@@ -264,8 +267,8 @@ class ProbationRecord(LabModel):
     prereg_hash: Sha256Hex
     start_ns: Nanoseconds
     end_ns: Nanoseconds
-    book_trades: Nanoseconds
-    alarms: Nanoseconds | None
+    book_trades: NonNegativeCount
+    alarms: NonNegativeCount | None
 
     @model_validator(mode="after")
     def _ordered(self) -> Self:
@@ -289,9 +292,9 @@ class ProbationVerdict(LabModel):
     passed: StrictBool
     refusals: tuple[ProbationRefusal, ...]
     m_state: Factor
-    book_trades: Nanoseconds
+    book_trades: NonNegativeCount
     elapsed_ns: Nanoseconds
-    alarms: Nanoseconds | None
+    alarms: NonNegativeCount | None
     start_ns: Nanoseconds
     end_ns: Nanoseconds
 
@@ -366,6 +369,12 @@ def _m_state(stage: Stage) -> Decimal | None:
     return None
 
 
+def _one_evidence_per_step(stage: Stage, evidence_digests: tuple[str, ...]) -> bool:
+    """The second skip guard, kept on purpose behind ``_check_next``: a state at stage k holds
+    exactly k passed evidence digests, so a state that skipped a stage cannot even be built."""
+    return len(evidence_digests) == STAGE_ORDER.index(stage)
+
+
 class StageState(LabModel):
     """Where one pre-registered variant stands. ``m_state`` is None before S3 (no book
     presence), the PROBATION factor at S3 and the ACTIVE factor at S4. ``evidence_digests``
@@ -384,7 +393,7 @@ class StageState(LabModel):
     def _consistent(self) -> Self:
         if self.m_state != _m_state(self.stage):
             raise ValueError("a stage carries its exact m_state")
-        if len(self.evidence_digests) != STAGE_ORDER.index(self.stage):
+        if not _one_evidence_per_step(self.stage, self.evidence_digests):
             raise ValueError("every reached stage carries one passed evidence per step")
         return self
 
@@ -461,6 +470,11 @@ def _window(verdict: StageVerdict) -> tuple[int, int] | None:
 def _check_chain(
     state: StageState, registration: PreRegistration, verdict: StageVerdict, at_ns: int
 ) -> None:
+    """Evidence follows the registered window, its own stage and the evidence before it.
+
+    S2 freshness needs no second check here: advance revalidates the bound PaperVerdict, whose
+    own guard keeps DATA_NOT_FRESH exactly when window_start_ns <= s1_window_end_ns, so a passed
+    one starts after s1_window_end_ns, and this chain makes that equal to the state's S1 end."""
     window = _window(verdict)
     if window is not None and window[0] < registration.window_open_ns:
         raise StageRefusedError(

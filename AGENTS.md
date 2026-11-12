@@ -787,6 +787,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 (86) Failure diagnostics freeze bounded primitive DATA on the original raising frame/thread before unwind. Derive and assert guard/raise AST and bytecode positions, then match original code/frame/offset/error after Future transfer; do not require the receiving thread or reconstruct Clock/root/readiness. UNKNOWN facts never identify a failed clause.
 
+(87) Prepared owned directories and container extraction roots are separate contracts. Before releasing RouterOS add commands, validate that every extraction root is a unique absent leaf beneath its retained parent, with explicit before-effect absence guards. Bind later exact-root/rollback consumers to that same path. Keep original ownership capsules and failed kit pins; never repair an existing-root refusal by deleting prepared parents or silently replacing accepted artifacts.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

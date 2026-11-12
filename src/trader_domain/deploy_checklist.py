@@ -6,28 +6,79 @@ missing. Its best verdict is READY_FOR_HARDENING: V20 comes next, then the secti
 round and the user's own approval. LIVE is never opened, authorized or implied by this module,
 and a READY_FOR_HARDENING result is DATA, not permission.
 
-The seven items are the plan's GO LIVE deployment checklist (P17 PLAN, FN35), in plan order:
+There are eight items. Items 1-7 are the plan's GO LIVE deployment checklist (P17 PLAN FN35
+:1603-1610), in plan order, as the later P17 amendments change them. Item 8 is the paired-device
+assertion of SI28-R (si-design :2537), appended after them so the seven FN35 items keep their
+plan order. Items 3 and 8 follow the stricter, fail-closed reading; both wait for Root's
+confirmation, and relaxing either needs his recorded decision.
 
-1. 0.3.x in both containers: the image version of the core (trader-vps) container and of the
-   brain container, each a strict ``major.minor.patch`` string (the grammar of
+1. 0.3.x in every container. The FN35 text says "both containers"; that two-container prose is
+   historical where superseded (P17 PLAN, ROOT/Kimi note). M§79 keeps the separate vps, brain,
+   sbox and workshop containers, so there is one image version fact per container: trader-vps,
+   trader-brain, trader-sbox (the same image with ROLE=sbox, si-design) and trader-workshop
+   (installed in the same router visit as the 0.3.0 image import, si-design visit 2 and Q1).
+   Each is a strict ``major.minor.patch`` string (the grammar of
    ``deploy/router/release_manifest.py`` ``image_version``, re-stated here because L0 never
-   imports deploy code); each must be on the 0.3 line. The plan asks for 0.3.x in both, so two
-   different 0.3 patch levels satisfy it and any other line in either container blocks.
+   imports deploy code) and every one must be on the 0.3 line. Different 0.3 patch levels
+   satisfy it; any other line in any container blocks, and one container on 0.3 is not enough.
 2. The router scripts installed AND the test e-mails received from the router AND from core.
-3. One off-router export downloaded AND one restore drill passed.
+   Since P17 AMENDMENT 3 (FN12) core holds no sender: its test e-mail travels through the
+   sbox.sock verb ``mail.send`` to the recipient of sbox's mail identity, and core never sets an
+   address (si-design mail identity and the core peer verbs). The core fact therefore means that
+   the test message core asked sbox to send was received.
+3. The off-router exports downloaded AND a restore drill passed for each of them. P17 AMENDMENT 3
+   (FN32 :1942; si-design backup :370 and C18 :231) adds sbox's own sealed export beside the
+   .tbk1 export, so both must be downloaded. The two exports are different files with different
+   keys and contents. A .tbk1 is encrypted to sbox's X25519 backup public key (:1942; C18) and
+   holds the daily snapshot (P17 :1554; never a CA key, :1942). The sbox sealed export is
+   encrypted with HKDF(tvk1) and holds the vault, sbox.db, the journal heads, STATE and the
+   pins (:1942, si-design :370); the vault file itself moves into trader-sbox at SI9 (si-design
+   :374). Whether a .tbk1 still carries vault.tv1 (:1554) after that move is FN32's question,
+   not this checklist's. A drill that restores one export exercises neither the other's key
+   nor its contents, so both ``tbk1_restore_drill_passed`` and ``sbox_restore_drill_passed``
+   are required. FN35 itself says "one restore drill passed" (:1606), written when there was
+   one export; requiring one drill per export is the stricter reading, pending Root's
+   confirmation, and relaxing it to one drill needs his recorded decision.
+   Routes are not the ground for this requirement. That the sbox export is restored only
+   through ``trader-safebox restore`` plus his act on the safe-box page is plan text (:1942,
+   si-design :370). That a .tbk1 stays on the root wrapper ``trader-vault backup restore
+   <file>`` (P17 :556, :1551; the ``trader-vault`` wrappers run in trader-sbox, si-design :376)
+   is only the NARROW reading of :1942, pending the FN32 owner question Q2 (written in
+   ``restore_plan`` and ``backup_container``; not the RS8 Q2 of item 4), which asks whether
+   :1942 covers every restore, the .tbk1 included. This module settles neither reading; one
+   drill per export holds under either answer, because the two exports differ whatever their
+   route.
 4. RS8 done or explicitly declined (Q2): ``wizard_model.PeerRecreationState``; PENDING never
    satisfies.
 5. RS7 taken.
 6. NTP synchronized.
 7. The active release hash equals the approved one: both are required, each exactly 64
    lowercase hex characters, compared by exact equality.
+8. The paired-device table holds only his phone (``paired_devices_only_his_phone``). SI28-R
+   (si-design :2537, ADV-12) approves and rejects one SAFE_BOX release on 844 with a test
+   device paired through the root wrapper and then revoked, and says that "the checklist
+   asserts that, before the hardening round, the paired-device table holds only his phone".
+   si-design calls SI28's own record "the exit report" (:2528, written by SI-V :2552), never
+   "the checklist". The checklist evaluated just before the hardening round is this FN35 one
+   (V20 :1602, acceptance :1611), and FN35 runs together with SI28 (P17 AMENDMENT 3 :1951).
+   So this model holds the fact and blocks while any other device, such as a leftover test
+   device that could approve a SAFE_BOX release, is still paired. This fail-closed reading
+   waits for Root's confirmation; if he moves the clause to the SI28 exit report, only this
+   stricter fact is removed.
 
-The drill record holds DR-1..DR-8 and the D1-D6 deployment drills (FN35: "He runs DR-1..DR-8
-and the D1-D6 deployment drills; the results are recorded"). The codes are closed. The plan
-names D4-D6 only inside "D1-D6 deployment drills", so no meaning is attached to any drill code
-here. Every drill appears exactly once; NOT_RUN and FAILED both block.
+The drill record holds DR-1..DR-8 and the D1-D6 deployment drills (FN35 :1601: "He runs
+DR-1..DR-8 and the D1-D6 deployment drills; the results are recorded"). The codes are closed.
+The plan names D4-D6 only inside "D1-D6 deployment drills", so no meaning is attached to any
+drill code here. Every drill appears exactly once; NOT_RUN and FAILED both block.
 
-DR-9 (his explicit yes, his act) is not a member and is never recorded or requested here.
+DR-9 is replaced by DR-9-V (P17 AMENDMENT 2 :1929, FN29; MV29). DR-9-V is not a member and is
+never recorded or requested here. DrillCode D1-D6 are only FN35's "D1-D6 deployment drills":
+DR-9-V's own steps D0-D8 (mv-design :1920-1929; P17 AMENDMENT 2 :1929) are neither recorded
+nor accepted here, although their labels overlap. P17 AMENDMENT 4 (KRAKEN, kr-design
+:2415-2434, which exists only in kr-design) adds "FN35: the rehearsal with four venues" and
+"FN29: DR-9-V for Kraken"; they belong to the rehearsal and to FN29, and neither is a
+checklist item or a drill code here. FN35 runs together with SI28 (P17 AMENDMENT 3 :1951);
+SI28's drills are SI28's own record (its exit report), not members of this one.
 """
 
 from dataclasses import dataclass
@@ -38,7 +89,7 @@ from typing import Final
 from trader_domain.wizard_model import PeerRecreationState
 
 RELEASE_LINE: Final = (0, 3)
-"""The ``(major, minor)`` both containers must run: the plan's "0.3.x"."""
+"""The ``(major, minor)`` every container must run: the plan's "0.3.x"."""
 
 HASH_HEX_LENGTH: Final = 64
 _HEX: Final = frozenset("0123456789abcdef")
@@ -48,25 +99,30 @@ _VERSION_PART_MAX_DIGITS: Final = 5
 
 
 class ChecklistItem(StrEnum):
-    """The seven GO LIVE deployment checklist items; fixed codes, no free text."""
+    """The eight checklist items: FN35's seven in plan order, then SI28-R's paired-device item.
 
-    RELEASE_0_3_IN_BOTH_CONTAINERS = "RELEASE_0_3_IN_BOTH_CONTAINERS"
+    Fixed codes, no free text.
+    """
+
+    RELEASE_0_3_IN_EVERY_CONTAINER = "RELEASE_0_3_IN_EVERY_CONTAINER"
     ROUTER_SCRIPTS_AND_TEST_EMAILS = "ROUTER_SCRIPTS_AND_TEST_EMAILS"
     OFF_ROUTER_EXPORT_AND_RESTORE_DRILL = "OFF_ROUTER_EXPORT_AND_RESTORE_DRILL"
     RS8_DONE_OR_DECLINED = "RS8_DONE_OR_DECLINED"
     RS7_TAKEN = "RS7_TAKEN"
     NTP_SYNCHRONIZED = "NTP_SYNCHRONIZED"
     ACTIVE_HASH_IS_APPROVED = "ACTIVE_HASH_IS_APPROVED"
+    PAIRED_DEVICES_ONLY_HIS_PHONE = "PAIRED_DEVICES_ONLY_HIS_PHONE"
 
 
 CHECKLIST_ORDER: Final[tuple[ChecklistItem, ...]] = (
-    ChecklistItem.RELEASE_0_3_IN_BOTH_CONTAINERS,
+    ChecklistItem.RELEASE_0_3_IN_EVERY_CONTAINER,
     ChecklistItem.ROUTER_SCRIPTS_AND_TEST_EMAILS,
     ChecklistItem.OFF_ROUTER_EXPORT_AND_RESTORE_DRILL,
     ChecklistItem.RS8_DONE_OR_DECLINED,
     ChecklistItem.RS7_TAKEN,
     ChecklistItem.NTP_SYNCHRONIZED,
     ChecklistItem.ACTIVE_HASH_IS_APPROVED,
+    ChecklistItem.PAIRED_DEVICES_ONLY_HIS_PHONE,
 )
 
 
@@ -167,18 +223,23 @@ def _release_hash(value: object, what: str) -> str:
 class DeployChecklistFacts:
     """The checklist facts; every one is a required keyword, so none is ever assumed."""
 
-    core_container_version: str
+    vps_container_version: str
     brain_container_version: str
+    sbox_container_version: str
+    workshop_container_version: str
     router_scripts_installed: bool
     router_test_email_received: bool
     core_test_email_received: bool
-    off_router_export_downloaded: bool
-    restore_drill_passed: bool
+    tbk1_export_downloaded: bool
+    sbox_export_downloaded: bool
+    tbk1_restore_drill_passed: bool
+    sbox_restore_drill_passed: bool
     peer_recreation: PeerRecreationState
     rs7_taken: bool
     ntp_synchronized: bool
     active_release_hash: str
     approved_release_hash: str
+    paired_devices_only_his_phone: bool
 
     def __post_init__(self) -> None:
         for name in _VERSION_FIELDS:
@@ -192,15 +253,23 @@ class DeployChecklistFacts:
             _release_hash(getattr(self, name), name)
 
 
-_VERSION_FIELDS: Final = ("core_container_version", "brain_container_version")
+_VERSION_FIELDS: Final = (
+    "vps_container_version",
+    "brain_container_version",
+    "sbox_container_version",
+    "workshop_container_version",
+)
 _BOOL_FIELDS: Final = (
     "router_scripts_installed",
     "router_test_email_received",
     "core_test_email_received",
-    "off_router_export_downloaded",
-    "restore_drill_passed",
+    "tbk1_export_downloaded",
+    "sbox_export_downloaded",
+    "tbk1_restore_drill_passed",
+    "sbox_restore_drill_passed",
     "rs7_taken",
     "ntp_synchronized",
+    "paired_devices_only_his_phone",
 )
 _HASH_FIELDS: Final = ("active_release_hash", "approved_release_hash")
 
@@ -278,10 +347,18 @@ def _on_release_line(text: str) -> bool:
     return _version(text, "version")[:2] == RELEASE_LINE
 
 
-def _release_in_both(facts: DeployChecklistFacts) -> bool:
-    return _on_release_line(facts.core_container_version) and _on_release_line(
-        facts.brain_container_version
+def _container_versions(facts: DeployChecklistFacts) -> tuple[str, ...]:
+    """One image version per container: trader-vps, trader-brain, trader-sbox, trader-workshop."""
+    return (
+        facts.vps_container_version,
+        facts.brain_container_version,
+        facts.sbox_container_version,
+        facts.workshop_container_version,
     )
+
+
+def _release_in_every_container(facts: DeployChecklistFacts) -> bool:
+    return all(_on_release_line(version) for version in _container_versions(facts))
 
 
 def _scripts_and_emails(facts: DeployChecklistFacts) -> bool:
@@ -292,8 +369,14 @@ def _scripts_and_emails(facts: DeployChecklistFacts) -> bool:
     )
 
 
-def _export_and_restore(facts: DeployChecklistFacts) -> bool:
-    return facts.off_router_export_downloaded and facts.restore_drill_passed
+def _exports_and_restore(facts: DeployChecklistFacts) -> bool:
+    """Both exports downloaded and one passed restore drill per export (item 3)."""
+    return (
+        facts.tbk1_export_downloaded
+        and facts.sbox_export_downloaded
+        and facts.tbk1_restore_drill_passed
+        and facts.sbox_restore_drill_passed
+    )
 
 
 def _rs8(facts: DeployChecklistFacts) -> bool:
@@ -312,15 +395,20 @@ def _hash_approved(facts: DeployChecklistFacts) -> bool:
     return facts.active_release_hash == facts.approved_release_hash
 
 
+def _paired_devices(facts: DeployChecklistFacts) -> bool:
+    return facts.paired_devices_only_his_phone
+
+
 _CHECKS: Final = MappingProxyType(
     {
-        ChecklistItem.RELEASE_0_3_IN_BOTH_CONTAINERS: _release_in_both,
+        ChecklistItem.RELEASE_0_3_IN_EVERY_CONTAINER: _release_in_every_container,
         ChecklistItem.ROUTER_SCRIPTS_AND_TEST_EMAILS: _scripts_and_emails,
-        ChecklistItem.OFF_ROUTER_EXPORT_AND_RESTORE_DRILL: _export_and_restore,
+        ChecklistItem.OFF_ROUTER_EXPORT_AND_RESTORE_DRILL: _exports_and_restore,
         ChecklistItem.RS8_DONE_OR_DECLINED: _rs8,
         ChecklistItem.RS7_TAKEN: _rs7,
         ChecklistItem.NTP_SYNCHRONIZED: _ntp,
         ChecklistItem.ACTIVE_HASH_IS_APPROVED: _hash_approved,
+        ChecklistItem.PAIRED_DEVICES_ONLY_HIS_PHONE: _paired_devices,
     }
 )
 

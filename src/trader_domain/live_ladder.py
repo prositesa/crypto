@@ -1,34 +1,54 @@
-"""The live ladder proposal kernel and the BACKTEST consistency check of PAPER forward (L0).
+"""The automatic live ladder kernel and the BACKTEST consistency check of PAPER forward (L0).
 
-"May the program PROPOSE the following ladder step to the user, and is the PAPER forward result
-still consistent with the backtest it came from?" Two pure kernels over facts the caller supplies.
+"Does the real-money ladder step up, hold or step down now, and is the PAPER forward result still
+consistent with the backtest it came from?" Two pure kernels over facts the caller supplies.
 
-* Ladder (BT21): the ladder is a tuple of strictly increasing fractions in (0, 1] (the plan's
-  0.10, 0.25, 0.50, 1.00, passed explicitly). ``base_fraction`` is ``E_base`` as a FRACTION only:
-  ``min(E as a share of the reference capital, the first ladder fraction)``; no amount is formed
-  here. ``propose_step`` reads one frozen ``StepFacts`` record of the CURRENT step and returns a
-  ``LadderProposal``:
+* Ladder (BT21 as amended by Q15, the AUTOMATIC ladder): the ladder is a tuple of strictly
+  increasing fractions in (0, 1] (the plan's 0.10, 0.25, 0.50, 1.00, passed explicitly).
+  ``base_fraction`` is ``E_base`` as a FRACTION only: ``min(E as a share of the reference
+  capital, the first ladder fraction)``; no amount is formed here. ``decide_step`` reads one
+  frozen ``StepFacts`` record of the CURRENT step and three explicit gate inputs, none of them
+  with a default: ``demotion`` (the demotion condition the caller observed, or None),
+  ``brains_object`` (the outcome of the brains' discussion as a whole, read by the caller,
+  objects to a step up) and ``frozen`` (the Freeze switch is on). It returns a
+  ``LadderDecision``:
 
-  - PROPOSE_STEP of the step directly above the current one, only when ALL hold: whole days at
-    the step (exchange-clock milliseconds, floor) >= ``step_min_days``; live trades at the step
-    >= ``step_min_trades``; the live LCB95 at real costs >= 0; the drawdown as a fraction of
-    E_base <= ``step_max_dd_of_base``; the slippage model error <= ``step_slip_model_error_max``;
-    zero incidents; no loss event. A step is never skipped and nothing lies above the top step.
-  - NO_PROPOSAL otherwise, with EVERY failing reason in the fixed order of ``LadderReason``
-    (TOP_STEP included when the current step is the last one).
-  - DEMOTE at once when a ``DemotionCondition`` is given: no waiting condition is read, the
-    target is the step directly below (None at the first step: the caller decides what leaving
-    the first step means) and no proposal upwards is ever returned with it.
+  - STEP_UP to the step directly above the current one, only when ALL hold: whole days at the
+    step (exchange-clock milliseconds, floor) >= ``step_min_days``; live trades at the step >=
+    ``step_min_trades``; the live LCB95 at real costs >= 0; the drawdown as a fraction of E_base
+    <= ``step_max_dd_of_base``; the slippage model error <= ``step_slip_model_error_max``; zero
+    incidents; no loss event; the brains do not object; the ladder is not frozen. A step is never
+    skipped and nothing lies above the top step.
+  - HOLD otherwise, with EVERY withholding reason in the fixed order of ``LadderReason``: the
+    failing code criteria, then BRAINS_OBJECT, then FROZEN, then TOP_STEP at the last step. The
+    objection and the switch can only WITHHOLD a step up: they never grant or force one, and with
+    a failing criterion the verdict and the other reasons are the same whatever they say.
+  - DEMOTE at once when a ``DemotionCondition`` is given, whatever the objection or the switch
+    say (steps down are immediate): no waiting condition is read and no step up is returned with
+    it. Its ``DemotionKind`` sets the target: ONE_STEP lands on the step directly below (None at
+    the first step: the caller decides what leaving the first step means); DRAWDOWN_RESTART (the
+    resume after a DRAWDOWN flatten) lands on the FIRST step from any step, the first step itself
+    included, and the ladder climbs again only by the criteria above.
 
-* The kernel only PROPOSES. It has no writer and no port, it names no settings key as an output
-  target, and it returns no HUMAN row: applying a step is the user's one tap in the shell, which
-  writes the HUMAN row of the controlled live capital fraction limit. That limit's own domain is
-  (0, 1] (``trader_domain.risk_limits.Share``); a ladder fraction is validated to the same domain.
+* The decision is the SYSTEM's, under the pre-authorisation the user gives once at the single
+  GO LIVE press: there is no tap per step and no step-up verb (the portal's ladder verbs are
+  freeze and step down, both risk-reducing, and the typed unfreeze). The shell that calls this
+  kernel writes the step it returns and sends the user the notice with Undo. This kernel has no
+  writer and no port, names no settings key as an output target, writes nothing and returns no
+  HUMAN row. A ladder fraction is validated to the (0, 1] domain of the controlled live capital
+  fraction limit (``trader_domain.risk_limits.Share``).
+
+* Not this kernel's: the small-account rule (the bot trades the whole available balance with no
+  ladder fraction below 1,000 USD; P4 Q-KR19 returns to the full balance only below 950) is P4
+  risk sizing. The kernel reads only the step it is given.
 
 * Lineage start (BT21): each lineage starts at a multiplier (0.5) until it has BOTH the minimum
   trades (100) and the minimum whole days (14), i.e. for the longer of the two. ``LineageStart``
   holds the three explicit values; ``lineage_start_active`` is the predicate and
-  ``lineage_multiplier`` the factor (the start multiplier while active, else 1).
+  ``lineage_multiplier`` the factor (the start multiplier while active, else 1). The values stay
+  explicit because the plans differ: the learning plan's LIVE probation to ACTIVE rule uses 50
+  book trades and 5 days without alarm, BT21 uses 100 trades and 14 days. The caller that reads
+  the settings settles which applies; it is open, not decided here.
 
 * BACKTEST consistency (plan 4.2, PAPER forward): with the forward sample (m_f, s_f, n_f) and the
   backtest sample (m_b, s_b, n_b),
@@ -47,12 +67,21 @@ Thresholds are explicit validated arguments in frozen records (``LadderThreshold
 the caller that reads them is a later task.
 
 Owner document: .cache/p12-design/PLAN.md, the Live ladder paragraph of BT21 and its Keys
-    (``promo.live.*``), and the PAPER forward paragraph (BACKTEST consistency z).
-Filled in: Phase 13 (task BT21b, the L0 kernel), 2026-11-12. Decisions taken here (the plan gives
-    the conditions and the formula): days are WHOLE days (floor) between two exchange-clock
-    millisecond readings; the demotion target is the step directly below and None at the first
-    step; a failing top step reports TOP_STEP together with its failing conditions; zero variance
-    means the whole variance term is zero; UNKNOWN below ``min_n_eff`` in both directions.
+    (``promo.live.*``) as amended by AMENDMENT 1 ("Q15 LADDER IS AUTOMATIC": no tap per step;
+    after a DRAWDOWN resume the ladder restarts at 10%), and the PAPER forward paragraph
+    (BACKTEST consistency z); .cache/p4-design/PLAN.md AMENDMENT 4 (the DRAWDOWN resume restarts
+    the allocation at the LOWEST ladder step); docs/spec/readme-answers.md, the rows "The bot
+    raises the real money itself; how alerts reach him" and "One press of GO LIVE, then the bot
+    runs everything", which supersede the same day's "each step up ... is his tap".
+Filled in: Phase 13 (task BT21b, the L0 kernel), 2026-11-12; corrected the same day to the
+    automatic ladder (the first version modelled the superseded tap per step and had no input
+    for the brains' objection or the Freeze switch and no DRAWDOWN restart). Decisions taken
+    here (the plan gives the conditions and the formula): days are WHOLE days (floor) between
+    two exchange-clock millisecond readings; the ONE_STEP target is the step directly below and
+    None at the first step; a DRAWDOWN_RESTART at the first step stays there with the verdict
+    DEMOTE; the objection and the switch are reported after the code criteria and never change a
+    DEMOTE; a held top step reports TOP_STEP last, after its other reasons; zero variance means
+    the whole variance term is zero; UNKNOWN below ``min_n_eff`` in both directions.
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -83,15 +112,15 @@ class LadderError(ValueError):
 
 
 class LadderVerdict(StrEnum):
-    """What the ladder kernel says about the current step."""
+    """What the ladder kernel decides for the current step."""
 
-    PROPOSE_STEP = "PROPOSE_STEP"
-    NO_PROPOSAL = "NO_PROPOSAL"
+    STEP_UP = "STEP_UP"
+    HOLD = "HOLD"
     DEMOTE = "DEMOTE"
 
 
 class LadderReason(StrEnum):
-    """Why no step is proposed; the declaration order is the order of ``reasons``."""
+    """Why a step up is withheld; the declaration order is the order of ``reasons``."""
 
     DAYS_BELOW_MIN = "DAYS_BELOW_MIN"
     TRADES_BELOW_MIN = "TRADES_BELOW_MIN"
@@ -100,7 +129,16 @@ class LadderReason(StrEnum):
     SLIP_MODEL_ERROR_ABOVE_MAX = "SLIP_MODEL_ERROR_ABOVE_MAX"
     INCIDENTS_PRESENT = "INCIDENTS_PRESENT"
     LOSS_EVENT = "LOSS_EVENT"
+    BRAINS_OBJECT = "BRAINS_OBJECT"
+    FROZEN = "FROZEN"
     TOP_STEP = "TOP_STEP"
+
+
+class DemotionKind(StrEnum):
+    """How far a demotion goes: one step down, or back to the first step after a DRAWDOWN."""
+
+    ONE_STEP = "ONE_STEP"
+    DRAWDOWN_RESTART = "DRAWDOWN_RESTART"
 
 
 class ConsistencyVerdict(StrEnum):
@@ -267,23 +305,28 @@ class StepFacts:
 
 @dataclass(frozen=True, slots=True)
 class DemotionCondition:
-    """A demotion condition the caller observed; ``code`` names it (``[A-Z][A-Z0-9_]*``)."""
+    """A demotion condition the caller observed: ``code`` names it (``[A-Z][A-Z0-9_]*``) and
+    ``kind`` says how far it goes (explicit, no default)."""
 
     code: str
+    kind: DemotionKind
 
     def __post_init__(self) -> None:
-        """Validate the code."""
+        """Validate the code and the kind."""
         if not _is(self.code, str) or _CODE.fullmatch(self.code) is None:
             raise LadderError("a demotion code is 1 to 64 characters of A-Z, 0-9 and _")
+        if not _is(self.kind, DemotionKind):
+            raise LadderError("a demotion kind is a DemotionKind")
 
 
 @dataclass(frozen=True, slots=True)
-class LadderProposal:
-    """The kernel's answer. It is a proposal only: nothing here is a settings row.
+class LadderDecision:
+    """The kernel's decision for the shell to apply; nothing here is a settings row.
 
-    ``target_fraction`` is the step directly above (PROPOSE_STEP), the step directly below or
-    None at the first step (DEMOTE), and None for NO_PROPOSAL. ``reasons`` is empty unless the
-    verdict is NO_PROPOSAL; ``demotion_code`` is set only for DEMOTE.
+    ``target_fraction`` is the step directly above (STEP_UP); for DEMOTE the step directly below
+    or None at the first step (ONE_STEP) or the first step (DRAWDOWN_RESTART); None for HOLD.
+    ``reasons`` is empty unless the verdict is HOLD; ``demotion_code`` and ``demotion_kind`` are
+    set only for DEMOTE.
     """
 
     verdict: LadderVerdict
@@ -292,6 +335,7 @@ class LadderProposal:
     days_at_step: int
     reasons: tuple[LadderReason, ...]
     demotion_code: str | None
+    demotion_kind: DemotionKind | None
 
 
 def base_fraction(ladder: tuple[Decimal, ...], equity_share: Decimal) -> Decimal:
@@ -338,54 +382,87 @@ def _conditions(
     )
 
 
-def propose_step(
+def _withheld(*, brains_object: bool, frozen: bool) -> tuple[LadderReason, ...]:
+    """The reasons the brains' objection and the Freeze switch add, in the fixed order of
+    ``LadderReason``. Each can only withhold a step up; neither ever grants one."""
+    inputs = ((brains_object, LadderReason.BRAINS_OBJECT), (frozen, LadderReason.FROZEN))
+    return tuple(reason for withholds, reason in inputs if withholds)
+
+
+def _demotion_target(ladder: tuple[Decimal, ...], index: int, kind: DemotionKind) -> Decimal | None:
+    """The step a demotion lands on: the FIRST step for DRAWDOWN_RESTART from any step (the
+    first step itself included), else the step directly below (None at the first step)."""
+    if kind is DemotionKind.DRAWDOWN_RESTART:
+        return ladder[0]
+    return ladder[index - 1] if index > 0 else None
+
+
+def _check_inputs(
+    thresholds: object, facts: object, demotion: object, *, brains_object: object, frozen: object
+) -> None:
+    """Refuse an argument of ``decide_step`` that is not of its declared type."""
+    if not _is(thresholds, LadderThresholds) or not _is(facts, StepFacts):
+        raise LadderError("decide_step reads a LadderThresholds and a StepFacts")
+    if demotion is not None and not _is(demotion, DemotionCondition):
+        raise LadderError("a demotion is a DemotionCondition or None")
+    if not _is(brains_object, bool) or not _is(frozen, bool):
+        raise LadderError("brains_object and frozen are bools")
+
+
+def decide_step(
     thresholds: LadderThresholds,
     facts: StepFacts,
-    demotion: DemotionCondition | None = None,
-) -> LadderProposal:
-    """Propose the step directly above the current one, say why not, or demote at once.
+    *,
+    demotion: DemotionCondition | None,
+    brains_object: bool,
+    frozen: bool,
+) -> LadderDecision:
+    """Step up to the step directly above the current one, hold and say why, or demote at once.
+
+    ``demotion`` is the demotion condition the caller observed (None when there is none);
+    ``brains_object`` is True while the brains' discussion objects to a step up; ``frozen`` is
+    True while the Freeze switch is on. All three are explicit (no default); see the module text.
 
     Raises:
         LadderError: an argument of the wrong type, or a ``current_fraction`` off the ladder.
     """
-    if not _is(thresholds, LadderThresholds) or not _is(facts, StepFacts):
-        raise LadderError("propose_step reads a LadderThresholds and a StepFacts")
-    if demotion is not None and not isinstance(demotion, DemotionCondition):
-        raise LadderError("a demotion is a DemotionCondition or None")
+    _check_inputs(thresholds, facts, demotion, brains_object=brains_object, frozen=frozen)
     ladder = thresholds.ladder
     index = _step_index(ladder, facts.current_fraction)
     current = ladder[index]
     days = facts.days_at_step
     if demotion is not None:
-        return LadderProposal(
+        return LadderDecision(
             verdict=LadderVerdict.DEMOTE,
             current_fraction=current,
-            target_fraction=ladder[index - 1] if index > 0 else None,
+            target_fraction=_demotion_target(ladder, index, demotion.kind),
             days_at_step=days,
             reasons=(),
             demotion_code=demotion.code,
+            demotion_kind=demotion.kind,
         )
-    conditions = _conditions(thresholds, facts)
+    failing = tuple(reason for holds, reason in _conditions(thresholds, facts) if not holds)
+    withheld = _withheld(brains_object=brains_object, frozen=frozen)
     above = ladder[index + 1] if index + 1 < len(ladder) else None
-    if above is not None and all(holds for holds, _ in conditions):
-        return LadderProposal(
-            verdict=LadderVerdict.PROPOSE_STEP,
+    if above is not None and not failing and not withheld:
+        return LadderDecision(
+            verdict=LadderVerdict.STEP_UP,
             current_fraction=current,
             target_fraction=above,
             days_at_step=days,
             reasons=(),
             demotion_code=None,
+            demotion_kind=None,
         )
-    failing = tuple(reason for holds, reason in conditions if not holds)
-    if above is None:
-        failing = (*failing, LadderReason.TOP_STEP)
-    return LadderProposal(
-        verdict=LadderVerdict.NO_PROPOSAL,
+    top = (LadderReason.TOP_STEP,) if above is None else ()
+    return LadderDecision(
+        verdict=LadderVerdict.HOLD,
         current_fraction=current,
         target_fraction=None,
         days_at_step=days,
-        reasons=failing,
+        reasons=(*failing, *withheld, *top),
         demotion_code=None,
+        demotion_kind=None,
     )
 
 

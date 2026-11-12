@@ -1,15 +1,22 @@
-"""BT21b: the live ladder proposal kernel and the BACKTEST consistency z (L0, pure).
+"""BT21b: the automatic live ladder kernel and the BACKTEST consistency z (L0, pure).
 
 Every threshold is the plan's literal (45 days, 100 trades, 0.10, 0.25, z -2.33, n_eff 100), never a
-module constant, so a changed kernel is caught. The kernel only proposes: the static tests at the
-end pin that it names no limits key and has no writer.
+module constant, so a changed kernel is caught. The ladder is automatic (P12 AMENDMENT 1 Q15, P4
+AMENDMENT 4): the kernel decides, the brains' objection and the Freeze switch only withhold a step
+up, steps down are immediate and a DRAWDOWN restart lands on the first step. Each of those three
+controls runs against the real kernel AND against a mutant recompiled from the real source with
+one expression replaced (frozen ignored, objection ignored, restart to one step below), which must
+turn it RED. The static tests at the end pin that the kernel names no limits key and has no writer.
 """
 
 import ast
+import inspect
 import math
+import types
+from collections.abc import Callable
 from dataclasses import FrozenInstanceError, fields, replace
 from decimal import Decimal
-from typing import Final
+from typing import Final, cast
 
 import pytest
 
@@ -23,8 +30,9 @@ from trader_domain.live_ladder import (
     ConsistencyThresholds,
     ConsistencyVerdict,
     DemotionCondition,
+    DemotionKind,
+    LadderDecision,
     LadderError,
-    LadderProposal,
     LadderReason,
     LadderThresholds,
     LadderVerdict,
@@ -34,9 +42,9 @@ from trader_domain.live_ladder import (
     backtest_consistency,
     base_fraction,
     consistency_z,
+    decide_step,
     lineage_multiplier,
     lineage_start_active,
-    propose_step,
     whole_days,
 )
 
@@ -65,6 +73,41 @@ _AT_BOUNDARY: Final = StepFacts(
     loss_event=False,
 )
 _Z: Final = ConsistencyThresholds(z_min=-2.33, min_n_eff=100)
+_ONE_STEP: Final = DemotionCondition(code="PROTECTION_INCIDENT", kind=DemotionKind.ONE_STEP)
+_RESTART: Final = DemotionCondition(code="DRAWDOWN_RESUME", kind=DemotionKind.DRAWDOWN_RESTART)
+# Each condition just past its passing boundary, alone, with the reason it reports.
+_ONE_FAILING: Final = (
+    ("now_exchange_ms", _START_MS + 45 * _DAY_MS - 1, LadderReason.DAYS_BELOW_MIN),
+    ("live_trades", 99, LadderReason.TRADES_BELOW_MIN),
+    ("live_lcb95", Decimal("-0.000001"), LadderReason.LCB95_NEGATIVE),
+    ("drawdown_of_base", Decimal("0.100001"), LadderReason.DRAWDOWN_ABOVE_MAX),
+    ("slip_model_error", Decimal("0.250001"), LadderReason.SLIP_MODEL_ERROR_ABOVE_MAX),
+    ("incidents", 1, LadderReason.INCIDENTS_PRESENT),
+    ("loss_event", True, LadderReason.LOSS_EVENT),
+)
+# (brains_object, frozen) with the reasons they add, in the fixed order.
+_WITHHOLDING_GATES: Final = (
+    (True, False, (LadderReason.BRAINS_OBJECT,)),
+    (False, True, (LadderReason.FROZEN,)),
+    (True, True, (LadderReason.BRAINS_OBJECT, LadderReason.FROZEN)),
+)
+_EVERY_GATE: Final = ((False, False, ()), *_WITHHOLDING_GATES)
+
+_Decide = Callable[..., LadderDecision]
+
+
+def _decide(
+    facts: StepFacts,
+    *,
+    demotion: DemotionCondition | None = None,
+    brains_object: bool = False,
+    frozen: bool = False,
+) -> LadderDecision:
+    """``decide_step`` on the plan thresholds. The defaults (no demotion, no objection, not
+    frozen) belong to this test helper only: the kernel itself has none."""
+    return decide_step(
+        _THRESHOLDS, facts, demotion=demotion, brains_object=brains_object, frozen=frozen
+    )
 
 
 # ---------------------------------------------------------------------------------------------
@@ -211,42 +254,33 @@ def test_a_now_before_the_start_is_refused() -> None:
 
 
 # ---------------------------------------------------------------------------------------------
-# The proposal
+# The decision: step up or hold
 # ---------------------------------------------------------------------------------------------
 
 
-def test_every_condition_at_its_boundary_proposes_the_step_above() -> None:
-    assert propose_step(_THRESHOLDS, _AT_BOUNDARY) == LadderProposal(
-        verdict=LadderVerdict.PROPOSE_STEP,
+def test_every_condition_at_its_boundary_steps_up() -> None:
+    assert _decide(_AT_BOUNDARY) == LadderDecision(
+        verdict=LadderVerdict.STEP_UP,
         current_fraction=Decimal("0.10"),
         target_fraction=Decimal("0.25"),
         days_at_step=45,
         reasons=(),
         demotion_code=None,
+        demotion_kind=None,
     )
 
 
-@pytest.mark.parametrize(
-    ("field", "value", "reason"),
-    [
-        ("now_exchange_ms", _START_MS + 45 * _DAY_MS - 1, LadderReason.DAYS_BELOW_MIN),
-        ("live_trades", 99, LadderReason.TRADES_BELOW_MIN),
-        ("live_lcb95", Decimal("-0.000001"), LadderReason.LCB95_NEGATIVE),
-        ("drawdown_of_base", Decimal("0.100001"), LadderReason.DRAWDOWN_ABOVE_MAX),
-        ("slip_model_error", Decimal("0.250001"), LadderReason.SLIP_MODEL_ERROR_ABOVE_MAX),
-        ("incidents", 1, LadderReason.INCIDENTS_PRESENT),
-        ("loss_event", True, LadderReason.LOSS_EVENT),
-    ],
-)
-def test_one_condition_just_past_its_boundary_gives_no_proposal(
+@pytest.mark.parametrize(("field", "value", "reason"), _ONE_FAILING)
+def test_one_condition_just_past_its_boundary_holds(
     field: str, value: object, reason: LadderReason
 ) -> None:
     facts = replace(_AT_BOUNDARY, **{field: value})  # type: ignore[arg-type]
-    proposal = propose_step(_THRESHOLDS, facts)
-    assert proposal.verdict is LadderVerdict.NO_PROPOSAL
-    assert proposal.target_fraction is None
-    assert proposal.reasons == (reason,)
-    assert proposal.demotion_code is None
+    decision = _decide(facts)
+    assert decision.verdict is LadderVerdict.HOLD
+    assert decision.target_fraction is None
+    assert decision.reasons == (reason,)
+    assert decision.demotion_code is None
+    assert decision.demotion_kind is None
 
 
 def test_every_failing_reason_is_reported_in_order() -> None:
@@ -261,9 +295,9 @@ def test_every_failing_reason_is_reported_in_order() -> None:
         incidents=2,
         loss_event=True,
     )
-    proposal = propose_step(_THRESHOLDS, facts)
-    assert proposal.verdict is LadderVerdict.NO_PROPOSAL
-    assert proposal.reasons == (
+    decision = _decide(facts)
+    assert decision.verdict is LadderVerdict.HOLD
+    assert decision.reasons == (
         LadderReason.DAYS_BELOW_MIN,
         LadderReason.TRADES_BELOW_MIN,
         LadderReason.LCB95_NEGATIVE,
@@ -272,7 +306,30 @@ def test_every_failing_reason_is_reported_in_order() -> None:
         LadderReason.INCIDENTS_PRESENT,
         LadderReason.LOSS_EVENT,
     )
-    assert proposal.days_at_step == 44
+    assert decision.days_at_step == 44
+
+
+def test_every_reason_at_once_follows_the_declaration_order() -> None:
+    # The top step, every criterion failing, the brains objecting and the switch on.
+    facts = StepFacts(
+        current_fraction=Decimal("1.00"),
+        step_started_exchange_ms=_START_MS,
+        now_exchange_ms=_START_MS,
+        live_trades=0,
+        live_lcb95=Decimal(-1),
+        drawdown_of_base=Decimal("0.5"),
+        slip_model_error=Decimal(1),
+        incidents=1,
+        loss_event=True,
+    )
+    decision = _decide(facts, brains_object=True, frozen=True)
+    assert decision.verdict is LadderVerdict.HOLD
+    assert decision.reasons == tuple(LadderReason)
+    assert decision.reasons[-3:] == (
+        LadderReason.BRAINS_OBJECT,
+        LadderReason.FROZEN,
+        LadderReason.TOP_STEP,
+    )
 
 
 @pytest.mark.parametrize(
@@ -294,45 +351,147 @@ def test_a_step_is_never_skipped(current: Decimal, above: Decimal) -> None:
         drawdown_of_base=Decimal(0),
         slip_model_error=Decimal(0),
     )
-    proposal = propose_step(_THRESHOLDS, facts)
-    assert proposal.verdict is LadderVerdict.PROPOSE_STEP
-    assert proposal.target_fraction == above
-    assert proposal.current_fraction == current
+    decision = _decide(facts)
+    assert decision.verdict is LadderVerdict.STEP_UP
+    assert decision.target_fraction == above
+    assert decision.current_fraction == current
 
 
-def test_nothing_is_proposed_above_the_top_step() -> None:
+def test_nothing_lies_above_the_top_step() -> None:
     facts = replace(_AT_BOUNDARY, current_fraction=Decimal("1.00"))
-    proposal = propose_step(_THRESHOLDS, facts)
-    assert proposal.verdict is LadderVerdict.NO_PROPOSAL
-    assert proposal.target_fraction is None
-    assert proposal.reasons == (LadderReason.TOP_STEP,)
+    decision = _decide(facts)
+    assert decision.verdict is LadderVerdict.HOLD
+    assert decision.target_fraction is None
+    assert decision.reasons == (LadderReason.TOP_STEP,)
 
 
-def test_a_failing_top_step_reports_its_conditions_and_the_top() -> None:
+def test_a_held_top_step_reports_its_conditions_and_the_top_last() -> None:
     facts = replace(_AT_BOUNDARY, current_fraction=Decimal("1.00"), incidents=1)
-    assert propose_step(_THRESHOLDS, facts).reasons == (
+    assert _decide(facts, frozen=True).reasons == (
         LadderReason.INCIDENTS_PRESENT,
+        LadderReason.FROZEN,
         LadderReason.TOP_STEP,
     )
 
 
 def test_a_fraction_off_the_ladder_is_refused() -> None:
     with pytest.raises(LadderError, match=r"not a step of the ladder"):
-        propose_step(_THRESHOLDS, replace(_AT_BOUNDARY, current_fraction=Decimal("0.30")))
+        _decide(replace(_AT_BOUNDARY, current_fraction=Decimal("0.30")))
 
 
 def test_the_step_is_found_by_value_not_by_spelling() -> None:
     facts = replace(_AT_BOUNDARY, current_fraction=Decimal("0.1"))
-    assert propose_step(_THRESHOLDS, facts).target_fraction == Decimal("0.25")
+    assert _decide(facts).target_fraction == Decimal("0.25")
 
 
-def test_propose_step_refuses_other_argument_types() -> None:
+def test_decide_step_refuses_other_argument_types() -> None:
     with pytest.raises(LadderError):
-        propose_step(object(), _AT_BOUNDARY)  # type: ignore[arg-type]
+        decide_step(object(), _AT_BOUNDARY, demotion=None, brains_object=False, frozen=False)  # type: ignore[arg-type]
     with pytest.raises(LadderError):
-        propose_step(_THRESHOLDS, object())  # type: ignore[arg-type]
+        decide_step(_THRESHOLDS, object(), demotion=None, brains_object=False, frozen=False)  # type: ignore[arg-type]
     with pytest.raises(LadderError):
-        propose_step(_THRESHOLDS, _AT_BOUNDARY, "INCIDENT")  # type: ignore[arg-type]
+        _decide(_AT_BOUNDARY, demotion="INCIDENT")  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("brains_object", "frozen"), [(1, False), (False, 0), (None, False), (False, "no")]
+)
+def test_a_gate_input_that_is_not_a_bool_is_refused(brains_object: object, frozen: object) -> None:
+    gates = {"brains_object": brains_object, "frozen": frozen}
+    with pytest.raises(LadderError, match=r"brains_object and frozen are bools"):
+        decide_step(_THRESHOLDS, _AT_BOUNDARY, demotion=None, **gates)  # type: ignore[arg-type]
+
+
+def test_the_gate_inputs_are_explicit_keyword_only_and_have_no_default() -> None:
+    parameters = inspect.signature(decide_step).parameters
+    assert list(parameters) == ["thresholds", "facts", "demotion", "brains_object", "frozen"]
+    for name in ("demotion", "brains_object", "frozen"):
+        assert parameters[name].kind is inspect.Parameter.KEYWORD_ONLY
+        assert parameters[name].default is inspect.Parameter.empty
+    with pytest.raises(TypeError):
+        DemotionCondition("DRAWDOWN")  # type: ignore[call-arg]
+
+
+def test_the_verdicts_reasons_and_demotion_kinds_are_pinned() -> None:
+    assert [verdict.value for verdict in LadderVerdict] == ["STEP_UP", "HOLD", "DEMOTE"]
+    assert [kind.value for kind in DemotionKind] == ["ONE_STEP", "DRAWDOWN_RESTART"]
+    assert [reason.value for reason in LadderReason] == [
+        "DAYS_BELOW_MIN",
+        "TRADES_BELOW_MIN",
+        "LCB95_NEGATIVE",
+        "DRAWDOWN_ABOVE_MAX",
+        "SLIP_MODEL_ERROR_ABOVE_MAX",
+        "INCIDENTS_PRESENT",
+        "LOSS_EVENT",
+        "BRAINS_OBJECT",
+        "FROZEN",
+        "TOP_STEP",
+    ]
+
+
+# ---------------------------------------------------------------------------------------------
+# The brains' objection and the Freeze switch only withhold a step up
+# ---------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("brains_object", "frozen", "added"), _WITHHOLDING_GATES)
+def test_an_objection_or_the_switch_withholds_a_step_up_whose_criteria_hold(
+    brains_object: bool, frozen: bool, added: tuple[LadderReason, ...]
+) -> None:
+    decision = _decide(_AT_BOUNDARY, brains_object=brains_object, frozen=frozen)
+    assert decision.verdict is LadderVerdict.HOLD
+    assert decision.target_fraction is None
+    assert decision.reasons == added
+    # The same facts step up with neither (the gates are the only difference).
+    assert _decide(_AT_BOUNDARY).verdict is LadderVerdict.STEP_UP
+
+
+@pytest.mark.parametrize(("brains_object", "frozen", "added"), _EVERY_GATE)
+@pytest.mark.parametrize(("field", "value", "reason"), _ONE_FAILING)
+def test_no_gate_input_forces_a_step_up_when_a_criterion_fails(
+    field: str,
+    value: object,
+    reason: LadderReason,
+    brains_object: bool,
+    frozen: bool,
+    added: tuple[LadderReason, ...],
+) -> None:
+    facts = replace(_AT_BOUNDARY, **{field: value})  # type: ignore[arg-type]
+    decision = _decide(facts, brains_object=brains_object, frozen=frozen)
+    # Verdict and reasons are those of the failing criterion, plus only the added reasons.
+    assert decision.verdict is LadderVerdict.HOLD
+    assert decision.target_fraction is None
+    assert decision.reasons == (reason, *added)
+    assert decision.demotion_code is None
+    assert decision.demotion_kind is None
+
+
+def _frozen_withholds(decide: _Decide) -> bool:
+    """Control: every criterion holds and the brains do not object, but the switch is on."""
+    decision = decide(_THRESHOLDS, _AT_BOUNDARY, demotion=None, brains_object=False, frozen=True)
+    return (
+        decision.verdict is LadderVerdict.HOLD
+        and decision.target_fraction is None
+        and decision.reasons == (LadderReason.FROZEN,)
+    )
+
+
+def _objection_withholds(decide: _Decide) -> bool:
+    """Control: every criterion holds and the switch is off, but the brains object."""
+    decision = decide(_THRESHOLDS, _AT_BOUNDARY, demotion=None, brains_object=True, frozen=False)
+    return (
+        decision.verdict is LadderVerdict.HOLD
+        and decision.target_fraction is None
+        and decision.reasons == (LadderReason.BRAINS_OBJECT,)
+    )
+
+
+def test_the_switch_withholds_a_step_up() -> None:
+    assert _frozen_withholds(decide_step)
+
+
+def test_the_objection_withholds_a_step_up() -> None:
+    assert _objection_withholds(decide_step)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -342,15 +501,14 @@ def test_propose_step_refuses_other_argument_types() -> None:
 
 def test_a_demotion_is_immediate_even_when_every_condition_holds() -> None:
     facts = replace(_AT_BOUNDARY, current_fraction=Decimal("0.50"))
-    assert propose_step(_THRESHOLDS, facts, DemotionCondition("PROTECTION_INCIDENT")) == (
-        LadderProposal(
-            verdict=LadderVerdict.DEMOTE,
-            current_fraction=Decimal("0.50"),
-            target_fraction=Decimal("0.25"),
-            days_at_step=45,
-            reasons=(),
-            demotion_code="PROTECTION_INCIDENT",
-        )
+    assert _decide(facts, demotion=_ONE_STEP) == LadderDecision(
+        verdict=LadderVerdict.DEMOTE,
+        current_fraction=Decimal("0.50"),
+        target_fraction=Decimal("0.25"),
+        days_at_step=45,
+        reasons=(),
+        demotion_code="PROTECTION_INCIDENT",
+        demotion_kind=DemotionKind.ONE_STEP,
     )
 
 
@@ -358,22 +516,215 @@ def test_a_demotion_does_not_wait_for_days_or_trades() -> None:
     facts = replace(
         _AT_BOUNDARY, current_fraction=Decimal("1.00"), now_exchange_ms=_START_MS, live_trades=0
     )
-    proposal = propose_step(_THRESHOLDS, facts, DemotionCondition("LOSS_EVENT"))
-    assert proposal.verdict is LadderVerdict.DEMOTE
-    assert proposal.target_fraction == Decimal("0.50")
-    assert proposal.days_at_step == 0
+    decision = _decide(facts, demotion=DemotionCondition("LOSS_EVENT", DemotionKind.ONE_STEP))
+    assert decision.verdict is LadderVerdict.DEMOTE
+    assert decision.target_fraction == Decimal("0.50")
+    assert decision.days_at_step == 0
 
 
-def test_a_demotion_at_the_first_step_has_no_target() -> None:
-    proposal = propose_step(_THRESHOLDS, _AT_BOUNDARY, DemotionCondition("DRAWDOWN"))
-    assert proposal.verdict is LadderVerdict.DEMOTE
-    assert proposal.target_fraction is None
+def test_a_one_step_demotion_at_the_first_step_has_no_target() -> None:
+    decision = _decide(_AT_BOUNDARY, demotion=DemotionCondition("DRAWDOWN", DemotionKind.ONE_STEP))
+    assert decision.verdict is LadderVerdict.DEMOTE
+    assert decision.target_fraction is None
+    assert decision.demotion_kind is DemotionKind.ONE_STEP
+
+
+@pytest.mark.parametrize(
+    ("current", "below"),
+    [
+        (Decimal("0.10"), None),
+        (Decimal("0.25"), Decimal("0.10")),
+        (Decimal("0.50"), Decimal("0.25")),
+        (Decimal("1.00"), Decimal("0.50")),
+    ],
+)
+def test_a_one_step_demotion_lands_directly_below(current: Decimal, below: Decimal | None) -> None:
+    decision = _decide(replace(_AT_BOUNDARY, current_fraction=current), demotion=_ONE_STEP)
+    assert decision.verdict is LadderVerdict.DEMOTE
+    assert decision.target_fraction == below
+    assert decision.demotion_kind is DemotionKind.ONE_STEP
+
+
+@pytest.mark.parametrize("current", _LADDER)
+def test_a_drawdown_restart_lands_on_the_first_step_from_every_step(current: Decimal) -> None:
+    decision = _decide(replace(_AT_BOUNDARY, current_fraction=current), demotion=_RESTART)
+    assert decision == LadderDecision(
+        verdict=LadderVerdict.DEMOTE,
+        current_fraction=current,
+        target_fraction=Decimal("0.10"),
+        days_at_step=45,
+        reasons=(),
+        demotion_code="DRAWDOWN_RESUME",
+        demotion_kind=DemotionKind.DRAWDOWN_RESTART,
+    )
+
+
+@pytest.mark.parametrize(
+    ("brains_object", "frozen"), [(False, False), (True, False), (False, True), (True, True)]
+)
+@pytest.mark.parametrize(
+    ("demotion", "target"), [(_ONE_STEP, Decimal("0.25")), (_RESTART, Decimal("0.10"))]
+)
+def test_neither_the_objection_nor_the_switch_delays_a_demotion(
+    demotion: DemotionCondition, target: Decimal, brains_object: bool, frozen: bool
+) -> None:
+    facts = replace(_AT_BOUNDARY, current_fraction=Decimal("0.50"))
+    decision = _decide(facts, demotion=demotion, brains_object=brains_object, frozen=frozen)
+    assert decision == LadderDecision(
+        verdict=LadderVerdict.DEMOTE,
+        current_fraction=Decimal("0.50"),
+        target_fraction=target,
+        days_at_step=45,
+        reasons=(),
+        demotion_code=demotion.code,
+        demotion_kind=demotion.kind,
+    )
+
+
+def _restart_lands_on_the_first_step(decide: _Decide) -> bool:
+    """Control: a DRAWDOWN restart from every step of the ladder lands on its first step."""
+    decisions = [
+        decide(
+            _THRESHOLDS,
+            replace(_AT_BOUNDARY, current_fraction=step),
+            demotion=_RESTART,
+            brains_object=False,
+            frozen=False,
+        )
+        for step in _LADDER
+    ]
+    return all(
+        decision.verdict is LadderVerdict.DEMOTE
+        and decision.target_fraction == _LADDER[0]
+        and decision.demotion_kind is DemotionKind.DRAWDOWN_RESTART
+        for decision in decisions
+    )
+
+
+def _one_step_lands_directly_below(decide: _Decide) -> bool:
+    """Control: a ONE_STEP demotion from every step lands directly below (None at the first)."""
+    decisions = [
+        decide(
+            _THRESHOLDS,
+            replace(_AT_BOUNDARY, current_fraction=step),
+            demotion=_ONE_STEP,
+            brains_object=False,
+            frozen=False,
+        )
+        for step in _LADDER
+    ]
+    verdicts = {decision.verdict for decision in decisions}
+    targets = [decision.target_fraction for decision in decisions]
+    return verdicts == {LadderVerdict.DEMOTE} and targets == [None, *_LADDER[:-1]]
+
+
+def test_the_restart_lands_on_the_first_step() -> None:
+    assert _restart_lands_on_the_first_step(decide_step)
+    assert _one_step_lands_directly_below(decide_step)
+
+
+@pytest.mark.parametrize("kind", ["ONE_STEP", None, 0])
+def test_a_demotion_kind_that_is_not_a_demotion_kind_is_refused(kind: object) -> None:
+    with pytest.raises(LadderError, match=r"a demotion kind is a DemotionKind"):
+        DemotionCondition(code="DRAWDOWN", kind=kind)  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize("code", ["", "lower", "HAS SPACE", "9LEADING", "A" * 65, 7])
 def test_a_malformed_demotion_code_is_refused(code: object) -> None:
     with pytest.raises(LadderError):
-        DemotionCondition(code)  # type: ignore[arg-type]
+        DemotionCondition(code, DemotionKind.ONE_STEP)  # type: ignore[arg-type]
+
+
+# ---------------------------------------------------------------------------------------------
+# The mutants: each control above turns RED on a kernel recompiled with one expression changed
+# ---------------------------------------------------------------------------------------------
+
+
+class _FalseFor(ast.NodeTransformer):
+    """Replaces each expression ``matches`` selects with the constant False and counts them."""
+
+    def __init__(self, matches: Callable[[ast.expr], bool]) -> None:
+        self._matches = matches
+        self.replaced = 0
+
+    def visit(self, node: ast.AST) -> ast.AST:
+        if isinstance(node, ast.expr) and self._matches(node):
+            self.replaced += 1
+            return ast.copy_location(ast.Constant(value=False), node)
+        visited: ast.AST = super().visit(node)
+        return visited
+
+
+def _load_of(identifier: str) -> Callable[[ast.expr], bool]:
+    return lambda node: (
+        isinstance(node, ast.Name) and node.id == identifier and isinstance(node.ctx, ast.Load)
+    )
+
+
+def _source_is(text: str) -> Callable[[ast.expr], bool]:
+    return lambda node: ast.unparse(node) == text
+
+
+def _mutant(helper: str, matches: Callable[[ast.expr], bool]) -> _Decide:
+    """``decide_step`` over a copy of the module namespace in which the module function
+    ``helper`` is recompiled from its real source with exactly ONE expression replaced by False.
+
+    The copy keeps the real classes and every other real function, so the mutant reads and
+    returns the same records and differs from the kernel in that one expression only.
+    """
+    tree = ast.parse(_source(), filename=str(_SOURCE))
+    definition = next(
+        node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == helper
+    )
+    original = ast.unparse(definition)
+    replacer = _FalseFor(matches)
+    mutated = replacer.visit(definition)
+    assert replacer.replaced == 1, (helper, replacer.replaced)
+    assert isinstance(mutated, ast.FunctionDef)
+    assert ast.unparse(mutated) != original
+    module = ast.fix_missing_locations(ast.Module(body=[mutated], type_ignores=[]))
+    compiled = compile(module, str(_SOURCE), "exec")
+    code = next(
+        constant
+        for constant in compiled.co_consts
+        if isinstance(constant, types.CodeType) and constant.co_name == helper
+    )
+    namespace = dict(vars(live_ladder))
+    namespace[helper] = types.FunctionType(code, namespace, helper)
+    return cast("_Decide", types.FunctionType(decide_step.__code__, namespace, "decide_step"))
+
+
+def test_the_switch_control_turns_red_when_frozen_is_ignored() -> None:
+    mutant = _mutant("_withheld", _load_of("frozen"))
+    assert not _frozen_withholds(mutant)
+    # Only the switch is broken: the same mutant still honours the objection.
+    assert _objection_withholds(mutant)
+    switched = mutant(_THRESHOLDS, _AT_BOUNDARY, demotion=None, brains_object=False, frozen=True)
+    assert switched.verdict is LadderVerdict.STEP_UP
+
+
+def test_the_objection_control_turns_red_when_the_objection_is_ignored() -> None:
+    mutant = _mutant("_withheld", _load_of("brains_object"))
+    assert not _objection_withholds(mutant)
+    # Only the objection is broken: the same mutant still honours the switch.
+    assert _frozen_withholds(mutant)
+    objected = mutant(_THRESHOLDS, _AT_BOUNDARY, demotion=None, brains_object=True, frozen=False)
+    assert objected.verdict is LadderVerdict.STEP_UP
+
+
+def test_the_restart_control_turns_red_when_the_restart_goes_one_step_below() -> None:
+    mutant = _mutant("_demotion_target", _source_is("kind is DemotionKind.DRAWDOWN_RESTART"))
+    assert not _restart_lands_on_the_first_step(mutant)
+    # Only the restart is broken: the same mutant still demotes one step correctly.
+    assert _one_step_lands_directly_below(mutant)
+    restart_from_half = mutant(
+        _THRESHOLDS,
+        replace(_AT_BOUNDARY, current_fraction=Decimal("0.50")),
+        demotion=_RESTART,
+        brains_object=False,
+        frozen=False,
+    )
+    assert restart_from_half.target_fraction == Decimal("0.25")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -574,7 +925,7 @@ def test_backtest_consistency_refuses_other_argument_types() -> None:
 
 
 # ---------------------------------------------------------------------------------------------
-# The kernel only proposes (static)
+# The kernel decides and writes nothing (static)
 # ---------------------------------------------------------------------------------------------
 
 
@@ -591,7 +942,7 @@ def test_the_module_names_no_limits_key() -> None:
 def test_the_static_scan_reads_the_real_module() -> None:
     # Positive control of the scan above: the same text does contain what the kernel defines.
     text = _source()
-    assert "def propose_step(" in text
+    assert "def decide_step(" in text
     assert _SOURCE.samefile(str(live_ladder.__file__))
 
 
@@ -618,21 +969,24 @@ def test_the_module_imports_only_the_standard_library_and_the_domain_clock() -> 
 def test_no_function_returns_a_settings_row_or_takes_a_writer() -> None:
     tree = ast.parse(_source())
     functions = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)]
-    assert {function.name for function in functions} >= {"propose_step", "backtest_consistency"}
+    assert {function.name for function in functions} >= {"decide_step", "backtest_consistency"}
     forbidden = ("human", "writer", "write", "setting", "row", "store", "journal", "audit")
     for function in functions:
-        names = [function.name, *(argument.arg for argument in function.args.args)]
+        arguments = function.args
+        every = (*arguments.posonlyargs, *arguments.args, *arguments.kwonlyargs)
+        names = [function.name, *(argument.arg for argument in every)]
         returned = ast.unparse(function.returns) if function.returns is not None else ""
         for name in (*names, returned):
             assert not any(word in name.lower() for word in forbidden), (function.name, name)
 
 
-def test_the_proposal_carries_no_key_actor_or_value_field() -> None:
-    assert [field.name for field in fields(LadderProposal)] == [
+def test_the_decision_carries_no_key_actor_or_value_field() -> None:
+    assert [field.name for field in fields(LadderDecision)] == [
         "verdict",
         "current_fraction",
         "target_fraction",
         "days_at_step",
         "reasons",
         "demotion_code",
+        "demotion_kind",
     ]

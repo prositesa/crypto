@@ -24,6 +24,136 @@ SB_PACKAGES = frozenset({"trader_safebox"})
 
 SB_GRANTS: tuple[Grant, ...] = (
     Grant(
+        "src/trader_safebox/attestd/account_core_rpc.py",
+        "SCOPE-NET",
+        "calls sock_connect",
+        SB_PLAN + " 4.7; brain-design AMENDMENT 6 B6/B7 HUMAN account operation",
+        (
+            "Connect only to fixed Core context status.sock for distinct ACCOUNTOP "
+            "current/claim/cancel/complete or read-only ACCOUNTOP_METADATA_LOOKUP "
+            "history/lookup-complete; authenticate native Core1001 before bytes."
+        ),
+    ),
+    Grant(
+        "src/trader_safebox/attestd/account_core_rpc.py",
+        "SCOPE-NET",
+        "calls sock_sendall",
+        SB_PLAN + " 4.7; brain-design AMENDMENT 6 B6/B7 HUMAN account operation",
+        (
+            "Send only closed ACCOUNTOP frames on the authenticated owned Core1001 context "
+            "channel; ACCOUNTOP_METADATA_LOOKUP persists UNKNOWN history only, with no "
+            "STATUS, effect or cleanup authority."
+        ),
+    ),
+    Grant(
+        "src/trader_safebox/attestd/status_core_custody.py",
+        "SCOPE-NET",
+        "imports socket",
+        SB_PLAN + " 4.7; SI6A; Brain AMENDMENT 6 STATUS and ACCOUNTOP transport",
+        (
+            "Own only protected Core context transport for native Core1001/uid1120; STATUS "
+            "and ACCOUNTOP retain distinct authority checks."
+        ),
+    ),
+    Grant(
+        "src/trader_safebox/attestd/status_core_rpc.py",
+        "SCOPE-NET",
+        "calls sock_connect",
+        SB_PLAN + " 4.7; SI6A; Brain AMENDMENT 6 current STATUS",
+        "Connect only the protected fixed Core STATUS socket after native custody checks.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/status_core_rpc.py",
+        "SCOPE-NET",
+        "calls sock_sendall",
+        SB_PLAN + " 4.7; SI6A; Brain AMENDMENT 6 current STATUS",
+        "Send one bounded canonical STATUS query only after actual Core1001 kernel peer.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/sbox_client.py",
+        "SCOPE-NET",
+        "imports socket",
+        SB_PLAN + " 4.7; SI6A durable attestation and stored charter transport",
+        "Authenticate only the fixed sbox AF_UNIX endpoint before any request byte.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/sbox_client.py",
+        "SCOPE-NET",
+        "calls sock_connect",
+        SB_PLAN + " 4.7; SI6A durable attestation and stored charter transport",
+        "Connect only the protected read-only sbox attest socket with explicit PA mode.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/sbox_client.py",
+        "SCOPE-NET",
+        "calls sock_sendall",
+        SB_PLAN + " 4.7; SI6A durable attestation and stored charter transport",
+        "Send bounded SI5 attest chunks or charter.get only after kernel peer uid1010.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/sbox_client.py",
+        "SCOPE-NET",
+        "calls sock_recv",
+        SB_PLAN + " 4.7; SI6A durable attestation and stored charter transport",
+        "Read bounded strict SI5 replies and require the exact durable commit ACK.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/runtime.py",
+        "SCOPE-NET",
+        "imports socket",
+        SB_PLAN + " 4.7; SI6A IMAGE inherited listener startup",
+        "Validate only inherited local AF_UNIX listener custody and actual uid1120 peer identity.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/runtime.py",
+        "SCOPE-NET",
+        "calls sock_connect",
+        SB_PLAN + " 4.7; SI6A IMAGE inherited listener startup",
+        (
+            "Self-connect only the fixed inherited attestd socket "
+            "after uid1120 relisten, before READY."
+        ),
+    ),
+    Grant(
+        "src/trader_safebox/attestd/runtime.py",
+        "SCOPE-NET",
+        "calls sock_accept",
+        SB_PLAN + " 4.7; SI6A IMAGE inherited listener startup",
+        "Drain only that bounded self-probe queue and verify actual kernel process credentials.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/helper_client.py",
+        "SCOPE-NET",
+        "imports socket",
+        SB_PLAN + " 4.7; SI6A IMAGE helper custody; Brain AMENDMENT 6 metadata lookup",
+        (
+            "Authenticate fixed local IMAGE uid0 before requests; metadata lookup has no "
+            "descriptor grant, effect or cleanup authority."
+        ),
+    ),
+    Grant(
+        "src/trader_safebox/attestd/helper_client.py",
+        "SCOPE-NET",
+        "calls sock_connect",
+        SB_PLAN + " 4.7; SI6A IMAGE helper custody; Brain AMENDMENT 6 metadata lookup",
+        (
+            "Connect only to /run/brain/helper.sock with root custody and peer recheck; "
+            "distinct ACCOUNTOP_METADATA_LOOKUP uses fresh native authentication and one "
+            "owned frame deadline."
+        ),
+    ),
+    Grant(
+        "src/trader_safebox/attestd/helper_client.py",
+        "SCOPE-NET",
+        "calls sock_sendall",
+        SB_PLAN + " 4.7; SI6A IMAGE helper custody; Brain AMENDMENT 6 metadata lookup",
+        (
+            "Send only on the fixed root-custody helper channel after actual uid0 "
+            "authentication; ACCOUNTOP_METADATA_LOOKUP reads exact retained bytes without "
+            "RUN or held/debt mutation."
+        ),
+    ),
+    Grant(
         "src/trader_safebox/attestd/server.py",
         "SCOPE-NET",
         "imports socket",
@@ -162,6 +292,13 @@ SB_GRANTS: tuple[Grant, ...] = (
         "imports socket",
         SB_PLAN + " 4.4; SI5 SI1-only peer/frame prerequisite",
         "Check raw AF_UNIX kernel peers before reads; fixed quotas, no listener.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/export.py",
+        "SCOPE-CRED",
+        "imports cryptography",
+        SB_PLAN + " SI4.13 step8; SI6A signed SAFE_BOX export",
+        "Verify the existing approval key's Ed25519 signature on exact public export bytes only.",
     ),
     Grant(
         "src/trader_safebox/gate/server.py",
@@ -577,6 +714,13 @@ SB_GRANTS: tuple[Grant, ...] = (
         "Checks the CSR's proof of possession and builds the portal leaf; root only, 1 per 24 h.",
     ),
     Grant(
+        "src/trader_safebox/ledger.py",
+        "SCOPE-STREAM",
+        "literal 'DELETE'",
+        SB_PLAN + " SI7; 4.8 same sbox.db transaction",
+        "Closed local SQL mutation verb in LedgerTransaction.change; no venue route or IO.",
+    ),
+    Grant(
         "src/trader_safebox/guard/shell.py",
         "SCOPE-STREAM",
         "literal '/v5/order/realtime'",
@@ -707,6 +851,7 @@ PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'"),
     ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'"),
     ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'"),
+    ("src/trader_safebox/attestd/export.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/gate/server.py", "SCOPE-LATER", "class Guard"),
     ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-KEEP'"),
     ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-NEW'"),
@@ -747,6 +892,7 @@ PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader_safebox/gate/bench.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/gate/peerauth.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/gate/portal.py", "SCOPE-CRED", "imports cryptography"),
+    ("src/trader_safebox/ledger.py", "SCOPE-STREAM", "literal 'DELETE'"),
     ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/order/realtime'"),
     ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/account/transaction-log'"),
     ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/account/bills'"),
@@ -886,6 +1032,25 @@ def pinned_safe_box_guard_stream_grants(
         if any(grant is owned for owned in SB_GRANTS)
         and grant.rule == "SCOPE-STREAM"
         and (grant.path, grant.rule, grant.detail) in PINNED_SB_GUARD_STREAM
+    )
+
+
+PINNED_SB_CONSENT_STREAM: tuple[tuple[str, str, str], ...] = (
+    ("src/trader_safebox/ledger.py", "SCOPE-STREAM", "literal 'DELETE'"),
+)
+"""SI7 local SQLite mutation vocabulary; no exchange operation."""
+
+
+def pinned_safe_box_consent_stream_grants(
+    table: tuple[Grant, ...] | None = None,
+) -> tuple[Grant, ...]:
+    """Only the identity-owned SI7 local SQL row may exempt its exact finding."""
+    rows = SB_GRANTS if table is None else table
+    return tuple(
+        grant
+        for grant in rows
+        if any(grant is owned for owned in SB_GRANTS)
+        and (grant.path, grant.rule, grant.detail) in PINNED_SB_CONSENT_STREAM
     )
 
 

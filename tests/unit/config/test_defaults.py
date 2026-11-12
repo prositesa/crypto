@@ -10,6 +10,7 @@ from collections.abc import Mapping
 import pytest
 
 from tests.unit.config.support import valid_bootstrap
+from tests.unit.config.test_brain_keys import BRAIN_DEFAULTS, BRAIN_UNSET
 from tests.unit.config.test_e11_control_keys import DEFAULTS as PHASE_5_CONTROL_DEFAULTS
 from tests.unit.config.test_execution_keys import DEFAULTS as PHASE_5_ENTRY_DEFAULTS
 from tests.unit.config.test_journal_keys import EXPECTED as PHASE_5_JOURNAL_DEFAULTS
@@ -281,7 +282,8 @@ def test_every_key_with_a_default_appears_in_the_settings(settings: Settings) ->
     with_value = {key.name for key in reg.keys if key.default.kind is DefaultKind.VALUE}
     assert with_value <= set(settings.values)
     unset = {key.name for key in reg.keys if key.default.kind is DefaultKind.OPTIONAL_UNSET}
-    assert unset == {"universe.active_set"}
+    # Brain PLAN5.4: the models have no default and the local weekly call cap is "none".
+    assert unset == {"universe.active_set"} | BRAIN_UNSET
     assert not (unset & set(settings.values))
 
 
@@ -296,6 +298,7 @@ def test_every_registered_default_is_covered_by_a_decision_row() -> None:
     covered |= set(MAP_DEFAULTS)  # multi-venue task MV2: typed in in test_map_keys.py
     covered |= set(AGGREGATE_DEFAULTS)  # multi-venue task MV14: typed in in test_risk_keys.py
     covered |= set(KR1_DEFAULTS)  # Kraken task KR1: typed in from the accepted plan
+    covered |= set(BRAIN_DEFAULTS)  # brain B4/B6/B7/B8: typed in in test_brain_keys.py
     # Phase 5 tasks E2 and E5 (P5 plan: "move from deferred", EX-15/16/18/32/34, RD-Q-33): typed
     # in from the plan in test_execution_keys.py and test_journal_keys.py
     covered |= set(PHASE_5_ENTRY_DEFAULTS)

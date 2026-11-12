@@ -80,7 +80,7 @@ def test_the_schema_holds_paths_port_ipc_kind_and_release_and_nothing_else() -> 
     """DP section 6: no secret, no key, no limit, no trading setting."""
     assert set(BootstrapConfig.model_fields) == {"paths", "dashboard", "ipc", "release", "service"}
     assert set(PathsSection.model_fields) == {"data_dir", "backups_dir", "logs_dir", "run_dir"}
-    assert set(DashboardSection.model_fields) == {"port"}
+    assert set(DashboardSection.model_fields) == {"port", "host"}
     assert set(IpcSection.model_fields) == {"kind", "socket_path", "allowed_peer_uids"}
     assert set(ServiceSection.model_fields) == {"shutdown_timeout_s"}
     assert set(ReleaseSection.model_fields) == {"current"}
@@ -164,7 +164,7 @@ def test_an_unknown_top_level_key_refuses_the_start(line: str) -> None:
 
 @pytest.mark.parametrize(
     ("table", "key"),
-    [("paths", "tmp_dir"), ("dashboard", "host"), ("ipc", "token"), ("release", "channel")],
+    [("paths", "tmp_dir"), ("dashboard", "bind_address"), ("ipc", "token"), ("release", "channel")],
 )
 def test_an_extra_key_in_a_known_table_is_unknown(table: str, key: str) -> None:
     text = bootstrap_text().replace(f"[{table}]\n", f'[{table}]\n{key} = "x"\n')
@@ -967,3 +967,44 @@ def test_an_os_error_while_reading_refuses_the_start(
         load_bootstrap(path)
     assert caught.value.kinds == {IssueKind.UNREADABLE}
     assert "PermissionError" in str(caught.value)
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "172.31.0.2"])
+def test_linux_dashboard_host_is_a_declared_local_endpoint(host: str) -> None:
+    text = bootstrap_text().replace("[dashboard]\n", f'[dashboard]\nhost = "{host}"\n')
+    config = parse_bootstrap(text)
+    assert type(config.dashboard.host) is str
+    assert config.dashboard.host == host
+    assert config.dashboard.port == 8765
+
+
+def test_legacy_dashboard_without_host_keeps_its_loopback_endpoint() -> None:
+    assert parse_bootstrap(bootstrap_text()).dashboard.host == "127.0.0.1"
+
+
+@pytest.mark.parametrize(
+    "host",
+    [
+        "0.0.0.0",  # noqa: S104 - negative wildcard fixture; the parser must reject it
+        "::",
+        "::1",
+        "127.0.0.2",
+        "172.31.0.3",
+        "8.8.8.8",
+        "localhost",
+        "172.31.0.2:8443",
+        " 172.31.0.2",
+    ],
+)
+def test_dashboard_host_never_expands_to_a_wildcard_or_foreign_endpoint(host: str) -> None:
+    text = bootstrap_text().replace("[dashboard]\n", f"[dashboard]\nhost = {json.dumps(host)}\n")
+    error = refused(text)
+    assert [issue.key for issue in error.issues] == ["dashboard.host"]
+    assert error.kinds == {IssueKind.INVALID_VALUE}
+
+
+@pytest.mark.parametrize("value", ["true", "8765", "1.0", '["172.31.0.2"]'])
+def test_dashboard_host_refuses_coercion_before_start(value: str) -> None:
+    error = refused(bootstrap_text().replace("[dashboard]\n", f"[dashboard]\nhost = {value}\n"))
+    assert [issue.key for issue in error.issues] == ["dashboard.host"]
+    assert error.kinds == {IssueKind.WRONG_TYPE}

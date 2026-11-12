@@ -41,6 +41,8 @@ timeout, VIEW_STALE, a journal abort). Only the per-id claim and the RateBook an
 decisions take a lock; no lock is held across the journal write or the network send.
 """
 
+import fcntl
+import os
 import socket
 import stat
 import struct
@@ -71,6 +73,7 @@ from trader_safebox.gate.weight import (
 )
 from trader_safebox.guard.rules import Lane
 from trader_safebox.vault.clock import Clock
+from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.venues.common import ParamType
 from trader_safebox.wire import FaultPhase, GateEffect, GateOutcomeKind, NotReadyReason, Venue
 
@@ -984,6 +987,205 @@ def _bind(address: str, mode: int | None) -> socket.socket:
     return listener
 
 
+_MAINTENANCE_ROOT_MODE: Final = 0o700
+_MAINTENANCE_LOCK_MODE: Final = 0o600
+
+
+class _MaintenanceRootOwner:
+    """Exclusive runtime metadata and retained native socket inode, never authority."""
+
+    def __init__(self, address: str) -> None:
+        self.path = Path(address)
+        self.directory = -1
+        self.lock = -1
+        self.node = -1
+        self.listener: socket.socket | None = None
+        self._parent: tuple[int, ...] | None = None
+        self._lock_identity: tuple[int, ...] | None = None
+        self._node_identity: tuple[int, ...] | None = None
+        self._confirmed = False
+        self._closed = False
+        self._state = threading.Lock()
+
+    @staticmethod
+    def _identity(info: os.stat_result) -> tuple[int, ...]:
+        return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid, info.st_nlink)
+
+    def _check(self) -> None:
+        if self.directory < 0 or self.lock < 0:
+            raise ServerError("maintenance owner unavailable")
+        parent = self.path.parent.lstat()
+        held = os.fstat(self.directory)
+        if (
+            self._identity(parent)[:5] != self._parent
+            or self._identity(held)[:5] != self._parent
+            or self.path.parent.resolve(strict=True) != self.path.parent
+            or self._identity(os.fstat(self.lock)) != self._lock_identity
+            or self._identity(
+                os.stat(".root-maintenance.lock", dir_fd=self.directory, follow_symlinks=False)
+            )
+            != self._lock_identity
+        ):
+            raise ServerError("maintenance runtime identity changed")
+
+    def _leaf_matches(self) -> bool:
+        try:
+            current = os.stat(self.path.name, dir_fd=self.directory, follow_symlinks=False)
+        except FileNotFoundError:
+            return False
+        return (
+            self.node >= 0
+            and self._identity(current) == self._node_identity
+            and self._identity(os.fstat(self.node)) == self._node_identity
+        )
+
+    def _retire_stale(self, address: str) -> None:
+        try:
+            before = os.stat(self.path.name, dir_fd=self.directory, follow_symlinks=False)
+        except FileNotFoundError:
+            return
+        if (
+            not stat.S_ISSOCK(before.st_mode)
+            or before.st_uid != os.geteuid()
+            or before.st_nlink != 1
+        ):
+            raise ServerError("the socket path holds a foreign entry")
+        stale = os.open(
+            self.path.name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=self.directory
+        )
+        try:
+            if self._identity(os.fstat(stale)) != self._identity(before):
+                raise ServerError("maintenance stale identity changed")
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as probe:
+                probe.settimeout(ACCEPT_POLL_S)
+                try:
+                    probe.connect(address)
+                except ConnectionRefusedError:
+                    self._check()
+                    after = os.stat(self.path.name, dir_fd=self.directory, follow_symlinks=False)
+                    if self._identity(after) != self._identity(before) or self._identity(
+                        os.fstat(stale)
+                    ) != self._identity(before):
+                        raise ServerError("maintenance stale identity changed") from None
+                    os.unlink(self.path.name, dir_fd=self.directory)
+                else:
+                    raise ServerError("maintenance socket is live")
+        finally:
+            os.close(stale)
+
+    def _prove_native_bind(self, address: str) -> None:
+        if self.listener is None:
+            raise ServerError("maintenance bound socket unavailable")
+        # Native connection correlation proves this pathname reaches OUR bound FD.
+        # The probe never enters admission, a handler, or any privileged verb.
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as probe:
+            probe.settimeout(ACCEPT_POLL_S)
+            peer_name = b"\0sbox-owner-" + os.urandom(16).hex().encode("ascii")
+            probe.bind(peer_name)
+            self._check()
+            probe.connect(address)
+            accepted, _ = self.listener.accept()
+            with accepted:
+                credentials = _CREDENTIALS.unpack(
+                    accepted.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _CREDENTIALS.size)
+                )
+                if accepted.getpeername() != peer_name or credentials[:2] != (
+                    os.getpid(),
+                    os.geteuid(),
+                ):
+                    raise ServerError("maintenance native bind proof refused")
+        self._check()
+        if not self._leaf_matches():
+            raise ServerError("maintenance bound pathname changed")
+        # O_PATH retains the proven inode even if another path replaces it.
+        Path(f"/proc/self/fd/{self.node}").chmod(_MAINTENANCE_ROOT_MODE)
+        self._node_identity = self._identity(os.fstat(self.node))
+        if not self._leaf_matches():
+            raise ServerError("maintenance bound pathname changed")
+        self._confirmed = True
+
+    def open(self) -> socket.socket:
+        with self._state:
+            if self._closed or self.listener is not None:
+                raise ServerError("maintenance owner already used")
+            parent = self.path.parent
+            if parent.resolve(strict=True) != parent:
+                raise ServerError("maintenance runtime path refused")
+            self.directory = os.open(
+                parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+            )
+            info = os.fstat(self.directory)
+            if (
+                not stat.S_ISDIR(info.st_mode)
+                or info.st_uid != os.geteuid()
+                or stat.S_IMODE(info.st_mode) != _MAINTENANCE_ROOT_MODE
+            ):
+                raise ServerError("maintenance runtime owner refused")
+            self._parent = self._identity(info)[:5]
+            self.lock = os.open(
+                ".root-maintenance.lock",
+                os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o600,
+                dir_fd=self.directory,
+            )
+            locked = os.fstat(self.lock)
+            if (
+                not stat.S_ISREG(locked.st_mode)
+                or locked.st_uid != os.geteuid()
+                or stat.S_IMODE(locked.st_mode) != _MAINTENANCE_LOCK_MODE
+                or locked.st_nlink != 1
+                or locked.st_size != 0
+            ):
+                raise ServerError("maintenance lock identity refused")
+            self._lock_identity = self._identity(locked)
+            try:
+                fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise ServerError("maintenance owner already active") from None
+            self._check()
+            address = f"/proc/self/fd/{self.directory}/{self.path.name}"
+            self._retire_stale(address)
+            self.listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            self.listener.bind(address)
+            self.node = os.open(
+                self.path.name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=self.directory
+            )
+            node = os.fstat(self.node)
+            if not stat.S_ISSOCK(node.st_mode) or node.st_uid != os.geteuid() or node.st_nlink != 1:
+                raise ServerError("maintenance bound inode refused")
+            self._node_identity = self._identity(node)
+            self.listener.listen(BACKLOG)
+            self.listener.settimeout(ACCEPT_POLL_S)
+            self._prove_native_bind(address)
+            return self.listener
+
+    def close(self) -> None:
+        with self._state:
+            if self._closed:
+                return
+            self._closed = True
+            failure: OSError | None = None
+            try:
+                if self.listener is not None:
+                    self.listener.close()
+                if self._confirmed and self._leaf_matches():
+                    os.unlink(self.path.name, dir_fd=self.directory)
+            except OSError as error:
+                failure = error
+            finally:
+                for name in ("node", "lock", "directory"):
+                    descriptor = getattr(self, name)
+                    setattr(self, name, -1)
+                    if descriptor >= 0:
+                        try:
+                            os.close(descriptor)
+                        except OSError as error:
+                            if failure is None:
+                                failure = error
+            if failure is not None:
+                raise failure
+
+
 class Listener:
     """One AF_UNIX listener of the matrix: admission at accept, one thread per connection."""
 
@@ -1030,6 +1232,71 @@ class Listener:
             target=self._accept_loop, name=f"sbox-accept-{self._name}", daemon=True
         )
         self._thread.start()
+
+    def start_root_maintenance(
+        self, clock: Clock, *, import_owner: ImportOwner | None = None
+    ) -> None:
+        """SI9 STUCK root-only ownership, never a protected gate capability."""
+        from trader_safebox.gate.rootsock import (  # noqa: PLC0415 -- Avoid the existing rootsock/server type cycle.
+            ROOT_MODE,
+            ROOT_SOCKET,
+            serve_root,
+            serve_root_import,
+        )
+
+        if import_owner is not None and type(import_owner) is not ImportOwner:
+            raise ServerError("maintenance import owner refused")
+        if self._socket is not None:
+            raise ServerError("already listening")
+        owner = _MaintenanceRootOwner(self._address)
+        self._maintenance_owner = owner
+        if (
+            self._name != ROOT_SOCKET
+            or self._mode != ROOT_MODE
+            or self._admission.mode != "uid"
+            or not Path(self._address).is_absolute()
+            or Path(self._address).name != ROOT_SOCKET
+            or self._stopping.is_set()
+        ):
+            raise ServerError("maintenance is root.sock only")
+        self._handler = (
+            serve_root({}, clock)
+            if import_owner is None
+            else serve_root_import(import_owner.handle, clock)
+        )
+        try:
+            self._socket = owner.open()
+            self._thread = threading.Thread(
+                target=self._accept_loop, name="sbox-maintenance-root", daemon=True
+            )
+            self._thread.start()
+        except BaseException:
+            self._stopping.set()
+            try:
+                owner.close()
+            finally:
+                if self._thread is not None and self._thread.ident is not None:
+                    self._thread.join(THREAD_JOIN_S)
+                self._socket = None
+                if self._thread is None or not self._thread.is_alive():
+                    self._thread = None
+            raise
+
+    def _stop_root_maintenance(self, owner: _MaintenanceRootOwner) -> None:
+        self._stopping.set()
+        try:
+            if self._socket is not None:
+                self._socket.close()
+            if self._thread is not None:
+                self._thread.join(THREAD_JOIN_S)
+            with self._lock:
+                live = list(self._live.items())
+            for lease, thread in live:
+                lease.shutdown()
+                thread.join(THREAD_JOIN_S)
+            self.refusals.flush(force=True)
+        finally:
+            owner.close()
 
     def _accept_loop(self) -> None:
         listener = self._socket
@@ -1098,6 +1365,10 @@ class Listener:
                 self._live.pop(lease, None)
 
     def stop(self) -> None:
+        owner = getattr(self, "_maintenance_owner", None)
+        if isinstance(owner, _MaintenanceRootOwner):
+            self._stop_root_maintenance(owner)
+            return
         self._stopping.set()
         if self._socket is not None:
             self._socket.close()

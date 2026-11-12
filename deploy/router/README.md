@@ -1,3 +1,112 @@
+# L9/B10 image source0.2.1 (not built or accepted)
+
+This local source integrates the frozen stdlib supervisor while retaining the0.1.2
+PID1 shell, strict SSH validation, base digest, packages and Node/npm environment.
+Build context is the new directory produced by `scripts/deploy/build_image_context.py`
+from a frozen tracked snapshot and the four existing hash-locked ARM SafeBox wheels.
+It admits only the reviewed router files and those wheel bytes. No project cache,
+home, secret or credentials enters the context. This source and context DATA do
+not establish a built image, router transfer or C1-C7 acceptance.
+
+Without an activated release the image runs supervised SSH with state
+HELD_RELEASE_DECLARATION_UNAVAILABLE. Activation is L10's /data/releases/current
+symlink flip and stays HELD (it needs the PR20 store schema ranges); nothing here
+creates or repairs current. Core and portal are not auto-discovered from a made-up
+manifest. When current exists, Core is declared from that release only if the
+receiver's own records are consistent: receipt INSTALLED/VERIFIED, manifest digest,
+format and version, deploy:coresock 0640 records, a deploy-owned venv interpreter.
+A refused release keeps SSH up with state HELD_RELEASE_DECLARATION_REFUSED. Portal
+is never declared: no portal listener exists. The watchdog polls at the selected
+release's registry heartbeat interval (runtime.heartbeat.interval_s), read under
+the Core identity exactly as Core reads it; the stale age stays the plan's 60 s and
+an interval above 30 s is refused. The root-only wrappers execute only that selected
+release through the stdlib FD3/setpriv API and stay held without it. These selectors
+check consistency of deploy-written records; they do not authenticate the producer.
+
+UIDs: trader1000, core1001, portal1002, deploy1003; groups coresock1004 and
+supctl1005. Core belongs to coresock because its actual native server must chgrp
+core.sock; portal/deploy consume that socket. Deploy has ForceCommand only,
+without PTY/forwarding; its L10 command currently returns a fixed refusal.
+
+The entrypoint copies/unsets TRADER_VAULT_KEY and TRADER_VAULT_KEY_NEXT before
+external commands, sends the bounded two-line L6 payload only on a small dash
+here-document fd3, then unsets the private shell copies. Missing/wrong/malformed
+keys must not stop SSH. Malformed oversized/newline transport is represented by
+a fixed malformed envelope, never logged or put on disk/argv/environment.
+
+C3 remains OPEN: configuring a master key as a Docker/RouterOS environment input
+can retain it in runtime metadata/Config.Env, and shell unset cannot erase the
+initial /proc/1/environ block. This source does not waive that contradiction.
+Root-only wrapper reads of PID1's original block must remain inaccessible to the
+trader identity. The later Q-SI3-1/A3 decision keeps the program vault until SI9;
+this does not open safe-box locks or import safe-box code.
+
+The root run directory is root:supctl0750; core.run is core:coresock0750.
+Data/state, vault and backups are core0700; central logs root:deploy0750,
+portal portal0700, releases deploy0755 and inbox deploy0700. Existing data is
+never recursively re-owned or migrated here. A real migration/release is separate.
+Bootstrap uses disjoint native core data/log paths under state, not overlapping
+paths. The0.0.0.dev0 release text is an explicit uninstalled schema sentinel.
+
+TLS is generated once as portal via local openssl P-256 with IP SAN172.31.0.2,
+under /data/portal/tls. Only its SHA256 fingerprint may be logged. Its private
+TLS key is separate from the master vault key. Liveness checks only the actual
+supervisor identity, fresh private status and its live SSH child; it says nothing
+about exchange connectivity, credentials, providers or trading readiness.
+
+PID1 first TERM-signals the supervisor and allows35s for its ordered shutdown,
+then retains the old8s all-process fallback and reaping. Router stop budget and
+actual SIGCgt, UID/caps/proc denials, FD secrecy, rotation, crash and orphan checks
+need ROOT's new image/native gates. They are not established by static/unit data.
+
+## Brain role (B10, AMENDMENT6)
+
+The same image accepts only ROLE=vps (default) or ROLE=brain. Brain rejects
+forbidden environment names before copying the PID1 bootstrap values or starting
+an external command, including an empty exported value. DEPLOY_KEY is a public
+SSH key; AUTHORIZED_KEY and all vault/API/token/loader/proxy inputs are refused.
+Each child receives a new constant environment. The brain role removes the vault
+and Core-control wrappers and creates no vault, Core or portal data directories.
+Constrained SSH accepts deploy only. The retained PID1 shell and ordered shutdown
+remain the same in both roles.
+
+The immutable uid map is ai1101-1107/1109, attestd1120 and brn1131-1137/1139.
+Uid1108/1138 remain unused after the human removed that provider; no identity is
+renumbered. CLI homes /home/ai/<provider> and runner homes /home/brn/<provider>
+are0700, owned by their respective uid. /data/bin is root0755. The root-owned
+/run/brain0711 permits traversal into per-call private directories without giving
+an AI write access to the socket parent; slots remain root:brainrun1110 0770.
+Attestd and runners drop capabilities, set no-new-privs and take only brainrun as
+a supplementary group. The root IMAGE helper alone launches official CLI bytes
+under ai identities; bot-written runner code never runs as an ai uid.
+
+The pure service table binds the program release's runner interpreter separately
+from the SAFE_BOX release's attestd interpreter. A normal L10 receipt is not a
+signed SAFE_BOX release. Before service admission the actual IMAGE installer must
+verify SF1, every MANIFEST row, the Ed25519 approval statement, the first-use
+/data/brain/trust/approval.pin and the monotonic sequence from the read-only
+/run/trader-sbrel export. /run/trader-attest must also be an actual read-only
+mount. Missing producers or unqualified CLI pins keep brain services in
+HELD_SIGNED_SAFEBOX_RELEASE_UNAVAILABLE; supervised deploy SSH stays available.
+An IMAGE-internal root.trust.json is only an installed-byte receipt after that
+verification. It can never supply authentication by itself. Trust-repin and
+CLI activation must remain refused until their real custody/probe producers are
+bound; no command, environment value or fabricated schema range substitutes.
+
+The B10 witness catalogue names C8-C14 and C-AT1..C-AT3 separately. Missing native
+peer, network, actual helper/CLI, signed export or parent-death observations stay
+UNQUALIFIED. Historical C1/C3/C4 do not alias those checks. The local ARM control
+runner now refuses a mismatched Docker daemon architecture before creating a
+container; target arm64 tests run natively in trader-test through linux_gate.
+No image build, router deployment, official CLI download, provider call or sign-in
+is authorized or claimed by these source changes.
+
+## Retained0.1.2 historical source and measured evidence
+
+Everything below is the unchanged historical0.1.2 README. Its build hashes,
+owners, single-user and8s stop description apply to that old image only; use the
+new source above for current behavior. Do not repeat its completed build tests.
+
 # trader-vps (deploy/router)
 
 A small private "VPS" in ONE container for the user's MikroTik router (CCR2116, RouterOS 7
@@ -12,7 +121,31 @@ Files: `Dockerfile` (base `python:3.14-slim-trixie` pinned by its linux/arm64 di
 stop), `sshd_config`, `profile.sh` (login shell environment), `.dockerignore`, and
 `to_docker_archive.py` (the fallback archive below; it is not part of the image).
 
-## Build and export (from the project root, Docker Desktop with buildx)
+## Prepare the current offline image context
+
+Use an already frozen, verified tracked source directory and its JSON inventory
+(`head` and `files`, optionally `archive_sha256`, as in the L10 bundle snapshot).
+The wheelhouse must contain exactly the four approved `deps/locks/safebox.lock`
+ARM wheels. Context preparation executes no wheel or ARM binary and installs
+nothing. It rechecks every frozen file and wheel before and after copying;
+an existing output directory, a link, a changed input or an extra wheel refuses.
+
+    C:/Python314/python.exe -I scripts/deploy/build_image_context.py --source <frozen-source> --inventory <frozen-inventory.json> --wheelhouse <locked-arm-wheelhouse> --output <new-image-context> --platform manylinux_2_41_aarch64
+
+`context-manifest.json` records the source identity and exact output hashes.
+The Dockerfile copies only the four `.whl` files into root-owned
+`/opt/wheels/safebox` as 0444. It keeps the audit lock outside that runtime
+directory: the SafeBox loader installs offline from the signed release's own
+verified lock, and refuses any non-wheel entry in its wheel directory.
+
+After the required image and phase checks qualify the exact source, build with
+that generated directory as the context. Product ARM tests run on `trader-test`;
+this preparation step supplies no emulated test or deployment acceptance.
+
+## Historical 0.1.2 build and export (2026-10-15)
+
+The following commands and hashes document the old image. The current 0.2.1
+source requires the generated offline context described above.
 
     docker buildx build --platform linux/arm64 --provenance=false --sbom=false --load -t trader-vps:0.1.2 deploy/router
     docker save trader-vps:0.1.2 -o .cache/router/trader-vps-0.1.2-arm64.tar
@@ -183,3 +316,33 @@ The log of every start prints the host key fingerprint: compare it on the first 
 No root login, no password, no sudo, no forwarding (see `sshd_config`); the protocol banner
 names the OpenSSH version only (`DebianBanner no`). `python3` is 3.14 (`/usr/local/bin`);
 Debian's own `python3.13` in `/usr/bin` is only there because npm needs it.
+
+## IMAGE transport policy (implementation waits)
+
+The root IMAGE publishes `brain.runtime-policy.v1` at the fixed
+`/run/brain/runtime-policy.json` before the attestd listener or children start.
+It is root:root 0444, single-link, under root:root 0711. SSH-only HELD startup
+does not publish it. Existing different or unsafe DATA is refused and preserved.
+The runner receives its five required flags from the same immutable policy;
+the VERSION wrapper forwards its three explicit budgets. SafeBox reads only the
+fixed protected file and projects its two attestd budgets, without importing
+IMAGE code or accepting a path, environment value or RPC policy.
+
+These are ROOT engineering implementation choices, not new user decisions:
+core frame 5000ms (existing source value), whole attest exchange 300000ms,
+cancel wait 30000ms, control queue 32, startup observation age 300000ms,
+attestd frame 5000ms, helper cleanup wait 120000ms, VERSION result 10000ms,
+VERSION handoff frame 5000ms and VERSION cleanup wait 120000ms. Wait expiry
+does not certify completed cleanup; missing real evidence stays HELD.
+
+HUMAN call counts, model selection, cadence, C9 role limits, UID/sandbox policy
+and sign-in TTL are unchanged. The local 600s plan versus current CALL path
+ceiling of 300s remains explicit unqualified scope debt. Policy DATA alone
+supplies no charter, account binding, attestation ACK or READY. Actual model
+selection/helper readiness and RuntimeInputs composition remain required.
+
+## Installed provider projection
+
+IMAGE `brain_startup_coordinator.coordinate(release, selections)` requires explicit trusted model selections, actual VERSION/tree observations, the current verified release and the fixed writable shared mount `/run/trader-brain-installed`. It atomically publishes canonical `providers.json` as root:root 0444. Core `brain_installation.installed_specs(clock, max_age_ms=...)` requires the exact read-only mount, root file custody, freshness, actual matching kernel boot and time namespace. It changes only observed tree pins of supported specifications. The socket-only `/run/trader-brain` stays separate.
+
+The RouterOS mount, P0 mapping/time namespace, actual model-selection producer and startup ordering/callers remain unqualified integration requirements. Packaged modules alone do not activate providers. The current closed build context has 17 router files plus four pinned ARM wheels, the SafeBox lock and inventory (23 files total).

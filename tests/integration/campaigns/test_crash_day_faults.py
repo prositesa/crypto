@@ -18,6 +18,10 @@ manager sees the marks outside the gap and the venue's stop fills (the user stre
 Every assertion is a plain ``check_*`` function with its own message, and each has a mutant
 port or manager variant below that turns exactly that check RED (lesson 81).
 
+The crash-long campaign (a reduction stranded behind a 429 on its stop) turns the PP-8 decided-
+exit check RED on the current PositionManager; it is recorded as a strict xfail (``PP8_DEFECT``)
+for the manager's owner, never hidden by refeeding the cluster share until a fill appears.
+
 This is HOST evidence only: no SimExchange, no real ExecEngine or kill harness, no router, no
 X-M1..X-M3 data (BLOCKED; nothing is fetched or read from an archive), and not OP18 acceptance.
 All numbers are SYNTHETIC.
@@ -169,7 +173,8 @@ class _FaultPort:
     ``stop_lost`` never triggers the exchange stop; ``reject_exits_in_fault`` refuses an exit
     (terminal REJECTED) where the plan has a lost reply; ``duplicate_on_retry`` forgets a lost
     reply (status says NOT_SENT) and writes again on the same id; ``never_reconciles`` answers
-    UNKNOWN for a lost reply forever.
+    UNKNOWN for a lost reply forever; ``drop_exits`` answers every reduction or close with
+    NOT_SENT and never writes it (an exit the venue silently drops).
     """
 
     def __init__(
@@ -257,6 +262,9 @@ class _FaultPort:
         )
         if placed and self.mutation != "duplicate_on_retry":
             return self.orders[intent_id]
+        if action in EXITS and self.mutation == "drop_exits":
+            # Silent: no outcome entry and no write, only the NOT_SENT answer.
+            return ExecutionProgress(intent_id=intent_id, sequence=0, state=DispatchState.NOT_SENT)
         if (action, nth) in self.plan.rate_limited:
             self.burst_429 = self.rng.randint(2, 3)
         if self.burst_429:
@@ -394,9 +402,9 @@ class Campaign:
     plan: FaultPlan
     auto_reduce: bool = False
     reduce_share: Decimal | None = None
-    """PM-7: a cluster-cap reduction share supplied from ``reduce_from`` until one reduction has
-    filled (the cluster stays over its cap until then)."""
-    reduce_from: tuple[int, int] | None = None
+    """PM-7: a cluster-cap reduction share, supplied ONCE, at the event ``reduce_at`` only (no
+    later refeed conditioned on any venue fill, so a dropped decided reduction stays visible)."""
+    reduce_at: tuple[int, int] | None = None
     """(bar, index of the event inside the bar's worst-order path)."""
 
 
@@ -413,17 +421,35 @@ CRASH_LONG = Campaign(
     plan=FaultPlan(
         seed=11,
         rate_limited=frozenset({(ManageAction.TIGHTEN_STOP, 0)}),
+        status_unavailable=frozenset({0}),
+    ),
+    auto_reduce=True,
+    reduce_share=D("0.3"),
+    reduce_at=(1, 2),
+)
+"""SYNTHETIC crash-down long: a rally to +1.3R (break-even and a cluster reduction decided
+together), then a crash through the break-even stop. A 429 burst refuses the stop, which
+strands the reduction behind it; a 503 burst hits the first status read. Measured: recover
+resends and confirms the stop, the confirmation bumps ``state_ver``, and recover then ends the
+stranded reduction NOT_SENT by version; it is never sent (the PP-8 defect below)."""
+
+CRASH_LONG_DIRECT = Campaign(
+    name="crash-long-direct",
+    side=LONG,
+    bars=CRASH_LONG.bars,
+    liquidation=CRASH_LONG.liquidation,
+    plan=FaultPlan(
+        seed=11,
         lost_reply=frozenset({(ManageAction.REDUCE, 0)}),
         status_unavailable=frozenset({0}),
     ),
     auto_reduce=True,
     reduce_share=D("0.3"),
-    reduce_from=(1, 2),
+    reduce_at=(1, 2),
 )
-"""SYNTHETIC crash-down long: a rally to +1.3R (break-even and a cluster reduction decided
-together), then a crash through the break-even stop. A 429 burst refuses the stop, which
-strands the reduction behind it; a 503 burst hits the first status read; the venue applies the
-next reduction and loses its reply."""
+"""The same SYNTHETIC crash with no 429 on the stop: the break-even stop and the reduction go
+out in the same evaluation; the venue applies the reduction and loses its reply (503), and a
+503 burst hits the first status read of the recover that reconciles it."""
 
 SQUEEZE_SHORT = Campaign(
     name="squeeze-short",
@@ -464,7 +490,9 @@ GAP_LONG = Campaign(
 unavailable; the crash low falls inside a 30 s mark-stream gap, where only the venue's own stop
 protects the position."""
 
-CAMPAIGNS = (CRASH_LONG, SQUEEZE_SHORT, GAP_LONG)
+CAMPAIGNS = (CRASH_LONG_DIRECT, SQUEEZE_SHORT, GAP_LONG)
+"""The campaigns on which the product holds every check (CRASH_LONG is the recorded PP-8
+defect; see ``test_crash_long_stranded_reduction_pp8_defect``)."""
 
 
 def _short_trade() -> ManagedTrade:
@@ -501,6 +529,10 @@ class CampaignRun:
     gap_dropped: int = 0
     faults_raised: int = 0
     decisions: list[ManageDecision] = field(default_factory=list)
+    evaluations: list[int] = field(default_factory=list)
+    """The port segment of every ``handle`` call, in order."""
+    decided_in: dict[str, int] = field(default_factory=dict)
+    """event_ref -> the port segment of the ``handle`` call that carried it."""
 
 
 async def _settle(manager: PositionManager, port: _FaultPort, run: CampaignRun) -> None:
@@ -575,15 +607,11 @@ async def _run_campaign(
             current = manager.snapshot(TRADE_ID)
             if current.closed:
                 continue
-            reduce_share = None
-            if (
-                campaign.reduce_from is not None
-                and (minute, index) >= campaign.reduce_from
-                and not any(source == "REDUCE" for source, *_ in port.fills)
-            ):
-                reduce_share = campaign.reduce_share
+            reduce_share = campaign.reduce_share if (minute, index) == campaign.reduce_at else None
             sequence += 1
             port.begin("handle")
+            run.evaluations.append(port.segment)
+            run.decided_in[f"{campaign.name}:{sequence}"] = port.segment
             try:
                 handled = await manager.handle(
                     ManagementEvent(
@@ -635,6 +663,32 @@ def check_exits_accepted(run: CampaignRun) -> None:
     assert not refused, f"an exit was refused by a fault: {refused}"
     assert run.port.position == 0, "an exit was blocked: the venue is not flat at the end"
     assert run.record.closed, "an exit was blocked: the journal is not closed at the end"
+
+
+def check_decided_exits_reach_venue(run: CampaignRun) -> None:
+    """PP-8 for a DECIDED exit: every REDUCE or CLOSE the manager journalled either filled at the
+    venue, or was superseded because the position went flat (a terminal close or the exchange
+    stop) before the next evaluation. A decided exit that a fault or a recover drops while the
+    manager keeps evaluating an open position is blocked."""
+    decided = {
+        p.command.intent.intent_id: p.command.event_ref
+        for row in run.journal.writes
+        for p in row.pending
+        if p.command.step.action in EXITS
+    }
+    dropped = []
+    for intent_id, event_ref in decided.items():
+        outcome = run.port.orders.get(intent_id)
+        if (
+            outcome is not None
+            and outcome.state is DispatchState.COMPLETED
+            and outcome.cumulative_filled > 0
+        ):
+            continue
+        segment = run.decided_in[event_ref]
+        if any(later > segment for later in run.evaluations):
+            dropped.append((intent_id, outcome.state if outcome else DispatchState.NOT_SENT))
+    assert not dropped, f"a decided exit never reached the venue: {dropped}"
 
 
 def check_no_risk_increase(run: CampaignRun) -> None:
@@ -719,6 +773,7 @@ def check_every_action_terminal(run: CampaignRun) -> None:
 CHECKS: tuple[Callable[[CampaignRun], None], ...] = (
     check_no_liquidation_path,
     check_exits_accepted,
+    check_decided_exits_reach_venue,
     check_no_risk_increase,
     check_no_duplicate_or_refire,
     check_2021_hold,
@@ -765,13 +820,38 @@ def test_fault_campaign_holds_every_port_assertion(campaign: Campaign) -> None:
     golden_campaign(campaign)
 
 
+PP8_DEFECT = (
+    "PositionManager PP-8 defect (measured on this branch): recover resends the stop stranded by "
+    "a 429, the venue confirms it, tighten_state_stop bumps state_ver, and recover then applies "
+    "NOT_SENT to the REDUCE prepared in the same handle (old state_ver): a decided reduction is "
+    "dropped and never sent while the position stays open. Owner: PositionManager "
+    "(src/trader/positions/manager.py recover); not fixable inside this test slice."
+)
+
+
+def test_crash_long_holds_every_other_check() -> None:
+    """CRASH_LONG still holds every check except the PP-8 decided-exit one (recorded below)."""
+    run = _run(CRASH_LONG)
+    _faults_fired(run)
+    for check in CHECKS:
+        if check is not check_decided_exits_reach_venue:
+            check(run)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=PP8_DEFECT)
+def test_crash_long_stranded_reduction_pp8_defect() -> None:
+    """The recorded product defect: strict, so a PositionManager fix turns this XPASS (RED) and
+    CRASH_LONG then moves into CAMPAIGNS."""
+    check_decided_exits_reach_venue(_run(CRASH_LONG))
+
+
 def test_fault_campaigns_reach_the_intended_situations() -> None:
     """Pins what each SYNTHETIC campaign actually exercised, so a check cannot pass vacuously."""
     crash = _run(CRASH_LONG)
     actions = _journalled_actions(crash)
     # The 429 burst left the stop and the stranded reduction behind it pending; one recover
     # read and resent the stop first, then read the stranded reduction, which ended NOT_SENT by
-    # version (never sent); the next evaluation decided the reduction again.
+    # version (never sent). The cluster share was supplied once, so nothing decides it again.
     recovered = [
         (e.op, actions[e.intent_id])
         for e in crash.port.log
@@ -782,12 +862,18 @@ def test_fault_campaigns_reach_the_intended_situations() -> None:
     assert stranded in recovered
     assert recovered.index(stop) < recovered.index(stranded)
     reductions = [i for i, a in actions.items() if a is ManageAction.REDUCE]
-    assert len(reductions) == 2
+    assert len(reductions) == 1
     assert reductions[0] not in crash.port.orders
-    assert crash.port.counts == {"429": 3, "503_status": 1, "503_lost": 1}
-    assert [s for s, *_ in crash.port.fills] == ["REDUCE", "STOP"]
-    assert crash.port.fills[0][1] == D("3.000")
+    assert crash.port.counts == {"429": 3, "503_status": 1}
+    assert [s for s, *_ in crash.port.fills] == ["STOP"]
     assert crash.port.stop == D("100.27")
+    direct = _run(CRASH_LONG_DIRECT)
+    direct_actions = _journalled_actions(direct)
+    assert [a for a in direct_actions.values() if a is ManageAction.REDUCE] == [ManageAction.REDUCE]
+    assert direct.port.counts == {"503_lost": 1, "503_status": 2}
+    assert [s for s, *_ in direct.port.fills] == ["REDUCE", "STOP"]
+    assert direct.port.fills[0][1] == D("3")
+    assert direct.port.stop == D("100.27")
     squeeze = _run(SQUEEZE_SHORT)
     assert any(e.detail == "-2021" for e in squeeze.port.log)
     assert HoldNote.BREAK_EVEN_GAP in {n for d in squeeze.decisions for n in d.notes}
@@ -820,12 +906,22 @@ def _red(campaign: Campaign, check: Callable[[CampaignRun], None], match: str, *
 
 
 def test_mutant_port_losing_the_exchange_stop_reports_liquidation_path() -> None:
-    _red(CRASH_LONG, check_no_liquidation_path, r"LIQUIDATION_PATH", mutation="stop_lost")
+    _red(CRASH_LONG_DIRECT, check_no_liquidation_path, r"LIQUIDATION_PATH", mutation="stop_lost")
+
+
+def test_mutant_port_silently_dropping_a_decided_exit_is_red() -> None:
+    """The exchange stop still flattens the venue, so only the decided-exit check sees it."""
+    run = _run(CRASH_LONG_DIRECT, mutation="drop_exits")
+    check_exits_accepted(run)
+    with pytest.raises(AssertionError, match=r"a decided exit never reached the venue"):
+        check_decided_exits_reach_venue(run)
+    with pytest.raises(AssertionError):
+        golden_campaign(CRASH_LONG_DIRECT, mutation="drop_exits")
 
 
 def test_mutant_port_refusing_an_exit_in_a_fault_is_red() -> None:
     _red(
-        CRASH_LONG,
+        CRASH_LONG_DIRECT,
         check_exits_accepted,
         r"an exit was refused by a fault",
         mutation="reject_exits_in_fault",
@@ -834,7 +930,7 @@ def test_mutant_port_refusing_an_exit_in_a_fault_is_red() -> None:
 
 def test_mutant_port_duplicating_on_retry_is_red() -> None:
     _red(
-        CRASH_LONG,
+        GAP_LONG,
         check_no_duplicate_or_refire,
         r"duplicate venue order",
         mutation="duplicate_on_retry",
@@ -843,7 +939,7 @@ def test_mutant_port_duplicating_on_retry_is_red() -> None:
 
 def test_mutant_port_never_reconciling_leaves_a_pending_action_red() -> None:
     _red(
-        CRASH_LONG,
+        CRASH_LONG_DIRECT,
         check_every_action_terminal,
         r"pending actions remain",
         mutation="never_reconciles",
@@ -882,7 +978,7 @@ class _ReductionFirstOnRecover(PositionManager):
 
 def test_mutant_manager_refiring_on_recover_is_red() -> None:
     _red(
-        CRASH_LONG,
+        GAP_LONG,
         check_no_duplicate_or_refire,
         r"re-fire of an id",
         manager_type=_RefireOnRecover,
@@ -890,6 +986,7 @@ def test_mutant_manager_refiring_on_recover_is_red() -> None:
 
 
 def test_mutant_manager_recovering_a_reduction_first_is_red() -> None:
+    # CRASH_LONG is the only campaign with a stop and a reduction pending together on recover.
     _red(
         CRASH_LONG,
         check_protection_first,

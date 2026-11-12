@@ -7,7 +7,8 @@ round and the user's own approval. LIVE is never opened, authorized or implied b
 and a READY_FOR_HARDENING result is DATA, not permission.
 
 The seven items are the plan's GO LIVE deployment checklist (P17 PLAN, FN35), in plan order,
-as the later P17 amendments change them:
+as the later P17 amendments change them. This is not yet the complete amended checklist: one
+amended clause, the paired-device table (the last paragraph below), is open with Root.
 
 1. 0.3.x in every container. The FN35 text says "both containers"; that two-container prose is
    historical where superseded (P17 PLAN, ROOT/Kimi note). M§79 keeps the separate vps, brain,
@@ -43,6 +44,14 @@ here. Every drill appears exactly once; NOT_RUN and FAILED both block.
 DR-9 is replaced by DR-9-V (P17 AMENDMENT 2, FN29; MV29). DR-9-V is not a member and is never
 recorded or requested here. FN35 runs together with SI28 (P17 AMENDMENT 3); SI28's drills are
 SI28's own record, not members of this one.
+
+Open with Root, not modelled here: SI28-R (si-design, ADV-12) approves and rejects one SAFE_BOX
+release on 844 with a test device paired through the root wrapper and then revoked, and says
+that "the checklist asserts that, before the hardening round, the paired-device table holds
+only his phone". The amended text does not say whether that is an assertion of this FN35
+checklist (the only checklist set before the hardening round) or SI28-R's own exit record.
+Until Root decides, this model holds no paired-device fact, and a READY_FOR_HARDENING result
+says nothing about the paired-device table: a leftover test device is not excluded by it.
 """
 
 from dataclasses import dataclass

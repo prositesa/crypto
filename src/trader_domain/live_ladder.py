@@ -90,24 +90,36 @@ consistent with the backtest it came from?" Two pure kernels over facts the call
 
 * BACKTEST consistency (plan 4.2, PAPER forward): with the forward sample (m_f, s_f, n_f) and the
   backtest sample (m_b, s_b, n_b),
-  ``z = (m_f - 0.5 m_b) / sqrt(s_f^2 / n_f + (0.5 s_b)^2 / n_b)``. BACKTEST_INCONSISTENT with the
-  action THROTTLE when ``z < z_min`` and ``n_eff >= min_n_eff``; CONSISTENT only when
-  ``n_eff >= min_n_eff`` and ``z >= z_min``; UNKNOWN (never a pass) when a sample has fewer than
-  two observations, the variance term is zero, an intermediate is not finite, or ``n_eff`` is
-  below ``min_n_eff``. The 0.5 is the formula's own haircut of the backtest (``BACKTEST_HAIRCUT``),
-  not a setting. The ``n_eff`` compared with ``min_n_eff`` is ``min(n_eff, n_f)``: the kernel
-  never reads more evidence than the forward sample has observations. That clamp is THIS
-  kernel's rule, not a consequence of the plan. The learning plan's n_eff is Kish(weights) /
-  DEFF_hat / HAC_factor (.cache/learning-design/PLAN.md section 5.2, lines 411-413) and floors
-  only DEFF_hat at 1; its Newey-West HAC_factor has no floor and is below 1 when the estimated
-  autocorrelations are net negative (rho_1 = -0.3 with L = 1 gives 0.7). A plan-legal n_eff can
-  therefore exceed n_f (Kish about 0.998 n, DEFF 1 and HAC 0.98 give about 1.02 n). It is read
-  at n_f, never refused: a refusal would leave the lineage with no consistency result at all,
-  the protective BACKTEST_INCONSISTENT / THROTTLE included. The clamp only lowers the n_eff read,
-  so it can turn a decisive verdict into UNKNOWN (fewer than ``min_n_eff`` observations), never
-  into a pass, and it is read after the z rules, so every UNKNOWN reason without a z is reported
-  as before. Whether LE1 floors HAC_factor at 1 is the learning plan's open question; this
-  kernel does not depend on the answer.
+  ``z = (m_f - 0.5 m_b) / sqrt(s_f^2 / n_f + (0.5 s_b)^2 / n_b)``, computed on the means and
+  deviations as floats (``_floats``: an int a sample accepts is never divided as an int, so a
+  square too large for a float is NOT_FINITE instead of an OverflowError). The 0.5 is the
+  formula's own haircut of the backtest (``BACKTEST_HAIRCUT``), not a setting. UNKNOWN with no z
+  (never a pass) when a sample has fewer than two observations (SAMPLE_TOO_SMALL), the variance
+  term is zero (ZERO_VARIANCE) or an intermediate is not finite (NOT_FINITE). With a z, the
+  rules are read in this order:
+
+  1. ``n_eff < min_n_eff``: UNKNOWN, N_EFF_BELOW_MIN with the z;
+  2. ``z < z_min``: BACKTEST_INCONSISTENT with the action THROTTLE (the plan: z < -2.33 at
+     n_eff >= 100 gives BACKTEST_INCONSISTENT and THROTTLE);
+  3. ``min(n_eff, n_f) < min_n_eff``: UNKNOWN, N_EFF_BELOW_MIN with the z;
+  4. otherwise CONSISTENT.
+
+  The clamp of rule 3 is ASYMMETRIC, and that is what makes it fail-safe both ways. A pass
+  (CONSISTENT) never reads more evidence than the forward sample has observations: it needs
+  ``min(n_eff, n_f) >= min_n_eff``. The protective THROTTLE is never removed: rule 2 reads the
+  n_eff as given, exactly as the plan states it, so the clamp can turn a would-be pass into
+  UNKNOWN but never a THROTTLE into UNKNOWN or into a pass. A symmetric clamp read before rule 2
+  (the r5a version, 40d6c1d9f) turned the plan's THROTTLE into UNKNOWN / NONE whenever
+  ``n_f < min_n_eff <= n_eff``. Why an n_eff can exceed n_f: the learning plan's n_eff is
+  Kish(weights) / DEFF_hat / HAC_factor (.cache/learning-design/PLAN.md section 5.2, lines
+  411-413) and floors only DEFF_hat at 1; its Newey-West HAC_factor has no floor and is below 1
+  when the estimated autocorrelations are net negative (rho_1 = -0.3 with L = 1 gives 0.7). A
+  plan-legal n_eff can therefore exceed n_f (Kish about 0.998 n, DEFF 1 and HAC 0.98 give about
+  1.02 n, e.g. 100.8 at n_f 99). It is never refused: a refusal would leave the lineage with no
+  consistency result at all, the protective THROTTLE included. The asymmetric clamp is THIS
+  kernel's rule, not a consequence of the plan, and adds no ``ConsistencyReason``; whether LE1
+  floors HAC_factor at 1 is the learning plan's open question, and this kernel does not depend
+  on the answer.
 
 Thresholds are explicit validated arguments in frozen records (``LadderThresholds``,
 ``LineageStart``, ``ConsistencyThresholds``); this module has no default for them. Debt: the keys
@@ -132,15 +144,19 @@ Filled in: Phase 13 (task BT21b, the L0 kernel), 2026-11-12; corrected the same 
     is refused as ``LadderError`` instead of leaking ``OverflowError``, an ``n_eff`` above the
     forward count is read as the forward count, and the review binding of NO_OBJECTION is
     recorded as shell debt (the first r5a version refused that ``n_eff`` on an n_eff <= n_f bound
-    the learning plan does not give: its HAC_factor has no floor; the r5a re-review).
+    the learning plan does not give: its HAC_factor has no floor; the r5a re-review); corrected
+    again (r6a, the second r5a re-review): the n_eff clamp is asymmetric (rule 3 above, read
+    after the THROTTLE rule; the symmetric clamp read before it removed the plan's THROTTLE when
+    ``n_f < min_n_eff <= n_eff``), and the z is computed on floats (a deviation of ``10**155``
+    passed the sample's finiteness check and then leaked ``OverflowError`` from an int division).
     Decisions taken here (the plan gives the conditions and the formula): days are WHOLE days
     (floor) between two exchange-clock millisecond readings; the ONE_STEP target is the step
     directly below and None at the first step; a DRAWDOWN_RESTART at the first step stays there
     with the verdict DEMOTE; the review and the switch are reported after the code criteria
     (BRAINS_OBJECT or BRAINS_UNAVAILABLE, then FROZEN) and never change a DEMOTE; a held top step
     reports TOP_STEP last, after its other reasons; zero variance means the whole variance term
-    is zero; UNKNOWN below ``min_n_eff`` in both directions; an ``n_eff`` above ``n_f`` is read
-    as ``n_f``.
+    is zero; UNKNOWN below ``min_n_eff`` in both directions; a pass reads ``min(n_eff, n_f)``
+    and the THROTTLE reads ``n_eff`` as given (the asymmetric clamp).
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -607,7 +623,9 @@ def lineage_multiplier(start: LineageStart, lineage_trades: int, lineage_days: i
 @dataclass(frozen=True, slots=True)
 class SampleSummary:
     """A sample of net R: its mean, its standard deviation (>= 0) and its size (>= 0). The size
-    is a whole number the z formula divides by, so it must also be finite as a float."""
+    is a whole number the z formula divides by, so it must also be finite as a float. The mean
+    and the deviation may be ints that are finite as floats; the z formula reads them as floats
+    (``_floats``)."""
 
     mean: float
     deviation: float
@@ -649,22 +667,33 @@ def _unknown(reason: ConsistencyReason, z: float | None = None) -> ConsistencyRe
     return ConsistencyResult(ConsistencyVerdict.UNKNOWN, ConsistencyAction.NONE, reason, z)
 
 
+def _floats(sample: SampleSummary) -> tuple[float, float]:
+    """The validated mean and deviation of ``sample`` as floats. An int the sample accepted is
+    finite as a float, but its square divided as an int is not: ``10**155 * 10**155 / 2`` (int
+    true division) raises OverflowError, while ``1e155 * 1e155 / 2`` is inf, which the z rules
+    report as NOT_FINITE."""
+    return float(sample.mean), float(sample.deviation)
+
+
 def _z_or_reason(
     forward: SampleSummary, backtest: SampleSummary
 ) -> tuple[float | None, ConsistencyReason | None]:
-    """The z statistic, or None with the reason it could not be formed."""
+    """The z statistic, or None with the reason it could not be formed. The means and the
+    deviations of both samples are read as floats (``_floats``)."""
     if forward.count < MIN_SAMPLE or backtest.count < MIN_SAMPLE:
         return None, ConsistencyReason.SAMPLE_TOO_SMALL
-    haircut_deviation = BACKTEST_HAIRCUT * backtest.deviation
+    forward_mean, forward_deviation = _floats(forward)
+    backtest_mean, backtest_deviation = _floats(backtest)
+    haircut_deviation = BACKTEST_HAIRCUT * backtest_deviation
     spread = (
-        forward.deviation * forward.deviation / forward.count
+        forward_deviation * forward_deviation / forward.count
         + haircut_deviation * haircut_deviation / backtest.count
     )
     if not math.isfinite(spread):
         return None, ConsistencyReason.NOT_FINITE
     if spread <= 0:
         return None, ConsistencyReason.ZERO_VARIANCE
-    z = (forward.mean - BACKTEST_HAIRCUT * backtest.mean) / math.sqrt(spread)
+    z = (forward_mean - BACKTEST_HAIRCUT * backtest_mean) / math.sqrt(spread)
     if not math.isfinite(z):
         return None, ConsistencyReason.NOT_FINITE
     return z, None
@@ -685,11 +714,14 @@ def backtest_consistency(
     """The BACKTEST consistency of a PAPER forward sample (see the module text).
 
     ``n_eff`` is the effective number of independent forward observations, a finite number
-    >= 0. The value compared with ``min_n_eff`` is ``min(n_eff, forward.count)``: an ``n_eff``
-    above the forward count is plan-legal (the learning plan's HAC_factor has no floor at 1, see
-    the module text) and is read as the forward count, never refused and never read as more
-    evidence than the sample holds. The clamp is read after the z rules, so a sample without a
-    z keeps its reason (SAMPLE_TOO_SMALL, ZERO_VARIANCE, NOT_FINITE) whatever ``n_eff`` says.
+    >= 0. An ``n_eff`` above the forward count is plan-legal (the learning plan's HAC_factor has
+    no floor at 1, see the module text) and is never refused. After the z rules, in order:
+    ``n_eff`` below ``min_n_eff`` is UNKNOWN; ``z < z_min`` is BACKTEST_INCONSISTENT / THROTTLE
+    with ``n_eff`` read as given; ``min(n_eff, forward.count)`` below ``min_n_eff`` is UNKNOWN;
+    otherwise CONSISTENT. This asymmetric clamp is fail-safe both ways: a pass never reads more
+    evidence than the forward sample has observations, and the protective THROTTLE is never
+    removed. A sample without a z keeps its reason (SAMPLE_TOO_SMALL, ZERO_VARIANCE, NOT_FINITE)
+    whatever ``n_eff`` says.
 
     Raises:
         LadderError: an argument of the wrong type, or an ``n_eff`` that is not a finite number
@@ -705,8 +737,6 @@ def backtest_consistency(
     z, no_z = _z_or_reason(forward, backtest)
     if z is None or no_z is not None:
         return _unknown(no_z if no_z is not None else ConsistencyReason.NOT_FINITE)
-    if effective > forward.count:
-        effective = float(forward.count)
     if effective < thresholds.min_n_eff:
         return _unknown(ConsistencyReason.N_EFF_BELOW_MIN, z)
     if z < thresholds.z_min:
@@ -716,6 +746,8 @@ def backtest_consistency(
             ConsistencyReason.Z_BELOW_MIN,
             z,
         )
+    if min(effective, forward.count) < thresholds.min_n_eff:
+        return _unknown(ConsistencyReason.N_EFF_BELOW_MIN, z)
     return ConsistencyResult(
         ConsistencyVerdict.CONSISTENT,
         ConsistencyAction.NONE,

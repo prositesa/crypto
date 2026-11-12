@@ -374,3 +374,59 @@ index is `docs/evidence/phase-7/hunks/README.md`.
 No test ran in this slice; its only check is the static pre-gate. No phase or gate GREEN is
 claimed, and nothing here authorizes a run, deploy, download, sign-in, RouterOS change or LIVE
 act.
+
+
+## Claude lane p07 round 5, 2026-11-13
+
+Slice branch `claude/p07-cli-install-intake-r5a` on lane head
+`cbde3ecffafe070d0c64176a8f7c9f62f0fe1af8`, with `origin/claude/p07-cli-install-image-r4b`
+(`5bbb6a940`) merged in by an ordinary merge (its three files are disjoint from the lane's). The
+work is in the two brain_cli_install hunks; their full record is
+`docs/evidence/phase-7/hunks/RECORD-r4b-brain-cli-install.md` and their index rows are in
+`docs/evidence/phase-7/hunks/README.md`.
+
+Round-4 re-review finding closed. The ancestor guards of `brain_cli_install._directory` (the
+`_ANCESTOR_MODES` checks of `/` and of each loop component) had no biting control: deleting both
+survived, because every bin-root case was still refused by the final exact-0755 check and the
+policy's own ancestor check refuses only after staging. The walk is now `_walk` (one ancestor
+check per component before the last, right before it is descended) plus `_directory`'s final
+exact-0755 check; the acceptance set is unchanged. New native-root controls keep the bin root at
+root 0755 and make one intermediate ancestor 0775, uid-1000-owned or a symlink; each must refuse
+INSTALL_PARENT and LIST_PARENT with zero effects. The biting mutant, by source trace: delete
+`_walk`'s `_check_directory` call, and the install reaches staging and refuses
+INSTALL_TREE_DIGEST at the policy's `_ancestor_refusal` instead. Every guard of `_walk`,
+`_directory` and `_provider` was re-swept (lesson 46). O_DIRECTORY and the `S_ISDIR` clause are
+an overlapping pair whose single deletions are equivalent; deleting both bites the new
+regular-file bin-root and provider controls. Three uid-1000 controls now cover the
+path-shape clauses (relative, not normalized, missing component) and the `os.open("/")` mapping.
+
+Root intake reader. `install_from_intake(provider, version)` checks euid 0 first, then reads
+`/data/releases/cli-intake/<provider>/<version>/{bundle.tar.gz,record.json}` (the r4c intake) as
+untrusted deploy-owned DATA through held no-follow descriptors. It requires exactly 1003:1004,
+directories 0750 (`/data/releases` 0755), files 0640, regular, one link, a bound from the
+approved row, and an unchanged stamp across the read. It parses the closed canonical record
+(state `ROOT_INSTALL_PENDING`, provider and version equal to the request) and binds the bundle's
+size and SHA256 to it. Then it calls `verify_bundle` against the IMAGE pin, which stays the only
+authority, and `install_tree`. It never writes into the intake. There are eight new closed codes
+(INTAKE_PARENT, INTAKE_FILE, INTAKE_SIZE, INTAKE_CHANGED, INTAKE_IO, INTAKE_RECORD, INTAKE_BYTES,
+INTAKE_DIGEST), each with an exact-code control and a named mutant. The record and binding are
+pure helpers with uid-1000 controls; the filesystem controls are in the native root mode, which
+writes its intake with the real r4c `Receiver.cli_install`. The six r4c constants are copied into
+the IMAGE module and bound to the applied `trader_release` values by a test (lesson 10), so the
+test hunk needs the r4c patch applied first. `main(["install"])` and `install_from_handoff()`
+remain HELD (`CLI_INSTALL_HANDOFF_HELD`, control unchanged). Who runs the install as root is
+Root's decision.
+
+Measured on origin/main `c809013a9`: no CLI consumes a `current` link. `deciders.toml:25` pins
+`/data/bin/claude_cli/2.1.292/bin/claude`, and `spawn_profile.py:478` binds every binary to
+`/data/bin/<provider>/<version>/bin`. So cli-activate maps to the HELD decider tree pin and is
+BLOCKED.
+
+Static evidence only, NO-WINDOWS-TESTS-20261112. Both patches pass `git apply --check` on
+origin/main `c809013a9` and on the lane head with the r4c patches applied. ruff and ruff format
+are clean. mypy --strict reports no issues in 5 files on the lane head with r4c; on bare
+origin/main it reports 12 errors, all missing test dependencies. `pregate.py --check-controls`
+gives `CONTROLS-CHECK GREEN 0`. The AST census finds 41 codes = REFUSALS = controls, 33 test
+functions, 112 cases and 47 native controls. Every test is UNRUN-PENDING-LINUX, and the native
+root mode has no runner on main (`--root-control` choices). No phase, gate or native GREEN is
+claimed. Nothing here authorizes a run, deploy, download, sign-in, RouterOS change or LIVE act.

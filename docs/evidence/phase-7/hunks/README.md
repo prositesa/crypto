@@ -11,20 +11,44 @@ probe or product code was run on the Windows host. The only checks behind this i
 `git apply --check`, ruff, ruff format and mypy. Nothing here releases a PR, a merge to main, a
 native window, a provider run, a sign-in or phase acceptance.
 
-## Round 4 patches
+## Patches (rounds 4 and 5)
 
 | Patch | Target path | Base commit | Blob on base | Open branches changing the file | Covering tests | Slice |
 |---|---|---|---|---|---|---|
-| `deploy__router__trader_release.py.patch` | `deploy/router/trader_release.py` | `d8243a266400b89af3eb83dbeb48189ebd9e82ab` | `4286f1cceb78c84c61b0652dfebc62ab147f29c7` | 11 branches, listed below | new: `tests/unit/deploy/test_release_tool_cli.py` (next row). Existing, unchanged importers: `tests/unit/deploy/test_release_tool.py`, `test_brain_runner_release_access.py`, `test_image_release_coupling.py` | r4c (this branch) |
-| `tests__unit__deploy__test_release_tool_cli.py.patch` | `tests/unit/deploy/test_release_tool_cli.py` (new file) | `d8243a266400b89af3eb83dbeb48189ebd9e82ab` | absent | none | itself: 20 test functions, 52 items | r4c (this branch) |
-| `deploy__router__brain_cli_install.py.patch` | `deploy/router/brain_cli_install.py` (new file, planned) | `origin/main` at r4b's build | absent (measured on `d8243a266`) | none in `open_branch_files.txt` | `tests/unit/deploy/test_brain_cli_install.py` (next row) | r4b, planned |
-| `tests__unit__deploy__test_brain_cli_install.py.patch` | `tests/unit/deploy/test_brain_cli_install.py` (new file, planned) | `origin/main` at r4b's build | absent (measured on `d8243a266`) | none in `open_branch_files.txt` | itself | r4b, planned |
+| `deploy__router__trader_release.py.patch` | `deploy/router/trader_release.py` | `d8243a266400b89af3eb83dbeb48189ebd9e82ab` | `4286f1cceb78c84c61b0652dfebc62ab147f29c7` | 11 branches, listed below | new: `tests/unit/deploy/test_release_tool_cli.py` (next row). Existing, unchanged importers: `tests/unit/deploy/test_release_tool.py`, `test_brain_runner_release_access.py`, `test_image_release_coupling.py` | r4c |
+| `tests__unit__deploy__test_release_tool_cli.py.patch` | `tests/unit/deploy/test_release_tool_cli.py` (new file) | `d8243a266400b89af3eb83dbeb48189ebd9e82ab` | absent | none | itself: 20 test functions, 52 items | r4c |
+| `deploy__router__brain_cli_install.py.patch` | `deploy/router/brain_cli_install.py` (new file) | `c809013a99a856f2077d34b8cb06f768d1c493e4` | absent | none in `open_branch_files.txt` | `tests/unit/deploy/test_brain_cli_install.py` (next row) | r4b, round 5 r5a |
+| `tests__unit__deploy__test_brain_cli_install.py.patch` | `tests/unit/deploy/test_brain_cli_install.py` (new file) | `c809013a99a856f2077d34b8cb06f768d1c493e4` | absent | none in `open_branch_files.txt` | itself: 33 test functions, 112 items, plus the native root mode `--root-native-cli-install` (47 named controls) | r4b, round 5 r5a |
 
-Slice r4b (branch `claude/p07-cli-install-image-r4b`) records its root installer and its own
-measurements in [RECORD-r4b-brain-cli-install.md](RECORD-r4b-brain-cli-install.md). That record
-and r4b's two patches are not on this branch. The link resolves once the integrator merges r4b
-into `claude/p07-lane`. The r4b rows above give only what this slice measured: both paths are
-absent on `origin/main`, and no open branch changes them.
+The two brain_cli_install rows are delivered (r4b in round 4, extended by r5a in round 5). Their
+record, with every measurement, design note and the code/control/mutant table, is
+[RECORD-r4b-brain-cli-install.md](RECORD-r4b-brain-cli-install.md). Measured in round 5:
+
+- Both patches are pure new-file diffs; both paths are absent on origin/main `c809013a9` and on
+  the lane head `cbde3ecff`.
+- `git apply --check -v` and `git apply -v` are clean on `c809013a9` and on `cbde3ecff` with the
+  two r4c patches above applied first. The applied files are blob
+  `0a8c058997afd355fa2f13191c0993064cc84f8e` (module, 945 lines, SHA256
+  `9205413daef33effe65680aab187f811d65d8f3735f3dd546d54e3dfd5d01616`) and blob
+  `086bdd1f2bfb8cca8c8aeb3a98faf35d1833f20a` (tests, 1964 lines, SHA256
+  `2f9448735fb94a3e4bff00aab2d86e36f68cd9a4223ce8e3f2ad24039eb97744`). Patch SHA256s:
+  `d7bd757417cb6e69c8152c152f87470ee6bb0ecc44e389f9a591b3d82d6e8941` (module) and
+  `d391d6bec982b0bc85a4e73b7789528abf4976fd5f4fd8f229e83938083a91d4` (tests).
+- The test hunk needs, before it, the lane builder and verifier (`scripts/deploy/
+  build_claude_bundle.py`, `verify_claude_bundle.py`) and the r4c `trader_release.py` patch:
+  it binds the IMAGE copies of the intake constants to `trader_release` (lesson 10) and writes
+  its intake fixtures with the real `Receiver.cli_install`. On bare origin/main mypy reports
+  12 errors, all missing dependencies; on the lane head with r4c it reports no issues. The
+  module hunk alone needs neither.
+- The test reads `deploy/router/entrypoint.sh` (blob `0b01ffa3` on main). Twelve open branches
+  list that file: the 11 codex/p5-* branches hold main's blob, and `claude/p6-si9-init` holds
+  `72fed5bffacc`, which still contains the `/data/releases:1003:1004:755` row it asserts.
+- Linux focused legs after applying, every test UNRUN-PENDING-LINUX:
+  `tests/unit/deploy/test_brain_cli_install.py` with the four r4c legs below and the lane's
+  `tests/unit/deploy/test_build_claude_bundle.py` and `test_verify_claude_bundle.py`; the
+  pre-gate's import-graph affected set of the applied files decides the final list. The native
+  root mode needs a runner: `router-pytest --root-control` accepts only `si9-fd3`,
+  `sbox-installed-role` and `sbox-installed-metadata` on main.
 
 The base is the `origin/main` commit at build time. It moved twice during the build, both times
 through HANDOFF or docs-only commits, and the target blob stayed `4286f1cc` throughout. The
@@ -32,7 +56,9 @@ measured commits are `81162dc26` (the task's measurement), `d8243a266` (the scra
 `6485e752e` (the last re-measure). Both patches also pass `git apply --check` on `6485e752e` and on
 the lane head `095e090c4`. The round-4 fix (named isolation mutant, below) re-measured `origin/main`
 at `cd6b0db55`: it differs from `6485e752e` only in `docs/HANDOFF.md` and
-`docs/spec/readme-answers.md`, and the target blob is still `4286f1cc`.
+`docs/spec/readme-answers.md`, and the target blob is still `4286f1cc`. Round 5 re-measured
+`origin/main` at `c809013a9`: the target blob is still `4286f1cc`, and `git apply --check -v` of
+both r4c patches is clean there.
 
 Applied results (`git apply --cached` into a temporary index, then `git ls-files -s`), the same on
 `d8243a266` and `cd6b0db55`:
@@ -70,20 +96,30 @@ main) and `tests/unit/deploy/test_brain_runner_release_access.py` (`612efdbe` th
 
 ## Dependency order for Root
 
-1. **r4b root installer** (`brain_cli_install.py` and its tests). It does the authoritative
-   verification (gzip, USTAR, manifest, tree digest) and the root-owned unpack into
-   `/data/bin/<provider>/<version>/`. It reads the intake contract below.
-2. **This intake** (`trader_release.py` `cli-install` and `cli-list`, with its tests). This is the
-   deploy side only: it receives and records bytes, and the root side owns installed truth.
-3. **Census hunks, next round.** None of them is in this round:
-   - copy `trader_release.py` (and `brain_cli_install.py`) into the image (`ROUTER_FILES` in
-     `scripts/deploy/build_image_context.py` lines 44-66, `deploy/router/.dockerignore`, the
-     `Dockerfile` COPY rows);
-   - point the deploy `ForceCommand` at it;
-   - add the `scripts/container_checks.py` rows.
+1. **r4c intake** (`deploy__router__trader_release.py.patch` and
+   `tests__unit__deploy__test_release_tool_cli.py.patch`): `cli-install` and `cli-list` on the
+   deploy side. It only receives and records bytes; the root side owns installed truth.
+2. **The installer and the intake reader** (`deploy__router__brain_cli_install.py.patch` and
+   `tests__unit__deploy__test_brain_cli_install.py.patch`, r4b plus r5a). `install_tree` does the
+   authoritative verification (gzip, USTAR, manifest, tree digest) and the root-owned unpack into
+   `/data/bin/<provider>/<version>/`; `install_from_intake` reads step 1's intake as untrusted
+   DATA. Its test hunk needs step 1 and the lane builder and verifier applied first. Who invokes
+   `install_from_intake` as root stays HELD: `main(["install"])` and `install_from_handoff()`
+   still refuse `CLI_INSTALL_HANDOFF_HELD`.
+3. **Image census, slice r5b** (planned, not in this round): copy `trader_release.py` and
+   `brain_cli_install.py` into the image (`ROUTER_FILES` in
+   `scripts/deploy/build_image_context.py` lines 44-66, `deploy/router/.dockerignore`, the
+   `Dockerfile` COPY rows), point the deploy `ForceCommand` at `trader_release.py`, and add the
+   `scripts/container_checks.py` rows, with the tests that pin those censuses.
 
-`cli-activate` (L0 probe, lockdown probe, canary, `brain.cli.activate` through core) is not part of
-round 4.
+`cli-activate` (L0 probe, lockdown probe, canary, `brain.cli.activate` through core) is BLOCKED,
+measured on origin/main `c809013a9`: no CLI consumes a `current` link. `deciders.toml` line 25
+pins `binary = "/data/bin/claude_cli/2.1.292/bin/claude"` (and its PATH row
+`/data/bin/{provider}/{version}/bin`), and `spawn_profile.py` line 478 requires every profile's
+binary to sit in `PurePosixPath("/data/bin") / provider / self.version / "bin"`. A version is
+therefore selected by the HELD decider table and its `brain.cli.tree.v1` pin (`tree_sha256 = ""`
+today), not by a link under `/data/bin/<provider>/`. `cli-activate` maps to a Root change of that
+HELD decider row and its tree pin, after a measured native install; no hunk here flips a link.
 
 ## Intake contract (what the root installer reads)
 
@@ -134,8 +170,20 @@ round 4.
     "incomplete_intake": [...]}` and exits 0. It never creates the intake.
   - A refusal takes the existing `{"state":"REFUSED","reason":"RELEASE_COMMAND_REFUSED"}` path and
     exits 78.
-- If r4b's installer assumes another location or record schema, the integrator reconciles the two
-  slices before handing them to Root.
+- **Root reader (round 5, r5a).** `brain_cli_install.install_from_intake(provider, version)`
+  reads exactly this location and record. It checks euid 0 first, holds every directory through
+  no-follow descriptors (`/` and `/data` root-owned ancestors, `/data/releases` exactly
+  1003:1004 0755, each intake directory exactly 1003:1004 0750) and reads the two files only
+  through held no-follow descriptors: regular, 1003:1004, exactly 0640, one link, size within
+  4096 bytes (record) or the approved row's bundle bound (bundle), unchanged while read. It
+  parses the record strictly (the six closed fields, the canonical bytes `_cli_write` writes,
+  state `ROOT_INSTALL_PENDING`, provider and version equal to the request) and binds the
+  bundle's size and SHA256 to it. Then `verify_bundle` against the IMAGE pin, which stays the
+  only authority, and `install_tree`. It never writes into the intake. Its refusal codes are
+  INTAKE_PARENT, INTAKE_FILE, INTAKE_SIZE, INTAKE_CHANGED, INTAKE_IO, INTAKE_RECORD,
+  INTAKE_BYTES and INTAKE_DIGEST. The IMAGE module copies `CLI_INTAKE`, `CLI_BUNDLE`,
+  `CLI_RECORD`, `_CLI_FIELDS`, `CLI_PENDING` and `CLI_GZIP_HEADER`, and a test asserts each copy
+  equals the applied `trader_release` value (lesson 10).
 
 ## Measured facts
 
@@ -206,7 +254,7 @@ Source references are to `origin/main` `d8243a266` unless they say "applied".
    `/data/inbox` as 1003:1003 0700 (`entrypoint.sh` lines 373-374), so the intake path exists in
    both roles.
 
-## Host verification of this slice (static only)
+## Host verification of slice r4c (static only)
 
 - `git apply --check -v` of both patches on a detached `d8243a266` scratch worktree: OK. After
   `git apply`, the files hashed to `09466b83` and the first test version `b7eed2211`.

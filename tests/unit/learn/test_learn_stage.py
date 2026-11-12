@@ -1,10 +1,10 @@
 """LE10 learn_stage: S0 pre-registration, the replay screen and the S0-S4 ladder (PLAN 5.5).
 
 The S1 and S2 verdicts come from the real producers (evaluate_study, evaluate_paper_stage) on
-concrete paired windows; nothing here hand-builds a passing StudyVerdict or PaperVerdict.
-Every refusal control runs its subject on a concrete input, and the mutant tests at the end
-remove each guard in turn and show that the same control then no longer sees its refusal
-(lesson 81).
+concrete paired windows. The one hand-built passing PaperVerdict is the stale S2 control, built
+WITHOUT validation so that only advance's own revalidation can refuse it. Every refusal control
+runs its subject on a concrete input, and the mutant tests at the end remove each guard in turn
+and pin the exact outcome the same control then reaches (lesson 81).
 """
 
 from collections.abc import Callable
@@ -15,9 +15,11 @@ from typing import Any, Final
 import pytest
 from pydantic import ValidationError
 
+import trader_domain.learn_gate as gate_module
 import trader_domain.learn_stage as stage_module
 from trader_domain.brain_pack import RegimeBucket
 from trader_domain.contract_family import ContractFamily
+from trader_domain.lab_vocab import INT64_MAX
 from trader_domain.learn_adapt import CellKey, ParamChange, ParamSpec, Proposer
 from trader_domain.learn_gate import (
     DAY_NS,
@@ -703,6 +705,70 @@ def test_paper_evidence_chained_to_another_s1_study_is_refused() -> None:
     assert got is StageRefusal.EVIDENCE_NOT_CHAINED
 
 
+PAPER_FRESH_REFUSAL: Final = (
+    "DATA_NOT_FRESH is carried exactly when the paper window starts at or before the S1 window end"
+)
+
+
+def stale_paper_evidence() -> StageEvidence:
+    """The passed S2 verdict with its window moved to start AT the S1 window end (not fresh),
+    built and bound WITHOUT validation, so only advance's own revalidation can refuse it."""
+    stale = PaperVerdict.model_construct(**(dict(s2()) | {"window_start_ns": s1().window_end_ns}))
+    return StageEvidence.model_construct(
+        prereg_hash=PREREG.prereg_hash,
+        pairing_key=PAIRING,
+        source=EvidenceBook.PAPER,
+        verdict=stale,
+    )
+
+
+def stale_paper_control() -> StageRefusal | str:
+    state = reached(Stage.S2_PAPER)
+    evidence = stale_paper_evidence()
+    return refusal_of(
+        lambda: advance(
+            state,
+            target=Stage.S3_PROBATION,
+            prereg=PREREG,
+            policy=POLICY,
+            evidence=evidence,
+            at_ns=S3_AT,
+        )
+    )
+
+
+def test_a_stale_passed_paper_verdict_never_reaches_probation() -> None:
+    state = reached(Stage.S2_PAPER)
+    stale = stale_paper_evidence()
+    assert isinstance(stale.verdict, PaperVerdict)
+    # The stale verdict names the S1 end that moved the state, so _check_chain alone accepts
+    # it; it starts inside the S1 window, which only the PaperVerdict freshness guard refuses.
+    assert stale.verdict.s1_window_end_ns == state.window_end_ns == s1().window_end_ns
+    assert BASE <= stale.verdict.window_start_ns == state.window_end_ns
+    assert (stale.verdict.passed, stale.verdict.refusals) == (True, ())
+    with pytest.raises(ValidationError, match=PAPER_FRESH_REFUSAL):
+        advance(
+            state,
+            target=Stage.S3_PROBATION,
+            prereg=PREREG,
+            policy=POLICY,
+            evidence=stale,
+            at_ns=S3_AT,
+        )
+    assert stale_paper_control() == "ValidationError"
+    # The genuine S2 verdict at the same step is accepted.
+    assert s2().window_start_ns > state.window_end_ns
+    assert step(state).stage is Stage.S3_PROBATION
+
+
+def test_removing_the_paper_freshness_guard_lets_the_stale_verdict_advance(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert stale_paper_control() == "ValidationError"
+    monkeypatch.setattr(gate_module, "_paper_fresh", lambda *_: None)
+    assert stale_paper_control() == "ACCEPTED"
+
+
 def test_probation_from_before_its_stage_and_steps_before_their_evidence_are_refused() -> None:
     state = reached(Stage.S3_PROBATION)
 
@@ -886,38 +952,80 @@ def test_each_control_sees_its_refusal_on_the_healthy_module() -> None:
     assert prereg_after_window_control() == "ValidationError"
 
 
+EVIDENCE_COUNT_REFUSAL: Final = "every reached stage carries one passed evidence per step"
+
+
 @pytest.mark.parametrize(
-    ("guard", "mutant", "control", "healthy"),
+    ("mutants", "control", "healthy"),
     [
-        ("_check_next", lambda *_: None, skip_control, StageRefusal.STAGE_SKIP),
         (
-            "_check_pairing",
-            lambda *_: None,
-            lm19_control,
-            StageRefusal.PAIRING_KEY_MISMATCH,
+            # The skip has two deliberate guards (see the next test): both are removed here.
+            (("_check_next", lambda *_: None), ("_one_evidence_per_step", lambda *_: True)),
+            skip_control,
+            StageRefusal.STAGE_SKIP,
         ),
+        ((("_check_pairing", lambda *_: None),), lm19_control, StageRefusal.PAIRING_KEY_MISMATCH),
         (
-            "_check_source",
-            lambda *_: None,
+            (("_check_source", lambda *_: None),),
             lm18_control,
             StageRefusal.HYPOTHETICAL_OR_PAPER_FOR_LIVE,
         ),
         (
-            "_registered_before_window",
-            lambda *_: True,
+            (("_registered_before_window", lambda *_: True),),
             prereg_after_window_control,
             "ValidationError",
         ),
     ],
-    ids=["skip", "lm19", "lm18", "prereg-after-window"],
+    ids=["skip-and-evidence-count", "lm19", "lm18", "prereg-after-window"],
 )
 def test_removing_a_guard_turns_its_control_red(
     monkeypatch: pytest.MonkeyPatch,
-    guard: str,
-    mutant: Callable[..., object],
+    mutants: tuple[tuple[str, Callable[..., object]], ...],
     control: Callable[[], StageRefusal | str],
     healthy: StageRefusal | str,
 ) -> None:
     assert control() == healthy
-    monkeypatch.setattr(stage_module, guard, mutant)
-    assert control() != healthy
+    for guard, mutant in mutants:
+        monkeypatch.setattr(stage_module, guard, mutant)
+    assert control() == "ACCEPTED"
+
+
+def test_the_evidence_count_invariant_is_the_deliberate_second_skip_guard(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Without the evidence-count invariant, _check_next alone still refuses the skip.
+    with monkeypatch.context() as patch:
+        patch.setattr(stage_module, "_one_evidence_per_step", lambda *_: True)
+        assert skip_control() is StageRefusal.STAGE_SKIP
+    # Without _check_next, the skipped state is refused by StageState's invariant instead.
+    monkeypatch.setattr(stage_module, "_check_next", lambda *_: None)
+    state = reached(Stage.S0_PROPOSED)
+    with pytest.raises(ValidationError, match=EVIDENCE_COUNT_REFUSAL):
+        advance(
+            state,
+            target=Stage.S2_PAPER,
+            prereg=PREREG,
+            policy=POLICY,
+            evidence=healthy_evidence(Stage.S0_PROPOSED),
+            at_ns=BASE,
+        )
+
+
+@pytest.mark.parametrize("field", ["book_trades", "alarms"])
+def test_probation_counts_are_native_non_negative_int64(field: str) -> None:
+    values: dict[str, Any] = {
+        "prereg_hash": PREREG.prereg_hash,
+        "start_ns": S3_AT,
+        "end_ns": S3_AT + 5 * DAY_NS,
+        "book_trades": 50,
+        "alarms": 0,
+    }
+    for good in (0, INT64_MAX):
+        assert getattr(ProbationRecord(**(values | {field: good})), field) == good
+    bads: tuple[Any, ...] = (-1, INT64_MAX + 1, True, D(1))
+    for bad in bads:
+        with pytest.raises(ValidationError):
+            ProbationRecord(**(values | {field: bad}))
+    passed = probation()
+    with pytest.raises(ValidationError):
+        ProbationVerdict.model_validate(passed.model_copy(update={field: -1}))

@@ -3,9 +3,9 @@
 The token of one closed bar: UP when its close is strictly above the highest high of the 20 closed
 bars before it, DOWN when strictly below their lowest low, INSIDE otherwise; close-based, never
 wick-based, and the channel excludes the evaluated bar. LR-10 2(d) tests (1)-(3), their DOWN
-mirrors, the warm-up at 19 and 20 prior bars, a gap, a forming bar, mixed series, a leakage canary
-and the product against the independent reference (``oracles.scan_reference``) on generated
-series.
+mirrors, the warm-up at 19 and 20 prior bars, a gap, a forming bar, mixed series, a leakage canary,
+the refusal of bars out of ascending open time (review r2b) and the product against the
+independent reference (``oracles.scan_reference``) on generated series.
 """
 
 from collections import Counter
@@ -166,6 +166,30 @@ def test_bad_arguments_are_refused() -> None:
         donchian_break(bars, H1, float(bars[-1].open_time_ms))  # type: ignore[arg-type]
     with pytest.raises(TypeError, match=r"Candle"):
         donchian_break([*bars, "bar"], H1, bars[-1].open_time_ms)  # type: ignore[list-item]
+
+
+def test_bars_out_of_ascending_open_time_are_refused() -> None:
+    """Review r2b MINOR: the last two bars swapped used to give a silent UNKNOWN where a lookup by
+    open time (the reference) gives a token; now any bar that does not open strictly after the bar
+    before it is refused, also after the evaluated bar and on a repeated open time."""
+    bars = [_bar(index, FLAT) for index in range(DONCHIAN_BARS)]
+    bars += [_bar(DONCHIAN_BARS + 1, ("100", "130", "95", "115")), _bar(DONCHIAN_BARS, FLAT)]
+    evaluated = BASE_MS + (DONCHIAN_BARS + 1) * HOUR_MS
+    refs = [_ref(bar) for bar in bars]
+    assert reference_donchian(refs, H1.value, evaluated) == "UP"
+    with pytest.raises(ValueError, match=r"ascending"):
+        donchian_break(bars, H1, evaluated)
+    ordered = sorted(bars, key=lambda bar: bar.open_time_ms)
+    assert donchian_break(ordered, H1, evaluated) is DonchianToken.UP
+    with pytest.raises(ValueError, match=r"ascending"):
+        donchian_break([*ordered, ordered[-1]], H1, evaluated)
+    with pytest.raises(ValueError, match=r"ascending"):
+        donchian_break(
+            [*ordered[:5], replace(ordered[5], symbol="BTCUSDT"), *ordered[5:]], H1, evaluated
+        )
+    later = [*ordered, _bar(DONCHIAN_BARS + 3, FLAT), _bar(DONCHIAN_BARS + 2, FLAT)]
+    with pytest.raises(ValueError, match=r"ascending"):
+        donchian_break(later, H1, evaluated)
 
 
 # --- leakage canary -----------------------------------------------------------------------------

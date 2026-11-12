@@ -16,10 +16,17 @@ from trader_domain.scan_vocab import (
     MISS_REASON_GROUP,
     SHORTLIST_ID_PATTERN,
     SURGE_ID_PATTERN,
+    BarDirection,
+    BarState,
+    CandleColour,
+    CandleShape,
+    CandleSize,
+    CloseClass,
     DonchianToken,
     FeatureState,
     MissGroup,
     MissReason,
+    RangeClass,
     ScanFamily,
     ShortlistAction,
     ShortlistReason,
@@ -199,3 +206,29 @@ def test_the_donchian_tokens_are_pinned() -> None:
     """LR-2 / LR-10 2(d): S5's closed token set {UP, DOWN, INSIDE} plus UNKNOWN."""
     assert [token.value for token in DonchianToken] == ["UP", "DOWN", "INSIDE", "UNKNOWN"]
     assert [token.name for token in DonchianToken] == ["UP", "DOWN", "INSIDE", "UNKNOWN"]
+
+
+def test_the_bar_primitive_vocabularies_are_pinned() -> None:
+    """OP7-C knowledge part 1 (NIS-C00 7.0 A, W5-P04): closed, append-only token sets whose
+    names are their values."""
+    assert [m.value for m in BarState] == [m.name for m in BarState] == [
+        "OK", "INSUFFICIENT", "UNKNOWN",
+    ]  # fmt: skip
+    assert [m.value for m in CandleColour] == [m.name for m in CandleColour] == [
+        "WHITE", "BLACK", "NEITHER",
+    ]  # fmt: skip
+    assert [m.value for m in CandleSize] == [m.name for m in CandleSize] == [
+        "DOJI", "SMALL", "LONG", "XLONG",
+    ]  # fmt: skip
+    assert [m.value for m in CandleShape] == [m.name for m in CandleShape] == [
+        "UMBRELLA", "INV_UMBRELLA",
+    ]  # fmt: skip
+    assert [m.value for m in RangeClass] == [m.name for m in RangeClass] == [
+        "NARROW", "NORMAL", "WIDE",
+    ]  # fmt: skip
+    assert [m.value for m in CloseClass] == [m.name for m in CloseClass] == [
+        "LOW", "MID", "HIGH",
+    ]  # fmt: skip
+    assert [m.value for m in BarDirection] == [m.name for m in BarDirection] == [
+        "UP", "DOWN", "UNCHANGED",
+    ]  # fmt: skip

@@ -58,13 +58,19 @@ arm64 emulation on the laptop.
 | pytest legs / container-check tests of the brain role | `scripts/linux_gate.py router-pytest --leg A\|B -- <paths>` and `router-gate --label L` (parser at scripts/linux_gate.py:5551-5561) on `trader-test` | tool exists; one run at a time (AGENTS.md:296-297) |
 | use of `trader-test2` / `trader-test3` | needs "the closed target selector (test/test2/test3)" (AGENTS.md:331-333, 446-450) | **does not exist yet**: `router-pytest` has only `--leg`, `--label`, `--root-control` and the remainder (scripts/linux_gate.py:5551-5559), and the host is fixed (scripts/linux_gate.py:358). Until the selector and its measured parallel probe are accepted, only `trader-test` is a target. |
 | parallel native jobs | at most 2 simultaneous native jobs until the measured parallel probe is accepted (AGENTS.md:332-333, 449-450) | binding |
+| router capacity for Phase 7-20 lanes | lanes run **no native job until Root releases router capacity**; Root's Phase 5/6 work keeps priority on every shared resource (PARALLEL-PHASES-7-20-20261112: AGENTS.md:93; docs/spec/readme-answers.md:1954) | binding; today no B12 native route may be used by this lane, whatever the tool or selector state |
 | two-container RouterOS layout (shared link folder, brain + vps, rollback of the brain only, stop/start budget, VmHWM for BR5) | none. `trader-test*` run the TEST-ONLY image 0.1.3 (AGENTS.md:322-326), not the B10 brain image; creating any container from a brain image is a RouterOS act of the user (AGENTS.md:284-285; readme-answers.md:1666-1667) | **OPEN, no route.** A native layout rehearsal needs either a user-created throwaway pair from the B10 image or a later recorded decision. This draft does not invent one. |
 | fake CLI bundle, fake login, fake runners, one cycle | as native tests inside `router-pytest` scope, once B6-B11 producers exist on main (report.md:101-105) | blocked by the producers below |
 
 Other rules that bind every step: the official deploy tool is the only way router files change
 (AGENTS.md:280-285); the one final train and the strict delta rule govern whole gates (AGENTS.md:439);
 every receipt/native run uses its own detached frozen worktree (AGENTS.md lesson 73); the end-to-end
-PAPER path stays the axis until phases 5 and 6 close (AGENTS.md:440-445).
+PAPER path stays the axis of acceptance until phases 5 and 6 close (AGENTS.md:440-445), but its rule
+that off-path work waits is lifted for development work by PARALLEL-PHASES-7-20-20261112
+(AGENTS.md:93; readme-answers.md:1954). That same decision keeps the router's test capacity with
+Root's 5/6 closure: a Phase 7 lane runs no native job until Root releases capacity, and Root's 5/6
+work keeps priority on every shared resource; lanes use at most Claude's 2 laptop Docker slots and
+none while a full gate runs.
 
 ### Plan text superseded by later source
 
@@ -154,9 +160,14 @@ Blockers in detail:
 
 ## (d) Dependency order
 
-1. Phases 5 and 6 close first: Codex and Claude complete 5 and 6 fully before Phase 7/8 work continues
-   (AGENTS.md:73-74, 83-86), with the end-to-end PAPER path as the axis (AGENTS.md:440-445). A phase is
-   complete only with its full gates, review, merges and release (AGENTS.md:100-104).
+1. Phases 5 and 6 close first **for acceptance**: no Phase 7 or B12 piece is accepted, closed,
+   merged as complete or deployed before 5 and 6 (and the tasks it depends on) are accepted
+   (PARALLEL-PHASES-7-20-20261112: AGENTS.md:93; readme-answers.md:1954). Closure no longer gates
+   development work: since 2026-11-12 Phase 7 runs as a parallel lane on its own claude/p07-* branch,
+   and AGENTS.md:73-74 and 83-86 ("complete 5 and 6 fully before continuing ... 7") now describe
+   acceptance order only (AGENTS.md:93). The lane still runs no native job until Root releases router
+   capacity. A phase is complete only with its full gates, review, merges and release
+   (AGENTS.md:100-104).
 2. Then B6-B11 and HB1-HB5 (PLAN.md:566; ROADMAP.md:590), B10 with its bundle, tree pin and
    `cli-install` (ROADMAP.md:306), then B12 (ROADMAP.md:313).
 3. Then the user acts of section (b), in that order.

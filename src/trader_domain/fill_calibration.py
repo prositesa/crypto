@@ -12,7 +12,10 @@ Filled in: Phase 13 (AR-P-13), task BT19a: the kernel only. The shell (``FillCal
     Corrected 2026-11-12 (r4d, the r1b review): ``next_label`` takes the pre-live book-walk and
     the LIVE real-fill reference counts separately (``ReferenceFills``), so the pre-live samples
     never carry a bucket to CALIBRATED_LIVE; a lowering is read against the model IN FORCE and
-    is never below the evidence bound (``decide_cost_change``).
+    is never below the evidence bound (``decide_cost_change``). The same day (r4d round 4): the
+    step UNCALIBRATED -> CALIBRATED_LIVE is granted on the live rule alone, so a bucket with no
+    pre-live fills of its version (GO LIVE on day one, a version bumped after GO LIVE) still
+    calibrates from its first real fills (P12 AMENDMENT 1).
 
 What is deliberately NOT here (recorded debt, never invented):
 
@@ -538,12 +541,15 @@ def _label_refusal(
     *,
     live: bool,
 ) -> CalibRefusal | None:
-    """The rule a same-version label step breaks, or ``None``."""
+    """The rule a same-version label step breaks, or ``None``.
+
+    The only two-rank step is UNCALIBRATED -> CALIBRATED_LIVE. It reads the same live rule as
+    the step from CALIBRATED_PRELIVE (``min_fills`` LIVE real-fill reference fills and GO LIVE)
+    and is a skip of CALIBRATED_PRELIVE (``LABEL_SKIPPED``) only when that rule is not met.
+    """
     step = _LABEL_RANK[requested] - _LABEL_RANK[current]
     if step < 0:
         return CalibRefusal.LABEL_DOWNGRADE
-    if step > 1:
-        return CalibRefusal.LABEL_SKIPPED
     if step == 0:
         return None
     to_live = requested is CalibrationLabel.CALIBRATED_LIVE
@@ -552,7 +558,10 @@ def _label_refusal(
         (to_live and fills.live < limit, CalibRefusal.TOO_FEW_LIVE_FILLS),
         (to_live and not live, CalibRefusal.LABEL_NOT_LIVE),
     )
-    return next((reason for broken, reason in rules if broken), None)
+    broken = next((reason for failed, reason in rules if failed), None)
+    if step > 1 and broken is not None:
+        return CalibRefusal.LABEL_SKIPPED
+    return broken
 
 
 def next_label(
@@ -567,22 +576,28 @@ def next_label(
 ) -> CalibrationLabel:
     """The label after one transition, or a refusal.
 
-    Under one ``cost_model_version`` the label only stays or moves ONE step up
-    (UNCALIBRATED, CALIBRATED_PRELIVE, CALIBRATED_LIVE): no step is skipped and none goes down.
-    ``reference_fills`` holds the two counts of that version. The step to CALIBRATED_PRELIVE
-    needs ``min_fills`` pre-live book-walk fills (``TOO_FEW_FILLS``); the step to
-    CALIBRATED_LIVE needs ``min_fills`` LIVE real-fill reference fills (``TOO_FEW_LIVE_FILLS``)
-    and GO LIVE (``LABEL_NOT_LIVE``), because its reference is the real fill: the pre-live
-    samples never carry a bucket to CALIBRATED_LIVE. A version bump is the only way down: it
-    resets the label to UNCALIBRATED and nothing else, because the fills of the old version are
-    never pooled.
+    Under one ``cost_model_version`` the label only stays or moves up
+    (UNCALIBRATED, CALIBRATED_PRELIVE, CALIBRATED_LIVE), never down. ``reference_fills`` holds
+    the two counts of that version. The step to CALIBRATED_PRELIVE needs ``min_fills`` pre-live
+    book-walk fills (``TOO_FEW_FILLS``); the step to CALIBRATED_LIVE needs ``min_fills`` LIVE
+    real-fill reference fills (``TOO_FEW_LIVE_FILLS``) and GO LIVE (``LABEL_NOT_LIVE``), in this
+    order, because its reference is the real fill: the pre-live samples never carry a bucket to
+    CALIBRATED_LIVE. A version bump is the only way down: it resets the label to UNCALIBRATED and
+    nothing else, because the fills of the old version are never pooled.
 
-    Open (not decided here): no step is skipped, so a bucket reaches CALIBRATED_LIVE only through
-    ``min_fills`` book-walk fills of its version. P12 AMENDMENT 1 allows GO LIVE before any paper
-    period, and a version bump after GO LIVE resets the label. Whether the book walk keeps
-    feeding such a bucket beside live, or the label order changes, is the shell's design item.
-    Until then such a bucket stays UNCALIBRATED and its gates use the STRESS costs: the fail-safe
-    side.
+    CALIBRATED_LIVE reads the same live rule from UNCALIBRATED as from CALIBRATED_PRELIVE: the
+    step UNCALIBRATED -> CALIBRATED_LIVE is granted when ``live`` is True and the version has
+    ``min_fills`` live real-fill reference fills, whatever its pre-live count; the live reference
+    is the stronger evidence, and CALIBRATED_LIVE never rests on the pre-live samples. When that
+    rule is not met the step skips CALIBRATED_PRELIVE and is refused as ``LABEL_SKIPPED``.
+    Sources: P12 AMENDMENT 1 (GO LIVE with no paper period; "Fill-model calibration (section
+    4.4) now learns from the first real fills; until it has enough, reports keep the label
+    UNCALIBRATED") and readme-answers "Live from the first day, learning as we go" (learning
+    runs on live trades from the first one); plan BT19 (after GO LIVE the reference is the real
+    fill against its PAPER twin, and every change bumps ``cost_model_version``). A bucket under
+    GO LIVE with no pre-live fills of its current version (GO LIVE on day one, or a version
+    bumped after GO LIVE) therefore calibrates on its first ``min_fills`` real fills; until then
+    it stays UNCALIBRATED and its gates use the STRESS costs.
 
     Raises:
         FillCalibrationError: the broken rule, or ``BAD_INPUT``.

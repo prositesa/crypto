@@ -5,8 +5,10 @@ the mutants that turn each RED are listed in the commit that added this file.
 The r4d guards (the r1b review) carry their mutants in this file: the step to CALIBRATED_LIVE
 counts only LIVE real-fill reference fills and the step to CALIBRATED_PRELIVE only pre-live
 book-walk fills; a lowering is read against the model IN FORCE and never goes below the evidence
-bound. Each control runs against the real kernel AND against a mutant recompiled from the real
-source with one expression replaced, which must turn it RED while its sibling controls hold."""
+bound. Round 4 (P12 AMENDMENT 1): UNCALIBRATED -> CALIBRATED_LIVE is granted on the live rule
+alone (GO LIVE and ``min_fills`` live real-fill reference fills) and is a skip otherwise. Each
+control runs against the real kernel AND against a mutant recompiled from the real source with one
+expression replaced, which must turn it RED while its sibling controls hold."""
 
 import ast
 import inspect
@@ -469,7 +471,10 @@ def test_label_moves_one_step_up_or_stays() -> None:
 @pytest.mark.parametrize(
     ("current", "requested", "kwargs", "reason"),
     [
-        (UNCAL, LIVE, {}, CalibRefusal.LABEL_SKIPPED),
+        (UNCAL, LIVE, {"live_fills": 29}, CalibRefusal.LABEL_SKIPPED),
+        (UNCAL, LIVE, {"live": False}, CalibRefusal.LABEL_SKIPPED),
+        (UNCAL, LIVE, {"live_fills": 29, "live": False}, CalibRefusal.LABEL_SKIPPED),
+        (UNCAL, LIVE, {"prelive": 500, "live_fills": 0}, CalibRefusal.LABEL_SKIPPED),
         (PRELIVE, UNCAL, {}, CalibRefusal.LABEL_DOWNGRADE),
         (LIVE, PRELIVE, {}, CalibRefusal.LABEL_DOWNGRADE),
         (LIVE, UNCAL, {}, CalibRefusal.LABEL_DOWNGRADE),
@@ -532,6 +537,46 @@ def test_live_samples_never_carry_a_bucket_to_calibrated_prelive() -> None:
     with refused(CalibRefusal.TOO_FEW_FILLS):
         label(UNCAL, PRELIVE, prelive=29, live_fills=10_000)
     assert label(UNCAL, PRELIVE, prelive=30, live_fills=0) is PRELIVE
+
+
+# --- UNCALIBRATED -> CALIBRATED_LIVE on the live rule (r4d round 4, P12 AMENDMENT 1) -----------
+
+
+def test_go_live_on_day_one_calibrates_from_the_first_real_fills() -> None:
+    """(a) GO LIVE with no paper period: the version has no pre-live fill, and its first
+    ``min_fills`` real fills carry the bucket from UNCALIBRATED to CALIBRATED_LIVE."""
+    assert label(UNCAL, LIVE, prelive=0, live_fills=30) is LIVE
+    assert label(UNCAL, LIVE, prelive=0, live_fills=500) is LIVE
+    assert label(UNCAL, LIVE, prelive=29, live_fills=30) is LIVE
+    # The live fills still never make the bucket CALIBRATED_PRELIVE.
+    with refused(CalibRefusal.TOO_FEW_FILLS):
+        label(UNCAL, PRELIVE, prelive=0, live_fills=500)
+
+
+def test_a_version_bumped_after_go_live_calibrates_on_its_live_fills() -> None:
+    """(b) A change after GO LIVE (the TIGHTEN raise at 30 fills included) bumps the version and
+    resets the label; the new version has no pre-live fill, because its reference is the real
+    fill, and 30 live fills of it reach CALIBRATED_LIVE again."""
+    assert label(LIVE, UNCAL, versions=(1, 2), prelive=0, live_fills=0) is UNCAL
+    with refused(CalibRefusal.LABEL_SKIPPED):
+        label(UNCAL, LIVE, versions=(2, 2), prelive=0, live_fills=29)
+    assert label(UNCAL, LIVE, versions=(2, 2), prelive=0, live_fills=30) is LIVE
+    assert label(LIVE, LIVE, versions=(2, 2), prelive=0, live_fills=30) is LIVE
+
+
+def test_uncalibrated_to_live_without_the_live_rule_is_still_a_skip() -> None:
+    """(c) Before GO LIVE, or with 29 live fills, the step skips CALIBRATED_PRELIVE; pre-live
+    fills never stand in for the live ones."""
+    with refused(CalibRefusal.LABEL_SKIPPED):
+        label(UNCAL, LIVE, prelive=0, live_fills=30, live=False)
+    with refused(CalibRefusal.LABEL_SKIPPED):
+        label(UNCAL, LIVE, prelive=0, live_fills=29)
+    with refused(CalibRefusal.LABEL_SKIPPED):
+        label(UNCAL, LIVE, prelive=0, live_fills=29, live=False)
+    with refused(CalibRefusal.LABEL_SKIPPED):
+        label(UNCAL, LIVE, prelive=10_000, live_fills=0)
+    with refused(CalibRefusal.LABEL_SKIPPED):
+        label(UNCAL, LIVE, prelive=10_000, live_fills=29)
 
 
 def test_reference_fills_are_explicit_and_exact() -> None:
@@ -688,6 +733,9 @@ def test_markout_is_signed_by_side() -> None:
 _SOURCE: Final = Path(str(fc.__file__))
 _MODEL_CHECK: Final = "evidence.model_bps != current"
 _BOUND_CHECK: Final = "proposed < evidence.cs_upper_bound_bps"
+_SKIP_CHECK: Final = "step > 1 and broken is not None"
+_LIVE_COUNT_CHECK: Final = "fills.live < limit"
+_GO_LIVE_CHECK: Final = "to_live and not live"
 
 
 class _Swap(ast.NodeTransformer):
@@ -765,14 +813,15 @@ def _never_lowers_below_the_bound(decide: Callable[..., CostChange]) -> bool:
 
 
 def _labelled(next_label: Callable[..., CalibrationLabel], **fields: Any) -> CalibrationLabel:
-    """``next_label`` at one version with GO LIVE done; ``fields`` names the step and the counts."""
+    """``next_label`` at one version; ``fields`` names the step and the counts, and GO LIVE is
+    done unless ``golive`` is False."""
     return next_label(
         fields["current"],
         fields["requested"],
         current_version=1,
         requested_version=1,
         reference_fills=ReferenceFills(prelive=fields["prelive"], live=fields["live"]),
-        live=True,
+        live=fields.get("golive", True),
         thresholds=LIMITS,
     )
 
@@ -798,11 +847,48 @@ def _live_cannot_carry_to_prelive(next_label: Callable[..., CalibrationLabel]) -
     return reason is CalibRefusal.TOO_FEW_FILLS
 
 
+def _uncalibrated_reaches_live_on_live_fills(next_label: Callable[..., CalibrationLabel]) -> bool:
+    """Control (a): GO LIVE done, no pre-live fill and 30 live fills reach CALIBRATED_LIVE from
+    UNCALIBRATED."""
+    if _refusal_of(next_label, current=UNCAL, requested=LIVE, prelive=0, live=30) is not None:
+        return False
+    return _labelled(next_label, current=UNCAL, requested=LIVE, prelive=0, live=30) is LIVE
+
+
+def _uncalibrated_needs_live_fills(next_label: Callable[..., CalibrationLabel]) -> bool:
+    """Control (c): 29 live fills with GO LIVE done do not reach CALIBRATED_LIVE from
+    UNCALIBRATED."""
+    reason = _refusal_of(next_label, current=UNCAL, requested=LIVE, prelive=0, live=29)
+    return reason is CalibRefusal.LABEL_SKIPPED
+
+
+def _uncalibrated_needs_go_live(next_label: Callable[..., CalibrationLabel]) -> bool:
+    """Control (c): 30 live fills before GO LIVE do not reach CALIBRATED_LIVE from
+    UNCALIBRATED."""
+    reason = _refusal_of(
+        next_label, current=UNCAL, requested=LIVE, prelive=0, live=30, golive=False
+    )
+    return reason is CalibRefusal.LABEL_SKIPPED
+
+
+def _prelive_cannot_carry_uncalibrated_to_live(
+    next_label: Callable[..., CalibrationLabel],
+) -> bool:
+    """Control: 30 pre-live fills and no live fill never reach CALIBRATED_LIVE from
+    UNCALIBRATED."""
+    reason = _refusal_of(next_label, current=UNCAL, requested=LIVE, prelive=30, live=0)
+    return reason is CalibRefusal.LABEL_SKIPPED
+
+
 def test_the_r4d_controls_hold_on_the_real_kernel() -> None:
     assert _lowers_only_against_the_model_in_force(fc.decide_cost_change)
     assert _never_lowers_below_the_bound(fc.decide_cost_change)
     assert _prelive_cannot_carry_to_live(fc.next_label)
     assert _live_cannot_carry_to_prelive(fc.next_label)
+    assert _uncalibrated_reaches_live_on_live_fills(fc.next_label)
+    assert _uncalibrated_needs_live_fills(fc.next_label)
+    assert _uncalibrated_needs_go_live(fc.next_label)
+    assert _prelive_cannot_carry_uncalibrated_to_live(fc.next_label)
 
 
 def test_the_model_control_turns_red_when_the_model_in_force_is_not_checked() -> None:
@@ -847,6 +933,9 @@ def test_the_live_count_control_turns_red_when_pre_live_fills_are_counted() -> N
     mutant = _mutant("next_label", "_label_refusal", ("fills.live", "fills.prelive"))
     assert not _prelive_cannot_carry_to_live(mutant)
     assert _labelled(mutant, current=PRELIVE, requested=LIVE, prelive=30, live=0) is LIVE
+    # The same defect on the two-rank step: pre-live fills carry UNCALIBRATED to CALIBRATED_LIVE.
+    assert not _prelive_cannot_carry_uncalibrated_to_live(mutant)
+    assert _labelled(mutant, current=UNCAL, requested=LIVE, prelive=30, live=0) is LIVE
     # Only the live count is broken: the same mutant still counts the pre-live step correctly.
     assert _live_cannot_carry_to_prelive(mutant)
 
@@ -857,3 +946,39 @@ def test_the_prelive_count_control_turns_red_when_live_fills_are_counted() -> No
     assert _labelled(mutant, current=UNCAL, requested=PRELIVE, prelive=0, live=30) is PRELIVE
     # Only the pre-live count is broken: the same mutant still counts the live step correctly.
     assert _prelive_cannot_carry_to_live(mutant)
+    assert _prelive_cannot_carry_uncalibrated_to_live(mutant)
+
+
+def test_the_live_rule_control_turns_red_when_the_skip_refusal_is_unconditional() -> None:
+    # (d) The r4d round-3 defect: every UNCALIBRATED -> CALIBRATED_LIVE step is a skip, so 30
+    # real fills of a version with no pre-live fill never lift the label.
+    mutant = _mutant("next_label", "_label_refusal", (_SKIP_CHECK, "step > 1"))
+    assert not _uncalibrated_reaches_live_on_live_fills(mutant)
+    reason = _refusal_of(mutant, current=UNCAL, requested=LIVE, prelive=0, live=30)
+    assert reason is CalibRefusal.LABEL_SKIPPED
+    # Only the live rule of the two-rank step is broken: the (c) refusals and the one-step
+    # rules still hold on the same mutant.
+    assert _uncalibrated_needs_live_fills(mutant)
+    assert _uncalibrated_needs_go_live(mutant)
+    assert _prelive_cannot_carry_uncalibrated_to_live(mutant)
+    assert _prelive_cannot_carry_to_live(mutant)
+    assert _live_cannot_carry_to_prelive(mutant)
+
+
+def test_the_live_fills_control_turns_red_when_the_live_count_is_not_checked() -> None:
+    mutant = _mutant("next_label", "_label_refusal", (_LIVE_COUNT_CHECK, "False"))
+    assert not _uncalibrated_needs_live_fills(mutant)
+    assert _labelled(mutant, current=UNCAL, requested=LIVE, prelive=0, live=29) is LIVE
+    # Only the live count is broken: GO LIVE is still required and the live rule still grants.
+    assert _uncalibrated_needs_go_live(mutant)
+    assert _uncalibrated_reaches_live_on_live_fills(mutant)
+
+
+def test_the_go_live_control_turns_red_when_go_live_is_not_checked() -> None:
+    mutant = _mutant("next_label", "_label_refusal", (_GO_LIVE_CHECK, "False"))
+    assert not _uncalibrated_needs_go_live(mutant)
+    granted = _labelled(mutant, current=UNCAL, requested=LIVE, prelive=0, live=30, golive=False)
+    assert granted is LIVE
+    # Only the GO LIVE check is broken: the live count is still required.
+    assert _uncalibrated_needs_live_fills(mutant)
+    assert _uncalibrated_reaches_live_on_live_fills(mutant)

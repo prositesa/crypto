@@ -309,7 +309,15 @@ class NativePaperProtection:
         try:
             await asyncio.shield(retained)
         except BaseException:
-            source_module.revoke(owner.binding, retained)
+            try:
+                source_module.revoke(owner.binding, retained)
+            except InvalidCommit as retirement_error:
+                owner.failures.append(retirement_error)
+            finally:
+                # The lender cannot retire this delivery while our child may
+                # still enqueue Writer work. Even a failed revocation must
+                # join this exact task's existing finally before leaving.
+                await _join_market_retirement(retained)
             raise
 
     async def _run_market(self, captured: object) -> None:
@@ -347,6 +355,26 @@ class NativePaperProtection:
         await source_module.quiesce(owner.binding.source)
         if owner.pending or any(isinstance(result, BaseException) for result in results):
             raise InvalidCommit("PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT")
+
+
+async def _join_market_retirement(retained: asyncio.Task[None]) -> None:
+    """Drain the original child despite repeated observer cancellation.
+
+    This is the loan-return boundary, not another caller timeout. The retained
+    child's original deadline, Writer barrier and pending/failure accounting
+    remain its own; finishing here grants no successful delivery or ACK.
+    """
+    while not retained.done():
+        try:
+            await asyncio.shield(retained)
+        except asyncio.CancelledError:
+            # A repeated cancellation of this observer must not cancel the
+            # child or release its loan before its actual finally has returned.
+            continue
+        except BaseException:
+            if not retained.done():
+                raise
+    _observe_task(retained)
 
 
 def _observe_task(task: asyncio.Task[None]) -> None:

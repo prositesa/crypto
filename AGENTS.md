@@ -763,6 +763,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Before dispatching a special gate variant, validate its complete command against the frozen parser, including required flags retained from the ordinary command. `router-pytest --root-control` still requires `--leg A|B`; a parser exit before dispatch is UNRUN, never a native failure. Preserve that receipt and use a new label for the corrected command.
 
+- A retained protection receiver returns its loan only after the SAME child has physically finished its finally and Writer work. Shielding the first await alone does not establish this boundary: on caller cancellation or failure, revoke original ownership, drain the same child despite repeated cancellation, and preserve the original exception plus pending/failure debt. Join completion never grants financial success or ACK; exercise real task cancellation, cleanup and failure identities.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

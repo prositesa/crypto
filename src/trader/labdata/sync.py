@@ -24,9 +24,14 @@ and checksum pair are planned, only through ``plan.build_plan``; expected names 
 the listing are MISSING; listed rows outside the expected set are UNEXPECTED and never
 planned. A planned file whose key has supplied prior versions, none of them the same version,
 is REPUBLISHED: it stays in the plan (the importer then appends a new manifest row) and its
-prior rows are returned unchanged. A prior ManifestFile records no LastModified, so against
-it only the size can show a new version; a same-size republish needs a prior PlanFile to be
-seen here (the importer's sha256 check against ``.CHECKSUM`` is unaffected).
+prior rows are returned unchanged. The evidence is chosen per key. When the key has any
+prior PlanFile, the file is REPUBLISHED exactly when no prior PlanFile has its size and
+LastModified. The key's prior ManifestFile rows are then not compared: the importer writes
+one same-size ManifestFile for every imported PlanFile, and that size-only row would hide the
+PlanFile's new LastModified. A ManifestFile records no LastModified, so only a key with no
+prior PlanFile is compared with its ManifestFile rows, and by size alone. A same-size
+republish therefore needs a prior PlanFile to be seen here (the importer's sha256 check
+against ``.CHECKSUM`` is unaffected).
 
 The plan's totals (data files, each with its ``.CHECKSUM``, as ``DownloadPlan.file_count``
 counts them, and ``DownloadPlan.total_bytes``) are refused above the supplied budget. The plan
@@ -95,7 +100,7 @@ class ExpectedFile:
 
 @dataclass(frozen=True, slots=True)
 class Republished:
-    """A planned file whose key has prior versions, none the current one; priors are kept."""
+    """A planned file whose key's chosen prior evidence lacks its version; priors are kept."""
 
     relative_path: str
     current: PlanFile
@@ -299,6 +304,15 @@ def _same_version(prior: PlanFile | ManifestFile, current: PlanFile) -> bool:
     return prior.size_bytes == current.size_bytes
 
 
+def _is_new_version(
+    current: PlanFile, old_plans: tuple[PlanFile, ...], old_rows: tuple[ManifestFile, ...]
+) -> bool:
+    """Evidence per key: prior PlanFiles when the key has any, else its size-only rows."""
+    if old_plans:
+        return not any(_same_version(item, current) for item in old_plans)
+    return bool(old_rows) and not any(_same_version(item, current) for item in old_rows)
+
+
 def _republished(
     plan: DownloadPlan | None,
     plans: dict[str, list[PlanFile]],
@@ -315,8 +329,7 @@ def _republished(
         old_rows = tuple(
             sorted(rows.get(current.relative_path, ()), key=lambda x: x.canonical_bytes())
         )
-        previous: tuple[PlanFile | ManifestFile, ...] = (*old_plans, *old_rows)
-        if previous and not any(_same_version(item, current) for item in previous):
+        if _is_new_version(current, old_plans, old_rows):
             found.append(Republished(current.relative_path, current, old_plans, old_rows))
     return tuple(found)
 

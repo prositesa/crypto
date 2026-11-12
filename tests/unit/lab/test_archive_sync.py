@@ -310,6 +310,27 @@ def _prior_versions() -> tuple[PlanFile, PlanFile, ManifestFile, ManifestFile]:
     return old_btc, current[ETH_KLINES], old_mark, same_size_index
 
 
+def _importer_shaped(plan_file: PlanFile) -> ManifestFile:
+    """The row the importer appends for an imported PlanFile: its name and its size."""
+    return ManifestFile(
+        name=plan_file.relative_path,
+        sha256="f" * 64,
+        size_bytes=plan_file.size_bytes,
+        epoch_ids=("btc",),
+        start_ns=D_NS,
+        end_ns=D_NS + DAY_NS,
+    )
+
+
+def _same_size_republish() -> tuple[PlanFile, PlanFile, ManifestFile]:
+    """BTC klines today, its same-size prior version one day older, and that prior's row."""
+    current = next(item for item in _download(_sync()).files if item.relative_path == BTC_KLINES)
+    old_plan = current.model_copy(
+        update={"last_modified_ms": current.last_modified_ms - 86_400_000}
+    )
+    return current, old_plan, _importer_shaped(old_plan)
+
+
 # --- controls: each runs the planner on concrete input; each has a mutant below -----------------
 
 
@@ -338,6 +359,20 @@ def control_republished_file_keeps_the_old_row() -> None:
     assert mark.current in planned
     assert klines.current.last_modified_ms != old_btc.last_modified_ms
     assert mark.current.size_bytes != old_mark.size_bytes
+
+
+def control_same_size_row_does_not_hide_a_new_last_modified() -> None:
+    _current, old_plan, imported = _same_size_republish()
+    result = _sync(prior_files=(old_plan,), prior_manifest=(imported,))
+    assert tuple(item.relative_path for item in result.republished) == (BTC_KLINES,)
+    klines = result.republished[0]
+    assert (klines.previous_plan_files, klines.previous_manifest_files) == (
+        (old_plan,),
+        (imported,),
+    )
+    assert klines.current in _download(result).files
+    assert klines.current.size_bytes == old_plan.size_bytes == imported.size_bytes
+    assert klines.current.last_modified_ms != old_plan.last_modified_ms
 
 
 def control_budget_over_limit_is_refused() -> None:
@@ -431,6 +466,29 @@ def test_republished_file_keeps_the_old_row() -> None:
     assert first.republished[0].previous_plan_files in ((old_btc, older), (older, old_btc))
     assert first.republished[0].current == current
     assert first.plan == _sync().plan
+
+
+def test_prior_plan_file_is_the_evidence_when_its_key_has_one() -> None:
+    control_same_size_row_does_not_hide_a_new_last_modified()
+    current, old_plan, imported = _same_size_republish()
+    # The current PlanFile is known: not new, whatever its rows say, size-equal or not.
+    older_row = imported.model_copy(update={"size_bytes": current.size_bytes + 5})
+    row_sets: tuple[tuple[ManifestFile, ...], ...] = (
+        (imported,),
+        (older_row,),
+        (imported, older_row),
+    )
+    for rows in row_sets:
+        assert _sync(prior_files=(current,), prior_manifest=rows).republished == (), rows
+    # Without a prior PlanFile the key falls back to its rows, by size alone.
+    assert _sync(prior_manifest=(imported,)).republished == ()
+    fallback = _sync(prior_manifest=(older_row,)).republished
+    assert tuple(item.relative_path for item in fallback) == (BTC_KLINES,)
+    # A same-size row of another key is that key's evidence only, never this key's.
+    mark = next(item for item in _download(_sync()).files if item.relative_path == BTC_MARK)
+    only_plan = _sync(prior_files=(old_plan,), prior_manifest=(_importer_shaped(mark),))
+    assert tuple(item.relative_path for item in only_plan.republished) == (BTC_KLINES,)
+    assert only_plan.republished[0].previous_manifest_files == ()
 
 
 def test_budget_refusal() -> None:
@@ -627,6 +685,26 @@ def test_mutant_deduplicating_republished_files_by_key_turns_the_republish_contr
     monkeypatch.setattr(sync_module, "_same_version", lambda _prior, _current: True)
     with pytest.raises(AssertionError):
         control_republished_file_keeps_the_old_row()
+
+
+def test_mutant_any_prior_matching_turns_the_same_size_republish_control_red(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    control_same_size_row_does_not_hide_a_new_last_modified()
+
+    def any_prior_matches(
+        current: PlanFile, old_plans: tuple[PlanFile, ...], old_rows: tuple[ManifestFile, ...]
+    ) -> bool:
+        previous: tuple[PlanFile | ManifestFile, ...] = (*old_plans, *old_rows)
+        return bool(previous) and not any(
+            sync_module._same_version(item, current) for item in previous
+        )
+
+    monkeypatch.setattr(sync_module, "_is_new_version", any_prior_matches)
+    # The one-kind-per-key control cannot tell the two rules apart; the new control can.
+    control_republished_file_keeps_the_old_row()
+    with pytest.raises(AssertionError):
+        control_same_size_row_does_not_hide_a_new_last_modified()
 
 
 def test_mutant_skipping_the_budget_check_turns_the_budget_control_red(

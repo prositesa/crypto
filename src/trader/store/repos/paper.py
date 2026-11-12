@@ -171,6 +171,7 @@ if TYPE_CHECKING:
 
     from trader.adapters.paper.venue import PaperVenue
     from trader.store.connection import WriterConnection
+    from trader.store.repos.paper_protection import NativePaperProtectionCensus
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.paper_financial import (
         PaperFinancialCut,
@@ -503,7 +504,9 @@ _ECONOMIC_COMMITS: weakref.WeakKeyDictionary[
 _NATIVE_FLAT_PORTS_KIND = _NativeFlatSourcePorts
 # This finite module declaration retains no Source instance, Runtime, Task or
 # resource. Instance issuance stays in the Source's original weak registry.
-_NATIVE_FLAT_PORTS_ISSUED: list[tuple[_NativeFlatSourcePorts, dict[str, Any], FunctionType]] = []
+_NATIVE_FLAT_PORTS_ISSUED: list[
+    tuple[_NativeFlatSourcePorts, dict[str, Any], FunctionType, tuple[Any, ...]]
+] = []
 
 
 def _native_flat_ports_canonical(ports: _NativeFlatSourcePorts) -> None:
@@ -542,6 +545,22 @@ def _native_flat_ports_canonical(ports: _NativeFlatSourcePorts) -> None:
         )
     ):
         raise RepositoryError("PAPER_NATIVE_FLAT_CANONICAL_SOURCE_REQUIRED")
+
+    for name, fn, code, globals_, closure, cells, defaults, kwdefaults in witness[3]:
+        if (
+            type(fn) is not FunctionType
+            or fn.__code__ is not code
+            or fn.__globals__ is not globals_
+            or fn.__closure__ is not closure
+            or fn.__defaults__ is not defaults
+            or fn.__kwdefaults__ is not kwdefaults
+            or namespace.get(name) is not fn
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), cells, strict=True)
+            )
+        ):
+            raise RepositoryError("PAPER_PROTECTION_SOURCE_RESOLVER_CHANGED")
 
 
 _NATIVE_FLAT_PORTS_CANONICAL = _native_flat_ports_canonical
@@ -591,7 +610,23 @@ def _make_native_flat_declaration_factory() -> Callable[[], _NativeFlatSourcePor
                 ),
             ),
         )
-        _NATIVE_FLAT_PORTS_ISSUED.append((result, namespace, vars(source)["__init__"]))
+        protection_roles = tuple(
+            (
+                name,
+                fn,
+                fn.__code__,
+                fn.__globals__,
+                fn.__closure__,
+                tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+                fn.__defaults__,
+                fn.__kwdefaults__,
+            )
+            for name in ("_DECLARE_PROTECTION_SOURCE", "_protection_operation")
+            for fn in (cast("FunctionType", namespace[name]),)
+        )
+        _NATIVE_FLAT_PORTS_ISSUED.append(
+            (result, namespace, vars(source)["__init__"], protection_roles)
+        )
         return result
 
     return declare
@@ -678,6 +713,11 @@ def _make_native_operating_recovery_completion() -> tuple[
         helpers = (
             "_original_recovery_math",
             "_joined_flat_census",
+            "_nonflat_covers",
+            "_nonflat_primary_join",
+            "_nonflat_open_cover",
+            "_nonflat_positions",
+            "_joined_nonflat_census",
             "_saved_income",
             "_flow_income",
             "_income",
@@ -1060,8 +1100,13 @@ class PaperRepository:
         writer: WriterConnection,
         history: _NativeFlatHistory,
         repository: NativePaperRiskRepository,
+        *,
+        deadline_ns: int,
     ) -> tuple[
-        NativePaperMachineSnapshot, tuple[PaperPrimaryEffectDebt, ...], tuple[DispatchKey, ...]
+        NativePaperMachineSnapshot,
+        tuple[PaperPrimaryEffectDebt, ...],
+        tuple[DispatchKey, ...],
+        NativePaperProtectionCensus,
     ]:
         """Read the complete original committed census; no effect is acknowledged here."""
         self._check_native_restored_history(writer, history, repository)
@@ -1093,8 +1138,20 @@ class PaperRepository:
             elif state not in {"OUTCOME", "NOT_SENT"}:
                 unresolved.append(key)
         result = tuple(unresolved)
-        self._check_native_operating_recovery(writer, history, repository, machine, effects, result)
-        return machine, effects, result
+        protection = cast(
+            "NativePaperProtectionCensus",
+            self._read_native_protection_census(writer, deadline_ns=deadline_ns),
+        )
+        self._check_native_operating_recovery(
+            writer,
+            history,
+            repository,
+            machine,
+            effects,
+            result,
+            protection=(protection, deadline_ns),
+        )
+        return machine, effects, result, protection
 
     def _check_native_operating_recovery(
         self,
@@ -1104,6 +1161,8 @@ class PaperRepository:
         expected_machine: NativePaperMachineSnapshot,
         expected_effects: tuple[PaperPrimaryEffectDebt, ...],
         expected_unresolved: tuple[DispatchKey, ...],
+        *,
+        protection: tuple[NativePaperProtectionCensus | None, int],
     ) -> None:
         """Recheck original physical DATA inside or outside the original FULL transaction."""
         _native_system_return_owner(self)
@@ -1132,6 +1191,19 @@ class PaperRepository:
         # These original selectors are transaction-safe. restore_snapshot,
         # capture_source and _native_primary_effects are committed-only and
         # must never be called from this pre-FULL boundary.
+        if (
+            type(protection) is not tuple
+            or len(protection) != len(("census", "deadline_ns"))
+            or type(protection[1]) is not int
+        ):
+            raise RepositoryConflictError("PAPER_RECOVERY_PROTECTION_CENSUS_CHANGED")
+        expected_protection, deadline_ns = protection
+        current_protection = self._recheck_native_protection_census(writer, deadline_ns=deadline_ns)
+        if expected_protection is not None and (
+            type(expected_protection) is not type(current_protection)
+            or current_protection != expected_protection
+        ):
+            raise RepositoryConflictError("PAPER_RECOVERY_PROTECTION_CENSUS_CHANGED")
         digest = journal.current_digest(writer)
         machine = self._capture_machine_pending(writer, digest)
         effects = journal.primary_effects_pending(writer, publication)
@@ -1935,10 +2007,16 @@ class PaperRepository:
                 raise RepositoryConflictError("PAPER_SYSTEM_ORIGINAL_SEND_CONFIGURATION_REQUIRED")
             configured.check_generation(deadline_ns=deadline)
 
-        def publish(writer: WriterConnection) -> PaperSystemCalculation:
+        def publish(writer: WriterConnection) -> PaperSystemCalculation:  # noqa: C901, PLR0912, PLR0915 -- Preserve original SYSTEM/FULL body plus protection-only physical read budgets.
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
                 raise RepositoryError("PAPER_SYSTEM_ORIGINAL_COMMITTED_WRITER_REQUIRED")
-            self._sync(writer, self._financial_scopes)
+            if _protection_store_operation("system_origin_is_protection")(captured.origin_json):
+                with writer.read_budget(
+                    _protection_store_operation("read_check")(self, writer, captured.deadline_ns)
+                ):
+                    self._sync(writer, self._financial_scopes)
+            else:
+                self._sync(writer, self._financial_scopes)
             before = self._fingerprint(writer)
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
             if journal is None or current is None or cut is None:
@@ -1989,6 +2067,13 @@ class PaperRepository:
                 or origin.get("outcome_json") != calculated.outcome_json
             ):
                 raise RepositoryConflictError("PAPER_SYSTEM_ORIGINAL_CALCULATION_ORIGIN_CHANGED")
+            if origin.get("format") == "trader.native-paper-protection-origin.v1":
+                with writer.read_budget(
+                    _protection_store_operation("read_check")(self, writer, captured.deadline_ns)
+                ):
+                    _protection_store_operation("check_system_origin")(
+                        self, writer, calculated.origin_json
+                    )
             with writer.transaction():
                 work.check(caller=False)
                 if (
@@ -2022,7 +2107,13 @@ class PaperRepository:
             work._physical_commit = receipt  # noqa: SLF001
             _account_native_paper_system(work._owner, work, receipt)  # noqa: SLF001 -- Captured original accounting before replay/currentness.
             self._trust = None
-            self._sync(writer, self._financial_scopes)
+            if _protection_store_operation("system_origin_is_protection")(captured.origin_json):
+                with writer.read_budget(
+                    _protection_store_operation("read_check")(self, writer, captured.deadline_ns)
+                ):
+                    self._sync(writer, self._financial_scopes)
+            else:
+                self._sync(writer, self._financial_scopes)
             work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001
             return calculated
 
@@ -2532,7 +2623,55 @@ class PaperRepository:
             self._configuration_publication,
         )
 
-    def _consume(self, writer: WriterConnection) -> None:
+    def _read_native_protection_origin(
+        self, writer: WriterConnection, publication_id: str, event_ordinal: int, *, deadline_ns: int
+    ) -> object:
+        with writer.read_budget(
+            _protection_store_operation("read_check")(self, writer, deadline_ns)
+        ):
+            return _protection_store_operation("capture_protection_origin")(
+                self, writer, publication_id, event_ordinal
+            )
+
+    def _read_native_protection_checkpoint(
+        self, writer: WriterConnection, origin: object, *, deadline_ns: int
+    ) -> object:
+        self._verify_native_owner()
+        if writer.transaction_active or not self.owner.audit_connection_is_owned(writer):
+            raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+        with writer.read_budget(
+            _protection_store_operation("read_check")(self, writer, deadline_ns)
+        ):
+            self._sync(writer, self._financial_scopes)
+            return _protection_store_operation("latest_checkpoint")(self, writer, origin)
+
+    def _publish_native_protection_checkpoint(
+        self, writer: WriterConnection, captured: object
+    ) -> str:
+        return cast(
+            "str", _protection_store_operation("publish_checkpoint")(self, writer, captured)
+        )
+
+    def _read_native_protection_census(
+        self, writer: WriterConnection, *, deadline_ns: int
+    ) -> object:
+        with writer.read_budget(
+            _protection_store_operation("read_check")(self, writer, deadline_ns)
+        ):
+            return _protection_store_operation("read_protection_census")(self, writer)
+
+    def _recheck_native_protection_census(
+        self, writer: WriterConnection, *, deadline_ns: int
+    ) -> object:
+        with writer.read_budget(
+            _protection_store_operation("read_check")(self, writer, deadline_ns)
+        ):
+            return _protection_store_operation("recheck_protection_census")(self, writer)
+
+    def _native_protection_cover_type(self) -> type[object]:
+        return cast("type[object]", _protection_store_operation("protection_cover_kind")(self))
+
+    def _consume(self, writer: WriterConnection) -> None:  # noqa: C901, PLR0912 -- Preserve original replay branches and add authenticated protection consumers.
         while events := read_events(writer, after=self._after, limit=_BATCH):
             for event in events:
                 if event.kind == _KIND:
@@ -2544,6 +2683,17 @@ class PaperRepository:
                 elif event.kind == PAPER_RISK_EVENT_KIND:
                     if self._risk is None or self._financial_cut is None:
                         raise AuditIntegrityError("PAPER_NATIVE_RISK_OWNER_NOT_BOUND")
+                    protection_text = event.payload.get("plan_origin_json")
+                    if type(protection_text) is str:
+                        protection_origin = loads_strict(protection_text.encode("ascii"))
+                        if (
+                            type(protection_origin) is dict
+                            and protection_origin.get("format")
+                            == "trader.native-paper-protection-origin.v1"
+                        ):
+                            _protection_store_operation("check_system_origin")(
+                                self, writer, protection_text
+                            )
                     self._risk_publication = self._risk.verify(
                         writer,
                         event,
@@ -2552,6 +2702,8 @@ class PaperRepository:
                         economic_saved=self._financial_saved,
                         observed_saved=self._primary_observed_saved(writer, event.payload),
                     )
+                elif event.kind == "PAPER_PROTECTION_CHECKPOINT_V1":
+                    _protection_store_operation("consume_checkpoint")(self, writer, event)
                 elif event.kind == PAPER_CONFIGURATION_EVENT_KIND:
                     self._configuration_event(writer, event)
                 self._after = event.sequence
@@ -3765,6 +3917,119 @@ _native_system_context, _NATIVE_SYSTEM_CONTEXT_RUN = _make_native_system_context
 
 
 # One actual loaded Store declaration; no runtime caller registration.
+
+
+def _make_protection_store_operations() -> object:
+    from trader.store.repos import paper_protection as module  # noqa: PLC0415 -- Defining Store class completes before the closed helper capture.
+
+    namespace = vars(module)
+    resolver = namespace["_access_require"]
+    if type(resolver) is not FunctionType:
+        raise RepositoryError("PAPER_PROTECTION_ORIGINAL_SOURCE_RESOLVER_REQUIRED")
+    resolver_token = namespace["_ACCESS_TOKEN"]
+    resolver_code, resolver_scope = resolver.__code__, resolver.__globals__
+    resolver_closure = resolver.__closure__
+    resolver_cells = tuple(cell.cell_contents for cell in resolver_closure or ())
+    resolver_defaults, resolver_kwdefaults = resolver.__defaults__, resolver.__kwdefaults__
+    functions = tuple(
+        (name, fn, fn.__code__, fn.__globals__)
+        for name, fn in namespace.items()
+        if type(fn) is FunctionType
+        and (
+            fn.__globals__ is namespace
+            or name in {"protection_journal_data", "_NATIVE_STORE_HEALTH_CONNECTION"}
+        )
+    )
+    ordering = tuple((name, namespace[name]) for name in ("heappush", "heappop"))
+    domain = sys.modules["trader_domain.paper_protection"]
+    domain_scope = vars(domain)
+    domain_functions = tuple(
+        (name, fn, fn.__code__, fn.__globals__)
+        for name, fn in domain_scope.items()
+        if type(fn) is FunctionType and fn.__globals__ is domain_scope
+    )
+    classes = tuple(
+        (
+            name,
+            kind,
+            kind.__mro__,
+            tuple(vars(kind).items()),
+            tuple(
+                (fn, fn.__code__, fn.__globals__)
+                for fn in vars(kind).values()
+                if type(fn) is FunctionType
+            ),
+        )
+        for name, kind in namespace.items()
+        if type(kind) is type and kind.__module__ == module.__name__
+    )
+
+    def operation(name: str) -> FunctionType:
+        if (
+            resolver.__code__ is not resolver_code
+            or resolver.__globals__ is not resolver_scope
+            or resolver.__closure__ is not resolver_closure
+            or resolver.__defaults__ is not resolver_defaults
+            or resolver.__kwdefaults__ is not resolver_kwdefaults
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(resolver_closure or (), resolver_cells, strict=True)
+            )
+            or namespace.get("_access_require") is not resolver
+            or namespace.get("_ACCESS_TOKEN") is not resolver_token
+        ):
+            raise RepositoryError("PAPER_PROTECTION_ORIGINAL_SOURCE_RESOLVER_CHANGED")
+        if sys.modules.get("trader.store.repos.paper_protection") is not module or any(
+            namespace.get(label) is not original for label, original in ordering
+        ):
+            raise RepositoryError("PAPER_PROTECTION_ORIGINAL_STORE_HELPER_REQUIRED")
+        if sys.modules.get("trader_domain.paper_protection") is not domain or any(
+            domain_scope.get(label) is not fn
+            or fn.__code__ is not code
+            or fn.__globals__ is not globals_
+            for label, fn, code, globals_ in domain_functions
+        ):
+            raise RepositoryError("PAPER_PROTECTION_ORIGINAL_DOMAIN_CODEC_CHANGED")
+        for label, fn, code, globals_ in functions:
+            if (
+                fn.__code__ is not code
+                or fn.__globals__ is not globals_
+                or namespace.get(label) is not fn
+            ):
+                raise RepositoryError("PAPER_PROTECTION_ORIGINAL_STORE_OPERATION_CHANGED")
+        for label, kind, mro, layout, methods in classes:
+            if (
+                namespace.get(label) is not kind
+                or kind.__mro__ != mro
+                or any(vars(kind).get(key) is not value for key, value in layout)
+                or any(
+                    key not in dict(layout)
+                    and not (
+                        key == "__slotnames__"
+                        and type(value) is list
+                        and tuple(value) == tuple(dict(layout).get("__slots__", ()))
+                    )
+                    for key, value in vars(kind).items()
+                )
+            ):
+                raise RepositoryError("PAPER_PROTECTION_ORIGINAL_CENSUS_CLASS_CHANGED")
+            if any(
+                fn.__code__ is not code or fn.__globals__ is not globals_
+                for fn, code, globals_ in methods
+            ):
+                raise RepositoryError("PAPER_PROTECTION_ORIGINAL_CENSUS_METHOD_CHANGED")
+        matches = tuple(fn for label, fn, _code, _globals in functions if label == name)
+        if len(matches) != 1:
+            raise RepositoryError("PAPER_PROTECTION_UNKNOWN_STORE_OPERATION")
+        return matches[0]
+
+    return operation
+
+
+_protection_store_operation = cast(
+    "Callable[[str], FunctionType]", _make_protection_store_operations()
+)
+
 _NATIVE_PAPER_ISSUER = _make_native_paper_issuer()
 
 # Defining-module originals for the finite new startup read/physical predicate.

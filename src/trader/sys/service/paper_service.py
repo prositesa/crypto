@@ -587,6 +587,12 @@ class NativePaperService:
             )
         )
         self._current()
+        _runtime_operation(runtime, "bind_native_protection")(
+            runtime,
+            clock_bundle=self._clock,
+            market=wiring.operations["native_source"](wiring.declaration, self._market),
+        )
+        self._current()
         # Starting/watching the actual native Hub belongs to the production
         # caller's original public-data ordering, not an invented readiness loop.
         return runtime

@@ -1,0 +1,67 @@
+[
+  {
+    "id": "MS-01",
+    "group": "FN15",
+    "fault": "the scanner removed: RedactingWriter.render writes the masked text without sink_scanner.redact_text",
+    "kind": "RUN",
+    "module": "trader.obs.log_sink",
+    "anchor": "redacted = sink_scanner.redact_text(masked)",
+    "replacement": "redacted = masked",
+    "killing": [
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path"
+    ],
+    "note": "The one redaction call of the core log sink (log_sink.py RedactingWriter.render). Every case of the killing test (each canary on each of the eight diagnostic paths) then fails in its call phase on _assert_redacted, the same AssertionError test_ms01_without_the_scanner_the_canary_assertion_is_red expects with redact_text replaced by the identity."
+  },
+  {
+    "id": "MS-02",
+    "group": "FN15",
+    "fault": "the unmasked key id in the portal",
+    "kind": "UNKNOWN",
+    "note": "The Phase 17 portal is not built: there is no portal JSON or SSE sink that could show a key id, so no anchor, payload or killing test can be retained. The row stays UNKNOWN until the portal exists."
+  },
+  {
+    "id": "MS-03",
+    "group": "FN15",
+    "fault": "a repr leak: the uncaught-exception hook writes the exception text (an object's repr) straight to the stream, unmasked and unredacted",
+    "kind": "RUN",
+    "module": "trader.obs.log_sink",
+    "anchor": "writer.write(lambda: _traceback_text(exc_type, exc_value, exc_traceback))",
+    "replacement": "writer.stream.write(_traceback_text(exc_type, exc_value, exc_traceback))",
+    "killing": [
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[00-TVK1-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[01-PRIVATE_KEY-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[02-PRIVATE_KEY-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[03-PRIVATE_KEY-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[04-PRIVATE_KEY-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[05-ENCODED_SECRET-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[06-ENCODED_SECRET-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[07-KEY_ID-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[08-KEY_ID-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[09-JWT-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[10-GITHUB_TOKEN-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[11-API_TOKEN-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[12-ENCODED_SECRET-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[13-DEVICE_COOKIE-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[14-PAIRING_CODE-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[15-PRIVATE_KEY-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[16-SMTP_APP_PASSWORD-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[17-SMTP_APP_PASSWORD-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path[18-SMTP_APP_PASSWORD-excepthook_repr]",
+      "tests/security/test_log_sink.py::test_a_bound_mask_redacts_a_short_registered_value_only_while_bound"
+    ],
+    "note": "Read from log_sink.py: the planted repr (test_log_sink _Holder, raised by _uncaught_repr) reaches the sink through the excepthook closure of _build, not through RedactingLogHandler.emit, which serves only the logging-record paths; a mutant of emit would not touch it. This anchor is not MS-01's: the redaction call stays in place and the hook goes around the writer, mask included. Killing nodes: the excepthook_repr case of every canary and the bound-mask test, which plants the repr of a short registered value."
+  },
+  {
+    "id": "MS-04",
+    "group": "FN15",
+    "fault": "an account section in a pack: EvidencePack.account widened from None to a mapping (an absolute balance)",
+    "kind": "RUN",
+    "module": "trader_domain.brain_pack",
+    "anchor": "    account: None",
+    "replacement": "    account: dict[str, str] | None",
+    "killing": [
+      "tests/unit/brain/test_pack.py::test_the_account_section_is_empty_for_the_early_brain"
+    ],
+    "note": "Current form: the early brain's pack has no account section (brain plan B2, account: None); the planned rule that a pack carries account data only as fractions and R is not built yet. Read from brain_pack.py: the strict model then accepts the killing test's mapping {\"balance\": \"1000\"}, and the pack_ref check cannot refuse it (_content_bytes hashes a fixed account None), so the test's pytest.raises gets no ValidationError (DID NOT RAISE in the call phase)."
+  }
+]

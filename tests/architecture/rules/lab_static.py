@@ -75,30 +75,61 @@ LAB-6: the filesystem is written only by src/trader_lab/bundle.py. Everywhere el
 * ALWAYS_WRITERS are refused in every use, called or not: the os functions that create, change
   or remove a path or write a file descriptor, sqlite3.connect and sqlite3.Connection (the
   database file is created), logging.FileHandler and its stdlib subclasses (a subclass written
-  in the lab names its base, so it is refused too);
+  in the lab names its base, so it is refused too), numpy.save, savez, savez_compressed and
+  savetxt (numpy is the one dependency of the lab group, pyproject.toml);
 * MODE_OPENERS (open, io.open, io.FileIO, codecs.open, the gzip, bz2 and lzma openers and file
-  classes, tarfile.open and TarFile, zipfile.ZipFile and PyZipFile, os.fdopen) are judged at a
-  direct call by their mode (argument 1 or ``mode=``): a write, append, create or update mode, a
-  mode that is not a literal, or arguments that hide the mode (``*args``, ``**kwargs``) are
-  refused, and so is any other use of the name (``w = open``, ``partial(open, ...)``), whose
-  later mode cannot be judged. os.open is judged by its flags (only os.O_* names of
-  OS_READ_FLAGS joined by ``|`` read), logging.basicConfig by a filename keyword;
-* WRITE_METHODS on any receiver, called or not; ``.replace(target)`` and ``.copy(target)`` in
-  the shape of the Path methods (VALUE_REPLACES and VALUE_COPIES are value copies); ``.write()``
-  on a name bound to a ZipFile in the same module; an ``.open()`` call on any receiver is judged
+  classes and their Python 3.14 compression.* twins (PEP 784) with compression.zstd's, tarfile's
+  open and TarFile with the TarFile.open, taropen, gzopen, bz2open, xzopen and zstopen
+  classmethods, zipfile.ZipFile and PyZipFile, os.fdopen) are judged at a direct call by their
+  mode (argument 1 or ``mode=``, read from CPython 3.14 Lib): a write, append, create or update
+  mode, a mode that is not a literal, or arguments that hide the mode (``*args``, ``**kwargs``)
+  are refused, and so is any other use of the name (``w = open``, ``partial(open, ...)``), whose
+  later mode cannot be judged. MEMMAP_OPENERS (numpy.memmap, numpy.lib.format.open_memmap and
+  numpy.load) are judged the same way at their own mode place, read from numpy 2.5.3; only
+  MEMMAP_READ_MODES read, and an absent mode is the signature default: numpy.memmap and
+  open_memmap default to 'r+', which writes the file, numpy.load maps nothing by default.
+  os.open is judged by its flags (only os.O_* names of OS_READ_FLAGS joined by ``|`` read),
+  logging.basicConfig by a filename keyword;
+* a method named in WRITE_METHODS, TARGET_METHODS or ``open`` is judged at a call on any
+  receiver: WRITE_METHODS write (ndarray.tofile and ndarray.dump take a path, the archive
+  extract and extractall write the members out; json.dump and pickle.dump share the name and
+  are refused with it: they write a file object, dumps is the in-memory form);
+  ``.replace(target)`` and ``.copy(target)`` in the shape of the Path methods (VALUE_REPLACES
+  and VALUE_COPIES are value copies); ``.write()`` on a ZipFile; an ``.open()`` call is judged
   at both mode places: a mode-shaped literal first argument is Path.open's mode, otherwise
-  argument 1 is a module open's mode, and a single non-literal argument fails closed;
-* the same writers reached by a literal name: ``getattr(x, 'write_text')``,
-  ``getattr(os, 'remove')``, operator.methodcaller and operator.attrgetter.
+  argument 1 is a module open's mode, and a single non-literal argument fails closed.
+  operator.methodcaller calls the method it names, so it is judged as that call, and so is a
+  getattr or operator.attrgetter result that is called in place;
+* the same method taken as a value and not called (``w = x.write_text``, getattr with a literal
+  name, operator.attrgetter) is refused on any receiver, except FIELD_NAMES on a receiver that is
+  not path-like. FIELD_NAMES are the write-method names that L0 also uses as data members
+  (Candle.open, KlineBar.open, CandleData.open, the GateReport.open property, StressPosition.move
+  and _Stress.move; a census of src/trader_domain that the test keeps equal to the table): the
+  backtester reads them, and reading a price is no write. A path-like receiver is a name chain
+  rooted at an imported name (a trader_domain name excepted: L0 does no I/O, S4), a call of a
+  PATH_MODULES name or of a mode opener, ``x / y`` with a path-like left side, or a name this
+  module binds (=, annotated =, := or ``with as``) to a path-like value.
 
-Known limits, stated instead of hidden: the rules read source, not types or values. Not
-followed: a set, ZipFile, tar or file object bound elsewhere (another module, a parameter, the
-result of an arbitrary call) and used here; attribute names computed at run time (getattr with
-a non-literal name, ``vars(x)[...]``, ``x.__dict__[...]``); a writer class another module
-defines. Rebinding a builtin name (``sorted = list``) is refused over src by ruff A001, not
-here. numpy: only numpy.random is refused here; numpy's float functions are kept out of the
-exact modules by the AR-P-12-LAB-EXACT contract of BT0, which this file does not own. A listing
-stored in a variable and sorted later is refused, not followed: sort it where it is read.
+Known limits, stated instead of hidden: the rules read source, not types or values.
+
+* A FIELD_NAMES method taken as a value on a receiver of unknown type (``w = param.open``,
+  ``w = self.out.move``) is not refused: it has the same syntax as ``price = bar.open``, and a
+  later call ``w('w')`` is not followed. A field read through an imported constant
+  (``BAR.open`` after ``from x import BAR``) is refused instead: read it through a parameter.
+* Not followed: a set, ZipFile, tar or file object bound elsewhere (another module, a parameter,
+  the result of an arbitrary call) and used here, so a writer handed an open file object
+  (``handle.write``, csv.writer, ``print(file=...)``, numpy.lib.format.write_array) is not
+  judged: that handle could only be opened for writing by bundle.py or by an opener refused
+  here. Attribute names computed at run time (getattr with a non-literal name, ``vars(x)[...]``,
+  ``x.__dict__[...]``); a writer reached through its own attributes (``open.__call__``,
+  ``path.write_text.__get__``); a writer class another module defines; numpy and zstd reached
+  through their private modules (numpy._core.memmap, numpy.lib._npyio_impl,
+  numpy.lib._format_impl, compression.zstd._zstdfile).
+* Rebinding a builtin name (``sorted = list``) is refused over src by ruff A001, not here.
+  numpy: only numpy.random and the numpy writers above are refused here; numpy's float
+  functions are kept out of the exact modules by the AR-P-12-LAB-EXACT contract of BT0, which
+  this file does not own. A listing stored in a variable and sorted later is refused, not
+  followed: sort it where it is read.
 """
 
 import ast
@@ -265,6 +296,10 @@ ALWAYS_WRITERS: Final = frozenset(
         "logging.handlers.RotatingFileHandler",
         "logging.handlers.TimedRotatingFileHandler",
         "logging.handlers.WatchedFileHandler",
+        "numpy.save",
+        "numpy.savez",
+        "numpy.savez_compressed",
+        "numpy.savetxt",
     }
 )
 MODE_OPENERS: Final = frozenset(
@@ -281,17 +316,44 @@ MODE_OPENERS: Final = frozenset(
         "bz2.BZ2File",
         "lzma.open",
         "lzma.LZMAFile",
+        "compression.gzip.open",
+        "compression.gzip.GzipFile",
+        "compression.bz2.open",
+        "compression.bz2.BZ2File",
+        "compression.lzma.open",
+        "compression.lzma.LZMAFile",
+        "compression.zstd.open",
+        "compression.zstd.ZstdFile",
         "tarfile.open",
         "tarfile.TarFile",
+        "tarfile.TarFile.open",
+        "tarfile.TarFile.taropen",
+        "tarfile.TarFile.gzopen",
+        "tarfile.TarFile.bz2open",
+        "tarfile.TarFile.xzopen",
+        "tarfile.TarFile.zstopen",
         "zipfile.ZipFile",
         "zipfile.PyZipFile",
         "os.fdopen",
     }
 )
 """Openers whose mode is argument 1 or ``mode=``; each one's default mode reads."""
+MEMMAP_OPENERS: Final[Mapping[str, tuple[int, str, str | None]]] = MappingProxyType(
+    {
+        "numpy.memmap": (2, "mode", "r+"),
+        "numpy.lib.format.open_memmap": (1, "mode", "r+"),
+        "numpy.load": (1, "mmap_mode", None),
+    }
+)
+"""numpy memory maps: (mode position, mode keyword, default mode) of the numpy 2.5.3 signatures."""
+MEMMAP_READ_MODES: Final = frozenset({"r", "c", "readonly", "copyonwrite"})
+"""numpy._core.memmap: 'r', and 'c' whose changes stay in memory; 'r+' and 'w+' write."""
 OS_OPEN: Final = "os.open"
 BASIC_CONFIG: Final = "logging.basicConfig"
 ZIP_CONSTRUCTORS: Final = frozenset({"zipfile.ZipFile", "zipfile.PyZipFile"})
+PATH_MODULES: Final = ("pathlib",)
+"""A call of a name in these modules returns a path: a path-like receiver."""
+OPEN_METHOD: Final = "open"
 WRITE_METHODS: Final = frozenset(
     {
         "write_text",
@@ -308,13 +370,20 @@ WRITE_METHODS: Final = frozenset(
         "copy_into",
         "move",
         "move_into",
+        "tofile",
+        "dump",
+        "extract",
+        "extractall",
     }
 )
 TARGET_METHODS: Final = frozenset({"replace", "copy"})
 """Path.replace(target) and Path.copy(target); str.replace and dict.copy have other shapes."""
+FIELD_NAMES: Final = frozenset({"open", "move"})
+"""Write-method names that are also L0 data members: a value of them is judged by its receiver."""
 VALUE_REPLACES: Final = frozenset({"dataclasses.replace", "copy.replace"})
 VALUE_COPIES: Final = frozenset({"copy.copy", "numpy.copy"})
 NAME_GETTERS: Final = frozenset({"operator.methodcaller", "operator.attrgetter"})
+METHOD_CALLER: Final = "operator.methodcaller"
 OS_READ_FLAGS: Final = frozenset(
     {"O_RDONLY", "O_CLOEXEC", "O_DIRECTORY", "O_NOFOLLOW", "O_BINARY", "O_NOATIME"}
 )
@@ -770,20 +839,36 @@ def _lab5(
 # LAB-6 ------------------------------------------------------------------------------------
 
 
+@dataclass(frozen=True, slots=True)
+class _Files:
+    """What LAB-6 knows about one module."""
+
+    resolver: Resolver
+    parents: _Parents
+    imported: frozenset[str]
+    zips: frozenset[str]
+    paths: frozenset[str]
+
+
 def _writes_by_name(name: str) -> bool:
     return _in_module(name, ALWAYS_WRITERS) or _in_module(name, WRITE_MODULES)
 
 
 def _judged_names() -> frozenset[str]:
-    return MODE_OPENERS | {OS_OPEN, BASIC_CONFIG}
+    return MODE_OPENERS | frozenset(MEMMAP_OPENERS) | {OS_OPEN, BASIC_CONFIG}
 
 
-def _hides_mode(call: ast.Call, position: int) -> bool:
+def _method_names() -> frozenset[str]:
+    """Every method name LAB-6 judges by its use: the write methods, the target methods, open."""
+    return WRITE_METHODS | TARGET_METHODS | {OPEN_METHOD}
+
+
+def _hides_mode(call: ast.Call, position: int, keyword: str = "mode") -> bool:
     """True if ``*args`` or ``**kwargs`` can hold the mode of ``call``."""
     if any(isinstance(item, ast.Starred) for item in call.args[: position + 1]):
         return True
-    unnamed = any(keyword.arg is None for keyword in call.keywords)
-    return unnamed and argument(call, position, "mode") is None
+    unnamed = any(item.arg is None for item in call.keywords)
+    return unnamed and argument(call, position, keyword) is None
 
 
 def _judge_mode(call: ast.Call, position: int) -> str | None:
@@ -841,6 +926,29 @@ def _basic_config_writes(call: ast.Call) -> str | None:
     return "logging.basicConfig with hidden arguments" if has_star_expansion(call) else None
 
 
+def _judge_memmap(name: str, call: ast.Call) -> str | None:
+    """Why the numpy memory map ``call`` writes the file, or None.
+
+    The mode is its MEMMAP_OPENERS place or keyword; an absent mode is the signature default.
+    An explicit None maps nothing (numpy.load) or is refused by numpy itself (memmap).
+    """
+    position, keyword, default = MEMMAP_OPENERS[name]
+    if _hides_mode(call, position, keyword):
+        return f"{name} with arguments that hide the mode"
+    mode = argument(call, position, keyword)
+    if mode is None:
+        text = default
+    elif isinstance(mode, ast.Constant) and mode.value is None:
+        text = None
+    else:
+        text = _literal(mode)
+        if text is None:
+            return f"{name} with a mode that is not a literal"
+    if text is None or text in MEMMAP_READ_MODES:
+        return None
+    return f"{name} maps the file in mode {text!r}"
+
+
 def _judge_opener(name: str, call: ast.Call | None) -> str | None:
     if call is None:
         return f"{name} used other than as a direct call"
@@ -848,13 +956,63 @@ def _judge_opener(name: str, call: ast.Call | None) -> str | None:
         return "os.open with write flags" if _os_open_writes(call) else None
     if name == BASIC_CONFIG:
         return _basic_config_writes(call)
+    if name in MEMMAP_OPENERS:
+        return _judge_memmap(name, call)
     return _judge_mode(call, 1)
 
 
-def _zip_receiver(node: ast.expr, zips: frozenset[str], resolver: Resolver) -> bool:
+def _zip_receiver(node: ast.expr | None, zips: frozenset[str], resolver: Resolver) -> bool:
     if isinstance(node, ast.Name):
         return node.id in zips
     return isinstance(node, ast.Call) and _plain(resolver.qualified(node.func)) in ZIP_CONSTRUCTORS
+
+
+def _base(node: ast.expr) -> ast.expr:
+    """The expression a dotted chain starts at: a name, a call, a subscript, a literal."""
+    while isinstance(node, ast.Attribute):
+        node = node.value
+    return node
+
+
+def _path_call(node: ast.Call, resolver: Resolver) -> bool:
+    """A call that returns a path, an archive or a file: a PATH_MODULES name or a mode opener."""
+    name = _plain(resolver.qualified(node.func))
+    return name is not None and (_in_module(name, PATH_MODULES) or name in MODE_OPENERS)
+
+
+def _path_like(
+    node: ast.expr | None, resolver: Resolver, imported: frozenset[str], paths: frozenset[str]
+) -> bool:
+    """True if ``node`` may be a path or an archive (the LAB-6 module docstring lists the forms)."""
+    if node is None:
+        return False
+    name = resolver.qualified(node)
+    if name is not None and _in_module(name, (L0_PACKAGE,)):
+        return False  # L0 does no I/O (S4): its names are data and kernels, never a path
+    base = _base(node)
+    if isinstance(base, ast.Name):
+        return base.id in imported or base.id in paths
+    if isinstance(base, ast.BinOp) and isinstance(base.op, ast.Div):
+        return _path_like(base.left, resolver, imported, paths)
+    return isinstance(base, ast.Call) and _path_call(base, resolver)
+
+
+def _path_names(tree: ast.Module, resolver: Resolver, imported: frozenset[str]) -> frozenset[str]:
+    """The names this module binds to a path-like value, followed to a fixed point."""
+    bindings = [
+        (target.id, value)
+        for node in ast.walk(tree)
+        for target, value in _bound_values(node)
+        if isinstance(target, ast.Name) and value is not None
+    ]
+    found: frozenset[str] = frozenset()
+    while True:
+        grown = found | {
+            name for name, value in bindings if _path_like(value, resolver, imported, found)
+        }
+        if grown == found:
+            return found
+        found = grown
 
 
 def _bound_values(node: ast.AST) -> list[tuple[ast.expr, ast.expr | None]]:
@@ -880,70 +1038,122 @@ def _zip_names(tree: ast.Module, resolver: Resolver) -> frozenset[str]:
     )
 
 
-def _copy_or_replace(attr: str, name: str | None, call: ast.Call | None) -> str | None:
+def _copy_or_replace(attr: str, name: str | None, call: ast.Call) -> str | None:
     if name in VALUE_REPLACES or name in VALUE_COPIES:
         return None
-    if call is None:
-        return f".{attr} used other than as a direct call"
     one_target = len(call.args) == 1 and not call.keywords
     writes = one_target if attr == "replace" else bool(call.args)
     return f".{attr}(target)" if writes else None
 
 
-def _write_method(
-    node: ast.Attribute,
-    name: str | None,
-    call: ast.Call | None,
-    zips: frozenset[str],
-    resolver: Resolver,
+def _called_method(
+    attr: str, name: str | None, call: ast.Call, receiver: ast.expr | None, files: _Files
 ) -> str | None:
-    attr = node.attr
+    """Why the call ``call`` of the method ``attr`` of ``receiver`` writes, or None."""
     if attr in WRITE_METHODS:
         return f".{attr}()"
+    if attr == OPEN_METHOD:
+        return _ambiguous_open(call)
     if attr == "write":
-        return ".write() on a zip archive" if _zip_receiver(node.value, zips, resolver) else None
-    if attr == "open":
-        return ".open used other than as a direct call" if call is None else _ambiguous_open(call)
+        on_zip = _zip_receiver(receiver, files.zips, files.resolver)
+        return ".write() on a zip archive" if on_zip else None
     return _copy_or_replace(attr, name, call) if attr in TARGET_METHODS else None
 
 
-def _write_reference(
-    node: _Reference, resolver: Resolver, parents: _Parents, zips: frozenset[str]
+def _method_value(
+    attr: str, name: str | None, receiver: ast.expr | None, files: _Files
 ) -> str | None:
-    name = _plain(resolver.qualified(node))
-    call = _call_of(node, parents)
+    """Why the method ``attr`` of ``receiver``, taken as a value and not called, may write."""
+    if attr == "write":
+        on_zip = _zip_receiver(receiver, files.zips, files.resolver)
+        return ".write of a zip archive used other than as a direct call" if on_zip else None
+    if attr not in _method_names() or name in VALUE_REPLACES or name in VALUE_COPIES:
+        return None
+    if attr not in FIELD_NAMES:
+        return f".{attr} used other than as a direct call"
+    if _path_like(receiver, files.resolver, files.imported, files.paths):
+        return f".{attr} of a path used other than as a direct call"
+    return None  # a data field read (bar.open, stress.move) on a receiver of unknown type
+
+
+def _write_reference(node: _Reference, files: _Files) -> str | None:
+    name = _plain(files.resolver.qualified(node))
+    call = _call_of(node, files.parents)
     if name is not None and _writes_by_name(name):
-        return f"file write {name}"
+        return name
     if name is not None and name in _judged_names():
         return _judge_opener(name, call)
-    if isinstance(node, ast.Attribute):
-        return _write_method(node, name, call, zips, resolver)
-    return None
+    if not isinstance(node, ast.Attribute):
+        return None
+    if call is not None:
+        return _called_method(node.attr, name, call, node.value, files)
+    return _method_value(node.attr, name, node.value, files)
 
 
-def _getattr_write(call: ast.Call, resolver: Resolver) -> str | None:
+def _getattr_write(call: ast.Call, files: _Files) -> str | None:
+    """``getattr(x, 'name')``: judged as a call when called in place, else as a value."""
     text = _literal(call.args[1]) if len(call.args) > 1 else None
     if text is None:
         return None
-    looked = _lookup_name(call, resolver)
-    if looked in VALUE_REPLACES or looked in VALUE_COPIES:
-        return None
+    looked = _lookup_name(call, files.resolver)
     if looked is not None and (_writes_by_name(looked) or looked in _judged_names()):
         return f"getattr of {looked}"
-    return f"getattr of .{text}" if text in WRITE_METHODS | TARGET_METHODS | {"open"} else None
+    receiver = call.args[0]
+    applied = _call_of(call, files.parents)
+    if applied is not None:
+        detail = _called_method(text, looked, applied, receiver, files)
+    else:
+        detail = _method_value(text, looked, receiver, files)
+    return None if detail is None else f"getattr of {detail}"
 
 
-def _write_lookup(call: ast.Call, resolver: Resolver) -> str | None:
+def _applied_receiver(call: ast.Call, parents: _Parents) -> ast.expr | None:
+    """``x`` of ``getter(...)(x)``: the object a name getter is applied to, or None."""
+    applied = _call_of(call, parents)
+    return applied.args[0] if applied is not None and applied.args else None
+
+
+def _attr_getter_write(call: ast.Call, files: _Files) -> str | None:
+    """operator.attrgetter: each literal dotted name, judged as a value or, in place, a call."""
+    receiver = _applied_receiver(call, files.parents)
+    applied = _call_of(call, files.parents)
+    invoked: ast.Call | None = None
+    if applied is not None and len(call.args) == 1:
+        invoked = _call_of(applied, files.parents)  # attrgetter('name')(x)(...) calls x.name
+    for text in (item for item in map(_literal, call.args) if item is not None):
+        segments = text.split(".")
+        for index, segment in enumerate(segments):
+            last = index == len(segments) - 1
+            if invoked is not None and last:
+                detail = _called_method(segment, None, invoked, receiver, files)
+            else:
+                detail = _method_value(segment, None, receiver, files)
+            if detail is not None:
+                return f"operator.attrgetter of {text!r}: {detail}"
+    return None
+
+
+def _method_caller_write(call: ast.Call, files: _Files) -> str | None:
+    """operator.methodcaller(name, *args) calls ``x.name(*args)``: judged as that call."""
+    method = _literal(call.args[0]) if call.args else None
+    if method is None:
+        return None
+    invoked = ast.Call(func=call.func, args=call.args[1:], keywords=call.keywords)
+    receiver = _applied_receiver(call, files.parents)
+    detail = _called_method(method, None, invoked, receiver, files)
+    return None if detail is None else f"operator.methodcaller of {method!r}: {detail}"
+
+
+def _write_lookup(call: ast.Call, files: _Files) -> str | None:
     """A writer reached by a literal name: getattr, operator.methodcaller, operator.attrgetter."""
-    func = _plain(resolver.qualified(call.func))
+    func = _plain(files.resolver.qualified(call.func))
     if func == "getattr":
-        return _getattr_write(call, resolver)
+        return _getattr_write(call, files)
     if func not in NAME_GETTERS:
         return None
-    methods = WRITE_METHODS | TARGET_METHODS | {"open"}
-    texts = [text for text in map(_literal, call.args) if text is not None]
-    hit = next((text for text in texts if text.split(".")[-1] in methods), None)
-    return None if hit is None else f"{func} of {hit!r}"
+    if func == METHOD_CALLER:
+        return _method_caller_write(call, files)
+    return _attr_getter_write(call, files)
 
 
 def _lab6(
@@ -952,6 +1162,9 @@ def _lab6(
     del kernels
     if label in WRITE_HOMES:
         return []
+    imported = _imported(tree)
+    paths = _path_names(tree, resolver, imported)
+    files = _Files(resolver, parents, imported, _zip_names(tree, resolver), paths)
     findings: list[Violation] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import | ast.ImportFrom):
@@ -959,12 +1172,11 @@ def _lab6(
             if hit is not None:
                 findings.append(Violation(label, node.lineno, "LAB-6", f"write module {hit}"))
         elif isinstance(node, ast.Call):
-            looked = _write_lookup(node, resolver)
+            looked = _write_lookup(node, files)
             if looked is not None:
                 findings.append(Violation(label, node.lineno, "LAB-6", f"file write {looked}"))
-    zips = _zip_names(tree, resolver)
     for reference in _outermost(tree, parents):
-        written = _write_reference(reference, resolver, parents, zips)
+        written = _write_reference(reference, files)
         if written is not None:
             findings.append(Violation(label, reference.lineno, "LAB-6", f"file write {written}"))
     return findings

@@ -12,7 +12,7 @@ source policy being inspected.
 
 import ast
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from types import MappingProxyType
 from typing import Final
 
@@ -191,6 +191,10 @@ PINNED_ALWAYS_WRITERS: Final = (
     "logging.handlers.RotatingFileHandler",
     "logging.handlers.TimedRotatingFileHandler",
     "logging.handlers.WatchedFileHandler",
+    "numpy.save",
+    "numpy.savez",
+    "numpy.savez_compressed",
+    "numpy.savetxt",
 )
 PINNED_MODE_OPENERS: Final = (
     "open",
@@ -205,13 +209,34 @@ PINNED_MODE_OPENERS: Final = (
     "bz2.BZ2File",
     "lzma.open",
     "lzma.LZMAFile",
+    "compression.gzip.open",
+    "compression.gzip.GzipFile",
+    "compression.bz2.open",
+    "compression.bz2.BZ2File",
+    "compression.lzma.open",
+    "compression.lzma.LZMAFile",
+    "compression.zstd.open",
+    "compression.zstd.ZstdFile",
     "tarfile.open",
     "tarfile.TarFile",
+    "tarfile.TarFile.open",
+    "tarfile.TarFile.taropen",
+    "tarfile.TarFile.gzopen",
+    "tarfile.TarFile.bz2open",
+    "tarfile.TarFile.xzopen",
+    "tarfile.TarFile.zstopen",
     "zipfile.ZipFile",
     "zipfile.PyZipFile",
     "os.fdopen",
 )
+PINNED_MEMMAP_OPENERS: Final = {
+    "numpy.memmap": (2, "mode", "r+"),
+    "numpy.lib.format.open_memmap": (1, "mode", "r+"),
+    "numpy.load": (1, "mmap_mode", None),
+}
+PINNED_MEMMAP_READ_MODES: Final = ("r", "c", "readonly", "copyonwrite")
 PINNED_ZIP_CONSTRUCTORS: Final = ("zipfile.ZipFile", "zipfile.PyZipFile")
+PINNED_PATH_MODULES: Final = ("pathlib",)
 PINNED_WRITE_METHODS: Final = (
     "write_text",
     "write_bytes",
@@ -227,8 +252,13 @@ PINNED_WRITE_METHODS: Final = (
     "copy_into",
     "move",
     "move_into",
+    "tofile",
+    "dump",
+    "extract",
+    "extractall",
 )
 PINNED_TARGET_METHODS: Final = ("replace", "copy")
+PINNED_FIELD_NAMES: Final = ("open", "move")
 PINNED_VALUE_REPLACES: Final = ("dataclasses.replace", "copy.replace")
 PINNED_VALUE_COPIES: Final = ("copy.copy", "numpy.copy")
 PINNED_NAME_GETTERS: Final = ("operator.methodcaller", "operator.attrgetter")
@@ -255,9 +285,11 @@ _PINNED_SETS: Final = {
     "CALLABLE_FACTORIES": PINNED_CALLABLE_FACTORIES,
     "ALWAYS_WRITERS": PINNED_ALWAYS_WRITERS,
     "MODE_OPENERS": PINNED_MODE_OPENERS,
+    "MEMMAP_READ_MODES": PINNED_MEMMAP_READ_MODES,
     "ZIP_CONSTRUCTORS": PINNED_ZIP_CONSTRUCTORS,
     "WRITE_METHODS": PINNED_WRITE_METHODS,
     "TARGET_METHODS": PINNED_TARGET_METHODS,
+    "FIELD_NAMES": PINNED_FIELD_NAMES,
     "VALUE_REPLACES": PINNED_VALUE_REPLACES,
     "VALUE_COPIES": PINNED_VALUE_COPIES,
     "NAME_GETTERS": PINNED_NAME_GETTERS,
@@ -267,6 +299,7 @@ _PINNED_TUPLES: Final = {
     "BANNED_MODULES": PINNED_BANNED_MODULES,
     "ORDERED_MODULES": PINNED_ORDERED_MODULES,
     "WRITE_MODULES": PINNED_WRITE_MODULES,
+    "PATH_MODULES": PINNED_PATH_MODULES,
 }
 
 
@@ -297,6 +330,13 @@ def _allow(monkeypatch: pytest.MonkeyPatch, module: str, *, drop: str = "", add:
     monkeypatch.setattr(lab_static, "ALLOW_LISTED", MappingProxyType(proxies))
 
 
+def _drop_memmap(monkeypatch: pytest.MonkeyPatch, opener: str) -> None:
+    """Mutant: MEMMAP_OPENERS without the row ``opener``."""
+    assert opener in lab_static.MEMMAP_OPENERS
+    kept = {name: row for name, row in lab_static.MEMMAP_OPENERS.items() if name != opener}
+    monkeypatch.setattr(lab_static, "MEMMAP_OPENERS", MappingProxyType(kept))
+
+
 def test_the_clean_module_has_no_finding_under_any_rule() -> None:
     assert _hits(CLEAN) == []
 
@@ -310,7 +350,9 @@ def test_every_rule_table_is_pinned() -> None:
     assert frozenset(STATISTICS_ALLOWED) == frozenset(PINNED_STATISTICS_ALLOWED)
     assert dict(ALLOW_LISTED) == {"math": MATH_ALLOWED, "statistics": STATISTICS_ALLOWED}
     assert all(reason for reason in (*MATH_ALLOWED.values(), *STATISTICS_ALLOWED.values()))
+    assert dict(lab_static.MEMMAP_OPENERS) == PINNED_MEMMAP_OPENERS
     assert (lab_static.OS_OPEN, lab_static.BASIC_CONFIG) == ("os.open", "logging.basicConfig")
+    assert (lab_static.OPEN_METHOD, lab_static.METHOD_CALLER) == ("open", "operator.methodcaller")
     assert frozenset({BUNDLE}) == WRITE_HOMES
 
 
@@ -953,12 +995,20 @@ _HEAD_LINES: Final = (
     "from pathlib import Path",
     "import trader_lab.paths as p",
     "from trader_lab.paths import OUT",
+    "import compression.bz2",
+    "import compression.gzip",
+    "import compression.lzma",
+    "import compression.zstd",
+    "import numpy as np",
 )
-"""``OUT`` and ``p.OUT`` are imported path constants: an imported receiver is no excuse."""
+"""``OUT`` and ``p.OUT`` are imported path constants: an imported receiver is no excuse.
+
+``path``, ``archive`` and ``rows`` are bound nowhere: a receiver of unknown type.
+"""
 _HEAD: Final = "".join(f"{line}\n" for line in _HEAD_LINES)
 _HEAD_FINDINGS: Final = [(12, "LAB-6"), (15, "LAB-6")]
 """The shutil and tempfile imports of the fixture head are themselves LAB-6 findings."""
-_ROW: Final = 20
+_ROW: Final = 25
 """The line each WRITES row lands on, right after the head."""
 
 WRITES: Final = (
@@ -980,8 +1030,45 @@ WRITES: Final = (
     "bz2.BZ2File(path, 'w')",
     "lzma.open(path, 'wt')",
     "lzma.LZMAFile(path, 'w')",
+    "compression.gzip.open(path, 'wb')",
+    "compression.gzip.GzipFile(path, 'w')",
+    "compression.bz2.open(path, 'wt')",
+    "compression.bz2.BZ2File(path, 'w')",
+    "compression.lzma.open(path, 'w')",
+    "compression.lzma.LZMAFile(path, mode='w')",
+    "compression.zstd.open(path, 'w')",
+    "compression.zstd.ZstdFile(path, 'w')",
+    "compression.zstd.ZstdFile(path, mode)",
     "tarfile.open(target, 'w:gz')",
     "tarfile.TarFile(path, 'w')",
+    "tarfile.TarFile.open(path, 'w:xz')",
+    "tarfile.TarFile.taropen(path, 'w')",
+    "tarfile.TarFile.gzopen(path, 'w')",
+    "tarfile.TarFile.bz2open(path, mode='w')",
+    "tarfile.TarFile.xzopen(path, 'x')",
+    "tarfile.TarFile.zstopen(path, 'a')",
+    "zipfile.ZipFile(path).extractall(target)",
+    "zipfile.ZipFile(path).extract(name, target)",
+    "tarfile.open(path).extractall(target)",
+    "archive.extract(member)",
+    "np.save(path, rows)",
+    "np.savez(path, rows=rows)",
+    "np.savez_compressed(path, rows=rows)",
+    "np.savetxt(path, rows)",
+    "rows.tofile(path)",
+    "rows.dump(path)",
+    "np.memmap(path)",
+    "np.memmap(path, dtype=np.float64)",
+    "np.memmap(path, np.float64, 'w+')",
+    "np.memmap(path, mode='readwrite')",
+    "np.memmap(path, mode=mode)",
+    "np.lib.format.open_memmap(path)",
+    "np.lib.format.open_memmap(path, 'w+', dtype=np.float64, shape=(2,))",
+    "np.load(path, mmap_mode='r+')",
+    "np.load(path, 'w+')",
+    "np.load(path, **options)",
+    "writer = np.memmap",
+    "writer = np.load",
     "zipfile.ZipFile(path, 'w')",
     "zipfile.ZipFile(path, mode='a')",
     "zipfile.ZipFile(path, 'x')",
@@ -1045,21 +1132,40 @@ WRITES: Final = (
     "getattr(path, 'write_text')('x')",
     "getattr(path, 'replace')(target)",
     "getattr(OUT, 'open')('w')",
+    "getattr(path, 'open')('w')",
+    "getattr(OUT, 'open')",
+    "getattr(path, 'mkdir')",
     "getattr(os, 'remove')(path)",
     "getattr(io, 'FileIO')(path, 'w')",
+    "getattr(np, 'memmap')(path, mode='r')",
     "operator.methodcaller('write_text', 'x')(path)",
+    "operator.methodcaller('open', 'w')",
+    "operator.methodcaller('move', target)",
     "operator.attrgetter('parent.mkdir')(path)()",
+    "operator.attrgetter('open')(OUT)",
+    "operator.attrgetter('open')(path)('w')",
+    "operator.attrgetter('write_text')",
     "writer = open",
     "writer = io.FileIO",
     "writer = os.open",
     "writer = os.remove",
     "writer = logging.basicConfig",
     "writer = path.write_text",
-    "writer = path.open",
     "writer = path.replace",
     "writer = path.copy",
+    "writer = path.tofile",
+    "writer = Path(name).open",
+    "writer = OUT.open",
+    "writer = p.OUT.open",
+    "writer = (OUT / 'x').open",
+    "writer = Path.open",
+    "writer = zipfile.ZipFile(path).open",
+    "writer = OUT.move",
     "functools.partial(open, mode='w')",
 )
+"""Every row is one write. ``writer = path.open`` on the unbound ``path`` is no row: it has the
+syntax of ``price = bar.open`` and is the stated FIELD_NAMES limit, pinned by
+test_lab6_states_its_field_name_value_limit."""
 
 
 def test_the_lab6_fixture_head_has_only_its_two_module_findings() -> None:
@@ -1079,6 +1185,7 @@ _CLEAN_HEAD: Final = (
     "import bz2\nimport codecs\nimport copy\nimport dataclasses\nimport gzip\nimport io\n"
     "import logging\nimport lzma\nimport numpy as np\nimport operator\nimport os\n"
     "import sqlite3\nimport tarfile\nimport zipfile\nimport trader_lab.paths as p\n"
+    "import compression.gzip\nimport compression.zstd\n"
     "from trader_lab.paths import NAME, OUT, STAMP\n"
 )
 
@@ -1135,10 +1242,178 @@ _CLEAN_HEAD: Final = (
         "p.open('data.txt')",
         "NAME.replace('a', 'b')",
         "STAMP.replace(tzinfo=None)",
+        "compression.gzip.GzipFile(path, 'rb')",
+        "compression.zstd.open(path)",
+        "compression.zstd.ZstdFile(path, mode='r')",
+        "tarfile.TarFile.open(path, 'r:gz')",
+        "tarfile.TarFile.gzopen(path)",
+        "tarfile.TarFile.zstopen(path, 'r')",
+        "zipfile.ZipFile(path).read(name)",
+        "tarfile.open(path).extractfile(name)",
+        "np.load(path)",
+        "np.load(path, mmap_mode=None)",
+        "np.load(path, mmap_mode='r')",
+        "np.load(path, 'c')",
+        "np.memmap(path, mode='r')",
+        "np.memmap(path, np.float64, 'c')",
+        "np.memmap(path, mode='readonly')",
+        "np.lib.format.open_memmap(path, mode='copyonwrite')",
+        "np.array(rows).sum()",
+        "getattr(row, 'open')",
+        "getattr(row, 'open')()",
+        "operator.attrgetter('open')(row)",
+        "operator.methodcaller('open')",
+        "operator.methodcaller('replace', 'a', 'b')",
+        "operator.methodcaller('write', 'x')",
+        "OUT.open().read()",
     ],
 )
 def test_lab6_leaves_reads_and_value_copies_alone(call: str) -> None:
     assert _hits(f"{_CLEAN_HEAD}{call}\n") == []
+
+
+L0_FIELD_READS: Final = (
+    ("value = event.open\n", "open", 1),
+    ("low = min(bar.open, bar.close)\n", "open", 1),
+    ("label = LabelReference(p_ref=bar.open)\n", "open", 1),
+    ("if gates.open:\n    use(gates)\n", "open", 1),
+    ("codes = gates.codes if not gates.open else early\n", "open", 1),
+    ("loss = stress.move\n", "move", 1),
+    ("moves = {(row.coin, row.side): row.move for row in rows}\n", "move", 1),
+    ("import operator\nrows = sorted(bars, key=operator.attrgetter('open'))\n", "open", 2),
+    ("value = getattr(bar, 'open')\n", "open", 1),
+    ("def run(self):\n    return self.bar.open\n", "open", 2),
+    ("from trader_domain.candles import Candle\nvalue = Candle.open\n", "open", 2),
+)
+"""The read shapes of the real L0 fields: CandleData.open (replay_events.py), Candle.open,
+KlineBar.open, the GateReport.open property (risk_evaluate.py reads ``gates.open``),
+StressPosition.move and _Stress.move (risk_replay.py reads ``row.move``)."""
+
+
+@pytest.mark.parametrize(("source", "field", "line"), L0_FIELD_READS)
+def test_lab6_leaves_a_read_of_an_l0_data_field_alone(
+    source: str, field: str, line: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert _hits(source) == []
+    assert _hits(source, f"{LAB_ROOT}/lab_venue.py") == []
+    _drop(monkeypatch, "FIELD_NAMES", field)
+    assert _hits(source) == [(line, "LAB-6")]
+
+
+@pytest.mark.parametrize("field", PINNED_FIELD_NAMES)
+def test_lab6_each_field_name_row_bites(field: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    head = "import operator\nfrom trader_lab.paths import OUT\n"
+    legal = (
+        f"{head}value = bar.{field}\n",
+        f"{head}value = getattr(bar, '{field}')\n",
+        f"{head}key = operator.attrgetter('{field}')\n",
+    )
+    refused = (
+        f"{head}value = OUT.{field}\n",
+        f"{head}value = getattr(OUT, '{field}')\n",
+        f"{head}bar.{field}(target)\n",
+    )
+    assert [_hits(source) for source in legal] == [[], [], []]
+    assert [_hits(source) for source in refused] == [[(3, "LAB-6")]] * 3
+    _drop(monkeypatch, "FIELD_NAMES", field)
+    assert [_hits(source) for source in legal] == [[(3, "LAB-6")]] * 3
+
+
+@pytest.mark.parametrize(
+    ("source", "line"),
+    [
+        ("from trader_lab.paths import OUT\nwriter = OUT.open\n", 2),
+        ("import trader_lab.paths as p\nwriter = p.OUT.parent.open\n", 2),
+        ("from pathlib import Path\nwriter = Path.open\n", 2),
+        ("from pathlib import Path\nwriter = Path(name).open\n", 2),
+        ("from pathlib import Path\nfolder = Path(name)\nwriter = folder.open\n", 3),
+        (
+            (
+                "from pathlib import Path\nfolder: Path = Path(name)\nnested = folder\n"
+                "writer = nested.open\n"
+            ),
+            4,
+        ),
+        ("from trader_lab.paths import OUT\nwriter = (OUT / 'x').open\n", 2),
+        ("import zipfile\nwriter = zipfile.ZipFile(path).open\n", 2),
+        ("import zipfile\nwith zipfile.ZipFile(path) as archive:\n    writer = archive.open\n", 3),
+        ("from trader_lab.paths import OUT\nvalue = OUT.move\n", 2),
+        ("from trader_lab.paths import OUT\nvalue = getattr(OUT, 'move')\n", 2),
+        (
+            (
+                "import operator\nfrom trader_lab.paths import OUT\n"
+                "writer = operator.attrgetter('open')(OUT)\n"
+            ),
+            3,
+        ),
+    ],
+)
+def test_lab6_refuses_a_field_name_taken_from_a_path_like_receiver(
+    source: str, line: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert _hits(source) == [(line, "LAB-6")]
+    monkeypatch.setattr(lab_static, "_path_like", lambda *_: False)
+    assert _hits(source) == []
+
+
+@pytest.mark.parametrize("module", PINNED_PATH_MODULES)
+def test_lab6_each_path_module_row_bites(module: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    source = f"import {module}\nwriter = {module}.Path(name).open\n"
+    assert _hits(source) == [(2, "LAB-6")]
+    _drop(monkeypatch, "PATH_MODULES", module)
+    assert _hits(source) == []
+
+
+def test_lab6_reads_a_field_of_an_l0_name_and_refuses_it_of_another_import(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    l0 = "from trader_domain.candles import Candle\nvalue = Candle.open\n"
+    other = "from trader_lab.fixtures import BAR\nvalue = BAR.open\n"
+    assert [_hits(l0), _hits(other)] == [[], [(2, "LAB-6")]]
+    monkeypatch.setattr(lab_static, "L0_PACKAGE", "trader_domain_mutant")
+    assert _hits(l0) == [(2, "LAB-6")]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "def run(param):\n    writer = param.open\n    return writer\n",
+        "def run(self):\n    return self.out.move\n",
+    ],
+)
+def test_lab6_states_its_field_name_value_limit(
+    source: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The stated limit: a FIELD_NAMES value on a receiver of unknown type is not refused."""
+    assert _hits(source) == []
+    monkeypatch.setattr(lab_static, "_path_like", lambda *_: True)
+    assert _hits(source) == [(2, "LAB-6")]
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("value = getattr(bar, 'open')('w')\n", [(1, "LAB-6")]),
+        ("value = getattr(bar, 'open')()\n", []),
+        ("value = getattr(bar, 'move')(target)\n", [(1, "LAB-6")]),
+        ("value = getattr(text, 'replace')('a', 'b')\n", []),
+        ("import operator\nvalue = operator.attrgetter('open')(bar)('w')\n", [(2, "LAB-6")]),
+        ("import operator\nvalue = operator.attrgetter('open')(bar)\n", []),
+        ("import operator\nvalue = operator.attrgetter('open', 'close')(bar)\n", []),
+        ("import operator\nvalue = operator.methodcaller('open', mode='a')\n", [(2, "LAB-6")]),
+        ("import operator\nvalue = operator.methodcaller('open')\n", []),
+        ("import operator\nvalue = operator.methodcaller('replace', target)\n", [(2, "LAB-6")]),
+        ("import operator\nvalue = operator.methodcaller('replace', 'a', 'b')\n", []),
+        ("import operator\nvalue = operator.methodcaller('extractall', target)\n", [(2, "LAB-6")]),
+    ],
+)
+def test_lab6_judges_a_name_lookup_called_in_place_like_the_call(
+    source: str, expected: _Hits, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert _hits(source) == expected
+    detail = None if expected else ".x() (mutant)"
+    monkeypatch.setattr(lab_static, "_called_method", lambda *_: detail)
+    assert _hits(source) != expected
 
 
 @pytest.mark.parametrize("module", PINNED_WRITE_MODULES)
@@ -1235,14 +1510,71 @@ def test_lab6_each_zip_constructor_row_bites(
 def test_lab6_each_write_method_row_bites(
     table: str, method: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Called on any receiver; as a value on any receiver, a FIELD_NAMES row on a path."""
+    owner = "OUT" if method in PINNED_FIELD_NAMES else "path"
+    head = "import operator\nfrom trader_lab.paths import OUT\n"
     sources = (
-        f"path.{method}(target)\n",
-        f"writer = path.{method}\n",
-        f"getattr(path, '{method}')(target)\n",
+        f"{head}path.{method}(target)\n",
+        f"{head}writer = {owner}.{method}\n",
+        f"{head}getattr(path, '{method}')(target)\n",
+        f"{head}writer = getattr({owner}, '{method}')\n",
+        f"{head}operator.methodcaller('{method}', target)\n",
     )
-    assert [_hits(source) for source in sources] == [[(1, "LAB-6")]] * 3
+    assert [_hits(source) for source in sources] == [[(3, "LAB-6")]] * 5
     _drop(monkeypatch, table, method)
-    assert [_hits(source) for source in sources] == [[], [], []]
+    assert [_hits(source) for source in sources] == [[]] * 5
+
+
+@pytest.mark.parametrize("opener", PINNED_MEMMAP_OPENERS)
+def test_lab6_each_memmap_opener_row_bites(opener: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    position, keyword, default = PINNED_MEMMAP_OPENERS[opener]
+    module, member = opener.rsplit(".", 1)
+    head = f"from {module} import {member}\n"
+    before = "path, " + "kind, " * (position - 1)
+    write = (f"{head}{member}({before}'w+')\n", f"{head}{member}(path, {keyword}='r+')\n")
+    read = (f"{head}{member}({before}'r')\n", f"{head}{member}(path, {keyword}='c')\n")
+    bare, absent = f"{head}writer = {member}\n", f"{head}{member}(path)\n"
+    assert [_hits(source) for source in (*write, bare)] == [[(2, "LAB-6")]] * 3
+    assert [_hits(source) for source in read] == [[], []]
+    assert _hits(absent) == ([] if default is None else [(2, "LAB-6")])
+    _drop_memmap(monkeypatch, opener)
+    assert [_hits(source) for source in (*write, bare, absent)] == [[]] * 4
+
+
+@pytest.mark.parametrize("mode", PINNED_MEMMAP_READ_MODES)
+def test_lab6_each_memmap_read_mode_row_bites(mode: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    sources = (
+        f"import numpy as np\nnp.memmap(path, mode='{mode}')\n",
+        f"import numpy as np\nnp.load(path, mmap_mode='{mode}')\n",
+    )
+    assert [_hits(source) for source in sources] == [[], []]
+    _drop(monkeypatch, "MEMMAP_READ_MODES", mode)
+    assert [_hits(source) for source in sources] == [[(2, "LAB-6")]] * 2
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from compression.zstd import open\nopen(path, 'w')\n",
+        "from compression.zstd import open as zopen\nzopen(path, mode='wb')\n",
+        "from compression.gzip import GzipFile\nGzipFile(path, 'a')\n",
+        "from tarfile import TarFile\nTarFile.zstopen(path, 'w')\n",
+        "from numpy import memmap\nmemmap(path, kind, mode='w+')\n",
+        "import numpy\nnumpy.lib.format.open_memmap(path, 'r+')\n",
+    ],
+)
+def test_lab6_refuses_a_writer_reached_through_a_from_import(source: str) -> None:
+    assert _hits(source) == [(2, "LAB-6")]
+
+
+def test_lab6_refuses_json_dump_with_the_dump_row_and_leaves_dumps_alone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """ndarray.dump takes a path; json.dump shares the name and writes a file object."""
+    dump, dumps = "import json\njson.dump(row, handle)\n", "import json\ntext = json.dumps(row)\n"
+    assert [_hits(dump), _hits(dumps)] == [[(2, "LAB-6")], []]
+    _drop(monkeypatch, "WRITE_METHODS", "dump")
+    assert _hits(dump) == []
 
 
 @pytest.mark.parametrize(
@@ -1301,6 +1633,13 @@ _ORIGINAL_JUDGE_MODE: Final = lab_static._judge_mode
 def _r1_is_bench(text: str) -> bool:
     """The r1 string test: 'bench' between non-word characters only."""
     return bool(_R1_BENCH.search(text))
+
+
+def _r4b_method_value(attr: str, *_: object) -> str | None:
+    """The r4b value test: every write-method name refused on any receiver, data fields too."""
+    return (
+        f".{attr} used other than as a direct call" if attr in lab_static._method_names() else None
+    )
 
 
 def _r1_sorted_anywhere(
@@ -1406,6 +1745,63 @@ MUTANTS: Final[tuple[tuple[str, Callable[..., object], str, _Hits], ...]] = (
         [(2, "LAB-6")],
     ),
     ("_write_lookup", lambda *_: None, "getattr(path, 'write_text')('x')\n", [(1, "LAB-6")]),
+    (
+        "_method_value",
+        _r4b_method_value,
+        "low = min(bar.open, bar.close)\nloss = stress.move\n",
+        [],
+    ),
+    ("_method_value", lambda *_: None, "writer = path.write_text\n", [(1, "LAB-6")]),
+    ("_called_method", lambda *_: None, "path.write_text('x')\n", [(1, "LAB-6")]),
+    ("_path_like", lambda *_: True, "value = event.open\n", []),
+    (
+        "_path_like",
+        lambda *_: False,
+        "from trader_lab.paths import OUT\nwriter = OUT.open\n",
+        [(2, "LAB-6")],
+    ),
+    (
+        "_path_names",
+        lambda *_: frozenset(),
+        "from pathlib import Path\nfolder = Path(name)\nwriter = folder.open\n",
+        [(3, "LAB-6")],
+    ),
+    (
+        "_path_call",
+        lambda *_: False,
+        "from pathlib import Path\nwriter = Path(name).open\n",
+        [(2, "LAB-6")],
+    ),
+    (
+        "_base",
+        lambda node: node,
+        "import trader_lab.paths as p\nwriter = p.OUT.parent.open\n",
+        [(2, "LAB-6")],
+    ),
+    ("_judge_memmap", lambda *_: None, "import numpy as np\nnp.memmap(path)\n", [(2, "LAB-6")]),
+    ("_hides_mode", lambda *_: False, "import numpy as np\nnp.load(path, **kw)\n", [(2, "LAB-6")]),
+    ("_getattr_write", lambda *_: None, "value = getattr(bar, 'open')('w')\n", [(1, "LAB-6")]),
+    (
+        "_attr_getter_write",
+        lambda *_: None,
+        "import operator\nwriter = operator.attrgetter('parent.mkdir')\n",
+        [(2, "LAB-6")],
+    ),
+    (
+        "_method_caller_write",
+        lambda *_: None,
+        "import operator\nwriter = operator.methodcaller('open', 'w')\n",
+        [(2, "LAB-6")],
+    ),
+    (
+        "_applied_receiver",
+        lambda *_: None,
+        (
+            "import operator\nfrom trader_lab.paths import OUT\n"
+            "writer = operator.attrgetter('open')(OUT)\n"
+        ),
+        [(3, "LAB-6")],
+    ),
 )
 
 
@@ -1455,6 +1851,68 @@ def test_actual_l0_kernel_names_are_collected_and_not_empty() -> None:
     for name in ("psr", "estimate_cost", "SplitMix64Stream"):
         found = scan_text(lab_scanner(names), f"def {name}():\n    return 1", REPLAY)
         assert [(row.line, row.rule) for row in found] == [(1, "LAB-3")]
+
+
+def _member_names(item: ast.stmt) -> list[str]:
+    """The data members one class-body statement declares: field, attribute, property, slot."""
+    if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name):
+        return [item.target.id]
+    if isinstance(item, ast.Assign):
+        names = [target.id for target in item.targets if isinstance(target, ast.Name)]
+        if "__slots__" not in names:
+            return names
+        slots = [
+            text
+            for node in ast.walk(item.value)
+            if isinstance(node, ast.expr) and (text := lab_static._literal(node)) is not None
+        ]
+        return [*names, *slots]
+    if isinstance(item, ast.FunctionDef | ast.AsyncFunctionDef):
+        decorators = [ast.unparse(decorator) for decorator in item.decorator_list]
+        return [item.name] if any(text.endswith("property") for text in decorators) else []
+    return []
+
+
+def _write_named_members(sources: Mapping[str, str]) -> dict[str, list[str]]:
+    """Every class data member of ``sources`` named like a LAB-6 method, with where it is."""
+    methods = lab_static._method_names()
+    found: dict[str, list[str]] = {}
+    for label in sorted(sources):
+        for node in ast.walk(ast.parse(sources[label], filename=label)):
+            if not isinstance(node, ast.ClassDef):
+                continue
+            for item in node.body:
+                for name in (name for name in _member_names(item) if name in methods):
+                    found.setdefault(name, []).append(f"{label}:{item.lineno} {node.name}")
+    return found
+
+
+def test_the_member_census_finds_fields_attributes_properties_and_slots_only() -> None:
+    source = (
+        "class Bar:\n"
+        "    open: int\n"
+        "    touch = 1\n"
+        "    __slots__ = ('copy', 'weight')\n"
+        "    @property\n"
+        "    def move(self) -> int:\n"
+        "        return 1\n"
+        "    def rename(self) -> None:\n"
+        "        return None\n"
+    )
+    assert _write_named_members({"x.py": source}) == {
+        "open": ["x.py:2 Bar"],
+        "touch": ["x.py:3 Bar"],
+        "copy": ["x.py:4 Bar"],
+        "move": ["x.py:6 Bar"],
+    }
+
+
+def test_actual_l0_data_members_named_like_a_write_method_are_the_field_names() -> None:
+    """FIELD_NAMES is the measured census: a new L0 field named like a write method shows here."""
+    members = _write_named_members(_l0_sources())
+    assert frozenset(members) == lab_static.FIELD_NAMES, members
+    assert f"{L0_ROOT}/replay_events.py" in {row.split(":")[0] for row in members["open"]}
+    assert f"{L0_ROOT}/risk_stats.py" in {row.split(":")[0] for row in members["move"]}
 
 
 def test_actual_lab_tree_obeys_the_lab_rules_after_the_breaking_fixtures() -> None:

@@ -1,4 +1,5 @@
-"""PM-8/PP-8: the send order of a CLOSE and the cancel of a working entry, against a strict port.
+"""PM-8/PP-8: the send order of a decision's steps and the cancel of a working entry, against a
+strict port.
 
 OP16 says "Each intent carries state_ver; a stale one is refused" and makes the manager "the ONLY
 submitter of management intents". ``_StrictVenue`` is an in-test ManagementExecutionPort double
@@ -17,9 +18,17 @@ clock, journal and risk doubles of ``test_manager_runtime`` (reused read-only):
 * ``recover``: a cancel journalled AHEAD of a CLOSE a later evaluation decided, both at the
   current version or both stale, never holds that CLOSE back either (PP-8: the lane head sent
   the current cancel inline where it was read, and re-prepared the stale one in its earlier
-  decision's group first, the mutant ``_GroupedRecover``).
+  decision's group first, the mutant ``_GroupedRecover``);
+* ``handle``: no later step of one decision goes out under a version an earlier step of the same
+  handle moved (OP16/PP-8). A stop confirmed in its submit reply moves the version under the
+  REDUCE decided with it; a partial REDUCE fill moves it under the trail order; a partial CLOSE
+  fill moves it under the fallback stop. Each such step is re-prepared at the version in force
+  and sent once; after a full CLOSE fill the fallback stop ends and nothing is written after
+  flat. The mutant ``_OnlyCancelRebased`` is the ``_send_decided`` of lane head eef5a6b87, which
+  re-based only a CANCEL_ENTRY: the strict port refuses each of these steps stale.
 
-Each golden is a plain function run against an in-test mutant that turns it RED (lesson 81).
+Each golden is a plain function run against an in-test mutant that turns it RED (lesson 81); the
+goldens of this round and the no-duplicate golden pin the message of the oracle that fails.
 Nothing here is a SimExchange, a P5 intake or native evidence. All numbers are SYNTHETIC.
 """
 
@@ -33,12 +42,16 @@ from typing import Any
 
 import pytest
 
-from tests.unit.position.support import FILL_NS, HOLD_NS
+from tests.unit.position.support import FILL_NS, HOLD_NS, HOUR_NS, make_profile
 from tests.unit.position.test_manager_recover import (
+    BREAK_EVEN,
     EXITS,
+    SHARE,
     SHORTER_NS,
     _CancelBeforeClose,
+    _cluster_trade,
     _commands,
+    _first_completing,
     _first_holding,
     _GroupedRecover,
     _ids,
@@ -57,23 +70,32 @@ from trader.positions.manager import (
     DispatchState,
     EventKind,
     ExecutionProgress,
+    ManagedTrade,
     ManagementEvent,
     ManagementRecord,
     ManagementRequest,
     PositionManager,
 )
-from trader_domain.manage_vocab import ManageAction
+from trader_domain.manage_vocab import ClusterPolicy, ManageAction
 from trader_domain.risk_intent import IntentAction
 from trader_domain.risk_ports import GateAnswer
 
 D = Decimal
 TIGHTEN_STOP = ManageAction.TIGHTEN_STOP
 ADD_TRAIL = ManageAction.ADD_TRAIL
+REDUCE = ManageAction.REDUCE
 CLOSE = ManageAction.CLOSE
 CANCEL_ENTRY = ManageAction.CANCEL_ENTRY
 PREPARED = DispatchState.PREPARED
+ACKNOWLEDGED = DispatchState.ACKNOWLEDGED
 FAILED_RECOVERIES = 3
 """How many recoveries in a row meet a refused cancel submit (a 429 that keeps coming)."""
+ONE_HOUR_IN_NS = FILL_NS + HOUR_NS
+"""The exchange clock one hour after the fill: before the soft time stop, far from the hard one."""
+PARTIAL_REDUCTION = D(2)
+"""What the venue fills at once of the REDUCE of 3 (the rest keeps working)."""
+PARTIAL_CLOSE = D(7)
+"""What the venue fills at once of the CLOSE of 10 (the rest keeps working)."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -92,7 +114,11 @@ class _StrictVenue:
     without a write (and booked).
     Anything else is written: an exit fills at most the position (a larger one is recorded as
     oversize), a CANCEL_ENTRY cancels the working entry order it targets, and ``lose`` names an
-    action whose next write is applied and its reply lost. Every submit records the dispatch
+    action whose next write is applied and its reply lost. ``partial`` names an exit whose next
+    write fills only the given quantity at once: its reply is ACKNOWLEDGED with that cumulative
+    fill (the rest keeps working). ``acknowledge`` names a protective action whose next write is
+    answered ACKNOWLEDGED with no confirmed effect (an ACK is never a confirmed stop or trail);
+    otherwise a written stop or trail is confirmed in its reply. Every submit records the dispatch
     state its id had in the journal at that moment (PREPARED is durable before the call)."""
 
     def __init__(self, journal: _Journal, *, position: Decimal) -> None:
@@ -103,6 +129,8 @@ class _StrictVenue:
         self.refuse_cancels = False
         self.reject: ManageAction | None = None
         self.lose: ManageAction | None = None
+        self.partial: tuple[ManageAction, Decimal] | None = None
+        self.acknowledge: ManageAction | None = None
         self.submits: list[ManagementRequest] = []
         self.journalled: list[DispatchState] = []
         self.statuses: list[str] = []
@@ -161,24 +189,33 @@ class _StrictVenue:
         intent_id = command.intent.intent_id
         step = command.step
         self.writes.append(intent_id)
+        state = DispatchState.COMPLETED
         filled = D(0)
         if step.action in EXITS:
             assert step.quantity is not None
             if step.quantity > self.position:
                 self.oversize.append(intent_id)
             filled = min(step.quantity, self.position)
+            if self.partial is not None and self.partial[0] is step.action:
+                filled = min(filled, self.partial[1])
+                self.partial = None
+                state = DispatchState.ACKNOWLEDGED
             self.position -= filled
         if step.action is CANCEL_ENTRY:
             self.cancelled.append(command.intent.target_ref)
             if command.intent.target_ref == self.entry_order:
                 self.entry_order = None
+        confirmed = self.acknowledge is not step.action
+        if not confirmed:
+            self.acknowledge = None
+            state = DispatchState.ACKNOWLEDGED
         outcome = ExecutionProgress(
             intent_id=intent_id,
             sequence=0,
-            state=DispatchState.COMPLETED,
+            state=state,
             cumulative_filled=filled,
-            confirmed_stop=step.stop if step.action is TIGHTEN_STOP else None,
-            confirmed_trail=step.action is ADD_TRAIL,
+            confirmed_stop=step.stop if step.action is TIGHTEN_STOP and confirmed else None,
+            confirmed_trail=step.action is ADD_TRAIL and confirmed,
         )
         self.book[intent_id] = outcome
         return outcome
@@ -187,11 +224,17 @@ class _StrictVenue:
 Runtime = tuple[PositionManager, _Clock, _StrictVenue, _Journal]
 
 
-async def _opened(manager_type: type[PositionManager]) -> Runtime:
-    """The support long of ``test_manager_runtime`` (10 held, entry client id CLIENT_ORDER_ID)
-    opened, with the exchange clock at its hard deadline."""
+async def _opened(
+    manager_type: type[PositionManager],
+    trade: ManagedTrade | None = None,
+    *,
+    now: int = FILL_NS + HOLD_NS,
+) -> Runtime:
+    """``trade`` opened (by default the support long of ``test_manager_runtime``: 10 held, no
+    trailing order, entry client id CLIENT_ORDER_ID), with the exchange clock then at ``now`` (by
+    default its hard deadline)."""
     clock, journal = _Clock(), _Journal()
-    trade = _trade()
+    trade = trade or _trade()
     venue = _StrictVenue(journal, position=trade.profile.quantity)
     manager = manager_type(
         clock=clock,
@@ -201,7 +244,7 @@ async def _opened(manager_type: type[PositionManager]) -> Runtime:
         stop_interval_ns=INTERVAL_NS,
     )
     await manager.open(trade)
-    clock.now = FILL_NS + HOLD_NS
+    clock.now = now
     return manager, clock, venue, journal
 
 
@@ -254,6 +297,27 @@ class _ResentWithoutStatus(PositionManager):
             for old in tuple(record.pending):
                 record = await self._submit(record, old.command.intent.intent_id)
             return deepcopy(record)
+
+
+class _OnlyCancelRebased(PositionManager):
+    """Mutant: the ``_send_decided`` of lane head eef5a6b87, which re-bases only a stale
+    CANCEL_ENTRY and submits every other journalled step of the decision as decided, so a step
+    whose version an earlier step's reply moved goes out stale."""
+
+    async def _send_decided(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
+        pending = next(p for p in record.pending if p.command.intent.intent_id == intent_id)
+        command = pending.command
+        if command.step.action is not CANCEL_ENTRY or command.state_ver == record.state.state_ver:
+            return await self._submit(record, intent_id)
+        never_sent = ExecutionProgress(
+            intent_id=intent_id,
+            sequence=pending.progress_sequence + 1,
+            state=DispatchState.NOT_SENT,
+        )
+        record, again = self._requeued(record, [(pending, never_sent)])
+        for again_id in again:
+            record = await self._submit(record, again_id)
+        return record
 
 
 # ---------------------------------------------------------------------------------------------
@@ -390,20 +454,28 @@ def _golden_no_intent_written_twice(manager_type: type[PositionManager]) -> None
     """The port applies the CLOSE of ``handle`` and loses its reply; the first recovery reads it
     (filled, the record closes at version 1), re-prepares the cancel at version 1 and sends it;
     the port applies it and loses that reply too; the second recovery only reads it. Every id
-    reaches the port once, and the never-sent cancel id never reaches it at all."""
+    reaches the port once, and the never-sent cancel id never reaches it at all.
+
+    The oracle this golden is named for is checked first, before the faults and the shape of the
+    recovery, so a recovery that fires an id twice fails on it (pinned by its message)."""
 
     async def scenario() -> None:
         manager, _, venue, journal = await _opened(manager_type)
         venue.lose = CLOSE
-        lost = await _fault_of(manager.handle(_deadline_with_a_working_entry()))
-        assert lost is not None
-        assert lost.dispatched
+        closing = await _fault_of(manager.handle(_deadline_with_a_working_entry()))
         close_id, cancel_id = _decided(journal)
         venue.lose = CANCEL_ENTRY
-        lost = await _fault_of(manager.recover(TRADE_ID))
-        assert lost is not None
-        assert lost.dispatched
+        cancelling = await _fault_of(manager.recover(TRADE_ID))
         result = await manager.recover(TRADE_ID)
+        twice = sorted(i for i, n in Counter(_ids(venue.submits)).items() if n > 1)
+        assert twice == [], f"an intent id reached the venue twice: {twice}"
+        refired = venue.refired
+        assert refired == [], f"an id the venue already holds was fired again: {refired}"
+        # Both replies were lost after the port applied the write.
+        assert closing is not None
+        assert closing.dispatched
+        assert cancelling is not None
+        assert cancelling.dispatched
         commands = _commands(journal)
         successors = list(commands)[2:]
         assert [commands[i].step.action for i in successors] == [CANCEL_ENTRY]
@@ -428,9 +500,12 @@ def test_no_intent_id_reaches_the_venue_twice() -> None:
 
 
 def test_mutant_resending_without_status_turns_the_no_duplicate_golden_red() -> None:
-    """The CLOSE id is fired a second time (answered from the book) and the cancel goes out
-    stale at version 0 (refused): the first recovery never meets the lost cancel reply."""
-    with pytest.raises(AssertionError):
+    """The first recovery resends the CLOSE whose reply was lost without reading its status: the
+    port answers that id a second time from its book, so the CLOSE id reaches the venue twice,
+    and the named oracle (the count of submits per id) is the assertion that fails. The mutant
+    then sends the cancel stale at version 0 (refused), so it never meets the lost cancel reply
+    either; those later assertions are never reached."""
+    with pytest.raises(AssertionError, match=r"an intent id reached the venue twice"):
         _golden_no_intent_written_twice(_ResentWithoutStatus)
 
 
@@ -561,3 +636,295 @@ def test_mutant_grouped_recover_turns_the_cancel_ahead_golden_red(case: str) -> 
     position stays open."""
     with pytest.raises(AssertionError):
         _golden_cancel_ahead_never_holds_the_close(_GroupedRecover, AHEAD_CASES[case])
+
+
+# ---------------------------------------------------------------------------------------------
+# (5) handle: no later step of one decision goes out under a version an earlier step of the same
+#     handle moved (OP16 "a stale one is refused"; PP-8). Each golden checks the decision first,
+#     then its oracle (the message ``_OnlyCancelRebased`` turns RED), then the commits.
+# ---------------------------------------------------------------------------------------------
+
+STALE_REDUCE = "the REDUCE did not reach the port once, at the confirmed stop's version"
+STALE_TRAIL = "the trail did not reach the port at the version the REDUCE fill left"
+STALE_FALLBACK = "the fallback stop did not reach the port at the version the CLOSE fill left"
+AFTER_FLAT = "a request reached the port after the position was flat"
+
+
+def _one_r_with_a_cluster_share() -> ManagementEvent:
+    """A mark at +1.25R one hour after the fill with the PM-7 share 0.3: PM-8 decides the
+    break-even stop (100.27), then a REDUCE of 3 of the 10 held, then the one trailing order when
+    the profile places one and it is not placed yet."""
+    event = _event(mark="102.5")
+    return replace(event, facts=replace(event.facts, cluster_reduce=SHARE))
+
+
+def _deadline_at_one_r() -> ManagementEvent:
+    """The hard deadline at +1.25R (no working entry): PM-8 decides a CLOSE of the 10 held, then
+    the break-even stop (100.27) as its fallback."""
+    return _event(kind=EventKind.DEADLINE, mark="102.5")
+
+
+def _of(commands: dict[str, ManagementRequest], action: ManageAction) -> list[str]:
+    """The journalled intent ids of ``action``, in the order they were first journalled."""
+    return [i for i, command in commands.items() if command.step.action is action]
+
+
+def _sent(venue: _StrictVenue) -> list[tuple[ManageAction, int]]:
+    """Each request that reached the port: its action and its state version, in order."""
+    return [(command.step.action, command.state_ver) for command in venue.submits]
+
+
+def _decided_in_handle(journal: _Journal, actions: list[ManageAction]) -> list[ManagementRequest]:
+    """The decision ``handle`` journalled in its first commit: ``actions`` in this order, all at
+    version 0 and for one event (fixture qualification, not the oracle)."""
+    decided = [p.command for p in journal.writes[1].pending]
+    assert [command.step.action for command in decided] == actions
+    assert {command.state_ver for command in decided} == {0}
+    assert {command.event_ref for command in decided} == {"event:0"}
+    return decided
+
+
+def _assert_same_decision(
+    again: ManagementRequest, old: ManagementRequest, *, version: int
+) -> None:
+    """``again`` is ``old``'s decided step re-prepared at ``version`` under a new leg id."""
+    assert again.step == old.step
+    assert again.event_ref == old.event_ref
+    assert again.parent_decision_id == old.parent_decision_id
+    assert again.state_ver == version
+    assert again.intent.intent_id != old.intent.intent_id
+    assert again.intent.leg == version * len(ManageAction) + tuple(ManageAction).index(
+        old.step.action
+    )
+
+
+def _golden_reduction_after_a_confirmed_stop(manager_type: type[PositionManager]) -> None:
+    """[TIGHTEN_STOP, REDUCE] at version 0, the stop confirmed in its submit reply: the confirmed
+    stop moves the version to 1 inside the handle. The REDUCE, journalled at 0 and never
+    submitted, ends NOT_SENT in ONE commit that journals it again at version 1 under leg 7; that
+    one reaches the port once and fills 3 of the 10 held (version 2). The REDUCE never reaches the
+    port at version 0."""
+
+    async def scenario() -> None:
+        manager, clock, venue, journal = await _opened(
+            manager_type, _cluster_trade(), now=ONE_HOUR_IN_NS
+        )
+        result = await manager.handle(_one_r_with_a_cluster_share())
+        stop, reduction = _decided_in_handle(journal, [TIGHTEN_STOP, REDUCE])
+        assert stop.step.stop == BREAK_EVEN
+        assert reduction.step.quantity == D(3)
+        assert _sent(venue) == [(TIGHTEN_STOP, 0), (REDUCE, 1)], STALE_REDUCE
+        commands = _commands(journal)
+        stop_id = stop.intent.intent_id
+        reduce_id, reduce_again_id = _of(commands, REDUCE)
+        assert reduce_id == reduction.intent.intent_id
+        reduce_again = commands[reduce_again_id]
+        _assert_same_decision(reduce_again, reduction, version=1)
+        assert reduce_again.intent.leg == 7
+        assert reduce_again.intent.reduce_fraction == SHARE
+        assert reduce_again.created_ns == clock.now
+        assert _ids(venue.submits) == venue.writes == [stop_id, reduce_again_id]
+        assert venue.journalled == [PREPARED, PREPARED]
+        assert venue.stale == []
+        assert not venue.refired
+        assert not venue.oversize
+        # ONE commit after the confirmed stop ended the never-sent REDUCE and journalled it again.
+        swap = _first_holding(journal, reduce_again_id)
+        assert [p.command.intent.intent_id for p in swap.pending] == [reduce_again_id]
+        assert [p.state for p in swap.pending] == [PREPARED]
+        assert swap.completed_ids == (stop_id, reduce_id)
+        assert (swap.state.state_ver, swap.state.stop, swap.state.quantity) == (
+            1,
+            BREAK_EVEN,
+            D(10),
+        )
+        assert result.pending == ()
+        assert result.completed_ids == (stop_id, reduce_id, reduce_again_id)
+        assert (result.state.state_ver, result.state.stop, result.state.quantity) == (
+            2,
+            BREAK_EVEN,
+            D(7),
+        )
+        assert not result.closed
+        assert venue.position == D(7)
+
+    asyncio.run(scenario())
+
+
+def test_handle_sends_a_reduction_after_its_confirmed_stop_at_the_new_version() -> None:
+    _golden_reduction_after_a_confirmed_stop(PositionManager)
+
+
+def test_mutant_only_rebasing_the_cancel_turns_the_stop_then_reduction_golden_red() -> None:
+    """The lane head submits the REDUCE as journalled at version 0 after the confirmed stop moved
+    the version to 1: the strict port refuses it stale and the decided reduction is lost."""
+    with pytest.raises(AssertionError, match=STALE_REDUCE):
+        _golden_reduction_after_a_confirmed_stop(_OnlyCancelRebased)
+
+
+def _golden_trail_after_a_partial_reduction(manager_type: type[PositionManager]) -> None:
+    """[TIGHTEN_STOP, REDUCE, ADD_TRAIL] at version 0 on a profile that places the trailing
+    order. The stop is only acknowledged (no confirmed effect, the version stays 0), so the REDUCE
+    goes out at 0; it fills 2 of its 3 at once (acknowledged, the rest working), which moves the
+    version to 1. The trail, journalled at 0 and never submitted, ends NOT_SENT in ONE commit that
+    journals it again at version 1 under leg 6; that one reaches the port and is confirmed
+    (version 2)."""
+
+    async def scenario() -> None:
+        trade = replace(_trade(), profile=make_profile(cluster=ClusterPolicy(auto_reduce=True)))
+        manager, _, venue, journal = await _opened(manager_type, trade, now=ONE_HOUR_IN_NS)
+        venue.acknowledge = TIGHTEN_STOP
+        venue.partial = (REDUCE, PARTIAL_REDUCTION)
+        result = await manager.handle(_one_r_with_a_cluster_share())
+        stop, reduction, trail = _decided_in_handle(journal, [TIGHTEN_STOP, REDUCE, ADD_TRAIL])
+        assert reduction.step.quantity == D(3)
+        assert _sent(venue) == [(TIGHTEN_STOP, 0), (REDUCE, 0), (ADD_TRAIL, 1)], STALE_TRAIL
+        commands = _commands(journal)
+        trail_id, trail_again_id = _of(commands, ADD_TRAIL)
+        assert trail_id == trail.intent.intent_id
+        trail_again = commands[trail_again_id]
+        _assert_same_decision(trail_again, trail, version=1)
+        assert trail_again.intent.leg == 6
+        protection = trail_again.intent.protection
+        assert protection is not None
+        assert protection.stop is not None
+        assert protection.stop.trigger_price == D(98)  # the stop in force: only acknowledged
+        assert protection.trailing is not None
+        assert protection.trailing.callback_rate == trail.step.callback_rate
+        assert protection.trailing.activation_price == trail.step.activate_price
+        sent = [stop.intent.intent_id, reduction.intent.intent_id, trail_again_id]
+        assert _ids(venue.submits) == venue.writes == sent
+        assert venue.journalled == [PREPARED, PREPARED, PREPARED]
+        assert venue.stale == []
+        assert not venue.refired
+        # ONE commit after the partial fill ended the never-sent trail and journalled it again.
+        swap = _first_holding(journal, trail_again_id)
+        assert [(p.command.step.action, p.state) for p in swap.pending] == [
+            (TIGHTEN_STOP, ACKNOWLEDGED),
+            (REDUCE, ACKNOWLEDGED),
+            (ADD_TRAIL, PREPARED),
+        ]
+        assert swap.completed_ids == (trail_id,)
+        assert (swap.state.state_ver, swap.state.quantity) == (1, D(8))
+        assert [(p.command.step.action, p.state, p.cumulative_filled) for p in result.pending] == [
+            (TIGHTEN_STOP, ACKNOWLEDGED, D(0)),
+            (REDUCE, ACKNOWLEDGED, PARTIAL_REDUCTION),
+        ]
+        assert result.completed_ids == (trail_id, trail_again_id)
+        assert result.state.exchange_trail_placed
+        assert (result.state.state_ver, result.state.stop, result.state.quantity) == (
+            2,
+            D(98),
+            D(8),
+        )
+        assert venue.position == D(8)
+
+    asyncio.run(scenario())
+
+
+def test_handle_sends_the_trail_after_a_partial_reduction_at_the_new_version() -> None:
+    _golden_trail_after_a_partial_reduction(PositionManager)
+
+
+def test_mutant_only_rebasing_the_cancel_turns_the_partial_reduction_golden_red() -> None:
+    """The lane head submits the trail as journalled at version 0 after the partial fill moved
+    the version to 1: the strict port refuses it stale and the trailing order is never placed."""
+    with pytest.raises(AssertionError, match=STALE_TRAIL):
+        _golden_trail_after_a_partial_reduction(_OnlyCancelRebased)
+
+
+def _golden_fallback_stop_after_a_partial_close(manager_type: type[PositionManager]) -> None:
+    """[CLOSE, TIGHTEN_STOP] at version 0 at the hard deadline. The CLOSE fills 7 of the 10 at
+    once (acknowledged, the rest working), which moves the version to 1 with 3 held. The fallback
+    stop, journalled at 0 and never submitted, ends NOT_SENT in ONE commit that journals it again
+    at version 1 under leg 5 (the same decided step); that one reaches the port and is confirmed
+    (version 2): the remaining 3 are protected at break-even while the CLOSE works."""
+
+    async def scenario() -> None:
+        manager, _, venue, journal = await _opened(manager_type)
+        venue.partial = (CLOSE, PARTIAL_CLOSE)
+        result = await manager.handle(_deadline_at_one_r())
+        close, stop = _decided_in_handle(journal, [CLOSE, TIGHTEN_STOP])
+        assert close.step.quantity == D(10)
+        assert stop.step.stop == BREAK_EVEN
+        assert _sent(venue) == [(CLOSE, 0), (TIGHTEN_STOP, 1)], STALE_FALLBACK
+        commands = _commands(journal)
+        stop_id, stop_again_id = _of(commands, TIGHTEN_STOP)
+        assert stop_id == stop.intent.intent_id
+        _assert_same_decision(commands[stop_again_id], stop, version=1)
+        assert commands[stop_again_id].intent.leg == 5
+        close_id = close.intent.intent_id
+        assert _ids(venue.submits) == venue.writes == [close_id, stop_again_id]
+        assert venue.journalled == [PREPARED, PREPARED]
+        assert venue.stale == []
+        assert not venue.refired
+        # ONE commit after the partial fill ended the never-sent stop and journalled it again.
+        swap = _first_holding(journal, stop_again_id)
+        assert [(p.command.step.action, p.state) for p in swap.pending] == [
+            (CLOSE, ACKNOWLEDGED),
+            (TIGHTEN_STOP, PREPARED),
+        ]
+        assert swap.completed_ids == (stop_id,)
+        assert (swap.state.state_ver, swap.state.quantity, swap.closed) == (1, D(3), False)
+        assert [(p.command.step.action, p.state, p.cumulative_filled) for p in result.pending] == [
+            (CLOSE, ACKNOWLEDGED, PARTIAL_CLOSE)
+        ]
+        assert result.completed_ids == (stop_id, stop_again_id)
+        assert (result.state.state_ver, result.state.stop, result.state.quantity) == (
+            2,
+            BREAK_EVEN,
+            D(3),
+        )
+        assert not result.closed
+        assert venue.position == D(3)
+
+    asyncio.run(scenario())
+
+
+def test_handle_sends_the_fallback_stop_after_a_partial_close_at_the_new_version() -> None:
+    _golden_fallback_stop_after_a_partial_close(PositionManager)
+
+
+def test_mutant_only_rebasing_the_cancel_turns_the_partial_close_golden_red() -> None:
+    """The lane head submits the fallback stop as journalled at version 0 after the partial fill
+    moved the version to 1: the strict port refuses it stale and the remaining 3 keep the entry
+    stop while the CLOSE works."""
+    with pytest.raises(AssertionError, match=STALE_FALLBACK):
+        _golden_fallback_stop_after_a_partial_close(_OnlyCancelRebased)
+
+
+def _golden_fallback_stop_ends_after_a_full_close(manager_type: type[PositionManager]) -> None:
+    """[CLOSE, TIGHTEN_STOP] at version 0 at the hard deadline. The CLOSE fills all 10: the
+    record closes at version 1. The fallback stop, journalled at 0 and never submitted, ends
+    NOT_SENT in one commit without a successor: nothing reaches the port after flat."""
+
+    async def scenario() -> None:
+        manager, _, venue, journal = await _opened(manager_type)
+        result = await manager.handle(_deadline_at_one_r())
+        close, stop = _decided_in_handle(journal, [CLOSE, TIGHTEN_STOP])
+        close_id, stop_id = close.intent.intent_id, stop.intent.intent_id
+        assert _ids(venue.submits) == [close_id], AFTER_FLAT
+        assert venue.writes == [close_id]
+        assert venue.stale == []
+        assert list(_commands(journal)) == [close_id, stop_id]
+        ended = _first_completing(journal, stop_id)
+        assert ended.pending == ()
+        assert ended.closed
+        assert ended.completed_ids == (close_id, stop_id)
+        assert result == ended
+        assert result.state.state_ver == 1
+        assert venue.position == 0
+
+    asyncio.run(scenario())
+
+
+def test_handle_ends_the_fallback_stop_after_a_full_close_and_writes_nothing_after_flat() -> None:
+    _golden_fallback_stop_ends_after_a_full_close(PositionManager)
+
+
+def test_mutant_only_rebasing_the_cancel_turns_the_full_close_golden_red() -> None:
+    """The lane head submits the fallback stop as journalled at version 0 after the CLOSE closed
+    the record at version 1: a request reaches the port after flat (the strict port refuses it
+    stale)."""
+    with pytest.raises(AssertionError, match=AFTER_FLAT):
+        _golden_fallback_stop_ends_after_a_full_close(_OnlyCancelRebased)

@@ -8,7 +8,8 @@ Owner document: the learning plan (.cache/learning-design/PLAN.md), task LE12 "L
     activates anything by itself"), its variant numbering rule (the Lab plateau score, then id)
     and the key ``lab.slip.stress_multiple`` 2.0; the Phase 12 plan (.cache/p12-design/PLAN.md),
     section 4.5 (DSR_family >= 0.95 AND DSR_global >= 0.50; PBO never read alone and with at
-    least 16 candidates), C8 (gate numbers are exact Decimal, never numpy) and BT13
+    least 16 candidates; NO_EDGE when CASH is the in-sample best in at least 50% of the
+    combinations), C8 (gate numbers are exact Decimal, never numpy) and BT13
     (``promo.lab.param_stability`` 0.6, ``.dsr_family`` 0.95, ``.dsr_global`` 0.50, ``.pbo_max``
     0.20).
 Filled in: Phase 15 (AR-P-15), task LE12, the pure L0 admission part.
@@ -27,9 +28,16 @@ ladder (LE10 stage S0), which pre-registers and tests each of them itself.
 The rules (``policy`` is ``RetuneGatePolicy``; every comparison is exact Decimal):
 
 * Study level (applies to every candidate, the status quo included): the PBO must exist, must have
-  been estimated over at least ``min_pbo_candidates`` candidates and must be ``<= pbo_max``. A
-  missing PBO or too few candidates is INSUFFICIENT for everybody, a PBO above the limit is
-  REJECTED for everybody: a failing or missing PBO admits nobody.
+  been estimated over at least ``min_pbo_candidates`` candidates, must be ``<= pbo_max`` and its
+  status must be ``ESTIMATE``. A missing PBO, too few candidates or the status
+  ``INSUFFICIENT_CANDIDATES`` is INSUFFICIENT for everybody; a PBO above the limit or the status
+  ``NO_EDGE`` is REJECTED for everybody, whatever the probability: a failing or missing PBO admits
+  nobody.
+* ``StudyNumbers.pbo_status`` is the status of the PBO producer as DATA (``PboStatus`` mirrors its
+  three values ESTIMATE / NO_EDGE / INSUFFICIENT_CANDIDATES one to one, with no default). A bridge
+  copies the producer's ``probability``, ``status`` and ``candidate_count`` unchanged; it never
+  drops ``NO_EDGE`` (its probability can be low while CASH dominates) and never maps it to a
+  missing PBO.
 * ``cost_multiple`` must equal ``stress_multiple`` (the numbers were computed at 2x costs); a
   missing or different multiple is INSUFFICIENT, never a failure and never assumed.
 * ``param_stability >= param_stability_min``; ``dsr_family >= dsr_family_min`` and ``dsr_global >=
@@ -67,6 +75,7 @@ __all__ = [
     "CandidateNumbers",
     "GateReason",
     "ParamChange",
+    "PboStatus",
     "RetuneGatePolicy",
     "RetuneGateResult",
     "RetuneProposal",
@@ -88,6 +97,14 @@ class TrialVerdict(StrEnum):
     INSUFFICIENT = "INSUFFICIENT"
 
 
+class PboStatus(StrEnum):
+    """The status the PBO producer reported for the study (DATA, mirrored one to one)."""
+
+    ESTIMATE = "ESTIMATE"
+    NO_EDGE = "NO_EDGE"
+    INSUFFICIENT_CANDIDATES = "INSUFFICIENT_CANDIDATES"
+
+
 class GateReason(StrEnum):
     """Why a trial was not admitted. ``MISSING_*``, ``COST_MULTIPLE_NOT_STRESS`` and
     ``PBO_TOO_FEW_CANDIDATES`` are of the INSUFFICIENT kind; the others are failed thresholds."""
@@ -103,6 +120,7 @@ class GateReason(StrEnum):
     MISSING_PARAM_STABILITY = "MISSING_PARAM_STABILITY"
     MISSING_PBO = "MISSING_PBO"
     MISSING_PLATEAU_SCORE = "MISSING_PLATEAU_SCORE"
+    PBO_NO_EDGE = "PBO_NO_EDGE"
     PAIRED_LCB_NOT_POSITIVE = "PAIRED_LCB_NOT_POSITIVE"
     PARAM_STABILITY_BELOW_MIN = "PARAM_STABILITY_BELOW_MIN"
     PBO_ABOVE_MAX = "PBO_ABOVE_MAX"
@@ -247,13 +265,17 @@ class CandidateNumbers:
 
 @dataclass(frozen=True, slots=True)
 class StudyNumbers:
-    """The study-level numbers: the PBO and the number of candidates it was estimated over."""
+    """The study-level numbers: the PBO, its producer status and the number of candidates it was
+    estimated over."""
 
     pbo: Decimal | None
+    pbo_status: PboStatus
     candidate_count: int
 
     def __post_init__(self) -> None:
         _optional("pbo", self.pbo)
+        if type(self.pbo_status) is not PboStatus:
+            raise TypeError("pbo_status must be a PboStatus")
         _count("candidate_count", self.candidate_count)
 
 
@@ -289,8 +311,13 @@ def _study_reasons(study: StudyNumbers, policy: RetuneGatePolicy) -> set[GateRea
     reasons: set[GateReason] = set()
     if study.pbo is None:
         reasons.add(GateReason.MISSING_PBO)
-    if study.candidate_count < policy.min_pbo_candidates:
+    if (
+        study.candidate_count < policy.min_pbo_candidates
+        or study.pbo_status is PboStatus.INSUFFICIENT_CANDIDATES
+    ):
         reasons.add(GateReason.PBO_TOO_FEW_CANDIDATES)
+    if study.pbo_status is PboStatus.NO_EDGE:
+        reasons.add(GateReason.PBO_NO_EDGE)
     if study.pbo is not None and study.pbo > policy.pbo_max:
         reasons.add(GateReason.PBO_ABOVE_MAX)
     return reasons

@@ -11,6 +11,7 @@ from trader_domain.lab_retune_gate import (
     CandidateNumbers,
     GateReason,
     ParamChange,
+    PboStatus,
     RetuneGatePolicy,
     RetuneProposal,
     StudyNumbers,
@@ -30,7 +31,7 @@ _POLICY: Final = RetuneGatePolicy(
     stress_multiple=D("2.0"),
     min_pbo_candidates=16,
 )
-_STUDY: Final = StudyNumbers(pbo=D("0.10"), candidate_count=16)
+_STUDY: Final = StudyNumbers(pbo=D("0.10"), pbo_status=PboStatus.ESTIMATE, candidate_count=16)
 _CHANGE: Final = ParamChange(name="atr_mult", before=D("2.0"), after=D("2.5"))
 
 
@@ -113,10 +114,18 @@ def test_each_candidate_threshold_at_its_boundary_and_the_adjacent_failing_value
 
 def test_pbo_at_the_limit_admits_and_just_above_rejects_every_candidate() -> None:
     rows = [_cand("a"), _cand("b"), _status_quo()]
-    at_limit = evaluate_study(rows, StudyNumbers(pbo=D("0.20"), candidate_count=16), _POLICY)
+    at_limit = evaluate_study(
+        rows,
+        StudyNumbers(pbo=D("0.20"), pbo_status=PboStatus.ESTIMATE, candidate_count=16),
+        _POLICY,
+    )
     assert [o.verdict for o in at_limit.outcomes] == [TrialVerdict.ADMITTED] * 3
     assert [p.candidate_id for p in at_limit.proposals] == ["a", "b"]
-    above = evaluate_study(rows, StudyNumbers(pbo=D("0.2001"), candidate_count=16), _POLICY)
+    above = evaluate_study(
+        rows,
+        StudyNumbers(pbo=D("0.2001"), pbo_status=PboStatus.ESTIMATE, candidate_count=16),
+        _POLICY,
+    )
     assert [(o.verdict, o.reasons) for o in above.outcomes] == [
         (TrialVerdict.REJECTED, (GateReason.PBO_ABOVE_MAX,))
     ] * 3
@@ -125,7 +134,9 @@ def test_pbo_at_the_limit_admits_and_just_above_rejects_every_candidate() -> Non
 
 def test_a_missing_pbo_admits_nobody_and_is_insufficient() -> None:
     rows = [_cand("a"), _cand("b"), _status_quo()]
-    result = evaluate_study(rows, StudyNumbers(pbo=None, candidate_count=16), _POLICY)
+    result = evaluate_study(
+        rows, StudyNumbers(pbo=None, pbo_status=PboStatus.ESTIMATE, candidate_count=16), _POLICY
+    )
     assert [(o.verdict, o.reasons) for o in result.outcomes] == [
         (TrialVerdict.INSUFFICIENT, (GateReason.MISSING_PBO,))
     ] * 3
@@ -133,9 +144,13 @@ def test_a_missing_pbo_admits_nobody_and_is_insufficient() -> None:
 
 
 def test_a_pbo_over_too_few_candidates_is_insufficient_and_sixteen_is_enough() -> None:
-    enough = _one(_cand(), StudyNumbers(pbo=D("0.10"), candidate_count=16))
+    enough = _one(
+        _cand(), StudyNumbers(pbo=D("0.10"), pbo_status=PboStatus.ESTIMATE, candidate_count=16)
+    )
     assert enough.verdict is TrialVerdict.ADMITTED
-    few = _one(_cand(), StudyNumbers(pbo=D("0.10"), candidate_count=15))
+    few = _one(
+        _cand(), StudyNumbers(pbo=D("0.10"), pbo_status=PboStatus.ESTIMATE, candidate_count=15)
+    )
     assert (few.verdict, few.reasons) == (
         TrialVerdict.INSUFFICIENT,
         (GateReason.PBO_TOO_FEW_CANDIDATES,),
@@ -186,7 +201,7 @@ def test_each_missing_number_is_insufficient_and_proposes_nothing(
 def test_all_reasons_are_reported_sorted_and_missing_wins_over_failing() -> None:
     outcome = _one(
         _cand(param_stability=D("0.1"), dsr_family=None, paired_lcb=D("-1"), dsr_global=D("0.1")),
-        StudyNumbers(pbo=D("0.9"), candidate_count=16),
+        StudyNumbers(pbo=D("0.9"), pbo_status=PboStatus.ESTIMATE, candidate_count=16),
     )
     assert outcome.verdict is TrialVerdict.INSUFFICIENT
     assert outcome.reasons == (
@@ -289,13 +304,13 @@ def test_malformed_input_is_refused_not_judged() -> None:
     with pytest.raises(ValueError, match=r"must be finite"):
         _cand(dsr_family=D("NaN"))
     with pytest.raises(ValueError, match=r"must be finite"):
-        StudyNumbers(pbo=D("Infinity"), candidate_count=16)
+        StudyNumbers(pbo=D("Infinity"), pbo_status=PboStatus.ESTIMATE, candidate_count=16)
     with pytest.raises(TypeError, match=r"must be a Decimal"):
         _cand(param_stability=0.7)
     with pytest.raises(TypeError, match=r"must be an int"):
-        StudyNumbers(pbo=D("0.1"), candidate_count=True)
+        StudyNumbers(pbo=D("0.1"), pbo_status=PboStatus.ESTIMATE, candidate_count=True)
     with pytest.raises(ValueError, match=r"must not be negative"):
-        StudyNumbers(pbo=D("0.1"), candidate_count=-1)
+        StudyNumbers(pbo=D("0.1"), pbo_status=PboStatus.ESTIMATE, candidate_count=-1)
     with pytest.raises(ValueError, match=r"must change the value"):
         ParamChange(name="x", before=D("1.0"), after=D("1"))
     with pytest.raises(ValueError, match=r"changed more than once"):
@@ -332,7 +347,7 @@ def test_the_thresholds_come_from_the_supplied_policy_not_from_constants() -> No
         dsr_global=D("0.40"),
         cost_multiple=D("3"),
     )
-    study = StudyNumbers(pbo=D("0.30"), candidate_count=4)
+    study = StudyNumbers(pbo=D("0.30"), pbo_status=PboStatus.ESTIMATE, candidate_count=4)
     assert evaluate_study([row], study, loose).outcomes[0].verdict is TrialVerdict.ADMITTED
     strict = evaluate_study([row], study, _POLICY).outcomes[0]
     assert strict.verdict is TrialVerdict.INSUFFICIENT
@@ -365,3 +380,36 @@ def test_the_result_is_frozen_data_without_any_authority_field() -> None:
         "verdict",
         "reasons",
     )
+
+
+def test_a_no_edge_study_admits_nobody_whatever_its_probability() -> None:
+    rows = [_cand("a"), _cand("b"), _status_quo()]
+    estimate = evaluate_study(rows, _STUDY, _POLICY)
+    assert [p.candidate_id for p in estimate.proposals] == ["a", "b"]
+    no_edge = StudyNumbers(pbo=D("0.10"), pbo_status=PboStatus.NO_EDGE, candidate_count=16)
+    result = evaluate_study(rows, no_edge, _POLICY)
+    assert [(o.candidate_id, o.verdict, o.reasons) for o in result.outcomes] == [
+        ("a", TrialVerdict.REJECTED, (GateReason.PBO_NO_EDGE,)),
+        ("b", TrialVerdict.REJECTED, (GateReason.PBO_NO_EDGE,)),
+        ("sq", TrialVerdict.REJECTED, (GateReason.PBO_NO_EDGE,)),
+    ]
+    assert result.proposals == ()
+
+
+def test_a_producer_insufficient_candidates_status_is_insufficient_even_with_sixteen() -> None:
+    study = StudyNumbers(
+        pbo=D("0.10"), pbo_status=PboStatus.INSUFFICIENT_CANDIDATES, candidate_count=16
+    )
+    outcome = _one(_cand(), study)
+    assert (outcome.verdict, outcome.reasons) == (
+        TrialVerdict.INSUFFICIENT,
+        (GateReason.PBO_TOO_FEW_CANDIDATES,),
+    )
+
+
+def test_the_pbo_status_is_closed_data_without_a_default() -> None:
+    with pytest.raises(TypeError, match=r"pbo_status must be a PboStatus"):
+        StudyNumbers(pbo=D("0.10"), pbo_status="NO_EDGE", candidate_count=16)  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match=r"pbo_status"):
+        StudyNumbers(pbo=D("0.10"), candidate_count=16)  # type: ignore[call-arg]
+    assert [s.value for s in PboStatus] == ["ESTIMATE", "NO_EDGE", "INSUFFICIENT_CANDIDATES"]

@@ -8,7 +8,8 @@ agent_message, reasoning and error items may appear; anything else is a tool act
 pinning one rule, and fail closed by construction. The other CAPTURED behaviors are replayed
 verbatim from their transcripts: case4's invalid-flag rejection (2026-10-15), case1's signed-in
 status line (2026-10-15), case1b's signed-out status (2026-10-24) and case2's dead-token failure
-stream (2026-10-24).
+stream (2026-10-24); the status lines also from their fixture files K01 and S11, where they sit on
+standard error as the CLI wrote them (standard output empty).
 """
 
 import json
@@ -26,6 +27,7 @@ from trader_domain.brain_cli import (
     live_stop_reason,
     lockdown_fault,
     parse_codex_stream,
+    parse_status,
     parse_stdout,
 )
 from trader_domain.brain_specs import CODEX_SPEC
@@ -309,6 +311,52 @@ def test_the_captured_success_streams_replay_to_their_exact_answer_and_usage(
     assert lockdown_fault(CODEX_SPEC, parse) is None
     result = classify(CODEX, 0, None, stdout, "", parse, now_utc=now)
     assert (result.reason, result.quota_until_utc_ns, result.detail_code) == (None, None, None)
+
+
+# (file, scenario, exit code, signed in, method, reason), as captured (O2 case1 and case1b).
+CAPTURED_STATUS: Final = (
+    ("k01-status-signed-in.json", "K01", 0, True, "chatgpt", None),
+    ("s11-sign-in-needed-status.json", "S11", 1, False, None, BrainReason.NOT_SIGNED_IN),
+)
+
+
+@pytest.mark.parametrize(
+    ("name", "scenario", "exit_code", "signed_in", "method", "reason"), CAPTURED_STATUS
+)
+def test_the_captured_status_lines_replay_from_standard_error(
+    name: str,
+    scenario: str,
+    exit_code: int,
+    signed_in: bool,
+    method: str | None,
+    reason: BrainReason | None,
+) -> None:
+    """K01/S11 hold what ``codex login status`` wrote: the state line on standard error and an
+    empty standard output, which decides nothing. Mutants that turn both cases RED: the line moved
+    back to ``stdout_lines`` in the fixture, or the empty standard output parsed as a sign-in."""
+    body = json.loads((_FIXTURES / name).read_text(encoding="utf-8"))
+    assert isinstance(body, dict)
+    assert (body["scenario"], body["provider"], body["provenance"]) == (
+        scenario,
+        CODEX.value,
+        "CAPTURED",
+    )
+    given = body["input"]
+    assert isinstance(given, dict)
+    assert (given["kind"], given["exit_code"], given["signal"], given["stop"]) == (
+        "status",
+        exit_code,
+        None,
+        None,
+    )
+    assert given["stdout_lines"] == []
+    lines = given["stderr_lines"]
+    assert isinstance(lines, list)
+    assert len(lines) == 1
+    status = parse_status(CODEX, "".join(f"{line}\n" for line in lines))
+    assert (status.signed_in, status.auth_method, status.reason) == (signed_in, method, reason)
+    empty = parse_status(CODEX, "")
+    assert (empty.signed_in, empty.reason) == (None, BrainReason.CLI_ERROR)
 
 
 def test_two_finals_are_ambiguous() -> None:

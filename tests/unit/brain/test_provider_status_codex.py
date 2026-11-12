@@ -2,19 +2,24 @@
 
 ``providers/chatgpt/status.py`` binds the L0 parsers to the pinned ``codex_cli`` spec and builds
 the runner's ``status.report``. Its inputs are the version and status texts of the corpus (K01
-and K02 CAPTURED, S11 CAPTURED, S12 SYNTHETIC), read here straight from the fixture files: their
-``input.stdout_lines`` joined with a newline after each line, as ``cli_fixtures.load`` joins
-them. The status fixtures carry the captured STANDARD ERROR line of ``codex login status`` as the
-status text (their ``derivation``; O2: exit 0 signed in, exit 1 signed out). A Codex version
-other than the pin wins over any sign-in and leaves that sign-in UNKNOWN, an unreadable or
+and K02 CAPTURED, S11 CAPTURED, S12 SYNTHETIC), read both from the fixture files and from the
+fake CLIs of ``tests/unit/brain/fakecli`` run as real processes, each stream joined with a newline
+after each line as ``cli_fixtures.load`` joins them. The version text is standard output; the
+status text is the STANDARD ERROR of ``codex login status``, where the CLI writes its state line
+with standard output empty (O2 case1 and case1b CAPTURED: exit 0 signed in, exit 1 signed out),
+and the stream the runner hands the parser for ``StatusParser.CODEX_LOGIN_STATUS``. A Codex
+version other than the pin wins over any sign-in and leaves that sign-in UNKNOWN, an unreadable or
 conflicting status text is CLI_ERROR (Error), never a guessed sign-in, and every report carries
 the account, tree digest and time it was given.
 
-Each control and one mutant of ``status.py`` (or, where named, of the L0 parser it binds) that
-turns it RED (lessons 46 and 81):
+Each control and one mutant of ``status.py`` (or, where named, of the L0 parser it binds, the
+fixtures or the fake) that turns it RED (lessons 46 and 81):
 
-* fixture texts: a fixture line or exit code edited (the controls below would then test
-  another input);
+* fixture texts: a fixture line or exit code edited, or the K01/S11 state line moved back to
+  standard output (the controls below would then test another input);
+* from the fake processes: the status process's standard output passed as the status text
+  (empty, so CLI_ERROR instead of the sign-in), ``codex_cli`` dropped from the fake providers
+  (``write_fake`` refuses it), or the S12 version text handed over as the pinned one;
 * signed in on the pin: the parser's method dropped (``auth_method=None``);
 * signed out: the status reason dropped (``status_refusal = None``);
 * another version wins: the status text read despite a refused version (K01 then shows
@@ -34,12 +39,17 @@ turns it RED (lessons 46 and 81):
 
 import ast
 import json
+import os
+import sys
 from pathlib import Path
 from typing import Final
 
 import pydantic
 import pytest
 
+from tests.unit.brain.cli_fixtures import load
+from tests.unit.brain.fakecli import fake_argv, fixture_path, write_fake
+from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_specs import CODEX_VERSION_PIN
 from trader_domain.brain_status import ProviderDisplay, probe_display
@@ -49,6 +59,7 @@ from trader_harness.providers.chatgpt import status as codex_status
 ACCOUNT: Final = "acc_01JABCDEFGHJKMNPQRSTVWXYZ0"
 TREE: Final = "b" * 64
 OBSERVED_NS: Final = 1_792_000_000_000_000_000
+TIMEOUT_S: Final = 60.0
 _CODEX: Final = ProviderId.CODEX_CLI
 _FIXTURES: Final = Path(__file__).resolve().parents[2] / "fixtures" / "brain" / "codex_cli"
 _FILES: Final = {
@@ -71,21 +82,38 @@ def _input(scenario: str) -> dict[str, object]:
     return given
 
 
-def _stdout(scenario: str) -> str:
-    lines = _input(scenario)["stdout_lines"]
+def _stream(scenario: str, stream: str) -> str:
+    lines = _input(scenario)[f"{stream}_lines"]
     assert isinstance(lines, list)
-    assert lines
     assert all(isinstance(line, str) for line in lines)
     return "".join(f"{line}\n" for line in lines)
+
+
+def _stdout(scenario: str) -> str:
+    """A version text: ``codex --version`` writes it on standard output."""
+    text = _stream(scenario, "stdout")
+    assert text
+    return text
+
+
+def _stderr(scenario: str) -> str:
+    """A status text: ``codex login status`` writes its state line on standard error."""
+    text = _stream(scenario, "stderr")
+    assert text
+    return text
 
 
 def test_the_fixture_texts_are_the_ones_these_controls_rely_on() -> None:
     assert CODEX_VERSION_PIN == "0.162.1"
     assert _stdout("K02") == "codex-cli 0.162.1\n"
     assert _stdout("S12") == "codex-cli 0.163.0\n"
-    assert _stdout("K01") == f"{SIGNED_IN_LINE}\n"
-    assert _stdout("S11") == f"{SIGNED_OUT_LINE}\n"
-    # O2 CAPTURED: exit 0 signed in, exit 1 signed out (the state is on standard error).
+    assert _stderr("K01") == f"{SIGNED_IN_LINE}\n"
+    assert _stderr("S11") == f"{SIGNED_OUT_LINE}\n"
+    # O2 CAPTURED: the state line on standard error, standard output empty (0 bytes); the
+    # version on standard output, standard error empty.
+    assert (_stream("K01", "stdout"), _stream("S11", "stdout")) == ("", "")
+    assert (_stream("K02", "stderr"), _stream("S12", "stderr")) == ("", "")
+    # O2 CAPTURED: exit 0 signed in, exit 1 signed out.
     assert (_input("K01")["exit_code"], _input("S11")["exit_code"]) == (0, 1)
 
 
@@ -94,7 +122,7 @@ def test_a_signed_in_codex_on_the_pin_is_reported_and_still_waits_for_its_canary
         account_id=ACCOUNT,
         tree_sha256=TREE,
         version_text=_stdout("K02"),
-        status_text=_stdout("K01"),
+        status_text=_stderr("K01"),
         observed_utc_ns=OBSERVED_NS,
     )
     assert report.provider_id is _CODEX
@@ -112,7 +140,7 @@ def test_a_signed_out_codex_is_authentication_required() -> None:
         account_id=ACCOUNT,
         tree_sha256=TREE,
         version_text=_stdout("K02"),
-        status_text=_stdout("S11"),
+        status_text=_stderr("S11"),
         observed_utc_ns=OBSERVED_NS,
     )
     assert (report.installed, report.version_ok) == (True, True)
@@ -128,7 +156,7 @@ def test_another_codex_version_wins_over_any_sign_in(status: str | None) -> None
         account_id=ACCOUNT,
         tree_sha256=TREE,
         version_text=_stdout("S12"),
-        status_text=None if status is None else _stdout(status),
+        status_text=None if status is None else _stderr(status),
         observed_utc_ns=OBSERVED_NS,
     )
     assert report.installed is True
@@ -206,7 +234,7 @@ def test_no_version_or_no_tree_is_not_installed(
         account_id=ACCOUNT,
         tree_sha256=tree,
         version_text=version,
-        status_text=_stdout("K01"),
+        status_text=_stderr("K01"),
         observed_utc_ns=OBSERVED_NS,
     )
     assert (report.provider_id, report.account_id, report.observed_utc_ns) == (
@@ -236,13 +264,99 @@ def test_the_wire_refuses_a_bad_account_id_or_digest(account: str, tree: str) ->
             account_id=account_id,
             tree_sha256=tree_sha256,
             version_text=_stdout("K02"),
-            status_text=_stdout("K01"),
+            status_text=_stderr("K01"),
             observed_utc_ns=OBSERVED_NS,
         )
 
     assert build(ACCOUNT, TREE) is not None  # the valid control reaches the same constructor
     with pytest.raises(pydantic.ValidationError):
         build(account, tree)
+
+
+# --- through the fake CLI, as real processes --------------------------------------------------
+
+
+def _run_fake(tmp_path: Path, scenario: str) -> tuple[str, str]:
+    """Run the fake ``codex`` of one fixture to its end; its (standard output, standard error).
+
+    The run is bounded in its own session (``run_bounded``, AGENTS lesson 6): past ``TIMEOUT_S``
+    the whole session is killed and ``TimeoutExpired`` fails the test, never a wait on pipes.
+    """
+    folder = tmp_path / f"{_CODEX.value}-{scenario}"
+    folder.mkdir()
+    launcher = write_fake(folder, _CODEX, scenario, {})
+    env = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
+    if sys.platform == "win32":
+        env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
+    result = run_bounded(fake_argv(launcher), cwd=folder, env=env, timeout_s=TIMEOUT_S)
+    assert result.returncode == load(fixture_path(_CODEX, scenario)).exit_code
+    return result.stdout, result.stderr
+
+
+@pytest.mark.parametrize(
+    ("status", "signed_in", "method", "reason", "shown"),
+    [
+        ("K01", True, "chatgpt", None, ProviderDisplay.UNAVAILABLE),
+        ("S11", False, None, BrainReason.NOT_SIGNED_IN, ProviderDisplay.AUTH_REQUIRED),
+    ],
+)
+def test_codex_probe_from_the_fake_cli_processes(
+    tmp_path: Path,
+    status: str,
+    signed_in: bool,
+    method: str | None,
+    reason: BrainReason | None,
+    shown: ProviderDisplay,
+) -> None:
+    """The status text is the status process's STANDARD ERROR, as the runner hands it over."""
+    version_out, version_err = _run_fake(tmp_path, "K02")
+    status_out, status_err = _run_fake(tmp_path, status)
+    assert (version_err, status_out) == ("", "")
+    report = codex_status.probe_report(
+        account_id=ACCOUNT,
+        tree_sha256=TREE,
+        version_text=version_out,
+        status_text=status_err,
+        observed_utc_ns=OBSERVED_NS,
+    )
+    assert (report.installed, report.cli_version, report.version_ok) == (
+        True,
+        CODEX_VERSION_PIN,
+        True,
+    )
+    assert (report.signed_in, report.auth_method, report.reason) == (signed_in, method, reason)
+    assert probe_display(report) is shown
+
+
+@pytest.mark.parametrize(
+    ("scenario", "version", "version_ok", "signed_in", "reason"),
+    [
+        ("K02", CODEX_VERSION_PIN, True, True, None),
+        ("S12", "0.163.0", False, None, BrainReason.VERSION_MISMATCH),
+    ],
+)
+def test_codex_version_probe_from_the_fake_cli_process(
+    tmp_path: Path,
+    scenario: str,
+    version: str,
+    version_ok: bool,
+    signed_in: bool | None,
+    reason: BrainReason | None,
+) -> None:
+    """The version process's standard output; a version other than the pin leaves the signed-in
+    status process's sign-in UNKNOWN."""
+    version_out, _ = _run_fake(tmp_path, scenario)
+    _, status_err = _run_fake(tmp_path, "K01")
+    report = codex_status.probe_report(
+        account_id=ACCOUNT,
+        tree_sha256=TREE,
+        version_text=version_out,
+        status_text=status_err,
+        observed_utc_ns=OBSERVED_NS,
+    )
+    assert (report.cli_version, report.version_ok) == (version, version_ok)
+    assert (report.signed_in, report.reason) == (signed_in, reason)
+    assert probe_display(report) is ProviderDisplay.UNAVAILABLE
 
 
 def test_the_probe_module_imports_only_l0_and_typing() -> None:

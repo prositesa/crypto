@@ -796,7 +796,12 @@ def the_routable_filter_only_takes_away(o: ModuleType, directory: Path) -> bool:
         b.connect(P.CODEX_CLI)
         b.tick(HOLD_NS)
         owner = b.owner(o)
-        given = (None, frozenset(ProviderId), frozenset({P.CLAUDE_CLI}), frozenset())
+        given: tuple[frozenset[ProviderId] | None, ...] = (
+            None,
+            frozenset(ProviderId),
+            frozenset({P.CLAUDE_CLI}),
+            frozenset(),
+        )
         levels = tuple(owner.view(routable=routable).level for routable in given)
     full, single = AalLevel.AI_FULL, AalLevel.AI_SINGLE
     return levels == (full, full, single, AalLevel.AI_NONE)

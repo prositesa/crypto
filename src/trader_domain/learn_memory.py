@@ -554,7 +554,9 @@ class WindowEstimate(LabModel):
     """One window's n_eff and 90% interval, or INSUFFICIENT_DATA with no number to pretend on.
 
     The shape window_estimate writes: ``n_eff`` is None (unknown dependence, no weight) or a
-    quantized learn_stats.n_eff, whatever the status; an ESTIMATED interval contains its mean and
+    quantized learn_stats.n_eff, whatever the status; an ESTIMATED mean and interval are on the
+    1e-12 output grid (window_estimate writes the mean through learn_stats.quantize and both
+    bounds through learn_stats.bounds, which quantizes them), the interval contains its mean and
     is centred on it within MAX_CENTRE_SKEW_QUANTA (learn_stats.bounds builds it from the
     unquantized mean, so exact symmetry is not a property of a genuine window).
     """
@@ -577,6 +579,8 @@ class WindowEstimate(LabModel):
             return self
         if self.mean_r is None or self.lower_r is None or self.upper_r is None:
             raise ValueError("an estimate carries its mean and interval")
+        if not all(_on_grid(value) for value in (self.mean_r, self.lower_r, self.upper_r)):
+            raise ValueError("an estimate is on the 1e-12 grid, as window_estimate writes it")
         if not self.lower_r <= self.mean_r <= self.upper_r:
             raise ValueError("the interval contains its mean")
         if not _centred(self.mean_r, self.lower_r, self.upper_r):

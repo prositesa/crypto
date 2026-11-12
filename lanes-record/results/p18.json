@@ -493,5 +493,256 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "GREEN (static). Ran on the clean committed tree ee2aeee7e with --base 51519493366c3dd87e4bade4d59f1aefc1ffecd3, which is merge-base(HEAD, origin/main). It found 11 changed files, 8 of them .py. It printed one note: \"a changed product file is named in tests/hardening: run it (lesson 2)\". The check matches on basename only, so the generic names __init__.py and __main__.py probably set it off. A grep found no real hardening pin of src/trader/sys/service/__main__.py or src/trader/obs. PREGATE-AFFECTED: tests/architecture, tests/hardening, tests/security/test_log_sink.py, tests/security/test_prompt_guard.py, tests/security/test_secret_sinks.py, tests/security/test_untrusted_text.py. Focused Linux leg not run here (lesson 82), for the coordinator from a detached worktree at ee2aeee7e: C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/hardening tests/security/test_log_sink.py tests/security/test_prompt_guard.py tests/security/test_secret_sinks.py tests/security/test_untrusted_text.py (plus leg B and the router legs). Full output: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p18_lane_pregate_r1.txt",
   "summary": "All three Phase 18 round-1 slices are merged into claude/p18-lane with clean merges and no conflicts. The static pre-gate is GREEN and the lane is pushed as a fast-forward, 515194933..ee2aeee7e. No tests or product code were run on this Windows host. Every test the slices add is UNRUN-PENDING-LINUX.\n\nStarting point: origin/claude/p18-lane was at 515194933, not the expected 8e709fbb. 515194933 is 8e709fbb plus one docs-only HANDOFF commit, and it is already on origin/main. All three slices branch from 8e709fbb. Per the predecessor rule I continued from the origin branch.\n\nPredecessor worktree wf_109302fc-8c6-12 (inspected read-only through its gitdir files; the sandbox refused git -C):\n- Its reflog shows only a checkout of the local claude/p18-lane at 515194933.\n- There is no MERGE_HEAD and no file was changed after the checkout.\n- Nothing was there to reuse.\n\nThat worktree still has the local claude/p18-lane branch checked out. So I did not take that local ref; I worked on my own local branch p18-lane-integ-r1 and pushed HEAD:refs/heads/claude/p18-lane.\n\nMerges, in order, each an ordinary --no-ff merge:\n1. origin/claude/p18-core-log-sink-r1a (49b735f5b): src/trader/obs/log_sink.py, the obs/__init__.py docstring, the FN15 install hook in src/trader/sys/service/__main__.py, and tests/security/test_log_sink.py.\n2. origin/claude/p18-prompt-guard-r1c (48ed4cb70): src/trader/obs/prompt_guard.py (not wired) and tests/security/test_prompt_guard.py.\n3. origin/claude/p18-untrusted-text-r1d (8204ee444): src/trader/obs/untrusted_text.py, tests/security/injection/{.gitignore,corpus.jsonl,xss_corpus.jsonl} and tests/security/test_untrusted_text.py.\n\nI redid the first local merges once, before any push, only to change the merge messages to name claude/p18-lane. The content is the same.\n\nNo slice file appears in the open-branch forbidden list (open_branch_files.txt) or in the Root core list. The new modules import only the stdlib and trader.obs.sink_scanner, so they do not depend on each other and no fix commit was needed.\n\nStill open: the focused Linux Docker legs A and B and the router legs on the 6 affected paths, run from a detached worktree at ee2aeee7e."
+ },
+ "plan:p18:r2": {
+  "lane_head": "ee2aeee7ed6738a1dbfd478891e56c8a8f28353f",
+  "phase_area": "The lane may edit the Phase 18 security modules in src/trader/obs/ (new modules only; sink_scanner.py, log_sink.py, prompt_guard.py and untrusted_text.py are already on the lane) and the FN15-FN22 tests in tests/security/ (new files plus the lane's own test_log_sink, test_prompt_guard, test_untrusted_text, test_byte_sweep, and injection/*.jsonl). Later it may add the new FN22 file deploy/router/routeros/hygiene.rsc. Every other file is out of the lane's area. That covers scripts/container_checks.py, deploy/router/*, src/trader/sys/service/*, src/trader/agent/brain/*, src/trader_domain/brain_*, src/trader/risk/*, src/trader/config/bootstrap.py and keys.py, src/trader_safebox/** and tests/hardening/**, all of which are on other owners' open branches or belong to Root or another phase.",
+  "status_summary": "Lane head is ee2aeee7e: main-docs base 515194933 plus three merged round-1 slices.\n- r1a, core logging sink and guarded-entry wiring: 0458f0ca6, d0689f849, 49b735f5b. The bound registered-value mask has no caller yet, and the supervisor and faulthandler sinks are not wired.\n- r1c, scanner-based prompt guard: 48ed4cb70. It is not wired; the brain service still binds config.secret_scan.looks_like_secret at src/trader/sys/service/brain.py:521.\n- r1d, FN17/FN20 untrusted-text sanitizer, card lint and the 124-line injection corpus plus the 76-line XSS corpus: 3043c5cea and 8204ee444.\n\nr1b, the byte-store sweep detector (origin/claude/p18-byte-sweep-r1b at 143dab59a), is NOT merged. Its review finding is still open: JSON-escaped canaries are missed. The reported measurement is that sweep_bytes(CanaryNeedles([v]), json.dumps({'note': v}).encode()) gives 0 findings for _RSA_PEM and _PKCS8_PEM. The test filter that hides this is _journal_lines at tests/security/test_byte_sweep.py:191.\n\nVerification state:\n- I ran no test on this host (lesson 82).\n- I do not know the Linux-leg state of the lane head; the coordinator owns those legs.\n- Nothing is on main, deployed or accepted.\n\nPhase 18 acceptance stays BLOCKED. The plan header (.cache/p17-design/PLAN.md:1259) needs V17 and the user's approval. Most of FN16-FN22 also depends on unfinished Phase 5/6 items, the Phase 17 portal, the Phase 6 safe box (SI9), image builds or router runs.\n\nWhat can be built now is the FN15 detector set: the JSON-escape fix, a page-aware SQLite sweep, a /proc sweep and an archive sweep. Then come test-only plant-site checks (config, e-mail, the pack account section) and a mechanized FN15 mutation (MS) list.\n\nAll four round-2 slices start from r1b (143dab59a), so r2a, which completes r1b, must be merged into the lane first. The other three use only the public byte_sweep API (CanaryNeedles, sweep_bytes, SweepFinding and SweepResult fields). Their tests must assert \"a finding for canary index i at the expected place\", not exact encoding-label sets, because r2a adds encodings.\n\nNo slice may edit src/trader/obs/__init__.py: r1b's base copy is older than the lane's, so an edit would conflict. Its docstring update stays a later item.",
+  "done": [
+   "FN15 text sink scanner sink_scanner.py and test_secret_sinks.py, merged to main earlier (PR27 to PR111, 535c1c307, per the HANDOFF board row)",
+   "r1a, merged into the lane: src/trader/obs/log_sink.py and its wiring in src/trader/sys/service/__main__.py. It redacts the core service's stderr diagnostics (logging, lastResort, sys/threading excepthook, unraisablehook) and covers the MS-01 and MS-03 controls. Commits 0458f0ca6, d0689f849 and 49b735f5b; tests in tests/security/test_log_sink.py.",
+   "r1c, merged into the lane: src/trader/obs/prompt_guard.py, a fail-closed prompt_has_secret built on scan_text. It is not wired. Commit 48ed4cb70; tests in tests/security/test_prompt_guard.py.",
+   "r1d, merged into the lane: src/trader/obs/untrusted_text.py (strip_untrusted, lint_card_text and the REFUSE_INVISIBLE_CHAR fix), tests/security/injection/corpus.jsonl (124 lines) and xss_corpus.jsonl (76 lines). Commits 3043c5cea and 8204ee444; tests in tests/security/test_untrusted_text.py.",
+   "r1b, built but not merged: src/trader/obs/byte_sweep.py and tests/security/test_byte_sweep.py at 143dab59a. Its pre-gate was GREEN and one review finding is open (JSON escaping)."
+  ],
+  "remaining": [
+   {
+    "task": "FN15: close r1b's open finding. Add JSON-string-escaped forms of text canaries to byte_sweep so a multi-line PEM or a non-ASCII value in a JSON-lines journal is found, and remove the _journal_lines filter that hid the case (tests/security/test_byte_sweep.py:191).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN15: a page-aware SQLite sweep of core.db and market.db. It must reassemble cell payloads across overflow chains and overlay committed WAL frames, without sqlite3, because AR-R-01-SQL forbids sqlite3 in trader.obs (tests/architecture/test_import_contracts.py:249).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN15 C-S1 core: a detector for canaries in /proc/*/cmdline and /proc/*/environ, plus a proof that faulthandler output carries no canary.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN15: a sweep of bundles and image layers that streams tar, compressed-tar and zip members (nested image layers included) without extracting them.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN15 plant-site tests for config. Plant every canary into a bootstrap.toml value and a key name, and measure which are refused and whether the error text is clean. By reading src/trader/config/secret_scan.py:24-41, the ghp_, JWT, pairing and smtp_password/app_password canaries match neither _MARKERS (the \\b before 'password' does not fire after '_') nor the 40-character run. This is not measured yet; a gap that is confirmed becomes a fix needing a decision, because secret_scan also guards prompts.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN15 plant-site test for e-mail. Render every closed safe-box template (src/trader_safebox/mail/templates.py) with canaries in every text field kind and AI_TEXT, and check that each mail is refused with MAIL.SCHEMA or sanitized, and that no canary is in the rendered mail or the error text. Test-only, under tests/security.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "MS-04 current form: a pinned control showing that EvidencePack refuses any account section (account must be None, src/trader_domain/brain_pack.py:597), with a mutant control. Test-only.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Mechanize the FN15 MS list for V18 ('the MS list twice'): MS-01, MS-03 and later the detector mutants, as a catalogue under tests/security that reuses the tests/hardening/h5 runner (run_child and mutation_round accept their own catalogue directory) without editing tests/hardening.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Update the src/trader/obs/__init__.py docstring to name byte_sweep and the new detector modules, once they are merged into the lane.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN22 hygiene kit file deploy/router/routeros/hygiene.rsc (labelled blocks) with a static test only. Applying it on RouterOS is the user's act.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Register C-S1 in scripts/container_checks.py and run it on the router.",
+    "state": "BLOCKED",
+    "blocked_by": "scripts/container_checks.py is changed on open branches codex/p5-native-contract-price and others, and on claude/p6-si9-init. The native run needs trader-test capacity, which stays with Root's Phase 5/6 work until he releases it."
+   },
+   {
+    "task": "Bind the registered-value mask (vault Masker) to the core log sink: log_sink's bound mask has no caller.",
+    "state": "BLOCKED",
+    "blocked_by": "The binding point is the core composition, src/trader/sys/service/app.py. Root owns it, and it is also on codex/p5-e17-admin-reads."
+   },
+   {
+    "task": "Supervisor stdout/stderr sink (the RouterOS log) and /data/logs redaction and sweep.",
+    "state": "BLOCKED",
+    "blocked_by": "deploy/router/supervisor.py and supervisor_image.py are on open branches codex/p5-native-contract-price and claude/p6-si9-init. A sweep of the real /data/logs needs a router run."
+   },
+   {
+    "task": "Wire prompt_has_secret into BrainRuntime's prompt_guard, replacing looks_like_secret at src/trader/sys/service/brain.py:521.",
+    "state": "BLOCKED",
+    "blocked_by": "brain.py is on Codex's open branches (codex/p5-native-contract-price and others). It also needs a decision: r1c measured that the two predicates differ both ways (the scanner also refuses 64-hex digests and 40+ character runs)."
+   },
+   {
+    "task": "Portal JSON and SSE canary sweep, and MS-02 (an unmasked key id in the portal).",
+    "state": "BLOCKED",
+    "blocked_by": "The Phase 17 portal (PORTAL-REACT-TS-20261108) is not built (src/trader_dash is empty) and V17 has not passed."
+   },
+   {
+    "task": "brain.sock frame canary sweep.",
+    "state": "BLOCKED",
+    "blocked_by": "The brain.sock B12 rollout and the brain wire files (src/trader_domain/brain_wire.py and the brain_* service files) are on Codex's open branches."
+   },
+   {
+    "task": "MS-04 full form: a pack account section carrying fractions and R only, with an absolute balance refused as PROMPT_REFUSED.",
+    "state": "BLOCKED",
+    "blocked_by": "The pack account section does not exist yet (EvidencePack.account is None). src/trader/agent/brain/pack.py and brain_packs.py are on Codex's open branches, and the brain account-section task comes in a later brain phase."
+   },
+   {
+    "task": "End-to-end planted-canary sweep of a real core run: canaries planted in config, exception text, account labels, the parent env and card or lesson text; then stdout, journals, core.db and market.db are swept.",
+    "state": "BLOCKED",
+    "blocked_by": "It needs the Phase 5/6 end-to-end core path (Root's composition in app.py) to be closed. The container part (gate c) needs a router run."
+   },
+   {
+    "task": "Canary sweep of the real image layers and bundles: a build with planted canaries, then the sweep.",
+    "state": "BLOCKED",
+    "blocked_by": "It needs an image build (Docker), which this lane may not run, and the router. Phase 8 CLI bundles are on kimi/p8-cli-bundle."
+   },
+   {
+    "task": "FN15 acceptance, GATE (a) and (c).",
+    "state": "BLOCKED",
+    "blocked_by": "The coordinator runs the Linux legs. The router legs wait for Root to release capacity. Phase 18 needs V17 and the user's approval."
+   },
+   {
+    "task": "FN16: exchange key gate, permission poll and key-age notices.",
+    "state": "BLOCKED",
+    "blocked_by": "The key-gate facts come from sbox (Phase 6 SI9, claude/p6-si9-init open; PLAN.md:1936). The recon permission poll extends P5 D13, whose execution and recon files are on Codex's open branches."
+   },
+   {
+    "task": "FN17: authority matrix, portal attack suite and TLS by private CA.",
+    "state": "BLOCKED",
+    "blocked_by": "The portal (Phase 17) is not built. The core.sock E17 admin verbs are on codex/p5-e17-admin-reads (src/trader/admin/api/api.py). The CA moved into sbox at SI9 (PLAN.md:1938, Phase 6). The bidi and zero-width strip is done (r1d)."
+   },
+   {
+    "task": "FN18: container hardening (seccomp, noexec, uid registry, dumpable, tool.sock retirement).",
+    "state": "BLOCKED",
+    "blocked_by": "It needs image 0.2.2, the B12 rollout and a router run. Its deploy/router files and scripts/container_checks.py are on open branches."
+   },
+   {
+    "task": "FN19: supply chain (lock verify, ai-tools pins, freeze equals lock).",
+    "state": "BLOCKED",
+    "blocked_by": "deps/** and the locks are forbidden to the lane. The ai-tools and CLI-bundle pins are being built on Phase 8 branches (kimi/p8-cli-bundle, codex/p8-gemini-provider). Comparing pip freeze of each venv with its lock needs the image."
+   },
+   {
+    "task": "FN20 remainder: knowledge-card loader wiring, the P1-P5 gates and authority resolution (SH16).",
+    "state": "BLOCKED",
+    "blocked_by": "The card loader and learning phases are not built. The brain runtime and src/trader/risk/* are on Codex's open branches, and P3 needs the Phase 17 portal."
+   },
+   {
+    "task": "FN21: audit verify, anchors and archive/tape integrity.",
+    "state": "BLOCKED",
+    "blocked_by": "P12 BT5/BT6 and the FN12 e-mail template are not built. The audit modules sit beside src/trader/admin/audit/replay.py, which is open on Codex's branches, and the root wrapper deploy/router/wrappers.sh is open too."
+   },
+   {
+    "task": "FN22: threat-model table test (tests/security/test_threat_model.py) and V18.",
+    "state": "BLOCKED",
+    "blocked_by": "The plan makes any row without a check RED, and the FN16-FN21 checks do not exist yet. V18 needs the gate twice, arm64, the container, the MS list twice and the user's Arabic report and approval."
+   }
+  ],
+  "slices": [
+   {
+    "title": "FN15 byte sweep: JSON-escaped canary forms (closes r1b's review finding)",
+    "goal": "Branch from origin/claude/p18-byte-sweep-r1b at 143dab59a and run the pre-gate with --base 143dab59a. This slice must be merged into the lane before r2b, r2c and r2d.\n\nFix the measured miss: sweep_bytes(CanaryNeedles([v]), json.dumps({'note': v}).encode()) finds nothing for _RSA_PEM and _PKCS8_PEM, and the same happens for non-ASCII text under ensure_ascii=True.\n- Add closed encodings for text forms: the JSON-string body json.dumps(text, ensure_ascii=True)[1:-1] as ASCII, and json.dumps(text, ensure_ascii=False)[1:-1] as UTF-8.\n- Register them only when the escaped body differs from the plain text, so label sets stay deterministic and free of duplicates.\n- Extend the closed label-set test to match. Keep all 18 existing encodings and every r1b test.\n\nIn tests/security/test_byte_sweep.py:\n- Remove the _journal_lines skip (line 191) so every canary is planted in its json.dumps form.\n- The journal test must find _RSA_PEM and _PKCS8_PEM through the new encodings, not through the separately registered _ESCAPED_RSA_PEM.\n- Add a non-ASCII canary planted with \\uXXXX escapes.\n- Add a mutant control (lesson 81): with the JSON encodings removed, the journal test goes RED.\n\nUpdate the module docstring limits: a PEM re-wrapped at another width, '\\/' escaping by other encoders, and double-encoded JSON remain unfound.\n\nDo not edit tests/security/test_secret_sinks.py or src/trader/obs/__init__.py. Every test you add or touch is UNRUN-PENDING-LINUX.",
+    "plan_reference": ".cache/p17-design/PLAN.md:1262-1282 (FN15: journals, core.db and market.db bytes, bundles); r1b review finding (round 1, slice 'FN15 byte-store sweep detector'); tests/security/test_byte_sweep.py:191",
+    "branch_name": "claude/p18-byte-sweep-json-r2a",
+    "owned_files": [
+     "src/trader/obs/byte_sweep.py",
+     "tests/security/test_byte_sweep.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/security/test_byte_sweep.py"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p18-byte-sweep-r1b:src/trader/obs/byte_sweep.py (CanaryNeedles, _forms, _ENCODERS, _TEXT_ONLY, SweepEncoding)",
+     "origin/claude/p18-byte-sweep-r1b:tests/security/test_byte_sweep.py (DECODED, _plants, _journal_lines, label-set test)",
+     "tests/security/test_secret_sinks.py:16-78 (CANARIES, _RSA_PEM, _PKCS8_PEM; the escaped-PEM canary at line 60)",
+     "tests/architecture/test_tripwires.py and tests/architecture/rules/encoding.py (explicit encoding, the open rules)",
+     "AGENTS.md lessons 7 (raw regex strings), 46 and 81 (mutant controls)"
+    ]
+   },
+   {
+    "title": "FN15 page-aware SQLite sweep: overflow chains and WAL frames, without sqlite3",
+    "goal": "Branch from origin/claude/p18-byte-sweep-r1b at 143dab59a and run the pre-gate with --base 143dab59a. Merge into the lane after r2a.\n\nAdd src/trader/obs/sqlite_sweep.py. It must import no sqlite3: AR-R-01-SQL forbids it in trader.obs (tests/architecture/test_import_contracts.py:249, rules/contracts.py:270).\n- It is a stdlib-only, read-only reader of the SQLite file format (struct), following https://www.sqlite.org/fileformat2.html: the 100-byte header, page size (the value 1 means 65536), reserved bytes and usable size.\n- Walk every b-tree page:\n  - table leaf 0x0D, index leaf 0x0A and index interior 0x02;\n  - skip interior table pages, the lock-byte page and pointer-map pages.\n- Reassemble each cell payload: the local part plus its overflow chain, using the format's local-size formulas. Bound the chain length and detect loops.\n- Sweep each payload with r1b's public CanaryNeedles and sweep_bytes.\n- For a -wal file:\n  - parse the WAL header and frames;\n  - overlay onto the page map the frames whose salts match, up to the last commit frame;\n  - state in the docstring whether frame checksums are verified.\n- A finding names the db path, page number and cell index, plus the canary index and labels; never a value.\n- A malformed or truncated structure, a cycle or a page out of range is an explicit error, never clean.\n\nTests, in tests/security/test_sqlite_sweep.py:\n- Build real databases with sqlite3 (allowed in tests): 4096-byte pages, journal_mode DELETE and WAL. Plant canaries inside large TEXT and BLOB values so that they straddle the local/overflow boundary, plus an indexed column whose value overflows in the index b-tree, plus uncheckpointed WAL frames held open by a live writer connection.\n- A gap control: r1b's sweep_file on the same .db misses the straddling canary, while the page sweep finds it.\n- Mutant controls (lesson 81): skipping the overflow chain, or ignoring the WAL, turns the positive tests RED.\n- A corrupted overflow pointer or a cycle gives an error, not clean.\n- An AST check proves the module is stdlib-only, has no sqlite3 import and opens files read-only.\n- No canary text appears in any repr.\n- Assert 'a finding for canary index i', never exact encoding-label sets, because r2a adds encodings.\n\nAll tests are UNRUN-PENDING-LINUX.",
+    "plan_reference": ".cache/p17-design/PLAN.md:1262-1282 (FN15 'core.db and market.db bytes'); r1b reviewer note: 'SQLite overflow pages cut a value with page pointers ... the later sweep of the real core.db/market.db (4 KiB pages) needs a SQLite-aware pass'",
+    "branch_name": "claude/p18-sqlite-sweep-r2b",
+    "owned_files": [
+     "src/trader/obs/sqlite_sweep.py",
+     "tests/security/test_sqlite_sweep.py"
+    ],
+    "new_files": [
+     "src/trader/obs/sqlite_sweep.py",
+     "tests/security/test_sqlite_sweep.py"
+    ],
+    "host_test_paths": [
+     "tests/security/test_sqlite_sweep.py"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p18-byte-sweep-r1b:src/trader/obs/byte_sweep.py (public API only: CanaryNeedles, sweep_bytes, SweepFinding, SweepError, SweepResult, MIN_CANARY_BYTES)",
+     "origin/claude/p18-byte-sweep-r1b:tests/security/test_byte_sweep.py (the 64 KiB page workaround, and how real SQLite plants are built)",
+     "tests/architecture/rules/contracts.py:22 and :270-280 (AR-R-01-SQL) and tests/architecture/test_import_contracts.py:240-260",
+     "tests/architecture/test_tripwires.py (module-global and other tripwires that r1a hit as HYG-3)",
+     "tests/security/test_secret_sinks.py:55-78 (CANARIES)",
+     "the SQLite file format document (record format, b-tree page header, overflow local-size formulas, WAL header and frame layout)"
+    ]
+   },
+   {
+    "title": "FN15 process sinks: /proc cmdline and environ sweep (C-S1 core) and the faulthandler output proof",
+    "goal": "Branch from origin/claude/p18-byte-sweep-r1b at 143dab59a and run the pre-gate with --base 143dab59a. Merge into the lane after r2a.\n\nAdd src/trader/obs/proc_sweep.py, stdlib only, read-only and bounded:\n- It sweeps given pids, or every numeric entry of a proc root (default /proc).\n- For each pid it reads cmdline and environ under a byte cap, splits the NUL-separated entries, and sweeps each entry with r1b's CanaryNeedles and sweep_bytes and with sink_scanner.scan_text on the decoded text, giving shape kinds only.\n- A finding names the pid, the file (CMDLINE or ENVIRON), the entry index and the canary index/labels or SecretKind; never a value.\n- Errors use a closed set:\n  - PERMISSION for EACCES or EPERM, never read as absence (lesson 75);\n  - VANISHED for ENOENT or ESRCH races;\n  - TOO_LARGE;\n  - MALFORMED.\n- A result is clean only with no finding and no PERMISSION, TOO_LARGE or MALFORMED error. Document how VANISHED counts.\n- Registering C-S1 in scripts/container_checks.py is NOT part of this slice: that file is on open branches.\n\nTests:\n- A fake proc root under tmp_path for parsing, the caps and every error branch.\n- A real child started through run_bounded (tests/unit/scaffold/test_hypothesis.py:148) whose argv and env carry the canaries. The env value must hold no NUL. The child sweeps its own pid with proc_sweep and prints only a JSON list of labels and locations.\n- Every planted canary is found in the right file; a no-canary child is clean for its pid.\n- Mutants (environ not read; NUL split skipped) turn the tests RED.\n\nAdd tests/security/test_faulthandler_sink.py:\n- A child under run_bounded puts every canary in function arguments, locals, an exception message and its environment.\n- It sets RLIMIT_CORE to 0 and writes faulthandler.dump_traceback(all_threads=True) and a fatal-signal dump to a file.\n- The sweep (needles and scanner) of that output finds nothing.\n- A positive control writes one canary to the same descriptor and is found.\n- State the limit that faulthandler prints file and function names.\n\nClose every pipe in finally (lesson 71). No busy spin and no production clock (lessons 3 and 5). Assert 'a finding for canary index i', never exact encoding sets. All tests are UNRUN-PENDING-LINUX.",
+    "plan_reference": ".cache/p17-design/PLAN.md:1263 (container check C-S1) and :1270-1279 (searched in '/proc/*/cmdline and environ' and 'faulthandler output'); r1a note: 'the faulthandler/supervisor sinks are not wired'",
+    "branch_name": "claude/p18-proc-sweep-r2c",
+    "owned_files": [
+     "src/trader/obs/proc_sweep.py",
+     "tests/security/test_proc_sweep.py",
+     "tests/security/test_faulthandler_sink.py"
+    ],
+    "new_files": [
+     "src/trader/obs/proc_sweep.py",
+     "tests/security/test_proc_sweep.py",
+     "tests/security/test_faulthandler_sink.py"
+    ],
+    "host_test_paths": [
+     "tests/security/test_proc_sweep.py",
+     "tests/security/test_faulthandler_sink.py"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p18-byte-sweep-r1b:src/trader/obs/byte_sweep.py (public API only)",
+     "src/trader/obs/sink_scanner.py:250-295 (scan_text, SecretFinding, SecretKind)",
+     "tests/unit/scaffold/test_hypothesis.py:148-175 (run_bounded: own session, kill the whole session at the bound)",
+     "origin/claude/p18-lane:tests/security/test_log_sink.py:430-631 (how r1a runs children through run_bounded and parses their output)",
+     "tests/security/test_secret_sinks.py:55-78 (CANARIES)",
+     "tests/architecture/test_import_contracts.py:220-260 (allowed and forbidden trader.obs imports) and tests/architecture/test_tripwires.py",
+     "AGENTS.md lessons 6, 67, 70, 71, 75, 80 and 81"
+    ]
+   },
+   {
+    "title": "FN15 bundle and image-layer sweep: archive members streamed without extraction",
+    "goal": "Branch from origin/claude/p18-byte-sweep-r1b at 143dab59a and run the pre-gate with --base 143dab59a. Merge into the lane after r2a.\n\nAdd src/trader/obs/archive_sweep.py, stdlib only and read-only:\n- It streams the members of tar archives (plain, gzip, bz2 and xz) and zip archives.\n- zstd goes through Python 3.14's compression.zstd only when it imports. When it does not, a zstd member is an explicit UNSUPPORTED_COMPRESSION error, never clean.\n- Each regular member is read through extractfile or ZipFile.open in chunks with an overlap of the longest needle minus one, and swept with r1b's CanaryNeedles and sweep_bytes.\n- It never extracts to disk and never uses extractall.\n- It recurses into nested archives (docker-save or OCI image tars whose layer blobs are compressed tars, and a zip inside a tar) up to a fixed depth.\n- It also sweeps member names and tar pax headers.\n- Symlinks, hardlinks and devices are reported, not followed. Absolute and '..' names are reported too.\n- Caps apply to member count, total and per-member uncompressed bytes, and compression ratio.\n- A finding carries the archive path, the member-path chain and the offset; never a value.\n- Errors use a closed set (UNREADABLE, TRUNCATED, CAP_EXCEEDED, UNSUPPORTED_COMPRESSION, NESTING_TOO_DEEP). A result is clean only with no finding, no error and no truncation.\n\nTests, in tests/security/test_archive_sweep.py:\n- Build synthetic archives in tmp_path with tarfile, zipfile, gzip, bz2 and lzma.\n- Cover a canary cut by a chunk boundary inside a member, a canary in a layer tar inside a gzip blob inside an image-style tar, a zip inside a tar, a canary in a member name and one in a pax header.\n- Cover each cap, links not followed, a corrupt gzip giving TRUNCATED, and the zstd branch asserted for whichever case the interpreter supports, with no skip.\n- Mutants (no nesting; no decompression) turn the positive tests RED.\n- An AST check proves the module is stdlib-only, read-only and has no extractall.\n- Assert 'a finding for canary index i', never exact encoding sets.\n\nAll tests are UNRUN-PENDING-LINUX.",
+    "plan_reference": ".cache/p17-design/PLAN.md:1270-1279 (FN15 searched in 'bundles and image layers'); FN21 :1353-1366 ('never extractall', size and ratio caps) as the house rule for archive handling",
+    "branch_name": "claude/p18-archive-sweep-r2d",
+    "owned_files": [
+     "src/trader/obs/archive_sweep.py",
+     "tests/security/test_archive_sweep.py"
+    ],
+    "new_files": [
+     "src/trader/obs/archive_sweep.py",
+     "tests/security/test_archive_sweep.py"
+    ],
+    "host_test_paths": [
+     "tests/security/test_archive_sweep.py"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p18-byte-sweep-r1b:src/trader/obs/byte_sweep.py (public API, plus the chunk-overlap and tail-slice rule; r1b fixed the negative-index tail bug with max(0, ...))",
+     "tests/architecture/rules/encoding.py:85-100 (tarfile./zipfile. are not text file opens; the explicit-encoding rule)",
+     "tests/architecture/test_import_contracts.py:220-260 and tests/architecture/test_tripwires.py",
+     "tests/security/test_secret_sinks.py:55-78 (CANARIES)",
+     "the Python 3.14 stdlib documentation for tarfile (extractfile, pax_headers, data filters), zipfile and compression.zstd"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

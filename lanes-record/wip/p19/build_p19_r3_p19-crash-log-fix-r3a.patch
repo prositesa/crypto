@@ -1,0 +1,82 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader/sys/power/private_record.py b/src/trader/sys/power/private_record.py
+index a4c860aa5..5e2301c5c 100644
+--- a/src/trader/sys/power/private_record.py
++++ b/src/trader/sys/power/private_record.py
+@@ -6,7 +6,9 @@ file created with O_CREAT|O_EXCL|O_NOFOLLOW and mode 0600; a full write; fsync o
+ identity rechecks of the directory, the target and the temporary file; ``os.replace``; fsync of
+ the directory. An fsync is never retried: a failed one is raised. The writer's own temporary
+ file is unlinked on every failure. One writer per record: a fresh writer removes the temporary
+-files an earlier killed writer of the same record left.
++files an earlier killed writer of the same record left. Those names are derived from the record
++name alone (``.<name>.<digits>.<digits>``), never supplied by a caller, so a writer can never
++match, and so never unlink, another record or another record's live temporary file.
+ 
+ The reader returns ``None`` only when the record is absent. Every other anomaly raises.
+ 
+@@ -43,25 +45,29 @@ def temp_name(name: str, pid: int, sequence: int) -> str:
+ 
+ @dataclass(frozen=True, slots=True)
+ class RecordSpec:
+-    """One record file: its plain name, the pattern of its temporary names, its size bound."""
++    """One record file: its plain name and its size bound.
++
++    The pattern of its temporary names is derived from the name, never taken from a caller.
++    """
+ 
+     name: str
+-    temp_pattern: re.Pattern[str]
+     max_bytes: int
+ 
+     def __post_init__(self) -> None:
+         if type(self.name) is not str or _PLAIN_NAME.fullmatch(self.name) is None:
+             raise ValueError("record name must be one plain lowercase file name")
+-        if type(self.temp_pattern) is not re.Pattern:
+-            raise TypeError("temp_pattern must be a compiled pattern")
+-        if (
+-            self.temp_pattern.fullmatch(temp_name(self.name, 1, 1)) is None
+-            or self.temp_pattern.fullmatch(self.name) is not None
+-        ):
+-            raise ValueError("temp_pattern must match the temporary names and not the record")
+         if type(self.max_bytes) is not int or not 0 < self.max_bytes <= 1024 * 1024:
+             raise ValueError("max_bytes must be a native integer in 1..1 MiB")
+ 
++    @property
++    def temp_pattern(self) -> re.Pattern[str]:
++        """Exactly ``.<name>.<digits>.<digits>``: no record name, no other record's temp names.
++
++        A record name never starts with a dot, and the last two dot-separated fields of a
++        temporary name are its digits, so the name it belongs to is the rest: one name only.
++        """
++        return re.compile(re.escape(f".{self.name}.") + "[0-9]+[.][0-9]+")
++
+ 
+ def _spec(value: object) -> RecordSpec:
+     if type(value) is not RecordSpec:
+@@ -184,8 +190,9 @@ class PrivateRecordWriter:
+     @staticmethod
+     def _remove_stale(fd: int, spec: RecordSpec) -> None:
+         """Remove what a killed writer left; a temporary name is never a directory of ours."""
++        pattern = spec.temp_pattern
+         for entry in sorted(os.listdir(fd)):
+-            if spec.temp_pattern.fullmatch(entry) is None:
++            if pattern.fullmatch(entry) is None:
+                 continue
+             if stat.S_ISDIR(os.stat(entry, dir_fd=fd, follow_symlinks=False).st_mode):
+                 raise PrivateRecordError("record temporary name is a directory")
+@@ -230,7 +237,14 @@ class PrivateRecordWriter:
+         return _read_at(fd, self._spec, os.geteuid())
+ 
+     def write(self, payload: bytes) -> None:
+-        """Replace the record durably, or raise and leave the previous record in place."""
++        """Replace the record durably, or raise.
++
++        A failure before ``os.replace`` (a refused write, a failed file fsync, a changed
++        directory, record or temporary file) raises and leaves the previous record in place.
++        A failed directory fsync comes after ``os.replace``: it raises, it is not retried, and
++        the NEW record is installed but not proven durable. The writer then tracks that new
++        record, so a later write goes on from it.
++        """
+         if type(payload) is not bytes:
+             raise TypeError("payload must be native bytes")
+         if len(payload) > self._spec.max_bytes:

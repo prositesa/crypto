@@ -10,12 +10,14 @@ source with one exact text replaced, compiled as a module of its own. The contro
 real module and is RED on each of its mutants (lesson 81; ``KERNEL_MUTANTS``, ``OWNER_MUTANTS``).
 
 The scenarios: every level and what it allows; each downgrade cause (QUOTA, SIGN_IN_NEEDED, ERROR,
-DISABLED, NOT_INSTALLED) applied at once; a rise refused before the hold and without the canary of
-its span; the local model alone with a Qwen and with a Llama model id; two accounts of one
-provider as one family; the API-key adapters ignored; the order of the rows; every ProviderId and
-ProviderFamily (Claude, Codex, Gemini/agy, Grok, Copilot, Kimi, Mistral/vibe and the local model);
-and the discussion engine (``debate.step``) ending NO_DECISION AI_UNAVAILABLE under AI_NONE and
-AI_LOCAL_ONLY with seat states taken from the same view.
+DISABLED, NOT_INSTALLED) applied at once; the user's ``brain.provider.disable`` (a BRAIN_ADMIN
+record and no book row) applied at once, a provider never enabled left out and a re-enable that
+waits for its own canary and hold; the required routable set; a rise refused before the hold and
+without the canary of its span; the local model alone with a Qwen and with a Llama model id; two
+accounts of one provider as one family; the API-key adapters ignored; the order of the rows; every
+ProviderId and ProviderFamily (Claude, Codex, Gemini/agy, Grok, Copilot, Kimi, Mistral/vibe and
+the local model); and the discussion engine (``debate.step``) ending NO_DECISION AI_UNAVAILABLE
+under AI_NONE and AI_LOCAL_ONLY with seat states taken from the same view.
 """
 
 from __future__ import annotations
@@ -53,6 +55,7 @@ from trader_domain.brain_catalog import (
     ProviderFamily,
     ProviderId,
     Role,
+    TermsStatus,
 )
 from trader_domain.brain_ensemble import (
     DEFAULT_ROUTING,
@@ -128,6 +131,8 @@ ECHO_SHA: Final = hashlib.sha256(ECHO.encode("utf-8")).hexdigest()
 PROMPT_SHA: Final = hashlib.sha256(b"aal canary prompt").hexdigest()
 ZERO_SHA: Final = "0" * 64
 ONE_SHA: Final = "1" * 64
+ALL: Final = frozenset(ProviderId)
+"""The caller's claim that every provider is routable: the journal alone then decides."""
 
 type Ready = Mapping[ProviderId, tuple[int, int | None]]
 
@@ -568,9 +573,10 @@ class Brains:
     def admin(
         self,
         verb: AdminVerb,
-        provider: ProviderId,
-        account: str,
+        provider: ProviderId | None,
+        account: str | None,
         reason: SwitchReason | None = None,
+        terms: TermsStatus | None = None,
     ) -> None:
         self.journal.append(
             BrainAdminRecord(
@@ -582,12 +588,23 @@ class Brains:
                 account_id=account,
                 before_sha256=ZERO_SHA,
                 after_sha256=ONE_SHA,
-                terms_status=None,
+                terms_status=terms,
                 switch_reason=reason,
                 code_chars=None,
             )
         )
         self.tick()
+
+    def enable(self, provider: ProviderId, account: str = ACCOUNT_A) -> None:
+        """brain.provider.enable as BrainAdmin journals it: the provider, the account in effect
+        and its terms chip (``_enable_terms``); synthetic, and the config's never-true rows stay
+        BrainAdmin's gate, not the owner's."""
+        self.admin(AdminVerb.PROVIDER_ENABLE, provider, account, terms=TermsStatus.ALLOWED)
+
+    def disable(self, provider: ProviderId | None) -> None:
+        """brain.provider.disable as BrainAdmin journals it: no account, no terms, no book row.
+        None names no provider (no writer makes one; the owner must still fail closed)."""
+        self.admin(AdminVerb.PROVIDER_DISABLE, provider, None)
 
     def last(self, provider: ProviderId, account: str | None) -> ProviderBookState | None:
         state: ProviderBookState | None = None
@@ -637,11 +654,19 @@ class Brains:
         return call.result.received_utc_ns
 
     def connect(
-        self, provider: ProviderId, account: str = ACCOUNT_A, model: str | None = None
+        self,
+        provider: ProviderId,
+        account: str = ACCOUNT_A,
+        model: str | None = None,
+        *,
+        enable: bool = True,
     ) -> int:
-        """Add and activate the account, then pass its canary (the receive time is returned)."""
+        """Add and activate the account, enable the provider (BrainAdmin enables only with an
+        account in effect), then pass its canary (the receive time is returned)."""
         self.admin(AdminVerb.ACCOUNT_ADD, provider, account)
         self.admin(AdminVerb.ACCOUNT_ACTIVATE, provider, account, SwitchReason.OTHER)
+        if enable:
+            self.enable(provider, account)
         return self.canary(provider, account, model)
 
     def owner(self, module: ModuleType) -> Any:
@@ -661,7 +686,7 @@ def brains(directory: Path) -> Iterator[Brains]:
 
 
 def ready_row(owner: Any, provider: ProviderId) -> Any:
-    return {row.provider_id: row for row in owner.readiness()}[provider]
+    return {row.provider_id: row for row in owner.readiness(routable=ALL)}[provider]
 
 
 # --- owner controls, each with its named mutants --------------------------------------------------
@@ -672,12 +697,12 @@ def every_brain_is_read_and_all_of_them_make_ai_full(o: ModuleType, directory: P
         received = {p: b.connect(p) for p in ProviderId if p not in API_KEY_PROVIDERS}
         b.tick(HOLD_NS)
         owner = b.owner(o)
-        found = owner.readiness()
+        found = owner.readiness(routable=ALL)
         expected = tuple(
             (p, True, received[p]) if p in received else (p, False, None) for p in ProviderId
         )
         listed = tuple((row.provider_id, row.ready, row.canary_ok_utc_ns) for row in found)
-        aal = owner.view()
+        aal = owner.view(routable=ALL)
     return bool(
         listed == expected
         and aal.level is AalLevel.AI_FULL
@@ -692,15 +717,15 @@ def each_downgrade_cause_applies_at_once(o: ModuleType, directory: Path) -> bool
         b.connect(P.CODEX_CLI)
         b.tick(HOLD_NS)
         owner = b.owner(o)
-        previous = owner.view()
+        previous = owner.view(routable=ALL)
         checks.append(previous.level is AalLevel.AI_FULL)
         for cause in CAUSES:
             b.move(P.CODEX_CLI, ACCOUNT_A, cause)
-            down = owner.view(previous)
+            down = owner.view(previous, routable=ALL)
             checks.append(down.level is AalLevel.AI_SINGLE and down.ready_families == {F.CLAUDE})
             b.canary(P.CODEX_CLI)
             b.tick(HOLD_NS)
-            previous = owner.view(down)
+            previous = owner.view(down, routable=ALL)
             checks.append(previous.level is AalLevel.AI_FULL)
     return all(checks)
 
@@ -712,25 +737,25 @@ def a_rise_waits_for_the_hold_and_needs_its_own_canary(o: ModuleType, directory:
         b.connect(P.CODEX_CLI)
         b.tick(HOLD_NS)
         owner = b.owner(o)
-        aal = owner.view()
+        aal = owner.view(routable=ALL)
         levels.append(aal.level)
         b.move(P.CODEX_CLI, ACCOUNT_A, S.QUOTA)
-        aal = owner.view(aal)
+        aal = owner.view(aal, routable=ALL)
         levels.append(aal.level)
         b.canary(P.CODEX_CLI)  # OK at t; the clock is now t + 1 s
         b.tick(HOLD_NS - 2 * NS)
-        aal = owner.view(aal)  # one second short of the hold
+        aal = owner.view(aal, routable=ALL)  # one second short of the hold
         levels.append(aal.level)
         b.tick(NS)
-        aal = owner.view(aal)
+        aal = owner.view(aal, routable=ALL)
         levels.append(aal.level)
         b.move(P.CODEX_CLI, ACCOUNT_A, S.QUOTA)
-        aal = owner.view(aal)
+        aal = owner.view(aal, routable=ALL)
         levels.append(aal.level)
         b.move(P.CODEX_CLI, ACCOUNT_A, S.CHECKING)
         b.move(P.CODEX_CLI, ACCOUNT_A, S.OK)  # READY again with no canary of this span
         b.tick(2 * HOLD_NS)
-        aal = owner.view(aal)
+        aal = owner.view(aal, routable=ALL)
         levels.append(aal.level)
         row = ready_row(owner, P.CODEX_CLI)
     single, full = AalLevel.AI_SINGLE, AalLevel.AI_FULL
@@ -748,7 +773,7 @@ def the_local_model_alone_is_local_only_qwen_or_llama(o: ModuleType, directory: 
             received = b.connect(P.OLLAMA, model=model)
             b.tick(HOLD_NS)
             owner = b.owner(o)
-            aal = owner.view()
+            aal = owner.view(routable=ALL)
             row = ready_row(owner, P.OLLAMA)
         checks.append(
             aal.level is AalLevel.AI_LOCAL_ONLY
@@ -771,40 +796,103 @@ def the_active_account_decides_and_two_accounts_are_one_family(
         b.canary(P.CLAUDE_CLI, ACCOUNT_B)
         b.tick(HOLD_NS)
         owner = b.owner(o)
-        aal = owner.view()  # two READY accounts of Claude: one family
+        aal = owner.view(routable=ALL)  # two READY accounts of Claude: one family
         levels.append(aal.level)
         families = aal.ready_families
         b.move(P.CLAUDE_CLI, ACCOUNT_A, S.QUOTA)
-        aal = owner.view(aal)  # the account in effect is down; B is READY but not in effect
+        aal = owner.view(aal, routable=ALL)  # the account in effect is down; B is not in effect
         levels.append(aal.level)
         b.admin(AdminVerb.ACCOUNT_ACTIVATE, P.CLAUDE_CLI, ACCOUNT_B, SwitchReason.BLOCKED)
-        aal = owner.view(aal)  # B is in effect since the switch: its hold starts there
+        aal = owner.view(aal, routable=ALL)  # B is in effect since the switch: the hold starts
         levels.append(aal.level)
         b.tick(HOLD_NS)
-        aal = owner.view(aal)
+        aal = owner.view(aal, routable=ALL)
         levels.append(aal.level)
         b.admin(AdminVerb.ACCOUNT_REMOVE, P.CLAUDE_CLI, ACCOUNT_B)
-        aal = owner.view(aal)  # a removed account never counts
+        aal = owner.view(aal, routable=ALL)  # a removed account never counts
         levels.append(aal.level)
     none, single = AalLevel.AI_NONE, AalLevel.AI_SINGLE
     return bool(levels == [single, none, none, single, none] and families == {F.CLAUDE})
 
 
-def the_routable_filter_only_takes_away(o: ModuleType, directory: Path) -> bool:
+def missing_keyword(call: Callable[[], object]) -> bool:
+    """True when ``call`` fails because a required argument is missing (a TypeError)."""
+    try:
+        call()
+    except TypeError:
+        return True
+    return False
+
+
+def the_routable_set_is_required_and_only_takes_away(o: ModuleType, directory: Path) -> bool:
+    """No routable set is never 'every provider': it is refused, and omitting it is an error."""
     with brains(directory / "journal") as b:
         b.connect(P.CLAUDE_CLI)
         b.connect(P.CODEX_CLI)
         b.tick(HOLD_NS)
         owner = b.owner(o)
-        given: tuple[frozenset[ProviderId] | None, ...] = (
-            None,
-            frozenset(ProviderId),
-            frozenset({P.CLAUDE_CLI}),
-            frozenset(),
-        )
+        given: tuple[frozenset[ProviderId], ...] = (ALL, frozenset({P.CLAUDE_CLI}), frozenset())
         levels = tuple(owner.view(routable=routable).level for routable in given)
+        codes = (
+            refused(lambda: owner.view(routable=None)),
+            refused(lambda: owner.readiness(routable=None)),
+        )
+        missing = (missing_keyword(owner.view), missing_keyword(owner.readiness))
     full, single = AalLevel.AI_FULL, AalLevel.AI_SINGLE
-    return levels == (full, full, single, AalLevel.AI_NONE)
+    return bool(
+        levels == (full, single, AalLevel.AI_NONE)
+        and codes == ("AAL_ROUTABLE_REFUSED",) * 2
+        and missing == (True, True)
+    )
+
+
+def the_users_disable_applies_at_once_and_a_re_enable_needs_its_own_canary(
+    o: ModuleType, directory: Path
+) -> bool:
+    """brain.provider.disable writes no book row, only its BRAIN_ADMIN record: Codex goes at once.
+    A provider the user never enabled does not count; a re-enable starts a new span that needs a
+    canary after it and the hold, also when the disable and the enable fall between two views; a
+    DISABLE that names no provider takes every provider away."""
+    levels: list[AalLevel] = []
+    with brains(directory / "journal") as b:
+        b.connect(P.CLAUDE_CLI)
+        b.connect(P.CODEX_CLI)
+        b.connect(P.AGY_CLI, enable=False)  # OK in the book, never enabled by the user
+        b.tick(HOLD_NS)
+        owner = b.owner(o)
+        aal = owner.view(routable=ALL)
+        levels.append(aal.level)
+        families = aal.ready_families
+        b.disable(P.CODEX_CLI)
+        aal = owner.view(aal, routable=ALL)  # the book still says OK
+        levels.append(aal.level)
+        off = ready_row(owner, P.CODEX_CLI)
+        b.enable(P.CODEX_CLI)
+        enabled_at = b.clock.now_utc_ns() - NS  # the record's time; admin() ticks after it
+        aal = owner.view(aal, routable=ALL)
+        levels.append(aal.level)
+        b.tick(2 * HOLD_NS)
+        aal = owner.view(aal, routable=ALL)  # two holds, but no canary after the enable
+        levels.append(aal.level)
+        back = ready_row(owner, P.CODEX_CLI)
+        b.canary(P.CODEX_CLI)
+        b.tick(HOLD_NS)
+        aal = owner.view(aal, routable=ALL)
+        levels.append(aal.level)
+        b.disable(P.CODEX_CLI)
+        b.enable(P.CODEX_CLI)
+        aal = owner.view(aal, routable=ALL)  # off and on again between two views
+        levels.append(aal.level)
+        b.disable(None)
+        aal = owner.view(aal, routable=ALL)
+        levels.append(aal.level)
+    full, single, none = AalLevel.AI_FULL, AalLevel.AI_SINGLE, AalLevel.AI_NONE
+    return bool(
+        levels == [full, single, single, single, full, single, none]
+        and families == {F.CLAUDE, FAMILY_OF[P.CODEX_CLI]}
+        and off.ready is False
+        and (back.ready, back.ready_since_utc_ns, back.canary_ok_utc_ns) == (True, enabled_at, None)
+    )
 
 
 def the_owner_needs_the_real_journal(o: ModuleType, directory: Path) -> bool:
@@ -830,16 +918,16 @@ def a_provider_wide_row_that_is_not_ready_blocks(o: ModuleType, directory: Path)
         b.connect(P.CODEX_CLI)
         b.tick(HOLD_NS)
         owner = b.owner(o)
-        aal = owner.view()
+        aal = owner.view(routable=ALL)
         levels.append(aal.level)
         b.move(P.CODEX_CLI, None, S.DISABLED)
-        aal = owner.view(aal)
+        aal = owner.view(aal, routable=ALL)
         levels.append(aal.level)
         b.move(P.CODEX_CLI, None, S.OK)
-        aal = owner.view(aal)  # READY again provider-wide: the hold starts there
+        aal = owner.view(aal, routable=ALL)  # READY again provider-wide: the hold starts there
         levels.append(aal.level)
         b.tick(HOLD_NS)
-        aal = owner.view(aal)
+        aal = owner.view(aal, routable=ALL)
         levels.append(aal.level)
     full, single = AalLevel.AI_FULL, AalLevel.AI_SINGLE
     return levels == [full, single, single, full]
@@ -860,7 +948,11 @@ class Mutant:
 
 _EXTERNAL = "external = _families(families) - {ProviderFamily.LOCAL}"
 _ELIGIBLE = "if as_of - since >= hold_ns and row.canary_ok_utc_ns is not None:"
-_SINCE = "ready_since = max(opening.at_utc_ns, effective, provider_since)"
+_SINCE = "ready_since = max(opening.at_utc_ns, effective, provider_since, enabled_utc_ns)"
+_CANARY_AFTER_ENABLE = (
+    "canary = None if position < enable_position else self._canary(position, provider, account)"
+)
+_ROUTABLE_CHECK = "    if type(value) is not frozenset or any("
 
 KERNEL_MUTANTS: Final = (
     Mutant(
@@ -1046,7 +1138,7 @@ OWNER_MUTANTS: Final = (
         "the switch time is ignored",
         the_active_account_decides_and_two_accounts_are_one_family,
         _SINCE,
-        "ready_since = max(opening.at_utc_ns, provider_since)",
+        "ready_since = max(opening.at_utc_ns, provider_since, enabled_utc_ns)",
     ),
     Mutant(
         "a removed account still counts",
@@ -1056,9 +1148,52 @@ OWNER_MUTANTS: Final = (
     ),
     Mutant(
         "the routable filter is ignored",
-        the_routable_filter_only_takes_away,
-        "if routable is not None and provider not in routable:",
+        the_routable_set_is_required_and_only_takes_away,
+        "if provider not in routable:",
         "if False:",
+    ),
+    Mutant(
+        "a missing routable set reads as every provider routable",
+        the_routable_set_is_required_and_only_takes_away,
+        _ROUTABLE_CHECK,
+        "    if value is None:\n        return frozenset(ProviderId)\n" + _ROUTABLE_CHECK,
+    ),
+    Mutant(
+        "the routable set has a default again",
+        the_routable_set_is_required_and_only_takes_away,
+        "def view(self, previous: AalView | None = None, *, routable: frozenset[ProviderId])",
+        "def view(self, previous: AalView | None = None, *, "
+        "routable: frozenset[ProviderId] | None = None)",
+    ),
+    Mutant(
+        "the user's disable is ignored: the earlier enable stays in effect",
+        the_users_disable_applies_at_once_and_a_re_enable_needs_its_own_canary,
+        "switches[provider] = on",
+        "switches[provider] = on or switches.get(provider)",
+    ),
+    Mutant(
+        "a provider never enabled counts from the start of the journal",
+        the_users_disable_applies_at_once_and_a_re_enable_needs_its_own_canary,
+        "enabled = self._enabled.get(provider)",
+        "enabled = self._enabled.get(provider, (-1, 0))",
+    ),
+    Mutant(
+        "a canary from before the enable still counts",
+        the_users_disable_applies_at_once_and_a_re_enable_needs_its_own_canary,
+        _CANARY_AFTER_ENABLE,
+        "canary = self._canary(position, provider, account)",
+    ),
+    Mutant(
+        "the enable time does not restart the hold",
+        the_users_disable_applies_at_once_and_a_re_enable_needs_its_own_canary,
+        _SINCE,
+        "ready_since = max(opening.at_utc_ns, effective, provider_since)",
+    ),
+    Mutant(
+        "a disable that names no provider is ignored",
+        the_users_disable_applies_at_once_and_a_re_enable_needs_its_own_canary,
+        "named = tuple(ProviderId) if record.provider_id is None else (record.provider_id,)",
+        "named = () if record.provider_id is None else (record.provider_id,)",
     ),
     Mutant(
         "a subclass of the journal is accepted",
@@ -1079,7 +1214,8 @@ OWNER_CONTROLS: Final = (
     a_rise_waits_for_the_hold_and_needs_its_own_canary,
     the_local_model_alone_is_local_only_qwen_or_llama,
     the_active_account_decides_and_two_accounts_are_one_family,
-    the_routable_filter_only_takes_away,
+    the_routable_set_is_required_and_only_takes_away,
+    the_users_disable_applies_at_once_and_a_re_enable_needs_its_own_canary,
     the_owner_needs_the_real_journal,
     a_provider_wide_row_that_is_not_ready_blocks,
 )
@@ -1144,7 +1280,7 @@ def test_an_unchanged_recompiled_kernel_holds_every_control() -> None:
 
 def test_an_unchanged_recompiled_owner_holds_every_control(tmp_path: Path) -> None:
     pytest.importorskip("fcntl")
-    same = Mutant("none", the_routable_filter_only_takes_away, _SINCE, _SINCE)
+    same = Mutant("none", the_routable_set_is_required_and_only_takes_away, _SINCE, _SINCE)
     module = mutated(OWNER_SOURCE, same, "aal_owner_same")
     held_controls = [
         control(module, private_directory(tmp_path / f"run{index}"))
@@ -1163,8 +1299,8 @@ def test_a_view_reads_the_journal_and_writes_nothing(tmp_path: Path) -> None:
         b.tick(HOLD_NS)
         before = b.journal.replay()
         owner = availability.AvailabilityBook(b.journal, b.clock)
-        aal = owner.view()
-        found = owner.readiness()
+        aal = owner.view(routable=ALL)
+        found = owner.readiness(routable=ALL)
         assert b.journal.replay() == before
         assert aal.as_of_utc_ns == b.clock.now_utc_ns()
         assert aal.level is AalLevel.AI_SINGLE
@@ -1177,21 +1313,21 @@ def test_a_closed_journal_is_a_typed_refusal(tmp_path: Path) -> None:
         owner = availability.AvailabilityBook(b.journal, b.clock)
         b.journal.close()
         with pytest.raises(AvailabilityRefusedError, match=r"^AAL_JOURNAL_BROKEN$"):
-            owner.view()
+            owner.view(routable=ALL)
         with pytest.raises(AvailabilityRefusedError, match=r"^AAL_JOURNAL_BROKEN$"):
-            owner.readiness()
+            owner.readiness(routable=ALL)
 
 
 def test_a_malformed_routable_set_or_clock_is_a_typed_refusal(tmp_path: Path) -> None:
     pytest.importorskip("fcntl")
     with brains(tmp_path / "journal") as b:
         owner = availability.AvailabilityBook(b.journal, b.clock)
-        for routable in ({P.CLAUDE_CLI}, frozenset({"claude_cli"}), (P.CLAUDE_CLI,)):
+        for routable in (None, {P.CLAUDE_CLI}, frozenset({"claude_cli"}), (P.CLAUDE_CLI,)):
             with pytest.raises(AvailabilityRefusedError, match=r"^AAL_ROUTABLE_REFUSED$"):
                 owner.view(routable=routable)  # type: ignore[arg-type]
         early = availability.AvailabilityBook(b.journal, ManualClock(-1))
         with pytest.raises(AvailabilityRefusedError, match=r"^AAL_TIME_REFUSED$"):
-            early.view()
+            early.view(routable=ALL)
 
 
 # --- the modules' edges ---------------------------------------------------------------------------

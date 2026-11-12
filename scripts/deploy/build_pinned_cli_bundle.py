@@ -7,6 +7,19 @@ approved download pins (.cache/ai-tools/install-ai-tools.sh, CODEX/COPILOT/KIMI 
 Copilot have no approved binary pin: their single member is fixed transitively by the archive
 pin, and the bundle records the measured binary size and SHA256.
 
+Single producer: this is the one B10 producer for kimi_cli, codex_cli and copilot_cli, with
+artifact_format tar.gz-single-member. A second producer of the same Codex and Copilot bundles
+(scripts/deploy/build_codex_copilot_bundle.py, artifact_format tar.gz-single-elf) was retired:
+the same pinned input gave two different manifests and two tar_sha256 identities, which breaks
+the B10 acceptance "the bundle builds twice with the same sha256" and would hand the held
+cli-install consumer two formats. Its controls that had no equivalent here were ported to
+tests/unit/deploy/test_build_pinned_cli_bundle.py; its bytes stay in the Git history and on the
+branch claude/p08-codex-copilot-bundle-r5a. Its member pins, Codex 254866040 bytes, sha256
+071cbe8d821cf1b02b6d8ba6c8b7991b228fcb8519dcb68a37d31222bb8cabe5, and Copilot 180095744 bytes,
+sha256 6403d0ba6c55f888dc7c745597373da690f041c94e4691b3894ce70fa27cde7a, equal the binaries
+measured in the pinned archives for this builder (commit ad4c6d189). The archive pins fix those
+bytes already and no control needs a second pin, so the rows keep no binary pin.
+
 The archive is inspected from one immutable snapshot, never extracted or executed: exactly one
 gzip member and nothing after it; one USTAR/GNU header naming the pinned member as a regular
 0755 file; ELF64 little-endian AArch64 content of exactly the declared size; zero padding; at
@@ -28,7 +41,9 @@ whose deflate bytes depend on the host zlib build.
 Open bindings: the codex_cli row matches brain_specs.CODEX_SPEC and the packaged deciders.toml
 codex_cli profile. Kimi and Copilot have no ProviderSpec in trader_domain/brain_specs.py and no
 deciders.toml profile on this base; those files change on open codex/p5-* branches, so both
-bindings stay OPEN here and none is invented.
+bindings stay OPEN here and none is invented. The Copilot control ported with the retired
+producer (test_copilot_binding_stays_open_until_reviewed) fails when a Copilot spec or decider
+profile appears, so that binding is reviewed against the copilot_cli row then.
 """
 
 import argparse

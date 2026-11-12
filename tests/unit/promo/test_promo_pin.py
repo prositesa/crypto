@@ -6,6 +6,8 @@ a test RED. Every control runs its subject on a concrete input; its docstring na
 the subject that turns it RED.
 """
 
+import importlib
+import importlib.util
 from decimal import Decimal
 from itertools import pairwise
 
@@ -14,9 +16,12 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from trader_domain.promo_pin import (
+    MEMBER_REQUIRED,
     NOT_REQUIRED,
+    NOWORSE_MARGIN_KEY,
     NS_PER_SECOND,
     REGISTER,
+    STAGES,
     DemotionPin,
     Direction,
     LoosenWhen,
@@ -93,11 +98,8 @@ RISES_CRITERIA = (
         for g in GATES
         for s in ("max_drawdown_fraction", "max_slippage_model_error", "max_unresolved_incidents")
     ),
-    "promo.gate.vs_champion.noworse_metrics.drawdown",
-    "promo.gate.vs_champion.noworse_metrics.tail_cvar",
-    "promo.gate.vs_champion.noworse_metrics.fee_slippage_drag",
-    "promo.gate.vs_champion.noworse_metrics.stability",
-    "promo.gate.vs_champion.noworse_metrics.regime_robustness",
+    # 8.3 gives the no-worse veto ONE margin ("at margin 0.10 relative"), register row 2
+    "promo.gate.vs_champion.noworse_metrics",
     "promo.gate.lab_to_paper.require.mc_drawdown_pctl_fraction",
     "promo.gate.lab_to_paper.require.baseline_p",
     "promo.gate.lab_to_paper.require.pbo_max",
@@ -119,12 +121,20 @@ CHOICES: dict[str, tuple[str, str]] = {
     },
     "promo.demote.open_positions_policy": ("FLATTEN_AFTER", "MANAGE_ONLY"),
 }
+# The members of noworse_metrics (8.3): REQUIRED, or waived / removed (register row 9: LOOSEN).
+MEMBERS = (
+    "promo.gate.vs_champion.noworse_metrics.drawdown",
+    "promo.gate.vs_champion.noworse_metrics.tail_cvar",
+    "promo.gate.vs_champion.noworse_metrics.fee_slippage_drag",
+    "promo.gate.vs_champion.noworse_metrics.stability",
+    "promo.gate.vs_champion.noworse_metrics.regime_robustness",
+)
 FALLS_KEYS = (*FALLS_PLAIN, *FALLS_CRITERIA)
 RISES_KEYS = (*RISES_PLAIN, *RISES_CRITERIA)
 NUMERIC_KEYS = (*FALLS_KEYS, *RISES_KEYS)
-CRITERIA = (*FALLS_CRITERIA, *RISES_CRITERIA)
+CRITERIA = (*FALLS_CRITERIA, *RISES_CRITERIA, *MEMBERS)
 NOT_WAIVABLE = (*FALLS_PLAIN, *RISES_PLAIN, *CHOICES)
-ALL_KEYS = (*NUMERIC_KEYS, *CHOICES)
+ALL_KEYS = (*NUMERIC_KEYS, *CHOICES, *MEMBERS)
 
 NUMBERS = st.decimals(min_value=-1000, max_value=1000, places=4)
 UNKNOWN_KEYS = st.text(min_size=1, max_size=30).filter(lambda key: key not in REGISTER)
@@ -143,6 +153,7 @@ def policy_p1() -> dict[str, PolicyValue]:
     """A complete policy: every key of the register with a tight value."""
     policy: dict[str, PolicyValue] = dict.fromkeys(NUMERIC_KEYS, Decimal(10))
     policy.update({key: choice[0] for key, choice in CHOICES.items()})
+    policy.update(dict.fromkeys(MEMBERS, MEMBER_REQUIRED))
     policy[COOLDOWN] = Decimal(HORIZON_S)
     policy[DWELL_PAPER] = Decimal(604_800)
     return policy
@@ -169,6 +180,9 @@ def test_every_key_of_8_3_and_8_5_has_exactly_its_register_row() -> None:
     for key, choice in CHOICES.items():
         assert REGISTER[key].loosen_when is LoosenWhen.ORDERED, key
         assert REGISTER[key].order == choice, key
+    for key in MEMBERS:
+        assert REGISTER[key].loosen_when is LoosenWhen.ORDERED, key
+        assert REGISTER[key].order == (MEMBER_REQUIRED,), key
     assert {key for key, row in REGISTER.items() if row.waivable} == set(CRITERIA)
 
 
@@ -190,9 +204,13 @@ def test_a_numeric_key_loosens_one_way_and_tightens_the_other(
 @pytest.mark.parametrize("key", ALL_KEYS)
 def test_equal_values_are_neutral_on_every_register_key(key: str) -> None:
     """Mutant: ``direction`` returns LOOSEN when the ranks are equal."""
-    value: PolicyValue = CHOICES[key][0] if key in CHOICES else Decimal("0.5")
+    value: PolicyValue = Decimal("0.5")
+    if key in CHOICES:
+        value = CHOICES[key][0]
+    elif key in MEMBERS:
+        value = MEMBER_REQUIRED
     assert direction(key, value, value) is Direction.NEUTRAL
-    if key not in CHOICES:
+    if isinstance(value, Decimal):
         assert direction(key, Decimal("0.5"), Decimal("0.50")) is Direction.NEUTRAL
 
 
@@ -241,10 +259,68 @@ def test_an_ordered_choice_loosens_towards_its_last_member(key: str) -> None:
         direction(key, Decimal(1), tight)
 
 
+@pytest.mark.parametrize("key", MEMBERS)
+def test_a_noworse_member_loosens_when_waived_or_removed_and_holds_only_required(key: str) -> None:
+    """Register row 9. Mutant: a member row built as RISES with a numeric margin (the earlier
+    per-member margin shape), which refuses ``REQUIRED`` as not a number.
+    """
+    assert direction(key, MEMBER_REQUIRED, NOT_REQUIRED) is Direction.LOOSEN
+    assert direction(key, MEMBER_REQUIRED, None) is Direction.LOOSEN
+    assert direction(key, None, MEMBER_REQUIRED) is Direction.TIGHTEN
+    assert direction(key, MEMBER_REQUIRED, MEMBER_REQUIRED) is Direction.NEUTRAL
+    with pytest.raises(ValueError, match="is not one of"):
+        direction(key, MEMBER_REQUIRED, "OPTIONAL")
+    with pytest.raises(ValueError, match="is not one of"):
+        direction(key, Decimal("0.10"), MEMBER_REQUIRED)
+
+
+def test_the_noworse_margin_is_one_key_that_loosens_when_it_rises() -> None:
+    """8.3 "at margin 0.10 relative". Mutant: the single margin row deleted (any change of the
+    key the gate kernel reads would then be an unregistered LOOSEN, a tightening included).
+    """
+    assert NOWORSE_MARGIN_KEY == "promo.gate.vs_champion.noworse_metrics"
+    assert direction(NOWORSE_MARGIN_KEY, Decimal("0.10"), Decimal("0.05")) is Direction.TIGHTEN
+    assert direction(NOWORSE_MARGIN_KEY, Decimal("0.10"), Decimal("0.20")) is Direction.LOOSEN
+    tightened = {**policy_p1(), NOWORSE_MARGIN_KEY: Decimal(9)}
+    assert classify_policy_change(policy_p1(), tightened) is PolicyChange.TIGHTEN
+
+
+# The policy keys the sibling gate kernel (slice r1a, ``trader_domain.promo_gate.POLICY_KEYS``)
+# reads, transcribed from its source at origin/claude/p16-verdict-kernel-r1a.
+GATE_KERNEL_KEYS = (
+    "promo.gate.vs_champion.noworse_metrics",
+    "promo.gate.vs_champion.min_improvement",
+    "promo.tail_q",
+    "promo.max_concurrent_challengers",
+    "promo.ci_level",
+    "promo.require_user_approval",
+)
+# No row in LR 8.3, 8.5 or the LR-32 register (section 9: under UD-17 there is no human approval
+# step). Until the document gives it a row, it stays unregistered: fail-safe LOOSEN on any change.
+UNREGISTERED_GATE_KERNEL_KEYS = ("promo.require_user_approval",)
+
+
+def test_every_documented_key_the_gate_kernel_reads_has_a_register_row() -> None:
+    """Cross-slice control. Mutant: the single margin row removed, or the kernel adding a key
+    that has no row here (the equality with ``POLICY_KEYS`` turns RED once both slices are on
+    one head).
+    """
+    if importlib.util.find_spec("trader_domain.promo_gate") is not None:
+        gate = importlib.import_module("trader_domain.promo_gate")
+        assert tuple(gate.POLICY_KEYS) == GATE_KERNEL_KEYS
+    for key in GATE_KERNEL_KEYS:
+        if key in UNREGISTERED_GATE_KERNEL_KEYS:
+            assert key not in REGISTER, key
+            assert direction(key, "ON", "OFF") is Direction.LOOSEN
+            assert direction(key, "OFF", "ON") is Direction.LOOSEN
+        else:
+            assert key in REGISTER, key
+
+
 @pytest.mark.parametrize("key", CRITERIA)
 def test_waiving_or_removing_a_criterion_is_a_loosen(key: str) -> None:
     """Mutant: ``direction`` returns TIGHTEN when only the new value is waived."""
-    value = Decimal("0.25")
+    value: PolicyValue = MEMBER_REQUIRED if key in MEMBERS else Decimal("0.25")
     assert direction(key, value, NOT_REQUIRED) is Direction.LOOSEN
     assert direction(key, value, None) is Direction.LOOSEN
     assert direction(key, NOT_REQUIRED, value) is Direction.TIGHTEN
@@ -300,6 +376,8 @@ def moved(base: dict[str, PolicyValue], moves: dict[str, str]) -> dict[str, Poli
         old = base[key]
         if isinstance(old, Decimal):
             new[key] = looser(key, old) if move == "LOOSEN" else tighter(key, old)
+        elif key in MEMBERS:
+            new[key] = NOT_REQUIRED if move == "LOOSEN" else MEMBER_REQUIRED
         else:
             tight, loose = CHOICES[key]
             new[key] = loose if move == "LOOSEN" else tight
@@ -324,6 +402,8 @@ def test_a_policy_is_classed_from_the_directions_of_its_keys(moves: dict[str, st
             tight, _ = CHOICES[key]
             # a choice has two members: from the tight one it can only loosen, and the reverse
             real[key] = "LOOSEN" if old[key] == tight else "TIGHTEN"
+        elif key in MEMBERS:
+            real[key] = "LOOSEN"  # every member starts REQUIRED: it can only be waived
         else:
             real[key] = move
     new = moved(old, real)
@@ -421,13 +501,33 @@ def test_the_horizon_is_the_larger_of_cooldown_and_dwell_of_the_pinned_policy() 
         assert effective_values(current, pin, pin.horizon_ns + 1).pins_used == ()
 
 
-@pytest.mark.parametrize("stage", ["LAB", "OBSERVE", "FULL_LIVE", "OFF"])
+@pytest.mark.parametrize("stage", ["LAB", "OBSERVE", "FULL_LIVE"])
 def test_a_stage_without_a_dwell_key_has_dwell_zero(stage: str) -> None:
     """Mutant: the dwell of PAPER is used for every stage entered."""
     pinned = policy_p1()
     pinned[COOLDOWN] = Decimal(100)
     pin = demotion_pin("P1", pinned, T_DEMOTE_NS, stage)
     assert pin.horizon_ns == T_DEMOTE_NS + 100 * NS_PER_SECOND
+
+
+def test_the_stages_are_the_closed_set_of_the_rung_order() -> None:
+    """Mutant: a stage dropped from or added to ``STAGES``."""
+    assert STAGES == ("LAB", "OBSERVE", "PAPER", "SHADOW", "CONTROLLED_LIVE", "FULL_LIVE")
+
+
+@pytest.mark.parametrize("stage", ["Paper", "paper", "PAPER ", "OFF", "RETIRED", ""])
+def test_an_unknown_stage_entered_is_refused_and_never_shortens_the_horizon(stage: str) -> None:
+    """Measured defect: with cooldown 100 and PAPER dwell 1000, ``'Paper'`` gave a 100 s horizon
+    against 1000 s for ``'PAPER'`` (a LOOSEN). Mutant: the old fallback
+    ``dwell_ns = ... if dwell_key in REGISTER else 0`` without the ``STAGES`` check.
+    """
+    pinned = policy_p1()
+    pinned[COOLDOWN] = Decimal(100)
+    pinned[DWELL_PAPER] = Decimal(1000)
+    known = demotion_pin("P1", pinned, T_DEMOTE_NS, "PAPER")
+    assert known.horizon_ns == T_DEMOTE_NS + 1000 * NS_PER_SECOND
+    with pytest.raises(ValueError, match="is not one of"):
+        demotion_pin("P1", pinned, T_DEMOTE_NS, stage)
 
 
 def test_the_dwell_of_the_stage_entered_is_the_one_read() -> None:

@@ -7,10 +7,14 @@ module's table); it is read row by row from ``docs/LEARNING_RESEARCH.md`` 8.3, 8
 register.
 
 * A policy is a flat mapping ``key -> Decimal | str``. Set-valued keys of the document are written
-  as one key per member: ``promo.gate.lab_to_paper.require.<item>`` holds the item's bound and
-  ``promo.gate.vs_champion.noworse_metrics.<metric>`` holds that metric's margin. A string value
-  is ``NOT_REQUIRED`` (the LR-25 waiver) or the member of an ordered choice (a demotion action,
-  the open-positions policy).
+  as one key per member: ``promo.gate.lab_to_paper.require.<item>`` holds the item's bound. The
+  no-worse veto has ONE margin, ``promo.gate.vs_champion.noworse_metrics`` (8.3: "at margin 0.10
+  relative"; register row 2: "the margin of ... noworse_metrics"), the key the gate kernel reads,
+  and its membership is one key per metric, ``promo.gate.vs_champion.noworse_metrics.<metric>``,
+  whose value is ``REQUIRED`` or ``NOT_REQUIRED`` (register row 9: a member that becomes
+  NOT_REQUIRED or is removed is a LOOSEN). A string value is ``NOT_REQUIRED`` (the LR-25 waiver),
+  ``REQUIRED`` (a member in the set) or the member of an ordered choice (a demotion action, the
+  open-positions policy).
 * ``REGISTER`` gives every key its ``loosen_direction``: RISES (LOOSEN when the value rises),
   FALLS (LOOSEN when it falls; for ``min_expectancy_lcb_R`` and ``min_improvement`` falling
   includes becoming more negative, which is the ordinary order of ``Decimal``) or ORDERED (a
@@ -28,8 +32,10 @@ register.
   TIGHTEN, LOOSEN or MIXED from the per-key directions.
 * ``demotion_pin`` stores the policy values in force at a DEMOTE verdict with the horizon
   ``t_demote + max(C, D)``: C is ``promo.cooldown_s.after_demotion`` and D is
-  ``promo.min_dwell_s.<stage entered>`` (0 for a stage without a dwell key), both read from the
-  PINNED policy. ``effective_values`` returns, per key, the tighter of the current value and the
+  ``promo.min_dwell_s.<stage entered>`` (0 for a known stage without a dwell key), both read from
+  the PINNED policy. The stage entered is one of the closed set ``STAGES``; any other name (a
+  wrong case such as ``Paper`` included) is refused, so a misspelt stage can never shorten the
+  horizon. ``effective_values`` returns, per key, the tighter of the current value and the
   pinned ones while ``now_ns <= horizon``, with the sorted keys a pin overrode; a key absent from
   a pinned policy keeps the current value and an unregistered key keeps its pinned value. A second
   demotion inside the horizon joins the first pin: both apply until the latest of their horizons.
@@ -49,9 +55,12 @@ __all__ = [
     "COOLDOWN_KEY",
     "DWELL_KEY_PREFIX",
     "EVAL_INTERVAL_KEY",
+    "MEMBER_REQUIRED",
     "NOT_REQUIRED",
+    "NOWORSE_MARGIN_KEY",
     "NS_PER_SECOND",
     "REGISTER",
+    "STAGES",
     "DemotionPin",
     "Direction",
     "EffectiveValues",
@@ -70,13 +79,17 @@ __all__ = [
 ]
 
 PolicyValue = Decimal | str
-"""A policy value: an exact number, ``NOT_REQUIRED`` or the member of an ordered choice."""
+"""A policy value: an exact number, ``NOT_REQUIRED``, ``REQUIRED`` or an ordered choice."""
 
 NOT_REQUIRED: Final = "NOT_REQUIRED"
 NS_PER_SECOND: Final = 1_000_000_000
 COOLDOWN_KEY: Final = "promo.cooldown_s.after_demotion"
 DWELL_KEY_PREFIX: Final = "promo.min_dwell_s."
 EVAL_INTERVAL_KEY: Final = "promo.eval_interval_s"
+NOWORSE_MARGIN_KEY: Final = "promo.gate.vs_champion.noworse_metrics"
+MEMBER_REQUIRED: Final = "REQUIRED"
+STAGES: Final = ("LAB", "OBSERVE", "PAPER", "SHADOW", "CONTROLLED_LIVE", "FULL_LIVE")
+"""The closed set of stages a version can hold (LR 8.3 rung order, GL D-06/D-07)."""
 
 
 class Direction(StrEnum):
@@ -163,6 +176,7 @@ _FALLS_CRITERION: Final = RegisterRow(LoosenWhen.FALLS, waivable=True)
 _RISES_CRITERION: Final = RegisterRow(LoosenWhen.RISES, waivable=True)
 _ACTION: Final = RegisterRow(LoosenWhen.ORDERED, order=("PAPER", "ONE_RUNG"))
 _OPEN_POSITIONS: Final = RegisterRow(LoosenWhen.ORDERED, order=("FLATTEN_AFTER", "MANAGE_ONLY"))
+_MEMBER: Final = RegisterRow(LoosenWhen.ORDERED, waivable=True, order=(MEMBER_REQUIRED,))
 
 
 def _build_register() -> dict[str, RegisterRow]:
@@ -186,8 +200,7 @@ def _build_register() -> dict[str, RegisterRow]:
         rows[f"promo.gate.{gate}.max_drawdown_fraction"] = _RISES_CRITERION
         rows[f"promo.gate.{gate}.max_slippage_model_error"] = _RISES_CRITERION
         rows[f"promo.gate.{gate}.max_unresolved_incidents"] = _RISES_CRITERION
-    for metric in _NOWORSE_METRICS:
-        rows[f"promo.gate.vs_champion.noworse_metrics.{metric}"] = _RISES_CRITERION
+    rows[NOWORSE_MARGIN_KEY] = _RISES_CRITERION  # the one margin of the no-worse veto
     rows["promo.tail_q"] = _RISES  # LR-A9: a larger quantile sees less of the tail
     rows["promo.max_concurrent_challengers"] = _RISES
     for tier in _LIVE_TIERS:
@@ -219,6 +232,9 @@ def _build_register() -> dict[str, RegisterRow]:
     for trigger in _DEMOTE_TRIGGERS:
         rows[f"promo.demote.{trigger}.action"] = _ACTION
     rows["promo.demote.open_positions_policy"] = _OPEN_POSITIONS
+    # Register row 9: a noworse_metrics member LOOSENs when it becomes NOT_REQUIRED or is removed.
+    for metric in _NOWORSE_METRICS:
+        rows[f"{NOWORSE_MARGIN_KEY}.{metric}"] = _MEMBER
     return rows
 
 
@@ -365,10 +381,11 @@ def demotion_pin(
     """The pin of a DEMOTE verdict at ``demoted_at_ns`` into ``stage_entered``.
 
     Cooldown and dwell are read from ``pinned_values`` (the ACTIVE policy at the verdict), never
-    from a later policy. A stage without a dwell key in the register has dwell 0.
+    from a later policy. ``stage_entered`` is one of ``STAGES`` (anything else is refused); a
+    known stage without a dwell key in the register has dwell 0.
     """
-    if not stage_entered:
-        raise ValueError("the stage entered must be named")
+    if stage_entered not in STAGES:
+        raise ValueError(f"the stage entered {stage_entered!r} is not one of {STAGES}")
     cooldown_ns = _seconds_ns(COOLDOWN_KEY, pinned_values)
     dwell_key = f"{DWELL_KEY_PREFIX}{stage_entered}"
     dwell_ns = _seconds_ns(dwell_key, pinned_values) if dwell_key in REGISTER else 0

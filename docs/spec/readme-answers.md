@@ -1989,3 +1989,7 @@ Claude asked: add Codex (ChatGPT) and Copilot to the Phase 8 lane now, and does 
 ## 2026-11-12 - At 99% the user applies a free quota reset; lanes keep running
 
 The user said: «عندي ريسيت مجاني لاتخاف قلس استعمله على ٩٩٪». Decision RESET-AT-99-20261112, refining ALERT99-20261112: when the weekly all-models window reaches 99%, Claude alerts the user (push notification and message) and does NOT stop the agent lanes; the user applies his free reset. Claude still refreshes the full record in HANDOFF at that moment, as a record and not a handover.
+
+## 2026-11-12 - At 98% Claude hands everything to Codex and stops
+
+The user said: «لما توصل ٩٨٪ سلم كل شي سويته لكوديكس ووقف كل شي وصلت له». Decision HANDOVER-AT-98-20261112, for the weekly all-models window; it supersedes RESET-AT-99-20261112 and ends NO-HANDOVER-NOW-20261112 at that point. Until 98% Claude keeps working at full speed. When the window reaches 98%, Claude hands over to Codex everything it did, in ONE handover entry in docs/HANDOFF.md: every phase lane and its branches, the PRIMARY receiver branch with its six shared-file leases, every design round, every measurement with its receipt, the open questions, and the exact next step of each item. Claude then pushes what is finished, stops every agent workflow, Docker leg and background job it runs, and stops. Codex continues from that entry and reuses every recorded check.

@@ -783,5 +783,41 @@
    "M13 mutant RED count is not measured: the Linux leg must run tests/unit/domain/test_paper_feed_plan.py with is_empty changed to `return not self.subscribe` (expected RED: exactly the 2 touched tests), plus the unmutated focused leg (tests/architecture tests/unit/domain/test_paper_feed_plan.py), expected GREEN.",
    "The local branch claude/p13-feed-plan-r2a is still checked out in worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-8, now one commit behind origin (45046c28c vs a2e99a9ef). I did not touch it."
   ]
+ },
+ "rereview:p13:r2:p13-feed-plan-r2a": {
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/paper_feed_plan.py",
+    "issue": "The module models depth and aggTrade as one connection, but they run on two. In the real route table (src/trader/adapters/binance/stream_names.py ROUTE_RULES) DEPTH is on StreamRoute.PUBLIC. The BT17 plan (PLAN.md, BT17 Files) puts <symbol>@aggTrade on the MARKET route. So the two kinds of one symbol never share a connection or a control frame. The module still chunks interleaved pairs: (sym, DEPTH_100MS), (sym, AGG_TRADE), and so on. Its docstring (line 26) says chunk_control_params splits 'the pairs of one diff' into control frames, and test_full_ceiling_plan_chunks_into_eighteen_frames chunks plan.pairs into 18 frames that mix both kinds. A frame like that cannot go to one connection. The LIVE evidence in ROUTE_RULES says a name on the wrong route is acknowledged and silent, so the paper feed would lose aggTrade (or depth) without any error. This is the failure class stream_names exists to prevent ('never a name that the exchange would acknowledge and ignore'). The same model also makes PER_CONNECTION_STREAM_CAP / MAX_SYMBOLS_CEILING count both kinds against one 900-stream connection. That is conservative, so it is not a breach. But the comments 'fills exactly one connection' (test_ceiling_cap_fills_exactly_one_connection) and 'at that cap a full plan is exactly the per-connection stream cap' do not match the route contract.",
+    "fix": "Make chunking route/kind-pure. Option A: chunk_control_params refuses a tuple that mixes PaperFeedStream kinds. Option B: it returns frames grouped by kind (all DEPTH_100MS frames, then all AGG_TRADE frames), and no frame ever holds two kinds. State in the module docstring that each kind rides its own route connection: depth on PUBLIC per stream_names.ROUTE_RULES, aggTrade on MARKET per BT17/H-8. Then fix the cap wording to match: count per kind per connection, or keep the conservative 2-per-symbol bound and say plainly that it is conservative. Replace the mixed-kind 18-frame test with per-kind chunk tests. Add a control that refuses a mixed-kind tuple (or proves the grouping), each with a mutant that turns it RED (lesson 81). Optionally pin StreamKind.DEPTH -> StreamRoute.PUBLIC from stream_names in the test."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_feed_plan.py",
+    "issue": "FeedPlan.__post_init__ compares pairs only by equality (self.pairs != _pairs_of(checked)). PaperFeedStream is a StrEnum, so 'depth_100ms' == PaperFeedStream.DEPTH_100MS, and the two also hash the same. As a result FeedPlan(symbols=('BTCUSDT',), pairs=(('BTCUSDT','depth_100ms'),('BTCUSDT','agg_trade'))) is accepted, even though the declared invariant is (symbol, PaperFeedStream) pairs. Such a plan passes plan_diff, and its diff is then refused only later, in chunk_control_params (type(pair[1]) is not PaperFeedStream). The same equality check also accepts a tuple subclass (for example a namedtuple) as a pair.",
+    "fix": "In FeedPlan.__post_init__, also require type(pair) is tuple and type(pair[1]) is PaperFeedStream for every pair, the same rule chunk_control_params already applies. Add a row with str kinds to test_feed_plan_refuses_inconsistent_direct_construction, with its mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_paper_feed_plan.py",
+    "issue": "Several product guards have no control, so a mutant that removes them survives. These are: the tuple-type guard of FeedPlan.symbols/pairs (a list is never passed); FeedPlanRefusal's tuple, sorted/unique and max_symbols checks (only the 'larger than max_symbols' case is tested); the `type(previous) is not FeedPlan` half of plan_diff (only `new` is tested with a refusal); and the per-pair `type(pair) is not tuple` check in chunk_control_params (a pair given as a list is never tested; the outer list case stops at the outer tuple check).",
+    "fix": "Add refusal rows for each one: FeedPlan with list symbols; FeedPlanRefusal with unsorted, duplicate or bool max_symbols; plan_diff(refusal, EMPTY_PLAN); chunk_control_params((['BTCUSDT', DEPTH],)). Report one mutant per guard that turns each RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_feed_plan.py",
+    "issue": "Nothing says in which order a diff is applied. For a swap at the ceiling (450 symbols replaced by 450 others), plan_diff returns 900 subscribe and 900 unsubscribe pairs. If the later shell subscribes first, the connection briefly holds up to 2x the cap, which breaks the BT17 rule 'Must NOT exceed the stream limits of Phase 3' (LIVE: 1050 streams gave code 4 and the connection closed). The 900 bound also ignores streams the market hub already holds on the same route connection.",
+    "fix": "State in the plan_diff / FeedPlanDiff docstring that UNSUBSCRIBE frames are sent and acknowledged before SUBSCRIBE frames. State that the shell must budget the per-connection cap against streams already held on that route connection. Optionally, have plan_diff or chunking return the frames in unsubscribe-first order."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_paper_feed_plan.py",
+    "issue": "Verification debt, which the author disclosed. The round-1 mutant counts M1-M12 (and the '61 passed') are Windows host evidence: the run predates lesson 82 (commit 827f697b7 at 21:02 versus round 1 at 19:32), but it still does not qualify anything. The M13 RED count of 2 is a static trace only. I traced it again by hand: under `return not self.subscribe`, exactly test_closing_the_last_position_unsubscribes_its_streams and test_full_lifecycle_open_then_close go RED, and the other is_empty assertions stay GREEN. The focused Linux leg (tests/architecture plus this file) has not run at all.",
+    "fix": "Before merge, run the pre-gate's focused leg on a detached frozen worktree at a2e99a9ef (or the repaired head) on Linux with a source receipt. Run M13 and the round-1 mutants there and record the measured RED counts."
+   }
+  ],
+  "verdict": "FINDINGS",
+  "tests_rerun": "I ran no tests on this Windows host (lesson 82). The only thing I ran was the pre-gate, C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 1c9ce9039, on HEAD a2e99a9efdbe0a9087935221a8bd17fa58b03cf3. Result: PREGATE GREEN (static), exit 0, with affected set [\"tests/architecture\", \"tests/unit/domain/test_paper_feed_plan.py\"]. The focused Linux leg and the M13 mutant run are still UNRUN."
  }
 }

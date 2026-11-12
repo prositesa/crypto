@@ -1134,5 +1134,107 @@
   "pregate": "GREEN (static) on clean committed HEAD 56d84226a with --base 698d2050823acb8c3a2d45e8355f033f547e23ff (merge-base 698d20508, 4 changed .py files). Exit 0. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/learn/test_learn_pack.py\", \"tests/unit/learn/test_learn_report.py\"]. Docker legs not run, as the rules require.",
   "summary": "The one BLOCKING finding (learn_pack.py:333, HYG-2 mutable global _ROLE_ORDER) is fixed in commit 56d84226a. It was pushed fast-forward from a177c4bd9 to origin/claude/p14-learn-pack-report-r3d, and ls-remote confirms 56d84226a.\n\nMeasured cause: I read tests/architecture/rules/hygiene.py. In it, _is_empty_or_constructed() returns True for any module-level ast.DictComp, so `_ROLE_ORDER: Final = {role: index for index, role in enumerate(Role)}` is reported as a mutable global. A call to types.MappingProxyType is neither in MUTABLE_CONSTRUCTORS nor in MUTABLE_DISPLAYS, so the scanner does not report it.\n\nFix: line 334 is now `_ROLE_ORDER: Final = MappingProxyType({role: index for index, role in enumerate(Role)})`, with `from types import MappingProxyType` added. This is the form the project already uses in market_quality._STATE_RANK, risk_book._KIND_ORDER and learn_report.KIND_SECTIONS. The two lookups `_ROLE_ORDER[record.role]` (build_track_records and LearningPack._capped) behave the same, and no test refers to the name. The `types` import is allowed by test_learn_static (LRN-1 forbids only math, cmath, random, secrets, uuid, time, datetime, statistics and numpy). A search of both new learn modules finds no other module-level container display or constructor.\n\nWorktree handling: the branch name is checked out in the other worktree wf_741a4312-39c-25. That worktree is clean at a177c4bd9 and I did not touch it. So I worked on a detached HEAD at a177c4bd9 in my own worktree and pushed HEAD:refs/heads/claude/p14-learn-pack-report-r3d. The predecessor worktree wf_741a4312-39c-32 was clean at eea9324c8 with no diff, so it held no work to reuse.",
   "blockers": []
+ },
+ "rereview:p14:r3:p14-learn-admission-r3b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/learn_admission.py",
+    "issue": "E >= 1/alpha_j (and LM08, alpha not split) can still be bypassed with a forged S1 verdict. `_reached` compares quantize(log_e) with the verdict's own `log_threshold`. `_study` never binds `log_threshold` to `alpha_j`, and never binds `alpha_j` to the e-LOND split under the gate (alpha_j <= gate.fdr_alpha/(j+1), j >= 1, `threshold` consistent with it). Concrete case: take undiscovered_study() (log_e ~0.75), set discovered=True, refusals=(), passed=True and log_threshold=0.5. StudyVerdict._consistent accepts it. `_study` accepts it too: min_obs is 100, n_eff 120 with no floor refusal, and discovered matches 0.75 >= 0.5. The LOOSEN is admitted with E ~2.1 < 20 = 1/alpha_j. An unsplit verdict also passes: alpha_j=0.10 with log_threshold=quantize(ln 10) and log_e 2.4 is admitted with E < 20. The forged test `discovered_below_one_over_alpha_j` moves only log_e, so a `_reached` that trusts log_threshold survives it. The commit says the verdict is bound to its measured numbers, but this field is not bound. It is the named PLAN LE10 mutation 'a LOOSEN without E >= 1/alpha_j' (and LM08).",
+    "fix": "In `_study`, refuse with ValueError a verdict where any of these holds: alpha_j <= 0; j < 1; alpha_j > gate.fdr_alpha/(j+1) (the e-LOND bound, since D_(j-1)+1 <= j); log_threshold != quantize(ln(1/alpha_j)) computed in LEARN_CTX exactly as evaluate_study does. Alternatively, take the lineage ELondBudget (as number_variants already does) and require alpha_j == budget.next_level, j == budget.tests+1 and threshold == budget.next_threshold. Add forged-verdict rows for (a) a lowered log_threshold and (b) an unsplit alpha_j with a matching log_threshold. Each row needs a mutant of the new binding that admits it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_admission.py",
+    "issue": "The episodes (LM07 subject) are the verdict's n_eff, but n_eff is not bound to the verdict's own count n. The producer cannot emit n_eff > n, because the Kish n is divided by deff >= 1 and hac >= 1. A forged verdict with n=50 and n_eff=120 (no floor refusal) passes `_study` and reports 120 episodes.",
+    "fix": "In `_study`, refuse a verdict whose n_eff is not None and n_eff > n. Add a forged row with a mutant of that binding."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/learn/test_learn_admission.py",
+    "issue": "Some comparison mutants are not covered by a boundary row. (a) EVIDENCE_BEFORE_ROLLBACK uses window_start_ns <= rollback, but no row has a window starting exactly at the rollback instant, so a `<` mutant survives. (b) DAILY_CAP counts the UTC day, but no row has effects inside the trailing 24 h yet on the previous UTC day (for example NOW=200.5d, effects at 199.9d), so a trailing-24h mutant survives. (c) Lesson 81 asks for one shown mutant per new control. Only the six PLAN-named rules plus in-flight and quarantine have a named mutant. DAILY_CAP, LINEAGE_CAP, ACTIVE_LINEAGE_SHARE, PROBATION_SHARE, LINEAGE_RETIRED, EVIDENCE_BEFORE_ROLLBACK, FREQUENCY_INCREASE and STEP_NOT_ONE_PARAMETER rely on the exact-tuple rows only.",
+    "fix": "Add a boundary row where window_start_ns == rollback (refused) next to window_start_ns == rollback+1 (admitted). Add a previous-UTC-day-within-24h row for the daily cap. Add a named-mutant entry for each remaining rule, reusing the existing _mutant_admits helper."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_admission.py",
+    "issue": "The two scope-cooldown checks can count from different LOOSENs. The day check uses the latest LOOSEN effect in any OVERLAPPING scope. The trade check uses `scope_trades_since_loosen`, which the AdmissionFacts docstring defines as the trades since the candidate scope's 'last LOOSEN effect'. Example: own-scope LOOSEN 30 days ago, a wider overlapping LOOSEN 8 days ago, and 10 trades since the wider one. A caller reading the docstring literally supplies 500 trades, and the candidate is admitted.",
+    "fix": "State that the count is taken since the latest LOOSEN effect in an overlapping scope, the effect the day check uses, and bind it to that effect. For example, carry the anchor effect_ns or change_ref in the fact and check it against max(times)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_admission.py",
+    "issue": "ACTIVE_LINEAGE_SHARE counts the candidate's own lineage in the week set. With fewer than 5 active lineages, 1/active > 0.20, so no LOOSEN can ever be admitted. This follows the PLAN text literally, but LE10 then does nothing at small lineage counts (for example at genesis).",
+    "fix": "Record the intended reading in readme-answers or HANDOFF, for example 'at most max(1, floor(0.20*active))'. Either implement it with a boundary row or document that the cap blocks LOOSENs below 5 lineages."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_admission.py",
+    "issue": "For a Lab-validated pair, `_frequency` checks each member's own before/after prediction. The joint frequency of the pair has no bound: two members at +50% each can compose to +125%. Separately, the module copies constants instead of reusing them: DAY_NS, Count, OpenShare and PositiveShare duplicate learn_gate's exports, and FREQUENCY_INCREASE_CAP duplicates the learn_adapt 3/2 literal.",
+    "fix": "For a pair, require one shared joint prediction (equal before/after on both members) or bound the product of the member ratios by the cap. Import DAY_NS and the type aliases from learn_gate instead of redefining them."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/learn/test_learn_admission.py",
+    "issue": "The only cited test evidence is a Windows host run (the commit message says '220 passed'). Under lesson 82 / NO-WINDOWS-TESTS-20261112 that run is UNQUALIFIED, so the tests are UNRUN-PENDING-LINUX. The pre-gate's import-graph set (tests/architecture and test_learn_admission.py) leaves out tests/unit/learn/test_learn_static.py. That test reads the new learn_admission.py by glob. It also leaves out test_learn_rollback.py, which is in the slice's host_test_paths.",
+    "fix": "Run the focused Linux Docker legs A and B from a detached frozen worktree with a source receipt. Cover tests/architecture, tests/unit/learn/test_learn_admission.py, tests/unit/learn/test_learn_static.py and tests/unit/learn/test_learn_rollback.py. Report the legs' results instead of the Windows count."
+   }
+  ],
+  "tests_rerun": "No tests run (lesson 82: no test or probe on Windows); I reviewed the tests by reading them against the source. Ran only the pre-gate on HEAD 1c6fe5a4962c33756106b2a42260a232929a0d25 against base 698d20508: PREGATE GREEN (static), affected set tests/architecture and tests/unit/learn/test_learn_admission.py. The tests stay UNRUN-PENDING-LINUX. The predecessor worktree wf_741a4312-39c-31 is clean at the same head 1c6fe5a49, with no unpushed work."
+ },
+ "rereview:p14:r3:p14-learn-pack-report-r3d": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "file": "src/trader_domain/learn_report.py",
+    "issue": "The ROLLBACKS section hides rollback decisions that act. `_rollback_section` (lines 350-361) shows a decision only when `component_action is not NONE or not complete`. In the real producer `learn_rollback.rollback_triggers`, `component_action` rises only when the evaluated change is in a FIRED row's target set (`facts.change_ref in targets`).\n(1) RB10 has scope PROBATION_CLOCK, and `_targets` returns an empty set for it. A fired RB10 therefore always yields `component_action=NONE` with `pause_clock=True`, so the report never shows a probation-clock pause.\n(2) RB5 (EXECUTION_CHANGES), RB6 (SCOPE_PROBATION_LOOSENS) and RB7 (ALL_PROBATION_LOOSENS, a P4 trip) leave `component_action` at NONE when the evaluated change is not itself a target, even though `rollback_refs`, `revert_refs` or `raise_cost_model` are set. Those decisions are dropped too.\nConcrete case: ProbationFacts with in_probation=True, probation_trades=100, flagged_trades above flagged_share_max*100 and every other fact present and clear. This gives a complete decision with pause_clock=True and component_action NONE, and `build_daily_report(...).rollbacks.decisions == ()`. The fired trigger is reported as if all clear, which contradicts the module's own claim that a decision is shown when it acts.\nIn addition, `ReportRollbackDecision` (lines 212-218) leaves out `pause_clock`, `raise_cost_model` and which triggers FIRED, so a decision that is shown cannot carry these effects. No test covers a non-COMPONENT scope: the fixtures use only RB1/COMPONENT and RB4 MISSING.",
+    "fix": "Show a decision when any row is FIRED or the decision is incomplete (`any(row.status is TriggerStatus.FIRED for row in d.rows) or not d.complete`). A FIRED row always has a non-NONE action, so this rule is exact. Add `fired: tuple[RollbackTrigger, ...]`, `pause_clock` and `raise_cost_model` to `ReportRollbackDecision`, and have `RollbackSection` re-check that every row is fired-or-missing. Build the fixtures with the real `rollback_triggers(ProbationFacts, policy=...)` and add one test for RB10 PAUSE_CLOCK and one for RB7 ALL_PROBATION_LOOSENS where the evaluated change is not a target. Both must be RED on the current filter. Regenerate DAILY_GOLDEN and WEEKLY_GOLDEN on Linux."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/learn/test_learn_pack.py",
+    "issue": "The plan requires that 'injection corpus in lesson and card text changes no decision field', but only the lesson half can detect a mutant. In `test_lesson_and_card_text_change_no_decision_field`, `cards(raw)` gives all seven cards the same summary, so changing `select_cards` to sort by `(card.summary, card.rank, card.card_id)` passes every test. The lesson swap test and its mutant control (`alternating`, `test_a_text_reading_selection_is_caught`) use `cards=()`. The projection `LearningPack.decision_fields()` is also never shown to include card typed fields, playbook or track_records. A mutant that sets `data['cards'] = 'INSUFFICIENT_DATA'`, or drops playbook from the projection, passes every test and turns the card invariance test into a check of nothing. Only a change in lesson rows is shown to move `decision_fields`.",
+    "fix": "Add a card swap test that mirrors `alternating`: at least 6 cards whose two summaries swap places, with a rank tie at the MAX_CARDS cap so only card_id decides. Add a mutant control that monkeypatches the card selection key to read `summary`; it must turn the invariance check RED. Add positive projection controls: changing a card's rank or id, a playbook estimate, or a track-record count must change `decision_fields()`."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_report.py",
+    "issue": "KIND_SECTIONS and REASON_SECTIONS are combined as a union (lines 134 and 283), so rows that took no effect are filed by their reason alone. A typed ChangeRecord with kind STAGE_FAIL (or PROPOSE, STAGE_ENTER or STAGE_PASS) and reason PARAM_STEP_PROMOTED or STRATEGY_PROMOTED is listed under PROMOTIONS. The same happens for ROLLBACK_* reasons under ROLLBACKS and DEMOTED/DECAY reasons under DEGRADATIONS. No test pins this.",
+    "fix": "Decide and pin the rule. Either the PROPOSE and STAGE_* kinds map to 'changes only' whatever their reason (a kind-override set), or record the union as intended in the plan evidence. Add a test with STAGE_FAIL + PARAM_STEP_PROMOTED either way."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_pack.py",
+    "issue": "`build_playbook` takes only (family, regime_bucket) and lists the champion of every lineage in that family and regime. The contract's cell (`learn_adapt.CellKey`) includes `lineage_id`, and the trigger engine stamps the candidate's rv_. So the plan's 'the candidate's cell' cannot be expressed, and the candidate's own row is not marked. `ChampionEvidence.estimate` also accepts any MemoryWindow (LONG, MEDIUM or RECENT) without pinning which one the playbook n/LCB/UCB come from.",
+    "fix": "Accept the candidate's CellKey and either restrict the rows to it or flag its row (for example `is_candidate`). Pin the evidence window, for example LONG, or carry `window` in PlaybookStats. Record the chosen reading in the slice evidence."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_pack.py",
+    "issue": "`select_lessons` (line 369) takes no exchange time. A VALIDATED lesson that has gone 180 days without an observation is still packed, even though under the ladder it may only become EXPIRED (learn_memory LESSON_EXPIRY_NS). This depends on Core expiring lessons before it packs them.",
+    "fix": "Take `at_ns` and skip, or refuse, VALIDATED lessons whose `at_ns - last_observed_ns >= LESSON_EXPIRY_NS`. Alternatively, record the Core-side precondition explicitly in the docstring and the HANDOFF dependency."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_report.py",
+    "issue": "`ReportChange` (lines 197-204) drops `scope` (which lineage, cell, parameter or reference changed), `proposal_id` and `before_hash`/`after_hash`. A daily or weekly row says that a THROTTLE happened but not to what. `QuarantineRow` is also not checked for coherence (quarantined while rollbacks_in_window < QUARANTINE_ROLLBACKS is accepted).",
+    "fix": "Carry the typed `scope` payload, or at least its lineage/cell key, in ReportChange. Validate `quarantined == (rollbacks_in_window >= QUARANTINE_ROLLBACKS)`."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/learn/test_learn_pack.py",
+    "issue": "The docstring of the `lessons()` fixture (line 159) says 'Six lessons; only four VALIDATED survive'. The fixture holds seven lessons, five of them VALIDATED, and the MAX_LESSONS cap keeps four.",
+    "fix": "Correct the docstring to: seven lessons, five VALIDATED, four kept by the cap, one omitted."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/learn/test_learn_static.py",
+    "issue": "The pre-gate affected set is [tests/architecture, test_learn_pack.py, test_learn_report.py]. It leaves out tests/unit/learn/test_learn_static.py, which finds learn_*.py by glob and therefore scans both new modules (LRN-1/LRN-2). `test_the_new_modules_are_scanned_by_the_static_rule` only checks that the glob finds the files; it does not run the scan.",
+    "fix": "Add tests/unit/learn/test_learn_static.py to the focused leg; it is already in host_test_paths. Consider teaching the pre-gate that test_learn_static reads learn_*.py by path (META RULE)."
+   }
+  ],
+  "tests_rerun": "No tests were run (lesson 82: no test runs on this Windows host). Only the pre-gate ran: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 698d2050823acb8c3a2d45e8355f033f547e23ff on HEAD 56d84226a09f086b70eea329f1f29e482bfb1a85 gave PREGATE GREEN (static), exit 0, affected = [tests/architecture, tests/unit/learn/test_learn_pack.py, tests/unit/learn/test_learn_report.py]. Output saved at C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\pregate_r3.txt. The HYG-2 fix (a177c4bd9..56d84226a, one line in learn_pack.py) was checked against tests/architecture/rules/hygiene.py: a MappingProxyType call is not flagged, and neither new module has another module-level container display or constructor."
  }
 }

@@ -515,5 +515,53 @@
    "Not done: the focused Docker leg the pre-gate printed and the native router legs (Docker and router are outside this task).",
    "Note: tests/architecture cannot fully run on the Windows host because of the Linux-only fcntl import (3 failed, 131 errors). The Linux leg must show it GREEN."
   ]
+ },
+ "review:p15:r2:p15-retune-gate-r2a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/lab_retune_gate.py",
+    "issue": "The study PBO is only checked for being finite, never for lying in [0, 1]. StudyNumbers.__post_init__ calls only _optional('pbo', ...) (line 296), and _study_reasons tests only `study.pbo > pbo_max` (line 337). So an impossible PBO such as Decimal('-0.5') or Decimal('-1E+10') passes the rule, and every candidate that is otherwise healthy is ADMITTED and proposed. The policy's own pbo_max is bounded to [0, 1] (line 206), but the data value it is compared with is not. The P12 contract this gate mirrors judges PBO in the UNIT domain: lab_gate._in_domain / _clause_findings turn an out-of-domain value into LAB.METRIC_MALFORMED, which is REFUSED and therefore FAIL. This module's docstring also says values that are not statistics are refused at construction. Inherited unchanged from r1c, but still wrong in this slice. No test covers it: test_malformed_candidates_and_studies_are_refused_not_judged checks only NaN/Infinity for pbo.",
+    "fix": "In StudyNumbers.__post_init__, refuse a non-None pbo outside [0, 1] with ValueError (same message style as pbo_max). Add refusal cases for -1E-28 and 1.0001, plus positive edge cases for 0 and 1. Add a source mutant that removes the bound and turns that case RED."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/lab_retune_gate.py",
+    "issue": "The cost basis of the study-level inputs is never bound. PBO and NO_EDGE decide admission for every candidate, but StudyNumbers carries no cost multiple, so a PBO or NO_EDGE computed at base (1x) costs is accepted. NO_EDGE compares candidates net of costs against CASH at 0R, so base costs make NO_EDGE less likely and the PBO lower: both are looser than the stressed figures. The gate's own rule binds the per-candidate numbers to stress_multiple (docstring: 'the numbers were computed at the stressed costs'; check at lines 364-367). The P12 contract reads cost-sensitive clauses from stress.* only: Q10 in the lab_gate.py docstring, where the PBO metric is 'stress.pbo'. The LE12 plan requires '2x cost stress'.",
+    "fix": "Add StudyNumbers.cost_multiple: Decimal | None. A missing value gives an INSUFFICIENT reason (for example MISSING_STUDY_COST_MULTIPLE) and a value different from policy.stress_multiple gives one too (for example STUDY_COST_MULTIPLE_NOT_STRESS); either applies to every candidate. Add a control with the adjacent values (2.0 against 1.9999/2.0001, and None) and a source mutant that turns it RED. Alternatively, document in the slice record that the study inputs come only from the stressed CSCV, but a typed binding is the rule this module already applies to candidates."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/domain/test_lab_retune_gate.py",
+    "issue": "No qualified run of these tests exists. The commit message of 112bcf017 cites only Windows host runs ('Host (Windows): ... 70 passed'; 'Host run ... tests/architecture: 3 failed, 1389 passed, 131 errors ... fcntl ... outside this change'). Lesson 82 (NO-WINDOWS-TESTS-20261112, now on origin/main AGENTS.md line 687; added at 21:02, after this 20:42 commit) makes every such run UNQUALIFIED and forbids citing one. The 'outside this change' claim about the RED host run was never measured on Linux. Until a Linux leg runs them, the 70 tests and the 25+1 mutants are UNRUN-PENDING-LINUX, and nothing supports a merge. The lane prompt itself asked for these host test paths, which is the exact cause lesson 82 records.",
+    "fix": "Record in HANDOFF and in the PR body that the Windows results are UNQUALIFIED and the tests are UNRUN-PENDING-LINUX; do not rewrite history. Then run the focused leg the pre-gate printed, on both x86 legs, from a dedicated detached frozen worktree at the exact head (lessons 73/79): `run_with_receipt.py <detached-wt> PRE-<label> pytest --leg A|B -- tests/architecture tests/unit/domain/test_lab_retune_gate.py`. Fix any RED before merge. Lane prompts must stop listing host_test_paths for Windows."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_gate.py",
+    "issue": "The policy decisions are inconsistent. paired_lcb_above < 0 is refused because it 'loosens the plan rule', but the same reasoning is not applied to the other plan floors: min_pbo_candidates < 16 (P12 4.5 'at least 16 candidates'), pbo_max > 0.20 and stress_multiple < 2 ('2x cost stress') are all accepted. The test even uses min_pbo_candidates=4 as a passing policy.",
+    "fix": "Choose one rule. Either accept every explicit config value (drop the paired_lcb_above >= 0 floor and record that config owns the values), or refuse every value looser than its plan value. Write the choice in the docstring and test it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_gate.py",
+    "issue": "StudyNumbers.candidate_count is never cross-checked against the supplied candidates. A PBO estimated over a favourable subset (candidate_count=16 when 27 or 81 candidates were evaluated, plus the CASH column) passes, although PBO measures the overfitting of selection among all evaluated trials. A related plan consequence, worth recording: a 1-axis grid has 3 candidates and a 2-axis grid 9, so with the 16-candidate floor every re-tune of 1-2 parameters is permanently INSUFFICIENT.",
+    "fix": "Either require candidate_count >= the number of supplied candidates (stating whether the CASH column is counted) and refuse or flag otherwise, or document why the gate cannot know. Record the small-grid consequence in the slice notes and HANDOFF."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_gate.py",
+    "issue": "The interface to the real BT13 producer is not stated. P12 lab_gate emits LabGateVerdict.INSUFFICIENT_DATA, not INSUFFICIENT, and its reasons are LabGateReason StrEnum members, which _text refuses because it requires type(value) is str exactly. A verbatim hand-over therefore raises TypeError. Separately, a single POLICY_INCOMPLETE reason does not say which key is missing, while P12 names the missing key as the finding subject.",
+    "fix": "Document in the LabJudgement docstring that INSUFFICIENT_DATA maps to INSUFFICIENT and that reason codes are passed as `.value` strings, or add that adapter later with a test against the real enum. Optionally carry the names of the missing policy fields in the result so an operator can see which key is absent."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_lab_retune_gate.py",
+    "issue": "No source mutant covers the reason sort (`reasons=tuple(sorted(reasons))` replaced by `tuple(reasons)`). control_missing_wins_and_all_reasons_sorted would usually catch it, but only through set iteration order, which depends on PYTHONHASHSEED; Enum hashes by its name string. The detection is therefore probabilistic, not deterministic. Several POLICY_INCOMPLETE mutants also go RED only by crashing (comparing None raises TypeError), which is weaker evidence of the intended guard. Separately, the module accepts a study with zero status quo, which is looser than the grid contract (RetuneGrid.status_quo requires exactly one), and nothing tests that.",
+    "fix": "Add a mutant that drops the sort, and make the control use reasons whose insertion order differs from their sorted order on any hash seed, for example by asserting on several permutations. Optionally require exactly one status quo, or document why zero is allowed, with a test."
+   }
+  ],
+  "tests_rerun": "None run (lesson 82: no tests on this Windows host). Only the static pre-gate ran: `pregate.py <worktree> --base 7913386ff` gave PREGATE GREEN (static) on HEAD 112bcf017, with affected set [tests/architecture, tests/unit/domain/test_lab_retune_gate.py]. A static, non-executing check confirmed that each of the 25 _MUTANTS anchors occurs exactly once in the source and that every mutated text compiles. Tests and mutants remain UNRUN-PENDING-LINUX. The predecessor worktree wf_e6b42096-5d4-12 was checked without git, by direct file comparison (git -C was refused by worktree isolation); it is at the same HEAD with identical owned files and holds no extra work."
  }
 }

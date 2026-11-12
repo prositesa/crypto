@@ -1,0 +1,827 @@
+From 9a0a8487b0e1519e0cc351b488211841c067454d Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 14:10:43 +0300
+Subject: [PATCH 1/2] feat(p16): LE13d kernel: demotion table, retirement,
+ re-promotion cooldown (L0)
+
+New pure L0 module src/trader_domain/promo_demote.py (plan 5.9 Demotion, LR-27): closed DemotionTrigger and DemotionAction (NONE < THROTTLE < OFF), demotion_decision (strictest action wins, fired triggers in fixed order, whole policy read first, missing value -> SYS.POLICY_INCOMPLETE, exact boundaries at 30 d / 72 h / 12 h, a time after now takes the strict side), retire_due (3 in 90 days, refuses unsorted/duplicate/future times), repromotion_allowed and evidence_rows_after (rows strictly after the demotion). Integer ns only, no clock, no float, no project import.
+
+Host (Windows, HOST evidence only): tests/unit/promo/test_promo_demote.py 67 passed; 36 single mutants of the module each turn the file RED (0 survivors); ruff format/check clean except INP001 (tests/unit/promo/__init__.py is owned by slice r1a), mypy clean on both files.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ src/trader_domain/promo_demote.py     | 285 ++++++++++++++++++++
+ tests/unit/promo/test_promo_demote.py | 372 ++++++++++++++++++++++++++
+ 2 files changed, 657 insertions(+)
+ create mode 100644 src/trader_domain/promo_demote.py
+ create mode 100644 tests/unit/promo/test_promo_demote.py
+
+diff --git a/src/trader_domain/promo_demote.py b/src/trader_domain/promo_demote.py
+new file mode 100644
+index 000000000..894ffb4f1
+--- /dev/null
++++ b/src/trader_domain/promo_demote.py
+@@ -0,0 +1,285 @@
++"""Demotion of a MAJOR version: the deterministic table, retirement and the cooldown (L0).
++
++"Given these facts about one version at exchange time ``now_ns``, which demotion fires, how strict
++is it, is the version due for retirement, and may it be judged for promotion again?" The answer is
++a pure function of its inputs: no AI episode, no persistence window, no clock (LR-27).
++
++* ``demotion_decision`` is the table of the learning plan 5.9 ("Demotion: deterministic,
++  immediate, no AI"). Each fired trigger maps to one fixed action and the strictest action wins,
++  so a decision is never less strict than any trigger that fired:
++
++  ====================== ============================================================ ========
++  trigger                fires when                                                   action
++  ====================== ============================================================ ========
++  CUSUM_OFF              the CUSUM detector is at its OFF level                       OFF
++  RB4                    the RB4 level holds                                          OFF
++  PROTECTION_FAILURE     a protection failure happened                                OFF
++  EXECUTION_INCIDENT     an incident lies at most ``exec_incident_window_days`` back  THROTTLE
++  ROLE_QUORUM_LOST       brain plan families only: the role quorum has been lost for
++                         at least ``role_quorum_max_hours``                           THROTTLE
++  DATA_QUALITY_FAILURE   data quality has been failing for at least ``dq_max_hours``  THROTTLE
++  ====================== ============================================================ ========
++
++  Boundaries are exact and all on the strict side: an incident exactly 30 days old still counts
++  (one nanosecond older does not); a quorum lost for exactly 72 h and a data-quality failure of
++  exactly 12 h fire (one nanosecond less does not). A time that lies after ``now_ns`` (two clocks
++  disagree) counts as fired: the uncertain reading takes the stricter side.
++* ``retire_due``: retirement after ``max_demotions`` demotions inside ``window_days`` (3 in 90;
++  ``promo.retire.*``). A demotion exactly ``window_days`` old still counts. Times that are
++  unsorted, repeated or after ``now_ns`` are refused, never repaired.
++* ``repromotion_allowed`` and ``evidence_rows_after``: a demoted version is judged again only
++  after ``promo.cooldown_s.after_demotion`` and only on rows recorded strictly after the demotion
++  (LR-27, LE13).
++
++A missing policy value (``None``, or a value that is not a whole number in its range) is
++``SYS.POLICY_INCOMPLETE``: nothing is decided on a guessed default (plan section 8, "Fail
++closed"). Every time is an integer count of nanoseconds; there is no float in this module.
++
++Owner document: the learning plan of ``.cache/learning-design/PLAN.md`` section 5.9 (Demotion)
++    and task LE13; ``docs/LEARNING_RESEARCH.md`` 8.5 (LR-27, the ``promo.demote.*``,
++    ``promo.retire.*`` and ``promo.cooldown_s.after_demotion`` keys).
++Filled in: Phase 16 (LE13d kernel, 2026-11-12). The keys are plain parameters here; the desk that
++    reads ``promo.*`` through the injected settings binds them (LE13).
++
++Pure L0: no I/O, no clock, no randomness, no other project module.
++"""
++
++from collections.abc import Sequence
++from dataclasses import dataclass
++from enum import StrEnum
++from types import MappingProxyType
++from typing import Final
++
++NS_PER_SECOND: Final = 1_000_000_000
++NS_PER_HOUR: Final = 3_600 * NS_PER_SECOND
++NS_PER_DAY: Final = 24 * NS_PER_HOUR
++
++DEFAULT_EXEC_INCIDENT_WINDOW_DAYS: Final = 30
++DEFAULT_ROLE_QUORUM_MAX_HOURS: Final = 72
++DEFAULT_DQ_MAX_HOURS: Final = 12
++"""Plan 5.9: an incident in 30 days, a quorum lost for 72 h, a data-quality failure for 12 h."""
++DEFAULT_RETIRE_MAX_DEMOTIONS: Final = 3
++DEFAULT_RETIRE_WINDOW_DAYS: Final = 90
++"""Plan 5.9 and ``promo.retire.max_demotions`` / ``promo.retire.window_days``."""
++
++
++class DemotionTrigger(StrEnum):
++    """The closed set of plan 5.9, in the fixed order in which a decision lists what fired."""
++
++    CUSUM_OFF = "CUSUM_OFF"
++    RB4 = "RB4"
++    PROTECTION_FAILURE = "PROTECTION_FAILURE"
++    EXECUTION_INCIDENT = "EXECUTION_INCIDENT"
++    ROLE_QUORUM_LOST = "ROLE_QUORUM_LOST"
++    DATA_QUALITY_FAILURE = "DATA_QUALITY_FAILURE"
++
++
++class DemotionAction(StrEnum):
++    """What a demotion does, from the mildest to the strictest: NONE < THROTTLE < OFF."""
++
++    NONE = "NONE"
++    THROTTLE = "THROTTLE"
++    OFF = "OFF"
++
++
++_ACTION_RANK: Final = MappingProxyType(
++    {DemotionAction.NONE: 0, DemotionAction.THROTTLE: 1, DemotionAction.OFF: 2}
++)
++
++TRIGGER_ACTION: Final = MappingProxyType(
++    {
++        DemotionTrigger.CUSUM_OFF: DemotionAction.OFF,
++        DemotionTrigger.RB4: DemotionAction.OFF,
++        DemotionTrigger.PROTECTION_FAILURE: DemotionAction.OFF,
++        DemotionTrigger.EXECUTION_INCIDENT: DemotionAction.THROTTLE,
++        DemotionTrigger.ROLE_QUORUM_LOST: DemotionAction.THROTTLE,
++        DemotionTrigger.DATA_QUALITY_FAILURE: DemotionAction.THROTTLE,
++    }
++)
++"""Plan 5.9: the one action of each trigger."""
++
++
++class DemoteRefusal(StrEnum):
++    """Why an input was refused. POLICY_INCOMPLETE is the project code ``SYS.POLICY_INCOMPLETE``."""
++
++    POLICY_INCOMPLETE = "SYS.POLICY_INCOMPLETE"
++    VALUE_INVALID = "VALUE_INVALID"
++    TIMES_UNSORTED = "TIMES_UNSORTED"
++    TIMES_DUPLICATE = "TIMES_DUPLICATE"
++    TIME_IN_FUTURE = "TIME_IN_FUTURE"
++
++
++class DemoteError(ValueError):
++    """An input this module refuses; ``code`` says why and ``field`` names the input."""
++
++    def __init__(self, code: DemoteRefusal, field: str) -> None:
++        super().__init__(f"{code.value}: {field}")
++        self.code = code
++        self.field = field
++
++
++def action_rank(action: DemotionAction) -> int:
++    """0 for NONE, 1 for THROTTLE, 2 for OFF."""
++    return _ACTION_RANK[action]
++
++
++def strictest(actions: Sequence[DemotionAction]) -> DemotionAction:
++    """The strictest of ``actions``; NONE when there is none."""
++    result = DemotionAction.NONE
++    for action in actions:
++        if _ACTION_RANK[action] > _ACTION_RANK[result]:
++            result = action
++    return result
++
++
++@dataclass(frozen=True, slots=True)
++class DemotionPolicy:
++    """The windows of the table. ``None`` is a missing key: ``SYS.POLICY_INCOMPLETE``."""
++
++    exec_incident_window_days: int | None = DEFAULT_EXEC_INCIDENT_WINDOW_DAYS
++    role_quorum_max_hours: int | None = DEFAULT_ROLE_QUORUM_MAX_HOURS
++    dq_max_hours: int | None = DEFAULT_DQ_MAX_HOURS
++
++
++@dataclass(frozen=True, slots=True)
++class DemotionFacts:
++    """What is known about one version at ``now_ns`` (all times in integer nanoseconds)."""
++
++    cusum_off: bool
++    rb4: bool
++    protection_failure: bool
++    exec_incident_times_ns: tuple[int, ...]
++    role_quorum_lost_since_ns: int | None
++    is_brain_plan_family: bool
++    dq_failing_since_ns: int | None
++    now_ns: int
++
++
++@dataclass(frozen=True, slots=True)
++class DemotionDecision:
++    """The strictest action and every trigger that fired, in ``DemotionTrigger`` order."""
++
++    action: DemotionAction
++    fired: tuple[DemotionTrigger, ...]
++
++
++def _policy_int(value: object, field: str, minimum: int) -> int:
++    """A policy value: a whole number of at least ``minimum``, else SYS.POLICY_INCOMPLETE."""
++    if type(value) is not int or value < minimum:
++        raise DemoteError(DemoteRefusal.POLICY_INCOMPLETE, field)
++    return value
++
++
++def _time_ns(value: object, field: str) -> int:
++    if type(value) is not int or value < 0:
++        raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
++    return value
++
++
++def _flag(value: object, field: str) -> bool:
++    if type(value) is not bool:
++        raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
++    return value
++
++
++def _lasted_at_least(since_ns: int | None, now_ns: int, span_ns: int, field: str) -> bool:
++    """Has the state that began at ``since_ns`` lasted ``span_ns`` or more (a future start: yes)?"""
++    if since_ns is None:
++        return False
++    since = _time_ns(since_ns, field)
++    return since > now_ns or now_ns - since >= span_ns
++
++
++def demotion_decision(facts: DemotionFacts, policy: DemotionPolicy) -> DemotionDecision:
++    """Plan 5.9: every fired trigger and the strictest of their actions, at once.
++
++    The whole policy is read before any fact, so a missing value refuses the decision even when
++    the trigger that uses it would not have fired.
++    """
++    window_ns = (
++        _policy_int(policy.exec_incident_window_days, "exec_incident_window_days", 1) * NS_PER_DAY
++    )
++    quorum_ns = _policy_int(policy.role_quorum_max_hours, "role_quorum_max_hours", 1) * NS_PER_HOUR
++    dq_ns = _policy_int(policy.dq_max_hours, "dq_max_hours", 1) * NS_PER_HOUR
++
++    now_ns = _time_ns(facts.now_ns, "now_ns")
++    if type(facts.exec_incident_times_ns) is not tuple:
++        raise DemoteError(DemoteRefusal.VALUE_INVALID, "exec_incident_times_ns")
++    incident = False
++    for raw in facts.exec_incident_times_ns:
++        at_ns = _time_ns(raw, "exec_incident_times_ns")
++        if at_ns > now_ns or now_ns - at_ns <= window_ns:
++            incident = True
++    quorum = _flag(facts.is_brain_plan_family, "is_brain_plan_family") and _lasted_at_least(
++        facts.role_quorum_lost_since_ns, now_ns, quorum_ns, "role_quorum_lost_since_ns"
++    )
++    state = {
++        DemotionTrigger.CUSUM_OFF: _flag(facts.cusum_off, "cusum_off"),
++        DemotionTrigger.RB4: _flag(facts.rb4, "rb4"),
++        DemotionTrigger.PROTECTION_FAILURE: _flag(facts.protection_failure, "protection_failure"),
++        DemotionTrigger.EXECUTION_INCIDENT: incident,
++        DemotionTrigger.ROLE_QUORUM_LOST: quorum,
++        DemotionTrigger.DATA_QUALITY_FAILURE: _lasted_at_least(
++            facts.dq_failing_since_ns, now_ns, dq_ns, "dq_failing_since_ns"
++        ),
++    }
++    fired = tuple(trigger for trigger in DemotionTrigger if state[trigger])
++    return DemotionDecision(
++        action=strictest([TRIGGER_ACTION[trigger] for trigger in fired]), fired=fired
++    )
++
++
++def retire_due(
++    demotion_times_ns: Sequence[int],
++    now_ns: int,
++    max_demotions: int | None = DEFAULT_RETIRE_MAX_DEMOTIONS,
++    window_days: int | None = DEFAULT_RETIRE_WINDOW_DAYS,
++) -> bool:
++    """True iff at least ``max_demotions`` demotions lie at most ``window_days`` before ``now_ns``.
++
++    ``demotion_times_ns`` is the version's demotion history, strictly ascending and not after
++    ``now_ns``; anything else is refused.
++    """
++    limit = _policy_int(max_demotions, "max_demotions", 1)
++    window_ns = _policy_int(window_days, "window_days", 1) * NS_PER_DAY
++    now = _time_ns(now_ns, "now_ns")
++    inside = 0
++    previous: int | None = None
++    for raw in demotion_times_ns:
++        at_ns = _time_ns(raw, "demotion_times_ns")
++        if previous is not None and at_ns == previous:
++            raise DemoteError(DemoteRefusal.TIMES_DUPLICATE, "demotion_times_ns")
++        if previous is not None and at_ns < previous:
++            raise DemoteError(DemoteRefusal.TIMES_UNSORTED, "demotion_times_ns")
++        if at_ns > now:
++            raise DemoteError(DemoteRefusal.TIME_IN_FUTURE, "demotion_times_ns")
++        previous = at_ns
++        if now - at_ns <= window_ns:
++            inside += 1
++    return inside >= limit
++
++
++def repromotion_allowed(now_ns: int, last_demotion_ns: int | None, cooldown_s: int | None) -> bool:
++    """May the version be judged for promotion again: the cooldown since its last demotion is over.
++
++    A version that was never demoted (``None``) has no cooldown. The cooldown ends exactly
++    ``cooldown_s`` seconds after the demotion (that instant is allowed, one nanosecond earlier is
++    not). A demotion after ``now_ns`` is refused.
++    """
++    cooldown_ns = _policy_int(cooldown_s, "cooldown_s", 0) * NS_PER_SECOND
++    now = _time_ns(now_ns, "now_ns")
++    if last_demotion_ns is None:
++        return True
++    last = _time_ns(last_demotion_ns, "last_demotion_ns")
++    if last > now:
++        raise DemoteError(DemoteRefusal.TIME_IN_FUTURE, "last_demotion_ns")
++    return now - last >= cooldown_ns
++
++
++def evidence_rows_after(demotion_ns: int, row_times_ns: Sequence[int]) -> tuple[int, ...]:
++    """The row times recorded strictly after the demotion, in their given order.
++
++    A row recorded at the demotion instant itself belongs to the evidence that was demoted.
++    """
++    demotion = _time_ns(demotion_ns, "demotion_ns")
++    return tuple(at_ns for at_ns in row_times_ns if _time_ns(at_ns, "row_times_ns") > demotion)
+diff --git a/tests/unit/promo/test_promo_demote.py b/tests/unit/promo/test_promo_demote.py
+new file mode 100644
+index 000000000..a585b89ce
+--- /dev/null
++++ b/tests/unit/promo/test_promo_demote.py
+@@ -0,0 +1,372 @@
++"""The demotion table, retirement and the re-promotion cooldown (plan 5.9, LE13d kernel).
++
++Every control runs the product on a concrete input; its docstring names one mutant of the product
++that turns it RED. The expected actions are written out here from plan 5.9, never read back from
++the product's own table.
++"""
++
++from dataclasses import replace
++from itertools import combinations
++from typing import Any, Final
++
++import pytest
++
++from trader_domain.promo_demote import (
++    DemoteError,
++    DemoteRefusal,
++    DemotionAction,
++    DemotionDecision,
++    DemotionFacts,
++    DemotionPolicy,
++    DemotionTrigger,
++    action_rank,
++    demotion_decision,
++    evidence_rows_after,
++    repromotion_allowed,
++    retire_due,
++    strictest,
++)
++
++SECOND: Final = 10**9
++HOUR: Final = 3600 * SECOND
++DAY: Final = 24 * HOUR
++NOW: Final = 400 * DAY
++POLICY: Final = DemotionPolicy()
++QUIET: Final = DemotionFacts(
++    cusum_off=False,
++    rb4=False,
++    protection_failure=False,
++    exec_incident_times_ns=(),
++    role_quorum_lost_since_ns=None,
++    is_brain_plan_family=True,
++    dq_failing_since_ns=None,
++    now_ns=NOW,
++)
++
++# Plan 5.9, written out by hand: the facts that fire exactly one trigger, and its action.
++ALONE: Final[tuple[tuple[DemotionTrigger, dict[str, Any], DemotionAction], ...]] = (
++    (DemotionTrigger.CUSUM_OFF, {"cusum_off": True}, DemotionAction.OFF),
++    (DemotionTrigger.RB4, {"rb4": True}, DemotionAction.OFF),
++    (DemotionTrigger.PROTECTION_FAILURE, {"protection_failure": True}, DemotionAction.OFF),
++    (
++        DemotionTrigger.EXECUTION_INCIDENT,
++        {"exec_incident_times_ns": (NOW - DAY,)},
++        DemotionAction.THROTTLE,
++    ),
++    (
++        DemotionTrigger.ROLE_QUORUM_LOST,
++        {"role_quorum_lost_since_ns": NOW - 100 * HOUR},
++        DemotionAction.THROTTLE,
++    ),
++    (
++        DemotionTrigger.DATA_QUALITY_FAILURE,
++        {"dq_failing_since_ns": NOW - 13 * HOUR},
++        DemotionAction.THROTTLE,
++    ),
++)
++ORDER: Final = tuple(trigger for trigger, _, _ in ALONE)
++RANK: Final = {DemotionAction.NONE: 0, DemotionAction.THROTTLE: 1, DemotionAction.OFF: 2}
++
++
++def _facts(*chosen: int) -> DemotionFacts:
++    changes: dict[str, Any] = {}
++    for index in chosen:
++        changes.update(ALONE[index][1])
++    return replace(QUIET, **changes)
++
++
++def test_the_trigger_and_action_sets_are_closed_and_ordered() -> None:
++    """Mutant: a seventh trigger, a renamed one, or THROTTLE ranked above OFF."""
++    assert [trigger.value for trigger in DemotionTrigger] == [
++        "CUSUM_OFF",
++        "RB4",
++        "PROTECTION_FAILURE",
++        "EXECUTION_INCIDENT",
++        "ROLE_QUORUM_LOST",
++        "DATA_QUALITY_FAILURE",
++    ]
++    assert [action.value for action in DemotionAction] == ["NONE", "THROTTLE", "OFF"]
++    assert [action_rank(action) for action in DemotionAction] == [0, 1, 2]
++    assert strictest([]) is DemotionAction.NONE
++    mixed = [DemotionAction.THROTTLE, DemotionAction.OFF, DemotionAction.NONE]
++    assert strictest(mixed) is DemotionAction.OFF
++
++
++def test_nothing_fired_is_none() -> None:
++    """Mutant: the decision starts from THROTTLE instead of NONE."""
++    assert demotion_decision(QUIET, POLICY) == DemotionDecision(DemotionAction.NONE, ())
++
++
++@pytest.mark.parametrize("index", range(len(ALONE)), ids=[trigger.value for trigger in ORDER])
++def test_each_trigger_alone_gives_its_action(index: int) -> None:
++    """Mutant: any row of TRIGGER_ACTION changed (PROTECTION_FAILURE to THROTTLE, ...)."""
++    trigger, _, action = ALONE[index]
++    assert demotion_decision(_facts(index), POLICY) == DemotionDecision(action, (trigger,))
++
++
++def test_every_combination_gives_the_strictest_action_and_lists_all_fired_in_order() -> None:
++    """Mutant: ``strictest`` keeps the first action, or ``fired`` follows the input order.
++
++    Monotonicity is in the same sweep: the action of a set is never milder than the action of
++    any of its subsets with one trigger removed (adding a fired trigger never lowers the action),
++    and never milder than the action of any trigger in it.
++    """
++    seen = 0
++    for size in range(len(ALONE) + 1):
++        for chosen in combinations(range(len(ALONE)), size):
++            decision = demotion_decision(_facts(*reversed(chosen)), POLICY)
++            assert decision.fired == tuple(ORDER[index] for index in chosen)
++            expected = max((RANK[ALONE[index][2]] for index in chosen), default=0)
++            assert RANK[decision.action] == expected
++            for removed in chosen:
++                smaller = tuple(index for index in chosen if index != removed)
++                without = demotion_decision(_facts(*smaller), POLICY)
++                assert RANK[without.action] <= RANK[decision.action]
++                assert RANK[decision.action] >= RANK[ALONE[removed][2]]
++            seen += 1
++    assert seen == 64
++
++
++def test_a_family_without_brain_plans_ignores_the_role_quorum() -> None:
++    """Mutant: the ``is_brain_plan_family`` condition removed."""
++    lost = replace(QUIET, role_quorum_lost_since_ns=NOW - 1000 * HOUR)
++    assert demotion_decision(lost, POLICY).fired == (DemotionTrigger.ROLE_QUORUM_LOST,)
++    other = replace(lost, is_brain_plan_family=False)
++    assert demotion_decision(other, POLICY) == DemotionDecision(DemotionAction.NONE, ())
++
++
++@pytest.mark.parametrize(
++    ("since", "fires"),
++    [(NOW - 72 * HOUR + 1, False), (NOW - 72 * HOUR, True), (NOW - 72 * HOUR - 1, True)],
++)
++def test_the_role_quorum_fires_at_exactly_72_hours(since: int, fires: bool) -> None:
++    """Mutant: ``>=`` becomes ``>`` (the exact 72 h row goes RED), or 72 becomes 73."""
++    decision = demotion_decision(replace(QUIET, role_quorum_lost_since_ns=since), POLICY)
++    assert decision.fired == ((DemotionTrigger.ROLE_QUORUM_LOST,) if fires else ())
++    assert decision.action is (DemotionAction.THROTTLE if fires else DemotionAction.NONE)
++
++
++@pytest.mark.parametrize(
++    ("since", "fires"),
++    [(NOW - 12 * HOUR + 1, False), (NOW - 12 * HOUR, True), (NOW - 12 * HOUR - 1, True)],
++)
++def test_a_data_quality_failure_fires_at_exactly_12_hours(since: int, fires: bool) -> None:
++    """Mutant: ``>=`` becomes ``>``, or the data-quality span reads the 72 h quorum value."""
++    decision = demotion_decision(replace(QUIET, dq_failing_since_ns=since), POLICY)
++    assert decision.fired == ((DemotionTrigger.DATA_QUALITY_FAILURE,) if fires else ())
++    assert decision.action is (DemotionAction.THROTTLE if fires else DemotionAction.NONE)
++
++
++@pytest.mark.parametrize(
++    ("at", "fires"),
++    [(NOW - 30 * DAY - 1, False), (NOW - 30 * DAY, True), (NOW - 30 * DAY + 1, True)],
++)
++def test_an_incident_counts_up_to_exactly_30_days_back(at: int, fires: bool) -> None:
++    """Mutant: ``<=`` becomes ``<`` (the exact 30 d row goes RED), or 30 becomes 29."""
++    decision = demotion_decision(replace(QUIET, exec_incident_times_ns=(at,)), POLICY)
++    assert decision.fired == ((DemotionTrigger.EXECUTION_INCIDENT,) if fires else ())
++    assert decision.action is (DemotionAction.THROTTLE if fires else DemotionAction.NONE)
++
++
++def test_one_recent_incident_among_old_ones_fires() -> None:
++    """Mutant: only the first (or only the last) incident time is read."""
++    old = NOW - 200 * DAY
++    for times in ((old, NOW - DAY, old + DAY), (NOW - DAY, old), (old, NOW - DAY)):
++        facts = replace(QUIET, exec_incident_times_ns=times)
++        assert demotion_decision(facts, POLICY).action is DemotionAction.THROTTLE
++    none_recent = replace(QUIET, exec_incident_times_ns=(old, old + DAY))
++    assert demotion_decision(none_recent, POLICY).action is DemotionAction.NONE
++
++
++@pytest.mark.parametrize(
++    ("change", "trigger"),
++    [
++        ({"exec_incident_times_ns": (NOW + 1,)}, DemotionTrigger.EXECUTION_INCIDENT),
++        ({"role_quorum_lost_since_ns": NOW + 1}, DemotionTrigger.ROLE_QUORUM_LOST),
++        ({"dq_failing_since_ns": NOW + 1}, DemotionTrigger.DATA_QUALITY_FAILURE),
++    ],
++)
++def test_a_time_after_now_takes_the_strict_side(
++    change: dict[str, Any], trigger: DemotionTrigger
++) -> None:
++    """Mutant: the ``> now_ns`` clause removed (a negative age then reads as 'not long enough')."""
++    decision = demotion_decision(replace(QUIET, **change), POLICY)
++    assert decision == DemotionDecision(DemotionAction.THROTTLE, (trigger,))
++
++
++def test_the_policy_windows_are_read_from_the_policy() -> None:
++    """Mutant: a window read from the module default instead of the policy record."""
++    short = DemotionPolicy(exec_incident_window_days=2, role_quorum_max_hours=5, dq_max_hours=3)
++    facts = replace(
++        QUIET,
++        exec_incident_times_ns=(NOW - 3 * DAY,),
++        role_quorum_lost_since_ns=NOW - 6 * HOUR,
++        dq_failing_since_ns=NOW - 4 * HOUR,
++    )
++    assert demotion_decision(facts, POLICY).fired == (DemotionTrigger.EXECUTION_INCIDENT,)
++    assert demotion_decision(facts, short).fired == (
++        DemotionTrigger.ROLE_QUORUM_LOST,
++        DemotionTrigger.DATA_QUALITY_FAILURE,
++    )
++    nearer = replace(facts, exec_incident_times_ns=(NOW - 2 * DAY,))
++    assert demotion_decision(nearer, short).fired[0] is DemotionTrigger.EXECUTION_INCIDENT
++
++
++def test_the_policy_defaults_are_the_plan_values() -> None:
++    """Mutant: any default changed (30 d, 72 h, 12 h)."""
++    assert POLICY.exec_incident_window_days == 30
++    assert POLICY.role_quorum_max_hours == 72
++    assert POLICY.dq_max_hours == 12
++
++
++@pytest.mark.parametrize(
++    "field", ["exec_incident_window_days", "role_quorum_max_hours", "dq_max_hours"]
++)
++@pytest.mark.parametrize("bad", [None, 0, -1, True, "30"])
++def test_a_missing_policy_value_is_policy_incomplete_even_when_nothing_fired(
++    field: str, bad: object
++) -> None:
++    """Mutant: a missing value takes its default, or is checked only if its trigger fired."""
++    changes: dict[str, Any] = {field: bad}
++    policy = replace(POLICY, **changes)
++    for facts in (QUIET, _facts(0)):
++        with pytest.raises(DemoteError) as caught:
++            demotion_decision(facts, policy)
++        assert caught.value.code is DemoteRefusal.POLICY_INCOMPLETE
++        assert caught.value.code.value == "SYS.POLICY_INCOMPLETE"
++        assert caught.value.field == field
++        assert str(caught.value) == f"SYS.POLICY_INCOMPLETE: {field}"
++
++
++@pytest.mark.parametrize(
++    ("change", "field"),
++    [
++        ({"cusum_off": 1}, "cusum_off"),
++        ({"rb4": None}, "rb4"),
++        ({"protection_failure": "yes"}, "protection_failure"),
++        ({"is_brain_plan_family": 0}, "is_brain_plan_family"),
++        ({"now_ns": -1}, "now_ns"),
++        ({"now_ns": True}, "now_ns"),
++        ({"exec_incident_times_ns": [NOW]}, "exec_incident_times_ns"),
++        ({"exec_incident_times_ns": (NOW - DAY, -1)}, "exec_incident_times_ns"),
++        ({"role_quorum_lost_since_ns": True}, "role_quorum_lost_since_ns"),
++        ({"dq_failing_since_ns": -5}, "dq_failing_since_ns"),
++    ],
++)
++def test_a_malformed_fact_is_refused(change: dict[str, Any], field: str) -> None:
++    """Mutant: the exact-type check dropped (a truthy 1 then fires, a -1 time reads as old)."""
++    with pytest.raises(DemoteError) as caught:
++        demotion_decision(replace(QUIET, **change), POLICY)
++    assert (caught.value.code, caught.value.field) == (DemoteRefusal.VALUE_INVALID, field)
++
++
++def test_retirement_needs_three_demotions_in_ninety_days() -> None:
++    """Mutant: ``>=`` becomes ``>`` (3 in the window goes RED), or the default becomes 2."""
++    assert retire_due((), NOW) is False
++    assert retire_due((NOW - 20 * DAY, NOW - DAY), NOW) is False
++    assert retire_due((NOW - 40 * DAY, NOW - 20 * DAY, NOW - DAY), NOW) is True
++    assert retire_due((NOW - 80 * DAY, NOW - 40 * DAY, NOW - 20 * DAY, NOW), NOW) is True
++
++
++def test_three_demotions_spread_over_ninety_one_days_do_not_retire() -> None:
++    """Mutant: the window test removed (every past demotion counted), or 90 becomes 91."""
++    assert retire_due((NOW - 91 * DAY, NOW - 45 * DAY, NOW), NOW) is False
++    assert retire_due((NOW - 90 * DAY - 1, NOW - 45 * DAY, NOW), NOW) is False
++    assert retire_due((NOW - 90 * DAY, NOW - 45 * DAY, NOW), NOW) is True
++    assert retire_due((NOW - 300 * DAY, NOW - 200 * DAY, NOW - 100 * DAY), NOW) is False
++
++
++def test_retirement_reads_its_two_keys() -> None:
++    """Mutant: a parameter ignored in favour of its default."""
++    times = (NOW - 5 * DAY, NOW - DAY)
++    assert retire_due(times, NOW, max_demotions=2) is True
++    assert retire_due(times, NOW, max_demotions=2, window_days=4) is False
++    assert retire_due(times, NOW, max_demotions=1, window_days=1) is True
++
++
++@pytest.mark.parametrize(
++    ("times", "code"),
++    [
++        ((NOW - DAY, NOW - 2 * DAY), DemoteRefusal.TIMES_UNSORTED),
++        ((NOW - DAY, NOW - DAY), DemoteRefusal.TIMES_DUPLICATE),
++        ((NOW - DAY, NOW + 1), DemoteRefusal.TIME_IN_FUTURE),
++        ((NOW - DAY, -1), DemoteRefusal.VALUE_INVALID),
++        ((True,), DemoteRefusal.VALUE_INVALID),
++    ],
++)
++def test_retirement_refuses_unsorted_repeated_and_future_times(
++    times: tuple[int, ...], code: DemoteRefusal
++) -> None:
++    """Mutant: the matching refusal removed (the history is then sorted, merged or counted)."""
++    with pytest.raises(DemoteError) as caught:
++        retire_due(times, NOW)
++    assert (caught.value.code, caught.value.field) == (code, "demotion_times_ns")
++
++
++@pytest.mark.parametrize(
++    ("arguments", "field"),
++    [
++        ({"max_demotions": None}, "max_demotions"),
++        ({"max_demotions": 0}, "max_demotions"),
++        ({"window_days": None}, "window_days"),
++        ({"window_days": 0}, "window_days"),
++        ({"window_days": True}, "window_days"),
++    ],
++)
++def test_retirement_without_a_policy_value_is_policy_incomplete(
++    arguments: dict[str, int | None], field: str
++) -> None:
++    """Mutant: ``None`` replaced by the default 3 or 90."""
++    with pytest.raises(DemoteError) as caught:
++        retire_due((NOW - 3 * DAY, NOW - 2 * DAY, NOW - DAY), NOW, **arguments)
++    assert caught.value.code.value == "SYS.POLICY_INCOMPLETE"
++    assert caught.value.field == field
++
++
++def test_the_cooldown_ends_exactly_at_its_last_second() -> None:
++    """Mutant: ``>=`` becomes ``>``, or the cooldown is read as nanoseconds instead of seconds."""
++    cooldown = 1_209_600
++    demoted = NOW - cooldown * SECOND
++    assert repromotion_allowed(NOW - 1, demoted, cooldown) is False
++    assert repromotion_allowed(NOW, demoted, cooldown) is True
++    assert repromotion_allowed(NOW + 1, demoted, cooldown) is True
++    assert repromotion_allowed(demoted, demoted, cooldown) is False
++    assert repromotion_allowed(demoted, demoted, 0) is True
++
++
++def test_a_version_never_demoted_has_no_cooldown_but_still_needs_the_key() -> None:
++    """Mutant: the policy check moved below the ``None`` shortcut."""
++    assert repromotion_allowed(NOW, None, 1_209_600) is True
++    bad_values: tuple[Any, ...] = (None, -1, True)
++    for bad in bad_values:
++        for last in (None, NOW - DAY):
++            with pytest.raises(DemoteError) as caught:
++                repromotion_allowed(NOW, last, bad)
++            assert caught.value.code is DemoteRefusal.POLICY_INCOMPLETE
++            assert caught.value.field == "cooldown_s"
++
++
++def test_a_demotion_after_now_is_refused_for_the_cooldown() -> None:
++    """Mutant: the future check removed (a negative elapsed time is then just 'not yet')."""
++    with pytest.raises(DemoteError) as caught:
++        repromotion_allowed(NOW, NOW + 1, 0)
++    assert caught.value.code is DemoteRefusal.TIME_IN_FUTURE
++    assert caught.value.field == "last_demotion_ns"
++
++
++def test_only_rows_strictly_after_the_demotion_are_evidence() -> None:
++    """Mutant: ``>`` becomes ``>=`` (the row at the demotion instant leaks in), or rows sorted."""
++    demoted = NOW - 10 * DAY
++    rows = (demoted + 5, demoted - 1, demoted, demoted + 1, NOW, 0)
++    assert evidence_rows_after(demoted, rows) == (demoted + 5, demoted + 1, NOW)
++    assert evidence_rows_after(demoted, ()) == ()
++    assert evidence_rows_after(demoted, [demoted]) == ()
++    bad_rows: tuple[tuple[Any, ...], ...] = ((demoted + 1, -1), (True,))
++    for bad in bad_rows:
++        with pytest.raises(DemoteError) as caught:
++            evidence_rows_after(demoted, bad)
++        assert caught.value.code is DemoteRefusal.VALUE_INVALID
++        assert caught.value.field == "row_times_ns"
++    with pytest.raises(DemoteError) as refused:
++        evidence_rows_after(-1, rows)
++    assert refused.value.field == "demotion_ns"
+-- 
+2.56.0.windows.3
+
+
+From 20de751bb6823d32dd4beba27aa62187d28d8905 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 16:31:24 +0300
+Subject: [PATCH 2/2] promo_demote: native ordering of DemotionAction follows
+ strictness
+
+Measured cause (review r1c, head 9a0a8487): DemotionAction is a StrEnum, so
+its inherited str ordering is alphabetical: max(THROTTLE, OFF) returned
+THROTTLE and sorted(DemotionAction) was [NONE, OFF, THROTTLE], i.e. a consumer
+using max()/< would pick the milder action.
+
+Fix: __lt__/__le__/__gt__/__ge__ rank through _ACTION_RANK; ordering against a
+non-DemotionAction raises TypeError (equality and hash stay the text value's).
+Controls: max(THROTTLE, OFF) is OFF, sorted == [NONE, THROTTLE, OFF], the full
+3x3 operator table against the rank, and four bare-text comparisons refused.
+Mutant (the overrides removed, scratch copy): 5 failed, 67 passed.
+
+Host (Windows, import origin inside this worktree):
+tests/unit/promo/test_promo_demote.py 72 passed; ruff format clean; mypy clean
+on both files; ruff check 1 error INP001 (tests/unit/promo/__init__.py belongs
+to slice r1a; integrate on a carrier containing it, no noqa added).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/promo_demote.py     | 29 +++++++++++++++++-
+ tests/unit/promo/test_promo_demote.py | 42 +++++++++++++++++++++++++++
+ 2 files changed, 70 insertions(+), 1 deletion(-)
+
+diff --git a/src/trader_domain/promo_demote.py b/src/trader_domain/promo_demote.py
+index 894ffb4f1..8ab880ba4 100644
+--- a/src/trader_domain/promo_demote.py
++++ b/src/trader_domain/promo_demote.py
+@@ -75,12 +75,39 @@ class DemotionTrigger(StrEnum):
+ 
+ 
+ class DemotionAction(StrEnum):
+-    """What a demotion does, from the mildest to the strictest: NONE < THROTTLE < OFF."""
++    """What a demotion does, from the mildest to the strictest: NONE < THROTTLE < OFF.
++
++    ``<``, ``<=``, ``>``, ``>=`` (and so ``max``, ``min``, ``sorted``) follow that strictness
++    order, not the alphabetical order of the text values (where "OFF" < "THROTTLE"). Ordering an
++    action against anything that is not a ``DemotionAction`` is a ``TypeError``: a bare text has
++    no strictness. Equality and hashing stay those of the text value.
++    """
+ 
+     NONE = "NONE"
+     THROTTLE = "THROTTLE"
+     OFF = "OFF"
+ 
++    def _rank_pair(self, other: object) -> tuple[int, int]:
++        if type(other) is not DemotionAction:
++            raise TypeError("a DemotionAction is ordered only against a DemotionAction")
++        return _ACTION_RANK[self], _ACTION_RANK[other]
++
++    def __lt__(self, other: str) -> bool:
++        mine, theirs = self._rank_pair(other)
++        return mine < theirs
++
++    def __le__(self, other: str) -> bool:
++        mine, theirs = self._rank_pair(other)
++        return mine <= theirs
++
++    def __gt__(self, other: str) -> bool:
++        mine, theirs = self._rank_pair(other)
++        return mine > theirs
++
++    def __ge__(self, other: str) -> bool:
++        mine, theirs = self._rank_pair(other)
++        return mine >= theirs
++
+ 
+ _ACTION_RANK: Final = MappingProxyType(
+     {DemotionAction.NONE: 0, DemotionAction.THROTTLE: 1, DemotionAction.OFF: 2}
+diff --git a/tests/unit/promo/test_promo_demote.py b/tests/unit/promo/test_promo_demote.py
+index a585b89ce..7cd4dd12a 100644
+--- a/tests/unit/promo/test_promo_demote.py
++++ b/tests/unit/promo/test_promo_demote.py
+@@ -5,6 +5,7 @@ that turns it RED. The expected actions are written out here from plan 5.9, neve
+ the product's own table.
+ """
+ 
++import operator
+ from dataclasses import replace
+ from itertools import combinations
+ from typing import Any, Final
+@@ -92,6 +93,47 @@ def test_the_trigger_and_action_sets_are_closed_and_ordered() -> None:
+     assert strictest(mixed) is DemotionAction.OFF
+ 
+ 
++def test_the_native_ordering_of_actions_is_the_strictness_order() -> None:
++    """Mutant: the four ordering overrides of ``DemotionAction`` removed (text order returns).
++
++    Under the text order "OFF" < "THROTTLE", so ``max`` picks THROTTLE over OFF: the milder one.
++    """
++    none, throttle, off = DemotionAction.NONE, DemotionAction.THROTTLE, DemotionAction.OFF
++    assert max(throttle, off) is off
++    assert max(off, throttle) is off
++    assert min(throttle, off) is throttle
++    assert sorted([off, none, throttle]) == [none, throttle, off]
++    assert sorted(DemotionAction) == [none, throttle, off]
++    for low in DemotionAction:
++        for high in DemotionAction:
++            below = RANK[low] < RANK[high]
++            same = RANK[low] == RANK[high]
++            assert (low < high) is below
++            assert (low <= high) is (below or same)
++            assert (low > high) is (not below and not same)
++            assert (low >= high) is (not below)
++            assert (low == high) is same
++    assert max(DemotionAction, key=action_rank) is max(DemotionAction)
++    assert off == "OFF"
++    assert hash(off) == hash("OFF")
++
++
++@pytest.mark.parametrize("index", range(4))
++def test_ordering_an_action_against_a_bare_text_is_refused(index: int) -> None:
++    """Mutant: ``_rank_pair`` falls back to the text comparison for a value that is no action.
++
++    "THROTTLE" > "OFF" as text, so a silent fallback would again rank THROTTLE above OFF.
++    """
++    compare = (
++        lambda: DemotionAction.THROTTLE > "OFF",
++        lambda: DemotionAction.OFF < "THROTTLE",
++        lambda: operator.gt("THROTTLE", DemotionAction.OFF),
++        lambda: max("THROTTLE", DemotionAction.OFF),
++    )[index]
++    with pytest.raises(TypeError, match=r"ordered only against a DemotionAction"):
++        compare()
++
++
+ def test_nothing_fired_is_none() -> None:
+     """Mutant: the decision starts from THROTTLE instead of NONE."""
+     assert demotion_decision(QUIET, POLICY) == DemotionDecision(DemotionAction.NONE, ())
+-- 
+2.56.0.windows.3
+

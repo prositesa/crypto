@@ -461,6 +461,9 @@ def _runtime_probe(script: str) -> tuple[int, list[str]]:
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+    for line in result.stdout.splitlines():
+        if line.startswith("CTL_RISK_GATE_OBSERVATION="):
+            sys.stdout.write(line + "\n")
     reports = [
         line.removeprefix(marker) for line in result.stdout.splitlines() if line.startswith(marker)
     ]

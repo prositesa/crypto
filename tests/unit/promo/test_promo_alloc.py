@@ -6,7 +6,9 @@ LR-45 share of each rung (c = 1 off the live tiers, RETIRED refused), the LR-A6 
 each raise and each non-raise of LR-47 (a demotion never raises), the loss-event hold with every
 RK-28 flag alone and the persistence count kept, the placement and c in force during and after an
 event with the applied c persisted by the caller (it never rises inside the event: not after a
-demotion, not after a held raise whose policy the caller then installs), the clamp and hold
+demotion, not after a held raise; with the old policy kept in ``before``, the desk's flow, every
+evaluation inside the event is HOLD with the row FAILED, and with the raised policy put there by
+a caller error the row is PASSED while c stays clamped), the clamp and hold
 record (the row FAILED only on a hold, as promo_gate grades it, and the clamp boundary), a
 TIGHTEN put into ``before`` refused, the challenger cap, the summed live-share bound at its
 boundary, the fail-closed policy (SYS.POLICY_INCOMPLETE per key), a static scan of the module's
@@ -594,6 +596,16 @@ def test_an_installed_raise_waits_for_the_release(
     new_c: Fraction,
     flag: str,
 ) -> None:
+    """The caller-error flow, not the desk's (review p16 r4c MINOR 1): after the held raise the
+    caller puts the raised policy into ``before`` while the raise still waits. ``share_in_force``
+    cannot detect that (``applied`` is at most the c of such a ``before``) and the move is then
+    no raise: the row is PASSED and the verdict None, while c stays clamped at the old value and
+    the new c applies only after the release. The desk keeps the old policy in ``before`` until
+    the raise applies (HOLD with the row FAILED at every evaluation of the event: the next test).
+
+    Mutant: M6-c-recomputed-from-the-installed-policy (GUARDS: c recomputed from such a
+    ``before`` rises to the new c inside the event).
+    """
     flags = _event(flag)
     held = _in_force(
         _view(old, stage, handover=handover), _view(new, stage, handover=handover), flags
@@ -601,7 +613,8 @@ def test_an_installed_raise_waits_for_the_release(
     assert held.held is True
     assert held.verdict is Verdict.HOLD
     assert Fraction(held.share) == held_c
-    # the caller installs the new policy as current; the next evaluation is no raise of the view
+    # the caller error: the raised policy put into ``before`` while the raise waits; the next
+    # evaluation is then no raise of the view
     installed = _view(new, stage, handover=handover)
     assert raises_share(installed, installed) is False
     again = share_in_force(installed, installed, applied=held.share, flags=flags)
@@ -614,6 +627,79 @@ def test_an_installed_raise_waits_for_the_release(
     released = share_in_force(installed, installed, applied=again.share, flags=NO_EVENT)
     assert Fraction(released.share) == new_c
     assert released.clamped is False
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "stage", "handover", "held_c", "new_c"),
+    [
+        # a raised FULL_LIVE cap fraction
+        (
+            _staged(full="0.5"),
+            _staged(full="0.8"),
+            Stage.FULL_LIVE,
+            False,
+            Fraction(1, 2),
+            Fraction(4, 5),
+        ),
+        # a raised champion share during a handover (FULL_LIVE cap 1)
+        (
+            _staged(share="0.5"),
+            _staged(share="0.6"),
+            Stage.FULL_LIVE,
+            True,
+            Fraction(1, 2),
+            Fraction(3, 5),
+        ),
+        # a raised CONTROLLED_LIVE cap fraction reaching a CONTROLLED_LIVE version
+        (
+            _staged("0.10"),
+            _staged("0.2"),
+            Stage.CONTROLLED_LIVE,
+            False,
+            Fraction(1, 10),
+            Fraction(1, 5),
+        ),
+    ],
+)
+@pytest.mark.parametrize("flag", FLAG_NAMES)
+def test_a_held_raise_with_the_old_policy_in_before_is_hold_at_every_evaluation_of_the_event(
+    old: AllocPolicy,
+    new: AllocPolicy,
+    stage: Stage,
+    handover: bool,
+    held_c: Fraction,
+    new_c: Fraction,
+    flag: str,
+) -> None:
+    """The desk's flow (review p16 r4c MINOR 1; LR-47, docs/LEARNING_RESEARCH.md:256): a raise
+    held by a loss event is not in force, so the caller keeps the OLD policy in ``before`` until
+    the raise applies and passes the persisted c back as ``applied``. Each of three consecutive
+    evaluations inside the event is HOLD with ``loss_event_inactive`` FAILED, keeps the earlier
+    placement and the old c (clamped below the new c); the first evaluation after the release
+    applies the new c with the row PASSED and no verdict.
+
+    Mutant: M11-larger-c-not-a-raise (GUARDS: ``raises_share`` no longer counts a larger c, so
+    the evaluations inside the event are not held and their row is PASSED).
+    """
+    flags = _event(flag)
+    before = _view(old, stage, handover=handover)
+    after = _view(new, stage, handover=handover)
+    applied = before.share
+    assert Fraction(applied) == held_c
+    for _ in range(3):
+        inside = share_in_force(before, after, applied=applied, flags=flags)
+        assert (inside.held, inside.verdict) == (True, Verdict.HOLD)
+        assert inside.row.criterion is Criterion.LOSS_EVENT_INACTIVE
+        assert inside.row.outcome is RowOutcome.FAILED
+        assert inside.placement == Placement(stage, handover)
+        assert (Fraction(inside.share), Fraction(inside.unclamped_share)) == (held_c, new_c)
+        assert inside.clamped is True
+        applied = inside.share
+    released = share_in_force(before, after, applied=applied, flags=NO_EVENT)
+    assert (released.held, released.verdict, released.clamped) == (False, None, False)
+    assert released.row.outcome is RowOutcome.PASSED
+    assert released.placement == Placement(stage, handover)
+    assert Fraction(released.share) == new_c
 
 
 @pytest.mark.parametrize(
@@ -855,7 +941,9 @@ def test_an_inexact_sum_is_refused() -> None:
 # counted as a raise), the plan's LE13 mutation "the loss hold removed" (LM), the r3c mutants
 # of the applied c, the stage in force and the RETIRED refusal, and the round 4 mutants of the
 # r3c review: the row FAILED on a clamp alone (M7, "failed = held or clamped"), the applied-c
-# check removed under a TIGHTEN put into ``before`` (M8b) and the clamp at equality (M10).
+# check removed under a TIGHTEN put into ``before`` (M8b) and the clamp at equality (M10), and
+# the round 5 mutant of the r4c review: a larger c not counted as a raise (M11), against the
+# held raise with the old policy kept in ``before``.
 
 LATCH: Final = "daily_latch"
 
@@ -897,8 +985,9 @@ def _demotion_keeps_the_applied_c(module: types.ModuleType) -> bool:
 
 
 def _installed_policy_waits_for_the_release(module: types.ModuleType) -> bool:
-    """A held FULL_LIVE cap raise 0.5 to 0.8, then the new policy installed as current: c stays
-    1/2 inside the event and is 4/5 at the first evaluation after the release."""
+    """A held FULL_LIVE cap raise 0.5 to 0.8, then the new policy put into ``before`` while the
+    raise waits (the caller-error flow ``share_in_force`` cannot detect): c stays 1/2 inside the
+    event and is 4/5 at the first evaluation after the release."""
     old = _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.5")})
     new = _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.8")})
     event = _m_flags(module, active=True)
@@ -915,6 +1004,32 @@ def _installed_policy_waits_for_the_release(module: types.ModuleType) -> bool:
     )
     observed = (Fraction(held.share), Fraction(again.share), Fraction(released.share))
     return observed == (Fraction(1, 2), Fraction(1, 2), Fraction(4, 5))
+
+
+def _held_raise_is_hold_at_every_evaluation(module: types.ModuleType) -> bool:
+    """The desk's flow: a held FULL_LIVE cap raise 0.5 to 0.8 with the old policy kept in
+    ``before`` is HOLD with the row FAILED and c 1/2 at three consecutive evaluations inside the
+    event, then c 4/5 with the row PASSED and no verdict at the first one after the release."""
+    old = _m_view(module, _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.5")}), Stage.FULL_LIVE)
+    new = _m_view(module, _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.8")}), Stage.FULL_LIVE)
+    event = _m_flags(module, active=True)
+    applied = D("0.5")
+    inside: list[tuple[Any, Any, Fraction]] = []
+    for _ in range(3):
+        result = module.share_in_force(old, new, applied=applied, flags=event)
+        inside.append((result.verdict, result.row.outcome, Fraction(result.share)))
+        applied = result.share
+    released = module.share_in_force(
+        old, new, applied=applied, flags=_m_flags(module, active=False)
+    )
+    observed = (inside, released.verdict, released.row.outcome, Fraction(released.share))
+    expected = (
+        [(Verdict.HOLD, RowOutcome.FAILED, Fraction(1, 2))] * 3,
+        None,
+        RowOutcome.PASSED,
+        Fraction(4, 5),
+    )
+    return observed == expected
 
 
 def _clamp_alone_leaves_the_row_passed(module: types.ModuleType) -> bool:
@@ -1096,6 +1211,7 @@ RETIRED_REFUSAL: Final = (
     "        if self.stage is Stage.RETIRED:  # LR-45 gives c only for the rungs\n"
     "            _refuse(GateRefusal.INPUT)\n"
 )
+LARGER_C_RAISES: Final = "    return after.share > before.share\n"
 
 GUARDS: Final[list[tuple[str, Callable[[types.ModuleType], bool], str, str]]] = [
     ("M1-clamp-removed", _demotion_keeps_the_applied_c, SHARE_LINE, "    share = unclamped\n"),
@@ -1169,6 +1285,13 @@ GUARDS: Final[list[tuple[str, Callable[[types.ModuleType], bool], str, str]]] = 
         _clamp_is_strict_at_equality,
         CLAMP_LINE,
         "    clamped = flags.active and placement.stage in LIVE_TIERS and unclamped >= applied\n",
+    ),
+    (
+        # review p16 r4c MINOR 1: the old policy stays in ``before`` while the raise is held
+        "M11-larger-c-not-a-raise",
+        _held_raise_is_hold_at_every_evaluation,
+        LARGER_C_RAISES,
+        "    return False\n",
     ),
 ]
 

@@ -15,28 +15,35 @@ registers no setting key; it imports the standard library only.
   interval level 0.95 and no approval tap. Numbers are ``Decimal``, the count is ``int`` and the
   switch is ``bool``, each of exactly that type.
   Reading: the e-BH level is ``alpha = 1 - promo.ci_level`` (0.05 at the proposed default).
-* The no-worse members (LR 8.3 key table, LR-32 rows 2 and 9). ``noworse_metrics`` holds ONE
-  margin, a number that cannot be waived (it is not a criterion; its members are). Its members
-  are the keys ``promo.gate.vs_champion.noworse_metrics.<member>`` in LR 8.3 order, ``drawdown``,
-  ``tail_cvar``, ``fee_slippage_drag``, ``stability`` and ``regime_robustness``, spelt as the
-  LR-32 register of ``trader_domain.promo_pin`` spells them and mapped in that order to the rows
-  ``drawdown_noworse``, ``cvar_noworse``, ``cost_drag_noworse``, ``stability_noworse`` and
-  ``regime_robustness_noworse``. Each member is the text ``REQUIRED`` (the veto is graded) or
-  ``NOT_REQUIRED`` (the LR-25 waiver: the row is NOT_APPLIED, never graded, and marked
-  ``waived`` so the waiver is recorded with the verdict; LR-32 row 9 classes it LOOSEN).
+* The no-worse members (LR 8.3 key table). ``noworse_metrics`` holds ONE margin, a number that
+  cannot be waived. Its members are the keys ``promo.gate.vs_champion.noworse_metrics.<member>``
+  in LR 8.3 order, ``drawdown``, ``tail_cvar``, ``fee_slippage_drag``, ``stability`` and
+  ``regime_robustness``, spelt as the LR-32 register of ``trader_domain.promo_pin`` spells them
+  and mapped in that order to the rows ``drawdown_noworse``, ``cvar_noworse``,
+  ``cost_drag_noworse``, ``stability_noworse`` and ``regime_robustness_noworse``. The members
+  cannot be waived: each is exactly the text ``REQUIRED``, and ``NOT_REQUIRED`` or any other
+  value is ``SYS.POLICY_INCOMPLETE`` naming that member key, so every veto row is graded. Reading:
+  M§37 judges a challenger on maximum drawdown, tail risk, stability, slippage, fees and regime
+  robustness, not on profit only ("Sharpe up, return up, drawdown way up -> DO NOT PROMOTE";
+  master prompt), and ``docs/spec/RULES-PRECEDENCE.md`` makes a ``docs/*.md`` passage that
+  conflicts with the master prompt void. A waivable member would let one policy value promote
+  the M§37 golden (LM24). The member waiver that LR-25 and LR-32 row 9 describe is therefore not
+  applied until an owner decision is recorded in ``docs/spec/readme-answers.md``. A member key
+  that is absent is a missing key like any other. The members are read and checked; they are not
+  fields of ``PromoPolicy``, and no veto can be skipped by a caller.
 * The paired primary cannot be waived. Reading: ``promo.gate.vs_champion.min_improvement`` is
   the M§37 superiority proof ("the Challenger must prove superiority before replacing the
   Champion"; LR-24: "PROMOTE only if ... (b)"), so it is exactly a finite ``Decimal`` and
   ``NOT_REQUIRED`` on it is ``SYS.POLICY_INCOMPLETE`` like any other value of another type. A
-  waived paired primary would let a challenger that is only no worse than the champion (or, with
-  the members waived too, one never compared with it) replace the champion. The LR-32 register
-  of ``trader_domain.promo_pin`` builds its row as a plain FALLS row, not waivable; a waivable
-  reading needs an owner decision recorded in ``docs/spec/readme-answers.md`` first.
+  waived paired primary would let a challenger that is only no worse than the champion replace
+  the champion. The LR-32 register of ``trader_domain.promo_pin`` builds its row as a plain
+  FALLS row, not waivable; a waivable reading needs an owner decision recorded in
+  ``docs/spec/readme-answers.md`` first.
 * Tail risk. ``cvar_r`` is the mean of the worst ``ceil(q * n)`` outcomes in R, returned as a
   loss magnitude (the negated mean, so a larger number is a worse tail).
 * Vetoes (M§37, LR-24 a). Drawdown, tail CVaR, cost drag, stability and regime robustness of the
-  challenger (each whose member is ``REQUIRED``; a waived member's row is not graded) are each no
-  worse than the champion's by more than the relative margin, sign-safe:
+  challenger are each no worse than the champion's by more than the relative margin (every
+  veto is graded), sign-safe:
   a lower-is-better metric passes iff ``x <= champion + margin * |champion|``, a higher-is-better
   one iff ``x >= champion - margin * |champion|``. Sharpe and return are carried for the report
   and are never read by a criterion. Drawdown is an input: this module does not compute it.
@@ -51,7 +58,7 @@ registers no setting key; it imports the standard library only.
 * Paired primary (LR-24 b). With a champion, the lower bound of the paired difference (an input)
   must be strictly above ``promo.gate.vs_champion.min_improvement``; it is never waived. Without
   a champion the vetoes and the paired primary are NOT_APPLIED and the absolute criteria alone
-  decide; a waived member still marks its veto row ``waived``.
+  decide.
 * Several challengers (plan 5.9; Wang and Ramdas 2022). ``e_bh`` selects the ``k*`` largest
   e-values, ``k* = max{k : e_(k) >= K / (alpha * k)}``, ordered by (-e, id). For one challenger
   it is the absolute e-process test ``e >= 1 / alpha``. More challengers than
@@ -103,11 +110,9 @@ KEY_MAX_CHALLENGERS: Final = "promo.max_concurrent_challengers"
 KEY_CI_LEVEL: Final = "promo.ci_level"
 KEY_REQUIRE_APPROVAL: Final = "promo.require_user_approval"
 
-NOT_REQUIRED: Final = "NOT_REQUIRED"
-"""The LR-25 waiver of a member of ``noworse_metrics`` (never of the margin or of
-``min_improvement``, the M§37 superiority proof)."""
 MEMBER_REQUIRED: Final = "REQUIRED"
-"""A member of ``noworse_metrics`` that is in the set: its veto is graded."""
+"""The only value of a member of ``noworse_metrics``: its veto is graded. No key of this kernel
+takes ``NOT_REQUIRED`` (M§37; see the module docstring)."""
 
 NOWORSE_MEMBER_KEYS: Final = (
     KEY_NOWORSE_DRAWDOWN,
@@ -206,18 +211,13 @@ def _times(left: Decimal, right: Decimal) -> Decimal:
 class PromoPolicy:
     """The owner's promotion policy, complete or not built at all.
 
-    The five ``*_required`` switches are the members of ``noworse_metrics`` in
-    ``NOWORSE_MEMBER_KEYS`` order: True for ``REQUIRED`` (the veto is graded), False for
-    ``NOT_REQUIRED`` (its row is waived). ``min_improvement`` is always a finite ``Decimal``: the
-    paired primary is the M§37 superiority proof and is never waived.
+    The members of ``noworse_metrics`` are not fields: each must be ``REQUIRED`` when the policy
+    is read (``policy_from_values``), and every veto is graded whatever way the policy was built.
+    ``min_improvement`` is always a finite ``Decimal``: the paired primary is the M§37
+    superiority proof and is never waived.
     """
 
     noworse_margin: Decimal
-    drawdown_required: bool
-    tail_cvar_required: bool
-    fee_slippage_drag_required: bool
-    stability_required: bool
-    regime_robustness_required: bool
     min_improvement: Decimal
     tail_q: Decimal
     max_concurrent_challengers: int
@@ -227,9 +227,6 @@ class PromoPolicy:
     def __post_init__(self) -> None:
         if not (_is_number(self.noworse_margin) and self.noworse_margin >= _ZERO):
             _refuse(GateRefusal.POLICY_INCOMPLETE, KEY_NOWORSE_MARGIN)
-        for key, required in zip(NOWORSE_MEMBER_KEYS, self.members_required, strict=True):
-            if type(required) is not bool:
-                _refuse(GateRefusal.POLICY_INCOMPLETE, key)
         if not _is_number(self.min_improvement):
             _refuse(GateRefusal.POLICY_INCOMPLETE, KEY_MIN_IMPROVEMENT)
         if not _is_open_unit(self.tail_q):
@@ -248,26 +245,6 @@ class PromoPolicy:
         """The e-BH level: exactly ``1 - promo.ci_level``."""
         return _plus(_ONE, self.ci_level.copy_negate(), KEY_CI_LEVEL)
 
-    @property
-    def members_required(self) -> tuple[bool, bool, bool, bool, bool]:
-        """The member switches in ``NOWORSE_MEMBER_KEYS`` order (True: ``REQUIRED``)."""
-        return (
-            self.drawdown_required,
-            self.tail_cvar_required,
-            self.fee_slippage_drag_required,
-            self.stability_required,
-            self.regime_robustness_required,
-        )
-
-    @property
-    def waived_vetoes(self) -> frozenset["Criterion"]:
-        """The veto criteria whose member the policy waives with ``NOT_REQUIRED``."""
-        return frozenset(
-            criterion
-            for (criterion, _), required in zip(_VETOES, self.members_required, strict=True)
-            if not required
-        )
-
 
 def _policy_number(values: Mapping[str, object], key: str) -> Decimal:
     value = values.get(key)
@@ -276,12 +253,12 @@ def _policy_number(values: Mapping[str, object], key: str) -> Decimal:
     return value
 
 
-def _policy_member(values: Mapping[str, object], key: str) -> bool:
-    """A member of ``noworse_metrics``: True for ``REQUIRED``, False for ``NOT_REQUIRED``."""
+def _policy_member(values: Mapping[str, object], key: str) -> None:
+    """A member of ``noworse_metrics``: exactly the text ``REQUIRED``. It cannot be waived (M§37):
+    ``NOT_REQUIRED``, an absent key or any other value is ``SYS.POLICY_INCOMPLETE`` at ``key``."""
     value = values.get(key)
-    if type(value) is not str or value not in {MEMBER_REQUIRED, NOT_REQUIRED}:
+    if type(value) is not str or value != MEMBER_REQUIRED:
         _refuse(GateRefusal.POLICY_INCOMPLETE, key)
-    return value == MEMBER_REQUIRED
 
 
 def _policy_count(values: Mapping[str, object], key: str) -> int:
@@ -301,15 +278,14 @@ def _policy_switch(values: Mapping[str, object], key: str) -> bool:
 def policy_from_values(values: Mapping[str, object]) -> PromoPolicy:
     """The policy of ``values``, or ``SYS.POLICY_INCOMPLETE`` naming the first bad key.
 
-    The keys are read in ``POLICY_KEYS`` order (keyword arguments are evaluated left to right).
+    The keys are read in ``POLICY_KEYS`` order: the margin, then each member, then the keyword
+    arguments, which are evaluated left to right.
     """
+    margin = _policy_number(values, KEY_NOWORSE_MARGIN)
+    for key in NOWORSE_MEMBER_KEYS:
+        _policy_member(values, key)
     return PromoPolicy(
-        noworse_margin=_policy_number(values, KEY_NOWORSE_MARGIN),
-        drawdown_required=_policy_member(values, KEY_NOWORSE_DRAWDOWN),
-        tail_cvar_required=_policy_member(values, KEY_NOWORSE_TAIL_CVAR),
-        fee_slippage_drag_required=_policy_member(values, KEY_NOWORSE_FEE_SLIPPAGE_DRAG),
-        stability_required=_policy_member(values, KEY_NOWORSE_STABILITY),
-        regime_robustness_required=_policy_member(values, KEY_NOWORSE_REGIME_ROBUSTNESS),
+        noworse_margin=margin,
         min_improvement=_policy_number(values, KEY_MIN_IMPROVEMENT),
         tail_q=_policy_number(values, KEY_TAIL_Q),
         max_concurrent_challengers=_policy_count(values, KEY_MAX_CHALLENGERS),
@@ -376,15 +352,13 @@ class RowOutcome(StrEnum):
 class CriterionRow:
     """One criterion: its outcome, the challenger's value and the bound it was held to.
 
-    ``waived`` records that the policy waived the veto's no-worse member with ``NOT_REQUIRED``
-    (LR-25); such a row is NOT_APPLIED and has no bound. Only a veto row can be waived.
+    No row is waived: a NOT_APPLIED veto or paired-primary row means the niche has no champion.
     """
 
     criterion: Criterion
     outcome: RowOutcome
     observed: Decimal | None = None
     bound: Decimal | None = None
-    waived: bool = False
 
 
 def _graded(
@@ -439,8 +413,6 @@ _VETOES: Final = (
 """Each veto criterion and whether a lower value is better, in ``_veto_values`` order, which is
 also the ``NOWORSE_MEMBER_KEYS`` order: drawdown, tail_cvar, fee_slippage_drag, stability and
 regime_robustness."""
-_VETO_CRITERIA: Final = frozenset(criterion for criterion, _ in _VETOES)
-_NONE_WAIVED: Final[frozenset[Criterion]] = frozenset()
 
 
 def _veto_values(metrics: NicheMetrics) -> tuple[Decimal, ...]:
@@ -454,37 +426,25 @@ def _veto_values(metrics: NicheMetrics) -> tuple[Decimal, ...]:
 
 
 def champion_vetoes(
-    challenger: NicheMetrics,
-    champion: NicheMetrics | None,
-    margin: Decimal,
-    *,
-    waived: frozenset[Criterion] = _NONE_WAIVED,
+    challenger: NicheMetrics, champion: NicheMetrics | None, margin: Decimal
 ) -> tuple[CriterionRow, ...]:
-    """One row per M§37 veto metric; NOT_APPLIED rows when the niche has no champion.
+    """One graded row per M§37 veto metric; NOT_APPLIED rows only when the niche has no champion.
 
-    A veto criterion in ``waived`` (its member is ``NOT_REQUIRED``) is never graded: its row is
-    NOT_APPLIED and marked ``waived``, with or without a champion. Each graded bound is the exact
-    number ``champion +/- margin * |champion|`` (or ``INEXACT``).
+    No veto is skipped (the members cannot be waived). Each bound is the exact number
+    ``champion +/- margin * |champion|`` (or ``INEXACT``).
     """
     if not (_is_number(margin) and margin >= _ZERO):
-        _refuse(GateRefusal.INPUT)
-    if type(waived) is not frozenset or not all(
-        type(criterion) is Criterion and criterion in _VETO_CRITERIA for criterion in waived
-    ):
         _refuse(GateRefusal.INPUT)
     observed_values = _veto_values(challenger)
     if champion is None:
         return tuple(
-            CriterionRow(criterion, RowOutcome.NOT_APPLIED, observed, waived=criterion in waived)
+            CriterionRow(criterion, RowOutcome.NOT_APPLIED, observed)
             for (criterion, _), observed in zip(_VETOES, observed_values, strict=True)
         )
     rows: list[CriterionRow] = []
     for (criterion, lower_is_better), observed, reference in zip(
         _VETOES, observed_values, _veto_values(champion), strict=True
     ):
-        if criterion in waived:
-            rows.append(CriterionRow(criterion, RowOutcome.NOT_APPLIED, observed, waived=True))
-            continue
         slack = _times(margin, reference.copy_abs())
         if lower_is_better:
             bound = _plus(reference, slack)
@@ -628,11 +588,6 @@ class PromotionVerdict:
         """The criteria that failed, in row order."""
         return tuple(row.criterion for row in self.rows if row.outcome is RowOutcome.FAILED)
 
-    @property
-    def waived(self) -> tuple[Criterion, ...]:
-        """The veto criteria whose member the policy waived (``NOT_REQUIRED``), in row order."""
-        return tuple(row.criterion for row in self.rows if row.waived)
-
 
 def _evidence_rows(case: PromotionCase) -> tuple[VerdictCode | None, tuple[CriterionRow, ...]]:
     present = len(case.evidence) > 0
@@ -668,9 +623,7 @@ def promotion_verdict(policy: PromoPolicy, case: PromotionCase) -> PromotionVerd
         return PromotionVerdict(Verdict.REJECT, rejected, evidence)
     selected = e_bh(case.e_values, policy.alpha, policy.max_concurrent_challengers)
     criteria = (
-        *champion_vetoes(
-            case.challenger, case.champion, policy.noworse_margin, waived=policy.waived_vetoes
-        ),
+        *champion_vetoes(case.challenger, case.champion, policy.noworse_margin),
         paired_primary(
             case.paired_lcb, policy.min_improvement, has_champion=case.champion is not None
         ),

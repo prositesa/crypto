@@ -4,14 +4,16 @@ Synthetic cases with known answers; every oracle is spelled here with fractions.
 with the product helpers. The M§37 golden (Sharpe up, return up, drawdown far up: no promotion),
 CC3 (a better mean with 3% gap losses of -6R: the CVaR veto), a policy with any key missing or of
 another type (SYS.POLICY_INCOMPLETE, nothing promoted), the approval switch, the five no-worse
-members (REQUIRED grades the veto, NOT_REQUIRED gives a NOT_APPLIED row marked waived), the paired
-primary that refuses the waiver (the M§37 superiority proof: a challenger only no worse than the
-champion is held), the veto boundary at exactly the margin for every metric and both signs of
-the champion's value, the paired primary's strict bound, e-BH against its thresholds (60, 30, 20
-for three e-values at level 0.05), its cap and refusals, inadmissible and pre-demotion evidence
-rows, the loss-event hold, and a static scan of the module's imports and names.
+members (REQUIRED grades the veto; the members cannot be waived, M§37: NOT_REQUIRED on a member is
+SYS.POLICY_INCOMPLETE naming it, the LM24 control), the paired primary that refuses the waiver
+(the M§37 superiority proof: a challenger only no worse than the champion is held), the veto
+boundary at exactly the margin for every metric and both signs of the champion's value, the
+paired primary's strict bound, e-BH against its thresholds (60, 30, 20 for three e-values at
+level 0.05), its cap and refusals, inadmissible and pre-demotion evidence rows, the loss-event
+hold, and a static scan of the module's imports and names.
 
-Tests added or changed in round r3a are UNRUN-PENDING-LINUX: no test runs on the Windows host.
+Tests added or changed in rounds r3a and r4a are UNRUN-PENDING-LINUX: no test runs on the
+Windows host.
 """
 
 import ast
@@ -19,7 +21,7 @@ import itertools
 import sys
 import types
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import replace
+from dataclasses import fields, replace
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -72,6 +74,7 @@ ME: Final = "ch-a"
 
 REQUIRED: Final = "REQUIRED"
 WAIVED: Final = "NOT_REQUIRED"
+"""The LR-25 waiver text. No key of the verdict kernel accepts it (M§37)."""
 
 DEFAULTS: Final[Mapping[str, object]] = {
     "promo.gate.vs_champion.noworse_metrics": D("0.10"),
@@ -176,8 +179,6 @@ def test_a_challenger_that_meets_every_criterion_is_promoted_with_every_row_grad
 
     assert (verdict.verdict, verdict.code) == (Verdict.PROMOTE, VerdictCode.CRITERIA_PASSED)
     assert verdict.failed == ()
-    assert verdict.waived == ()
-    assert not any(row.waived for row in verdict.rows)
     assert [row.criterion for row in verdict.rows] == [
         Criterion.EVIDENCE_PRESENT,
         Criterion.EVIDENCE_ADMISSIBLE,
@@ -278,11 +279,6 @@ def test_a_complete_policy_is_built_and_other_keys_are_ignored() -> None:
 
     assert policy == PromoPolicy(
         noworse_margin=D("0.10"),
-        drawdown_required=True,
-        tail_cvar_required=True,
-        fee_slippage_drag_required=True,
-        stability_required=True,
-        regime_robustness_required=True,
         min_improvement=D(0),
         tail_q=D("0.05"),
         max_concurrent_challengers=3,
@@ -290,19 +286,6 @@ def test_a_complete_policy_is_built_and_other_keys_are_ignored() -> None:
         require_user_approval=False,
     )
     assert Fraction(policy.alpha) == 1 - Fraction(95, 100)
-    assert policy.members_required == (True, True, True, True, True)
-    assert policy.waived_vetoes == frozenset()
-
-
-@pytest.mark.parametrize(("key", "field", "criterion"), MEMBER_ROWS)
-def test_each_member_is_read_as_its_own_switch(key: str, field: str, criterion: Criterion) -> None:
-    """Mutant: ``policy_from_values`` reads two members from the same key (a swapped pair)."""
-    del field
-    policy = _policy(**{key: WAIVED})
-
-    assert policy.waived_vetoes == frozenset({criterion})
-    index = NOWORSE_MEMBER_KEYS.index(key)
-    assert policy.members_required == tuple(position != index for position in range(5))
 
 
 @pytest.mark.parametrize("missing", list(DEFAULTS))
@@ -332,6 +315,13 @@ def test_each_missing_key_is_policy_incomplete_and_nothing_is_built(missing: str
         ("promo.gate.vs_champion.noworse_metrics.stability", None),
         ("promo.gate.vs_champion.noworse_metrics.regime_robustness", D(1)),
         ("promo.gate.vs_champion.noworse_metrics.drawdown", ""),
+        # the members are the M§37 vetoes: none of them is ever waived
+        ("promo.gate.vs_champion.noworse_metrics.drawdown", "NOT_REQUIRED"),
+        ("promo.gate.vs_champion.noworse_metrics.tail_cvar", "NOT_REQUIRED"),
+        ("promo.gate.vs_champion.noworse_metrics.fee_slippage_drag", "NOT_REQUIRED"),
+        ("promo.gate.vs_champion.noworse_metrics.stability", "NOT_REQUIRED"),
+        ("promo.gate.vs_champion.noworse_metrics.regime_robustness", "NOT_REQUIRED"),
+        ("promo.gate.vs_champion.noworse_metrics.stability", "not_required"),
         ("promo.gate.vs_champion.min_improvement", 0),
         ("promo.gate.vs_champion.min_improvement", D("Infinity")),
         ("promo.gate.vs_champion.min_improvement", "REQUIRED"),
@@ -372,11 +362,6 @@ def test_a_policy_built_directly_is_held_to_the_same_checks() -> None:
 
     assert _refusal(error) == ("SYS.POLICY_INCOMPLETE", KEY_NOWORSE_MARGIN)
 
-    text: Any = REQUIRED
-    with pytest.raises(PromoGateError) as member:
-        replace(_policy(), stability_required=text)
-    assert _refusal(member) == ("SYS.POLICY_INCOMPLETE", KEY_NOWORSE_STABILITY)
-
     with pytest.raises(PromoGateError) as improvement:
         replace(_policy(), min_improvement=bad)
     assert _refusal(improvement) == ("SYS.POLICY_INCOMPLETE", KEY_MIN_IMPROVEMENT)
@@ -410,153 +395,299 @@ def test_the_approval_switch_turns_promote_into_await_approval_and_nothing_else(
     assert promotion_verdict(_policy(**{KEY_REQUIRE_APPROVAL: True}), held).verdict is Verdict.HOLD
 
 
-# --- the no-worse members and the waivers (LR 8.3, LR-25, LR-32 rows 9 and 307) ---------------
+# --- the no-worse members: the M§37 vetoes cannot be waived (LR 8.3; M§37 over LR-25, row 9) --
 
 
 @pytest.mark.parametrize(("key", "field", "criterion"), MEMBER_ROWS)
-def test_a_required_member_grades_its_veto_and_a_waived_one_is_recorded_not_graded(
+def test_a_member_grades_its_veto_and_its_waiver_is_refused_naming_its_key(
     key: str, field: str, criterion: Criterion
 ) -> None:
-    """Mutants: ``_policy_member`` reads every member as REQUIRED (the waived half turns RED);
-    the veto rows rotated against the member keys (another row is waived or failed: RED)."""
+    """REQUIRED grades the member's veto row; NOT_REQUIRED on it is SYS.POLICY_INCOMPLETE naming
+    exactly that key, so nothing is promoted. Fails on 23cd45a75 (the waived row was NOT_APPLIED
+    and the challenger PROMOTED). Mutants: ``_policy_member`` accepting the waiver (the refusal
+    half; shown RED by the guard ``waiver_refused`` and by the LM24 source mutant below); the
+    veto rows rotated against the member keys (the HOLD half names another row)."""
     challenger = _metrics(**{field: WORSE[field]})
+    waived = {**DEFAULTS, key: WAIVED}
 
     required = promotion_verdict(_policy(), _case(challenger=challenger))
     assert (required.verdict, required.code) == (Verdict.HOLD, VerdictCode.CRITERIA_FAILED)
-    assert (required.failed, required.waived) == ((criterion,), ())
+    assert required.failed == (criterion,)
+    row = _row(required, criterion)
+    assert (row.outcome, row.observed) == (RowOutcome.FAILED, WORSE[field])
+    assert row.bound is not None
 
-    waived = promotion_verdict(_policy(**{key: WAIVED}), _case(challenger=challenger))
-    assert (waived.verdict, waived.code) == (Verdict.PROMOTE, VerdictCode.CRITERIA_PASSED)
-    assert (waived.failed, waived.waived) == ((), (criterion,))
-    row = _row(waived, criterion)
-    assert (row.outcome, row.observed, row.bound, row.waived) == (
-        RowOutcome.NOT_APPLIED,
-        WORSE[field],
-        None,
-        True,
-    )
-    others = [other for other in waived.rows if other.criterion is not criterion]
-    assert {other.outcome for other in others} == {RowOutcome.PASSED}
-    assert not any(other.waived for other in others)
+    with pytest.raises(PromoGateError) as error:
+        policy_from_values(waived)
+    assert _refusal(error) == ("SYS.POLICY_INCOMPLETE", key)
 
 
-def test_m37_golden_is_held_by_the_required_drawdown_member_alone() -> None:
-    """The LM24 control under the members: only the drawdown member's waiver lets the golden
-    challenger through, and the waiver is recorded. Mutant: the drawdown row graded whatever the
-    member says (RED on the waived verdict)."""
-    golden = _metrics(sharpe=D("2.4"), net_return=D("0.90"), drawdown=D("0.35"))
-
-    for key, _, criterion in MEMBER_ROWS:
-        verdict = promotion_verdict(_policy(**{key: WAIVED}), _case(challenger=golden))
-        if criterion is Criterion.DRAWDOWN:
-            assert (verdict.verdict, verdict.waived) == (Verdict.PROMOTE, (Criterion.DRAWDOWN,))
-        else:
-            assert (verdict.verdict, verdict.failed) == (Verdict.HOLD, (Criterion.DRAWDOWN,))
-            assert verdict.waived == (criterion,)
-
-
-def test_without_a_champion_a_waived_member_is_still_recorded() -> None:
-    verdict = promotion_verdict(
-        _policy(**{KEY_NOWORSE_STABILITY: WAIVED}), _case(champion=None, paired_lcb=None)
+def _golden_case(module: types.ModuleType) -> Any:
+    """The M§37 golden of plan LE13 built from ``module``'s own classes: Sharpe up, return up,
+    drawdown far up (0.35 against the champion's 0.10: bound 0.11 at margin 0.10)."""
+    metrics = module.NicheMetrics
+    base = {
+        "cvar": D("1.0"),
+        "cost_drag": D("0.20"),
+        "stability": D("0.70"),
+        "regime_robustness": D("0.05"),
+    }
+    champion = metrics(drawdown=D("0.10"), sharpe=D("1.2"), net_return=D("0.30"), **base)
+    golden = metrics(drawdown=D("0.35"), sharpe=D("2.4"), net_return=D("0.90"), **base)
+    return module.PromotionCase(
+        candidate=ME,
+        challenger=golden,
+        champion=champion,
+        paired_lcb=D("0.02"),
+        e_values={ME: D(25)},
+        evidence=(module.EvidenceRow(1_000), module.EvidenceRow(2_000)),
+        last_demotion_ms=None,
+        loss_event_active=False,
+        raises_allocation=True,
     )
 
-    assert (verdict.verdict, verdict.failed) == (Verdict.PROMOTE, ())
-    assert verdict.waived == (Criterion.STABILITY,)
-    not_applied = [row.criterion for row in verdict.rows if row.outcome is RowOutcome.NOT_APPLIED]
-    assert not_applied == [name for _, name, _ in VETO_FIELDS] + [Criterion.PAIRED_PRIMARY]
+
+def _lm24_outcome(module: types.ModuleType, member: str) -> tuple[str, str | None]:
+    """The M§37 golden on a build of the kernel whose policy sets ``member`` to NOT_REQUIRED: the
+    refusal ``(code, key)``, or ``("built", verdict)`` when the policy was built and graded."""
+    values = {**DEFAULTS, member: WAIVED}
+    try:
+        policy = module.policy_from_values(values)
+    except module.PromoGateError as error:
+        return str(error.code.value), error.key
+    return "built", str(module.promotion_verdict(policy, _golden_case(module)).verdict.value)
 
 
-def test_every_member_waived_leaves_the_paired_primary_and_e_bh_to_decide() -> None:
+def test_lm24_a_waived_drawdown_member_is_policy_incomplete_and_the_golden_is_held() -> None:
+    """LM24 (plan LE13: "promotion despite the drawdown veto"). NOT_REQUIRED on
+    ``promo.gate.vs_champion.noworse_metrics.drawdown`` is SYS.POLICY_INCOMPLETE naming that key,
+    so no policy value promotes the M§37 golden, and under the complete policy the golden is HOLD
+    on the drawdown row alone. Fails on 23cd45a75, where the same policy was built and the golden
+    PROMOTED. Mutant: the member waiver re-admitted (``_policy_member`` accepting
+    ``NOT_REQUIRED``), shown RED on the mutated source by the next test."""
+    expected = ("SYS.POLICY_INCOMPLETE", KEY_NOWORSE_DRAWDOWN)
+    assert _lm24_outcome(promo_gate, KEY_NOWORSE_DRAWDOWN) == expected
+    held = promotion_verdict(_policy(), _golden_case(promo_gate))
+    assert (held.verdict, held.code) == (Verdict.HOLD, VerdictCode.CRITERIA_FAILED)
+    assert held.failed == (Criterion.DRAWDOWN,)
+
+
+MEMBER_CHECK: Final = "    if type(value) is not str or value != MEMBER_REQUIRED:\n"
+"""The exact test line of ``_policy_member`` that refuses every member value but ``REQUIRED``."""
+MEMBER_WAIVER_READMITTED: Final = (
+    '    if type(value) is not str or value not in {MEMBER_REQUIRED, "NOT_REQUIRED"}:\n'
+)
+"""The LM24 mutant of that line: the member waiver re-admitted (the reader of 23cd45a75)."""
+
+
+def test_lm24_goes_red_when_the_member_waiver_is_re_admitted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The LM24 control above, run on two builds of the module from the same source: the original
+    refuses the waived drawdown member; the mutant builds the policy, so the control's expected
+    refusal is not met (RED)."""
+    source = MODULE.read_text(encoding="utf-8")
+    assert source.count(MEMBER_CHECK) == 1
+    original = _module_from(source, "promo_gate_lm24_original", monkeypatch)
+    mutant = _module_from(
+        source.replace(MEMBER_CHECK, MEMBER_WAIVER_READMITTED),
+        "promo_gate_lm24_mutant",
+        monkeypatch,
+    )
+
+    expected = ("SYS.POLICY_INCOMPLETE", KEY_NOWORSE_DRAWDOWN)
+    assert _lm24_outcome(original, KEY_NOWORSE_DRAWDOWN) == expected
+    assert _lm24_outcome(mutant, KEY_NOWORSE_DRAWDOWN) == ("built", "HOLD")
+    assert _lm24_outcome(mutant, KEY_NOWORSE_DRAWDOWN) != expected
+
+
+def test_m37_golden_cannot_be_promoted_by_waiving_any_member() -> None:
+    """The M§37 golden is held by the drawdown veto, and no member's waiver is read: each
+    member's NOT_REQUIRED is refused naming that member before any verdict. Fails on 23cd45a75,
+    where the drawdown member's waiver PROMOTED the golden. Mutant: ``_policy_member`` accepting
+    the waiver (every outcome becomes "built": RED, shown by the guard ``waiver_refused``)."""
+    held = promotion_verdict(_policy(), _golden_case(promo_gate))
+    assert (held.verdict, held.failed) == (Verdict.HOLD, (Criterion.DRAWDOWN,))
+
+    outcomes = {key: _lm24_outcome(promo_gate, key) for key in NOWORSE_MEMBER_KEYS}
+    assert outcomes == {key: ("SYS.POLICY_INCOMPLETE", key) for key in NOWORSE_MEMBER_KEYS}
+
+
+def test_every_member_waived_is_refused_at_the_first_member_and_the_vetoes_hold() -> None:
+    """A policy waiving all five vetoes is refused naming the first member in reading order
+    (drawdown), so no challenger is judged on the paired lower bound and the e-value alone
+    (profit signals). Under the complete policy a challenger with drawdown 0.90, cvar 9, cost
+    drag 5 and stability 0 fails each veto it breaches. Fails on 23cd45a75 (that challenger
+    PROMOTED). Mutant: ``_policy_member`` accepting the waiver (the refusal half; guard
+    ``waiver_refused``)."""
     terrible = _metrics(drawdown=D("0.90"), cvar=D(9), cost_drag=D(5), stability=D(0))
-    all_waived = _policy(**dict.fromkeys(NOWORSE_MEMBER_KEYS, WAIVED))
+    all_waived = {**DEFAULTS, **dict.fromkeys(NOWORSE_MEMBER_KEYS, WAIVED)}
 
-    verdict = promotion_verdict(all_waived, _case(challenger=terrible))
-    assert (verdict.verdict, verdict.failed) == (Verdict.PROMOTE, ())
-    assert verdict.waived == tuple(name for _, name, _ in VETO_FIELDS)
-    short = promotion_verdict(all_waived, _case(challenger=terrible, paired_lcb=D(0)))
-    assert (short.verdict, short.failed) == (Verdict.HOLD, (Criterion.PAIRED_PRIMARY,))
+    with pytest.raises(PromoGateError) as error:
+        policy_from_values(all_waived)
+    assert _refusal(error) == ("SYS.POLICY_INCOMPLETE", KEY_NOWORSE_DRAWDOWN)
+
+    verdict = promotion_verdict(_policy(), _case(challenger=terrible))
+    assert (verdict.verdict, verdict.code) == (Verdict.HOLD, VerdictCode.CRITERIA_FAILED)
+    assert verdict.failed == (
+        Criterion.DRAWDOWN,
+        Criterion.CVAR,
+        Criterion.COST_DRAG,
+        Criterion.STABILITY,
+    )
 
 
 def test_the_paired_primary_cannot_be_waived_and_a_merely_no_worse_challenger_is_held() -> None:
     """M§37: "the Challenger must prove superiority before replacing the Champion" (LR-24 b). The
     reader refuses ``NOT_REQUIRED`` on ``min_improvement`` with ``SYS.POLICY_INCOMPLETE`` naming
-    the key, alone or with every member waived, so no policy skips the paired primary, and a
-    challenger equal to the champion (no improvement) is held on that graded row. Fails on
-    0eaf35fba, whose ``_policy_criterion`` read the waiver as None and whose ``_paired_row`` then
-    made the row NOT_APPLIED (PROMOTE with every member waived too). Mutants: ``min_improvement``
+    the key; with every member waived as well, the first waived key in reading order (the
+    drawdown member) is named. A challenger equal to the champion (no improvement) is held on the
+    graded paired-primary row. Fails on 0eaf35fba, whose ``_policy_criterion`` read the waiver as
+    None and whose ``_paired_row`` then made the row NOT_APPLIED. Mutants: ``min_improvement``
     read with a waivable reader and the field typed ``Decimal | None`` (the refusal half turns
     RED); the paired-primary row made NOT_APPLIED whatever the policy says (the HOLD half)."""
-    with pytest.raises(PromoGateError) as error:
-        _policy(**{KEY_MIN_IMPROVEMENT: WAIVED})
-    assert _refusal(error) == ("SYS.POLICY_INCOMPLETE", KEY_MIN_IMPROVEMENT)
-    every_waiver = {**dict.fromkeys(NOWORSE_MEMBER_KEYS, WAIVED), KEY_MIN_IMPROVEMENT: WAIVED}
-    with pytest.raises(PromoGateError) as everything:
-        _policy(**every_waiver)
-    assert _refusal(everything) == ("SYS.POLICY_INCOMPLETE", KEY_MIN_IMPROVEMENT)
+    improvement_waived = {**DEFAULTS, KEY_MIN_IMPROVEMENT: WAIVED}
+    every_waiver = {
+        **DEFAULTS,
+        **dict.fromkeys(NOWORSE_MEMBER_KEYS, WAIVED),
+        KEY_MIN_IMPROVEMENT: WAIVED,
+    }
 
-    equal = _case(paired_lcb=D(0))
-    members_waived = _policy(**dict.fromkeys(NOWORSE_MEMBER_KEYS, WAIVED))
-    for policy in (_policy(), members_waived):
-        verdict = promotion_verdict(policy, equal)
-        assert (verdict.verdict, verdict.code) == (Verdict.HOLD, VerdictCode.CRITERIA_FAILED)
-        assert verdict.failed == (Criterion.PAIRED_PRIMARY,)
-        assert Criterion.PAIRED_PRIMARY not in verdict.waived
-        row = _row(verdict, Criterion.PAIRED_PRIMARY)
-        assert (row.outcome, row.observed, row.bound, row.waived) == (
-            RowOutcome.FAILED,
-            D(0),
-            D(0),
-            False,
-        )
+    with pytest.raises(PromoGateError) as error:
+        policy_from_values(improvement_waived)
+    assert _refusal(error) == ("SYS.POLICY_INCOMPLETE", KEY_MIN_IMPROVEMENT)
+    with pytest.raises(PromoGateError) as everything:
+        policy_from_values(every_waiver)
+    assert _refusal(everything) == ("SYS.POLICY_INCOMPLETE", KEY_NOWORSE_DRAWDOWN)
+
+    verdict = promotion_verdict(_policy(), _case(paired_lcb=D(0)))
+    assert (verdict.verdict, verdict.code) == (Verdict.HOLD, VerdictCode.CRITERIA_FAILED)
+    assert verdict.failed == (Criterion.PAIRED_PRIMARY,)
+    row = _row(verdict, Criterion.PAIRED_PRIMARY)
+    assert (row.outcome, row.observed, row.bound) == (RowOutcome.FAILED, D(0), D(0))
     # the same challenger proving superiority by one step above the minimum is promoted
-    better = promotion_verdict(members_waived, _case(paired_lcb=STEP))
+    better = promotion_verdict(_policy(), _case(paired_lcb=STEP))
     assert (better.verdict, better.failed) == (Verdict.PROMOTE, ())
 
 
-@pytest.mark.parametrize(
-    "bad",
-    [
-        {Criterion.DRAWDOWN},
-        frozenset({Criterion.E_BH}),
-        frozenset({Criterion.PAIRED_PRIMARY}),
-        frozenset({"drawdown_noworse"}),
-        (Criterion.CVAR,),
-    ],
-)
-def test_the_vetoes_refuse_a_waiver_set_that_is_not_veto_criteria(bad: Any) -> None:
-    with pytest.raises(PromoGateError) as error:
-        champion_vetoes(_metrics(), _metrics(), D("0.10"), waived=bad)
-    assert error.value.code is GateRefusal.INPUT
-
-
-def _member_waiver_holds() -> bool:
-    challenger = _metrics(stability=WORSE["stability"])
-    policy = _policy(**{KEY_NOWORSE_STABILITY: WAIVED})
-    verdict = promotion_verdict(policy, _case(challenger=challenger))
-    return verdict.verdict is Verdict.PROMOTE and verdict.waived == (Criterion.STABILITY,)
-
-
-def _member_requirement_holds() -> bool:
-    challenger = _metrics(stability=WORSE["stability"])
-    verdict = promotion_verdict(_policy(), _case(challenger=challenger))
-    return verdict.failed == (Criterion.STABILITY,) and verdict.waived == ()
-
-
-def _every_member_required(values: Mapping[str, object], key: str) -> bool:
-    del values, key
-    return True
-
-
-def _every_member_waived(values: Mapping[str, object], key: str) -> bool:
-    del values, key
+def _vetoes_refuse_a_waiver_keyword() -> bool:
+    """Run ``champion_vetoes`` with the ``waived`` keyword of 23cd45a75: True when it is refused."""
+    waiver: dict[str, Any] = {"waived": frozenset({Criterion.DRAWDOWN})}
+    challenger = _metrics(drawdown=WORSE["drawdown"])
+    try:
+        promo_gate.champion_vetoes(challenger, _metrics(), D("0.10"), **waiver)
+    except TypeError:
+        return True
     return False
 
 
-MEMBER_GUARDS: Final[list[tuple[str, Callable[[], bool], Callable[..., bool]]]] = [
-    ("waiver", _member_waiver_holds, _every_member_required),
-    ("requirement", _member_requirement_holds, _every_member_waived),
+def test_no_caller_can_hand_the_kernel_a_member_waiver() -> None:
+    """The waiver path of 23cd45a75 is removed, so no caller can re-admit it: ``champion_vetoes``
+    refuses a ``waived`` keyword, a ``CriterionRow`` has exactly its four fields, ``PromoPolicy``
+    has no member field and a verdict carries no ``waived`` list. Mutants: a waiver-taking
+    ``champion_vetoes`` restored (RED, shown by the guard ``no_waiver_keyword``);
+    ``CriterionRow.waived`` or ``PromoPolicy.drawdown_required`` restored (the field lists)."""
+    assert _vetoes_refuse_a_waiver_keyword()
+    assert [field.name for field in fields(CriterionRow)] == [
+        "criterion",
+        "outcome",
+        "observed",
+        "bound",
+    ]
+    assert [field.name for field in fields(PromoPolicy)] == [
+        "noworse_margin",
+        "min_improvement",
+        "tail_q",
+        "max_concurrent_challengers",
+        "ci_level",
+        "require_user_approval",
+    ]
+    row_waiver: dict[str, Any] = {"waived": True}
+    with pytest.raises(TypeError):
+        CriterionRow(Criterion.DRAWDOWN, RowOutcome.NOT_APPLIED, **row_waiver)
+    assert not hasattr(promotion_verdict(_policy(), _case()), "waived")
+
+
+def _member_waiver_refused() -> bool:
+    """Each member's NOT_REQUIRED is refused naming exactly that member; no policy is built."""
+    for key in NOWORSE_MEMBER_KEYS:
+        values = {**DEFAULTS, key: WAIVED}
+        try:
+            policy_from_values(values)
+        except PromoGateError as error:
+            if (error.code, error.key) != (GateRefusal.POLICY_INCOMPLETE, key):
+                return False
+        else:
+            return False
+    return True
+
+
+def _member_requirement_graded() -> bool:
+    """The complete policy is built and a REQUIRED member grades its veto (stability: HOLD)."""
+    challenger = _metrics(stability=WORSE["stability"])
+    try:
+        verdict = promotion_verdict(_policy(), _case(challenger=challenger))
+    except PromoGateError:
+        return False
+    return verdict.failed == (Criterion.STABILITY,)
+
+
+def _member_reader_accepts_anything(values: Mapping[str, object], key: str) -> None:
+    """Mutant of ``_policy_member``: the member waiver re-admitted (any value is read)."""
+    del values, key
+
+
+def _member_reader_refuses_everything(values: Mapping[str, object], key: str) -> None:
+    """Mutant of ``_policy_member``: ``REQUIRED`` refused as well (no policy can be built)."""
+    del values
+    raise PromoGateError(GateRefusal.POLICY_INCOMPLETE, key)
+
+
+SWAPPED_MEMBER_KEYS: Final = (
+    KEY_NOWORSE_DRAWDOWN,
+    KEY_NOWORSE_DRAWDOWN,
+    KEY_NOWORSE_FEE_SLIPPAGE_DRAG,
+    KEY_NOWORSE_STABILITY,
+    KEY_NOWORSE_REGIME_ROBUSTNESS,
+)
+"""Mutant of ``NOWORSE_MEMBER_KEYS``: two members read from the same key (tail_cvar unread)."""
+NO_WAIVER: Final[frozenset[Criterion]] = frozenset()
+
+
+def _waiver_taking_vetoes(
+    challenger: NicheMetrics,
+    champion: NicheMetrics | None,
+    margin: Decimal,
+    *,
+    waived: frozenset[Criterion] = NO_WAIVER,
+) -> tuple[CriterionRow, ...]:
+    """Mutant of ``champion_vetoes``: the ``waived`` keyword of 23cd45a75 restored."""
+    rows = champion_vetoes(challenger, champion, margin)
+    return tuple(
+        CriterionRow(row.criterion, RowOutcome.NOT_APPLIED, row.observed)
+        if row.criterion in waived
+        else row
+        for row in rows
+    )
+
+
+MEMBER_GUARDS: Final[list[tuple[str, Callable[[], bool], str, object]]] = [
+    ("waiver_refused", _member_waiver_refused, "_policy_member", _member_reader_accepts_anything),
+    ("own_key", _member_waiver_refused, "NOWORSE_MEMBER_KEYS", SWAPPED_MEMBER_KEYS),
+    (
+        "requirement_graded",
+        _member_requirement_graded,
+        "_policy_member",
+        _member_reader_refuses_everything,
+    ),
+    (
+        "no_waiver_keyword",
+        _vetoes_refuse_a_waiver_keyword,
+        "champion_vetoes",
+        _waiver_taking_vetoes,
+    ),
 ]
-"""Each member control, and a mutant of the member reader ``_policy_member`` that turns it RED."""
+"""Each member control, the module attribute its mutant replaces, and that mutant."""
 
 
 @pytest.mark.parametrize(("name", "control"), [(guard[0], guard[1]) for guard in MEMBER_GUARDS])
@@ -566,14 +697,16 @@ def test_each_member_control_holds_on_the_real_kernel(
     assert control(), name
 
 
-@pytest.mark.parametrize(("name", "control", "mutant"), MEMBER_GUARDS)
+@pytest.mark.parametrize(("name", "control", "attribute", "mutant"), MEMBER_GUARDS)
 def test_each_member_control_goes_red_under_its_mutant(
     name: str,
     control: Callable[[], bool],
-    mutant: Callable[..., bool],
+    attribute: str,
+    mutant: object,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(promo_gate, "_policy_member", mutant)
+    assert hasattr(promo_gate, attribute), attribute
+    monkeypatch.setattr(promo_gate, attribute, mutant)
     assert not control(), name
 
 

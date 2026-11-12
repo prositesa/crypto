@@ -12,22 +12,36 @@ tests hold them equal to what ``promo_gate`` and ``promo_criteria`` read.
   relative"; register row 2: "the margin of ... noworse_metrics"), and its membership is one key
   per metric, ``promo.gate.vs_champion.noworse_metrics.<metric>`` for ``NOWORSE_MEMBERS``
   (``drawdown``, ``tail_cvar``, ``fee_slippage_drag``, ``stability``, ``regime_robustness``, in
-  LR 8.3 order), whose value is ``REQUIRED`` or ``NOT_REQUIRED`` (register row 9: a member that
-  becomes NOT_REQUIRED or is removed is a LOOSEN). ``promo_gate`` reads the same seven
-  ``promo.gate.vs_champion.*`` keys (the margin, the five members and ``min_improvement``) with
-  the same spelling.
+  LR 8.3 order), whose value is exactly ``REQUIRED``. The members cannot be waived: M§37 judges a
+  challenger on maximum drawdown, tail risk, stability, slippage, fees and regime robustness, not
+  on profit only ("Sharpe up, return up, drawdown way up -> DO NOT PROMOTE"; master prompt), and
+  ``docs/spec/RULES-PRECEDENCE.md`` makes a ``docs/*.md`` passage that conflicts with the master
+  prompt void. So ``NOT_REQUIRED`` on a member raises ``WaiverNotPermittedError``, as
+  ``promo_gate`` refuses it with ``SYS.POLICY_INCOMPLETE``; removing a member key stays an
+  ordinary LOOSEN (register row 9, "or is removed"; the gate then refuses the missing key). The
+  member waiver of LR-25 and LR-32 row 9 ("it becomes NOT_REQUIRED") is not applied until an
+  owner decision is recorded in ``docs/spec/readme-answers.md``. ``promo_gate`` reads the same
+  seven ``promo.gate.vs_champion.*`` keys (the margin, the five members and ``min_improvement``)
+  with the same spelling.
 * Value domain. ``VALUE_KINDS`` is the closed per-key type table, the domain of the typed
   readers: ``promo.max_concurrent_challengers`` is exactly ``int`` (a ``bool`` is refused) and is
   ordered by its number, as ``promo_gate`` reads it; ``promo.require_user_approval`` is exactly
-  ``bool``; counts, seconds, hours and days are whole non-negative ``Decimal`` values, as
-  ``promo_criteria`` reads its counts, seconds and days (``WHOLE``; the 8.5 hour thresholds are
-  whole hours, as the LE13d demotion kernel takes them); every other number is a
-  finite ``Decimal``; an ordered choice, ``REQUIRED`` and ``NOT_REQUIRED`` are ``str``. A float, a
-  NaN or an infinity, or a value of another exact type is refused (``TypeError`` for the type,
+  ``bool``; counts, seconds, hours and days are whole non-negative ``Decimal`` values
+  (``WHOLE``), as ``promo_criteria`` reads its counts, seconds and days; every other number is a
+  finite ``Decimal``; an ordered choice and ``REQUIRED`` are ``str``. A float, a NaN or an
+  infinity, or a value of another exact type is refused (``TypeError`` for the type,
   ``ValueError`` for the value). Ranges inside a type (the open unit interval of
   ``promo.ci_level``, a margin of at least 0, at least one challenger) stay with the readers,
   which refuse them with ``SYS.POLICY_INCOMPLETE``. A key in neither table is an unknown key: a
   finite ``Decimal`` or a non-empty ``str``.
+* The LE13d demotion kernel (``promo_demote``) reads its 8.5 counts, hours and days
+  (``promo.demote.exec_incidents.max`` and ``.window_days``, ``.protection_failures.max``,
+  ``.aal.max_hours``, ``.dq.max_hours``, ``promo.retire.max_demotions`` and ``.window_days``) and
+  ``promo.cooldown_s.after_demotion`` as exact ``int``, while the policy mapping holds them as
+  WHOLE ``Decimal`` (as ``promo_criteria`` reads the cooldown). The LE13d mapping reader (slice
+  r4b) converts an integral ``Decimal`` to ``int``; the cross-module equality control for those
+  keys comes in the key-table slice once r4a and r4b are on the lane. This module does not
+  import ``promo_demote``.
 * ``REGISTER`` gives every registered key its ``loosen_direction``: RISES (LOOSEN when the value
   rises), FALLS (LOOSEN when it falls; for ``min_expectancy_lcb_R`` and ``min_improvement``
   falling includes becoming more negative, which is the ordinary order of ``Decimal``) or ORDERED
@@ -37,12 +51,18 @@ tests hold them equal to what ``promo_gate`` and ``promo_criteria`` read.
 
   - ``wf_degradation_ratio`` is the minimum retained out-of-sample fraction (FALLS);
   - ``promo.tail_q`` LOOSENs when it rises (a larger quantile sees less of the tail);
-  - ``promo.require_user_approval`` has no row in the LR-32 register (LEARNING_RESEARCH 9, the
-    register table; under UD-17 there is no human approval step), so it stays unregistered: any
-    change, switching the tap on included, is a LOOSEN (fail-safe), and a demotion pin keeps its
-    pinned value; its type is still fixed (exactly ``bool``);
+  - ``promo.require_user_approval`` is the LE13 promotion tap (learning plan LE13: "When
+    promo.require_user_approval is true, each promotion waits for his tap"). UD-17's "no human
+    approval step" concerns approving a policy VERSION, not this tap. The LR-32 register table
+    has no row for the key; this module gives it an ORDERED row with ``True`` (the tap ON) as
+    the tightest member: OFF to ON is a TIGHTEN, ON to OFF a LOOSEN, and under a demotion pin
+    the tighter-of rule keeps ON, so a pinned OFF never overrides a tap the user switched on,
+    at the inclusive horizon (``now_ns == horizon``) included. Unregistered, the key would be
+    LOOSEN on any change and a pinned OFF would govern until the horizon. This is a fail-safe
+    reading that is NOT in the LR-32 table and needs the owner's confirmation. Its type is
+    exactly ``bool``;
   - the margin of ``noworse_metrics`` is a number, not a criterion: it cannot be waived (row 2
-    orders it by its value); its members carry the waiver (row 9);
+    orders it by its value); its members cannot be waived either (M§37, above);
   - ``promo.gate.vs_champion.min_improvement`` is the paired primary, the M§37 superiority proof
     ("the Challenger must prove superiority before replacing the Champion"; LR-24: "PROMOTE only
     if ... (b)"). It cannot be waived: its row is a plain FALLS row, not waivable, so
@@ -57,12 +77,13 @@ tests hold them equal to what ``promo_gate`` and ``promo_criteria`` read.
     no value of this key makes a hard breach milder than PAPER.
 * ``direction(key, a, b)``: equal values are NEUTRAL; a key absent from the register is LOOSEN on
   any change (fail-safe, LR-32); a criterion that becomes ``NOT_REQUIRED`` or is removed (``None``)
-  is LOOSEN and the reverse is TIGHTEN (waived and removed are equally loose). Only the criteria
-  of LR-25 may carry the waiver: the sample-size items (``min_trades``, ``min_days``,
-  ``min_distinct_regimes``), the no-worse margin, the paired primary's ``min_improvement``
-  (M§37, above) and every key that is not a gate criterion
-  (``promo.ci_level``, the evaluation interval, dwell, cooldown, demotion and allocation keys)
-  refuse it with ``WaiverNotPermittedError`` (floor-protected items cannot be waived).
+  is LOOSEN and the reverse is TIGHTEN (waived and removed are equally loose). Only the
+  absolute gate criteria of LR-25 may carry the waiver: the sample-size items (``min_trades``,
+  ``min_days``, ``min_distinct_regimes``), the no-worse margin and its five members and the
+  paired primary's ``min_improvement`` (M§37, above), and every key that is not a gate criterion
+  (``promo.ci_level``, the approval tap, the evaluation interval, dwell, cooldown, demotion and
+  allocation keys) refuse it with ``WaiverNotPermittedError`` (floor-protected items cannot be
+  waived). Removing any registered key (``None``) is a LOOSEN.
 * ``classify_policy_change(old, new)``: BOOTSTRAP when there is no old policy, else NEUTRAL,
   TIGHTEN, LOOSEN or MIXED from the per-key directions.
 * ``demotion_pin`` stores the policy values in force at a DEMOTE verdict with the horizon
@@ -79,10 +100,12 @@ tests hold them equal to what ``promo_gate`` and ``promo_criteria`` read.
   demotion inside the horizon joins the first pin: both apply until the latest of their horizons.
   An unregistered key held by several binding pins takes the value of the EARLIEST of them in
   demotion order (``demoted_at_ns``, then ``horizon_ns``, then ``policy_ref``); a later pin never
-  replaces it. Reason: a key without a row has no "tighter"; a refusal would stop every
-  evaluation of the version until the horizon, demotion triggers included, while a demotion
-  never waits (LR-27, LR-47); and the earliest pin is the policy in force at the incident that
-  opened the group. After the horizon the current values are returned unchanged.
+  replaces it, and the value can be looser than the current one (no registered key, the
+  approval tap included, resolves that way). Reason: a key without a row has no "tighter"; a
+  refusal would stop every evaluation of the version until the horizon, demotion triggers
+  included, while a demotion never waits (LR-27, LR-47); and the earliest pin is the policy in
+  force at the incident that opened the group. After the horizon the current values are
+  returned unchanged.
 * ``counts_toward_persistence``: an evaluation adds a persistence count only when at least
   ``promo.eval_interval_s`` separates it from the previous counted one.
 """
@@ -196,13 +219,14 @@ class WaiverNotPermittedError(ValueError):
 class RegisterRow:
     """One key of the LR-32 register.
 
-    ``order`` is used by ORDERED rows only: the choices from the tightest to the loosest.
-    ``waivable`` marks a gate criterion that may carry ``NOT_REQUIRED`` (LR-25).
+    ``order`` is used by ORDERED rows only: the choices from the tightest to the loosest (texts,
+    or the two ``bool`` values of the approval tap). ``waivable`` marks a gate criterion that may
+    carry ``NOT_REQUIRED`` (LR-25).
     """
 
     loosen_when: LoosenWhen
     waivable: bool = False
-    order: tuple[str, ...] = ()
+    order: tuple[str | bool, ...] = ()
 
 
 _GATES: Final = (
@@ -261,7 +285,10 @@ _FALLS_CRITERION: Final = RegisterRow(LoosenWhen.FALLS, waivable=True)
 _RISES_CRITERION: Final = RegisterRow(LoosenWhen.RISES, waivable=True)
 _ACTION: Final = RegisterRow(LoosenWhen.ORDERED, order=("PAPER", "ONE_RUNG"))
 _OPEN_POSITIONS: Final = RegisterRow(LoosenWhen.ORDERED, order=("FLATTEN_AFTER", "MANAGE_ONLY"))
-_MEMBER: Final = RegisterRow(LoosenWhen.ORDERED, waivable=True, order=(MEMBER_REQUIRED,))
+_MEMBER: Final = RegisterRow(LoosenWhen.ORDERED, order=(MEMBER_REQUIRED,))
+"""A ``noworse_metrics`` member: ``REQUIRED`` only, never waived (M§37); removal is a LOOSEN."""
+_APPROVAL: Final = RegisterRow(LoosenWhen.ORDERED, order=(True, False))
+"""The approval tap: ON is the tightest member (a fail-safe reading, not in the LR-32 table)."""
 
 
 def _build_register() -> dict[str, RegisterRow]:
@@ -319,9 +346,12 @@ def _build_register() -> dict[str, RegisterRow]:
     for trigger in _DEMOTE_TRIGGERS:
         rows[f"promo.demote.{trigger}.action"] = _ACTION
     rows["promo.demote.open_positions_policy"] = _OPEN_POSITIONS
-    # Register row 9: a noworse_metrics member LOOSENs when it becomes NOT_REQUIRED or is removed.
+    # Register row 9: a noworse_metrics member LOOSENs when it is removed. NOT_REQUIRED on it is
+    # refused: the M§37 vetoes cannot be waived until the owner decides otherwise.
     for metric in NOWORSE_MEMBERS:
         rows[f"{NOWORSE_MARGIN_KEY}.{metric}"] = _MEMBER
+    # Not in the LR-32 table: the LE13 approval tap, ON tightest (fail-safe; owner to confirm).
+    rows[APPROVAL_KEY] = _APPROVAL
     return rows
 
 
@@ -336,12 +366,12 @@ def _build_kinds() -> dict[str, ValueKind]:
     }
     kinds.update(dict.fromkeys(_WHOLE_KEYS, ValueKind.WHOLE))
     kinds[MAX_CHALLENGERS_KEY] = ValueKind.INT  # promo_gate reads exactly int
-    kinds[APPROVAL_KEY] = ValueKind.BOOL  # typed, yet without a register row (fail-safe LOOSEN)
+    kinds[APPROVAL_KEY] = ValueKind.BOOL  # an ORDERED row over the two bool values
     return kinds
 
 
 VALUE_KINDS: Final[Mapping[str, ValueKind]] = MappingProxyType(_build_kinds())
-"""Key -> exact value type, closed: every ``REGISTER`` key and ``promo.require_user_approval``."""
+"""Key -> exact value type, closed: every ``REGISTER`` key (the approval tap included)."""
 
 
 def _type_refused(key: str, wanted: str, value: object) -> TypeError:

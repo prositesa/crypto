@@ -14,9 +14,13 @@ Filled in: Phase 15 (AR-P-15), task LE12, the pure L0 admission part.
 What this module is NOT: it is not the BT13 LAB_to_PAPER evaluator. The LAB thresholds
 (``param_stability``, ``dsr_family``, ``dsr_global``) are judged once, by that evaluator; their
 result reaches this gate per candidate as DATA (``LabJudgement``: a verdict and opaque reason
-codes) and is never judged again from numbers here. This module imports nothing of the statistics
-kernel, the splitters, the BT13 evaluator or the learning records, reads no clock, no file and no
-setting, holds no default policy value and has no randomness.
+codes) and is never judged again from numbers here. Besides the standard library, this module
+imports only the inclusive stress-multiple bounds ``MIN_STRESS_MULTIPLE`` and
+``MAX_STRESS_MULTIPLE`` of ``trader_domain.lab_retune_design``, the one owner of the domain of
+``lab.slip.stress_multiple`` (no second copy is kept here). It imports nothing of the statistics
+kernel, the splitters, the BT13 evaluator or the learning records, directly or through that
+module, reads no clock, no file and no setting, holds no default policy value and has no
+randomness.
 
 What its output is: DATA only. A ``RetuneGateResult`` carries NO authority: it is not a
 permission, a promotion, an activation or a configuration change, and nothing may treat an
@@ -61,8 +65,15 @@ that differ below 1E-12 tie and fall back to the id order; it is refused with ``
 
 Decisions the plans leave open, taken here (each only tightens or is neutral):
 
+* ``stress_multiple`` lies in [``MIN_STRESS_MULTIPLE``, ``MAX_STRESS_MULTIPLE``] = [2, 10], the
+  bounds ``lab_retune_design`` declares for the same key: the floor 2 is the Phase 12
+  ``CostPolicy.stress_multiple`` floor ``Field(ge=2)`` (mutation M12-25 is a stress multiple of 1).
+  A value outside them is refused with ``ValueError``.
 * ``paired_lcb_above`` must not be negative: a negative floor would admit a candidate whose paired
   LCB is not above zero, which loosens the plan rule "LCB > 0".
+* A PBO is estimated over at least one candidate: a ``pbo`` with ``candidate_count`` below 1 is
+  refused with ``ValueError`` (the Phase 12 ``PboEstimate.candidate_count`` is ``gt=0``). Without
+  a PBO a count of 0 builds and is judged INSUFFICIENT.
 * A ``PASS`` judgement carries no reason code; a ``FAIL`` or ``INSUFFICIENT`` judgement carries at
   least one, each a non-empty code without outer white space and named once. A judgement without
   that shape is refused with ``ValueError``.
@@ -83,6 +94,8 @@ from decimal import Decimal
 from enum import StrEnum
 from fractions import Fraction
 from typing import Final
+
+from trader_domain.lab_retune_design import MAX_STRESS_MULTIPLE, MIN_STRESS_MULTIPLE
 
 __all__ = [
     "CandidateNumbers",
@@ -188,13 +201,18 @@ def _count(name: str, value: object) -> int:
     return value
 
 
+def _in_stress_bounds(value: object) -> bool:
+    """True when ``value`` is a finite Decimal inside the ``lab_retune_design`` stress bounds."""
+    return MIN_STRESS_MULTIPLE <= _finite("stress_multiple", value) <= MAX_STRESS_MULTIPLE
+
+
 @dataclass(frozen=True, slots=True)
 class RetuneGatePolicy:
     """The policy values of the gate, each explicit; ``None`` states a missing key, no default.
 
-    ``stress_multiple`` is ``lab.slip.stress_multiple``, ``pbo_max`` is ``promo.lab.pbo_max``,
-    ``min_pbo_candidates`` is the PBO candidate floor and ``paired_lcb_above`` the value the paired
-    status-quo LCB must strictly exceed.
+    ``stress_multiple`` is ``lab.slip.stress_multiple`` (inside the ``lab_retune_design`` bounds),
+    ``pbo_max`` is ``promo.lab.pbo_max``, ``min_pbo_candidates`` is the PBO candidate floor and
+    ``paired_lcb_above`` the value the paired status-quo LCB must strictly exceed.
     """
 
     stress_multiple: Decimal | None
@@ -203,11 +221,10 @@ class RetuneGatePolicy:
     paired_lcb_above: Decimal | None
 
     def __post_init__(self) -> None:
-        if (
-            self.stress_multiple is not None
-            and _finite("stress_multiple", self.stress_multiple) < _ONE
-        ):
-            raise ValueError("stress_multiple must be at least 1")
+        if self.stress_multiple is not None and not _in_stress_bounds(self.stress_multiple):
+            raise ValueError(
+                f"stress_multiple must lie in [{MIN_STRESS_MULTIPLE}, {MAX_STRESS_MULTIPLE}]"
+            )
         if (
             self.min_pbo_candidates is not None
             and _count("min_pbo_candidates", self.min_pbo_candidates) < 1
@@ -224,7 +241,13 @@ class RetuneGatePolicy:
 
 @dataclass(frozen=True, slots=True)
 class LabJudgement:
-    """The BT13 LAB judgement of one candidate (param_stability, DSR family/global), as DATA."""
+    """The BT13 LAB judgement of one candidate (param_stability, DSR family/global), as DATA.
+
+    From a BT13 ``LabGateResult`` (a reference only): its verdict by name, with
+    ``INSUFFICIENT_DATA`` -> ``INSUFFICIENT``; its reason codes as plain ``str`` values in their
+    order (an enum member is not a ``str`` here and is refused). BT13 gives PASS exactly when it
+    has no finding, so the reason shape below is the shape of its result.
+    """
 
     verdict: LabVerdict
     reasons: tuple[str, ...]
@@ -297,7 +320,24 @@ class CandidateNumbers:
 @dataclass(frozen=True, slots=True)
 class StudyNumbers:
     """The study-level inputs: the PBO, its candidate count, the NO_EDGE finding and the cost
-    multiple of the CSCV they were computed at."""
+    multiple of the CSCV they were computed at.
+
+    How a Phase 12 ``PboEstimate`` (``trader_domain.lab_stats.pbo_cscv``) fills these fields, a
+    reference only (this module imports neither):
+
+    * ``probability`` -> ``pbo``.
+    * ``candidate_count`` -> ``candidate_count``: the supplied candidates without the CASH column
+      (``pbo_cscv`` adds CASH itself and counts only the supplied rows). It is declared ``gt=0``
+      there, so a ``pbo`` with a count below 1 is refused here.
+    * ``status`` ``NO_EDGE`` -> ``no_edge`` True; ``ESTIMATE`` -> False. ``pbo_cscv`` sets NO_EDGE
+      after INSUFFICIENT_CANDIDATES, so NO_EDGE takes precedence and ``INSUFFICIENT_CANDIDATES``
+      means CASH did not dominate: it maps to False as well, and the shortfall is judged here
+      from ``candidate_count`` against ``min_pbo_candidates``. The producer's
+      ``minimum_candidates`` is not carried, so the caller supplies the same floor
+      (``lab.pbo.min_candidates``) to both.
+    * ``cost_multiple`` is the cost multiple of the block scores the CSCV ran on; the estimate
+      does not carry it. ``cash_selection_share`` is not read (``status`` carries its finding).
+    """
 
     pbo: Decimal | None
     candidate_count: int
@@ -308,6 +348,8 @@ class StudyNumbers:
         if self.pbo is not None and not _ZERO <= _finite("pbo", self.pbo) <= _ONE:
             raise ValueError("pbo must lie in [0, 1]")
         _count("candidate_count", self.candidate_count)
+        if self.pbo is not None and self.candidate_count < 1:
+            raise ValueError("a PBO is estimated over at least one candidate")
         if self.no_edge is not None and type(self.no_edge) is not bool:
             raise TypeError("no_edge must be a bool or None")
         _optional("cost_multiple", self.cost_multiple)

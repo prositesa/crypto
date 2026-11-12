@@ -7,7 +7,9 @@ control RED (lesson 81).
 """
 
 import ast
+import io
 import sys
+import tokenize
 import types
 from collections.abc import Callable
 from dataclasses import FrozenInstanceError, fields, replace
@@ -18,7 +20,9 @@ from typing import Any, Final
 
 import pytest
 
+from trader_domain import lab_retune_design as design
 from trader_domain import lab_retune_gate as gate
+from trader_domain.lab_retune_design import RetuneStudyDesign
 from trader_domain.lab_retune_grid import (
     RetuneAxis,
     plateau_scores,
@@ -48,6 +52,16 @@ def _policy(m: M, **over: object) -> Any:
     }
     values.update(over)
     return m.RetuneGatePolicy(**values)
+
+
+def _policy_refusal(m: M, **over: object) -> str | None:
+    """The ``ValueError`` message of building this policy, or ``None`` when it builds (a control
+    cannot use ``pytest.raises``; see ``_study_refusal``)."""
+    try:
+        _policy(m, **over)
+    except ValueError as error:
+        return str(error)
+    return None
 
 
 def _study(m: M, **over: object) -> Any:
@@ -166,6 +180,35 @@ def _control_policy_incomplete(field: str) -> Callable[[M], None]:
     return control
 
 
+# The bounds of lab.slip.stress_multiple written as literals (lab_retune_design: the P12
+# CostPolicy floor Field(ge=2) and the cap 10), never read from the module.
+_STRESS_REFUSAL: Final = "stress_multiple must lie in [2, 10]"
+
+
+def _verdicts_at_stress(m: M, multiple: Decimal) -> list[str]:
+    """The verdicts of a candidate and the status quo whose study, rows and policy all use
+    ``multiple`` as the stress multiple."""
+    rows = [_cand(m, "a", cost_multiple=multiple), _sq(m, cost_multiple=multiple)]
+    study = _study(m, cost_multiple=multiple)
+    result = m.evaluate_study(rows, study, _policy(m, stress_multiple=multiple))
+    return [v for _, v, _ in _verdicts(result)]
+
+
+def control_policy_stress_multiple_floor_is_two(m: M) -> None:
+    for text in ("2", "2.0", "2.0001"):
+        assert _verdicts_at_stress(m, D(text)) == ["ADMITTED"] * 2
+    # 1 is the P12 mutation M12-25; 1.9999 is the adjacent value below the floor.
+    for text in ("1.9999", "1", "0"):
+        assert _policy_refusal(m, stress_multiple=D(text)) == _STRESS_REFUSAL
+
+
+def control_policy_stress_multiple_cap_is_ten(m: M) -> None:
+    for text in ("10", "10.000", "9.9999"):
+        assert _verdicts_at_stress(m, D(text)) == ["ADMITTED"] * 2
+    for text in ("10.0001", "11", "1E+3"):
+        assert _policy_refusal(m, stress_multiple=D(text)) == _STRESS_REFUSAL
+
+
 def control_pbo_at_max_admits_and_just_above_rejects_all(m: M) -> None:
     at_limit = m.evaluate_study(_rows(m), _study(m, pbo=D("0.20")), _policy(m))
     assert [v for _, v, _ in _verdicts(at_limit)] == ["ADMITTED"] * 3
@@ -234,6 +277,22 @@ def control_pbo_candidate_floor(m: M) -> None:
     loose = _policy(m, min_pbo_candidates=4)
     assert _one(m, _cand(m), _study(m, candidate_count=4), loose) == _OK
     assert _one(m, _cand(m), _study(m, candidate_count=3), loose)[0] == "INSUFFICIENT"
+
+
+def control_study_pbo_needs_a_candidate(m: M) -> None:
+    # The P12 PboEstimate.candidate_count is gt=0: a PBO over no candidate is not a PBO.
+    one = _policy(m, min_pbo_candidates=1)
+    assert _one(m, _cand(m), _study(m, candidate_count=1), one) == _OK
+    for text in ("0", "0.10", "1"):
+        assert (
+            _study_refusal(m, pbo=D(text), candidate_count=0)
+            == "a PBO is estimated over at least one candidate"
+        )
+    # Without a PBO a count of 0 builds and is judged, never admitted.
+    assert _one(m, _cand(m), _study(m, pbo=None, candidate_count=0), one) == (
+        "INSUFFICIENT",
+        ("MISSING_PBO", "PBO_TOO_FEW_CANDIDATES"),
+    )
 
 
 def control_no_edge_missing_is_insufficient_for_all(m: M) -> None:
@@ -405,6 +464,8 @@ def control_status_quo_never_proposed(m: M) -> None:
 _CONTROLS: Final[tuple[Callable[[M], None], ...]] = (
     control_baseline_admitted_with_exact_proposal,
     *(_control_policy_incomplete(field) for field in _POLICY_FIELDS),
+    control_policy_stress_multiple_floor_is_two,
+    control_policy_stress_multiple_cap_is_ten,
     control_pbo_at_max_admits_and_just_above_rejects_all,
     control_pbo_missing_is_insufficient_for_all,
     control_study_pbo_below_zero_is_refused,
@@ -412,6 +473,7 @@ _CONTROLS: Final[tuple[Callable[[M], None], ...]] = (
     control_study_cost_multiple_equals_stress_multiple,
     control_study_cost_multiple_missing_is_insufficient_for_all,
     control_pbo_candidate_floor,
+    control_study_pbo_needs_a_candidate,
     control_no_edge_missing_is_insufficient_for_all,
     control_no_edge_admits_nobody,
     control_cost_multiple_equals_stress_multiple,
@@ -447,6 +509,21 @@ _MUTANTS: Final = (
     ("control_policy_incomplete_min_pbo_candidates", "policy.min_pbo_candidates is None", "False"),
     ("control_policy_incomplete_pbo_max", "policy.pbo_max is None", "False"),
     ("control_policy_incomplete_paired_lcb_above", "policy.paired_lcb_above is None", "False"),
+    (
+        "control_policy_stress_multiple_floor_is_two",
+        'MIN_STRESS_MULTIPLE <= _finite("stress_multiple", value) <= MAX_STRESS_MULTIPLE',
+        '_finite("stress_multiple", value) <= MAX_STRESS_MULTIPLE',
+    ),
+    (
+        "control_policy_stress_multiple_cap_is_ten",
+        'MIN_STRESS_MULTIPLE <= _finite("stress_multiple", value) <= MAX_STRESS_MULTIPLE',
+        'MIN_STRESS_MULTIPLE <= _finite("stress_multiple", value)',
+    ),
+    (
+        "control_study_pbo_needs_a_candidate",
+        "self.pbo is not None and self.candidate_count < 1",
+        "self.pbo is not None and self.candidate_count < 0",
+    ),
     (
         "control_pbo_at_max_admits_and_just_above_rejects_all",
         "study.pbo > pbo_max",
@@ -638,21 +715,102 @@ def test_the_lab_thresholds_are_not_judged_again_here() -> None:
     }
 
 
-def test_the_module_imports_only_the_standard_library() -> None:
-    tree = ast.parse(_SOURCE)
-    imported = {
-        alias.name.split(".")[0]
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Import)
-        for alias in node.names
-    } | {
-        (node.module or "").split(".")[0]
-        for node in ast.walk(tree)
-        if isinstance(node, ast.ImportFrom)
-    }
-    assert imported == {"collections", "dataclasses", "decimal", "enum", "fractions", "typing"}
-    for forbidden in ("lab_stats", "lab_splits", "lab_gate", "learn_"):
-        assert forbidden not in _SOURCE.split('"""', 2)[2]
+_STDLIB_IMPORTS: Final = frozenset(
+    {"collections.abc", "dataclasses", "decimal", "enum", "fractions", "typing"}
+)
+_DESIGN_MODULE: Final = "trader_domain.lab_retune_design"
+_FORBIDDEN_MODULES: Final = ("lab_stats", "lab_splits", "lab_gate", "learn_")
+
+
+def _imports(source: str) -> list[tuple[str, tuple[str, ...]]]:
+    """(module, imported names) of every import statement of ``source``, at any depth; an
+    ``import x`` lists no names. A relative import is refused: it would hide its target."""
+    found: list[tuple[str, tuple[str, ...]]] = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            found.extend((alias.name, ()) for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            assert node.level == 0, node.module
+            assert node.module is not None
+            found.append((node.module, tuple(alias.name for alias in node.names)))
+    return found
+
+
+def _project_closure(start: str) -> set[str]:
+    """Every ``trader_domain`` module ``start`` imports, directly or through another one, read
+    from the source files (``from trader_domain import x`` included when ``x`` is a module)."""
+    root = Path(gate.__file__).parent
+    seen: set[str] = set()
+    todo = [start]
+    while todo:
+        module = todo.pop()
+        if module in seen:
+            continue
+        seen.add(module)
+        relative = module.removeprefix("trader_domain.").replace(".", "/")
+        path = root / f"{relative}.py"
+        if not path.is_file():
+            path = root / relative / "__init__.py"
+        for name, names in _imports(path.read_text(encoding="utf-8")):
+            if name == "trader_domain":
+                todo.extend(f"{name}.{n}" for n in names if (root / f"{n}.py").is_file())
+            elif name.startswith("trader_domain."):
+                todo.append(name)
+    return seen
+
+
+def test_the_module_imports_only_the_standard_library_and_the_design_bounds() -> None:
+    imports = _imports(_SOURCE)
+    assert {module for module, _ in imports} == _STDLIB_IMPORTS | {_DESIGN_MODULE}
+    assert [names for module, names in imports if module == _DESIGN_MODULE] == [
+        ("MAX_STRESS_MULTIPLE", "MIN_STRESS_MULTIPLE")
+    ]
+    # No code name (docstrings and string literals excluded) reaches a forbidden module, and no
+    # dynamic import could reach one by a string.
+    tokens = tokenize.generate_tokens(io.StringIO(_SOURCE).readline)
+    names = {token.string for token in tokens if token.type == tokenize.NAME}
+    for forbidden in _FORBIDDEN_MODULES:
+        assert not [name for name in names if forbidden in name], forbidden
+    assert not names & {"__import__", "import_module", "exec", "eval"}
+
+
+def test_no_forbidden_module_is_reached_through_the_design_module() -> None:
+    closure = _project_closure("trader_domain.lab_retune_gate")
+    # The walk recurses: the design module and a module only the grid imports are reached.
+    assert {_DESIGN_MODULE, "trader_domain.lab_retune_grid", "trader_domain.canonical_json"} <= (
+        closure
+    )
+    assert not [m for m in closure for f in _FORBIDDEN_MODULES if f in m.rpartition(".")[2]]
+
+
+@pytest.mark.parametrize(
+    ("text", "accepted"),
+    [
+        ("1", False),
+        ("1.9999", False),
+        ("2", True),
+        ("2.0", True),
+        ("5.5", True),
+        ("10", True),
+        ("10.000", True),
+        ("10.0001", False),
+        ("-2", False),
+    ],
+)
+def test_the_stress_bounds_are_those_of_the_study_design(text: str, accepted: bool) -> None:
+    def builds(build: Callable[[], object]) -> bool:
+        try:
+            build()
+        except ValueError:  # RetuneDesignError is a ValueError
+            return False
+        return True
+
+    value = D(text)
+    assert builds(lambda: RetuneStudyDesign(stress_multiple=value)) is accepted
+    assert builds(lambda: _policy(gate, stress_multiple=value)) is accepted
+    # The gate holds the design module's own objects, not a copy of their values.
+    assert vars(gate)["MIN_STRESS_MULTIPLE"] is design.MIN_STRESS_MULTIPLE
+    assert vars(gate)["MAX_STRESS_MULTIPLE"] is design.MAX_STRESS_MULTIPLE
 
 
 def test_the_plateau_scores_of_a_real_grid_feed_the_gate() -> None:
@@ -683,8 +841,10 @@ def test_the_plateau_scores_of_a_real_grid_feed_the_gate() -> None:
 @pytest.mark.parametrize(
     ("field", "value", "error", "pattern"),
     [
-        ("stress_multiple", D("0.99"), ValueError, r"at least 1"),
+        ("stress_multiple", D("1.9999"), ValueError, r"^stress_multiple must lie in \[2, 10\]$"),
+        ("stress_multiple", D("10.0001"), ValueError, r"^stress_multiple must lie in \[2, 10\]$"),
         ("stress_multiple", D("NaN"), ValueError, r"must be finite"),
+        ("stress_multiple", D("Infinity"), ValueError, r"must be finite"),
         ("stress_multiple", 2, TypeError, r"must be a Decimal"),
         ("min_pbo_candidates", 0, ValueError, r"at least 1"),
         ("min_pbo_candidates", True, TypeError, r"must be an int"),

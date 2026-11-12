@@ -4,7 +4,7 @@ import ast
 import inspect
 import itertools
 from dataclasses import FrozenInstanceError, fields, replace
-from decimal import ROUND_HALF_EVEN, Decimal
+from decimal import ROUND_DOWN, ROUND_FLOOR, ROUND_HALF_EVEN, ROUND_UP, Decimal, localcontext
 from typing import Any
 
 import pytest
@@ -224,6 +224,43 @@ def test_a_long_mean_is_not_double_rounded() -> None:
     # 7 trades: the exact mean 0.1428571428571428... rounds once to ...143 (half-even, above half).
     rows = [trade(net_r=Decimal(1))] + [trade(net_r=Decimal(0)) for _ in range(6)]
     assert only(build_episodes(rows, PAPER)).episodes[0].mean_net_r == Decimal("0.142857142857")
+
+
+_CONTEXT_MEAN_CASES = [
+    (["123.456789", "0"], "61.728394500000"),  # exactly half at 1E-12: to even (...500000)
+    (["123.4567890000015", "0"], "61.728394500001"),  # above half
+    (["1", "0", "0"], "0.333333333333"),
+    (["2", "0", "0"], "0.666666666667"),
+    (["-999999.999999999999", "0"], "-500000.000000000000"),  # half, 18 digits: to even
+    (["3E-12", "0"], "2E-12"),
+    (["1E-12", "0"], "0E-12"),
+]
+
+
+@pytest.mark.parametrize("rounding", [ROUND_HALF_EVEN, ROUND_DOWN, ROUND_UP, ROUND_FLOOR])
+@pytest.mark.parametrize("precision", [1, 3, 6, 28])
+def test_the_mean_does_not_depend_on_the_ambient_decimal_context(
+    precision: int, rounding: str
+) -> None:
+    for values, mean in _CONTEXT_MEAN_CASES:
+        rows = [trade(net_r=Decimal(value)) for value in values]
+        with localcontext() as context:
+            context.prec = precision
+            context.rounding = rounding
+            got = only(build_episodes(rows, PAPER)).episodes[0].mean_net_r
+        assert str(got) == str(Decimal(mean).quantize(EPISODE_QUANTUM))
+        assert got.as_tuple().exponent == EPISODE_EXPONENT
+
+
+def test_the_net_r_bound_does_not_depend_on_the_ambient_decimal_context() -> None:
+    # Built before entering the low-precision context: arithmetic there would round them too.
+    values = (MAX_ABS_NET_R + Decimal("0.4"), -MAX_ABS_NET_R - Decimal("0.4"))
+    with localcontext() as context:
+        context.prec = 6
+        for value in values:
+            with pytest.raises(ValueError, match="net_r magnitude"):
+                trade(net_r=value)
+        assert trade(net_r=-MAX_ABS_NET_R).net_r == -MAX_ABS_NET_R
 
 
 # --- order independence -----------------------------------------------------------------------

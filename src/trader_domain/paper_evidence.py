@@ -37,7 +37,7 @@ in matching order.
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from decimal import ROUND_HALF_EVEN, Context, Decimal
+from decimal import ROUND_HALF_EVEN, Decimal
 from enum import StrEnum
 from fractions import Fraction
 from typing import Final
@@ -60,7 +60,6 @@ MAX_REF_LENGTH: Final = 200
 MAX_TRADES: Final = 10_000_000
 
 _SYMBOL: Final = TypeAdapter(Symbol)
-_CONTEXT: Final = Context(prec=34, rounding=EPISODE_ROUNDING)
 _HALF: Final = Fraction(1, 2)
 
 
@@ -121,7 +120,8 @@ class PaperTrade:
         _exchange_ms(self.trigger_exchange_ms, "trigger_exchange_ms")
         if type(self.net_r) is not Decimal or not self.net_r.is_finite():
             raise ValueError("net_r must be a finite Decimal")
-        if abs(self.net_r) > MAX_ABS_NET_R:
+        # copy_abs is exact; abs() would round in the caller's ambient decimal context.
+        if self.net_r.copy_abs() > MAX_ABS_NET_R:
             raise ValueError(f"net_r magnitude must be at most {MAX_ABS_NET_R}")
 
 
@@ -181,25 +181,20 @@ def paper_days_between(first_exchange_ms: int, last_exchange_ms: int) -> int:
 
 
 def _mean(values: list[Decimal]) -> Decimal:
-    """Exact rational mean, rounded ONCE half-even to ``EPISODE_QUANTUM``."""
+    """Exact rational mean, rounded ONCE half-even to ``EPISODE_QUANTUM``.
+
+    The rounding is done on integers from the exact Fraction, so the result never depends on
+    the caller's ambient decimal context (its precision or rounding mode).
+    """
     exact = sum((Fraction(value) for value in values), Fraction(0)) / len(values)
     scaled = exact / Fraction(EPISODE_QUANTUM)
     floor = scaled.numerator // scaled.denominator
     rest = scaled - floor
-    # The rest in [0, 1) is replaced by a representative with the same rounding class (zero,
-    # below half, exactly half, above half), so the Decimal rounding below is exact.
-    if rest == 0:
-        tag = Decimal(0)
-    elif rest < _HALF:
-        tag = Decimal("0.25")
-    elif rest == _HALF:
-        tag = Decimal("0.5")
-    else:
-        tag = Decimal("0.75")
-    units = (Decimal(floor) + tag).quantize(Decimal(1), rounding=EPISODE_ROUNDING, context=_CONTEXT)
-    if units == 0:
-        units = Decimal(0)  # no negative zero
-    return units.scaleb(EPISODE_EXPONENT, _CONTEXT)
+    round_up = rest > _HALF or (rest == _HALF and floor % 2 == 1)  # half-even
+    units = floor + 1 if round_up else floor
+    # Built from its integer digits: exact, no context, and never a negative zero.
+    digits = tuple(int(digit) for digit in str(abs(units)))
+    return Decimal((0 if units >= 0 else 1, digits, EPISODE_EXPONENT))
 
 
 _Key = tuple[str, int, str, str]

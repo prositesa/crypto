@@ -292,7 +292,21 @@ def plateau_ranking(scores: Mapping[str, Fraction | None]) -> tuple[str, ...]:
 
 
 def quantize_plateau_score(score: Fraction) -> Decimal:
-    """``score`` at ``PLATEAU_SCORE_QUANTUM`` (half even), for a record; never for the ranking."""
+    """``score`` at ``PLATEAU_SCORE_QUANTUM`` (half even), for a record; never for the ranking.
+
+    The scale step runs in the module's own exact context, never the ambient thread context, so
+    the exponent is always -12 and no digit is dropped.
+
+    Raises:
+        RetuneGridError: ``score`` is not a ``Fraction``, or its quantized value has more digits
+            than the exact context holds.
+    """
     if type(score) is not Fraction:
         raise RetuneGridError("a plateau score is a Fraction")
-    return Decimal(round(score * _SCORE_SCALE)).scaleb(-12)
+    try:
+        quantized = Decimal(round(score * _SCORE_SCALE)).scaleb(-12, _EXACT)
+    except DecimalException as error:
+        raise RetuneGridError("a plateau score has no exact 1E-12 form") from error
+    if quantized.as_tuple().exponent != -12:
+        raise RetuneGridError("a plateau score has no exact 1E-12 form")
+    return quantized

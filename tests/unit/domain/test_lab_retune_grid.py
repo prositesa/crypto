@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 from dataclasses import FrozenInstanceError
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from itertools import permutations
 
@@ -361,6 +361,27 @@ def test_the_scores_are_exact_for_decimal_objectives() -> None:
     assert Decimal("1E-12") == PLATEAU_SCORE_QUANTUM
     with pytest.raises(RetuneGridError, match=r"is a Fraction"):
         quantize_plateau_score(Decimal(1))  # type: ignore[arg-type]
+
+
+def test_quantize_plateau_score_ignores_the_ambient_decimal_context() -> None:
+    large = Fraction(10**20) + Fraction(1, 3)
+    expected_large = Decimal("100000000000000000000.333333333333")
+    with localcontext(prec=5):
+        small = quantize_plateau_score(Fraction(7, 30))
+        big = quantize_plateau_score(large)
+    assert small.as_tuple() == Decimal("0.233333333333").as_tuple()
+    assert big.as_tuple() == expected_large.as_tuple()
+    default_big = quantize_plateau_score(large)
+    assert default_big.as_tuple() == expected_large.as_tuple()
+    assert default_big.as_tuple().exponent == -12
+
+
+def test_quantize_plateau_score_refuses_a_value_beyond_the_exact_context() -> None:
+    assert quantize_plateau_score(Fraction(10**107)).as_tuple().exponent == -12
+    with pytest.raises(RetuneGridError, match=r"no exact 1E-12 form"):
+        quantize_plateau_score(Fraction(10**120 + 1))  # digits would be dropped (Inexact)
+    with pytest.raises(RetuneGridError, match=r"no exact 1E-12 form"):
+        quantize_plateau_score(Fraction(10**120))  # only zeros dropped: the exponent would move
 
 
 def test_an_isolated_peak_ranks_below_a_flat_plateau() -> None:

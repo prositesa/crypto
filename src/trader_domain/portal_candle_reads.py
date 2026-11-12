@@ -14,10 +14,22 @@ WeightBudget for ``Lane.DATA``, which may refuse it with its own ``BudgetRefusal
 only keeps chart browsing from spending more than ``weight_per_min`` of that lane.
 
 Order of a read (``plan_candle_read``): CandleStore first (SERVE_STORE, no weight, the cache and
-the cap untouched), then the page cache (SERVE_CACHE, the hit becomes the most recent page, no
-weight), then the cap (FETCH with the charged weight and the new cap state, or RATE_CAPPED). A
-FETCH does not touch the cache: the handler calls ``insert`` only after its page arrived, and
-drops the page data of the key ``insert`` evicts.
+the cap untouched), then the page cache for a CLOSED page only (SERVE_CACHE, the hit becomes the
+most recent page, no weight), then the cap (FETCH with the charged weight and the new cap state,
+or RATE_CAPPED). A FETCH does not touch the cache: the handler calls ``insert`` only after its
+page arrived, with the same ``page_closed``, and drops the page data of the key ``insert`` evicts.
+
+Cache rule: only a page that can no longer change is cached or served from the cache. The handler
+supplies ``page_closed`` (the ``store_covers`` pattern): True only when every bar the page can hold
+is closed by ``candles.is_bar_closed`` on the exchange clock, which treats a bar not known to be
+closed as forming. The newest page (``before_ms`` null) is never closed, whatever its bars, because
+the next bar joins it at every bar open: ``page_closed`` True with ``before_ms`` null is refused
+with ValueError on every path, and a PageCache never holds such a key. ``insert`` leaves the cache
+exactly as it is for a page that is not closed, and ``plan_candle_read`` asks the cache only when
+``page_closed`` is True, so a page that can still change (the newest page, or a page whose
+``before_ms`` falls inside a forming bar) is fetched or RATE_CAPPED at every read and the chart
+never freezes on a forming bar. A cached page was closed when it was inserted, so its bars are
+final; if the handler reports it open again, it is not served.
 
 Weight: a page of ``limit`` bars costs exactly ``candles.kline_weight(limit)`` (the one klines
 weight table: 1 below 100, 2 below 500, 5 up to 1000), never a constant and never a second table.
@@ -136,6 +148,15 @@ def _page_key(key: object) -> CandlePageKey:
     return key
 
 
+def _page_closed(page: CandlePageKey, page_closed: object) -> bool:
+    """The handler's word that every bar of ``page`` is closed; the newest page never is."""
+    if type(page_closed) is not bool:
+        raise ValueError("page_closed must be a native boolean")
+    if page_closed and page.before_ms is None:
+        raise ValueError("the newest page (before_ms null) can still change; it is never closed")
+    return page_closed
+
+
 # --- the weight cap ------------------------------------------------------------------------------
 
 
@@ -247,7 +268,8 @@ def admit(
 
 @dataclass(frozen=True, slots=True)
 class PageCache:
-    """An immutable LRU index of page keys, least recently used first, at most ``capacity``."""
+    """An immutable LRU index of closed page keys, least recently used first, at most
+    ``capacity``; the newest page (``before_ms`` null) is never one of them."""
 
     capacity: int
     pages: tuple[CandlePageKey, ...] = ()
@@ -256,6 +278,8 @@ class PageCache:
         _natural(self.capacity, "capacity", minimum=1, maximum=MAX_PAGE_CACHE)
         if type(self.pages) is not tuple or any(type(p) is not CandlePageKey for p in self.pages):
             raise ValueError("pages must be a tuple of CandlePageKey")
+        if any(page.before_ms is None for page in self.pages):
+            raise ValueError("the newest page (before_ms null) can still change; it is not cached")
         if len(self.pages) > self.capacity:
             raise ValueError("more pages than the capacity")
         if len(set(self.pages)) != len(self.pages):
@@ -287,13 +311,18 @@ def lookup(cache: PageCache, key: CandlePageKey) -> PageCache | None:
     return PageCache(checked.capacity, (*rest, page))
 
 
-def insert(cache: PageCache, key: CandlePageKey) -> tuple[PageCache, CandlePageKey | None]:
-    """Make ``key`` the most recent page; a full cache evicts its least recently used key first.
+def insert(
+    cache: PageCache, key: CandlePageKey, *, page_closed: bool
+) -> tuple[PageCache, CandlePageKey | None]:
+    """Make the closed page ``key`` the most recent page; a full cache evicts its least recently
+    used key first. A page that is not closed leaves the cache exactly as it is.
 
     Returns the new cache and the evicted key (None when nothing was evicted, including when
-    ``key`` was already cached)."""
+    ``key`` was already cached or is not closed)."""
     checked = _page_cache(cache)
     page = _page_key(key)
+    if not _page_closed(page, page_closed):
+        return checked, None
     kept = _without(checked.pages, page)
     evicted: CandlePageKey | None = None
     if len(kept) == checked.capacity:
@@ -313,7 +342,8 @@ class ServeStore:
 
 @dataclass(frozen=True, slots=True)
 class ServeCache:
-    """The page is cached: no weight; ``cache`` (the hit made most recent) replaces the caller's."""
+    """The page is closed and cached: no weight; ``cache`` (the hit made most recent) replaces
+    the caller's."""
 
     action: ClassVar[ReadAction] = ReadAction.SERVE_CACHE
 
@@ -323,7 +353,8 @@ class ServeCache:
 @dataclass(frozen=True, slots=True)
 class Fetch:
     """Fetch the page through the DATA lane: ``weight`` is charged and ``cap`` replaces the
-    caller's cap state. The DATA-lane WeightBudget still decides the request itself."""
+    caller's cap state. The DATA-lane WeightBudget still decides the request itself; the page
+    that arrives goes to ``insert`` with the same ``page_closed``."""
 
     action: ClassVar[ReadAction] = ReadAction.FETCH
 
@@ -338,16 +369,19 @@ def plan_candle_read(
     key: CandlePageKey,
     *,
     store_covers: bool,
+    page_closed: bool,
     cache: PageCache,
     cap: ChartCapState,
     now_ms: int,
     policy: ChartReadPolicy = DEFAULT_CHART_POLICY,
 ) -> CandleReadPlan:
-    """Decide one market.candles page: CandleStore first, then the cache, then the cap."""
+    """Decide one market.candles page: CandleStore first, then the cache (a closed page only),
+    then the cap."""
     checked_policy = _policy(policy)
     page = _page_key(key)
     if type(store_covers) is not bool:
         raise ValueError("store_covers must be a native boolean")
+    closed = _page_closed(page, page_closed)
     checked_cache = _page_cache(cache)
     if checked_cache.capacity != checked_policy.page_cache:
         raise ValueError("the page cache was built for another policy")
@@ -355,7 +389,7 @@ def plan_candle_read(
     now = _now(checked_cap, now_ms)
     if store_covers:
         return ServeStore()
-    hit = lookup(checked_cache, page)
+    hit = lookup(checked_cache, page) if closed else None
     if hit is not None:
         return ServeCache(hit)
     decision = admit(checked_cap, page.limit, now, checked_policy)

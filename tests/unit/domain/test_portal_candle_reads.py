@@ -5,7 +5,10 @@ Every control is a function of the module under test: it runs once on the real
 fault, and the faulty copy must turn it RED (lesson 81). The copy is written to the test's own
 temporary directory and loaded through importlib, so no exec call and no suppression is needed.
 The two time guards of a plain admission (``now_ms`` against the last charge, and the state's own
-time check) each hold alone; only the combined fault admits a step back in time (lesson 46).
+time check) each hold alone; only the combined fault admits a step back in time (lesson 46). The
+same holds for the two guards that keep a page that can still change off the chart (``insert``
+skips it, ``plan_candle_read`` does not ask the cache for it): each has its own control, and only
+the combined fault serves a refetched open page from the cache.
 """
 
 import importlib.util
@@ -96,6 +99,14 @@ def _plan(m: ModuleType, key: Any, **kwargs: Any) -> Any:
         return m.plan_candle_read(key, **kwargs)
     except ValueError as error:
         raise AssertionError(f"no read plan: {error}") from error
+
+
+def _insert(m: ModuleType, cache: Any, key: Any, *, page_closed: bool) -> Any:
+    """One insert; a ValueError where a cache is due is a failed control, not an error."""
+    try:
+        return m.insert(cache, key, page_closed=page_closed)
+    except ValueError as error:
+        raise AssertionError(f"no insert: {error}") from error
 
 
 def _fill(m: ModuleType, at_ms: int, pages: int, *, limit: int = HEAVY, state: Any = None) -> Any:
@@ -257,10 +268,16 @@ def check_clock_regression_refused(m: ModuleType) -> None:
     assert type(_admit(m, one, 1, 1_000)) is m.Admit, "the same millisecond is not a regression"
     full = _fill(m, 1_000, HEAVY_PAGES_PER_CAP)
     assert _refuses_value(m.admit, full, 1, 999), "a capped step back in time passed"
-    cache, _evicted = m.insert(m.empty_page_cache(), _key(m))
+    cache, _evicted = m.insert(m.empty_page_cache(), _key(m), page_closed=True)
     for store_covers, page in ((True, _key(m, 1)), (False, _key(m))):
         assert _refuses_value(
-            m.plan_candle_read, page, store_covers=store_covers, cache=cache, cap=one, now_ms=999
+            m.plan_candle_read,
+            page,
+            store_covers=store_covers,
+            page_closed=True,
+            cache=cache,
+            cap=one,
+            now_ms=999,
         ), store_covers
     for now_ms in (-1, True, 2**63, 1_000.5):
         assert _refuses_value(m.admit, m.EMPTY_CAP_STATE, 1, now_ms), now_ms
@@ -373,17 +390,17 @@ def check_lru_refresh_and_eviction(m: ModuleType) -> None:
     keys = [_key(m, n) for n in range(PLAN_PAGES + 1)]
     cache = m.empty_page_cache()
     for key in keys[:PLAN_PAGES]:
-        cache, evicted = m.insert(cache, key)
+        cache, evicted = m.insert(cache, key, page_closed=True)
         assert evicted is None
     assert cache.pages == tuple(keys[:PLAN_PAGES])
     assert m.lookup(cache, keys[PLAN_PAGES]) is None
     hit = m.lookup(cache, _key(m, 0))
     assert hit is not None
     assert hit.pages == (*keys[1:PLAN_PAGES], keys[0]), "a hit is not the most recent page"
-    full, evicted = m.insert(hit, keys[PLAN_PAGES])
+    full, evicted = m.insert(hit, keys[PLAN_PAGES], page_closed=True)
     assert evicted == keys[1], "the 257th page did not evict the least recently used key"
     assert full.pages == (*keys[2:PLAN_PAGES], keys[0], keys[PLAN_PAGES])
-    again, evicted = m.insert(full, keys[2])
+    again, evicted = m.insert(full, keys[2], page_closed=True)
     assert evicted is None
     assert again.pages == (*keys[3:PLAN_PAGES], keys[0], keys[PLAN_PAGES], keys[2])
     assert _refuses_value(m.PageCache, 2, (keys[0], keys[0]))
@@ -391,18 +408,26 @@ def check_lru_refresh_and_eviction(m: ModuleType) -> None:
     assert _refuses_value(m.PageCache, 0)
     assert _refuses_value(m.PageCache, 2, [keys[0]])
     assert _refuses_value(m.lookup, cache, "BTCUSDT")
-    assert _refuses_value(m.insert, cache, None)
+    assert _refuses_value(m.insert, cache, None, page_closed=True)
 
 
 def check_store_first_charges_nothing(m: ModuleType) -> None:
     full = _fill(m, 0, HEAVY_PAGES_PER_CAP)
-    cached, _evicted = m.insert(m.empty_page_cache(), _key(m))
+    cached, _evicted = m.insert(m.empty_page_cache(), _key(m), page_closed=True)
     for cache in (m.empty_page_cache(), cached):
-        served = _plan(m, _key(m), store_covers=True, cache=cache, cap=full, now_ms=0)
+        served = _plan(
+            m, _key(m), store_covers=True, page_closed=True, cache=cache, cap=full, now_ms=0
+        )
         assert type(served) is m.ServeStore, "a store-covered page was charged or capped"
         assert served.action is m.ReadAction.SERVE_STORE
     fetched = _plan(
-        m, _key(m), store_covers=False, cache=m.empty_page_cache(), cap=m.EMPTY_CAP_STATE, now_ms=3
+        m,
+        _key(m),
+        store_covers=False,
+        page_closed=True,
+        cache=m.empty_page_cache(),
+        cap=m.EMPTY_CAP_STATE,
+        now_ms=3,
     )
     assert type(fetched) is m.Fetch
     assert (fetched.weight, fetched.cap.charges) == (HEAVY_WEIGHT, (m.Charge(3, HEAVY_WEIGHT),))
@@ -410,39 +435,158 @@ def check_store_first_charges_nothing(m: ModuleType) -> None:
         m.plan_candle_read,
         _key(m),
         store_covers=1,
+        page_closed=True,
         cache=m.empty_page_cache(),
         cap=m.EMPTY_CAP_STATE,
         now_ms=0,
     )
     other = m.empty_page_cache(m.ChartReadPolicy(page_cache=8))
     assert _refuses_value(
-        m.plan_candle_read, _key(m), store_covers=True, cache=other, cap=full, now_ms=0
+        m.plan_candle_read,
+        _key(m),
+        store_covers=True,
+        page_closed=True,
+        cache=other,
+        cap=full,
+        now_ms=0,
     )
 
 
 def check_cache_hit_charges_nothing(m: ModuleType) -> None:
     full = _fill(m, 0, HEAVY_PAGES_PER_CAP)
-    cache, _evicted = m.insert(m.empty_page_cache(), _key(m, 0))
-    cache, _evicted = m.insert(cache, _key(m, 1))
-    served = _plan(m, _key(m, 0), store_covers=False, cache=cache, cap=full, now_ms=10)
+    cache, _evicted = m.insert(m.empty_page_cache(), _key(m, 0), page_closed=True)
+    cache, _evicted = m.insert(cache, _key(m, 1), page_closed=True)
+    served = _plan(
+        m, _key(m, 0), store_covers=False, page_closed=True, cache=cache, cap=full, now_ms=10
+    )
     assert type(served) is m.ServeCache, "a cached page was charged or capped"
     assert served.action is m.ReadAction.SERVE_CACHE
     assert served.cache.pages == (_key(m, 1), _key(m, 0))
-    missed = _plan(m, _key(m, 2), store_covers=False, cache=cache, cap=full, now_ms=10)
+    missed = _plan(
+        m, _key(m, 2), store_covers=False, page_closed=True, cache=cache, cap=full, now_ms=10
+    )
     assert type(missed) is m.RateCapped
+
+
+FORMING_BEFORE_MS = 90_000
+"""A page key whose ``before_ms`` falls inside a forming 1m bar (the handler at exchange time
+100_000 sees the bar that opened at 60_000 forming), so its handler reports it not closed."""
+
+
+def check_newest_page_never_cached(m: ModuleType) -> None:
+    """The newest page (``before_ms`` null) is never cached nor served from the cache: its first
+    read and every later read fetch, and no input can make it count as closed."""
+    newest = _key(m, None)
+    empty = m.empty_page_cache()
+    first = _plan(
+        m,
+        newest,
+        store_covers=False,
+        page_closed=False,
+        cache=empty,
+        cap=m.EMPTY_CAP_STATE,
+        now_ms=0,
+    )
+    assert type(first) is m.Fetch
+    after, evicted = _insert(m, empty, newest, page_closed=False)
+    assert (after, evicted) == (empty, None), "the newest page was cached"
+    again = _plan(
+        m, newest, store_covers=False, page_closed=False, cache=after, cap=first.cap, now_ms=1
+    )
+    assert type(again) is m.Fetch, "the newest page was served from the cache"
+    assert _refuses_value(m.insert, empty, newest, page_closed=True), "newest page cached"
+    for store_covers in (False, True):
+        assert _refuses_value(
+            m.plan_candle_read,
+            newest,
+            store_covers=store_covers,
+            page_closed=True,
+            cache=empty,
+            cap=m.EMPTY_CAP_STATE,
+            now_ms=0,
+        ), store_covers
+    assert _refuses_value(m.PageCache, PLAN_PAGES, (newest,)), "a cache holds the newest page"
+    for flag in (1, 0, None, "yes"):
+        assert _refuses_value(m.insert, empty, _key(m), page_closed=flag), flag
+        assert _refuses_value(
+            m.plan_candle_read,
+            _key(m),
+            store_covers=False,
+            page_closed=flag,
+            cache=empty,
+            cap=m.EMPTY_CAP_STATE,
+            now_ms=0,
+        ), flag
+
+
+def check_open_page_never_cached(m: ModuleType) -> None:
+    """A page that can still change is not cached by insert, and not served from the cache by
+    plan_candle_read even when a closed copy of its key is cached."""
+    forming = _key(m, FORMING_BEFORE_MS)
+    empty = m.empty_page_cache()
+    skipped, evicted = _insert(m, empty, forming, page_closed=False)
+    assert (skipped, evicted) == (empty, None), "insert cached a page that can still change"
+    holding, evicted = _insert(m, empty, forming, page_closed=True)
+    assert (holding.pages, evicted) == ((forming,), None)
+    kept, evicted = _insert(m, holding, forming, page_closed=False)
+    assert (kept, evicted) == (holding, None)
+    full = _fill(m, 0, HEAVY_PAGES_PER_CAP)
+    capped = _plan(
+        m, forming, store_covers=False, page_closed=False, cache=holding, cap=full, now_ms=10
+    )
+    assert type(capped) is m.RateCapped, "an open page was served from the cache"
+    fetched = _plan(
+        m,
+        forming,
+        store_covers=False,
+        page_closed=False,
+        cache=holding,
+        cap=m.EMPTY_CAP_STATE,
+        now_ms=10,
+    )
+    assert type(fetched) is m.Fetch, "an open page was served from the cache"
+    served = _plan(
+        m, forming, store_covers=False, page_closed=True, cache=holding, cap=full, now_ms=10
+    )
+    assert type(served) is m.ServeCache, "the closed page was not served from the cache"
+
+
+def check_open_page_refetched(m: ModuleType) -> None:
+    """The handler's own flow for a page that can still change: read, insert what arrived with
+    page_closed False, read again. Every read fetches fresh bars; none is served from the cache."""
+    forming = _key(m, FORMING_BEFORE_MS)
+    cache = m.empty_page_cache()
+    cap = m.EMPTY_CAP_STATE
+    for now_ms in (0, 1, 2):
+        read = _plan(
+            m, forming, store_covers=False, page_closed=False, cache=cache, cap=cap, now_ms=now_ms
+        )
+        assert type(read) is m.Fetch, f"an open page was served from the cache at {now_ms}"
+        cap = read.cap
+        cache, _evicted = _insert(m, cache, forming, page_closed=False)
 
 
 def check_rate_capped_never_queues(m: ModuleType) -> None:
     full = _fill(m, 0, HEAVY_PAGES_PER_CAP)
     cache = m.empty_page_cache()
     for now_ms in range(10, 15):
-        refused = _plan(m, _key(m), store_covers=False, cache=cache, cap=full, now_ms=now_ms)
+        refused = _plan(
+            m, _key(m), store_covers=False, page_closed=True, cache=cache, cap=full, now_ms=now_ms
+        )
         assert type(refused) is m.RateCapped
         assert refused.retry_after_ms == PLAN_WINDOW_MS - now_ms
         assert refused.code is PortalRefusalCode.RATE_CAPPED
         assert refused.action is m.ReadAction.RATE_CAPPED
         assert [field.name for field in fields(refused)] == ["retry_after_ms"]
-    later = _plan(m, _key(m), store_covers=False, cache=cache, cap=full, now_ms=PLAN_WINDOW_MS)
+    later = _plan(
+        m,
+        _key(m),
+        store_covers=False,
+        page_closed=True,
+        cache=cache,
+        cap=full,
+        now_ms=PLAN_WINDOW_MS,
+    )
     assert type(later) is m.Fetch, "earlier refusals were remembered"
     assert later.cap.charges == (m.Charge(PLAN_WINDOW_MS, HEAVY_WEIGHT),)
 
@@ -462,6 +606,9 @@ CHECKS: tuple[Check, ...] = (
     check_lru_refresh_and_eviction,
     check_store_first_charges_nothing,
     check_cache_hit_charges_nothing,
+    check_newest_page_never_cached,
+    check_open_page_never_cached,
+    check_open_page_refetched,
     check_rate_capped_never_queues,
 )
 
@@ -510,6 +657,19 @@ HIT_NOT_REFRESHED = (
 )
 STORE_IGNORED = ("    if store_covers:\n", "    if False:\n")
 CACHE_SKIPPED = ("    if hit is not None:\n", "    if False:\n")
+NEWEST_IN_CACHE = (
+    "        if any(page.before_ms is None for page in self.pages):\n",
+    "        if False:\n",
+)
+NEWEST_COUNTS_CLOSED = ("    if page_closed and page.before_ms is None:\n", "    if False:\n")
+INSERTS_OPEN_PAGE = (
+    "    if not _page_closed(page, page_closed):\n        return checked, None\n",
+    "    _page_closed(page, page_closed)\n",
+)
+SERVES_OPEN_PAGE = (
+    "    hit = lookup(checked_cache, page) if closed else None\n",
+    "    hit = lookup(checked_cache, page)\n",
+)
 LIMIT_WIDENED = ("    limit: _CandleLimit\n", "    limit: int\n")
 BEFORE_DROPPED = ("before_ms=request.before_ms", "before_ms=None")
 PLAN_CAP_RAISED = ("    weight_per_min: int = 120\n", "    weight_per_min: int = 240\n")
@@ -540,6 +700,20 @@ FAULTS: tuple[tuple[str, Check, tuple[tuple[str, str], ...]], ...] = (
     ("a hit is not refreshed", check_lru_refresh_and_eviction, (HIT_NOT_REFRESHED,)),
     ("CandleStore is not asked first", check_store_first_charges_nothing, (STORE_IGNORED,)),
     ("the cache is not asked", check_cache_hit_charges_nothing, (CACHE_SKIPPED,)),
+    ("a cache holds the newest page", check_newest_page_never_cached, (NEWEST_IN_CACHE,)),
+    ("the newest page counts as closed", check_newest_page_never_cached, (NEWEST_COUNTS_CLOSED,)),
+    (
+        "the newest page is cached and served",
+        check_newest_page_never_cached,
+        (NEWEST_IN_CACHE, NEWEST_COUNTS_CLOSED),
+    ),
+    ("insert caches an open page", check_open_page_never_cached, (INSERTS_OPEN_PAGE,)),
+    ("an open page is served from the cache", check_open_page_never_cached, (SERVES_OPEN_PAGE,)),
+    (
+        "a refetched open page is served from the cache",
+        check_open_page_refetched,
+        (INSERTS_OPEN_PAGE, SERVES_OPEN_PAGE),
+    ),
     ("the refusal maps to another code", check_rate_capped_never_queues, (WRONG_CODE,)),
 )
 
@@ -566,6 +740,15 @@ def test_overlapping_time_guards_each_hold_alone(mutant: Mutant) -> None:
     combined fault in FAULTS admits it."""
     check_plain_regression_refused(mutant(NO_REGRESSION_GUARD))
     check_plain_regression_refused(mutant(NO_STATE_TIME_CHECK))
+
+
+def test_overlapping_cache_guards_each_hold_alone(mutant: Mutant) -> None:
+    """Lesson 46: the handler's refetch of an open page meets two guards (``insert`` skips the
+    open page, ``plan_candle_read`` does not ask the cache for it). Either one alone still fetches
+    every read; only the combined fault in FAULTS serves the open page from the cache. Each single
+    fault has its own control in FAULTS (check_open_page_never_cached)."""
+    check_open_page_refetched(mutant(INSERTS_OPEN_PAGE))
+    check_open_page_refetched(mutant(SERVES_OPEN_PAGE))
 
 
 # --- the property -------------------------------------------------------------------------------

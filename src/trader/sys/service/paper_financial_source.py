@@ -60,7 +60,7 @@ from trader.execution.dispatch import (
 )
 from trader.recon.recovery import _NATIVE_PAPER_RESTORE_ORIGINALS
 from trader.risk.inputs import RepositoryClock
-from trader.risk.memory_store import DecisionReceipt, PreparedStateEvents
+from trader.risk.memory_store import DecisionReceipt, InvalidCommit, PreparedStateEvents
 from trader.risk.native_paper import (
     _JOURNAL_ISSUER_CHECK,
     _JOURNAL_ISSUER_CLASS,
@@ -4904,7 +4904,16 @@ def _economic_originals() -> None:
     for name, kind, surface in _ECONOMIC_HOLDERS:
         if globals().get(name) is not kind:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_HOLDER_REQUIRED")
-        surface.check()
+        try:
+            surface.check()
+        except InvalidCommit as error:
+            if str(error) != "PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED":
+                raise
+            # Typed Source boundary for a changed defining holder. Not chained: formatting the
+            # check frame's _Surface argument renders whole fn.__globals__ (measured 4.2 GB).
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_ECONOMIC_ORIGINAL_SURFACE_REQUIRED"
+            ) from None
 
 
 def _economic_prices(binding: _EconomicBinding) -> dict[str, FunctionType]:

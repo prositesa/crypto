@@ -12,8 +12,10 @@ risk.resume of HUMAN-only trips to that page; core's AdminApi refuses them with
 transfers, credentials, configuration other than limits, or any AI path; no verb returns secret
 material, a signature, signed bytes or a listenKey (AMENDMENT 5 section 8). The MV22 venue.*
 verbs join this table with MV22. Phase 17 FN0 pins its own verbs at the end of this module
-(``PORTAL_VERB_SPECS``, P17 PLAN 4.4), among them the portal's settings.set; they are not in
-``VERB_RULES`` and core.sock serves none of them until its handler task lands.
+(``PORTAL_VERB_SPECS``, P17 PLAN 4.4), among them the portal's settings.set, and the strict
+request and reply schemas of the verbs whose payload the plan fixes (``PortalRequest``,
+``PortalReply`` and their own codecs). They are not in ``VERB_RULES``, ``decode_request``
+refuses every one of them, and core.sock serves none of them until its handler task lands.
 
 Read replies carry ``rows``: each row an ordered tuple of (field, value) pairs whose values are
 closed scalars (text, integer, boolean or null; decimals travel as text). AdminApi maps the
@@ -37,10 +39,11 @@ from pydantic import (
     model_validator,
 )
 
+from trader_domain.candles import Timeframe
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 from trader_domain.health_wire import FRAME_HEADER_BYTES, MAX_FRAME_BYTES, WireError, frame_length
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import ReferenceSymbol, RiskBook
 from trader_domain.risk_state import TripKind
 from trader_domain.venues import VenueId
 
@@ -429,10 +432,11 @@ def peer_may(verb: AdminVerb, uid: int) -> bool:
     return rule is not None and uid != TRADER_UID and uid in rule.peers
 
 
-# Phase 17 FN0 (P17 PLAN 4.4): declarative permission pins of the portal verbs; no handlers or
-# payload schemas yet. Complex manual-order payload schemas need their own producer contracts and
-# are not invented here. These verbs are disjoint from AdminVerb, so rule_of and peer_may refuse
-# them.
+# Phase 17 FN0 (P17 PLAN 4.4): declarative permission pins of the portal verbs, then (below the
+# pins) the request and reply schemas of the verbs whose payload the plan fixes; no handlers.
+# Complex manual-order payload schemas need their own producer contracts and are not invented
+# here (``PORTAL_DEFERRED_VERBS``). These verbs are disjoint from AdminVerb, so rule_of, peer_may
+# and decode_request refuse them.
 
 
 class PortalVerb(StrEnum):
@@ -606,3 +610,363 @@ def require_settings_namespace(namespace: str) -> str:
     if type(namespace) is not str or namespace not in SETTINGS_SET_NAMESPACES:
         raise ValueError("settings namespace is outside the FN0 pin")
     return namespace
+
+
+# --- Phase 17 FN0: schemas of the portal verbs whose payload the plan fixes ---------------------
+#
+# A separate union with its own codecs: AdminRequest, AdminReply, VERB_RULES and RefusalCode stay
+# the pinned Phase 5 contract. A schema is a wire shape only; the peer, the rate cap, the lease
+# and the tighten/loosen judgement are the handler's (FN1, FN4, FN8, FN12, FN13, FN28, FN32, FN34).
+
+PORTAL_CANDLES_MAX: Final = 1000
+"""market.candles ``limit`` (P17 PLAN FN1: limit <= 1000)."""
+PORTAL_MAX_ROWS: Final = PORTAL_CANDLES_MAX
+"""The row bound of a portal read reply; the frame bound MAX_FRAME_BYTES still applies."""
+FASTPATH_ON_TYPED: Final = "FAST ON"
+"""What the human types to switch the fast path on (P17 PLAN FN8)."""
+SBOX_MAIL_SETTINGS_KEYS: Final = frozenset({"notify.email.to", "notify.email.from"})
+SBOX_MAIL_SETTINGS_NAMESPACES: Final = frozenset({"notify.smtp."})
+"""P17 AMENDMENT 3: the mail identity lives in the safe box, outside the settings.set pin."""
+
+_CandleLimit = Annotated[int, Field(strict=True, ge=1, le=PORTAL_CANDLES_MAX)]
+_EventId = Annotated[
+    str, StringConstraints(strict=True, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
+]
+"""The bounded identity grammar of trader_domain.notify_model (its event_id field)."""
+
+
+def require_settings_set_key(key: str) -> str:
+    """Return ``key`` when settings.set may carry it: a key strictly inside one pinned namespace,
+    in no forbidden namespace and not a safe-box mail identity key; never a namespace itself."""
+    if type(key) is not str or key.endswith(".") or ".." in key:
+        raise ValueError("a complete settings key is required")
+    if any(key.startswith(prefix) for prefix in FORBIDDEN_SETTINGS_NAMESPACES):
+        raise ValueError("settings key is in a forbidden namespace")
+    if not any(key.startswith(prefix) for prefix in SETTINGS_SET_NAMESPACES):
+        raise ValueError("settings key is outside the FN0 pin")
+    if key in SBOX_MAIL_SETTINGS_KEYS or any(
+        key.startswith(prefix) for prefix in SBOX_MAIL_SETTINGS_NAMESPACES
+    ):
+        raise ValueError("settings key belongs to the safe-box mail identity")
+    return key
+
+
+class MarketWatchRequest(_Request):
+    verb: Literal["market.watch"]
+    symbol: ReferenceSymbol
+
+
+class MarketUnwatchRequest(_Request):
+    verb: Literal["market.unwatch"]
+    symbol: ReferenceSymbol
+
+
+class MarketCandlesRequest(_Request):
+    """``before_ms`` null asks for the newest page."""
+
+    verb: Literal["market.candles"]
+    symbol: ReferenceSymbol
+    tf: Timeframe
+    before_ms: _Nat | None
+    limit: _CandleLimit
+
+
+class AccountIncomeRequest(_Request):
+    """The exchange-time window from ``from_ms`` to ``to_ms``."""
+
+    verb: Literal["account.income"]
+    from_ms: _Nat
+    to_ms: _Nat
+
+    @model_validator(mode="after")
+    def window_is_ordered(self) -> Self:
+        if self.from_ms >= self.to_ms:
+            raise ValueError("the income window starts before it ends")
+        return self
+
+
+class AccountEquitySeriesRequest(_Request):
+    verb: Literal["account.equity_series"]
+
+
+class SettingsViewRequest(_Request):
+    verb: Literal["settings.view"]
+
+
+class ArchiveStatusRequest(_Request):
+    verb: Literal["archive.status"]
+
+
+class TapeStatusRequest(_Request):
+    verb: Literal["tape.status"]
+
+
+class SecurityStatusRequest(_Request):
+    verb: Literal["security.status"]
+
+
+class AuditVerifyRequest(_Request):
+    verb: Literal["audit.verify"]
+
+
+class ReleaseStatusRequest(_Request):
+    verb: Literal["release.status"]
+
+
+class GuardStatusRequest(_Request):
+    verb: Literal["guard.status"]
+
+
+class DrillsStatusRequest(_Request):
+    verb: Literal["drills.status"]
+
+
+class WizardStatusRequest(_Request):
+    verb: Literal["wizard.status"]
+
+
+class OutageListRequest(_Request):
+    verb: Literal["outage.list"]
+    limit: _Limit
+
+
+class NotifyListRequest(_Request):
+    verb: Literal["notify.list"]
+    limit: _Limit
+
+
+class NotifyAckRequest(_Request):
+    verb: Literal["notify.ack"]
+    event_id: _EventId
+
+
+class NotifyTestRequest(_Confirmed):
+    verb: Literal["notify.test"]
+
+
+class BackupExportRequest(_Confirmed):
+    """The sealed .tbk1 stream that answers it is FN32's; no reply schema is pinned here."""
+
+    verb: Literal["backup.export"]
+
+
+class LadderFreezeRequest(_Request):
+    """One click: the press itself is the confirmation."""
+
+    verb: Literal["live.ladder.freeze"]
+
+
+class FastpathOffRequest(_Request):
+    """One click: the press itself is the confirmation."""
+
+    verb: Literal["fastpath.off"]
+
+
+class LadderStepDownRequest(_Confirmed):
+    verb: Literal["live.ladder.step_down"]
+
+
+class FastpathOnRequest(_Request):
+    verb: Literal["fastpath.on"]
+    typed: Literal["FAST ON"]
+
+
+class SettingsSetRequest(_Confirmed):
+    """One confirmation always; ``typed`` (null, or the key repeated) is the typed confirmation
+    of a loosening. Whether a change loosens is the handler's judgement (FN13), which refuses a
+    loosening whose ``typed`` is null."""
+
+    verb: Literal["settings.set"]
+    key: _KeyName
+    value: _Text
+    typed: _KeyName | None
+
+    @model_validator(mode="after")
+    def key_is_pinned_and_typed_matches(self) -> Self:
+        require_settings_set_key(self.key)
+        if self.typed is not None and self.typed != self.key:
+            raise ValueError("the typed confirmation repeats the key")
+        return self
+
+
+PortalRequest = (
+    MarketWatchRequest
+    | MarketUnwatchRequest
+    | MarketCandlesRequest
+    | AccountIncomeRequest
+    | AccountEquitySeriesRequest
+    | SettingsViewRequest
+    | ArchiveStatusRequest
+    | TapeStatusRequest
+    | SecurityStatusRequest
+    | AuditVerifyRequest
+    | ReleaseStatusRequest
+    | GuardStatusRequest
+    | DrillsStatusRequest
+    | WizardStatusRequest
+    | OutageListRequest
+    | NotifyListRequest
+    | NotifyAckRequest
+    | NotifyTestRequest
+    | BackupExportRequest
+    | LadderFreezeRequest
+    | FastpathOffRequest
+    | LadderStepDownRequest
+    | FastpathOnRequest
+    | SettingsSetRequest
+)
+
+PORTAL_READ_VERBS: Final = frozenset(
+    {
+        PortalVerb.MARKET_CANDLES,
+        PortalVerb.ACCOUNT_INCOME,
+        PortalVerb.ACCOUNT_EQUITY_SERIES,
+        PortalVerb.SETTINGS_VIEW,
+        PortalVerb.ARCHIVE_STATUS,
+        PortalVerb.TAPE_STATUS,
+        PortalVerb.SECURITY_STATUS,
+        PortalVerb.AUDIT_VERIFY,
+        PortalVerb.RELEASE_STATUS,
+        PortalVerb.GUARD_STATUS,
+        PortalVerb.DRILLS_STATUS,
+        PortalVerb.WIZARD_STATUS,
+        PortalVerb.OUTAGE_LIST,
+        PortalVerb.NOTIFY_LIST,
+    }
+)
+"""Answered by ``PortalReadReply``."""
+PORTAL_DONE_VERBS: Final = frozenset(
+    {
+        PortalVerb.MARKET_WATCH,
+        PortalVerb.MARKET_UNWATCH,
+        PortalVerb.NOTIFY_ACK,
+        PortalVerb.NOTIFY_TEST,
+        PortalVerb.LIVE_LADDER_FREEZE,
+        PortalVerb.LIVE_LADDER_STEP_DOWN,
+        PortalVerb.FASTPATH_OFF,
+        PortalVerb.FASTPATH_ON,
+        PortalVerb.SETTINGS_SET,
+    }
+)
+"""Answered by ``PortalDoneReply``."""
+PORTAL_STREAM_VERBS: Final = frozenset({PortalVerb.BACKUP_EXPORT})
+"""Answered by a sealed stream whose framing its own task owns (FN32)."""
+PORTAL_SCHEMA_VERBS: Final = PORTAL_READ_VERBS | PORTAL_DONE_VERBS | PORTAL_STREAM_VERBS
+"""The verbs ``PortalRequest`` carries."""
+PORTAL_DEFERRED_VERBS: Final = MappingProxyType(
+    {
+        PortalVerb.ORDERS_MANUAL_PREVIEW: "FN6",
+        PortalVerb.ORDERS_MANUAL_SUBMIT: "FN6",
+        PortalVerb.ORDERS_MANUAL_AMEND: "FN6",
+        PortalVerb.ORDERS_MANUAL_CANCEL: "FN6",
+        PortalVerb.ORDERS_MANUAL_CLOSE: "FN6",
+        PortalVerb.ORDERS_MANUAL_PROTECT: "FN6",
+        PortalVerb.LIVE_LADDER_UNFREEZE: "FN4",
+        PortalVerb.SYSTEM_RELEASE_ACTIVATE: "FN31",
+        PortalVerb.SYSTEM_RELEASE_ROLLBACK: "FN31",
+        PortalVerb.AUDIT_TAIL: "FN13",
+    }
+)
+"""Verbs with no schema yet, by the task that owns their payload contract; neither portal codec
+carries them."""
+
+
+class PortalRefusalCode(StrEnum):
+    """Every RefusalCode value plus RATE_CAPPED (FN1: a cap breach never queues unbounded)."""
+
+    BAD_REQUEST = "BAD_REQUEST"
+    PEER_REFUSED = "PEER_REFUSED"
+    UNAVAILABLE = "UNAVAILABLE"
+    LIMIT = "LIMIT"
+    EDIT_ON_SAFE_BOX_PAGE = "EDIT_ON_SAFE_BOX_PAGE"
+    CONDITION_HOLDS = "CONDITION_HOLDS"
+    AUDIT_FAILED = "AUDIT_FAILED"
+    REFUSED = "REFUSED"
+    RATE_CAPPED = "RATE_CAPPED"
+
+
+class PortalReadReply(_Wire):
+    v: Literal[1]
+    request_id: _RequestId
+    verb: Literal[
+        "market.candles",
+        "account.income",
+        "account.equity_series",
+        "settings.view",
+        "archive.status",
+        "tape.status",
+        "security.status",
+        "audit.verify",
+        "release.status",
+        "guard.status",
+        "drills.status",
+        "wizard.status",
+        "outage.list",
+        "notify.list",
+    ]
+    as_of_utc_ns: _Nat
+    rows: Annotated[tuple[Row, ...], Field(max_length=PORTAL_MAX_ROWS)]
+
+    @model_validator(mode="after")
+    def unique_fields(self) -> Self:
+        for row in self.rows:
+            names = [name for name, _ in row]
+            if len(set(names)) != len(names):
+                raise ValueError("duplicate field in a row")
+        return self
+
+
+class PortalDoneReply(_Wire):
+    """A lease, ack, admin, reducing or authority portal verb took effect; ``audit_id`` names its
+    audit row (written before the effect), ``code`` is the RiskCode outcome when one applies."""
+
+    v: Literal[1]
+    request_id: _RequestId
+    verb: Literal["done"]
+    of: PortalVerb
+    audit_id: _Text | None
+    code: RiskCode | None
+
+    @model_validator(mode="after")
+    def of_a_done_verb(self) -> Self:
+        if self.of not in PORTAL_DONE_VERBS:
+            raise ValueError("not a portal verb answered by done")
+        return self
+
+
+class PortalRefusedReply(_Wire):
+    v: Literal[1]
+    request_id: _RequestId | None
+    verb: Literal["refused"]
+    code: PortalRefusalCode
+
+
+PortalReply = PortalReadReply | PortalDoneReply | PortalRefusedReply
+_PORTAL_REQUEST: Final[TypeAdapter[PortalRequest]] = TypeAdapter(
+    Annotated[PortalRequest, Field(discriminator="verb")]
+)
+_PORTAL_REPLY: Final[TypeAdapter[PortalReply]] = TypeAdapter(
+    Annotated[PortalReply, Field(discriminator="verb")]
+)
+
+
+def encode_portal_request(value: PortalRequest) -> bytes:
+    try:
+        return _pack(_PORTAL_REQUEST.validate_python(value, strict=True))
+    except ValidationError:
+        raise WireError("invalid request") from None
+
+
+def decode_portal_request(frame: bytes) -> PortalRequest:
+    return _decode(frame, _PORTAL_REQUEST)
+
+
+def encode_portal_reply(value: PortalReply) -> bytes:
+    try:
+        return _pack(_PORTAL_REPLY.validate_python(value, strict=True))
+    except ValidationError:
+        raise WireError("invalid reply") from None
+
+
+def decode_portal_reply(frame: bytes) -> PortalReply:
+    return _decode(frame, _PORTAL_REPLY)

@@ -56,6 +56,9 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
+ANSWER 2026-11-12 TO ROOT: Root approved narrow maintenance lease extension scripts/lock.py and existing tests/unit/scaffold/test_lock.py. Open PR branch diff scan found neither file claimed/changed by another open PR. Add explicit single existing-pin change only with --hold-from; real native per-architecture resolve remains mandatory, ordinary no-override behavior retained; closure/other pins and hashes must stay held. No adopted locks before genuine resolutions.
+
+
 ANSWER 2026-11-12 10:11 UTC TO ROOT: Internal anyio_maintenance takes existing codex/p5-http-cleanup-676 e872 under main release8c355775f and explicit user ANYIO-4.16-20261112. Scope dependency-only4.15.1→4.16.0 with all unrelated versions/hashes held, existing HTTP failure controls and same-branch docs. Current source remains unchanged; wheel metadata/source/license/cooldown and constrained input preparation first. Existing scripts/lock.py resolve requires genuine Linux CPython3.14/glibc2.41 per native architecture; linux_gate lock is withdrawn/emulated and will NOT run. No invented resolution, product/venv patch, native job or adopted-lock mutation. Root owns current gate dispatch and SI9 .3 window. Actual1PASS1FAIL baseline899dcc and original PAPER causality UNKNOWN retained. Six-lock regeneration/verification and current gates remain OPEN.
 
 

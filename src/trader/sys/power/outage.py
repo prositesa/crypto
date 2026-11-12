@@ -19,6 +19,44 @@ def _timestamp(value: object, name: str) -> int:
     return value
 
 
+def checked_bounds(
+    alive_ts_utc_ns: int,
+    alive_ts_mono_ns: int,
+    now_utc_ns: int,
+    now_mono_ns: int,
+    *,
+    same_boot: bool,
+    precision_ns: int,
+) -> tuple[int, int]:
+    """Return UTC millisecond bounds [alive.ts, now] from primitive stamps and explicit precision.
+
+    The monotonic stamps are compared only within one boot: a new boot restarts that clock.
+    """
+    utc = _timestamp(now_utc_ns, "now_utc_ns")
+    mono = _timestamp(now_mono_ns, "now_mono_ns")
+    if type(same_boot) is not bool:
+        raise TypeError("same_boot must be explicit native bool evidence")
+    alive_utc = _timestamp(alive_ts_utc_ns, "alive_ts_utc_ns")
+    alive_mono = _timestamp(alive_ts_mono_ns, "alive_ts_mono_ns")
+    if type(precision_ns) is not int or precision_ns <= 0:
+        raise ValueError("precision_ns must be a positive native integer")
+    if utc < alive_utc:
+        raise ClockJumpError("UTC clock moved backwards after the heartbeat")
+    if utc == alive_utc:
+        raise ValueError("an outage window requires elapsed UTC time")
+    if same_boot:
+        if mono < alive_mono:
+            raise ClockJumpError("monotonic clock moved backwards within one boot")
+        utc_elapsed = utc - alive_utc
+        mono_elapsed = mono - alive_mono
+        if abs(utc_elapsed - mono_elapsed) > precision_ns:
+            raise ClockJumpError("UTC and monotonic elapsed times disagree beyond precision")
+    start_ms, end_ms = alive_utc // NS_PER_MS, utc // NS_PER_MS
+    if end_ms <= start_ms:
+        raise ValueError("an outage window requires at least one millisecond")
+    return start_ms, end_ms
+
+
 def outage_bounds(
     alive: CoreHealth,
     now_utc_ns: int,
@@ -29,22 +67,11 @@ def outage_bounds(
     """Return UTC millisecond bounds [alive.ts, now], with checked same-boot clock evidence."""
     if type(alive) is not CoreHealth:
         raise TypeError("alive must be a native CoreHealth record")
-    utc = _timestamp(now_utc_ns, "now_utc_ns")
-    mono = _timestamp(now_mono_ns, "now_mono_ns")
-    if type(same_boot) is not bool:
-        raise TypeError("same_boot must be explicit native bool evidence")
-    if utc < alive.ts_utc_ns:
-        raise ClockJumpError("UTC clock moved backwards after the heartbeat")
-    if utc == alive.ts_utc_ns:
-        raise ValueError("an outage window requires elapsed UTC time")
-    if same_boot:
-        if mono < alive.ts_mono_ns:
-            raise ClockJumpError("monotonic clock moved backwards within one boot")
-        utc_elapsed = utc - alive.ts_utc_ns
-        mono_elapsed = mono - alive.ts_mono_ns
-        if abs(utc_elapsed - mono_elapsed) > OUTAGE_PRECISION_NS:
-            raise ClockJumpError("UTC and monotonic elapsed times disagree beyond precision")
-    start_ms, end_ms = alive.ts_utc_ns // NS_PER_MS, utc // NS_PER_MS
-    if end_ms <= start_ms:
-        raise ValueError("an outage window requires at least one millisecond")
-    return start_ms, end_ms
+    return checked_bounds(
+        alive.ts_utc_ns,
+        alive.ts_mono_ns,
+        now_utc_ns,
+        now_mono_ns,
+        same_boot=same_boot,
+        precision_ns=OUTAGE_PRECISION_NS,
+    )

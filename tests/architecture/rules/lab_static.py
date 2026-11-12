@@ -65,7 +65,12 @@ LISTING_METHODS: Final = frozenset({"iterdir", "glob", "rglob"})
 _BENCH_TEXT: Final = re.compile(r"(?<![A-Za-z0-9_])bench(?![A-Za-z0-9_])", re.IGNORECASE)
 
 _WRITE_MODE: Final = re.compile(r"[wax+]")
+_MODE_SHAPE: Final = re.compile(r"[rwaxbtU+]+")
 _OPEN_FUNCTIONS: Final = frozenset({"open", "builtins.open", "io.open", "codecs.open"})
+_MODULE_OPENS: Final = frozenset({"gzip.open", "bz2.open", "lzma.open", "tarfile.open"})
+"""Module-level ``open(path, mode)`` functions reached by attribute: the mode is argument 1."""
+_VALUE_REPLACES: Final = frozenset({"dataclasses.replace", "copy.replace"})
+"""One-argument ``replace`` functions that copy a value and never touch the filesystem."""
 _WRITE_MODULES: Final = ("shutil", "tempfile")
 _WRITE_FUNCTIONS: Final = frozenset(
     {
@@ -309,7 +314,27 @@ def _open_writes(node: ast.Call, *, function: bool) -> str | None:
         return None
     if not (isinstance(mode, ast.Constant) and isinstance(mode.value, str)):
         return "open with a mode that is not a literal"
-    return f"open in mode {mode.value!r}" if _WRITE_MODE.search(mode.value) else None
+    access = re.split(r"[:|]", mode.value)[0]  # tarfile: "r:xz" reads, "w:gz" writes
+    return f"open in mode {mode.value!r}" if _WRITE_MODE.search(access) else None
+
+
+def _imported_open_writes(node: ast.Call) -> str | None:
+    """An ``open`` reached through an imported name that is no known module function.
+
+    It is either a method of an imported object (``OUT.open('w')``, mode first) or a function
+    of an imported module (``mod.open(path, 'w')``, mode second), so both places are judged.
+    """
+    if any(keyword.arg == "mode" for keyword in node.keywords):
+        return _open_writes(node, function=True)
+    first = node.args[0] if node.args else None
+    text = first.value if isinstance(first, ast.Constant) else None
+    if isinstance(text, str) and _MODE_SHAPE.fullmatch(text):
+        return _open_writes(node, function=False)
+    if len(node.args) > 1:
+        return _open_writes(node, function=True)
+    if first is None or isinstance(text, str):
+        return None  # no mode at all, or one literal path: the default mode reads
+    return "open with a mode that is not a literal"
 
 
 def _os_open_writes(node: ast.Call) -> bool:
@@ -325,16 +350,24 @@ def _os_open_writes(node: ast.Call) -> bool:
     return not names or not names <= _OS_READ_FLAGS
 
 
-def _method_write(node: ast.Call, func: ast.Attribute, *, module_call: bool) -> str | None:
-    """What a method call (or a module function reached by attribute) writes, or None."""
+def _method_write(
+    node: ast.Call, func: ast.Attribute, name: str | None, *, imported_root: bool
+) -> str | None:
+    """What a method call (or a module function reached by attribute) writes, or None.
+
+    An imported receiver is no excuse: ``OUT.write_text(...)`` on an imported path constant is
+    the likeliest real shape of a lab write outside the bundle.
+    """
     attr = func.attr
     if attr == "open":
-        return _open_writes(node, function=module_call)
-    if module_call:
-        return None
+        if name in _MODULE_OPENS:
+            return _open_writes(node, function=True)
+        return _imported_open_writes(node) if imported_root else _open_writes(node, function=False)
     if attr in _WRITE_METHODS:
         return f".{attr}()"
     if attr == "replace" and len(node.args) == 1 and not node.keywords:
+        if name in _VALUE_REPLACES:
+            return None
         return ".replace(target)"  # str.replace needs two arguments; Path.replace takes one
     return None
 
@@ -349,7 +382,7 @@ def _write_of(node: ast.Call, resolver: Resolver, imported: frozenset[str]) -> s
     if name is not None and (name in _WRITE_FUNCTIONS or _in_module(name, _WRITE_MODULES)):
         return name
     if isinstance(node.func, ast.Attribute):
-        return _method_write(node, node.func, module_call=_root(node.func) in imported)
+        return _method_write(node, node.func, name, imported_root=_root(node.func) in imported)
     return None
 
 

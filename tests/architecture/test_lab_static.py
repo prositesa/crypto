@@ -238,10 +238,28 @@ WRITES: Final = (
     "os.open(path, flags)",
     "shutil.copyfile(source, target)",
     "tempfile.mkstemp()",
+    "OUT.write_text('x', encoding='utf-8')",
+    "OUT.write_bytes(b'x')",
+    "OUT.mkdir()",
+    "OUT.unlink()",
+    "OUT.rename(target)",
+    "OUT.replace(target)",
+    "OUT.open('w')",
+    "OUT.open(mode='ab')",
+    "OUT.open(mode)",
+    "OUT.parent.mkdir(parents=True)",
+    "p.OUT.write_bytes(b'')",
+    "p.OUT.open('wb')",
+    "p.open(target, 'w')",
+    "p.open(target, mode)",
+    "Path.write_text(target, 'x')",
+    "tarfile.open(target, 'w:gz')",
 )
 _HEAD: Final = (
     "import gzip\nimport io\nimport os\nimport shutil\nimport tempfile\nfrom pathlib import Path\n"
+    "import tarfile\nimport trader_lab.paths as p\nfrom trader_lab.paths import OUT\n"
 )
+"""``OUT`` and ``p.OUT`` are imported path constants: an imported receiver is no excuse."""
 _HEAD_FINDINGS: Final = [(4, "LAB-6"), (5, "LAB-6")]
 """The shutil and tempfile imports of the fixture head are themselves LAB-6 findings."""
 
@@ -249,8 +267,8 @@ _HEAD_FINDINGS: Final = [(4, "LAB-6"), (5, "LAB-6")]
 @pytest.mark.parametrize("call", WRITES)
 def test_lab6_refuses_a_write_everywhere_but_the_bundle(call: str) -> None:
     source = f"{_HEAD}{call}\n"
-    assert _hits(source, REPLAY) == [*_HEAD_FINDINGS, (7, "LAB-6")]
-    assert _hits(source, f"{LAB_ROOT}/runner.py") == [*_HEAD_FINDINGS, (7, "LAB-6")]
+    assert _hits(source, REPLAY) == [*_HEAD_FINDINGS, (10, "LAB-6")]
+    assert _hits(source, f"{LAB_ROOT}/runner.py") == [*_HEAD_FINDINGS, (10, "LAB-6")]
     assert _hits(source, BUNDLE) == []
 
 
@@ -268,10 +286,27 @@ def test_lab6_refuses_a_write_everywhere_but_the_bundle(call: str) -> None:
         "moment.replace(tzinfo=None)",
         "os.open(path, os.O_RDONLY | os.O_CLOEXEC)",
         "os.path.join(path, 'x')",
+        "OUT.open()",
+        "OUT.open('rb')",
+        "OUT.open(mode='rt')",
+        "OUT.read_text(encoding='utf-8')",
+        "OUT.read_bytes()",
+        "p.OUT.open('r')",
+        "p.open(target, 'rb')",
+        "p.open('data.txt')",
+        "NAME.replace('a', 'b')",
+        "STAMP.replace(tzinfo=None)",
+        "dataclasses.replace(row)",
+        "tarfile.open(path, 'r:xz')",
+        "tarfile.open(path)",
     ],
 )
 def test_lab6_leaves_reads_and_string_replace_alone(call: str) -> None:
-    assert _hits(f"import gzip\nimport os\n{call}\n") == []
+    head = (
+        "import dataclasses\nimport gzip\nimport os\nimport tarfile\nimport trader_lab.paths as p\n"
+        "from trader_lab.paths import NAME, OUT, STAMP\n"
+    )
+    assert _hits(f"{head}{call}\n") == []
 
 
 def test_lab6_allows_exactly_the_bundle_module() -> None:

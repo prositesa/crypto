@@ -250,23 +250,44 @@ def test_one_ns_before_the_slot_the_previous_slot_decides() -> None:
 
 
 def test_99_trades_and_29_days_is_not_due_and_30_days_with_no_trade_is_due() -> None:
-    last_run_ns = EARLIER_RUN_NS
-    at_30_days = last_run_ns + 30 * NS_PER_DAY
-    slot = latest_slot_ns(at_30_days, POLICY)
-    assert last_run_ns < slot
-    assert _due(at_30_days, last_run_ns, 0) == RetuneDue(
+    # The quiet days are counted up to the slot start, Sunday 2026-02-01T01:00Z.
+    slot = SLOT_NS + 4 * WEEK_NS
+    assert utc_datetime_from_ns(slot) == datetime(2026, 2, 1, 1, tzinfo=UTC)
+    run_30 = slot - 30 * NS_PER_DAY
+    assert utc_datetime_from_ns(run_30) == datetime(2026, 1, 2, 1, tzinfo=UTC)
+    assert latest_slot_ns(run_30, POLICY) < slot
+    assert _due(slot, run_30, 0) == RetuneDue(
         due=True, reason=RetuneReason.QUIET_DAYS, slot_start_ns=slot
     )
-    # one ns short of 30 days, same slot: not due even with 99 trades
-    assert latest_slot_ns(at_30_days - 1, POLICY) == slot
-    assert _due(at_30_days - 1, last_run_ns, 99) == RetuneDue(
+    # one ns short of 30 days at the slot start: not due even with 99 trades
+    assert _due(slot, run_30 + 1, 99) == RetuneDue(
         due=False, reason=RetuneReason.NOT_ENOUGH, slot_start_ns=slot
     )
-    at_29_days = last_run_ns + 29 * NS_PER_DAY
-    answer = _due(at_29_days, last_run_ns, 99)
+    run_29 = slot - 29 * NS_PER_DAY
+    answer = _due(slot, run_29, 99)
     assert (answer.due, answer.reason) == (False, RetuneReason.NOT_ENOUGH)
     # the trades clause alone turns the 29-day case due
-    assert _due(at_29_days, last_run_ns, 100).reason is RetuneReason.TRADES
+    assert _due(slot, run_29, 100).reason is RetuneReason.TRADES
+
+
+def test_a_condition_that_becomes_true_after_the_slot_start_waits_for_the_next_slot() -> None:
+    # Run on Monday 2026-01-05T12:00Z; 30 days later is Wednesday 2026-02-04T12:00Z, inside the
+    # week of the 2026-02-01 slot, which saw only 26.5 quiet days at its start.
+    run = SLOT_NS + NS_PER_DAY + 11 * NS_PER_HOUR
+    assert utc_datetime_from_ns(run) == datetime(2026, 1, 5, 12, tzinfo=UTC)
+    slot = SLOT_NS + 4 * WEEK_NS
+    next_slot = slot + WEEK_NS
+    at_30_days = run + 30 * NS_PER_DAY
+    assert utc_datetime_from_ns(at_30_days) == datetime(2026, 2, 4, 12, tzinfo=UTC)
+    not_yet = RetuneDue(due=False, reason=RetuneReason.NOT_ENOUGH, slot_start_ns=slot)
+    assert _due(slot, run, 99) == not_yet
+    # Wednesday, 30 days after the run: the open slot stays NOT_ENOUGH (no mid-week re-tune)
+    assert _due(at_30_days, run, 99) == not_yet
+    assert _due(next_slot - 1, run, 99) == not_yet
+    # the adjacent value: the next Sunday 01:00 slot is due on the quiet days
+    assert _due(next_slot, run, 0) == RetuneDue(
+        due=True, reason=RetuneReason.QUIET_DAYS, slot_start_ns=next_slot
+    )
 
 
 def test_trades_win_over_quiet_days_when_both_hold() -> None:
@@ -307,6 +328,21 @@ def test_a_missed_slot_stays_open_and_is_due_once() -> None:
     assert _due(WEDNESDAY_NS + 1, WEDNESDAY_NS, 100).reason is RetuneReason.SLOT_ALREADY_RUN
 
 
+def test_a_missed_slot_is_judged_on_the_quiet_days_at_its_start() -> None:
+    slot = SLOT_NS + 4 * WEEK_NS
+    wednesday = slot + 3 * NS_PER_DAY + 11 * NS_PER_HOUR
+    run_30 = slot - 30 * NS_PER_DAY
+    # catch-up on Wednesday for a slot that had 30 quiet days at its start
+    assert _due(wednesday, run_30, 0) == RetuneDue(
+        due=True, reason=RetuneReason.QUIET_DAYS, slot_start_ns=slot
+    )
+    # the adjacent value: one ns short at the slot start, although Wednesday is 33 days later
+    assert wednesday - (run_30 + 1) > 30 * NS_PER_DAY
+    assert _due(wednesday, run_30 + 1, 0) == RetuneDue(
+        due=False, reason=RetuneReason.NOT_ENOUGH, slot_start_ns=slot
+    )
+
+
 def test_a_never_run_lineage_is_due_on_trades_only() -> None:
     # Open decision 1: no start instant for "30 days", so quiet days never apply to None.
     assert _due(WEDNESDAY_NS, None, 100) == RetuneDue(
@@ -315,9 +351,12 @@ def test_a_never_run_lineage_is_due_on_trades_only() -> None:
     assert _due(WEDNESDAY_NS, None, 99) == RetuneDue(
         due=False, reason=RetuneReason.NOT_ENOUGH, slot_start_ns=SLOT_NS
     )
-    # the adjacent value: a known run 30 days old turns the same 99 trades due
-    assert _due(WEDNESDAY_NS, WEDNESDAY_NS - 30 * NS_PER_DAY, 99).reason is (
+    # the adjacent value: a known run 30 days before the slot start turns the same 99 trades due
+    assert _due(WEDNESDAY_NS, SLOT_NS - 30 * NS_PER_DAY, 99).reason is (
         RetuneReason.QUIET_DAYS
+    )
+    assert _due(WEDNESDAY_NS, SLOT_NS - 30 * NS_PER_DAY + 1, 99).reason is (
+        RetuneReason.NOT_ENOUGH
     )
 
 
@@ -340,10 +379,11 @@ def test_the_policy_numbers_drive_the_answer() -> None:
     assert _due(at_30_days, EARLIER_RUN_NS, 100).reason is RetuneReason.TRADES
     assert _due(at_30_days, EARLIER_RUN_NS, 100, policy=strict).reason is RetuneReason.NOT_ENOUGH
     assert _due(at_30_days, EARLIER_RUN_NS, 101, policy=strict).reason is RetuneReason.TRADES
-    assert (
-        _due(at_30_days + NS_PER_DAY, EARLIER_RUN_NS, 0, policy=strict).reason
-        is RetuneReason.QUIET_DAYS
-    )
+    slot = SLOT_NS + 4 * WEEK_NS
+    run_31 = slot - 31 * NS_PER_DAY
+    assert _due(slot, run_31, 0, policy=strict).reason is RetuneReason.QUIET_DAYS
+    assert _due(slot, run_31 + 1, 0, policy=strict).reason is RetuneReason.NOT_ENOUGH
+    assert _due(slot, run_31 + 1, 0).reason is RetuneReason.QUIET_DAYS
 
 
 @pytest.mark.parametrize(

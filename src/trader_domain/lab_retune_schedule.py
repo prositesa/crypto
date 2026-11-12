@@ -19,8 +19,15 @@ The rule, as this module reads the plan line:
   or after its start (``last_run_ns`` is ``None`` or earlier than the slot start). A run at any
   instant, a THROTTLE run included, uses up the slot it falls in: nothing more is due on the
   calendar until the next slot starts.
-* An open slot is due only when ``new_trades >= min_new_trades`` (reason TRADES, which wins when
-  both clauses hold) or at least ``quiet_days`` full days passed since ``last_run_ns`` (QUIET_DAYS).
+* The conditions are checked AT THE SLOT START, as the plan line reads ("Sunday 01:00 UTC when at
+  least 100 new trades or 30 days have passed"): an open slot is due only when
+  ``new_trades >= min_new_trades`` (reason TRADES, which wins when both clauses hold) or at least
+  ``quiet_days`` full days lie between ``last_run_ns`` and the slot start (QUIET_DAYS). The caller
+  passes ``new_trades`` as counted at the slot start (trades closed after ``last_run_ns`` and at or
+  before the slot start), never a later count. A condition that first becomes true after the slot
+  start (the 100th trade on Wednesday, the 30th day on Thursday) does not make that slot due; it
+  waits for the next slot. The cadence is the Sunday 01:00 slot, not "whenever the conditions are
+  met".
 
 Decisions the plan leaves open, and what this module does until the plan's owner decides:
 
@@ -29,7 +36,9 @@ Decisions the plan leaves open, and what this module does until the plan's owner
    time it was not given). So for a never-run lineage only the trades clause can make an open slot
    due; with fewer than ``min_new_trades`` the answer is NOT_ENOUGH however old the lineage is.
 2. A missed slot stays open (catch-up): the plan names the slot's start, not a window that closes.
-   A re-tune that could not run on Sunday 01:00 is still due on Monday, once, for that same slot.
+   A re-tune that could not run on Sunday 01:00 is still due on Monday, once, for that same slot,
+   judged with the facts at that slot's start (the quiet days up to the slot start, the trades
+   counted at the slot start), never with facts that became true after it.
 3. ``interval_days`` must be a whole number of weeks, because the slot is a weekday; the grid is
    anchored at the first ``slot_weekday`` ``slot_hour`` on or after 1970-01-01T00:00:00Z.
 """
@@ -169,13 +178,14 @@ def latest_slot_ns(at_ns: int, policy: RetuneSchedulePolicy) -> int:
 
 
 def _open_slot_reason(
-    at_ns: int, last_run_ns: int | None, new_trades: int, policy: RetuneSchedulePolicy
+    slot_ns: int, last_run_ns: int | None, new_trades: int, policy: RetuneSchedulePolicy
 ) -> RetuneReason:
-    """The reason for an OPEN slot: the trades clause first, then the quiet-days clause."""
+    """The reason for an OPEN slot, judged at its start: trades first, then quiet days."""
     if new_trades >= policy.min_new_trades:
         return RetuneReason.TRADES
     # Open decision 1 of the module docstring: a never-run lineage has no quiet-days start.
-    if last_run_ns is not None and at_ns - last_run_ns >= policy.quiet_days * NS_PER_DAY:
+    # The quiet days are counted up to the slot start, never up to ``at_ns``.
+    if last_run_ns is not None and slot_ns - last_run_ns >= policy.quiet_days * NS_PER_DAY:
         return RetuneReason.QUIET_DAYS
     return RetuneReason.NOT_ENOUGH
 
@@ -191,7 +201,8 @@ def retune_due(
     """Is the lineage's re-tune due at ``at_ns``? See the module docstring for the rule.
 
     ``last_run_ns`` is the instant of the lineage's last re-tune (``None``: never run) and
-    ``new_trades`` the number of its trades closed since then.
+    ``new_trades`` the number of its trades closed after it and at or before the latest slot
+    start (the count at the slot start; a THROTTLE does not need it).
 
     Raises:
         TypeError: a number is not exactly an ``int`` (a ``bool`` is refused), ``throttle`` is
@@ -217,5 +228,5 @@ def retune_due(
     elif last_run_ns is not None and last_run_ns >= slot:
         reason = RetuneReason.SLOT_ALREADY_RUN
     else:
-        reason = _open_slot_reason(at_ns, last_run_ns, new_trades, policy)
+        reason = _open_slot_reason(slot, last_run_ns, new_trades, policy)
     return RetuneDue(due=reason in DUE_REASONS, reason=reason, slot_start_ns=slot)

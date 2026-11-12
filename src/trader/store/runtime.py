@@ -26,7 +26,12 @@ from trader.store.repos.portfolio import PortfolioRepository
 from trader.store.repos.reconciliation import ReconciliationRepository
 from trader.store.repos.risk import RiskAuditSink, SqlRiskStore
 from trader.store.settings import DatabaseSettings, SynchronousMode
-from trader.store.writer_thread import WriterClosedError, WriterThread
+from trader.store.writer_thread import (
+    _NATIVE_STORE_WRITER_HEALTH,
+    _NATIVE_STORE_WRITER_HEALTH_DEFINITION,
+    WriterClosedError,
+    WriterThread,
+)
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
@@ -80,6 +85,16 @@ class ConfigurationGeneration:
     config_epoch: int
 
 
+type NativeStoreHealth = tuple[
+    Clock,
+    WriterThread,
+    tuple[bool | None, bool | None],
+    WriterThread | None,
+    tuple[bool | None, bool | None] | None,
+]
+_LIFETIME_LOCK_TYPE = type(RLock())
+
+
 class ExecutionStoreRuntime:
     """One lifetime for the actual durable execution ports of this Core process.
 
@@ -123,6 +138,49 @@ class ExecutionStoreRuntime:
         if self._closed or self._core is None:
             raise WriterClosedError("EXECUTION_STORE_NOT_OPEN")
         return self._core
+
+    def health_snapshot(self) -> NativeStoreHealth | None:  # noqa: PLR0911 -- Keep each original-owner refusal ahead of the scalar observation.
+        """Short lifetime metadata only: no Writer call, SQL, queue or future wait."""
+        if type(self) is not ExecutionStoreRuntime:
+            return None
+        original, code, globals_ = _NATIVE_STORE_WRITER_HEALTH_DEFINITION
+        if (
+            _NATIVE_STORE_WRITER_HEALTH is not original
+            or original.__code__ is not code
+            or original.__globals__ is not globals_
+        ):
+            return None
+        namespace = object.__getattribute__(self, "__dict__")
+        lock = namespace.get("_lifetime")
+        if type(lock) is not _LIFETIME_LOCK_TYPE:
+            return None
+        with lock:
+            core, paper = namespace.get("_core"), namespace.get("_paper")
+            clock = namespace.get("clock")
+            if namespace.get("_closed") is not False or type(core) is not WriterThread:
+                return None
+            original = object.__getattribute__(core, "__dict__")
+            if original.get("clock") is not clock or original.get("_closed") is not False:
+                return None
+            if paper is not None:
+                if type(paper) is not WriterThread:
+                    return None
+                other = object.__getattribute__(paper, "__dict__")
+                if other.get("clock") is not clock or other.get("_closed") is not False:
+                    return None
+            core_health = _NATIVE_STORE_WRITER_HEALTH(core)
+            paper_health = None if paper is None else _NATIVE_STORE_WRITER_HEALTH(paper)
+            # Every exposed original Writer completed S1. Both unknown means
+            # missing/closed/untrusted observation, never a valid Core fallback.
+            if core_health == (None, None) or paper_health == (None, None):
+                return None
+            return (
+                clock,
+                core,
+                core_health,
+                paper,
+                paper_health,
+            )
 
     @property
     def core_writer(self) -> WriterThread:
@@ -771,3 +829,9 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
     _PAPER_SERVICE_PROVIDER_CANONICAL,
 ) = _make_paper_service_provider_completions()
 _PAPER_SERVICE_OPEN_ORIGINALS = _DECLARE_PAPER_SERVICE_OPEN()
+_NATIVE_OPERATING_STORE_HEALTH = ExecutionStoreRuntime.health_snapshot
+_NATIVE_OPERATING_STORE_HEALTH_DEFINITION = (
+    _NATIVE_OPERATING_STORE_HEALTH,
+    _NATIVE_OPERATING_STORE_HEALTH.__code__,
+    _NATIVE_OPERATING_STORE_HEALTH.__globals__,
+)

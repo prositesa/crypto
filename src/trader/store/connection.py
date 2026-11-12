@@ -22,8 +22,9 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from enum import StrEnum
 from pathlib import Path
-from types import TracebackType
-from typing import Self
+from threading import Lock
+from types import FunctionType, TracebackType
+from typing import Self, cast
 
 from pydantic import BaseModel, ConfigDict
 
@@ -49,6 +50,7 @@ from trader.store.writer_lock import LockAcquisition, WriterLock
 SqlValue = int | float | str | bytes | None
 Row = tuple[SqlValue, ...]
 Params = Sequence[SqlValue] | Mapping[str, SqlValue]
+_HEALTH_LOCK_TYPE = type(Lock())
 
 _SYNCHRONOUS_CODES = {
     SynchronousMode.NORMAL: SYNCHRONOUS_NORMAL_CODE,
@@ -310,6 +312,138 @@ class WriterConnection:
         self._config_statements: set[str] = set()
         self.audit_prefix_owner: object | None = None
         self._audit_observer: Callable[..., int] | None = None
+        self._health_lock = Lock()
+        self._health_integrity: bool | None = None
+        self._health_audit: bool | None = None
+        self._health_chain_failed = False
+        self._health_audit_pending = False
+
+    def _health_snapshot(self) -> tuple[bool | None, bool | None]:  # noqa: PLR0911 -- Keep each original-source refusal before the scalar value.
+        """Only this opened connection's observed outcomes; no future-write guarantee."""
+        if type(self) is not WriterConnection:
+            return None, None
+        if any(
+            method.__code__ is not code or method.__globals__ is not globals_
+            for method, code, globals_ in _NATIVE_STORE_IO_CODES
+        ):
+            return None, None
+        if _NATIVE_STORE_HEALTH_CONNECTION is not _NATIVE_STORE_HEALTH_CONNECTION_DEFINITION[0]:
+            return None, None
+        try:
+            _NATIVE_STORE_HEALTH_CONNECTION(self)
+        except StoreError:
+            return None, None
+        namespace = object.__getattribute__(self, "__dict__")
+        lock = namespace.get("_health_lock")
+        if type(lock) is not _HEALTH_LOCK_TYPE:
+            return None, None
+        with lock:
+            if type(namespace.get("_conn")) is not sqlite3.Connection:
+                return None, None
+            integrity, audit = namespace.get("_health_integrity"), namespace.get("_health_audit")
+            if type(integrity) not in (bool, type(None)) or type(audit) not in (bool, type(None)):
+                return None, None
+            return integrity, audit
+
+    def _health_error(self, error: sqlite3.Error) -> None:
+        code = getattr(error, "sqlite_errorcode", None)
+        if type(code) is int and code & 0xFF in {sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB}:
+            with self._health_lock:
+                self._health_integrity = False
+                self._health_audit = False
+
+    def _audit_chain_failed(self) -> None:
+        # Restrictive only. A later append cannot repair a known broken chain.
+        with self._health_lock:
+            self._health_chain_failed = True
+            self._health_audit = False
+
+    def _quick_check(self) -> None:
+        """S1 on the original writer thread, before migrations and exposure."""
+        if _NATIVE_STORE_HEALTH_CONNECTION is not _NATIVE_STORE_HEALTH_CONNECTION_DEFINITION[0]:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "native health receiver changed")
+        _NATIVE_STORE_HEALTH_CONNECTION(self)
+        if _NATIVE_STORE_QUERY(self, "PRAGMA quick_check") != [("ok",)]:
+            with self._health_lock:
+                self._health_integrity = False
+            raise StoreError(StoreRefusal.OPEN_FAILED, "native SQLite quick_check refused")
+        with self._health_lock:
+            # There is no in-process clear of known corruption in this slice.
+            if self._health_integrity is not False:
+                self._health_integrity = True
+
+    def _append_audit(self, params: Params) -> WriteResult:
+        if _NATIVE_STORE_HEALTH_CONNECTION is not _NATIVE_STORE_HEALTH_CONNECTION_DEFINITION[0]:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "native health receiver changed")
+        connection = _NATIVE_STORE_HEALTH_CONNECTION(self)
+        try:
+            result = _NATIVE_STORE_EXECUTE(
+                self,
+                "INSERT INTO audit_log(seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,"
+                "ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,"
+                "payload_json,payload_hash,prev_hash,row_hash,risk_record_hash) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                params,
+            )
+        except (sqlite3.Error, StoreError):
+            with self._health_lock:
+                self._health_audit = False
+            raise
+        if connection.in_transaction:
+            self._health_audit_pending = True
+        else:
+            # execute returned from a real SQLite autocommit, not a staging call.
+            with self._health_lock:
+                if self._health_integrity is not False and not self._health_chain_failed:
+                    self._health_audit = True
+        return result
+
+    def _health_connection(self) -> sqlite3.Connection:
+        """Authenticate the native fixed SQL receiver before original method binding."""
+        if type(self) is not WriterConnection:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "native health connection required")
+        namespace = object.__getattribute__(self, "__dict__")
+        definitions, mro = _NATIVE_STORE_HEALTH_DEFINITION
+        current_mro = type.__getattribute__(WriterConnection, "__mro__")
+        if (
+            len(current_mro) != len(mro)
+            or any(left is not right for left, right in zip(current_mro, mro, strict=True))
+            or any(
+                name in namespace or vars(WriterConnection).get(name) is not method
+                for name, method in definitions
+            )
+            or any(
+                current is not definition[0]
+                for current, definition in (
+                    (_NATIVE_STORE_QUERY, _NATIVE_STORE_QUERY_DEFINITION),
+                    (_NATIVE_STORE_EXECUTE, _NATIVE_STORE_EXECUTE_DEFINITION),
+                    (_NATIVE_STORE_CONNECTION_HEALTH, _NATIVE_STORE_CONNECTION_HEALTH_DEFINITION),
+                    (_NATIVE_STORE_QUICK_CHECK, _NATIVE_STORE_QUICK_CHECK_DEFINITION),
+                    (_NATIVE_STORE_APPEND_AUDIT, _NATIVE_STORE_APPEND_AUDIT_DEFINITION),
+                    (_NATIVE_STORE_HEALTH_ERROR, _NATIVE_STORE_HEALTH_ERROR_DEFINITION),
+                    (_NATIVE_STORE_CHAIN_FAILURE, _NATIVE_STORE_CHAIN_FAILURE_DEFINITION),
+                )
+            )
+            or any(
+                method.__code__ is not code or method.__globals__ is not globals_
+                for method, code, globals_ in _NATIVE_STORE_IO_CODES
+            )
+            or vars(_NATIVE_STORE_TRANSACTION_WRAPPER).get("__wrapped__")
+            is not _NATIVE_STORE_TRANSACTION_BODY
+            or any(
+                cell.cell_contents is not original
+                for cell, original in zip(
+                    _NATIVE_STORE_TRANSACTION_WRAPPER.__closure__ or (),
+                    _NATIVE_STORE_TRANSACTION_CLOSURE,
+                    strict=True,
+                )
+            )
+        ):
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "native health connection changed")
+        connection = namespace.get("_conn")
+        if type(connection) is not sqlite3.Connection:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "native health connection required")
+        return connection
 
     def _observe_authorization(
         self,
@@ -495,12 +629,16 @@ class WriterConnection:
         Raises:
             StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
         """
-        with self._config_execution(sql), _writer_refusals(sql):
-            cursor = self._connection().execute(sql, params)
         try:
-            return [tuple(row) for row in cursor.fetchall()]
-        finally:
-            cursor.close()
+            with self._config_execution(sql), _writer_refusals(sql):
+                cursor = self._connection().execute(sql, params)
+            try:
+                return [tuple(row) for row in cursor.fetchall()]
+            finally:
+                cursor.close()
+        except sqlite3.Error as error:
+            _NATIVE_STORE_HEALTH_ERROR(self, error)
+            raise
 
     def execute(self, sql: str, params: Params = ()) -> WriteResult:
         """Run one write statement (autocommit unless inside ``transaction``).
@@ -508,21 +646,29 @@ class WriterConnection:
         Raises:
             StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
         """
-        with self._config_execution(sql), _writer_refusals(sql):
-            cursor = self._connection().execute(sql, params)
         try:
-            return WriteResult(rowcount=cursor.rowcount, lastrowid=cursor.lastrowid)
-        finally:
-            cursor.close()
+            with self._config_execution(sql), _writer_refusals(sql):
+                cursor = self._connection().execute(sql, params)
+            try:
+                return WriteResult(rowcount=cursor.rowcount, lastrowid=cursor.lastrowid)
+            finally:
+                cursor.close()
+        except sqlite3.Error as error:
+            _NATIVE_STORE_HEALTH_ERROR(self, error)
+            raise
 
     def executemany(self, sql: str, seq_of_params: Sequence[Params]) -> int:
         """Run one write statement for every parameter set; returns the total rowcount."""
-        with self._config_execution(sql), _writer_refusals(sql):
-            cursor = self._connection().executemany(sql, seq_of_params)
         try:
-            return cursor.rowcount
-        finally:
-            cursor.close()
+            with self._config_execution(sql), _writer_refusals(sql):
+                cursor = self._connection().executemany(sql, seq_of_params)
+            try:
+                return cursor.rowcount
+            finally:
+                cursor.close()
+        except sqlite3.Error as error:
+            _NATIVE_STORE_HEALTH_ERROR(self, error)
+            raise
 
     @contextmanager
     def transaction(self) -> Iterator[None]:
@@ -533,17 +679,36 @@ class WriterConnection:
         conn = self._connection()
         if self._in_transaction or _in_transaction(conn):
             raise StoreError(StoreRefusal.TRANSACTION_STATE, "a transaction is already open")
-        conn.execute("BEGIN IMMEDIATE").close()
+        try:
+            conn.execute("BEGIN IMMEDIATE").close()
+        except sqlite3.Error as error:
+            _NATIVE_STORE_HEALTH_ERROR(self, error)
+            raise
         self._in_transaction = True
+        self._health_audit_pending = False
         try:
             yield
             conn.execute("COMMIT").close()
-        except BaseException:
-            if _in_transaction(conn):
-                conn.execute("ROLLBACK").close()
+            if self._health_audit_pending and type(conn) is sqlite3.Connection:
+                with self._health_lock:
+                    if self._health_integrity is not False and not self._health_chain_failed:
+                        self._health_audit = True
+        except BaseException as error:
+            if isinstance(error, sqlite3.Error):
+                _NATIVE_STORE_HEALTH_ERROR(self, error)
+            if self._health_audit_pending and isinstance(error, (sqlite3.Error, StoreError)):
+                with self._health_lock:
+                    self._health_audit = False
+            try:
+                if _in_transaction(conn):
+                    conn.execute("ROLLBACK").close()
+            except sqlite3.Error as rollback_error:
+                _NATIVE_STORE_HEALTH_ERROR(self, rollback_error)
+                raise
             raise
         finally:
             self._in_transaction = False
+            self._health_audit_pending = False
 
     def checkpoint(self, mode: CheckpointMode = CheckpointMode.PASSIVE) -> CheckpointResult:
         """``PRAGMA wal_checkpoint(mode)``. The writer is the only handle that may do this."""
@@ -738,3 +903,85 @@ class ReaderConnection:
     ) -> None:
         """Context manager exit: close."""
         self.close()
+
+
+# Defining-module originals. Outcomes come only from actual fixed SQL/COMMIT.
+_NATIVE_STORE_EXECUTE = WriterConnection.execute
+_NATIVE_STORE_QUERY = WriterConnection.query
+_NATIVE_STORE_HEALTH_ERROR = WriterConnection._health_error  # noqa: SLF001 -- Defining-module original only.
+_NATIVE_STORE_APPEND_AUDIT = WriterConnection._append_audit  # noqa: SLF001
+_NATIVE_STORE_CHAIN_FAILURE = WriterConnection._audit_chain_failed  # noqa: SLF001
+_NATIVE_STORE_QUICK_CHECK = WriterConnection._quick_check  # noqa: SLF001
+_NATIVE_STORE_CONNECTION_HEALTH = WriterConnection._health_snapshot  # noqa: SLF001
+_NATIVE_STORE_HEALTH_CONNECTION = WriterConnection._health_connection  # noqa: SLF001
+_NATIVE_STORE_HEALTH_DEFINITION = (
+    tuple(
+        (name, vars(WriterConnection).get(name))
+        for name in ("_connection", "transaction", "__getattribute__", "__getattr__")
+    ),
+    WriterConnection.__mro__,
+)
+_NATIVE_STORE_TRANSACTION_WRAPPER = cast("FunctionType", WriterConnection.transaction)
+_NATIVE_STORE_TRANSACTION_BODY = cast(
+    "FunctionType", vars(_NATIVE_STORE_TRANSACTION_WRAPPER)["__wrapped__"]
+)
+_NATIVE_STORE_TRANSACTION_CLOSURE = tuple(
+    cell.cell_contents for cell in _NATIVE_STORE_TRANSACTION_WRAPPER.__closure__ or ()
+)
+_NATIVE_STORE_IO_CODES = tuple(
+    (method, method.__code__, method.__globals__)
+    for method in (
+        WriterConnection._connection,  # noqa: SLF001 -- Actual original finite native I/O/health functions, before consumers.
+        WriterConnection.query,
+        WriterConnection.execute,
+        WriterConnection.executemany,
+        WriterConnection.transaction,
+        _NATIVE_STORE_TRANSACTION_BODY,
+        _NATIVE_STORE_HEALTH_CONNECTION,
+        _NATIVE_STORE_CONNECTION_HEALTH,
+        _NATIVE_STORE_QUICK_CHECK,
+        _NATIVE_STORE_APPEND_AUDIT,
+        _NATIVE_STORE_HEALTH_ERROR,
+        _NATIVE_STORE_CHAIN_FAILURE,
+    )
+)
+_NATIVE_STORE_CONNECTION_HEALTH_DEFINITION = (
+    _NATIVE_STORE_CONNECTION_HEALTH,
+    _NATIVE_STORE_CONNECTION_HEALTH.__code__,
+    _NATIVE_STORE_CONNECTION_HEALTH.__globals__,
+)
+_NATIVE_STORE_QUERY_DEFINITION = (
+    _NATIVE_STORE_QUERY,
+    _NATIVE_STORE_QUERY.__code__,
+    _NATIVE_STORE_QUERY.__globals__,
+)
+_NATIVE_STORE_EXECUTE_DEFINITION = (
+    _NATIVE_STORE_EXECUTE,
+    _NATIVE_STORE_EXECUTE.__code__,
+    _NATIVE_STORE_EXECUTE.__globals__,
+)
+_NATIVE_STORE_QUICK_CHECK_DEFINITION = (
+    _NATIVE_STORE_QUICK_CHECK,
+    _NATIVE_STORE_QUICK_CHECK.__code__,
+    _NATIVE_STORE_QUICK_CHECK.__globals__,
+)
+_NATIVE_STORE_APPEND_AUDIT_DEFINITION = (
+    _NATIVE_STORE_APPEND_AUDIT,
+    _NATIVE_STORE_APPEND_AUDIT.__code__,
+    _NATIVE_STORE_APPEND_AUDIT.__globals__,
+)
+_NATIVE_STORE_HEALTH_CONNECTION_DEFINITION = (
+    _NATIVE_STORE_HEALTH_CONNECTION,
+    _NATIVE_STORE_HEALTH_CONNECTION.__code__,
+    _NATIVE_STORE_HEALTH_CONNECTION.__globals__,
+)
+_NATIVE_STORE_HEALTH_ERROR_DEFINITION = (
+    _NATIVE_STORE_HEALTH_ERROR,
+    _NATIVE_STORE_HEALTH_ERROR.__code__,
+    _NATIVE_STORE_HEALTH_ERROR.__globals__,
+)
+_NATIVE_STORE_CHAIN_FAILURE_DEFINITION = (
+    _NATIVE_STORE_CHAIN_FAILURE,
+    _NATIVE_STORE_CHAIN_FAILURE.__code__,
+    _NATIVE_STORE_CHAIN_FAILURE.__globals__,
+)

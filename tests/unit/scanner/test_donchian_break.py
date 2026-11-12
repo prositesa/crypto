@@ -4,11 +4,15 @@ The token of one closed bar: UP when its close is strictly above the highest hig
 bars before it, DOWN when strictly below their lowest low, INSIDE otherwise; close-based, never
 wick-based, and the channel excludes the evaluated bar. LR-10 2(d) tests (1)-(3), their DOWN
 mirrors, the warm-up at 19 and 20 prior bars, a gap, a forming bar, mixed series, a leakage canary,
-the refusal of bars out of ascending open time (review r2b) and the product against the
-independent reference (``oracles.scan_reference``) on generated series.
+the refusal of bars out of ascending open time (review r2b), a ``deque`` input (review r3b) and
+the product against the independent reference (``oracles.scan_reference``) on generated series.
+
+UNRUN-PENDING-LINUX for the r3b test. Mutation (listed for the Linux leg, not run here): the deque
+slice restored in ``_series_head`` (``bars[:count]``) turns
+test_a_deque_input_gives_the_same_token RED.
 """
 
-from collections import Counter
+from collections import Counter, deque
 from collections.abc import Iterator, Sequence
 from dataclasses import replace
 from decimal import Decimal
@@ -190,6 +194,16 @@ def test_bars_out_of_ascending_open_time_are_refused() -> None:
     later = [*ordered, _bar(DONCHIAN_BARS + 3, FLAT), _bar(DONCHIAN_BARS + 2, FLAT)]
     with pytest.raises(ValueError, match=r"ascending"):
         donchian_break(later, H1, evaluated)
+
+
+def test_a_deque_input_gives_the_same_token() -> None:
+    """Review r3b: ``_series_head`` sliced its input, and a ``collections.deque`` (the store of
+    ``regime_v1.BarSeries``) takes integer indexes only, so the token raised TypeError on it."""
+    up = _series(("100", "130", "95", "115"))
+    assert _token(deque(up)) is _token(up) is DonchianToken.UP
+    inside = _series(("100", "104", "96", "100"))
+    assert _token(deque(inside)) is _token(inside) is DonchianToken.INSIDE
+    assert _token(deque(up[1:])) is DonchianToken.UNKNOWN
 
 
 # --- leakage canary -----------------------------------------------------------------------------

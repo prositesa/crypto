@@ -1370,5 +1370,18 @@
    }
   ],
   "tests_rerun": "No tests were run on this Windows host (lesson 82). Only the pre-gate ran: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 349c39a5499960e50b60d5a349f614f5f2f85575 on HEAD 1edb9c32482d6eabe65ea67ed0ed2ae95faa472a. Result: PREGATE GREEN (static), 2 changed files. The affected set is tests/architecture and tests/unit/domain/test_resume_gap.py. I checked every control and mutant by hand against the source: each mutant anchor is unique, the expected fault lists match exactly, and the fixtures are valid against KlinePage, MarkPriceKlinePage, kline_weight and is_bar_closed. All tests stay UNRUN-PENDING-LINUX; the focused leg still has to run from a detached worktree."
+ },
+ "integrate:p19:r3": {
+  "lane_head": "1157dd66ae9f25a3baceca3be1c82eecc76151a1",
+  "pushed": true,
+  "merged": [
+   "claude/p19-gap-evidence-r3b",
+   "claude/p19-power-guards-r3c",
+   "claude/p19-anchor-fix-r3d"
+  ],
+  "skipped": [],
+  "host_tests": "UNRUN-PENDING-LINUX",
+  "pregate": "GREEN (static). Base 8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base with origin/main), HEAD 1157dd66a, 17 changed .py files. PREGATE-AFFECTED (10 paths, focused Linux legs not run here): tests/architecture, tests/unit/domain/test_resume_gap.py, tests/unit/domain/test_resume_model.py, tests/unit/sys/power/test_alive.py, tests/unit/sys/power/test_alive_kill.py, tests/unit/sys/power/test_alive_loop.py, tests/unit/sys/power/test_battery.py, tests/unit/sys/power/test_outage.py, tests/unit/sys/power/test_restart.py, tests/unit/sys/preflight/test_data_volume.py. Full output: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p19r3_pregate.txt",
+  "summary": "Phase 19 lane, round 3: all three branches merged and pushed. claude/p19-lane moved forward from 349c39a54 to 1157dd66a with no force. I re-fetched the lane branch first and confirmed it was still 349c39a5 and an ancestor of the new head, and after the push origin matches the local head.\n\nThe three branches were merged with --no-ff in the order given, and each merge was clean with no conflicts:\n- claude/p19-gap-evidence-r3b at 1edb9c324 (src/trader_domain/resume_gap.py and its test)\n- claude/p19-power-guards-r3c at 16a0cd58d (4 files in src/trader/sys/power and their 4 tests)\n- claude/p19-anchor-fix-r3d at bb8b44df1 (new src/trader/sys/preflight/data_volume.py, tests/unit/sys/preflight/__init__.py and test_data_volume.py)\n\nNo two of these branches change the same file. None of their files is in open_branch_files.txt or on the forbidden list.\n\nOne difference from the given steps: `git checkout -B claude/p19-lane` failed because that branch is already checked out in the worktree wf_62d2dfa6-c5b-4. I did not touch that worktree. Instead I built the merges on a local branch, p19-lane-r3-integ, started from origin/claude/p19-lane, and pushed it with `git push origin HEAD:refs/heads/claude/p19-lane`.\n\nThe static pre-gate is GREEN on the clean merged tree against base 8e709fbb4, the merge-base with origin/main. No fix commit was needed. No tests were run on this Windows host, so every test is UNRUN-PENDING-LINUX. The focused Linux legs on the 10 affected paths and the router legs are still to be run by the coordinator."
  }
 }

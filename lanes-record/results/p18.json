@@ -903,5 +903,59 @@
    }
   ],
   "tests_rerun": "I ran no tests on the Windows host (lesson 82). I ran only the pre-gate: `pregate.py <worktree> --base ee2aeee7e` at HEAD 6c68b96f9 (merge-base 8e709fbb4, 4 changed .py files). Result: PREGATE GREEN (static). The affected set is tests/architecture, tests/security/test_byte_sweep.py and tests/security/test_sqlite_sweep.py, and that focused leg remains UNRUN-PENDING-LINUX. The output is in C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\pregate_r2b_lane.txt."
+ },
+ "review:p18:r2:p18-archive-sweep-r2d": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/obs/archive_sweep.py",
+    "issue": "The closed error set does not hold for malformed tar metadata. `_tar` (lines 764-788) catches only `tarfile.TarError`. In Python 3.14, `TarFile.next()` re-raises any other exception unchanged (the `except Exception as e: ... raise e` branch). A GNU sparse pax record that is not a number makes the stdlib raise a plain ValueError: `GNU.sparse.map=x` reaches `int(x)` in `_proc_gnusparse_01`, `GNU.sparse.size=x` (member or global record) reaches `int(value)` in `_apply_pax_info`, and a bad 1.0 sparse map fails in `_proc_gnusparse_10`. Nothing on the way catches it: `_sweep_feed` and `top()` catch only `_StreamCutError`, and `sweep_archive` catches only `_SweepHaltedError` and OSError. So one corrupt or crafted header anywhere (a top-level tar, a layer tar inside a gzip blob, or at open time in `TarFile.__init__`) makes the whole sweep raise. The caller gets no result: the findings already made, the notices and the rest of the archive are all lost, and no UNREADABLE row is recorded. The slice requires 'Errors use a closed set ...'. No test covers a malformed pax or sparse record. I read this from the 3.14 tarfile source (lines 1575-1628 and 2896-2903); it was not measured, because no test may run on this Windows host.",
+    "fix": "Map the non-TarError failures of `tarfile.open()` and `tar.next()` (at least ValueError and EOFError) to `_end_reason(stream)` with the tar chain, in `_tar` or `_tar_next`. Keep `_StreamCutError` and `_SweepHaltedError` propagating. Add tests that build a PAX tar with a member pax record `GNU.sparse.map=x`, and one with a global `GNU.sparse.size=x`, at top level and inside a gzip layer blob. Each must give exactly one UNREADABLE error with its chain, keep the findings made before it, and never raise."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/obs/archive_sweep.py",
+    "issue": "A decoded stream can still hold bytes after the archive inside it ends, and those bytes are never swept. In `_content` (lines 706-722), when the decoded head sniffs as a tar or zip, `_nest` opens it and `_drain(stream)` then reads the rest of the decode feed. That feed has no sweeper (`_decode` creates it without one, and a sweeper is attached only when `kind is None`), so every byte after the tar's end-of-archive block is read, counted and dropped, with no finding and no error. GzipFile, LZMAFile, BZ2File and ZstdFile all decode concatenated members or frames. So `cat a.tar.gz b.tar.gz` (as the archive file or as a layer blob) sweeps only a's members: a canary in b is missed and `result.clean` is True. `byte_sweep.sweep_file` sees only the compressed bytes, so nothing covers that region. The same holds for data after the end blocks of a decompressed layer tar. The docstring at lines 21-22 ('its members are swept instead') claims more coverage than the code gives. This breaks the rule that 'clean' means nothing was skipped.",
+    "fix": "After `_nest` returns for a feed that has no sweeper, sweep the remainder before or while draining it. One way: attach a `_Sweeper` whose base is the feed's current `served` offset. Another: require the remainder to be all zero bytes and record UNREADABLE otherwise. Add a test with two gzip-compressed tars concatenated (top level and as an image blob) and the canary only in the second. It must give a finding or an error, never clean. Add a mutant (the remainder drained without a sweep) that turns that test RED. Correct the docstring."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/archive_sweep.py",
+    "issue": "Containers are recognised only by a magic number at offset 0 (`_MAGICS`/`_sniff`, lines 348-376). A zip with a prefix is treated as plain data: a Python zipapp or pex with a `#!` line, or a self-extracting stub. Its stored bytes are swept raw, so a canary inside a deflated member is missed and the result is clean. An ar/.deb member (its data.tar.xz) and raw zlib or LZMA-alone streams are missed the same way. The 'Limits' paragraph of the docstring does not say this.",
+    "fix": "Either detect a zip by its end-of-central-directory record (for example, try zipfile on the spooled bytes when the member ends with an EOCD), or list these formats explicitly as limits in the module docstring."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/archive_sweep.py",
+    "issue": "`_zip_member` returns as soon as `info.is_dir()` is true (line 882), without looking at `file_size`. A zip entry whose name ends with '/' but holds data (deflated or stored) is never read: there is no finding and no error, so the result is clean. Python's own `is_dir` decides only from the trailing slash.",
+    "fix": "When `info.is_dir()` is true and `info.file_size > 0`, sweep the entry through the normal member path, or record UNREADABLE. Add a test for this case."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/archive_sweep.py",
+    "issue": "The docstring (line 31) says 'An archive with no member is clean with members == 0'. That is true for an empty zip, but not for an empty tar. A tar made only of zero blocks fails `_is_tar` (frombuf raises EOFHeaderError), so at top level it is reported as UNREADABLE, and nested it is swept as plain data. `tarfile.is_tarfile` accepts such a file. The error is on the safe side (not clean), but the documented behaviour is wrong, and no test covers an empty archive.",
+    "fix": "Treat a stream whose first block is all zeros as an empty tar (clean, members == 0), or correct the docstring. Add a test for an empty tar and an empty zip."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/archive_sweep.py",
+    "issue": "Some parsing happens before or outside the caps. tarfile reads the whole payload of a pax ('x'/'g') or GNU long-name/long-link header into memory (`_proc_pax`, `_proc_gnulong`), and the top-level feed has `limit=None`, so a crafted top-level tar with a header size of several GiB is read into RAM unbounded. In the same way, `ZipFile.infolist()` builds the whole central directory before `max_members` is checked. On the router this can exhaust the 6 GiB trader-test container.",
+    "fix": "Document these limits. Optionally give the top-level feed `max_total_bytes` as its limit (or a separate header-bytes cap), and check the zip central-directory entry count or size from the EOCD before building `infolist`."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/archive_sweep.py",
+    "issue": "The default `max_ratio=1100` is a bound for deflate. bzip2, xz and zstd routinely go far beyond it on long runs of zeros. Go-written image layers store sparse files (for example a large /var/log/lastlog) as dense zeros, so a legitimate xz or zstd layer can give CAP_EXCEEDED, which is a false alarm. This errs on the safe side, but the docstring states the cap only in deflate terms.",
+    "fix": "Document that the ratio cap applies to every codec and that bzip2/xz/zstd layers may need a higher `max_ratio`, or give each codec its own default."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/archive_sweep.py",
+    "issue": "`sweep_archive` calls `os.lstat` and then `Path(archive).open(\"rb\")` (lines 952-961). The open follows a symlink that is swapped in after the lstat (the same pattern is in r1b's `_sweep_file`). That breaks the claim 'a link (not followed)'.",
+    "fix": "Open with `os.open(archive, os.O_RDONLY | os.O_NOFOLLOW)` and run `fstat` with S_ISREG on the descriptor before reading, or record the race as a stated limit (and align r1b the same way)."
+   }
+  ],
+  "tests_rerun": "No tests were run (Windows host, lesson 82); the tests were reviewed by reading them against the module and the Python 3.14 tarfile, zipfile and zstd sources. The only thing run was the pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base ee2aeee7ed6738a1dbfd478891e56c8a8f28353f, on HEAD 18fc9efda. It reported merge-base 8e709fbb4, 4 changed .py files, PREGATE GREEN (static), exit 0. It named three affected paths: tests/architecture, tests/security/test_archive_sweep.py and tests/security/test_byte_sweep.py. The focused leg on those paths is UNRUN-PENDING-LINUX. Scope: against r1b (143dab59a), the slice changes only its two owned files. The ee2aeee7..HEAD two-dot diff shows lane files as deleted only because the branch is cut from r1b, which the slice goal allows."
  }
 }

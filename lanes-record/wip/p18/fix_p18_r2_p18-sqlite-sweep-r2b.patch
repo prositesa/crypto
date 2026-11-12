@@ -1,0 +1,279 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/tests/security/test_sqlite_sweep.py b/tests/security/test_sqlite_sweep.py
+index 709e252d4..b859cb835 100644
+--- a/tests/security/test_sqlite_sweep.py
++++ b/tests/security/test_sqlite_sweep.py
+@@ -3,7 +3,9 @@
+ Every database here is written by the real sqlite3 module with 4096-byte pages; the reader under
+ test imports no database library. Where a value is cut is MEASURED from the real file bytes (a
+ probe value of unique 8-byte chunks shows how many of its bytes stay on the b-tree page and on the
+-first overflow page), never assumed. No real secret is used.
++first overflow page), never assumed. Index interior cells are found by walking the index b-tree
++from its root in the stored bytes, so the 0x02 payload path is exercised on live keys. No real
++secret is used.
+ """
+ 
+ import ast
+@@ -50,6 +52,18 @@ ROW_ID = 5
+ WAL_HEADER = 32
+ WAL_FRAME = 24 + PAGE_SIZE
+ FRAME_CHECKSUM_AT = 16
++# An index b-tree keeps live keys in its interior cells too. Each indexed key starts with a
++# unique tag that alone orders the keys, so the tree shape does not depend on what follows the
++# tag; keys of this length spill one overflow page per index cell (measured, see index_layout).
++INDEX_ROWS = 48
++INDEX_ROW_BASE = 10
++INDEX_KEY_LENGTH = 3000
++TAG = re.compile(rb"K\d{4}\|")
++TAG_LENGTH = 6
++TAG_WINDOW = 32
++INDEX_INTERIOR_PAGE = 0x02
++INDEX_LEAF_PAGE = 0x0A
++INTERIOR_HEADER = 12
+ 
+ 
+ @dataclasses.dataclass(frozen=True)
+@@ -250,28 +264,40 @@ def test_a_frame_whose_checksum_fails_ends_the_log(
+     path = live / "market.db"
+     with closing(_open_store(path, journal="WAL")) as connection:
+         _insert(connection, *_plants(layout, VALUES[0]))
+-        first_frames = (_wal_of(path).stat().st_size - WAL_HEADER) // WAL_FRAME
++        first_size = _wal_of(path).stat().st_size
+         later = FILLER * 64 + VALUES[10].encode("utf-8") + FILLER * 64
+         connection.execute("INSERT INTO blobs (id, body) VALUES (?, ?)", (ROW_ID + 1, later))
+         for name in ("market.db", "market.db-wal"):
+             shutil.copyfile(live / name, copy / name)
+     copied = copy / "market.db"
++    wal = _wal_of(copied)
++    data = bytearray(wal.read_bytes())
++    # Measured, never assumed: the log holds whole frames only, and the later transaction
++    # appended its own frames after the first transaction's (one frame when it dirties only the
++    # blobs leaf, so nothing may be required past the end of that frame).
++    first_frames, first_rest = divmod(first_size - WAL_HEADER, WAL_FRAME)
++    all_frames, rest = divmod(len(data) - WAL_HEADER, WAL_FRAME)
++    later_frames = all_frames - first_frames
++    assert first_rest == 0
++    assert rest == 0
++    assert first_frames > 0
++    assert later_frames >= 1
+     healthy = sweep_sqlite(needles, copied)
+     assert healthy.errors == ()
+     assert {0, 10} <= _canaries(healthy)
++    assert healthy.wal_frames_applied == all_frames
+ 
+-    wal = _wal_of(copied)
+-    data = bytearray(wal.read_bytes())
+-    at = WAL_HEADER + first_frames * WAL_FRAME + FRAME_CHECKSUM_AT
+-    assert at + WAL_FRAME <= len(data)
+-    data[at] ^= 0xFF
++    # Damage the checksum of the later transaction's first frame, which lies whole in the log.
++    frame_at = WAL_HEADER + first_frames * WAL_FRAME
++    assert frame_at + WAL_FRAME <= len(data)
++    data[frame_at + FRAME_CHECKSUM_AT] ^= 0xFF
+     wal.write_bytes(bytes(data))
+     cut = sweep_sqlite(needles, copied)
+     assert cut.errors == ()
+     assert 0 in _canaries(cut)
+     assert 10 not in _canaries(cut)
+     assert cut.wal_frames_applied == first_frames
+-    assert cut.wal_frames_ignored >= 1
++    assert cut.wal_frames_ignored == later_frames
+ 
+     # Mutant: a frame checksum that always matches applies the damaged commit again.
+     monkeypatch.setattr(
+@@ -282,6 +308,173 @@ def test_a_frame_whose_checksum_fails_ends_the_log(
+     assert 10 in _canaries(sweep_sqlite(needles, copied))
+ 
+ 
++@dataclasses.dataclass(frozen=True)
++class IndexLayout:
++    """Measured: bytes of a key, after its tag, that an interior index cell keeps on its page."""
++
++    cut: int
++
++
++def _tag(number: int) -> str:
++    return f"K{number:04d}|"
++
++
++def _index_store(path: Path, body: str) -> tuple[bytes, int]:
++    """Rows whose indexed key is a unique tag followed by ``body``; the file and the index root."""
++    with closing(sqlite3.connect(path, isolation_level=None)) as connection:
++        connection.execute(f"PRAGMA page_size = {PAGE_SIZE}")
++        connection.execute("PRAGMA journal_mode = DELETE")
++        connection.execute("CREATE TABLE fills (id INTEGER PRIMARY KEY, venue_ref TEXT)")
++        connection.execute("CREATE INDEX fills_ref ON fills (venue_ref)")
++        connection.execute("BEGIN")
++        for number in range(INDEX_ROWS):
++            connection.execute(
++                "INSERT INTO fills (id, venue_ref) VALUES (?, ?)",
++                (INDEX_ROW_BASE + number, _tag(number) + body),
++            )
++        connection.execute("COMMIT")
++        root = int(
++            connection.execute(
++                "SELECT rootpage FROM sqlite_master WHERE name = 'fills_ref'"
++            ).fetchone()[0]
++        )
++    return path.read_bytes(), root
++
++
++def _interior_cells(stored: bytes, root: int) -> dict[tuple[int, int], int]:
++    """Every live cell of the interior pages of the index b-tree at ``root``, read from the bytes.
++
++    The tree is walked from its root through the child pointers, so a freed page is never
++    counted. Maps (page, cell index) to the file offset of the key tag that the cell holds.
++    """
++    cells: dict[tuple[int, int], int] = {}
++    pending = [root]
++    visited: set[int] = set()
++    while pending:
++        number = pending.pop()
++        assert number not in visited, number
++        assert 1 < number <= len(stored) // PAGE_SIZE, number
++        visited.add(number)
++        base = (number - 1) * PAGE_SIZE
++        page = stored[base : base + PAGE_SIZE]
++        if page[0] == INDEX_LEAF_PAGE:
++            continue
++        assert page[0] == INDEX_INTERIOR_PAGE, (number, page[0])
++        count = int.from_bytes(page[3:5], "big")
++        pending.append(int.from_bytes(page[8:12], "big"))
++        for cell, offset in enumerate(struct.unpack_from(f">{count}H", page, INTERIOR_HEADER)):
++            pending.append(int.from_bytes(page[offset : offset + 4], "big"))
++            tag = TAG.search(page, offset, offset + TAG_WINDOW)
++            assert tag is not None, (number, cell)
++            cells[(number, cell)] = base + tag.start()
++    return cells
++
++
++@pytest.fixture(scope="module")
++def index_layout(tmp_path_factory: pytest.TempPathFactory) -> IndexLayout:
++    """Measure where an interior index cell is cut, on keys of unique 8-byte chunks."""
++    body = _probe(INDEX_KEY_LENGTH - TAG_LENGTH, ";").encode("ascii")
++    stored, root = _index_store(tmp_path_factory.mktemp("index") / "probe.db", body.decode("ascii"))
++    cells = _interior_cells(stored, root)
++    assert cells, "the index has no interior cell"
++    tags = {stored[at : at + TAG_LENGTH] for at in cells.values()}
++    assert len(tags) == len(cells)
++    runs = {_common_prefix(stored, at, stored[at : at + TAG_LENGTH] + body) for at in cells.values()}
++    assert len(runs) == 1, runs
++    (run,) = runs
++    assert TAG_LENGTH < run < INDEX_KEY_LENGTH
++    return IndexLayout(run - TAG_LENGTH)
++
++
++def _planted_index(path: Path, layout: IndexLayout, value: str) -> set[tuple[int, int]]:
++    """Plant ``value`` across the measured cut of every key; return the live interior cells.
++
++    Measured again on the planted file: every interior cell keeps exactly the measured cut, so
++    the canary straddles its local part and its overflow page, and no interior page holds the
++    canary whole.
++    """
++    canary = value.encode("utf-8")
++    body = _planted(INDEX_KEY_LENGTH - TAG_LENGTH, (layout.cut,), canary)
++    stored, root = _index_store(path, body.decode("ascii"))
++    cells = _interior_cells(stored, root)
++    assert cells, "the index has no interior cell"
++    for at in cells.values():
++        key = stored[at : at + TAG_LENGTH] + body
++        assert _common_prefix(stored, at, key) == TAG_LENGTH + layout.cut
++    for number in {page for page, _cell in cells}:
++        assert canary not in stored[(number - 1) * PAGE_SIZE : number * PAGE_SIZE], number
++    return set(cells)
++
++
++def _assert_interior(
++    result: SqliteSweepResult, canary: int, interior: set[tuple[int, int]]
++) -> None:
++    """The canary is found in every live index interior cell, with no error."""
++    assert result.errors == ()
++    assert not result.truncated
++    assert interior <= _cells_with(result, canary), interior - _cells_with(result, canary)
++
++
++@pytest.mark.parametrize("index", range(len(VALUES)))
++def test_a_canary_in_an_index_interior_key_is_found_on_the_interior_page(
++    index: int, index_layout: IndexLayout, tmp_path: Path
++) -> None:
++    """The 0x02 payload path: a live key kept in an interior cell, its overflow page joined."""
++    path = tmp_path / "core.db"
++    interior = _planted_index(path, index_layout, VALUES[index])
++    _assert_interior(sweep_sqlite(CanaryNeedles(VALUES), path), index, interior)
++
++
++def test_mutant_that_drops_index_interior_payloads_misses_the_interior_canary(
++    index_layout: IndexLayout, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Lesson 81: interior cells parsed and chained but not swept, or skipped like 0x05 pages."""
++    needles = CanaryNeedles(VALUES)
++    path = tmp_path / "core.db"
++    interior = _planted_index(path, index_layout, VALUES[4])
++    _assert_interior(sweep_sqlite(needles, path), 4, interior)
++
++    kinds: list[int] = []
++    cells_of = sqlite_sweep._Walk._cells
++    queue_of = sqlite_sweep._Walk._queue
++
++    def cells_with_kind(
++        walk: sqlite_sweep._Walk, page_no: int, page: bytes, header_at: int, kind: int
++    ) -> None:
++        kinds.append(kind)
++        try:
++            cells_of(walk, page_no, page, header_at, kind)
++        finally:
++            kinds.pop()
++
++    def queue_unless_interior(walk: sqlite_sweep._Walk, item: sqlite_sweep._Payload) -> None:
++        if kinds[-1] != INDEX_INTERIOR_PAGE:
++            queue_of(walk, item)
++
++    monkeypatch.setattr(sqlite_sweep._Walk, "_cells", cells_with_kind)
++    monkeypatch.setattr(sqlite_sweep._Walk, "_queue", queue_unless_interior)
++    dropped = sweep_sqlite(needles, path)
++    with pytest.raises(AssertionError):
++        _assert_interior(dropped, 4, interior)
++    assert dropped.errors == ()
++    assert not interior & _cells_with(dropped, 4)
++    assert _cells_with(dropped, 4)
++    monkeypatch.undo()
++
++    page_of = sqlite_sweep._Walk._page
++
++    def page_unless_interior(walk: sqlite_sweep._Walk, page_no: int, page: bytes) -> None:
++        if page[0] != INDEX_INTERIOR_PAGE:
++            page_of(walk, page_no, page)
++
++    monkeypatch.setattr(sqlite_sweep._Walk, "_page", page_unless_interior)
++    skipped = sweep_sqlite(needles, path)
++    with pytest.raises(AssertionError):
++        _assert_interior(skipped, 4, interior)
++    assert not interior & _cells_with(skipped, 4)
++    assert SqliteErrorReason.UNACCOUNTED_PAGE in {error.reason for error in skipped.errors}
++
++
+ def _chain_store(path: Path) -> tuple[int, int]:
+     """A one-row table whose note spills over three overflow pages.
+ 
+@@ -378,12 +571,20 @@ def test_a_store_with_interior_free_and_pointer_map_pages_sweeps_without_error(
+             connection.execute("INSERT INTO notes (note, body) VALUES (?, ?)", (note, body))
+         connection.execute("COMMIT")
+         connection.execute("DELETE FROM notes WHERE id % 3 = 0")
++        index_root = int(
++            connection.execute(
++                "SELECT rootpage FROM sqlite_master WHERE name = 'notes_note'"
++            ).fetchone()[0]
++        )
+     stored = path.read_bytes()
+     pages = len(stored) // PAGE_SIZE
+     freelist = _header_word(stored, 36)
+     vacuum_root = _header_word(stored, 52)
+-    # Measured preconditions: what each mode really left in the file.
++    # Measured preconditions: what each mode really left in the file. The index root is a live
++    # page (never on the freelist), so its type proves a live index interior (0x02) page.
+     assert any(stored[(page - 1) * PAGE_SIZE] == 0x05 for page in range(2, pages + 1))
++    assert 1 < index_root <= pages
++    assert stored[(index_root - 1) * PAGE_SIZE] == INDEX_INTERIOR_PAGE
+     assert (vacuum_root != 0) is (vacuum != "NONE")
+     if vacuum != "FULL":
+         assert freelist > 0

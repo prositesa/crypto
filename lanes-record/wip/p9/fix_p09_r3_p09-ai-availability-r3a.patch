@@ -1,0 +1,283 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader/agent/brain/availability.py b/src/trader/agent/brain/availability.py
+index 45b0cae36..a253a1168 100644
+--- a/src/trader/agent/brain/availability.py
++++ b/src/trader/agent/brain/availability.py
+@@ -9,18 +9,34 @@ verdict opened a READY span.
+ 
+ A provider's row at ``now``:
+ 
+-* NOT READY when ``routable`` is given and leaves it out; when no account is in effect
+-  (``AccountBook.current``) or that account was removed; when the account's last state is not
+-  READY (QUOTA, SIGN_IN_NEEDED, ERROR, DISABLED, NOT_INSTALLED, ...); or when a provider-wide row
+-  (account None) exists and its last state is not READY. No writer emits a provider-wide row
+-  today; if one appears it can only take readiness away (fail closed).
++* NOT READY when the required ``routable`` set leaves it out; when the user's latest
++  ``brain.provider.enable``/``brain.provider.disable`` record for it is a DISABLE, or there is
++  none; when no account is in effect (``AccountBook.current``) or that account was removed; when
++  the account's last state is not READY (QUOTA, SIGN_IN_NEEDED, ERROR, DISABLED, NOT_INSTALLED,
++  ...); or when a provider-wide row (account None) exists and its last state is not READY. No
++  writer emits a provider-wide row today; if one appears it can only take readiness away (fail
++  closed).
+ * otherwise READY since the latest of: the first record of the account's trailing READY run, the
+-  time that account took effect, and the first record of the provider-wide READY run (if any).
++  time that account took effect, the first record of the provider-wide READY run (if any) and the
++  time of the user's ENABLE in effect.
+ * its canary is the receive time of the PROBE call journaled IMMEDIATELY before the first record
+   of that READY run, for the same provider and account, with an OK outcome. When a canary passes
+   the runtime journals exactly that pair (the PROBE call, then the transition to OK) and nothing
+   between them (``BrainRuntime.receive`` and ``_probe``). A PROBE answer anywhere else proves
+-  nothing by itself (the echo verdict is the transition), so no other record counts.
++  nothing by itself (the echo verdict is the transition), so no other record counts. A READY run
++  that began before the ENABLE in effect has no canary: its answer predates the enable.
++
++THE USER'S SWITCH. ``brain.provider.disable`` writes no provider-book row: BrainAdmin journals a
++BRAIN_ADMIN record and then sets ``provider.<id>.enabled`` (brain_admin ``_changes`` and
++``_write_request``); only the runtime's own policy path writes a DISABLED row. So the book alone
++would show a user-disabled provider as still OK. The owner reads the switch from the same journal
++prefix instead: the latest PROVIDER_ENABLE or PROVIDER_DISABLE record per provider decides, and
++no record is not enabled (``provider.<id>.enabled`` defaults to False, AI_PROVIDERS 13, GL 2.5;
++BrainAdmin journals the record BEFORE the setting takes effect, and the budget's cadence reads
++the same ENABLE record). A DISABLE takes the provider away at once; a re-enable starts a new
++READY span that needs a canary after it and the full hold. A DISABLE that names no provider (no
++writer makes one) takes every provider away. A provider enabled only by an installer's base
++setting, with no journaled ENABLE, reads not READY: fail closed.
+ 
+ One journal prefix: the journal is replayed before and after the two projections are built and
+ must not have moved (it is append-only, so an equal length and tip mean every replay in between
+@@ -39,12 +55,14 @@ field. The reader is expected to:
+ 2. set ``ai_available = None`` (not known, read as failing) on any ``AvailabilityRefusedError``;
+ 3. keep the returned view as the ``previous`` of its next call (one reader, calls in order) and
+    call again often enough that ``as_of_utc_ns`` stays within ``operating_max_age_ns``;
+-4. pass ``routable``: the providers the runtime can route now. Without it a view is the journal's
+-   history alone, and after a restart the book still says OK while the runtime holds no canary
+-   yet. ``BrainRuntime.forecast_routes`` also leaves out a provider whose forecast cadence has not
+-   elapsed; a set taken from it shows a paced brain as not READY (a downgrade at once, fail
+-   closed) that counts again at the next view without a new hold, since its journal span is
+-   unchanged.
++4. pass ``routable``, REQUIRED (no default; None is ``AAL_ROUTABLE_REFUSED``): the providers
++   the runtime can route now, e.g. the providers of ``BrainRuntime.forecast_routes``. The journal
++   alone over-states: a closed or broken runtime routes nothing (``forecast_routes`` is then
++   empty), and after a restart the book still says OK while the runtime holds no canary yet.
++   ``forecast_routes`` also leaves out a provider whose forecast cadence has not elapsed; a set
++   taken from it shows a paced brain as not READY (a downgrade at once, fail closed) that counts
++   again at the next view without a new hold, since its journal span is unchanged. The user's
++   DISABLE needs no ``routable``: the owner reads it from the journal itself (above).
+ 
+ Owner document: .cache/brain-design/PLAN.md task B7 (provider book, account book, journal);
+     GLOSSARY.md D-13, O-01..O-05 and 2.4; AI_PROVIDERS.md 5 and 12; AI_AGENT.md 13
+@@ -55,7 +73,7 @@ Filled in: Phase 9 (brain lane, HO9-05), the owner; the OperatingFacts wiring is
+ 
+ from __future__ import annotations
+ 
+-from typing import TYPE_CHECKING
++from typing import TYPE_CHECKING, Final
+ 
+ from trader_domain.brain_availability import (
+     DEFAULT_AAL_POLICY,
+@@ -69,7 +87,9 @@ from trader_domain.brain_availability import (
+ from trader_domain.brain_catalog import ProviderId
+ from trader_domain.brain_ids import MAX_INT64
+ from trader_domain.brain_records import (
++    AdminVerb,
+     AiCallRecord,
++    BrainAdminRecord,
+     ChainError,
+     JournalEntry,
+     ProviderStateRecord,
+@@ -86,10 +106,12 @@ if TYPE_CHECKING:
+ type _Key = tuple[ProviderId, str | None]
+ type _History = tuple[ProviderStateRecord, ...]
+ 
++_SWITCHES: Final = frozenset({AdminVerb.PROVIDER_ENABLE, AdminVerb.PROVIDER_DISABLE})
++"""The verbs that set ``provider.<id>.enabled``; a version2 BRAIN_ADMIN only adds an account."""
+ 
+-def _routable(value: object) -> frozenset[ProviderId] | None:
+-    if value is None:
+-        return None
++
++def _routable(value: object) -> frozenset[ProviderId]:
++    """The runtime's routable set, required: a missing set is refused, never every provider."""
+     if type(value) is not frozenset or any(type(item) is not ProviderId for item in value):
+         raise AvailabilityRefusedError("AAL_ROUTABLE_REFUSED")
+     return value
+@@ -111,7 +133,7 @@ def _span_start(history: _History) -> int | None:
+ class _Reading:
+     """One consistent journal prefix and the two projections built from it, at ``now``."""
+ 
+-    __slots__ = ("_accounts", "_book", "_entries", "_now", "_positions")
++    __slots__ = ("_accounts", "_book", "_enabled", "_entries", "_now", "_positions")
+ 
+     def __init__(
+         self,
+@@ -122,16 +144,22 @@ class _Reading:
+     ) -> None:
+         self._entries, self._book, self._accounts, self._now = entries, book, accounts, now
+         positions: dict[_Key, list[int]] = {}
++        switches: dict[ProviderId, tuple[int, int] | None] = {}
+         for index, entry in enumerate(entries):
+             record = entry.record
+             if type(record) is ProviderStateRecord:
+                 positions.setdefault((record.provider_id, record.account_id), []).append(index)
++            elif type(record) is BrainAdminRecord and record.verb in _SWITCHES:
++                # The latest switch per provider: an ENABLE's position and time, a DISABLE None.
++                on = (index, record.at_utc_ns) if record.verb is AdminVerb.PROVIDER_ENABLE else None
++                named = tuple(ProviderId) if record.provider_id is None else (record.provider_id,)
++                for provider in named:
++                    switches[provider] = on
+         self._positions = positions
++        self._enabled = {key: value for key, value in switches.items() if value is not None}
+ 
+-    def row(
+-        self, provider: ProviderId, routable: frozenset[ProviderId] | None
+-    ) -> ProviderReadiness:
+-        if routable is not None and provider not in routable:
++    def row(self, provider: ProviderId, routable: frozenset[ProviderId]) -> ProviderReadiness:
++        if provider not in routable:
+             return ProviderReadiness(provider, ready=False)
+         span = self._span(provider)
+         if span is None:
+@@ -143,6 +171,10 @@ class _Reading:
+ 
+     def _span(self, provider: ProviderId) -> tuple[int, int | None] | None:
+         """The start of the provider's READY span and its canary; None when it is not READY."""
++        enabled = self._enabled.get(provider)
++        if enabled is None:
++            return None
++        enable_position, enabled_utc_ns = enabled
+         activation = self._accounts.current(provider, self._now)
+         effective = None if activation is None else activation.effective_utc_ns
+         if activation is None or effective is None:
+@@ -157,9 +189,11 @@ class _Reading:
+         if start is None or provider_since is None:
+             return None
+         opening = history[start]
+-        ready_since = max(opening.at_utc_ns, effective, provider_since)
++        ready_since = max(opening.at_utc_ns, effective, provider_since, enabled_utc_ns)
+         position = self._position((provider, account), history, start)
+-        return ready_since, self._canary(position, provider, account)
++        # A READY run that began before the ENABLE in effect has no canary of it.
++        canary = None if position < enable_position else self._canary(position, provider, account)
++        return ready_since, canary
+ 
+     def _provider_wide_since(self, provider: ProviderId) -> int | None:
+         """0 without a provider-wide row; the start of its READY run; None when it is not READY."""
+@@ -211,21 +245,19 @@ class AvailabilityBook:
+             raise AvailabilityRefusedError("AAL_OWNER_REQUIRED")
+         self._journal, self._clock, self._policy = journal, clock, policy
+ 
+-    def readiness(
+-        self, *, routable: frozenset[ProviderId] | None = None
+-    ) -> tuple[ProviderReadiness, ...]:
++    def readiness(self, *, routable: frozenset[ProviderId]) -> tuple[ProviderReadiness, ...]:
+         """One row per ``ProviderId``, in its order, at the clock's now.
+ 
++        ``routable`` is required: the providers the runtime can route now (the module docstring).
++
+         Raises:
+             AvailabilityRefusedError: the journal is broken or moved, the clock or ``routable``
+-                is malformed.
++                is malformed or missing.
+         """
+         allowed = _routable(routable)
+         return self._rows(self._now(), allowed)
+ 
+-    def view(
+-        self, previous: AalView | None = None, *, routable: frozenset[ProviderId] | None = None
+-    ) -> AalView:
++    def view(self, previous: AalView | None = None, *, routable: frozenset[ProviderId]) -> AalView:
+         """The AAL at the clock's now (``brain_availability.aal_view``).
+ 
+         Raises:
+@@ -242,9 +274,7 @@ class AvailabilityBook:
+             raise AvailabilityRefusedError("AAL_TIME_REFUSED")
+         return now
+ 
+-    def _rows(
+-        self, now: int, routable: frozenset[ProviderId] | None
+-    ) -> tuple[ProviderReadiness, ...]:
++    def _rows(self, now: int, routable: frozenset[ProviderId]) -> tuple[ProviderReadiness, ...]:
+         from trader.agent.brain.accounts import AccountBook as _Accounts  # noqa: PLC0415
+         from trader.agent.brain.journal import BrainJournal as _Journal  # noqa: PLC0415
+         from trader.agent.brain.journal import JournalBrokenError  # noqa: PLC0415
+diff --git a/tests/unit/brain/test_availability.py b/tests/unit/brain/test_availability.py
+index e568b7a67..645ae31ec 100644
+--- a/tests/unit/brain/test_availability.py
++++ b/tests/unit/brain/test_availability.py
+@@ -10,12 +10,14 @@ source with one exact text replaced, compiled as a module of its own. The contro
+ real module and is RED on each of its mutants (lesson 81; ``KERNEL_MUTANTS``, ``OWNER_MUTANTS``).
+ 
+ The scenarios: every level and what it allows; each downgrade cause (QUOTA, SIGN_IN_NEEDED, ERROR,
+-DISABLED, NOT_INSTALLED) applied at once; a rise refused before the hold and without the canary of
+-its span; the local model alone with a Qwen and with a Llama model id; two accounts of one
+-provider as one family; the API-key adapters ignored; the order of the rows; every ProviderId and
+-ProviderFamily (Claude, Codex, Gemini/agy, Grok, Copilot, Kimi, Mistral/vibe and the local model);
+-and the discussion engine (``debate.step``) ending NO_DECISION AI_UNAVAILABLE under AI_NONE and
+-AI_LOCAL_ONLY with seat states taken from the same view.
++DISABLED, NOT_INSTALLED) applied at once; the user's ``brain.provider.disable`` (a BRAIN_ADMIN
++record and no book row) applied at once, a provider never enabled left out and a re-enable that
++waits for its own canary and hold; the required routable set; a rise refused before the hold and
++without the canary of its span; the local model alone with a Qwen and with a Llama model id; two
++accounts of one provider as one family; the API-key adapters ignored; the order of the rows; every
++ProviderId and ProviderFamily (Claude, Codex, Gemini/agy, Grok, Copilot, Kimi, Mistral/vibe and
++the local model); and the discussion engine (``debate.step``) ending NO_DECISION AI_UNAVAILABLE
++under AI_NONE and AI_LOCAL_ONLY with seat states taken from the same view.
+ """
+ 
+ from __future__ import annotations
+@@ -53,6 +55,7 @@ from trader_domain.brain_catalog import (
+     ProviderFamily,
+     ProviderId,
+     Role,
++    TermsStatus,
+ )
+ from trader_domain.brain_ensemble import (
+     DEFAULT_ROUTING,
+@@ -128,6 +131,8 @@ ECHO_SHA: Final = hashlib.sha256(ECHO.encode("utf-8")).hexdigest()
+ PROMPT_SHA: Final = hashlib.sha256(b"aal canary prompt").hexdigest()
+ ZERO_SHA: Final = "0" * 64
+ ONE_SHA: Final = "1" * 64
++ALL: Final = frozenset(ProviderId)
++"""The caller's claim that every provider is routable: the journal alone then decides."""
+ 
+ type Ready = Mapping[ProviderId, tuple[int, int | None]]
+ 
+@@ -568,9 +573,10 @@ class Brains:
+     def admin(
+         self,
+         verb: AdminVerb,
+-        provider: ProviderId,
+-        account: str,
++        provider: ProviderId | None,
++        account: str | None,
+         reason: SwitchReason | None = None,
++        terms: TermsStatus | None = None,
+     ) -> None:
+         self.journal.append(
+             BrainAdminRecord(
+@@ -582,13 +588,24 @@ class Brains:
+                 account_id=account,
+                 before_sha256=ZERO_SHA,
+                 after_sha256=ONE_SHA,
+-                terms_status=None,
++                terms_status=terms,
+                 switch_reason=reason,
+                 code_chars=None,
+             )
+         )
+         self.tick()
+ 
++    def enable(self, provider: ProviderId, account: str = ACCOUNT_A) -> None:
++        """brain.provider.enable as BrainAdmin journals it: the provider, the account in effect
++        and its terms chip (``_enable_terms``); synthetic, and the config's never-true rows stay
++        BrainAdmin's gate, not the owner's."""
++        self.admin(AdminVerb.PROVIDER_ENABLE, provider, account, terms=TermsStatus.ALLOWED)
++
++    def disable(self, provider: ProviderId | None) -> None:
++        """brain.provider.disable as BrainAdmin journals it: no account, no terms, no book row.
++        None names no provider (no writer makes one; the owner must still fail closed)."""
++        self.admin(AdminVerb.PROVIDER_DISABLE, provider, None)
++
+     def last(self, provider: ProviderId, account: str | None) -> ProviderBookState | None:
+         state: ProviderBookState | None = None
+         for entry in self.journal.replay():

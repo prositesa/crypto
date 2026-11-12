@@ -6,10 +6,15 @@ Three questions, each answered from caller-supplied facts and integers only:
    five checks (nvme1, trader-vps running, /healthz, brain running, UPS) plus P17 AMENDMENT 3
    FN33's sixth, trader-sbox running and healthy ("CRITICAL with the same 3-minute and 15-minute
    repeat rules"). A check that is bad for ``CRITICAL_AFTER_BAD_MINUTES`` consecutive observations
-   emits CRITICAL; while it stays bad the CRITICAL repeats every ``REPEAT_EVERY_MINUTES`` minutes;
-   the first good observation after a CRITICAL emits exactly one RECOVERED. A bad streak shorter
-   than the threshold emits nothing, not even when it recovers. ``watch_step`` is the step
-   function (state, observation, now) -> (state, alerts).
+   emits CRITICAL, the first of an incident. While it stays bad the CRITICAL repeats on the
+   cadence of P17 AMENDMENT 3 FN33 ("CRITICAL repeats every 15 min for the first hour, then every
+   6 h"; the user's 2026-10-15 rule "Urgent items are re-sent until the condition clears (at most
+   every 6 hours)"): every ``REPEAT_EVERY_MINUTES`` minutes while the observation is within
+   ``FIRST_HOUR_MINUTES`` of the incident's first CRITICAL, then every
+   ``LATER_REPEAT_EVERY_MINUTES`` minutes. The first good observation after a CRITICAL emits
+   exactly one RECOVERED and ends the incident. A bad streak shorter than the threshold emits
+   nothing, not even when it recovers. ``watch_step`` is the step function
+   (state, observation, now) -> (state, alerts).
 2. Backup export reminder (FN32): a weekly e-mail reminder when the last export is older than
    ``EXPORT_MAX_AGE_S``; at most one reminder per ``REMINDER_INTERVAL_S``; nothing when there was
    never a vault.
@@ -26,8 +31,13 @@ Decided boundaries (documented here, pinned by tests/unit/domain/test_ops_alerts
 - A fresh export is one taken strictly after the rotation (an export of the same second may be the
   old key's); the old key becomes removable at exactly 30 days (``elapsed >= 30 d``).
 - The watch streak counts observations: the caller observes once per minute, so the n-th bad
-  observation is the n-th bad minute. The repeat is timed on the caller's monotonic clock from the
-  previous CRITICAL of that check (``now - last >= 15 min``).
+  observation is the n-th bad minute. Every repeat is timed on the caller's monotonic clock from
+  the previous CRITICAL of that check: ``now - last >= 15 min`` while ``now - first <= 60 min``
+  (the first hour is INCLUSIVE, so a CRITICAL first sent at minute 3 repeats at minutes 18, 33,
+  48 and 63), otherwise ``now - last >= 6 h`` (the next one at minute 63 + 360 = 423). An
+  observation that arrives after the first hour uses the 6 h cadence even when a 15-minute repeat
+  was skipped. A RECOVERED ends the incident; the next CRITICAL of that check opens a new first
+  hour.
 
 This module does no I/O, sends no mail and reads no clock (AR-SB-03 forbids smtplib outside the
 safe box): it returns typed intents that a caller turns into e-mail. Watch times are nanoseconds of
@@ -35,11 +45,17 @@ ONE monotonic clock (the caller's); backup and rotation times are UTC epoch seco
 non-negative native integer and a time before an earlier recorded one is refused with an
 exception, never answered.
 
-Not modelled here (P17 AMENDMENT 3 FN33, left to a later slice because the plan text does not
-settle them): trader-workshop's once-a-day WARN (no threshold or recovery rule is stated), and
-alert.rsc's sending budget ("every 15 min for the first hour, then every 6 h, at most 48 a day",
-which also needs its scope: per check or every mail of the shared mailbox). Mapping RouterOS flags
-to good/bad, including P17-19's transitional flags that read as "not yet", is the caller's.
+Not modelled here (left to a later slice; OPEN follow-up, see the lane's work board):
+
+- trader-workshop's once-a-day WARN (P17 AMENDMENT 3 FN33; no threshold or recovery rule is
+  stated);
+- alert.rsc's mailbox-wide cap "at most 48 a day" (P17 AMENDMENT 3 FN33, from the sender
+  mailbox's Gmail limit). It counts every mail of the shared sender mailbox, so it belongs to the
+  sender (alert.rsc), not to one check's incident. The per-incident cadence above bounds one check
+  to 8 CRITICALs in its first 24 h (minutes 3, 18, 33, 48, 63, 423, 783 and 1143).
+
+Mapping RouterOS flags to good/bad, including P17-19's transitional flags that read as "not yet",
+is the caller's.
 """
 
 from dataclasses import dataclass
@@ -49,12 +65,19 @@ from typing import Final
 NS_PER_S: Final = 1_000_000_000
 SECONDS_PER_MINUTE: Final = 60
 SECONDS_PER_DAY: Final = 86_400
+NS_PER_MINUTE: Final = SECONDS_PER_MINUTE * NS_PER_S
 
 CRITICAL_AFTER_BAD_MINUTES: Final = 3
 """FN33: CRITICAL after 3 bad minutes."""
 REPEAT_EVERY_MINUTES: Final = 15
-"""FN33: the CRITICAL repeats every 15 minutes while the check stays bad."""
-REPEAT_EVERY_NS: Final = REPEAT_EVERY_MINUTES * SECONDS_PER_MINUTE * NS_PER_S
+"""P17 AMENDMENT 3 FN33: the CRITICAL repeats every 15 minutes during the incident's first hour."""
+REPEAT_EVERY_NS: Final = REPEAT_EVERY_MINUTES * NS_PER_MINUTE
+FIRST_HOUR_MINUTES: Final = 60
+"""P17 AMENDMENT 3 FN33: the 15-minute cadence holds while ``now - first CRITICAL <= 60 min``."""
+FIRST_HOUR_NS: Final = FIRST_HOUR_MINUTES * NS_PER_MINUTE
+LATER_REPEAT_EVERY_MINUTES: Final = 6 * 60
+"""P17 AMENDMENT 3 FN33 and the user's 2026-10-15 rule: after the first hour, every 6 hours."""
+LATER_REPEAT_EVERY_NS: Final = LATER_REPEAT_EVERY_MINUTES * NS_PER_MINUTE
 
 EXPORT_MAX_AGE_S: Final = 7 * SECONDS_PER_DAY
 """FN32: a reminder when the last export is older than 7 days."""
@@ -138,18 +161,27 @@ class WatchObservation:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CheckState:
-    """One check's streak; ``last_critical_ns`` is set while the check is in CRITICAL."""
+    """One check's streak. While the check is in CRITICAL, ``first_critical_ns`` is the incident's
+    first CRITICAL and ``last_critical_ns`` its latest one; both are None otherwise."""
 
     check: WatchCheck
     bad_minutes: int = 0
+    first_critical_ns: int | None = None
     last_critical_ns: int | None = None
 
     def __post_init__(self) -> None:
         if type(self.check) is not WatchCheck:
             raise TypeError("check must be a WatchCheck")
         _time(self.bad_minutes, "bad_minutes")
-        _optional_time(self.last_critical_ns, "last_critical_ns")
-        if self.last_critical_ns is not None and self.bad_minutes < CRITICAL_AFTER_BAD_MINUTES:
+        first = _optional_time(self.first_critical_ns, "first_critical_ns")
+        last = _optional_time(self.last_critical_ns, "last_critical_ns")
+        if first is None or last is None:
+            if first is not None or last is not None:
+                raise ValueError("first_critical_ns and last_critical_ns are set together")
+            return
+        if first > last:
+            raise ValueError("the first CRITICAL cannot be after the last one")
+        if self.bad_minutes < CRITICAL_AFTER_BAD_MINUTES:
             raise ValueError("a check is CRITICAL only after the bad-minute threshold")
 
 
@@ -193,6 +225,13 @@ class WatchAlert:
             raise ValueError("an alert needs at least the bad-minute threshold")
 
 
+def _repeat_due(first_ns: int, last_ns: int, now_ns: int) -> bool:
+    """P17 AMENDMENT 3 FN33: every 15 min within the incident's first hour, then every 6 h."""
+    if now_ns - first_ns <= FIRST_HOUR_NS:
+        return now_ns - last_ns >= REPEAT_EVERY_NS
+    return now_ns - last_ns >= LATER_REPEAT_EVERY_NS
+
+
 def _step_check(
     row: CheckState, now_ns: int, *, good: bool
 ) -> tuple[CheckState, WatchAlert | None]:
@@ -204,12 +243,22 @@ def _step_check(
             )
         return CheckState(check=row.check), recovered
     streak = row.bad_minutes + 1
+    first = row.first_critical_ns
     last = row.last_critical_ns
-    due = streak >= CRITICAL_AFTER_BAD_MINUTES if last is None else now_ns - last >= REPEAT_EVERY_NS
-    if not due:
-        return CheckState(check=row.check, bad_minutes=streak, last_critical_ns=last), None
+    if first is None or last is None:
+        if not streak >= CRITICAL_AFTER_BAD_MINUTES:
+            return CheckState(check=row.check, bad_minutes=streak), None
+        first = now_ns
+    elif not _repeat_due(first, last, now_ns):
+        silent = CheckState(
+            check=row.check, bad_minutes=streak, first_critical_ns=first, last_critical_ns=last
+        )
+        return silent, None
     alert = WatchAlert(kind=AlertKind.CRITICAL, check=row.check, at_ns=now_ns, bad_minutes=streak)
-    return CheckState(check=row.check, bad_minutes=streak, last_critical_ns=now_ns), alert
+    sent = CheckState(
+        check=row.check, bad_minutes=streak, first_critical_ns=first, last_critical_ns=now_ns
+    )
+    return sent, alert
 
 
 def watch_step(

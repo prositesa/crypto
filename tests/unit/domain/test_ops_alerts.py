@@ -83,6 +83,25 @@ def control_recovered_only_after_critical(m: Any) -> None:
     assert _run(m, "BBBGG") == [(3, "CRITICAL", 3), (4, "RECOVERED", 3)]
 
 
+# P17 AMENDMENT 3 FN33: "CRITICAL repeats every 15 min for the first hour, then every 6 h". The
+# first CRITICAL is at minute 3; the first hour is inclusive (minute 63 is 60 minutes after it).
+_FIRST_HOUR: Final = [(n, "CRITICAL", n) for n in (3, 18, 33, 48, 63)]
+
+
+def control_repeats_through_the_first_hour(m: Any) -> None:
+    assert _run(m, "B" * 62) == _FIRST_HOUR[:4]
+    assert _run(m, "B" * 63) == _FIRST_HOUR
+
+
+def control_no_repeat_after_the_first_hour(m: Any) -> None:
+    assert _run(m, "B" * 78) == _FIRST_HOUR
+    assert _run(m, "B" * 422) == _FIRST_HOUR
+
+
+def control_six_hours_after_the_first_hour(m: Any) -> None:
+    assert _run(m, "B" * 423) == [*_FIRST_HOUR, (423, "CRITICAL", 423)]
+
+
 def control_export_age_boundary(m: Any) -> None:
     def remind(now: int) -> Any:
         return m.backup_reminder(
@@ -134,6 +153,9 @@ _CONTROLS: Final[tuple[Callable[[Any], None], ...]] = (
     control_no_repeat_at_seventeen,
     control_repeat_at_eighteen,
     control_recovered_only_after_critical,
+    control_repeats_through_the_first_hour,
+    control_no_repeat_after_the_first_hour,
+    control_six_hours_after_the_first_hour,
     control_export_age_boundary,
     control_reminder_interval_boundary,
     control_old_key_needs_fresh_export,
@@ -158,6 +180,7 @@ def test_control_on_real_module(control: Callable[[Any], None]) -> None:
         ("B" * 17 + "G", [(3, "CRITICAL", 3), (18, "RECOVERED", 17)]),
         ("B" * 18 + "G", [(3, "CRITICAL", 3), (18, "CRITICAL", 18), (19, "RECOVERED", 18)]),
         ("BBBGBBB", [(3, "CRITICAL", 3), (4, "RECOVERED", 3), (7, "CRITICAL", 3)]),
+        ("B" * 64 + "G", [*_FIRST_HOUR, (65, "RECOVERED", 64)]),
     ],
 )
 def test_each_check_escalates_and_recovers(
@@ -182,8 +205,12 @@ def test_checks_are_independent_and_alerts_follow_check_order() -> None:
         (real.AlertKind.RECOVERED, real.WatchCheck.NVME1)
     ]
     by_check = {row.check: row for row in state.checks}
-    assert by_check[real.WatchCheck.UPS].bad_minutes == 4
-    assert by_check[real.WatchCheck.UPS].last_critical_ns == BASE_NS + 3 * MINUTE
+    assert by_check[real.WatchCheck.UPS] == real.CheckState(
+        check=real.WatchCheck.UPS,
+        bad_minutes=4,
+        first_critical_ns=BASE_NS + 3 * MINUTE,
+        last_critical_ns=BASE_NS + 3 * MINUTE,
+    )
     assert by_check[real.WatchCheck.NVME1] == real.CheckState(check=real.WatchCheck.NVME1)
 
 
@@ -201,6 +228,41 @@ def test_repeat_is_timed_on_the_monotonic_clock() -> None:
         state, _observation(real, healthz=False), times[-1] + 15 * MINUTE
     )
     assert [a.kind for a in alerts] == [real.AlertKind.CRITICAL]
+
+
+def test_late_observation_after_the_first_hour_uses_the_six_hour_cadence() -> None:
+    state = real.WatchState()
+    sent: list[int] = []
+    # Every minute up to 48, then the minutes 49-63 are not observed; the next is at minute 64.
+    for minute in [*range(1, 49), 64, 48 + 6 * 60 - 1, 48 + 6 * 60]:
+        now = BASE_NS + minute * MINUTE
+        state, alerts = real.watch_step(state, _observation(real, ups=False), now)
+        if alerts:
+            (alert,) = alerts
+            assert (alert.kind, alert.check, alert.at_ns) == (
+                real.AlertKind.CRITICAL,
+                real.WatchCheck.UPS,
+                now,
+            )
+            sent.append(minute)
+    # Minute 64 is 61 minutes after the first CRITICAL: the 15-minute repeat no longer applies, and
+    # the next CRITICAL is 6 h after the last one (minute 48), not 15 minutes after it.
+    assert sent == [3, 18, 33, 48, 48 + 6 * 60]
+    assert {row.check: row for row in state.checks}[real.WatchCheck.UPS] == real.CheckState(
+        check=real.WatchCheck.UPS,
+        bad_minutes=51,  # the streak counts observations: 48 + minutes 64, 407 and 408
+        first_critical_ns=BASE_NS + 3 * MINUTE,
+        last_critical_ns=BASE_NS + (48 + 6 * 60) * MINUTE,
+    )
+
+
+def test_recovery_ends_the_incident_and_a_new_one_has_its_own_first_hour() -> None:
+    assert _run(real, "B" * 70 + "G" + "B" * 20) == [
+        *_FIRST_HOUR,
+        (71, "RECOVERED", 70),
+        (74, "CRITICAL", 3),
+        (89, "CRITICAL", 18),
+    ]
 
 
 # --- backup reminder ------------------------------------------------------------------------------
@@ -334,9 +396,40 @@ def test_type_and_invariant_refusals() -> None:
     with pytest.raises(TypeError, match=r"^checks must be a tuple$"):
         real.WatchState(checks=list(real.WatchState().checks))  # type: ignore[arg-type]
     with pytest.raises(ValueError, match=r"only after the bad-minute threshold"):
-        real.CheckState(check=real.WatchCheck.UPS, bad_minutes=2, last_critical_ns=BASE_NS)
+        real.CheckState(
+            check=real.WatchCheck.UPS,
+            bad_minutes=2,
+            first_critical_ns=BASE_NS,
+            last_critical_ns=BASE_NS,
+        )
+    half_set: tuple[tuple[int | None, int | None], ...] = ((BASE_NS, None), (None, BASE_NS))
+    for first, last in half_set:
+        with pytest.raises(ValueError, match=r"^first_critical_ns and last_critical_ns are set"):
+            real.CheckState(
+                check=real.WatchCheck.UPS,
+                bad_minutes=3,
+                first_critical_ns=first,
+                last_critical_ns=last,
+            )
+    with pytest.raises(ValueError, match=r"^the first CRITICAL cannot be after the last one$"):
+        real.CheckState(
+            check=real.WatchCheck.UPS,
+            bad_minutes=3,
+            first_critical_ns=BASE_NS + 1,
+            last_critical_ns=BASE_NS,
+        )
+    for bad in (-1, True):
+        with pytest.raises(ValueError, match=r"^first_critical_ns must be a non-negative"):
+            real.CheckState(
+                check=real.WatchCheck.UPS,
+                bad_minutes=3,
+                first_critical_ns=bad,
+                last_critical_ns=BASE_NS,
+            )
     rows = tuple(
-        real.CheckState(check=c, bad_minutes=3, last_critical_ns=BASE_NS + 1)
+        real.CheckState(
+            check=c, bad_minutes=3, first_critical_ns=BASE_NS, last_critical_ns=BASE_NS + 1
+        )
         for c in real.WatchCheck
     )
     with pytest.raises(ValueError, match=r"after the last observation"):
@@ -363,8 +456,8 @@ _MUTANTS: Final[
         "> 3 instead of >= 3",
         (
             (
-                "due = streak >= CRITICAL_AFTER_BAD_MINUTES if",
-                "due = streak > CRITICAL_AFTER_BAD_MINUTES if",
+                "        if not streak >= CRITICAL_AFTER_BAD_MINUTES:\n",
+                "        if not streak > CRITICAL_AFTER_BAD_MINUTES:\n",
             ),
         ),
         control_critical_at_three,
@@ -384,8 +477,85 @@ _MUTANTS: Final[
     ),
     (
         "repeat > instead of >=",
-        (("else now_ns - last >= REPEAT_EVERY_NS", "else now_ns - last > REPEAT_EVERY_NS"),),
+        (
+            (
+                "        return now_ns - last_ns >= REPEAT_EVERY_NS\n",
+                "        return now_ns - last_ns > REPEAT_EVERY_NS\n",
+            ),
+        ),
         control_repeat_at_eighteen,
+        AssertionError,
+    ),
+    (
+        "first hour < instead of <= (no repeat at minute 63)",
+        (
+            (
+                "    if now_ns - first_ns <= FIRST_HOUR_NS:\n",
+                "    if now_ns - first_ns < FIRST_HOUR_NS:\n",
+            ),
+        ),
+        control_repeats_through_the_first_hour,
+        AssertionError,
+    ),
+    (
+        "first hour measured from monotonic zero instead of the first CRITICAL",
+        (("        first = now_ns\n", "        first = 0\n"),),
+        control_repeats_through_the_first_hour,
+        AssertionError,
+    ),
+    (
+        "15-minute repeats forever (no 6 h cadence after the first hour)",
+        (
+            (
+                "    return now_ns - last_ns >= LATER_REPEAT_EVERY_NS\n",
+                "    return now_ns - last_ns >= REPEAT_EVERY_NS\n",
+            ),
+        ),
+        control_no_repeat_after_the_first_hour,
+        AssertionError,
+    ),
+    (
+        "the first CRITICAL renewed on every repeat (the first hour never ends)",
+        (
+            (
+                "first_critical_ns=first, last_critical_ns=now_ns\n",
+                "first_critical_ns=now_ns, last_critical_ns=now_ns\n",
+            ),
+        ),
+        control_no_repeat_after_the_first_hour,
+        AssertionError,
+    ),
+    (
+        "6 h timed from the first CRITICAL instead of the last",
+        (
+            (
+                "    return now_ns - last_ns >= LATER_REPEAT_EVERY_NS\n",
+                "    return now_ns - first_ns >= LATER_REPEAT_EVERY_NS\n",
+            ),
+        ),
+        control_no_repeat_after_the_first_hour,
+        AssertionError,
+    ),
+    (
+        "later repeat every 5 h instead of 6 h",
+        (
+            (
+                "LATER_REPEAT_EVERY_MINUTES: Final = 6 * 60\n",
+                "LATER_REPEAT_EVERY_MINUTES: Final = 5 * 60\n",
+            ),
+        ),
+        control_no_repeat_after_the_first_hour,
+        AssertionError,
+    ),
+    (
+        "6 h repeat > instead of >=",
+        (
+            (
+                "    return now_ns - last_ns >= LATER_REPEAT_EVERY_NS\n",
+                "    return now_ns - last_ns > LATER_REPEAT_EVERY_NS\n",
+            ),
+        ),
+        control_six_hours_after_the_first_hour,
         AssertionError,
     ),
     (
@@ -447,16 +617,19 @@ _MUTANTS: Final[
         ValueError,  # RotationStatus refuses REMOVABLE while the export is owed
     ),
     (
-        "old key removable before the fresh export (invariant removed too)",
+        "old key removable before the fresh export (RotationStatus invariant removed too)",
         (
             (
                 "    removable = fresh_export and retention_over\n",
                 "    removable = retention_over\n",
             ),
-            ("        export_required=not fresh_export,\n", "        export_required=False,\n"),
+            (
+                "if self.export_required and self.old_key is OldKeyDisposition.REMOVABLE:\n",
+                "if False:\n",
+            ),
         ),
         control_old_key_needs_fresh_export,
-        AssertionError,
+        AssertionError,  # export_required stays True; only old_key=REMOVABLE differs from KEEP
     ),
     (
         "export at the rotation second counts as fresh",
@@ -529,6 +702,10 @@ def test_plan_constants() -> None:
     assert real.CRITICAL_AFTER_BAD_MINUTES == 3
     assert real.REPEAT_EVERY_MINUTES == 15
     assert real.REPEAT_EVERY_NS == 15 * MINUTE
+    assert real.FIRST_HOUR_MINUTES == 60
+    assert real.FIRST_HOUR_NS == 60 * MINUTE
+    assert real.LATER_REPEAT_EVERY_MINUTES == 6 * 60
+    assert real.LATER_REPEAT_EVERY_NS == 6 * 60 * MINUTE
     assert real.EXPORT_MAX_AGE_S == 7 * DAY
     assert real.REMINDER_INTERVAL_S == 7 * DAY
     assert real.OLD_KEY_RETENTION_S == 30 * DAY

@@ -35,22 +35,30 @@ numbers are ``Decimal``.
   Counts and seconds are integral ``Decimal`` values, as the policy mapping of ``promo_pin``
   holds them. The exact quantities derived from a policy value (``min_days`` in nanoseconds,
   ``alpha = 1 - promo.ci_level``) are computed when the policy is read, so a value the exact
-  context cannot hold is refused the same way, naming its key, before dwell and grading.
+  context cannot hold is refused the same way, naming its key, before dwell and grading. The
+  dwell and the cooldown in nanoseconds and ``promo.persistence_windows`` are bounded by the
+  int64 time domain, ``2**63 - 1`` (the analogy is ``market_models.MAX_INT64``; not imported),
+  with exact ``Decimal`` comparisons made before ``int()``: a value beyond it is refused the
+  same way, naming its key, and is never expanded into an unbounded integer.
 * Domains. COUNT is an integral value of at least 0, NONNEGATIVE a value of at least 0,
   FRACTION a value in [0, 1] and ANY any finite value. FRACTION holds a probability or a share:
   ``baseline_p`` (the p-value of the random-entry permutation test, LR 6.2, plan 5.9),
   ``pbo_max`` (the Probability of Backtest Overfitting, LR 6.3), ``wf_positive_window_fraction``
   (the share of walk-forward windows with positive expectancy, LR 6.2, plan 5.9 "walk-forward
-  positive-window share"),
-  ``mc_drawdown_pctl_fraction`` and ``max_drawdown_fraction`` (a drawdown as a share of the peak
-  equity, ``(HWM - E) / HWM`` of RISK_PORTFOLIO RK-L13, the domain (0, 1] of the registered
-  ``risk.limits.max_drawdown_fraction``). Three ratios whose range the documents do not fix stay
-  ANY, by reading and not by guess: ``wf_degradation_ratio`` (LR-A9 reads it as the minimum
-  retained out-of-sample fraction, and out-of-sample can retain more than in-sample or turn
-  negative), ``param_stability_ratio`` (LR 6.2 names a grid neighbourhood test with no formula;
-  the Lab of LE12 owns it) and ``dsr_min`` (a ratio by name; LR-M03 marks its formula
-  REQUIRES_VERIFICATION). ``max_slippage_model_error`` is a relative error and stays
-  NONNEGATIVE.
+  positive-window share"), ``mc_drawdown_pctl_fraction``, ``dsr_min`` (the Deflated Sharpe
+  Ratio is a probability, Phi of a z-statistic; PLAN LE12 records its formula and the paper's
+  worked example, DSR 0.9004, as verified and reproduced, which supersedes the
+  REQUIRES_VERIFICATION mark of LR-M03) and ``max_drawdown_fraction``. The gate's drawdown is a
+  stage-book drawdown as a share of its peak: LR 8.1 vetoes the maximum drawdown on stage-book
+  equity, and LR-45 takes the stage-book drawdown of a live tier on ``E_base`` plus the
+  version's cumulative net PnL, so one fraction means the same relative loss at any c; a share
+  of a peak lies in [0, 1]. The account-wide ``(HWM - E) / HWM`` of RISK_PORTFOLIO RK-L13 and the
+  domain (0, 1] of the registered ``risk.limits.max_drawdown_fraction`` are the analogy only,
+  not the source. Two ratios whose range the documents do not fix stay ANY, by reading and not
+  by guess: ``wf_degradation_ratio`` (LR-A9 reads it as the minimum retained out-of-sample
+  fraction, and out-of-sample can retain more than in-sample or turn negative) and
+  ``param_stability_ratio`` (LR 6.2 names a grid neighbourhood test with no formula; the Lab of
+  LE12 owns it). ``max_slippage_model_error`` is a relative error and stays NONNEGATIVE.
 * Dwell and cooldown (8.2). Before any criterion is graded: the version must have held its stage
   for ``promo.min_dwell_s.<stage>`` (0 for a stage without a dwell key) and, after a demotion,
   ``promo.cooldown_s.after_demotion`` must have elapsed. Otherwise the evaluation is HOLD with
@@ -139,6 +147,8 @@ _EXACT: Final = Context(
 )
 _ZERO: Final = Decimal(0)
 _ONE: Final = Decimal(1)
+_MAX_INT64: Final = 2**63 - 1
+"""The int64 time domain of nanoseconds (the analogy is ``market_models.MAX_INT64``)."""
 
 
 class WaiverRefusedError(PromoGateError):
@@ -266,7 +276,7 @@ _REQUIRE_SPECS: Final = (
         domain=_Domain.FRACTION,
     ),
     _Spec(GateCriterion.BASELINE_P, at_least=False, waivable=True, domain=_Domain.FRACTION),
-    _Spec(GateCriterion.DSR_MIN, at_least=True, waivable=True, domain=_Domain.ANY),
+    _Spec(GateCriterion.DSR_MIN, at_least=True, waivable=True, domain=_Domain.FRACTION),
     _Spec(GateCriterion.PBO_MAX, at_least=False, waivable=True, domain=_Domain.FRACTION),
     _Spec(GateCriterion.LEAKAGE_FLAGS, at_least=False, waivable=True, domain=_Domain.COUNT),
 )
@@ -275,7 +285,7 @@ _REQUIRE_SPECS: Final = (
 Lower bounds (``at_least``) as the LR-32 register reads them (FALLS loosens): the expectancy
 bounds, the walk-forward share and retained fraction (LR-A9), parameter stability and the DSR;
 upper bounds: the Monte Carlo drawdown percentile, the baseline p, the PBO and the leakage count.
-The domains and the three ratios kept ANY are read in the module docstring ("Domains").
+The domains and the two ratios kept ANY are read in the module docstring ("Domains").
 """
 
 REQUIRE_ITEMS: Final = tuple(spec.criterion.value for spec in _REQUIRE_SPECS)
@@ -378,6 +388,21 @@ def _alpha(ci_level: Decimal) -> Decimal:
         _refuse(GateRefusal.POLICY_INCOMPLETE, CI_LEVEL_KEY)
 
 
+def _int64(value: Decimal, scale: int, key: str) -> int:
+    """``value x scale`` as an ``int`` of at most ``2**63 - 1``, bounded before ``int()``.
+
+    ``value`` is integral and at least 0 (checked when read) and ``scale`` is a positive ``int``
+    (``NS_PER_SECOND`` for the dwell and the cooldown, 1 for ``promo.persistence_windows``). For
+    an integral ``value``, ``value x scale <= 2**63 - 1`` holds exactly when
+    ``value <= (2**63 - 1) // scale``; that exact ``Decimal`` comparison is made first, so
+    ``int()`` only ever converts a value of at most 19 digits. A larger value (``1E+999999999``
+    among them) leaves the policy incomplete at ``key`` at once.
+    """
+    if value > Decimal(_MAX_INT64 // scale):
+        _refuse(GateRefusal.POLICY_INCOMPLETE, key)
+    return int(value) * scale
+
+
 @dataclass(frozen=True, slots=True)
 class _GatePolicy:
     """The policy one gate consumes, read and checked; the ``min_days`` bound is in ns."""
@@ -402,17 +427,19 @@ def _gate_policy(gate: Gate, values: Mapping[str, object]) -> _GatePolicy:
     if gate is Gate.PAPER_TO_SHADOW:
         alpha = _alpha(_read_number(values, CI_LEVEL_KEY, lambda v: _ZERO < v < _ONE))
     windows = _read_number(values, PERSISTENCE_KEY, lambda v: v >= _ONE and _is_integral(v))
+    persistence_windows = _int64(windows, 1, PERSISTENCE_KEY)
     dwell = _dwell_key(gate)
-    dwell_s = _ZERO
+    dwell_ns = 0
     if dwell is not None:
         dwell_s = _read_number(values, dwell, lambda v: v >= _ZERO and _is_integral(v))
+        dwell_ns = _int64(dwell_s, NS_PER_SECOND, dwell)
     cooldown_s = _read_number(values, COOLDOWN_KEY, lambda v: v >= _ZERO and _is_integral(v))
     return _GatePolicy(
         bounds=tuple(bounds),
         alpha=alpha,
-        persistence_windows=int(windows),
-        dwell_ns=int(dwell_s) * NS_PER_SECOND,
-        cooldown_ns=int(cooldown_s) * NS_PER_SECOND,
+        persistence_windows=persistence_windows,
+        dwell_ns=dwell_ns,
+        cooldown_ns=_int64(cooldown_s, NS_PER_SECOND, COOLDOWN_KEY),
     )
 
 

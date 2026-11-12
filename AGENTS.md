@@ -834,3 +834,5 @@ Current-image DATA rebind (2026-11-10): derive the run R8/bytes and exact record
 - Generated Python source on Windows uses explicit UTF-8 and newline="\n" before the format/source freeze. A later default-newline rewrite invalidates that formatting proof even if the AST is unchanged.
 
 - Windows final write timestamps are captured after writer closure. Preserve the original sink file identity through generation and all oracles, then join read-only metadata to that exact identity and verified bytes; never adopt a fresh pathname or reopen it for output.
+
+- Focused control commands retain the project pytest addopts, strict configuration/markers, import mode, warning policy and default exclusions. Never clear addopts to obtain a smaller invocation. Preflight proposed argv against the original pyproject configuration before release; a caught proposal error is UNRUN, not an executed waiver.

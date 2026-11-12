@@ -1,13 +1,15 @@
-"""The demotion tables, retirement and the re-promotion cooldown (plan 5.9, LR 8.5, LE13d).
+"""The demotion tables, the landing rung, retirement and the re-promotion cooldown (LE13d).
 
-Every control runs the product on a concrete input; its docstring names one mutant of the product
-that turns it RED. The expected actions, keys, boundaries and stages are written out here from
-plan 5.9 and LR 8.5, never read back from the product's own tables.
+Plan 5.9 and LR 8.5. Every control runs the product on a concrete input; its docstring (or its
+row) names one mutant of the product that turns it RED. The expected actions, keys, boundaries
+and stages are written out here from plan 5.9 and LR 8.5, never read back from the product's own
+tables.
 """
 
 import inspect
 import operator
-from dataclasses import fields, replace
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass, fields, replace
 from decimal import Context, Decimal
 from itertools import combinations
 from typing import Any, Final
@@ -16,6 +18,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from trader_domain import promo_demote
 from trader_domain.promo_demote import (
     DEMOTION_POLICY_KEYS,
     STAGE_POLICY_KEYS,
@@ -37,10 +40,12 @@ from trader_domain.promo_demote import (
     StageTrigger,
     action_rank,
     demotion_decision,
+    demotion_policies_from_values,
     evidence_rows_after,
     repromotion_allowed,
     retire_due,
     stage_demotion,
+    stage_landing,
     strictest,
     strictest_rung,
 )
@@ -50,6 +55,7 @@ from trader_domain.promo_stage import (
     RungAction,
     Stage,
     demotion_target,
+    rung_index,
 )
 
 SECOND: Final = 10**9
@@ -57,13 +63,13 @@ HOUR: Final = 3600 * SECOND
 DAY: Final = 24 * HOUR
 NOW: Final = 400 * DAY
 POLICY: Final = DemotionPolicy(
-    exec_incident_window_days=30,
+    exec_incidents_window_days=30,
     exec_incidents_max=1,
     role_quorum_max_hours=72,
     dq_max_hours=12,
 )
 POLICY_FIELDS: Final = (
-    "exec_incident_window_days",
+    "exec_incidents_window_days",
     "exec_incidents_max",
     "role_quorum_max_hours",
     "dq_max_hours",
@@ -165,10 +171,12 @@ STAGE_QUIET: Final = StageDemotionFacts(
     protection_failure_count=0,
     aal_below_full_since_ns=None,
     dq_failing_since_ns=None,
+    real_fills_exist=False,
     slip_error=None,
     now_ns=NOW,
 )
-# The LR 8.5 facts, written out by hand: no family fact (reading 3, every row on every version).
+# The LR 8.5 facts, written out by hand: no family fact (reading 3, every row on every version),
+# and the real-fills fact that makes a missing slippage error a refusal.
 STAGE_FACT_FIELDS: Final = (
     "drawdown_fraction",
     "expectancy_cusum_alarm",
@@ -176,6 +184,7 @@ STAGE_FACT_FIELDS: Final = (
     "protection_failure_count",
     "aal_below_full_since_ns",
     "dq_failing_since_ns",
+    "real_fills_exist",
     "slip_error",
     "now_ns",
 )
@@ -195,13 +204,25 @@ STAGE_ALONE: Final[tuple[tuple[StageTrigger, dict[str, Any], str], ...]] = (
     ),
     (StageTrigger.AAL, {"aal_below_full_since_ns": NOW - 100 * HOUR}, "aal_action"),
     (StageTrigger.DQ, {"dq_failing_since_ns": NOW - 13 * HOUR}, "dq_action"),
-    (StageTrigger.SLIP_ERROR, {"slip_error": Decimal("0.60")}, "slip_error_action"),
+    (
+        StageTrigger.SLIP_ERROR,
+        {"real_fills_exist": True, "slip_error": Decimal("0.60")},
+        "slip_error_action",
+    ),
 )
 ONE: Final = RungAction.ONE_RUNG
 PAPER: Final = RungAction.PAPER
 RUNG_RANK: Final[dict[RungAction | None, int]] = {None: 0, ONE: 1, PAPER: 2}
 STEP: Final = Context(prec=34)
 """One step beyond a Decimal threshold: ``next_plus`` / ``next_minus`` at 34 digits."""
+RUNGS: Final = (
+    Stage.LAB,
+    Stage.OBSERVE,
+    Stage.PAPER,
+    Stage.SHADOW,
+    Stage.CONTROLLED_LIVE,
+    Stage.FULL_LIVE,
+)
 
 
 def _facts(*chosen: int) -> DemotionFacts:
@@ -407,7 +428,7 @@ def test_a_time_after_now_takes_the_strict_side(
 def test_the_policy_windows_are_read_from_the_policy() -> None:
     """Mutant: a window read from the plan template instead of the policy record."""
     short = DemotionPolicy(
-        exec_incident_window_days=2,
+        exec_incidents_window_days=2,
         exec_incidents_max=1,
         role_quorum_max_hours=5,
         dq_max_hours=3,
@@ -445,7 +466,7 @@ def test_every_policy_field_defaults_to_the_missing_key(record: Any) -> None:
 @pytest.mark.parametrize(
     ("record", "first"),
     [
-        (DemotionPolicy, "exec_incident_window_days"),
+        (DemotionPolicy, "exec_incidents_window_days"),
         (StageDemotionPolicy, "drawdown_soft_fraction"),
     ],
 )
@@ -669,7 +690,8 @@ def test_only_rows_strictly_after_the_demotion_are_evidence() -> None:
 
 
 def test_the_stage_rows_and_keys_have_the_register_spelling() -> None:
-    """Mutant: a key misspelt (``exec_incident.max``), a field renamed, or a row reordered.
+    """Mutant: a key misspelt (``exec_incident.max``), a field renamed (the r1c
+    ``exec_incident_window_days`` back on ``DemotionPolicy``), or a row reordered.
 
     The seven action keys are those of the LR-32 register (``_DEMOTE_TRIGGERS`` of
     ``trader_domain.promo_pin``, spelt here by hand because that module is on another branch).
@@ -727,11 +749,15 @@ def test_the_stage_rows_and_keys_have_the_register_spelling() -> None:
     ]
     assert tuple(field.name for field in fields(DemotionPolicy)) == POLICY_FIELDS
     assert dict(DEMOTION_POLICY_KEYS) == {
-        "exec_incident_window_days": "promo.demote.exec_incidents.window_days",
+        "exec_incidents_window_days": "promo.demote.exec_incidents.window_days",
         "exec_incidents_max": "promo.demote.exec_incidents.max",
         "role_quorum_max_hours": "promo.demote.aal.max_hours",
         "dq_max_hours": "promo.demote.dq.max_hours",
     }
+    shared = ("exec_incidents_window_days", "exec_incidents_max", "dq_max_hours")
+    assert [DEMOTION_POLICY_KEYS[field] for field in shared] == [
+        STAGE_POLICY_KEYS[field] for field in shared
+    ]
 
 
 def test_paper_is_stricter_than_one_rung() -> None:
@@ -773,6 +799,7 @@ def test_every_row_reads_its_own_key_when_all_fire() -> None:
         protection_failure_count=1,
         aal_below_full_since_ns=NOW - 100 * HOUR,
         dq_failing_since_ns=NOW - 13 * HOUR,
+        real_fills_exist=True,
         slip_error=Decimal("0.60"),
     )
     for paper_field in ACTION_FIELDS:
@@ -868,10 +895,18 @@ BOUNDARIES: Final[tuple[tuple[str, dict[str, Any], tuple[Any, ...]], ...]] = (
     ("dq-short", {"dq_failing_since_ns": NOW - 3 * HOUR + 1}, ()),
     ("dq-at", {"dq_failing_since_ns": NOW - 3 * HOUR}, (_DQ_ROW,)),
     ("dq-beyond", {"dq_failing_since_ns": NOW - 3 * HOUR - 1}, (_DQ_ROW,)),
-    ("slip-short", {"slip_error": OTHER_SLIP.next_minus(STEP)}, ()),
-    ("slip-at", {"slip_error": OTHER_SLIP}, (_SLIP_ROW,)),
-    ("slip-beyond", {"slip_error": OTHER_SLIP.next_plus(STEP)}, (_SLIP_ROW,)),
-    ("slip-none", {"slip_error": None}, ()),
+    (
+        "slip-short",
+        {"real_fills_exist": True, "slip_error": OTHER_SLIP.next_minus(STEP)},
+        (),
+    ),
+    ("slip-at", {"real_fills_exist": True, "slip_error": OTHER_SLIP}, (_SLIP_ROW,)),
+    (
+        "slip-beyond",
+        {"real_fills_exist": True, "slip_error": OTHER_SLIP.next_plus(STEP)},
+        (_SLIP_ROW,),
+    ),
+    ("slip-none-without-real-fills", {"real_fills_exist": False, "slip_error": None}, ()),
 )
 
 
@@ -885,7 +920,7 @@ def test_every_stage_threshold_fires_exactly_at_its_value(
 ) -> None:
     """Mutant: ``>=`` becomes ``>`` on any threshold or count (its ``-at`` row goes RED), ``<=``
     becomes ``<`` on the incident window (``window-at`` goes RED), a threshold hard-coded to its
-    LR 8.5 template value, or the ``None`` slippage error read as a measured value.
+    LR 8.5 template value, or the ``None`` slippage error without real fills read as a value.
     """
     result = stage_demotion(replace(STAGE_QUIET, **change), OTHER_STAGE)
     assert result.fired == fired
@@ -981,6 +1016,99 @@ def test_an_invalid_stage_key_is_policy_incomplete_naming_it(field: str, bad: ob
     assert (caught.value.code, caught.value.field) == (DemoteRefusal.POLICY_INCOMPLETE, field)
 
 
+TINY: Final = Decimal("1E-34")
+"""The smallest positive value at the 34 digits of ``STEP``."""
+
+
+def test_a_drawdown_fraction_of_one_is_accepted_at_the_bound() -> None:
+    """Accept row at the upper bound of a fraction. Mutant: ``<= _ONE`` changed to ``< _ONE`` in
+    ``_policy_fraction`` (the record then refuses a fraction of exactly 1).
+    """
+    whole = _with(
+        STAGE_POLICY, drawdown_soft_fraction=Decimal(1), drawdown_hard_fraction=Decimal(1)
+    )
+    assert (whole.drawdown_soft_fraction, whole.drawdown_hard_fraction) == (Decimal(1), Decimal(1))
+    at_one = replace(STAGE_QUIET, drawdown_fraction=Decimal(1))
+    assert stage_demotion(at_one, whole).fired == (_SOFT_ROW, _HARD_ROW)
+    short = replace(STAGE_QUIET, drawdown_fraction=Decimal(1).next_minus(STEP))
+    assert stage_demotion(short, whole).fired == ()
+
+
+def test_the_smallest_positive_fraction_and_slip_error_are_accepted() -> None:
+    """Accept row at the lower bound. Mutant: a floor above 0 in ``_policy_fraction`` or
+    ``_policy_positive`` (for example ``value <= _ZERO`` changed to ``value < Decimal('1E-4')``),
+    or a rounding to fixed places before the check (1E-34 then reads as 0 and is refused).
+    """
+    tiny = _with(
+        STAGE_POLICY, drawdown_soft_fraction=TINY, drawdown_hard_fraction=TINY, slip_error=TINY
+    )
+    assert (tiny.drawdown_soft_fraction, tiny.drawdown_hard_fraction, tiny.slip_error) == (
+        TINY,
+        TINY,
+        TINY,
+    )
+    reached = replace(STAGE_QUIET, drawdown_fraction=TINY, real_fills_exist=True, slip_error=TINY)
+    assert stage_demotion(reached, tiny).fired == (_SOFT_ROW, _HARD_ROW, _SLIP_ROW)
+    zero = replace(
+        STAGE_QUIET, drawdown_fraction=Decimal(0), real_fills_exist=True, slip_error=Decimal(0)
+    )
+    assert stage_demotion(zero, tiny).fired == ()
+
+
+def test_counts_hours_and_windows_of_one_are_accepted() -> None:
+    """Accept row at the lower bound of every whole-number key. Mutant: the minimum 1 raised to
+    2 (``value < minimum`` changed to ``value <= minimum`` in ``_policy_int``).
+    """
+    ones = _with(
+        STAGE_POLICY,
+        exec_incidents_max=1,
+        exec_incidents_window_days=1,
+        protection_failures_max=1,
+        aal_max_hours=1,
+        dq_max_hours=1,
+    )
+    at = replace(
+        STAGE_QUIET,
+        exec_incident_times_ns=(NOW - DAY,),
+        protection_failure_count=1,
+        aal_below_full_since_ns=NOW - HOUR,
+        dq_failing_since_ns=NOW - HOUR,
+    )
+    assert stage_demotion(at, ones).fired == (_EXEC_ROW, _PROTECTION_ROW, _AAL_ROW, _DQ_ROW)
+    short = replace(
+        STAGE_QUIET,
+        exec_incident_times_ns=(NOW - DAY - 1,),
+        aal_below_full_since_ns=NOW - HOUR + 1,
+        dq_failing_since_ns=NOW - HOUR + 1,
+    )
+    assert stage_demotion(short, ones).fired == ()
+    plan = DemotionPolicy(
+        exec_incidents_window_days=1,
+        exec_incidents_max=1,
+        role_quorum_max_hours=1,
+        dq_max_hours=1,
+    )
+    quorum = replace(
+        QUIET,
+        exec_incident_times_ns=(NOW - DAY,),
+        role_quorum_lost_since_ns=NOW - HOUR,
+        dq_failing_since_ns=NOW - HOUR,
+    )
+    assert demotion_decision(quorum, plan).fired == (
+        DemotionTrigger.EXECUTION_INCIDENT,
+        DemotionTrigger.ROLE_QUORUM_LOST,
+        DemotionTrigger.DATA_QUALITY_FAILURE,
+    )
+
+
+def test_a_drawdown_fact_above_one_is_accepted_and_fires() -> None:
+    """A loss beyond the book's peak equity still demotes. Mutant: an upper bound of 1 added to
+    the drawdown fact (``_decimal_fact`` refusing 1.5 would block the demotion).
+    """
+    beyond = replace(STAGE_QUIET, drawdown_fraction=Decimal("1.5"))
+    assert stage_demotion(beyond, STAGE_POLICY) == StageDemotion(PAPER, (_SOFT_ROW, _HARD_ROW))
+
+
 def test_an_action_given_as_its_exact_text_is_read_as_the_rung_action() -> None:
     """Mutant: the text spelling passed on as a bare ``str`` (``demotion_target`` would still
     accept it, but the result would no longer be a ``RungAction``).
@@ -1023,9 +1151,9 @@ def test_a_stage_policy_changed_after_construction_refuses_even_when_nothing_fir
         ({"aal_below_full_since_ns": True}, "aal_below_full_since_ns"),
         ({"aal_below_full_since_ns": -1}, "aal_below_full_since_ns"),
         ({"dq_failing_since_ns": -5}, "dq_failing_since_ns"),
-        ({"slip_error": 0.5}, "slip_error"),
-        ({"slip_error": Decimal("-0.1")}, "slip_error"),
-        ({"slip_error": Decimal("Infinity")}, "slip_error"),
+        ({"real_fills_exist": True, "slip_error": 0.5}, "slip_error"),
+        ({"real_fills_exist": True, "slip_error": Decimal("-0.1")}, "slip_error"),
+        ({"real_fills_exist": True, "slip_error": Decimal("Infinity")}, "slip_error"),
         ({"now_ns": -1}, "now_ns"),
         ({"now_ns": True}, "now_ns"),
     ],
@@ -1037,6 +1165,56 @@ def test_a_malformed_stage_fact_is_refused(change: dict[str, Any], field: str) -
     with pytest.raises(DemoteError) as caught:
         stage_demotion(replace(STAGE_QUIET, **change), STAGE_POLICY)
     assert (caught.value.code, caught.value.field) == (DemoteRefusal.VALUE_INVALID, field)
+
+
+# The slippage error against the real-fills fact (review p16 r3 MINOR): (id, facts, field, mutant).
+REAL_FILL_REFUSALS: Final[tuple[tuple[str, dict[str, Any], str, str], ...]] = (
+    (
+        "missing-with-real-fills",
+        {"real_fills_exist": True, "slip_error": None},
+        "slip_error",
+        "real_fills_exist ignored: a missing measurement read as 'no fills' (the r3b fail-open)",
+    ),
+    (
+        "given-without-real-fills",
+        {"real_fills_exist": False, "slip_error": Decimal("0.60")},
+        "slip_error",
+        "a slippage error accepted without real fills (a modelled fill compared as a real one)",
+    ),
+    (
+        "zero-without-real-fills",
+        {"real_fills_exist": False, "slip_error": Decimal(0)},
+        "slip_error",
+        "the no-real-fills refusal applied only to an error that would fire",
+    ),
+    (
+        "fills-flag-int",
+        {"real_fills_exist": 1, "slip_error": None},
+        "real_fills_exist",
+        "the exact bool check of real_fills_exist dropped (a truthy 1 read as True)",
+    ),
+    (
+        "fills-flag-none",
+        {"real_fills_exist": None, "slip_error": None},
+        "real_fills_exist",
+        "the exact bool check of real_fills_exist dropped (a missing fact read as False)",
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("change", "field", "mutant"),
+    [row[1:] for row in REAL_FILL_REFUSALS],
+    ids=[row[0] for row in REAL_FILL_REFUSALS],
+)
+def test_the_slip_error_must_match_the_real_fills_fact(
+    change: dict[str, Any], field: str, mutant: str
+) -> None:
+    """Each row is refused with VALUE_INVALID naming its field; its mutant is in the row."""
+    facts = replace(STAGE_QUIET, **change)
+    with pytest.raises(DemoteError) as caught:
+        stage_demotion(facts, STAGE_POLICY)
+    assert (caught.value.code, caught.value.field) == (DemoteRefusal.VALUE_INVALID, field), mutant
 
 
 def _stage_facts(level: int, flags: list[bool]) -> StageDemotionFacts:
@@ -1052,6 +1230,7 @@ def _stage_facts(level: int, flags: list[bool]) -> StageDemotionFacts:
         protection_failure_count=1 if protection else 0,
         aal_below_full_since_ns=NOW - 100 * HOUR if aal else NOW - HOUR,
         dq_failing_since_ns=NOW - 13 * HOUR if dq else None,
+        real_fills_exist=True,
         slip_error=Decimal("0.60") if slip else Decimal("0.10"),
     )
 
@@ -1092,30 +1271,507 @@ def test_the_strictest_rung_action_wins_and_every_fired_row_is_listed(
             assert RUNG_RANK[smaller.action] <= RUNG_RANK[result.action]
 
 
-# LR 8.5 then promo_stage.demotion_target, written out by hand: (current, facts, outcome, stage).
-LANDINGS: Final[tuple[tuple[str, dict[str, Any], DemotionOutcome, Stage | None], ...]] = (
-    ("CONTROLLED_LIVE", {"protection_failure_count": 1}, DemotionOutcome.MOVED, Stage.PAPER),
-    ("SHADOW", {"dq_failing_since_ns": NOW - 13 * HOUR}, DemotionOutcome.MOVED, Stage.PAPER),
-    ("PAPER", {"slip_error": Decimal("0.60")}, DemotionOutcome.MOVED, Stage.OBSERVE),
+# ---- The landing rung (rereview p16 r3, MAJOR) ------------------------------------------------
+
+DQ_FIRED: Final[dict[str, Any]] = {"dq_failing_since_ns": NOW - 13 * HOUR}  # ONE_RUNG
+PROTECTION_FIRED: Final[dict[str, Any]] = {"protection_failure_count": 1}  # PAPER
+BOTH_FIRED: Final[dict[str, Any]] = {**DQ_FIRED, **PROTECTION_FIRED}
+MOVED: Final = DemotionOutcome.MOVED
+UNCHANGED: Final = DemotionOutcome.UNCHANGED
+UNDECIDED: Final = DemotionOutcome.UNDECIDED_FIRST_LIVE
+TERMINAL: Final = DemotionOutcome.RETIRED_TERMINAL
+# LR 8.5 and promo_stage.demotion_target, written out by hand: (id, current, facts, outcome,
+# stage). The ``both-`` rows fire one ONE_RUNG trigger (dq) and one PAPER trigger (protection).
+LANDINGS: Final[tuple[tuple[str, str, dict[str, Any], DemotionOutcome, Stage | None], ...]] = (
+    ("both-lab", "LAB", BOTH_FIRED, UNCHANGED, Stage.LAB),
+    ("both-observe", "OBSERVE", BOTH_FIRED, MOVED, Stage.LAB),
+    ("both-paper", "PAPER", BOTH_FIRED, MOVED, Stage.OBSERVE),
+    ("both-shadow", "SHADOW", BOTH_FIRED, MOVED, Stage.PAPER),
+    ("both-controlled-live", "CONTROLLED_LIVE", BOTH_FIRED, MOVED, Stage.PAPER),
+    ("both-full-live", "FULL_LIVE", BOTH_FIRED, MOVED, Stage.PAPER),
+    ("both-retired", "RETIRED", BOTH_FIRED, TERMINAL, None),
+    ("one-rung-alone-full-live", "FULL_LIVE", DQ_FIRED, UNDECIDED, None),
+    ("one-rung-alone-controlled-live", "CONTROLLED_LIVE", DQ_FIRED, MOVED, Stage.SHADOW),
+    ("one-rung-alone-paper", "PAPER", {"expectancy_cusum_alarm": True}, MOVED, Stage.OBSERVE),
+    ("one-rung-alone-lab", "LAB", DQ_FIRED, UNCHANGED, Stage.LAB),
+    ("paper-alone-controlled-live", "CONTROLLED_LIVE", PROTECTION_FIRED, MOVED, Stage.PAPER),
+    ("paper-alone-paper", "PAPER", PROTECTION_FIRED, UNCHANGED, Stage.PAPER),
+    ("paper-alone-observe", "OBSERVE", PROTECTION_FIRED, UNCHANGED, Stage.OBSERVE),
     (
+        "hard-drawdown-full-live",
         "FULL_LIVE",
-        {"dq_failing_since_ns": NOW - 13 * HOUR},
-        DemotionOutcome.UNDECIDED_FIRST_LIVE,
-        None,
+        {"drawdown_fraction": Decimal("0.15")},
+        MOVED,
+        Stage.PAPER,
     ),
-    ("FULL_LIVE", {"drawdown_fraction": Decimal("0.15")}, DemotionOutcome.MOVED, Stage.PAPER),
-    ("OBSERVE", {"protection_failure_count": 1}, DemotionOutcome.UNCHANGED, Stage.OBSERVE),
+    ("nothing-paper", "PAPER", {}, UNCHANGED, Stage.PAPER),
+    ("nothing-full-live", "FULL_LIVE", {}, UNCHANGED, Stage.FULL_LIVE),
+    ("nothing-retired", "RETIRED", {}, TERMINAL, None),
 )
 
 
-@pytest.mark.parametrize(("current", "change", "outcome", "stage"), LANDINGS)
-def test_the_rung_action_is_the_input_of_demotion_target(
+@pytest.mark.parametrize(
+    ("current", "change", "outcome", "stage"),
+    [row[1:] for row in LANDINGS],
+    ids=[row[0] for row in LANDINGS],
+)
+def test_the_version_lands_on_the_lowest_decided_rung(
     current: str, change: dict[str, Any], outcome: DemotionOutcome, stage: Stage | None
 ) -> None:
-    """The producer of ``promo_stage.demotion_target``. Mutant: the result passes on the first
-    fired action instead of the strictest (a hard drawdown at FULL_LIVE then lands on the
-    undecided first-live rung instead of PAPER), or the protection row takes ONE_RUNG.
+    """Mutant 'landing taken from result.action alone' (``demotion_target(current,
+    result.action)``): ``both-paper`` and ``both-observe`` go RED, because PAPER is UNCHANGED at
+    PAPER and OBSERVE. Also RED: the highest decided rung taken instead of the lowest
+    (``both-shadow``), an undecided first-live landing hiding a decided PAPER
+    (``both-full-live``), RETIRED or an empty result not handled.
     """
     result = stage_demotion(replace(STAGE_QUIET, **change), STAGE_POLICY)
-    assert result.action is not None
-    assert demotion_target(current, result.action) == DemotionTarget(outcome, stage)
+    assert stage_landing(current, result) == DemotionTarget(outcome, stage)
+    assert stage_landing(Stage(current), result) == DemotionTarget(outcome, stage)
+
+
+def test_the_action_stays_the_register_strictness_and_is_not_the_landing() -> None:
+    """LR-32: ``action`` keeps the strictness order (PAPER over ONE_RUNG) while the version lands
+    one rung below PAPER. Mutant: ``action`` replaced by the action of the landing (ONE_RUNG), or
+    the landing taken from ``action`` (UNCHANGED at PAPER, the fail-open of r3b).
+    """
+    result = stage_demotion(replace(STAGE_QUIET, **BOTH_FIRED), STAGE_POLICY)
+    assert result == StageDemotion(PAPER, (_PROTECTION_ROW, _DQ_ROW))
+    strictness = result.action
+    assert strictness is PAPER
+    assert demotion_target("PAPER", strictness) == DemotionTarget(UNCHANGED, Stage.PAPER)
+    assert stage_landing("PAPER", result) == DemotionTarget(MOVED, Stage.OBSERVE)
+
+
+@dataclass(frozen=True, slots=True)
+class _LookAlike:
+    """Not a ``StageDemotion``, with the same fields and a valid content."""
+
+    action: RungAction | None
+    fired: tuple[tuple[StageTrigger, RungAction], ...]
+
+
+def _forged(action: Any, fired: Any) -> StageDemotion:
+    return StageDemotion(action=action, fired=fired)
+
+
+# Results ``stage_demotion`` cannot produce: (id, result, mutant).
+FORGED_RESULTS: Final[tuple[tuple[str, Any, str], ...]] = (
+    ("none", None, "the StageDemotion type check dropped"),
+    (
+        "look-alike",
+        _LookAlike(ONE, ((StageTrigger.DQ, ONE),)),
+        "the StageDemotion type check dropped (a look-alike record lands)",
+    ),
+    ("plain-tuple", (ONE, ((StageTrigger.DQ, ONE),)), "the StageDemotion type check dropped"),
+    ("fired-list", _forged(ONE, [(StageTrigger.DQ, ONE)]), "the tuple check of fired dropped"),
+    ("fired-triple", _forged(ONE, ((StageTrigger.DQ, ONE, ONE),)), "the pair length check dropped"),
+    ("text-trigger", _forged(ONE, (("DQ", ONE),)), "the StageTrigger type check dropped"),
+    (
+        "text-actions",
+        _forged("ONE_RUNG", ((StageTrigger.DQ, "ONE_RUNG"),)),
+        "the RungAction type check of a fired entry dropped",
+    ),
+    ("action-without-fired", _forged(PAPER, ()), "the strictness check of action dropped"),
+    (
+        "fired-without-action",
+        _forged(None, ((StageTrigger.DQ, ONE),)),
+        "the strictness check of action dropped",
+    ),
+    (
+        "action-not-strictest",
+        _forged(ONE, ((StageTrigger.PROTECTION_FAILURES, PAPER), (StageTrigger.DQ, ONE))),
+        "the strictness check of action dropped",
+    ),
+)
+
+
+@pytest.mark.parametrize("current", ["PAPER", "RETIRED"])
+@pytest.mark.parametrize(
+    ("forged", "mutant"),
+    [row[1:] for row in FORGED_RESULTS],
+    ids=[row[0] for row in FORGED_RESULTS],
+)
+def test_a_forged_result_is_refused_before_any_landing(
+    current: str, forged: Any, mutant: str
+) -> None:
+    """Each row names its mutant; the RETIRED rows also go RED if RETIRED is answered before the
+    result is checked.
+    """
+    with pytest.raises(DemoteError) as caught:
+        stage_landing(current, forged)
+    assert (caught.value.code, caught.value.field) == (DemoteRefusal.VALUE_INVALID, "result"), (
+        mutant
+    )
+
+
+_CURRENT_BAD: Final[tuple[tuple[str, Any], ...]] = (
+    ("title-case", "Paper"),
+    ("lower-case", "paper"),
+    ("padded", "PAPER "),
+    ("empty", ""),
+    ("rung-action-text", "ONE_RUNG"),
+    ("rung-action-member", RungAction.PAPER),
+    ("int", 1),
+    ("none", None),
+)
+
+
+@pytest.mark.parametrize(
+    "current", [row[1] for row in _CURRENT_BAD], ids=[row[0] for row in _CURRENT_BAD]
+)
+def test_a_stage_outside_the_closed_set_is_refused(current: Any) -> None:
+    """Mutant: ``current`` parsed by case-folding, stripping or ``isinstance(str)`` (the
+    ``RungAction.PAPER`` member, whose text is the stage PAPER, then lands), or not parsed at all.
+    """
+    nothing = StageDemotion(None, ())
+    with pytest.raises(DemoteError) as caught:
+        stage_landing(current, nothing)
+    assert (caught.value.code, caught.value.field) == (DemoteRefusal.VALUE_INVALID, "current")
+
+
+_FULL: Final = Stage.FULL_LIVE
+_UNDECIDED_TARGET: Final = DemotionTarget(UNDECIDED, None)
+# Reading 4 on synthetic ``demotion_target`` results from FULL_LIVE: (id, targets, landing,
+# mutant). An undecided first-live landing lies at or above PAPER.
+LOWEST_ROWS: Final[tuple[tuple[str, tuple[DemotionTarget, ...], DemotionTarget, str], ...]] = (
+    (
+        "shadow-and-undecided",
+        (DemotionTarget(MOVED, Stage.SHADOW), _UNDECIDED_TARGET),
+        _UNDECIDED_TARGET,
+        "a decided rung above PAPER hides the undecided landing (the PAPER floor dropped)",
+    ),
+    (
+        "controlled-live-and-undecided",
+        (DemotionTarget(MOVED, Stage.CONTROLLED_LIVE), _UNDECIDED_TARGET),
+        _UNDECIDED_TARGET,
+        "a decided rung above PAPER hides the undecided landing (the PAPER floor dropped)",
+    ),
+    (
+        "undecided-and-paper",
+        (_UNDECIDED_TARGET, DemotionTarget(MOVED, Stage.PAPER)),
+        DemotionTarget(MOVED, Stage.PAPER),
+        "the undecided landing hides a decided PAPER (the floor test `>` changed to `>=`)",
+    ),
+    (
+        "undecided-and-observe",
+        (_UNDECIDED_TARGET, DemotionTarget(MOVED, Stage.OBSERVE)),
+        DemotionTarget(MOVED, Stage.OBSERVE),
+        "the undecided landing always wins",
+    ),
+    (
+        "undecided-alone",
+        (_UNDECIDED_TARGET,),
+        _UNDECIDED_TARGET,
+        "an undecided landing read as UNCHANGED",
+    ),
+    (
+        "two-decided",
+        (DemotionTarget(MOVED, Stage.SHADOW), DemotionTarget(MOVED, Stage.PAPER)),
+        DemotionTarget(MOVED, Stage.PAPER),
+        "the first or the highest decided rung taken",
+    ),
+    (
+        "unchanged",
+        (DemotionTarget(UNCHANGED, _FULL),),
+        DemotionTarget(UNCHANGED, _FULL),
+        "an UNCHANGED target reported as MOVED",
+    ),
+    ("no-target", (), DemotionTarget(UNCHANGED, _FULL), "no target read as undecided"),
+)
+
+
+@pytest.mark.parametrize(
+    ("targets", "landing", "mutant"),
+    [row[1:] for row in LOWEST_ROWS],
+    ids=[row[0] for row in LOWEST_ROWS],
+)
+def test_an_undecided_first_live_landing_lies_at_or_above_paper(
+    targets: tuple[DemotionTarget, ...], landing: DemotionTarget, mutant: str
+) -> None:
+    """Reading 4, on the private reducer: the two rows above PAPER cannot be reached through
+    ``promo_stage.demotion_target`` today (PAPER is its only decided stage from FULL_LIVE).
+    """
+    assert promo_demote._lowest_landing(_FULL, targets) == landing, mutant
+
+
+@given(
+    current=st.sampled_from(RUNGS),
+    level=st.sampled_from((0, 1, 2)),
+    flags=st.lists(st.booleans(), min_size=6, max_size=6),
+    chosen=st.lists(st.sampled_from((ONE, PAPER)), min_size=7, max_size=7),
+)
+def test_the_landing_is_never_above_the_landing_of_any_single_fired_action(
+    current: Stage, level: int, flags: list[bool], chosen: list[RungAction]
+) -> None:
+    """Property. Mutant 'landing taken from result.action alone': at PAPER or OBSERVE with a
+    ONE_RUNG and a PAPER row fired, the landing (UNCHANGED) lies above the ONE_RUNG landing alone.
+    Also RED: the highest decided rung taken, or an UNDECIDED_FIRST_LIVE hiding a decided PAPER.
+    """
+    policy = _with(STAGE_POLICY, **dict(zip(ACTION_FIELDS, chosen, strict=True)))
+    result = stage_demotion(_stage_facts(level, flags), policy)
+    landing = stage_landing(current, result)
+    fired = {action for _, action in result.fired}
+    if not fired:
+        assert landing == DemotionTarget(UNCHANGED, current)
+    singles = [demotion_target(current, action) for action in fired]
+    decided = [single.stage for single in singles if single.stage is not None]
+    for stage in decided:
+        if landing.stage is None:
+            assert landing.outcome is UNDECIDED
+            assert rung_index(stage) > rung_index(Stage.PAPER)
+        else:
+            assert rung_index(landing.stage) <= rung_index(stage)
+    if landing.stage is not None:
+        assert rung_index(landing.stage) <= rung_index(current)
+        assert landing.outcome is (UNCHANGED if landing.stage is current else MOVED)
+        if decided:
+            assert landing.stage is min(decided, key=rung_index)
+
+
+# ---- One promo.* mapping for both tables (review p16 r3, MINOR) -------------------------------
+
+# The LR 8.5 keys and the template values as the promo.* mapping holds them (integral Decimal
+# counts, Decimal fractions, action text), written out by hand.
+LR85_VALUES: Final[dict[str, object]] = {
+    "promo.demote.drawdown.soft_fraction": Decimal("0.08"),
+    "promo.demote.drawdown.hard_fraction": Decimal("0.15"),
+    "promo.demote.drawdown.action": "ONE_RUNG",
+    "promo.demote.expectancy.action": "ONE_RUNG",
+    "promo.demote.exec_incidents.max": Decimal(1),
+    "promo.demote.exec_incidents.window_days": Decimal(30),
+    "promo.demote.exec_incidents.action": "ONE_RUNG",
+    "promo.demote.protection_failures.max": Decimal(1),
+    "promo.demote.protection_failures.action": "PAPER",
+    "promo.demote.aal.max_hours": Decimal(72),
+    "promo.demote.aal.action": "ONE_RUNG",
+    "promo.demote.dq.max_hours": Decimal(12),
+    "promo.demote.dq.action": "ONE_RUNG",
+    "promo.demote.slip_error": Decimal("0.50"),
+    "promo.demote.slip_error.action": "ONE_RUNG",
+}
+TEMPLATE_VALUES: Final[dict[str, object]] = {
+    **LR85_VALUES,
+    "promo.demote.expectancy.arl0_trades": Decimal(200),
+    "promo.cooldown_s.after_demotion": Decimal(1_209_600),
+}
+COUNT_KEYS: Final = (
+    "promo.demote.exec_incidents.max",
+    "promo.demote.exec_incidents.window_days",
+    "promo.demote.protection_failures.max",
+    "promo.demote.aal.max_hours",
+    "promo.demote.dq.max_hours",
+)
+FRACTION_KEYS: Final = (
+    "promo.demote.drawdown.soft_fraction",
+    "promo.demote.drawdown.hard_fraction",
+)
+SLIP_KEY: Final = "promo.demote.slip_error"
+ACTION_KEYS: Final = (
+    "promo.demote.drawdown.action",
+    "promo.demote.expectancy.action",
+    "promo.demote.exec_incidents.action",
+    "promo.demote.protection_failures.action",
+    "promo.demote.aal.action",
+    "promo.demote.dq.action",
+    "promo.demote.slip_error.action",
+)
+INT64_MAX: Final = 2**63 - 1
+# The largest accepted value of each whole-number key: (key, StageDemotionPolicy field, cap).
+CAPS: Final = (
+    ("promo.demote.exec_incidents.max", "exec_incidents_max", INT64_MAX),
+    ("promo.demote.exec_incidents.window_days", "exec_incidents_window_days", INT64_MAX // DAY),
+    ("promo.demote.protection_failures.max", "protection_failures_max", INT64_MAX),
+    ("promo.demote.aal.max_hours", "aal_max_hours", INT64_MAX // HOUR),
+    ("promo.demote.dq.max_hours", "dq_max_hours", INT64_MAX // HOUR),
+)
+
+
+class _CountingValues(Mapping[str, object]):
+    """A ``promo.*`` mapping that counts every read of each key."""
+
+    def __init__(self, values: Mapping[str, object]) -> None:
+        self._values = dict(values)
+        self.reads: dict[str, int] = {}
+
+    def __getitem__(self, key: str) -> object:
+        self.reads[key] = self.reads.get(key, 0) + 1
+        return self._values[key]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._values)
+
+    def __len__(self) -> int:
+        return len(self._values)
+
+
+def _refusal(values: Mapping[str, object]) -> DemoteError:
+    with pytest.raises(DemoteError) as caught:
+        demotion_policies_from_values(values)
+    return caught.value
+
+
+def test_the_template_mapping_builds_the_two_template_records() -> None:
+    """Mutant: a field bound to another key, or an action text passed on as a bare ``str``."""
+    demotion, stage = demotion_policies_from_values(TEMPLATE_VALUES)
+    assert (demotion, stage) == (POLICY, STAGE_POLICY)
+    assert type(stage.dq_action) is RungAction
+    assert type(demotion.exec_incidents_window_days) is int
+
+
+def test_each_promo_key_is_read_exactly_once() -> None:
+    """Mutant: the four shared keys read again for ``DemotionPolicy`` (each read twice), a key
+    read through ``in`` and then ``[]``, or a key outside the two tables read.
+    """
+    values = _CountingValues(TEMPLATE_VALUES)
+    demotion_policies_from_values(values)
+    assert values.reads == dict.fromkeys(LR85_VALUES, 1)
+
+
+def test_the_four_shared_keys_land_equal_in_both_records() -> None:
+    """Mutant: ``DemotionPolicy`` built from the template or from another key (the role quorum
+    hours from ``dq.max_hours``) instead of the one value read.
+    """
+    values = {
+        **TEMPLATE_VALUES,
+        "promo.demote.exec_incidents.window_days": Decimal(7),
+        "promo.demote.exec_incidents.max": Decimal(2),
+        "promo.demote.aal.max_hours": Decimal(5),
+        "promo.demote.dq.max_hours": Decimal(3),
+    }
+    demotion, stage = demotion_policies_from_values(values)
+    assert (demotion.exec_incidents_window_days, stage.exec_incidents_window_days) == (7, 7)
+    assert (demotion.exec_incidents_max, stage.exec_incidents_max) == (2, 2)
+    assert (demotion.role_quorum_max_hours, stage.aal_max_hours) == (5, 5)
+    assert (demotion.dq_max_hours, stage.dq_max_hours) == (3, 3)
+
+
+@pytest.mark.parametrize("form", ["absent", "none"])
+@pytest.mark.parametrize("key", tuple(LR85_VALUES))
+def test_a_missing_promo_key_is_policy_incomplete_naming_it(key: str, form: str) -> None:
+    """Mutant: a missing key takes its template value, or the refusal names the record field."""
+    if form == "absent":
+        values = {name: value for name, value in TEMPLATE_VALUES.items() if name != key}
+    else:
+        values = {**TEMPLATE_VALUES, key: None}
+    refused = _refusal(values)
+    assert (refused.code, refused.field) == (DemoteRefusal.POLICY_INCOMPLETE, key)
+
+
+_MAPPING_COUNT_BAD: Final = (
+    1,
+    True,
+    1.0,
+    "1",
+    Decimal("1.5"),
+    Decimal(-1),
+    Decimal(0),
+    Decimal("NaN"),
+    Decimal("Infinity"),
+)
+_MAPPING_FRACTION_BAD: Final = (
+    0.08,
+    "0.08",
+    1,
+    Decimal(0),
+    Decimal("1.0001"),
+    Decimal("NaN"),
+    Decimal("Infinity"),
+)
+_MAPPING_SLIP_BAD: Final = (0.5, "0.50", Decimal(0), Decimal("-0.5"), Decimal("-Infinity"))
+_MAPPING_ACTION_BAD: Final = ("one_rung", "Paper", "OFF", "", 1, Decimal(1))
+INVALID_MAPPING_VALUES: Final = (
+    *((key, bad) for key in COUNT_KEYS for bad in _MAPPING_COUNT_BAD),
+    *((key, bad) for key in FRACTION_KEYS for bad in _MAPPING_FRACTION_BAD),
+    *((SLIP_KEY, bad) for bad in _MAPPING_SLIP_BAD),
+    *((key, bad) for key in ACTION_KEYS for bad in _MAPPING_ACTION_BAD),
+)
+
+
+@pytest.mark.parametrize(("key", "bad"), INVALID_MAPPING_VALUES)
+def test_a_promo_value_of_another_type_or_domain_is_refused_naming_its_key(
+    key: str, bad: object
+) -> None:
+    """Mutant: an ``int``, ``bool``, float or text count accepted (the COUNT domain is integral
+    ``Decimal``), a fractional count truncated by ``int()``, a 0 count or window accepted, or a
+    fraction, slippage error or action checked less strictly than its record.
+    """
+    values = {**TEMPLATE_VALUES, key: bad}
+    refused = _refusal(values)
+    assert (refused.code, refused.field) == (DemoteRefusal.POLICY_INCOMPLETE, key)
+
+
+@pytest.mark.parametrize("key", COUNT_KEYS)
+def test_a_huge_count_is_refused_before_int(key: str) -> None:
+    """``Decimal('1E+999999999')`` is refused naming its key, never turned into an ``int`` of a
+    billion digits. Mutant: the cap removed (``int()`` then runs on it; the cap row below goes
+    RED first).
+    """
+    values = {**TEMPLATE_VALUES, key: Decimal("1E+999999999")}
+    refused = _refusal(values)
+    assert (refused.code, refused.field) == (DemoteRefusal.POLICY_INCOMPLETE, key)
+
+
+@pytest.mark.parametrize(("key", "field", "cap"), CAPS, ids=[row[0] for row in CAPS])
+def test_a_count_is_accepted_at_the_int64_cap_and_refused_just_above(
+    key: str, field: str, cap: int
+) -> None:
+    """The cap control: a count, or hours or days in nanoseconds, of at most ``2**63 - 1``.
+    Mutant: the cap removed (the value just above is accepted), ``>`` changed to ``>=`` (the cap
+    itself is refused), or the hours and days compared without their nanoseconds.
+    """
+    at_cap = {**TEMPLATE_VALUES, key: Decimal(cap)}
+    _, stage = demotion_policies_from_values(at_cap)
+    assert getattr(stage, field) == cap
+    above = {**TEMPLATE_VALUES, key: Decimal(cap + 1)}
+    refused = _refusal(above)
+    assert (refused.code, refused.field) == (DemoteRefusal.POLICY_INCOMPLETE, key)
+
+
+def test_a_record_refusal_from_the_mapping_names_the_promo_key() -> None:
+    """Reading 2 through the mapping. Mutant: the record's field name passed on unmapped (the
+    refusal then names ``drawdown_hard_fraction`` instead of its ``promo.*`` key).
+    """
+    values = {
+        **TEMPLATE_VALUES,
+        "promo.demote.drawdown.soft_fraction": Decimal("0.15"),
+        "promo.demote.drawdown.hard_fraction": Decimal("0.08"),
+    }
+    refused = _refusal(values)
+    assert (refused.code, refused.field) == (
+        DemoteRefusal.POLICY_INCOMPLETE,
+        "promo.demote.drawdown.hard_fraction",
+    )
+
+
+def test_the_mapping_accepts_every_value_at_its_bound() -> None:
+    """Accept rows through the mapping. Mutant: ``<= _ONE`` changed to ``< _ONE`` (a fraction of
+    1 refused), a floor above 0 (1E-34 refused), or the minimum 1 raised to 2 (a 1 refused).
+    """
+    whole = {
+        **TEMPLATE_VALUES,
+        "promo.demote.drawdown.soft_fraction": Decimal(1),
+        "promo.demote.drawdown.hard_fraction": Decimal(1),
+    }
+    _, stage = demotion_policies_from_values(whole)
+    assert (stage.drawdown_soft_fraction, stage.drawdown_hard_fraction) == (Decimal(1), Decimal(1))
+    tiny = {
+        **TEMPLATE_VALUES,
+        "promo.demote.drawdown.soft_fraction": TINY,
+        "promo.demote.drawdown.hard_fraction": TINY,
+        SLIP_KEY: TINY,
+    }
+    _, stage = demotion_policies_from_values(tiny)
+    assert (stage.drawdown_soft_fraction, stage.drawdown_hard_fraction, stage.slip_error) == (
+        TINY,
+        TINY,
+        TINY,
+    )
+    ones = {**TEMPLATE_VALUES, **dict.fromkeys(COUNT_KEYS, Decimal(1))}
+    demotion, stage = demotion_policies_from_values(ones)
+    assert demotion == DemotionPolicy(
+        exec_incidents_window_days=1,
+        exec_incidents_max=1,
+        role_quorum_max_hours=1,
+        dq_max_hours=1,
+    )
+    assert (stage.exec_incidents_window_days, stage.aal_max_hours, stage.dq_max_hours) == (1, 1, 1)

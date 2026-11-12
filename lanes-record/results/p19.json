@@ -317,5 +317,41 @@
    }
   ],
   "tests_rerun": "HEAD c9c89432f045e7eb49157d8e0e9d9aad7e1eb0a8 confirmed; diff vs 8e709fbb4 = outage.py, restart.py (new), test_restart.py (new) only; test_outage.py unchanged. Import origin proven: trader.__file__ inside the review worktree. Pre-gate: PREGATE GREEN (static), affected = tests/architecture, test_outage.py, test_restart.py. Host pytest (Windows): test_restart.py + test_outage.py + test_outage_model.py = 124 passed. tests/architecture: 1274 passed, 3 failed, 131 errors in 19m41s, all Windows-only (fcntl missing / WinError 5 on basetemp; the 3 failures are in test_venue_static on untouched files). tests/hardening: 29 collection errors (fcntl), cannot run on Windows. Mutants run by me in the worktree and restored (git status clean afterwards): same_boot forced True (mono compared across boots) -> 1 failed; backwards-UTC check deleted -> 3 failed; precision ignored (fixed 10 s) -> 3 failed; window precision_s dropped -> 3 failed; partial-record refusal removed -> 6 failed; UNKNOWN on boot_id None only -> 3 failed; outage_bounds precision doubled -> 2 failed; same_boot forced False -> 4 failed. No Docker, router or network used; nothing committed or pushed."
+ },
+ "review:p19:r1:p19-alive-record-r1a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/sys/power/test_alive.py",
+    "issue": "Verification debt: 22 of the 31 tests have never run anywhere, because they are Linux-only and skip on the Windows host. That includes every writer and reader control, every mutant-RED test except construction, and the whole kill -9 loop. I read each one against the subject and found nothing that should go RED: the ELOOP strerror matches 'symbolic links', the sorted leftover names are right, the mutant in-place failed-fsync path raises the named assertion, and the in-place kill loop always fails first on an empty truncated file. Reading is still not a run. On the Windows host, 4 mutant-load tests and 2 boot tests also errored, because the venv python cannot create a pytest basetemp in the scratchpad (WinError 5, an environment limit). I checked separately that every mutant's exact text replacement applies exactly once and compiles.",
+    "fix": "Before any merge, run the pre-gate's focused leg (tests/architecture, tests/unit/sys/power/test_alive.py, tests/unit/sys/power/test_alive_kill.py) on Linux with a source receipt from a detached frozen worktree (lesson 73). Record the measured kill count and confirm the reader-identity mutant's actual RED form."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/power/alive.py",
+    "issue": "The writer's added temp-identity guard _own_temp (lines 194-199, 'temporary file identity changed') has no control. Nothing replaces the temp file between fsync and replace. The writer_skips_identity mutant removes it together with _parent and _target, but its only control swaps alive.json and is caught by _target, so dropping _own_temp alone (or the _parent recheck alone) stays GREEN.",
+    "fix": "Add a Linux control that replaces the temp name with another 0600 file during the first fsync and expects 'temporary file identity changed', with the foreign file not installed. Add a single-guard mutant that removes only the _own_temp call and turns this control RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/power/alive.py",
+    "issue": "The write() docstring says 'Replace the record durably, or raise and leave the previous record in place'. A failed directory fsync happens after os.replace and leaves the NEW record installed, as test_a_failed_directory_fsync_is_not_retried_and_leaves_no_temporary_file itself asserts with record 61.",
+    "fix": "Correct the docstring: a failure before the replace leaves the previous record in place; a failed directory fsync raises with the new record installed but not proven durable."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/sys/power/test_alive.py",
+    "issue": "test_mutant_reader_without_identity_recheck_turns_its_control_red accepts either 'DID NOT RAISE' or 'changed during the read', because the ctime guard overlaps. Which form occurs depends on the kernel's ctime granularity (multigrain timestamps on newer kernels make the ctime guard always catch it), and nobody has measured it. So the test does not show that the identity guard is ever the refusal that bites (lesson 46: measure each single mutant and the combined one).",
+    "fix": "On the Linux leg, measure which form occurs. Also add a combined mutant (identity check and ctime tuple both removed) that must give 'DID NOT RAISE', so the replaced-during-read refusal as a whole is proven to bite."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/power/alive.py",
+    "issue": "AliveRecorder._remove_stale deletes every '.alive.json.<n>.<n>' name at construction. No lock enforces one recorder per directory, so a second recorder deletes a live recorder's temp file, and that writer then fails at _own_temp. It fails closed and the commit documents it, but nothing guards it.",
+    "fix": "Acceptable for this bounded component. When it is wired (FN24 acceptance), hold an exclusive lock or record the single-owner assumption in the wiring contract."
+   }
+  ],
+  "tests_rerun": "Import-origin proof: trader resolved to C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_62d2dfa6-c5b-1\\src\\trader\\__init__.py. Pre-gate with base 8e709fbb4: GREEN (static); affected set: tests/architecture, test_alive.py, test_alive_kill.py. Windows host, test_alive.py + test_alive_kill.py + test_boot.py: 12 passed, 22 skipped (the Linux-only POSIX tests), 6 errors. The 6 errors are all a pytest basetemp mkdir PermissionError WinError 5 in the scratchpad, an environment limit that also hits the untouched test_boot. I applied all 4 mutants manually: each text replacement occurs exactly once and the result compiles. test_heartbeat.py cannot be collected on Windows (os.O_DIRECTORY is missing in the untouched heartbeat.py, so this was already the case). tests/architecture: 1286 passed, 3 failed, 137 errors. The 3 failures are in test_venue_static on other files and fail with ModuleNotFoundError fcntl on Windows; the errors are the basetemp limit. None involve the new files. No Linux, Docker or router run was made."
  }
 }

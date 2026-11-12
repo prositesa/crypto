@@ -239,5 +239,29 @@
    "HOST ENVIRONMENT: C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe cannot create directories under %LOCALAPPDATA%\\Temp (WinError 5), so the prescribed scratchpad --basetemp makes every tmp_path test error (131 errors in tests/architecture). The required-path run was therefore done with a basetemp inside the worktree (removed afterwards). Other builders on this machine will hit the same errors.",
    "tests/architecture is not fully green on the Windows host: 4 failures with Windows-only causes (3x missing fcntl, 1x CRLF) in files this slice does not touch; they need the Linux focused leg, which was not run (no Docker)."
   ]
+ },
+ "review:p18:r1:p18-prompt-guard-r1c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/prompt_guard.py",
+    "issue": "Nothing tests the predicate's own `type(text) is not str` guard by itself. If it is deleted, the bytes, None and str-subclass cases still return True: the guard calls scan_text, scan_text calls sink_scanner._text, which raises TypeError for anything that is not a native str, and the `except Exception` turns that into True. So deleting the guard is an equivalent mutant, and test_non_native_text_is_refused_without_raising stays green with or without it (lesson 46).",
+    "fix": "Keep the guard as defence in depth. Add a control that monkeypatches prompt_guard.scan_text with a fake that accepts any input and returns () (or that records its calls), then asserts that a str subclass or bytes still gets True and that the fake was never called. That control fails if the guard is removed."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/sink_scanner.py",
+    "issue": "The docstrings of sink_scanner.py and obs/__init__.py still describe the prompt guard as later FN15 work. Now that prompt_guard.py exists, that text is stale. The author already says so.",
+    "fix": "Update those docstrings in a later ordinary commit, or in the wiring task, to point at trader.obs.prompt_guard."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/security/test_prompt_guard.py",
+    "issue": "Wiring risk recorded here for the blocked wiring task, not a defect of this slice. The tests pin six markers that only looks_like_secret refuses: an AKIA cloud key id, non-private PEM headers, bare x-mbx-apikey, token=/password: assignments. They also pin ten legitimate shapes the scanner refuses: 64-hex hashes (KEY_ID), runs of 40 or more characters (ENCODED_SECRET), and 'token:'/'secret:' in prose (SECRET_ASSIGNMENT). If prompt_has_secret simply replaces looks_like_secret, those six refusals are lost and three new refusals appear (the 40-character reason code, the role-card source status and the role-card artifact path). Plan FN15 MS-04 (absolute balance gives PROMPT_REFUSED) is also not covered by this slice and remains open.",
+    "fix": "The wiring task should combine the two predicates (refuse if either one refuses) or extend the scanner rules under review. It must resolve the KEY_ID, ENCODED_SECRET and SECRET_ASSIGNMENT blockers without weakening the scanner, and it should track MS-04 as its own item."
+   }
+  ],
+  "tests_rerun": "Import origin checked: trader resolves to C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_109302fc-8c6-4\\src\\trader\\__init__.py. Reviewed head 48ed4cb70; the predecessor worktree wf_18b114e4-026-7 is at the same head and clean, so there was nothing to reuse. Combined run (tests/security/test_prompt_guard.py, tests/security/test_secret_sinks.py and tests/architecture, Windows host) was RED: 3 failed, 1449 passed, 131 errors in 1606.90s. The output was cut to its last 5 lines, so only four failures are shown, all in tests/architecture/test_venue_static.py: 1 ERROR (test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files) and 3 FAILED (test_a_binance_scoped_mapping_has_exactly_the_binance_segments for market_render_observe.py _REST_HOST, listenkey.py LISTEN_ROWS and shell.py BINANCE_ROW_PREFIX). The other 130 errors were not seen. A separate run of test_venue_static.py with -x stopped at its first failure: 1 failed, 135 passed, with ModuleNotFoundError 'fcntl' raised at src/trader/store/writer_lock.py:68. That module is Linux-only and the diff does not touch it. The cause of the 130 unseen errors was not measured; the claim that they are the same host-only fcntl class (and so unrelated to this diff) is unverified. The security files alone: 175 passed in 20.61s. Pre-gate with --base 8e709fbb4: GREEN (static); affected set is tests/architecture and tests/security/test_prompt_guard.py. The Linux focused leg (run_with_receipt pytest --leg A) was not run in this review (no Docker allowed), so tests/architecture is still unproven on Linux for this head."
  }
 }

@@ -143,5 +143,46 @@
    "Should a non-flat, verified-protected position at restart become a declared HELD code in paper_service._PRISTINE_HOLDS (:228-235)? Today it is a RuntimeError, because S9 refuses open positions and a SENT PROTECT_STOP (paper_recovery.py:186-241, paper.py:1093). That is a scope decision for Root, not a design default.",
    "Who discharges the non-protection effects in the same debt tuple (VERIFY_ORDER, RELEASE_UNFILLED, KEEP_RESERVATION) and how? PROTECT_FILL coverage alone cannot complete a debt that holds them."
   ]
+ },
+ "challenge:1": {
+  "verdict": "NEEDS_CHANGES",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "issue": "Restart order PROTECT_FILL -> protect_primary -> completion means every restart debt goes through the Desk's emergency close. That close is sent outside the proposed ABI and ends as an INDETERMINATE dispatch row, which wedges S9 for good. It also writes a newer checkpoint over the earlier VERIFIED one, so discharge path (a), 'coverage already verified, read back', can never be reached.",
+    "evidence": "protection.py:739-753: _protect builds a fresh Cover whenever self._covers (in-memory, its only assignment is line 752) has no entry, which is always true after a restart. It checkpoints at once (753). _place_stop_once 809-812 sends an expired deadline to _emergency, and the deadline is always expired after first fill + 5000 ms (keys.py:2701-2705; _bounded 758-767 never extends it). _emergency 1203-1213 -> _send_close 1274-1283 calls submit_system with a reduce-only close OrderRequest, i.e. PaperVenue.submit_order. On the protection Task economic_in_task is false, so venue.py:983-994 routes it to submit_economic, the entry bridge, not to submit_protection, which the answer limits to PROTECT_STOP AlgoRequest. That refusal raises, and dispatch.py:326-339 records the raise as INDETERMINATE. paper.py:1092 counts any non-PRIMARY row not in OUTCOME/NOT_SENT as unresolved. The answer's own fact 0.2 says protection rows must end OUTCOME/NOT_SENT, and its role table refuses order_by_client_id (PROT:1336), the read _verify_close would need to settle the row.",
+    "change": "At startup, run the read-back-only discharge (section 4) first, against the checkpoints already persisted. Call protect_primary only when no qualifying checkpoint exists AND the original lease deadline has not expired. Otherwise keep the debt and write nothing: no TX1, no checkpoint, no venue call. Until the emergency-close role and its order_by_client_id read are qualified, the Source must refuse any submit_order/submit_system from the protection actor before a journal row exists (measure where submit_system writes TX1). Document that a refusal of this kind must never reach dispatch as an INDETERMINATE row."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The receiver is passed in by the caller without authentication. open_primary_stage(runtime, receiver), complete_primary_effect(receiver, ...), close_primary_stage(runtime, receiver) and query_read(actor, ...) in the receiver role take a bare object. The refusal list of open_primary_stage checks no receiver identity, and blocker 11 says no receiver is issued at a default restart (no NativePaperOrderRecords, issuance deferred to 'stage 2'). Yet 'role comes from the registered actor' depends on an issuer that the answer does not define.",
+    "evidence": "Answer section 2.1: the refusals mirror PFS:3749-3767 (runtime, loop, Task, deadline, custody) with no receiver check. Section 2.2 rule 1 maps the receiver to {ORDER_BY_CLIENT_ID}. Blocker 11 says the receiver needs a non-admission issuance in POR that is not specified. The entry actor's issuer is hard-wired to module paper_order_records and needs an admission (POR:162-190, 728-730; NP:978-993, 4991-5041).",
+    "change": "Before the ABI is final, name the issued receiver actor: its module-level issuer, its once-only construction from the started runtime, and the Source binding check (the shape of bind_protection). Make open_primary_stage, complete_primary_effect, close_primary_stage and query_read refuse any receiver that is not that exact issued owner of the current runtime."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The running-Hub root race is confined to S9, but it applies to every non-READ native work. Protection journal FULLs, checkpoints and the completion WRITE all run in step 9, after the protector has started the Hub. The posted handoff text also lists restore_startup_risk at step 8 without condition, which contradicts markdown step 11 ('not attempted in a process where the native Hub was started').",
+    "evidence": "native_paper.py:3344-3361 raises InvalidCommit whenever current root is not _before and the work kind is not READ. Producer completions replace repository._root (market_source.py:552-571). Answer blocker 3 restricts only S9. The handoff text 'ORDER in _start: ... 8 restore_startup_risk 9 activation' omits the Hub condition.",
+    "change": "Either never start the Hub during the stage, which is consistent with the BLOCKING fix since no venue WRITE is possible at restart, or state the same unmeasured/hold rule for every non-READ FULL and for the completion WRITE. Make the handoff text match the markdown on the conditional S9 step."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The proposed default for ACTIVE configuration, 'stage activation before the stage in the debt path', publishes ACTIVE before the debts are discharged and before S9. The publication is one-shot, so it cannot be redone after S9, which amounts to an early ACTIVE.",
+    "evidence": "paper_config.py:2514-2516: a second call to activate_initial_async only returns capture() (self._attempted). The first call sets repository._configuration and the epoch (2541-2545). Today it runs after S9 (SVC:573-581). The analogue bridges need view.activation (PFS:1525-1527).",
+    "change": "Propose no default. Hold for Root's decision. The protection bridges must either not require ACTIVE, or read an already-published record read-only. activate_initial_async stays after S9."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The protection read-role table grants FILLS_SINCE, which the Desk never calls. That reads wider than it needs.",
+    "evidence": "protection.py reads only positions (773), algo_by_client_id (940, 1118), working_orders/working_algos (1018-1020, 1376-1377) and order_by_client_id (1336). grep finds no fills_since in src/trader/execution/*.py. The section 4 completion verifier reads the ledger inside its own transaction, not through the venue.",
+    "change": "Remove FILLS_SINCE from the protection role, or cite the exact consumer that needs it."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The expected agent hunk 'capture_economic_clock 1241-1259 (lease deadlines)' already assumes the approval valid_until check is dropped for protection, yet blocker 7 still asks Root to confirm. That presents a removed authority check as settled.",
+    "evidence": "PFS:1253-1258 refuses after approval.valid_until_utc_ns with PAPER_ECONOMIC_ORIGINAL_APPROVAL_EXPIRED. In hunks_expected_from_protection_agent the protection branch 'checks only lease deadlines'.",
+    "change": "Mark that hunk as conditional on Root's ruling. Limit any exception to reduce-only PROTECT_STOP under the original first-fill lease, and keep the ENTRY approval check unchanged."
+   }
+  ]
  }
 }

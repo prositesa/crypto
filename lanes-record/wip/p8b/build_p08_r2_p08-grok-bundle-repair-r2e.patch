@@ -1,7 +1,7 @@
 From 777368dffe094001e08eda7e522959c1c9c6e690 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 21:42:21 +0300
-Subject: [PATCH 1/2] feat(p8): Grok Build 1.0.52 npm static qualifier and
+Subject: [PATCH 1/3] feat(p8): Grok Build 1.0.52 npm static qualifier and
  bundle candidate
 
 scripts/deploy/build_grok_bundle.py: statically qualifies the two official
@@ -1732,7 +1732,7 @@ index 000000000..c5724f49b
 From 66388ea771a3f0cd429d5480319b799568745a27 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 22:06:23 +0300
-Subject: [PATCH 2/2] test(p8): make the Grok manifest-guard control bite; add
+Subject: [PATCH 2/3] test(p8): make the Grok manifest-guard control bite; add
  the report-guard control
 
 Review finding (MAJOR): test_build_refuses_a_digest_that_reaches_the_manifest forged only
@@ -1872,9 +1872,84 @@ index c5724f49b..dc5436d67 100644
 -- 
 2.56.0.windows.3
 
-# ---- uncommitted tracked changes (git diff HEAD) ----
+
+From 7ec958f3ba65138933024615cf4e5872545988e0 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 23:08:12 +0300
+Subject: [PATCH 3/3] test(p8): Grok marker control reads an independent
+ literal; audit the same class
+
+Round-1 re-review finding (tests/unit/deploy/test_build_grok_bundle.py:1000-1013, lessons
+46/81): test_each_installer_contract_marker_is_required_once took its parametrize range AND
+its healthy fixture (_postinstall(builder.VENDOR_CONTRACT_MARKERS), line 151) from the
+builder's own tuple, so its named mutant "one marker dropped from VENDOR_CONTRACT_MARKERS"
+left every test GREEN.
+
+Measured cause (in-memory text/AST mutant of the real builder, scratchpad script, nothing
+executed): with drop-marker-<i> applied, the r3b control had 4 rows, each refusing both bodies
+(VENDOR_CONTRACT, VENDOR_CONTRACT), and its healthy fixture followed the 4-tuple and built: an
+equivalent mutant for all five i.
+
+Independent literal: the five statements were read in memory (stdlib zlib +
+tarfile.TarInfo.frombuf; no extraction, no node, no execution) from package/bin/postinstall.js
+(10799 bytes) of .cache/p8-cli-artifacts/grok-1.0.52/grok-1.0.52.tgz (5507 bytes, SHA256
+6f257a46...70af98 and SRI equal to the WRAPPER_PIN/PROVENANCE values): lines 27, 72, 78, 92
+and 196, each statement counted exactly once in the script. Same read: package/bin/grok starts
+with b"#!/usr/bin/env node\n", and both pinned tars (23552 and 48850944 bytes uncompressed)
+end in exactly 1024 zero bytes after the last member.
+
+Change (test file only; no builder change, the audit found no builder defect):
+- POSTINSTALL_MARKERS literal; test_installer_contract_markers_are_the_measured_statements
+  asserts builder.VENDOR_CONTRACT_MARKERS == it; the marker control is parametrized over the
+  literal and builds its missing/duplicated bodies and the healthy fixture from it, returning
+  both build outcomes (_outcome keeps the refusal reason and no-output checks of _refused).
+- Audit of every builder constant the file reads as rows, fixture or oracle:
+  * UNMEASURED_FIELDS (was the parametrize source and the oracle of the manifest, null and
+    report controls): independent UNMEASURED_NAMES literal; new
+    test_unmeasured_fields_are_the_decoded_binary_fields asserts it equals FORGED_MEASUREMENTS'
+    keys and builder.UNMEASURED_FIELDS (no repeated name); the three controls iterate the
+    literal.
+  * LAUNCHER_SHEBANG (healthy launcher, no literal pin before): NODE_SHEBANG literal used by
+    _healthy and pinned in test_approved_pins_are_the_measured_literals.
+  * TAR_END_BYTES (same defect, not named in the finding): _tar appended
+    bytes(builder.TAR_END_BYTES), so a builder accepting exactly three zero blocks stayed GREEN
+    everywhere; _tar now appends the measured NPM_END_MARKER (two blocks). TAR_BLOCK_BYTES
+    padding in _entry now uses tarfile.BLOCKSIZE (frombuf already fixed 512).
+  * Kept, each fixed by a separate literal pin: the census names/modes in _healthy and
+    MEMBER_MTIME in _entry (test_approved_pins), PROVIDER/INSTALL_BINARY_NAME/INSTALL_BIN_DIR/
+    INSTALL_TARGET/INSTALL_MODE/APPROVED_VERSION (literal and B5/SAFE_BOX consumers), and
+    MANIFEST_MEMBER in _read (literal member names in the determinism control).
+- test_named_mutant_measurement (pattern of 58ad617d8) executes 9 named mutants in memory on
+  the real builder text over 13 control/mutant rows, each with its exact mutant outcome; the
+  helpers resolve builder at call time, so the same runner builds with the mutant.
+
+Static mutant evidence on the real builder text (host, AST only, no exec): every edit matches
+exactly once and the mutated text parses; literal_eval of the mutated constants:
+- drop-marker-0..4: VENDOR_CONTRACT_MARKERS is the 4-tuple without statement i, so the pin is
+  RED; the new control's row i predicts (BUILT, BUILT) and rows j != i stay refused.
+- count-to-presence (script.count(marker) != 1 -> marker not in script): every row predicts
+  (VENDOR_CONTRACT, BUILT): the duplicated half turns RED, the missing half still refuses.
+- drop-unmeasured-field: decoded_elf_header absent from UNMEASURED_FIELDS; the pin is RED and
+  the literal manifest row for it predicts BUILT (the report does not copy that field).
+- launcher-other-interpreter: LAUNCHER_SHEBANG b"#!/usr/bin/env python3\n"; the pin is RED and
+  the literal healthy launcher no longer starts with it (VENDOR_CONTRACT on every build).
+- three-block-end-marker: TAR_END_BYTES 3 * TAR_BLOCK_BYTES; the two-block fixture tail
+  differs from bytes(1536), so every healthy build predicts TAR_TRAILER.
+The predictions evaluate the builder's marker clause on the test's synthetic bodies only; the
+authoritative outcomes are test_named_mutant_measurement on Linux.
+
+Host result: ruff format (unchanged), ruff check (all passed) and mypy --strict (no issues, 2
+files). No test was run on Windows (lesson 82): every added or touched test is
+UNRUN-PENDING-LINUX. Status strings BUNDLE_CANDIDATE_BUILT_NOT_INSTALLABLE and
+DECODED_BINARY_UNPINNED unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ tests/unit/deploy/test_build_grok_bundle.py | 276 ++++++++++++++++++--
+ 1 file changed, 249 insertions(+), 27 deletions(-)
+
 diff --git a/tests/unit/deploy/test_build_grok_bundle.py b/tests/unit/deploy/test_build_grok_bundle.py
-index dc5436d67..e6682e233 100644
+index dc5436d67..45d1ceb5e 100644
 --- a/tests/unit/deploy/test_build_grok_bundle.py
 +++ b/tests/unit/deploy/test_build_grok_bundle.py
 @@ -3,21 +3,28 @@
@@ -2070,3 +2145,195 @@ index dc5436d67..e6682e233 100644
      path = _refusal_path("DIGEST_WITHOUT_MEASUREMENT", wrapper, platform, tmp_path / "out.tar.gz")
      assert path == [BUILD_CODE, MANIFEST_CODE, GUARD_CODE]
  
+@@ -588,7 +666,7 @@ def test_build_refuses_a_digest_that_reaches_the_report(
+     # on the genuine record, so the report guard is the one left before the output.
+     wrapper, platform = _inputs(tmp_path, monkeypatch)
+     healthy = builder.build_bundle(wrapper, platform, tmp_path / "healthy.tar.gz")
+-    copied = {field for field in builder.UNMEASURED_FIELDS if field in healthy}
++    copied = {field for field in UNMEASURED_NAMES if field in healthy}
+     assert copied == REPORT_COPIED_FIELDS
+ 
+     def forged_manifest(
+@@ -997,20 +1075,44 @@ def test_package_json_facts_are_closed(
+     _refused(reason, wrapper, platform, tmp_path / "out.tar.gz")
+ 
+ 
+-@pytest.mark.parametrize("index", range(len(builder.VENDOR_CONTRACT_MARKERS)))
++def test_installer_contract_markers_are_the_measured_statements() -> None:
++    # Mutant drop-marker-<i> (one statement dropped from VENDOR_CONTRACT_MARKERS) turns this
++    # RED, and so does an edited, added or reordered statement.
++    assert builder.VENDOR_CONTRACT_MARKERS == POSTINSTALL_MARKERS
++
++
++def _marker_build(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, markers: tuple[bytes, ...], label: str
++) -> str:
++    body = _postinstall(markers)
++    members = _with_member("wrapper", "package/bin/postinstall.js", body)
++    wrapper, platform = _inputs(tmp_path, monkeypatch, members=members)
++    return _outcome(wrapper, platform, tmp_path / f"{label}.tar.gz")
++
++
++def _marker_outcomes(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, index: int
++) -> tuple[str, str]:
++    """Build with literal statement ``index`` missing, then duplicated; both build outcomes."""
++    missing = POSTINSTALL_MARKERS[:index] + POSTINSTALL_MARKERS[index + 1 :]
++    duplicated = (*POSTINSTALL_MARKERS, POSTINSTALL_MARKERS[index])
++    return (
++        _marker_build(tmp_path, monkeypatch, missing, "missing"),
++        _marker_build(tmp_path, monkeypatch, duplicated, "duplicated"),
++    )
++
++
++@pytest.mark.parametrize("index", range(len(POSTINSTALL_MARKERS)))
+ def test_each_installer_contract_marker_is_required_once(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, index: int
+ ) -> None:
+-    # Mutant: one marker dropped from VENDOR_CONTRACT_MARKERS or the count check turned into
+-    # a presence check turns the missing or duplicated half RED.
+-    markers = builder.VENDOR_CONTRACT_MARKERS
+-    for body in (
+-        _postinstall(markers[:index] + markers[index + 1 :]),
+-        _postinstall((*markers, markers[index])),
+-    ):
+-        members = _with_member("wrapper", "package/bin/postinstall.js", body)
+-        wrapper, platform = _inputs(tmp_path, monkeypatch, members=members)
+-        _refused("VENDOR_CONTRACT", wrapper, platform, tmp_path / "out.tar.gz")
++    # The rows and both bodies come from the measured literal, and the healthy fixture carries
++    # each literal statement once, so nothing here follows the builder's tuple. Mutants, executed
++    # by test_named_mutant_measurement: drop-marker-<index> builds both halves of its row, and
++    # count-to-presence (the count check weakened to a presence check) builds the duplicated
++    # half of every row.
++    outcomes = _marker_outcomes(tmp_path, monkeypatch, index)
++    assert outcomes == ("VENDOR_CONTRACT", "VENDOR_CONTRACT")
+ 
+ 
+ def test_wrapper_launcher_must_be_the_node_launcher(
+@@ -1089,3 +1191,123 @@ def test_main_prints_closed_reports(
+     missing = ["--wrapper", str(absent), "--platform", str(platform), "--output", str(output)]
+     assert builder.main(missing) == 1
+     assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "INPUT_INVALID"}
++
++
++# --- named mutants of the controls that used to follow the builder's own constants --------
++
++Runner = Callable[[Path, pytest.MonkeyPatch], object]
++
++
++def _mutants() -> dict[str, tuple[tuple[str, str], ...]]:
++    """In-memory edits of the real builder text: (exact unique original, replacement)."""
++    mutants: dict[str, tuple[tuple[str, str], ...]] = {
++        "count-to-presence": (
++            (
++                "script.count(marker) != 1 for marker in VENDOR_CONTRACT_MARKERS",
++                "marker not in script for marker in VENDOR_CONTRACT_MARKERS",
++            ),
++        ),
++        "drop-unmeasured-field": (('    "decoded_elf_header",\n', ""),),
++        "launcher-other-interpreter": (
++            (
++                'LAUNCHER_SHEBANG: Final = b"#!/usr/bin/env node',
++                'LAUNCHER_SHEBANG: Final = b"#!/usr/bin/env python3',
++            ),
++        ),
++        "three-block-end-marker": (
++            (
++                "TAR_END_BYTES: Final = 2 * TAR_BLOCK_BYTES",
++                "TAR_END_BYTES: Final = 3 * TAR_BLOCK_BYTES",
++            ),
++        ),
++    }
++    for index, marker in enumerate(POSTINSTALL_MARKERS):
++        # The builder's own source line of this statement inside VENDOR_CONTRACT_MARKERS.
++        line = '    b"' + marker.decode("ascii") + '",\n'
++        mutants[f"drop-marker-{index}"] = ((line, ""),)
++    return mutants
++
++
++def _healthy_outcome(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> str:
++    """What every positive control relies on: the synthetic healthy inputs build."""
++    wrapper, platform = _inputs(tmp_path, monkeypatch)
++    return _outcome(wrapper, platform, tmp_path / "out.tar.gz")
++
++
++def _cases() -> dict[str, tuple[Runner, object]]:
++    """Each measured control's runner and its outcome on the real builder."""
++    cases: dict[str, tuple[Runner, object]] = {
++        "manifest-decoded_elf_header": (
++            functools.partial(_manifest_digest_outcome, name="decoded_elf_header"),
++            "DIGEST_WITHOUT_MEASUREMENT",
++        ),
++        "healthy-build": (_healthy_outcome, "BUILT"),
++    }
++    for index in range(len(POSTINSTALL_MARKERS)):
++        runner = functools.partial(_marker_outcomes, index=index)
++        cases[f"marker-{index}"] = (runner, ("VENDOR_CONTRACT", "VENDOR_CONTRACT"))
++    return cases
++
++
++MUTANTS: Mapping[str, tuple[tuple[str, str], ...]] = _mutants()
++CASES: Mapping[str, tuple[Runner, object]] = _cases()
++# (control, mutant, the control's outcome under that mutant). Every row bites: its outcome
++# differs from the control's outcome on the real builder, given in CASES.
++MEASURED: tuple[tuple[str, str, object], ...] = (
++    ("marker-0", "drop-marker-0", ("BUILT", "BUILT")),
++    ("marker-1", "drop-marker-1", ("BUILT", "BUILT")),
++    ("marker-2", "drop-marker-2", ("BUILT", "BUILT")),
++    ("marker-3", "drop-marker-3", ("BUILT", "BUILT")),
++    ("marker-4", "drop-marker-4", ("BUILT", "BUILT")),
++    # The presence check still refuses the missing half; only the duplicated half builds.
++    ("marker-0", "count-to-presence", ("VENDOR_CONTRACT", "BUILT")),
++    ("marker-1", "count-to-presence", ("VENDOR_CONTRACT", "BUILT")),
++    ("marker-2", "count-to-presence", ("VENDOR_CONTRACT", "BUILT")),
++    ("marker-3", "count-to-presence", ("VENDOR_CONTRACT", "BUILT")),
++    ("marker-4", "count-to-presence", ("VENDOR_CONTRACT", "BUILT")),
++    ("manifest-decoded_elf_header", "drop-unmeasured-field", "BUILT"),
++    ("healthy-build", "launcher-other-interpreter", "VENDOR_CONTRACT"),
++    ("healthy-build", "three-block-end-marker", "TAR_TRAILER"),
++)
++
++
++def _mutant_module(monkeypatch: pytest.MonkeyPatch, mutant: str) -> ModuleType:
++    """An executed copy of the real builder text with one named mutant applied in memory."""
++    filename = builder.__file__
++    source = Path(filename).read_text(encoding="utf-8")
++    for old, new in MUTANTS[mutant]:
++        assert source.count(old) == 1, (mutant, old)
++        source = source.replace(old, new)
++    name = builder.__name__ + "_mutant"
++    module = ModuleType(name)
++    module.__file__ = filename
++    monkeypatch.setitem(sys.modules, name, module)
++    exec(compile(source, filename, "exec"), module.__dict__)  # noqa: S102 - the in-memory mutant
++    return module
++
++
++def test_every_named_mutant_and_control_is_measured() -> None:
++    assert len({(case, mutant) for case, mutant, _ in MEASURED}) == len(MEASURED)
++    assert {mutant for _, mutant, _ in MEASURED} == set(MUTANTS)
++    assert {case for case, _, _ in MEASURED} == set(CASES)
++    assert all(outcome != CASES[case][1] for case, _, outcome in MEASURED)
++
++
++@pytest.mark.parametrize(
++    ("case", "mutant", "outcome"),
++    [pytest.param(*row, id=f"{row[0]}:{row[1]}") for row in MEASURED],
++)
++def test_named_mutant_measurement(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str, mutant: str, outcome: object
++) -> None:
++    # Lessons 46 and 81: the control's runner gives its outcome on the real builder first, then
++    # the stated outcome on the mutant with the same inputs and the same comparison.
++    run, expected = CASES[case]
++    healthy, changed = tmp_path / "healthy", tmp_path / "mutant"
++    healthy.mkdir()
++    changed.mkdir()
++    assert run(healthy, monkeypatch) == expected
++    mutated = _mutant_module(monkeypatch, mutant)
++    # The helpers resolve ``builder`` when called, so the same runner now builds with the mutant.
++    monkeypatch.setitem(globals(), "builder", mutated)
++    assert run(changed, monkeypatch) == outcome
+-- 
+2.56.0.windows.3
+

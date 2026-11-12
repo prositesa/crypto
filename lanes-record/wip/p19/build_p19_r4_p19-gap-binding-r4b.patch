@@ -1,0 +1,427 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/resume_gap.py b/src/trader_domain/resume_gap.py
+index 9c10d7f58..1e8baa09b 100644
+--- a/src/trader_domain/resume_gap.py
++++ b/src/trader_domain/resume_gap.py
+@@ -1,7 +1,7 @@
+ """Pure S13 gap evidence for FN25: the gap klines to read, their coverage and the restart actions.
+ 
+ Owner document: .cache/p17-design/PLAN.md task FN25, S13 (amends P10 :1592 and brain AMENDMENT 4),
+-and the request-weight table (:1737):
++and the Binance request-weight table (:1727, one IP pool for fapi and dapi; :1737):
+ 
+ * an arming survives only a gap <= 120 s, else DISARMED_AFTER_GAP and an immediate re-arm request;
+ * an unexpired plan reloads only if its invalidation was NOT crossed in the gap, checked against
+@@ -21,25 +21,38 @@ heartbeat interval after alive.ts. A wider read only adds bars to check, so it c
+ into INVALIDATED_IN_GAP and never the reverse; it also covers the local-versus-exchange clock skew
+ (S2: at most 500 ms, below the smallest precision of one second).
+ 
++S13 reads the gap on Binance only (USD-M and COIN-M, one IP pool): the mark klines page
++(``MarkPriceKlinePage``) exists for the Binance segments only. Two venues list BTCUSDT, so every
++plan symbol is a closed (venue, symbol) row, ``venues.InstrumentKey``. A plan instrument of
++another venue gets no request (``GapRead.other_venues``) and its plan stays UNKNOWN, so
++INVALIDATED_IN_GAP: this module never reads another venue. ``require_binance_segment`` guards
++each Binance-only path: a request, the binding of a page to its request, and a plan's evidence.
++
+ ``gap_kline_requests`` builds requests only when they can change a plan and fit the bounds
+-(``GapRead.status``): NOT_NEEDED (no plan symbol, or a gap above 900 s that already invalidates
+-every plan), TOO_LONG (more than 1500 one-minute bars: no single request covers them) and
+-OVER_BUDGET (above 10 weight per symbol or above 40 symbols) build none. TOO_LONG and OVER_BUDGET
+-leave the invalidation of every plan UNKNOWN, never a check of a truncated read.
++(``GapRead.status``): NOT_NEEDED (no Binance plan instrument, or a gap above 900 s that already
++invalidates every plan), TOO_LONG (more than 1500 one-minute bars: no single request covers them)
++and OVER_BUDGET (above 10 weight per symbol or above 40 instruments) build none. TOO_LONG and
++OVER_BUDGET leave the invalidation of every plan UNKNOWN, never a check of a truncated read. The
++bounds hold at the decision as well: ``GapKlineRequest`` refuses a request whose two series would
++cost above 10 weight, and ``restart_actions`` applies the same ``_read_status`` to the distinct
++instruments of the evidence it is given, so evidence outside the bounds leaves every plan UNKNOWN.
+ 
+ The last gap bar is usually still forming when S13 runs, and klines pages carry closed bars only.
+ ``GapSpan.all_closed_exch_ms`` is the earliest exchange time at which every gap bar is closed. A
+ page read before it is NOT_READY (``gap_coverage``): never missing coverage and never NOT_CROSSED.
+-The decision to wait and read again belongs to the runtime.
+-
+-Each page is bound to its request (symbol, interval, series, end_ms and limit); a page that differs
+-is refused. The decisions read the pages themselves: a ``GapSeries`` carries its page and its
+-``coverage`` is derived from it, never set by the caller; ``gap_invalidation`` derives the coverage
+-of each series again from its page; ``restart_actions`` takes each plan's ``GapEvidence`` (or None,
+-UNKNOWN) and checks that it covers this window's gap. RELOADABLE is never reached on a caller label
+-or a bare InvalidationState. This module evaluates no plan predicate (plan_eval is Phase 10's): the
+-per-bar crossing results of both series are supplied by the caller, ``None`` for a bar whose
+-crossing could not be decided, and a decided result is accepted only on a bar its page contains.
++``restart_actions`` refuses NOT_READY evidence with a ValueError, never turning it silently into
++INVALIDATED_IN_GAP: the runtime waits for ``GapSpan.all_closed_exch_ms`` and reads again.
++
++Each page is bound to its request (venue, symbol, interval, series, end_ms and limit); a page that
++differs is refused. The decisions read the pages themselves: a ``GapSeries`` carries its page and
++its ``coverage`` is derived from it, never set by the caller; ``gap_invalidation`` derives the
++coverage of each series again from its page; ``restart_actions`` takes each plan's
++``PlanGapInput`` (its instrument and its ``GapEvidence``, or None: UNKNOWN) and checks that the
++evidence is of that instrument and covers this window's gap. RELOADABLE is never reached on a
++caller label or a bare InvalidationState. This module evaluates no plan predicate (plan_eval is
++Phase 10's): the per-bar crossing results of both series are supplied by the caller, ``None`` for
++a bar whose crossing could not be decided, and a decided result is accepted only on a bar its page
++contains.
+ 
+ Pure L0: no I/O, no clock, no settings.
+ """
+@@ -66,6 +79,12 @@ from trader_domain.resume_model import (
+     evaluate_arming,
+     evaluate_plan_gap,
+ )
++from trader_domain.venues import (
++    BINANCE_SEGMENTS,
++    ContractVenue,
++    InstrumentKey,
++    require_binance_segment,
++)
+ 
+ GAP_INTERVAL: Final = "1m"
+ """S13: the gap is checked on 1m bars."""
+@@ -101,6 +120,19 @@ def _symbol(value: object) -> str:
+     return value
+ 
+ 
++def _instrument(value: object) -> InstrumentKey:
++    """A closed (venue, symbol) row: an ``InstrumentKey`` with a native segment and symbol."""
++    if type(value) is not InstrumentKey or type(value.segment) is not ContractVenue:
++        raise TypeError("each plan instrument must be an InstrumentKey (venue and symbol)")
++    _symbol(value.symbol)
++    return value
++
++
++def _binance(instrument: InstrumentKey) -> bool:
++    """Whether S13 reads ``instrument``: only a Binance segment (one IP pool, PLAN.md :1727)."""
++    return instrument.segment in BINANCE_SEGMENTS
++
++
+ def _window(value: object) -> OutageWindow:
+     if type(value) is not OutageWindow:
+         raise TypeError("window must be an OutageWindow")
+@@ -153,14 +185,23 @@ def gap_span(window: OutageWindow) -> GapSpan:
+     )
+ 
+ 
++def _symbol_weight(bars: int) -> int:
++    """Both series of one symbol, each charged by ``candles.kline_weight``."""
++    return kline_weight(bars) * len(GapKlineKind)
++
++
+ @dataclass(frozen=True, slots=True)
+ class GapKlineRequest:
+-    """One REST klines request of the gap: symbol, series, 1m, ``[start_ms, end_ms]``, limit.
++    """One Binance REST klines request of the gap: venue, symbol, series, 1m, its span and limit.
+ 
+-    ``limit`` is the bar count from the bar open ``start_ms`` to the bar holding ``end_ms`` (the
+-    request's endTime), at most 1500; a request that disagrees with itself is refused.
++    ``venue`` is a Binance listing segment (``require_binance_segment``): S13 reads no other
++    venue. ``limit`` is the bar count from the bar open ``start_ms`` to the bar holding ``end_ms``
++    (the request's endTime), at most 1500, and the two series of one symbol at that limit cost at
++    most 10 weight (PLAN.md :1737, ``candles.kline_weight``): at most 1000 bars. A request that
++    disagrees with itself or exceeds that budget is refused.
+     """
+ 
++    venue: ContractVenue
+     symbol: str
+     kind: GapKlineKind
+     interval: str
+@@ -169,6 +210,7 @@ class GapKlineRequest:
+     limit: int
+ 
+     def __post_init__(self) -> None:
++        require_binance_segment(self.venue)
+         _symbol(self.symbol)
+         if type(self.kind) is not GapKlineKind:
+             raise TypeError("kind must be a GapKlineKind")
+@@ -185,6 +227,8 @@ class GapKlineRequest:
+             raise ValueError("start_ms must be a 1m bar open at or before end_ms")
+         if self.limit != self.span.bars or self.limit > GAP_MAX_BARS:
+             raise ValueError("limit must be the gap's bar count, at most 1500")
++        if _symbol_weight(self.limit) > GAP_MAX_WEIGHT_PER_SYMBOL:
++            raise ValueError("the two series of this gap would cost above 10 weight per symbol")
+ 
+     @property
+     def span(self) -> GapSpan:
+@@ -209,24 +253,29 @@ class GapReadStatus(StrEnum):
+ class GapRead:
+     """The S13 gap read: ``requests`` is non-empty only when ``status`` is READ.
+ 
+-    READ: one last-price and one mark request per plan symbol, in symbol order, last price before
+-    mark. NOT_NEEDED: no plan symbol, or ``gap_s`` above 900 s (every plan INVALIDATED_IN_GAP).
+-    TOO_LONG and OVER_BUDGET: no request, and the invalidation of every plan is UNKNOWN.
++    ``instruments`` are the distinct Binance plan instruments in (venue, symbol) order; READ holds
++    one last-price and one mark request for each, last price before mark. ``other_venues`` are the
++    plan instruments of another venue: S13 never reads them and their plans stay UNKNOWN.
++    NOT_NEEDED: no Binance plan instrument, or ``gap_s`` above 900 s (every plan
++    INVALIDATED_IN_GAP). TOO_LONG and OVER_BUDGET: no request, and every plan is UNKNOWN.
++
++    All or nothing: above 40 Binance instruments nothing is read, rather than 40 of them. PLAN.md
++    :1737 caps the one-off read at 40 symbols and gives no rule for which plans would be read;
++    reading the first 40 would reload plans chosen by their symbol order, not by anything about the
++    plan. Leaving every plan UNKNOWN, so INVALIDATED_IN_GAP, is the outcome S13 already takes for
++    an unread gap, and ``restart_actions`` applies the same rule to the evidence it is given.
+     """
+ 
+     status: GapReadStatus
+     gap_s: int
+     span: GapSpan
+-    symbols: tuple[str, ...]
++    instruments: tuple[InstrumentKey, ...]
++    other_venues: tuple[InstrumentKey, ...]
+     requests: tuple[GapKlineRequest, ...]
+ 
+ 
+-def _symbol_weight(bars: int) -> int:
+-    """Both series of one symbol, each charged by ``candles.kline_weight``."""
+-    return kline_weight(bars) * len(GapKlineKind)
+-
+-
+ def _read_status(gap_s: int, span: GapSpan, symbols: int) -> GapReadStatus:
++    """Whether a gap of ``span`` over ``symbols`` distinct Binance (venue, symbol) rows is read."""
+     if gap_s > PLAN_MAX_GAP_S or not symbols:
+         return GapReadStatus.NOT_NEEDED
+     if span.bars > GAP_MAX_BARS:
+@@ -236,34 +285,46 @@ def _read_status(gap_s: int, span: GapSpan, symbols: int) -> GapReadStatus:
+     return GapReadStatus.READ
+ 
+ 
+-def gap_kline_requests(window: OutageWindow, symbols: Collection[str]) -> GapRead:
+-    """The S13 gap read of the plan symbols: its status and, when READ, its requests.
++def gap_kline_requests(window: OutageWindow, instruments: Collection[InstrumentKey]) -> GapRead:
++    """The S13 gap read of the plan instruments: its status and, when READ, its requests.
+ 
+-    Symbols repeated by several plans give one pair of requests each. A gap that cannot be read
+-    within the bounds builds no request at all (TOO_LONG, OVER_BUDGET): its plans are UNKNOWN,
+-    never checked against a truncated read.
++    ``instruments`` are closed (venue, symbol) rows, ``InstrumentKey``; one repeated by several
++    plans gives one pair of requests. Only the Binance rows are read and counted against the
++    bounds; a row of another venue gets no request (``GapRead.other_venues``) and its plans stay
++    UNKNOWN. A gap that cannot be read within the bounds builds no request at all (TOO_LONG,
++    OVER_BUDGET): its plans are UNKNOWN, never checked against a truncated read.
+     """
+     span = gap_span(window)
+-    if isinstance(symbols, str) or not isinstance(symbols, Collection):
+-        raise TypeError("symbols must be a collection of exchange symbols")
+-    unique = tuple(sorted({_symbol(symbol) for symbol in symbols}))
++    if isinstance(instruments, str) or not isinstance(instruments, Collection):
++        raise TypeError("instruments must be a collection of InstrumentKey rows")
++    unique = sorted({_instrument(row) for row in instruments})
++    binance = tuple(row for row in unique if _binance(row))
++    other = tuple(row for row in unique if not _binance(row))
+     gap_s = gap_seconds(window)
+-    status = _read_status(gap_s, span, len(unique))
++    status = _read_status(gap_s, span, len(binance))
+     requests: tuple[GapKlineRequest, ...] = ()
+     if status is GapReadStatus.READ:
+         requests = tuple(
+             GapKlineRequest(
+-                symbol=symbol,
++                venue=row.segment,
++                symbol=row.symbol,
+                 kind=kind,
+                 interval=GAP_INTERVAL,
+                 start_ms=span.first_open_ms,
+                 end_ms=span.end_ms,
+                 limit=span.bars,
+             )
+-            for symbol in unique
++            for row in binance
+             for kind in GapKlineKind
+         )
+-    return GapRead(status=status, gap_s=gap_s, span=span, symbols=unique, requests=requests)
++    return GapRead(
++        status=status,
++        gap_s=gap_s,
++        span=span,
++        instruments=binance,
++        other_venues=other,
++        requests=requests,
++    )
+ 
+ 
+ class GapCoverage(StrEnum):
+@@ -275,9 +336,10 @@ class GapCoverage(StrEnum):
+ 
+ 
+ def _bound_page(request: GapKlineRequest, page: KlinePage | MarkPriceKlinePage) -> None:
+-    """Refuse a page that is not the answer to ``request``."""
++    """Refuse a request of another venue than Binance, or a page that is not its answer."""
+     if type(request) is not GapKlineRequest:
+         raise TypeError("request must be a GapKlineRequest")
++    require_binance_segment(request.venue)
+     if type(page) is not KlinePage and type(page) is not MarkPriceKlinePage:
+         raise TypeError("page must be a KlinePage or a MarkPriceKlinePage")
+     mark = type(page) is MarkPriceKlinePage
+@@ -285,6 +347,7 @@ def _bound_page(request: GapKlineRequest, page: KlinePage | MarkPriceKlinePage)
+     if series is not request.kind:
+         raise ValueError("the page's series differs from the request")
+     for name, answered, asked in (
++        ("venue", page.venue, request.venue),
+         ("symbol", page.symbol, request.symbol),
+         ("interval", page.interval, request.interval),
+         ("end_ms", page.end_ms, request.end_ms),
+@@ -320,9 +383,10 @@ def gap_coverage(request: GapKlineRequest, page: KlinePage | MarkPriceKlinePage)
+     """COVERED only when every 1m bar of the request's gap is in its page, contiguous and 1m.
+ 
+     ``page`` is the ``KlinePage`` (LAST_PRICE) or ``MarkPriceKlinePage`` (MARK_PRICE) answering
+-    ``request``; one of another series, symbol, interval, end_ms or limit is refused. A page read
+-    before every gap bar closed is NOT_READY. A bar that is not one minute or a missing minute is
+-    MISSING (the caller's invalidation is then UNKNOWN); a bar outside the gap proves nothing.
++    ``request``; one of another series, venue, symbol, interval, end_ms or limit is refused, and
++    so is a request of a venue other than Binance. A page read before every gap bar closed is
++    NOT_READY. A bar that is not one minute or a missing minute is MISSING (the caller's
++    invalidation is then UNKNOWN); a bar outside the gap proves nothing.
+     """
+     _bound_page(request, page)
+     span = request.span
+@@ -399,11 +463,11 @@ def gap_invalidation(*, last_price: GapSeries, mark_price: GapSeries) -> Invalid
+     """CROSSED on any crossing; NOT_CROSSED only when both pages are COVERED and all bars False.
+ 
+     Both series are required, each with exactly one result per gap bar in open order, for the same
+-    symbol and gap; a missing, extra or reordered result is a ValueError, never NOT_CROSSED. The
+-    coverage of each series is derived here from its page by ``gap_coverage``, which refuses a page
+-    of another request; it is never read from a label. A decided result on a bar its page does not
+-    contain is a ValueError. A None, or a page that is MISSING or NOT_READY, is UNKNOWN; UNKNOWN is
+-    never read as NOT_CROSSED.
++    venue, symbol and gap; a missing, extra or reordered result is a ValueError, never NOT_CROSSED.
++    The coverage of each series is derived here from its page by ``gap_coverage``, which refuses a
++    page of another request; it is never read from a label. A decided result on a bar its page
++    does not contain is a ValueError. A None, or a page that is MISSING or NOT_READY, is UNKNOWN;
++    UNKNOWN is never read as NOT_CROSSED.
+     """
+     results: list[bool | None] = []
+     coverages: list[GapCoverage] = []
+@@ -415,6 +479,8 @@ def gap_invalidation(*, last_price: GapSeries, mark_price: GapSeries) -> Invalid
+         coverages.append(gap_coverage(series.request, series.page))
+         results.extend(_page_results(series.page, rows))
+     last, mark = last_price.request, mark_price.request
++    if last.venue != mark.venue:
++        raise ValueError("both series must be of the same venue")
+     if (last.symbol, last.start_ms, last.end_ms) != (mark.symbol, mark.start_ms, mark.end_ms):
+         raise ValueError("both series must be of the same symbol and gap")
+     if any(value is True for value in results):
+@@ -427,25 +493,69 @@ def gap_invalidation(*, last_price: GapSeries, mark_price: GapSeries) -> Invalid
+ 
+ @dataclass(frozen=True, slots=True)
+ class GapEvidence:
+-    """One plan's S13 gap evidence: the LAST_PRICE and MARK_PRICE series of its symbol's gap.
++    """One plan's S13 gap evidence: the LAST_PRICE and MARK_PRICE series of its instrument's gap.
+ 
+     A plain pair: ``restart_actions`` checks it and derives the plan's invalidation from its pages
+-    through ``gap_invalidation`` at the decision; nothing is trusted from its construction.
++    through ``gap_invalidation`` at the decision; nothing is trusted from its construction. Both
++    pages must have been read once every gap bar closed (``GapSpan.all_closed_exch_ms``): evidence
++    with a NOT_READY page is refused at the decision with a ValueError, never read as
++    INVALIDATED_IN_GAP, so the runtime waits and reads again. A plan whose gap was not read has no
++    evidence: None, which stays UNKNOWN.
+     """
+ 
+     last_price: GapSeries
+     mark_price: GapSeries
+ 
+ 
+-def _plan_invalidation(evidence: object, span: GapSpan) -> InvalidationState:
+-    """A plan's gap invalidation, derived from its evidence; None (gap not read) is UNKNOWN."""
++@dataclass(frozen=True, slots=True)
++class PlanGapInput:
++    """One unexpired pre-gap plan at S13: its instrument (venue and symbol) and its gap evidence.
++
++    ``evidence`` is the plan's ``GapEvidence``, or None when its gap was not read (NOT_NEEDED,
++    TOO_LONG, OVER_BUDGET, a venue other than Binance, or not read yet): None is UNKNOWN. A plain
++    record like ``GapEvidence``: ``restart_actions`` checks every field at the decision.
++    """
++
++    instrument: InstrumentKey
++    evidence: GapEvidence | None
++
++
++def _plan_input(value: object) -> tuple[InstrumentKey, object]:
++    """A plan's instrument, checked, and its evidence, checked later by ``_plan_invalidation``."""
++    if type(value) is not PlanGapInput:
++        raise TypeError("each plan maps to its PlanGapInput (instrument and evidence)")
++    return _instrument(value.instrument), value.evidence
++
++
++def _plan_invalidation(
++    instrument: InstrumentKey, evidence: object, span: GapSpan, status: GapReadStatus
++) -> InvalidationState:
++    """A plan's gap invalidation, derived from its evidence; None (gap not read) is UNKNOWN.
++
++    The evidence must be Binance evidence of the plan's own instrument, cover this window's gap
++    and have been read once every gap bar closed; anything else is refused. ``status`` is
++    ``_read_status`` of this window over the distinct instruments of all the evidence: when it is
++    not READ the gap could not be read within the bounds and the invalidation is UNKNOWN.
++    """
+     if evidence is None:
+         return InvalidationState.UNKNOWN
+     if type(evidence) is not GapEvidence:
+-        raise TypeError("each plan maps to its GapEvidence, or None when the gap was not read")
++        raise TypeError("a plan's evidence is a GapEvidence, or None when its gap was not read")
++    require_binance_segment(instrument.segment)
+     state = gap_invalidation(last_price=evidence.last_price, mark_price=evidence.mark_price)
+     if evidence.last_price.request.span != span:
+         raise ValueError("the gap evidence must cover this outage window's gap")
++    plan_row = (instrument.segment, instrument.symbol)
++    pair = (evidence.last_price, evidence.mark_price)
++    if any((series.request.venue, series.request.symbol) != plan_row for series in pair):
++        raise ValueError("the gap evidence must be of the plan's venue and symbol")
++    if any(gap_coverage(series.request, series.page) is GapCoverage.NOT_READY for series in pair):
++        raise ValueError(
++            "the gap evidence was read before every gap bar closed: "
++            "wait for GapSpan.all_closed_exch_ms and read it again"
++        )
++    if status is not GapReadStatus.READ:
++        return InvalidationState.UNKNOWN
+     return state
+ 
+ 
+@@ -466,21 +576,27 @@ class RestartActions:
+ 
+ 
+ def restart_actions(
+-    window: OutageWindow, plans: Mapping[str, GapEvidence | None], armings: Collection[str]
++    window: OutageWindow, plans: Mapping[str, PlanGapInput], armings: Collection[str]
+ ) -> RestartActions:
+     """Apply ``evaluate_plan_gap`` to every pre-gap plan and ``evaluate_arming`` to every arming.
+ 
+     The gap is ``gap_seconds(window)``, never a free number. ``plans`` maps each unexpired pre-gap
+-    plan id to its ``GapEvidence``, or to None when its gap was not read (NOT_NEEDED, TOO_LONG,
+-    OVER_BUDGET, or not read yet): None is UNKNOWN. The invalidation is derived here from the
+-    evidence by ``gap_invalidation``, and the evidence must cover this window's gap span; a bare
+-    InvalidationState is refused, so RELOADABLE is never reached without pages bound to the gap's
+-    requests. ``armings`` are the arm ids valid before the gap.
++    plan id to its ``PlanGapInput``: its instrument (venue and symbol) and its ``GapEvidence``, or
++    None when its gap was not read (NOT_NEEDED, TOO_LONG, OVER_BUDGET, a venue other than Binance):
++    None is UNKNOWN. The invalidation is derived here from the evidence by ``gap_invalidation``.
++    Evidence is refused (ValueError) when it is of another venue or symbol than its plan, when it
++    does not cover this window's gap, or when one of its pages is NOT_READY: the runtime must wait
++    for ``GapSpan.all_closed_exch_ms`` and read again before it decides, because a decision taken
++    earlier would turn every plan INVALIDATED_IN_GAP for good. The bounds hold here too:
++    ``_read_status`` of this window over the distinct instruments of the evidence must be READ, so
++    evidence of more than 40 instruments, or of a gap above the bar or weight bounds, leaves every
++    plan UNKNOWN. A bare InvalidationState is refused, so RELOADABLE is never reached without pages
++    bound to the gap's requests. ``armings`` are the arm ids valid before the gap.
+     """
+     gap_s = gap_seconds(window)
+     span = gap_span(window)
+     if not isinstance(plans, Mapping):
+-        raise TypeError("plans must map plan ids to their GapEvidence or None")
++        raise TypeError("plans must map plan ids to their PlanGapInput")
+     if isinstance(armings, str) or not isinstance(armings, Collection):
+         raise TypeError("armings must be a collection of arm ids")
+     arm_ids = list(armings)
+@@ -492,9 +608,12 @@ def restart_actions(
+     for plan_id in plans:
+         if type(plan_id) is not str or _PLAN_ID.fullmatch(plan_id) is None:
+             raise ValueError("plans must be keyed by plan ids")
++    rows = {plan_id: _plan_input(plans[plan_id]) for plan_id in plans}
++    evidence_rows = {instrument for instrument, evidence in rows.values() if evidence is not None}
++    status = _read_status(gap_s, span, len(evidence_rows))
+     plan_rows = tuple(
+-        (plan_id, evaluate_plan_gap(gap_s, _plan_invalidation(plans[plan_id], span)))
+-        for plan_id in sorted(plans)
++        (plan_id, evaluate_plan_gap(gap_s, _plan_invalidation(*rows[plan_id], span, status)))
++        for plan_id in sorted(rows)
+     )
+     arming = evaluate_arming(gap_s)
+     arming_rows = tuple((arm_id, arming) for arm_id in sorted(arm_ids))

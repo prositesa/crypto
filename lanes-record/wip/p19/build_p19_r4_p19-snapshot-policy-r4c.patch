@@ -646,3 +646,92 @@ index ec77be3d6..f5c0fc3f3 100644
 +    return DrillResult(
 +        verdict=verdict, urgent=verdict is DrillVerdict.FAIL, failures=tuple(failures)
 +    )
+diff --git a/tests/unit/domain/test_backup_model.py b/tests/unit/domain/test_backup_model.py
+index 98d2093bb..da634e2fd 100644
+--- a/tests/unit/domain/test_backup_model.py
++++ b/tests/unit/domain/test_backup_model.py
+@@ -1,16 +1,83 @@
+-"""FN27 retention protects verified snapshots and the newest of every kind."""
++"""FN27 retention protects verified snapshots and the newest of every kind.
+ 
++The store-recovery policy beside it (due rules, the snapshot attempt order, the S1 quick_check
++outcome, checkpoints, the SW-5 restore precondition and the monthly drill) is pure. Each control
++runs its subject on concrete inputs; a mutation test beside it rewrites the original source once
++(exact single match, outside pytest.raises), executes it in a fresh namespace and shows the same
++control RED. The controls take a module namespace, so the original module and every mutant build
++their own inputs; outcomes are compared by their enum value.
++"""
++
++import ast
+ from collections import Counter
++from collections.abc import Mapping
+ from dataclasses import FrozenInstanceError, replace
++from datetime import UTC, datetime, timedelta
++from types import MappingProxyType
++from typing import Any, Final
+ 
+ import pytest
+ 
++from tests.architecture.rules.clock import scan_host_clock
++from tests.conftest import PROJECT_ROOT
++from trader.config import default_registry
++from trader.config.deferred import DEFERRED_KEYS
++from trader.store.constants import CORE_DB_FILENAME, MARKET_DB_FILENAME
++from trader_domain import backup_model
+ from trader_domain.backup_model import (
+     KIND_LIMITS,
++    MARKET_CORRUPT_NAME,
++    PROPOSED_DAILY_SNAPSHOT_OFFSET_MS,
++    PROPOSED_IDLE_CHECKPOINT_MS,
++    PROPOSED_MARKET_QUICK_CHECK_BUDGET_MS,
++    PROPOSED_SNAPSHOT_INTERVAL_H,
++    AttemptRefusal,
++    AttemptState,
++    AttemptStep,
++    CheckpointAction,
++    CheckpointRoleError,
++    CheckpointTrigger,
++    CheckStatus,
++    CoreRunState,
++    CoreStartAction,
++    DrillFailure,
++    DrillResult,
++    DrillVerdict,
++    MarketStartAction,
++    MarketStartDecision,
++    PreActivationReason,
++    PreActivationRequest,
++    QuickCheckResult,
++    RestoreDecision,
++    RestoreRefusal,
+     RetentionPlan,
+     Snapshot,
++    SnapshotAttempt,
++    SnapshotAttemptError,
+     SnapshotKind,
++    StoreDatabase,
++    StoreRole,
++    advance_attempt,
++    checkpoint_action,
++    core_start_action,
++    daily_slot_utc_ms,
++    drill_due,
++    drill_result,
++    market_corrupt_name,
++    market_start_decision,
++    pre_activation_snapshot_complete,
++    restore_precondition,
+     retention_plan,
++    snapshot_due,
++    snapshot_from_attempt,
++)
++from trader_domain.notify_model import EventKind
++from trader_domain.release_model import (
++    ReleaseFacts,
++    ReleaseRefusalCode,
++    ReleaseRefusalError,
++    ReleaseState,
++    begin_activation,
+ )
+ 
+ 

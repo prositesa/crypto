@@ -9,7 +9,7 @@ L.append("# Claude 85437152 handover to Root/Codex 01a187fc (decision HANDOVER-A
 L.append(f"Written {now}. Claude stopped every workflow, Docker leg and background job when its weekly all-models usage reached 98%. "
          "Everything below passes to Root/Codex. Reuse every recorded check; re-run nothing without a changed input.\n")
 L.append("## 1. Native PAPER PRIMARY receiver (Phase 5, E2E path)\n")
-for k in ("primary_head", "primary_steps", "primary_legs", "primary_next", "revise5"):
+for k in ("primary_head", "primary_steps", "primary_legs", "primary_next", "revise5", "root_inputs_pending_in_design"):
     L.append(f"- {k}: {facts.get(k, '')}")
 L.append("- Leases passing to Root/Codex: src/trader/store/repos/paper.py, src/trader/store/repos/paper_risk.py, "
          "src/trader/risk/native_paper.py, src/trader/sys/service/paper_financial_source.py, paper_runtime.py, paper_service.py, "

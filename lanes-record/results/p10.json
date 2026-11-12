@@ -1120,6 +1120,90 @@
   ],
   "tests_rerun": "None. Under lesson 82 no test was run on this Windows host. The static pre-gate (_wf/claude-85437152/pregate.py --base 08155e44b9daa5b0e523e45d1a4b8381dc7ee8ae) is GREEN on HEAD f5f9e15fd228f4f7b1b98e24b8a4870b4ed66772 (3 changed .py files). Its affected set is [\"tests/architecture\", \"tests/unit/scanner/test_weis_waves.py\"]. The RED finding comes from tracing the code by hand against _Machine and needs confirming on the Linux focused leg. I also checked the r3c branch (b67732830): it registers weis_waves in L0_PLAN_FILES, and weis_waves.py has no PLN-1/2/3 violations by inspection (no forbidden import, clock or float)."
  },
+ "review:p10:r3:p10-bar-primitives-r3b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/scan_features.py",
+    "issue": "Line 2089: close_class is always taken from the raw CLV, even on a bar where W5-P04 says CLV_TR replaces it. The card (BATCH-5.md 6.4) reads: CLV_TR is \"used whenever |O - C_{t-1}| > 0.1 A\" (quarterly rolls, after maintenance, TradFi perpetuals after a closed session). The author's own golden shows the mismatch. In test_clv_tr_applies_only_above_a_tenth_of_an_atr_jump, the bar (103.01, 106, 103, 105) after C(t-1) = 102 has CLV 2/3, so MID, but CLV_TR 3/4, so HIGH; the product reports MID. In test_a_zero_range_bar_has_no_close_location, the bar (100, 100, 100, 100) after 102 has CLV_TR 0, so LOW, but the product gives close_class None. For TradFi perps this hits every session-open bar. The oracle (_classes/_w5_p04 in scan_reference.py) encodes the same choice, so the Linux product-vs-reference test cannot catch it. The choice is not documented as 'ours' either; the BarRanges docstring only ties close_class to clv.",
+    "fix": "Derive the close class from the effective close location: CLV_TR when |O - C(t-1)| > 0.1 ATRr, otherwise CLV, and None only when neither is defined (CANON E11). Alternatively, expose an explicit effective close_location and its class next to the raw clv and clv_tr. Restate the same rule in reference_bar_primitives from the card text. Add goldens for both bars above, with expected classes HIGH and LOW. List the mutation 'close class from raw CLV on a jump bar' with its exact node ids."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/scan_features.py",
+    "issue": "Line 1643: _series_head returns bars[:count]. The old donchian_break built a list, which worked for any Sequence. collections.deque is registered as a MutableSequence and mypy accepts it as a Sequence[Candle], but slicing a deque raises TypeError. regime_v1 keeps its bars in a deque[Candle] (line 448), which is the natural future S5 or primitives feed. So both donchian_break and bar_primitives now fail on a type-valid input that used to work.",
+    "fix": "Build the head during the single pass (append to a list or tuple, or use tuple(itertools.islice(bars, count))) instead of slicing. Add a test that passes a deque, giving the same token and primitives as the list input."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/scan_vocab.py",
+    "issue": "Line 248: BarState repeats the existing FeatureState vocabulary (scan_vocab.py around line 191) but spells warm-up differently: INSUFFICIENT instead of FeatureState.INSUFFICIENT_DATA. PLAN SP-8 says 'INSUFFICIENT_DATA never raises a score', so a later consumer or property bound to FeatureState will not recognise BarState.INSUFFICIENT. This goes against golden rule 8 (reuse, do not repeat).",
+    "fix": "Reuse FeatureState and append the hygiene-void member to it (append-only is allowed), or record in the docstring why a separate state set is needed and keep the existing spelling INSUFFICIENT_DATA. Pin the result in test_scan_vocab.py."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/scan_features.py",
+    "issue": "Lines 1720 and 2141: the state is OK from 22 clean bars, so ATRr can come from as few as 21 bars. Below 151 clean bars, ATRr depends on where the caller's input starts. The record does not say how many bars the ATR used; risk_stats.AtrEstimate.bars does report it. The ATR_WINDOW_BARS docstring says the value is the same 'whatever older history it holds', which is true only from 151 clean bars. A live caller that passes a short ring and a backtest that reads the whole store can therefore get different ATRr values, and classes at their edges can flip.",
+    "fix": "Expose atr_bars (the count of bars used) in CandleClasses or BarPrimitives. Correct the docstring to say the value is input-independent only from ATR_WINDOW_BARS + 1 clean bars, and state that callers must pass at least that many bars for live/backtest parity. Add a test in which two inputs of different lengths with at least 151 clean bars give the same ATRr, and two with fewer give different values that are flagged by atr_bars."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/scan_features.py",
+    "issue": "Line 2007: sizes and shapes become None whenever BREF == 0, even when ATRr > 0. Only the BREF-relative classes are degenerate there (SMALL, LONG, XLONG). DOJI is still well defined (B = 0 and R >= 0.3 ATRr; a classic zero-body doji), and so are UMBRELLA and INV_UMBRELLA, which compare against ATRr. On illiquid or coarse-tick symbols whose median body is 0, real dojis and umbrellas disappear from the DATA.",
+    "fix": "Void only the classes that use BREF as a scale when BREF == 0, and keep DOJI and the shapes whenever ATRr > 0. Otherwise, document the loss explicitly and pin it with a golden where BREF = 0, B = 0 and R >= 0.3 ATRr."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/scan_features.py",
+    "issue": "Line 2093: Candle validation does not enforce taker_buy_volume <= volume. A corrupt kline therefore gives taker_net > 1, an impossible imbalance, and it is reported as EXACT DATA. The VSA-P0 condition asks for quote/base/trade-count checks before these values are used.",
+    "fix": "Return None, or a hygiene flag, when taker_buy_volume > volume. Add a test for that case beside the zero-volume test."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/scanner/test_bar_primitives.py",
+    "issue": "The mutation list in the module docstring says 'every case of test_rng_pct_edges' instead of exact node ids, but the task asks for the exact node ids that must fail.",
+    "fix": "List test_rng_pct_edges[at-0.2], [above-0.2], [ties], [at-0.8] and [below-0.8] explicitly. Add the close-class/CLV_TR mutation from the MAJOR finding."
+   }
+  ],
+  "tests_rerun": "No tests were run on this Windows host (lesson 82). Static pre-gate only, on the reviewed head 119c4d64b (merge-base 08155e44b, 6 changed .py files): `C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 08155e44b9daa5b0e523e45d1a4b8381dc7ee8ae` printed 'PREGATE GREEN (static)'. The affected set it printed, which is the Linux focused legs, is PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/scanner\"]. Every added or touched test stays UNRUN-PENDING-LINUX. I checked the goldens and the product/oracle equivalence by hand against the source; I found no expected RED. The review worktree is still clean at 119c4d64b."
+ },
+ "review:p10:r3:p10-swing-pivots-r3c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/swing_pivots.py",
+    "issue": "The slice says 'Pin the initial-direction reading', but no test checks the tie rule in _Zigzag._open (lines 361-366: when both opening candidates pass at one bar, the earlier one wins, and HIGH wins when both are on the same bar). Every hand golden has only one passing candidate: GOLDEN at bar 15 (LOW only), WARM_ROWS at bar 13 (HIGH only), PHANTOM_ROWS at bar 14 (HIGH only). The generated walks never tell the rules apart. Their legs move by at least 3 half-units per bar with wicks of at most 3, so lows never fall in an up leg and highs never rise in a down leg. That puts the earlier candidate of any both-pass case on the run's FIRST bar, which is never published, and then 'earlier wins', 'HIGH always wins', 'LOW always wins' and 'later wins' all publish the same pivots. The reference (swing_reference._opening, 'high <= low') restates the same rule, so product == reference cannot catch a change either. A mutant that replaces 'high.extreme.open_time_ms <= low.extreme.open_time_ms' with True, False or '>=' survives the whole file. The author's summary presents this rule as pinned.",
+    "fix": "Add hand goldens where both opening candidates pass at the same bar t: (a) the earlier candidate is NOT on the run's first bar (for example a first bar sitting inside both later extremes), with exact expected publications showing the earlier pivot first and the other following at t; (b) both extremes on one bar after the first (an outside bar that holds the run's highest high and lowest low), with the expected pivots pinned. List these node ids under a new mutation entry for flipping the tie rule. Do not run it on Windows."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/swing_pivots.py",
+    "issue": "Two docstring claims about the opening and the turn are inaccurate. First, lines 35-37 say that when both candidates pass, the other 'then follows by the turn above'. That is false when both are on ONE bar h: _turn(high) seeks the LOW only among bars after h, so the LOW at h can never follow. Second, lines 30-32 call a same-bar turn 'the literal \"first later bar\"' of the new pivot. When the ATR falls between bars, an earlier bar t' between m and t can already meet H_t' >= L_m + k x ATR_t'. That LOW is still confirmed only at t, because its leg did not exist before the HIGH was confirmed.",
+    "fix": "Reword both passages: with one bar holding both, the LOW of that bar is dropped and only a later low can follow; a same-bar turn is confirmed at the HIGH's confirm bar, the earliest bar its leg exists."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/swing_pivots.py",
+    "issue": "The SwingEngine docstring (lines 482-483) claims the memory holds 'the bars after each running extreme (a pull-back's length), never the whole history'. That is false in three cases, and all three keep every bar of the run: (1) until the opening resolves, both opening candidates keep after-lists; (2) an unconfirmed leg in a range narrower than k x ATR (MAJOR, k = 6, on a quiet series) keeps its after-list; (3) a zero-ATR run (flat price, ATR <= 0) keeps everything, and the opening never resolves. Memory then grows without bound for a streaming L0 engine.",
+    "fix": "Correct the docstring to state the actual bound. Alternatively keep only what _turn and the same-bar test need, for example the earliest opposite extreme since the running extreme plus the suffix extreme after it, and keep the product == reference oracle unchanged."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/scanner/test_swing_pivots.py",
+    "issue": "Some listed mutation nodes fail only for some ways of writing the mutant. (a) Mutation 3, ATR excluding bar t: ::test_the_engine_atr_is_wilder_atr_at_every_bar fails only if the mutant also changes engine.atr; a mutant that only passes the previous reading to the tracker leaves it GREEN. (b) Mutation 5, tol dropped: ::test_golden_trend_is_unknown_until_two_highs_and_two_lows_then_mixed fails only if the reported tol changes; with tol 0 in the comparisons alone, the golden stays MIXED. (c) Mutation 1, variant 'drop the not leg.after guard': this touches Mode A only, so ::test_fractal_golden[N3]/[N2] fail only under the 'stamp confirm = pivot bar' variant. Under the guard drop, the Mode A nodes fail by an IndexError in _turn, not by an assertion.",
+    "fix": "State the exact mutant text for each listed mutation and keep only the node ids that fail for that text. For the guard-drop mutant, note that it fails by an error, or define it so that _turn stays reachable."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/swing_pivots.py",
+    "issue": "Contract looseness at the public entry points. alignment() checks only spec.degree, so it accepts MINOR/INTERMEDIATE/MAJOR readings with mixed confirm_price (EXTREME and CLOSE), which are readings of different primitives. SwingPivot has no validation and is publicly constructible, so trend_state() accepts fabricated pivots. Such a pivot can have a non-positive atr, or prices outside the Candle bounds; outside those bounds _EXACT raises decimal.Inexact, which is not the documented ValueError or TypeError.",
+    "fix": "In alignment(), require the three specs to share mode and confirm_price, and document it. Either validate SwingPivot fields in __post_init__ (finite Decimal within the Candle bounds, atr > 0, confirm >= pivot time, run_open <= pivot time), or document that trend_state accepts only engine-published records."
+   }
+  ],
+  "tests_rerun": "No test was run on this Windows host (lesson 82); every test stays UNRUN-PENDING-LINUX. I reviewed the tests by reading them against the source, and checked every hand golden by hand: the 32-bar GOLDEN confirm bars, prominences 4, 4.2 and 5, final state MIXED with tol 2.5; the exact k x ATR edges at bars 19 and 25; the equal high; the outside bar (ATR 153/14); WIDE_18 (151/14); WARM_ROWS (180/14); PHANTOM_ROWS; FRACTAL_ROWS for N 3 and 2; the N 7 edges; and the tol-edge table. I found no expected value that would be RED. Static pre-gate only: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 08155e44b9daa5b0e523e45d1a4b8381dc7ee8ae on HEAD b67732830ace4cccd572eea8c5d8532236e478c1 gave PREGATE GREEN (static), exit 0; PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/scanner/test_swing_pivots.py\"]. Scope: only the 5 slice files changed (owned: plans_static.py and test_plans_static.py, additions only; new: swing_pivots.py, test_swing_pivots.py, oracles/swing_reference.py). support.py was not touched, no FLOAT_FILES, allow-list or rule changed, and the commit carries the Co-Authored-By trailer."
+ },
  "fix:p10:r3:p10-weis-waves-r3d": {
   "branch": "claude/p10-weis-waves-r3d",
   "head_sha": "3b628f95563d79d18f74d8f69bf5de8e71b90006",

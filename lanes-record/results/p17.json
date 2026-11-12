@@ -1109,5 +1109,77 @@
   "pregate": "GREEN (static). Base 5ec1d60eb, merge-base 5ec1d60eb, HEAD 9a3f1dc15, 2 changed .py files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_portal_markets.py\"]. The focused leg it prints was NOT run (Docker/Linux is for the coordinator): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_portal_markets.py (and the matching leg B and router legs).",
   "summary": "Added a new pure L0 module, C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_852eb7f1-085-11/src/trader_domain/portal_markets.py. It does the FN5 display arithmetic for the Markets list and the Trade read page: no I/O, no clock, no config, all times are ms inputs. It uses the Phase 3 contracts unchanged.\n\n- funding_countdown(tick, family, now_ms) returns a FundingCountdown with remaining_ms = T - now, where T is MarkPriceTick.next_funding_ms (the NEXT funding time). It never uses a fixed 8 h interval.\n  - UNKNOWN when T == 0 (NO_FUNDING_TIME), when T is at or before now (FUNDING_TIME_REACHED), or when the family is unknown (FAMILY_UNKNOWN).\n  - NOT_APPLICABLE (DELIVERY_CONTRACT) for a delivery family, whatever T says.\n- delivery_chip(record, now_ms) is true for delivery_ms - 48 h <= now < delivery_ms (48 h before delivery included, delivery itself excluded). It applies to delivery families only, so the live-perpetual sentinel 4133404800000 and a SETTLING perpetual's settlement time never show it.\n- spread_bps(top: BookTopView) returns 20000 x (ask - bid) / (ask + bid), the same definition as BookTop.spread_bps and risk_inputs, computed on exact rationals with no float.\n  - A result with a finite decimal form is exact; any other is rounded once, ROUND_HALF_EVEN, to at least portal_view.CALCULATION_PRECISION digits.\n  - A zero price or quantity gives ZERO_TOP, and a crossed or locked top gives CROSSED_TOP, never a number.\n- group_book(view, step, levels=20) puts bids in floor buckets and asks in ceil buckets with exact Decimal sums, at most 20 per side, best first.\n  - A bucket that reaches past the view's frontier is left out. Complete flags hold only when the source side is complete and was not cut.\n  - A crossed or locked input view is refused as CROSSED_VIEW. A malformed view, a non-positive step, or levels outside 1..20 raises.\n  - GroupedBook itself refuses a crossed or locked top or more than 20 levels.\n- CHART_TIMEFRAMES lists the 8 timeframes explicitly and equals tuple(Timeframe).\n- EligibilityChip is a closed enum of the 7 plan chips, in plan order.\n  - Three chips are derived: delivery within 48 h; session closed, from SessionState or TradingSchedule.state_at, so a NONE group, an ambiguous or foreign schedule, or no source gives no chip; and listing cooldown, active while now < onboard_ms + cooldown_ms, which ends at the same instant the risk engine admits an entry.\n  - The other four come from explicit CallerChipFacts native bools: volume floor and brain (owned by P10 scan.top), reduce-only and locked-for-you (owned by FN6). No source is invented for them.\n  - No display text; ages are left to portal_view.AgeState, with no new staleness rule.\n\nTests are in C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_852eb7f1-085-11/tests/unit/domain/test_portal_markets.py.\n- Book views come from the real LocalOrderBook seeded with a DepthSnapshot, so every frontier is the producer's own. The one hand-built view is a crossed view, marked as data only.\n- Funding goldens: the captured 16:00 T gives 28,443,000 ms, and a 4 h symbol's 12:00 T gives 14,043,000 ms (off the 8 h grid).\n- The non-terminating spread golden is checked against an independent 80-digit Decimal result and against the Phase 3 BookTop float value.\n- Lesson-81 controls each run on the real module and on a source mutant, which is loaded from tmp_path through importlib's standard source-file loader (no exec, no noqa comments). The 9 faults:\n  1. a fixed 8 h countdown\n  2. asks grouped by floor\n  3. 21 levels returned\n  4. spread through float\n  5. delivery chip at 49 h\n  6. frontier ignored\n  7. family check dropped\n  8. cooldown boundary at <=\n  9. a timeframe dropped\n\nCommitted as 9a3f1dc15 with explicit paths and the required trailer, and pushed. No pull request was opened, and claude/p17-lane was not touched.",
   "blockers": []
+ },
+ "review:p17:r3:p17-watch-leases-r3b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_watch_leases.py",
+    "issue": "The plan's FN1 test 'held symbols stay' is only satisfied by how the inputs are generated. OTHER_OWNERS (HELD, PLANNED) are drawn only for unwatch and renew, never for watch. So in replay(), `assert not released & set(OTHER_OWNERS)` already follows from `released <= granted`. The case the module docstring itself describes has no row: the portal leases a symbol that another owner also pins, and its release must drop only the portal pin. The commit message says the property shows 'other owners' pins never released'; that overstates what is tested.",
+    "fix": "Say in the test docstring and the commit/HANDOFF evidence that this assertion holds by construction. Record the plan test 'held symbols stay' as still open for the FN1 adapter test against WatchControl (P10 OP4). That test must also show that a portal release drops only the (PIN_USER, 'portal') pin, never the book.watch_symbols PIN_USER pin. Optionally add a kernel row where the portal watches a symbol another owner also pins, proving the kernel treats it as an ordinary portal lease."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_watch_leases.py",
+    "issue": "Module docstring lines 16-18 say held/planned symbols 'never enter this book, so no decision can ever list them in ``released``'. Read about symbols, this is false: market.watch on a symbol that is also PIN_HELD is GRANTED and later appears in `released`. The next sentence admits this. The test pins the inaccurate sentence word for word (test_the_module_states_that_held_and_planned_symbols_belong_to_other_owners).",
+    "fix": "Restate the rule in terms of pins: the PIN_HELD and PIN_PLAN pins never enter the book, and a release names only a portal lease, which the adapter turns into the removal of the (PIN_USER, 'portal') pin alone. Update the docstring pin test to match."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_watch_leases.py",
+    "issue": "One WatchDecision can both release and grant the same symbol. Example: watch A at 0, then watch A at 60000. The lease lapses at 60000, so the result is GRANTED with released == (A,). The docstring tells the adapter to apply released before the grant, so it would unpin A and pin it again. That costs WatchControl churn (hot.max_adds_per_s) and an unsubscribe/re-plan, for no change in state. No fixed check covers this case; only the property reaches it, and the model agrees with the module.",
+    "fix": "Document that the adapter cancels out a symbol that is in `released` and is also the GRANTED symbol (or report that case as a renewal). Add an explicit boundary row for it in check_lease_lapses_at_its_boundary or check_renewal_extends."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_watch_leases.py",
+    "issue": "Lesson 62: _refuses_value accepts any ValueError. In check_clock_regression_refused the `leased` book (A expires 65000, as_of 5000) is also refused at now 4999 by the book's live-window ceiling (65000 > 4999+60000). With the regression guard removed, those three rows still pass. Only the empty-book rows prove the guard; the NO_REGRESSION_GUARD mutant bites only through them.",
+    "fix": "Add a leased book whose leases fit the earlier window: grant at 1000, expire to 5000, then try now 4999. Only the regression guard can refuse that. Or match the guard's specific message ('clock ran backwards') for the regression rows."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_watch_leases.py",
+    "issue": "MAX_POLICY_SYMBOLS docstring (lines 52-53) claims 'the portal never leases more symbols than a WatchControl book set can hold'. The P10 PLAN (line 959) keeps a diff LocalBook only for PIN_HELD and PIN_PLAN, at most book.max_symbols, so PIN_USER portal symbols do not take that bound. And 100 is only the key's static ceiling (default 25, 40 after P10), not the configured value.",
+    "fix": "Reword it as an engineering ceiling taken from the upper bound of book.max_symbols (MI 3.3), without claiming WatchControl capacity."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_watch_leases.py",
+    "issue": "GRANTED does not mean WatchControl pinned the symbol. If WatchControl.watch(symbol, PIN_USER, 'portal') refuses (not listed, not TRADING, churn budget), the returned book already holds the lease and counts it toward max_symbols. The docstring gives the adapter no rollback path for this.",
+    "fix": "Document the adapter path: apply `released`; then, if WatchControl refuses, revert the grant with unwatch(decision.book, symbol). Add a test that unwatch right after GRANTED gives back the advanced book of the same decision."
+   }
+  ],
+  "tests_rerun": "Following lesson 82, I ran no tests on this Windows host. I checked the tests by reading them against the source. The static pre-gate (_wf/claude-85437152/pregate.py, --base 5ec1d60eb) is GREEN on d155ace2c. Its affected set is tests/architecture plus tests/unit/domain/test_portal_watch_leases.py. A substring count with no code execution found every mutant anchor exactly once in the source, with LF line endings. I traced each fault by hand to its first failing assertion; each fails with AssertionError, not ValueError. The diff touches only the 2 owned files, and no sibling r3 branch overlaps them. All tests remain UNRUN-PENDING-LINUX."
+ },
+ "review:p17:r3:p17-candle-reads-r3a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/portal_candle_reads.py",
+    "issue": "The page cache can serve a page that is still changing, with no limit on how old it gets. CandlePageKey allows before_ms=None, which MarketCandlesRequest documents as 'the newest page'. The module docstring tells the handler to call insert after every FETCH, and nothing in insert, lookup or plan_candle_read excludes a page that is still open. Concrete case: a symbol the CandleStore does not cover (not watched, or the third symbol refused by market.watch) with key (BTCUSDT, 1m, None, 500). The first read is FETCH and the handler inserts the page. Every later read of that key gets SERVE_CACHE with the same bars, including the bar that was still forming, until the key is evicted from the LRU. The chart is frozen with no age bound. A page whose before_ms falls inside the current bar has the same problem. The tests only cache keys with before_ms 0, 1 and n, so this never shows.",
+    "fix": "Make the kernel refuse to cache a page that can still change. Options: insert refuses (or plan_candle_read never answers SERVE_CACHE for) a key with before_ms None; better, plan_candle_read and insert take an explicit page_closed / cacheable bool from the handler (the same pattern as store_covers), and only a page whose bars are all closed is inserted or served from the cache. State this rule in the module docstring. Add a lesson-81 control (a newest-page key is never served from the cache) with a fault that drops the guard."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_candle_reads.py",
+    "issue": "Every path, including SERVE_STORE and SERVE_CACHE, raises ValueError when now_ms is below the last admitted charge. The docstring never says which clock now_ms must come from. If the handler passes wall-clock UTC ms and the host clock steps back (an NTP correction), every market.candles read fails until the clock passes the last charge, including pages the CandleStore covers.",
+    "fix": "Say in the docstring (and later in the FN1 handler) that now_ms comes from Clock.monotonic, not wall-clock UTC. Or keep the regression refusal only on the cap path (admit) and leave store-covered reads unaffected; the brief requires the refusal only for admission."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_candle_reads.py",
+    "issue": "The handler contract around the immutable cap state is not written down. (1) Two concurrent market.candles reads that both start from the same ChartCapState and each adopt their own Fetch.cap lose one charge (last writer wins), so the per-window property no longer holds in the product. (2) When the DATA-lane WeightBudget refuses a FETCH with BudgetRefusal, or the REST call fails, the docstring does not say whether the handler keeps the charged cap state (conservative) or rolls it back.",
+    "fix": "Add two sentences to the docstring. The handler serializes plan_candle_read and the adoption of Fetch.cap under one owner (or uses a compare-and-swap on the state it read). A Fetch.cap is kept even when the DATA lane refuses or the request fails, so the sub-cap never under-counts."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_candle_reads.py",
+    "issue": "The new file imports Hypothesis. tests/unit/scaffold/test_hypothesis.py finds every such file through rglob (it reads files by path, not through imports) and runs its hypothesis-marked tests under seeds 1 and 2. So test_no_sliding_window_ever_exceeds_the_cap is now part of that scaffold run. The pre-gate's import-graph affected set (tests/architecture plus this file) does not include the scaffold test, so the focused leg the pre-gate prints never runs this file under the fixed seeds. By reading, the property is seed-independent, but this is the 'file another test reads by path' blind spot.",
+    "fix": "Add tests/unit/scaffold/test_hypothesis.py to this piece's focused Linux leg. Per the META RULE, consider teaching pregate.py to add the scaffold test whenever a changed or added test file imports Hypothesis."
+   }
+  ],
+  "tests_rerun": "No test was run (lesson 82, Windows host). The static pre-gate (_wf/claude-85437152/pregate.py --base 5ec1d60eba4402bd225eb609db894159f6012de3) is GREEN on 369c28381afb910179b7439ed804daff9001ed80: 2 changed .py files, PREGATE-AFFECTED tests/architecture and tests/unit/domain/test_portal_candle_reads.py. A static text count confirms all 16 fault anchors occur exactly once in the source (LF line endings in the index and working tree). Reading the tests against the source: each of the 15 checks should pass on the real module and on the unchanged copy, and each of the 17 FAULTS rows should fail its check with an AssertionError; ValueError is converted by _admit where that matters. The 4 required faults are present: cap removed, window never frees, constant weight 1, LRU evicts the most recent key. The diff touches only the 2 owned new files; admin_wire.py and portal_rows.py are untouched; there are no noqa or exec calls. All tests remain UNRUN-PENDING-LINUX."
  }
 }

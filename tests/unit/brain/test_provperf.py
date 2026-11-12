@@ -11,6 +11,7 @@ concrete journal and is shown RED on one in-memory mutant of ``provperf.py`` or 
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import sys
 from dataclasses import dataclass, replace
@@ -54,11 +55,13 @@ from trader_domain.brain_records import (
     BrainAdminRecord,
     CheckStatus,
     CycleStartedRecord,
+    DisabledReason,
     ForecastCall,
     OutcomeLabelRecord,
     PredictionRecord,
     ProviderBookState,
     ProviderStateRecord,
+    SwitchReason,
 )
 from trader_domain.brain_scoring import ScoreCell, wilson_interval
 from trader_domain.brain_targets import DirectionLabel, LabelStatus, VoidReason
@@ -107,9 +110,23 @@ NEWCOMER: Final = 20
 RESTED: Final = 3
 """The cycle starts after cycle 24 that leave B out (cycles 25-27): one start in four names B,
 the shape of a 3600 s cadence ramp against a 15-minute cycle."""
+LAST: Final = 2 * FLOOR_CYCLES - 1
+"""The last cycle of the 50-cycle journals (``successor`` and ``core_stopped``)."""
+ACCOUNT_2: Final = "acc_01JABCDEFGHJKMNPQRSTVWXYZ2"
+"""A second account of B, added and never activated."""
+ENROLLED_NS: Final = boundary(0) * NS_PER_MS - 100
+"""Before cycle 0: B's account is added and activated, and its canary passes."""
+STOP_NS: Final = boundary(FLOOR_CYCLES) * NS_PER_MS - 1
+"""Just before the start of cycle 25: core journals B's row."""
+START_DELAY_MS: Final = 20_000
+"""How long after its boundary a start is journaled where a check says so: the default
+``ai.early.cycle_offset_s``. ``cycle.py`` journals a start at the pack's ``as_of_exch_ms``, at or
+after the boundary plus that offset."""
 SETTINGS_BEFORE: Final = hashlib.sha256(b"settings before").hexdigest()
 SETTINGS_AFTER: Final = hashlib.sha256(b"settings after").hexdigest()
 SOURCE_PATH: Final = Path(provperf.__file__)
+RUNTIME_PATH: Final = SOURCE_PATH.with_name("runtime.py")
+BRAIN_ADMIN_PATH: Final = SOURCE_PATH.parents[2] / "sys" / "service" / "brain_admin.py"
 SOURCE: Final = SOURCE_PATH.read_text(encoding="utf-8")
 SCORES_SOURCE: Final = Path(scores.__file__).read_text(encoding="utf-8")
 SCORES_IMPORT: Final = "from trader.agent.brain.scores import "
@@ -156,13 +173,15 @@ class Brain:
 
 @dataclass(frozen=True)
 class Cycle:
-    """One cycle: its brains, the pack's regime statistics of both symbols, and failed BULL
-    calls of round 1 about BTCUSDT."""
+    """One cycle: its brains, the pack's regime statistics of both symbols, failed BULL calls of
+    round 1 about BTCUSDT, and how long after its boundary its start is journaled (``started_ms``;
+    only the start record moves: the view cuts calls by the boundary and labels by ``ready_ms``)."""
 
     brains: tuple[Brain, ...]
     stats: tuple[str, str] = UP_NORMAL
     regime: RegimeBucket = RegimeBucket.UP_NORMAL
     advisors: tuple[Brain, ...] = ()
+    started_ms: int = 0
 
 
 @dataclass(frozen=True)
@@ -349,7 +368,8 @@ def switch(provider: ProviderId, verb: AdminVerb, at_utc_ns: int) -> BrainAdminR
 
 
 def out_of_quota(provider: ProviderId, at_utc_ns: int, until_utc_ns: int) -> ProviderStateRecord:
-    """``provider``'s account hits its subscription quota until ``until_utc_ns``."""
+    """``provider``'s account, OK until then, hits its subscription quota until
+    ``until_utc_ns``."""
     return ProviderStateRecord(
         at_utc_ns=at_utc_ns,
         provider_id=provider,
@@ -361,6 +381,72 @@ def out_of_quota(provider: ProviderId, at_utc_ns: int, until_utc_ns: int) -> Pro
         cause=None,
         consecutive_faults=0,
     )
+
+
+def account_act(verb: AdminVerb, account: str, at_utc_ns: int) -> BrainAdminRecord:
+    """The user's ``brain.account.add`` or ``brain.account.activate`` of B's ``account``, as
+    ``brain_admin`` journals it: an add names the terms shown, an activation its switch reason."""
+    return BrainAdminRecord(
+        at_utc_ns=at_utc_ns,
+        verb=verb,
+        actor="HUMAN",
+        device_id="phone-1",
+        provider_id=B,
+        account_id=account,
+        before_sha256=SETTINGS_BEFORE,
+        after_sha256=SETTINGS_AFTER,
+        terms_status=TermsStatus.ALLOWED if verb is AdminVerb.ACCOUNT_ADD else None,
+        switch_reason=SwitchReason.OTHER if verb is AdminVerb.ACCOUNT_ACTIVATE else None,
+        code_chars=None,
+    )
+
+
+CAUSES: Final = {
+    ProviderBookState.DISABLED: BrainReason.ACCOUNT_BLOCKED,
+    ProviderBookState.SIGN_IN_NEEDED: BrainReason.NOT_SIGNED_IN,
+}
+"""The result reason after which ``runtime._state`` journals the state."""
+
+
+def moved(
+    account: str | None,
+    previous: ProviderBookState | None,
+    state: ProviderBookState,
+    at_utc_ns: int,
+) -> ProviderStateRecord:
+    """B's row of ``account`` (None: provider-level) from ``previous`` to ``state``, as
+    ``runtime._set_state`` journals it; DISABLED after ACCOUNT_BLOCKED names BLOCKED."""
+    return ProviderStateRecord(
+        at_utc_ns=at_utc_ns,
+        provider_id=B,
+        account_id=account,
+        previous=previous,
+        state=state,
+        until_utc_ns=None,
+        disabled_reason=DisabledReason.BLOCKED if state is ProviderBookState.DISABLED else None,
+        cause=CAUSES.get(state),
+        consecutive_faults=0,
+    )
+
+
+def enrolled(*, second: bool = False) -> tuple[JournalRecord, ...]:
+    """Before cycle 0: the user adds B's account (``brain_admin`` journals NEW) and activates it,
+    and its canary passes (CHECKING, then OK). ``second``: the user also adds a second account,
+    never activated (NEW)."""
+    at = ENROLLED_NS
+    records: list[JournalRecord] = [
+        account_act(AdminVerb.ACCOUNT_ADD, ACCOUNT, at),
+        moved(ACCOUNT, None, ProviderBookState.NEW, at + 1),
+        account_act(AdminVerb.ACCOUNT_ACTIVATE, ACCOUNT, at + 2),
+        moved(ACCOUNT, ProviderBookState.NEW, ProviderBookState.CHECKING, at + 3),
+        moved(ACCOUNT, ProviderBookState.CHECKING, ProviderBookState.OK, at + 4),
+    ]
+    if second:
+        records += [
+            account_act(AdminVerb.ACCOUNT_ADD, ACCOUNT_2, at + 5),
+            moved(ACCOUNT_2, None, ProviderBookState.NEW, at + 6),
+        ]
+    return tuple(records)
 
 
 def label_of(index: int, prediction: PredictionRecord, row: Row) -> OutcomeLabelRecord:
@@ -439,7 +525,7 @@ def journal(*cycles: Cycle, extra: Sequence[JournalRecord] = ()) -> Journal:
         packs[pack.content_sha256()] = pack
         records.append(
             CycleStartedRecord(
-                at_utc_ns=boundary(index) * NS_PER_MS,
+                at_utc_ns=(boundary(index) + cycle.started_ms) * NS_PER_MS,
                 cycle_id=cycle_id_of(boundary(index)),
                 boundary_exch_ms=boundary(index),
                 pack_sha256=pack.content_sha256(),
@@ -523,15 +609,9 @@ def near_tie() -> Journal:
     return journal(*cycles)
 
 
-@cache
-def successor(rival: Callable[[OutcomeClass], Row] = lean, *, stays: bool = False) -> Journal:
-    """50 cycles: A puts 60% on every outcome, on CLI 2 in the first 25 cycles and on CLI 3 in the
-    last 25 (C32: a new cell); B forecasts ``rival`` rows (by default it leans UP) beside A2. When
-    A3 comes, the user has switched B off (a ``brain.provider.disable`` journaled just before the
-    start of cycle 25) and B is no longer asked (the newest cycle starts name A only), or,
-    ``stays``, B stays enabled, is still asked and every call of B times out. A2 has one UP cycle
-    more than A3 (13 against 12), so the larger mean skill of the two."""
-    off = switch(B, AdminVerb.PROVIDER_DISABLE, boundary(FLOOR_CYCLES) * NS_PER_MS - 1)
+def successor_cycles(rival: Callable[[OutcomeClass], Row], *, stays: bool) -> list[Cycle]:
+    """The 50 cycles of ``successor``: B forecasts ``rival`` rows beside A2 in cycles 0-24 and,
+    from cycle 25, is no longer asked or, ``stays``, is asked and every call of B times out."""
     cycles: list[Cycle] = []
     for index, outcome in enumerate(outcomes(2 * FLOOR_CYCLES)):
         brains: tuple[Brain, ...]
@@ -547,7 +627,62 @@ def successor(rival: Callable[[OutcomeClass], Row] = lean, *, stays: bool = Fals
                 *((failing,) if stays else ()),
             )
         cycles.append(Cycle(brains))
-    return journal(*cycles, extra=() if stays else (off,))
+    return cycles
+
+
+@cache
+def successor(rival: Callable[[OutcomeClass], Row] = lean, *, stays: bool = False) -> Journal:
+    """50 cycles: A puts 60% on every outcome, on CLI 2 in the first 25 cycles and on CLI 3 in the
+    last 25 (C32: a new cell); B forecasts ``rival`` rows (by default it leans UP) beside A2. When
+    A3 comes, the user has switched B off (a ``brain.provider.disable`` journaled just before the
+    start of cycle 25) and B is no longer asked (the newest cycle starts name A only), or,
+    ``stays``, B stays enabled, is still asked and every call of B times out. A2 has one UP cycle
+    more than A3 (13 against 12), so the larger mean skill of the two."""
+    off = switch(B, AdminVerb.PROVIDER_DISABLE, boundary(FLOOR_CYCLES) * NS_PER_MS - 1)
+    return journal(*successor_cycles(rival, stays=stays), extra=() if stays else (off,))
+
+
+@cache
+def core_stopped(
+    state: ProviderBookState = ProviderBookState.DISABLED, account: str | None = ACCOUNT
+) -> Journal:
+    """``successor(sure)``, but core stops B instead of the user (the r4c rereview's case): B's
+    account is enrolled before cycle 0 and, just before the start of cycle 25, core journals B's
+    row ``state`` (DISABLED with BLOCKED after ACCOUNT_BLOCKED, SIGN_IN_NEEDED after
+    NOT_SIGNED_IN, as ``runtime._state`` writes them) for ``account``: the account in effect,
+    ``ACCOUNT_2`` (a second account, added and never activated) or None (a provider-level row).
+    B is never switched off; the starts of cycles 25-49 name A only."""
+    previous: ProviderBookState | None = None
+    if account == ACCOUNT:
+        previous = ProviderBookState.OK
+    elif account == ACCOUNT_2:
+        previous = ProviderBookState.NEW
+    stop = moved(account, previous, state, STOP_NS)
+    extra = (*enrolled(second=account == ACCOUNT_2), stop)
+    return journal(*successor_cycles(sure, stays=False), extra=extra)
+
+
+@cache
+def re_enabled() -> Journal:
+    """``core_stopped()``, and the user switches B off in cycle 26 and on again just before the
+    start of cycle 49. No row follows core's stop: ``_prepare`` refuses even B's canary through
+    ``_eligible_state``, so B cannot forecast again until a human repairs its account."""
+    return core_stopped().plus(
+        switch(B, AdminVerb.PROVIDER_DISABLE, boundary(FLOOR_CYCLES + 1) * NS_PER_MS),
+        switch(B, AdminVerb.PROVIDER_ENABLE, boundary(LAST) * NS_PER_MS - 1),
+    )
+
+
+@cache
+def repaired() -> Journal:
+    """``core_stopped()``, and just before the start of cycle 49 a human repairs B's account: its
+    sign-in journals SIGNING_IN, then CHECKING, and its canary passes (OK)."""
+    at = boundary(LAST) * NS_PER_MS - 3
+    return core_stopped().plus(
+        moved(ACCOUNT, ProviderBookState.DISABLED, ProviderBookState.SIGNING_IN, at),
+        moved(ACCOUNT, ProviderBookState.SIGNING_IN, ProviderBookState.CHECKING, at + 1),
+        moved(ACCOUNT, ProviderBookState.CHECKING, ProviderBookState.OK, at + 2),
+    )
 
 
 @cache

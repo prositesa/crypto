@@ -46,24 +46,58 @@ reads the all-time paired skill (``skill_all``) only: whether recent performance
   FORECAST, before its first label is final. A superseded cell never shares a row with its
   successor (one call per provider per cycle), so it could neither be compared with it nor stand
   for the provider now; it is counted in ``superseded``.
-* DEPARTED: a provider the user switched off. Departure is read from a lasting journaled act,
-  never from one cycle's route set: the ``providers`` of a cycle start record are the routes
-  ``runtime.forecast_routes`` picked for THAT cycle, and it leaves an enabled provider out for
-  short-lived reasons (the cadence, which ramps to 3600 s and then 1800 s after an enable or a
-  QUOTA while a cycle starts every 15 minutes; a QUOTA or budget refusal; an ERROR backoff; an
-  account operation in progress; a missing canary or sign-in). Such a provider stays current: it
-  leads and blocks on its evidence. The act is ``brain.provider.disable`` (``BrainAdminRecord``,
-  journaled before it takes effect, C5; it takes the provider out of ``settings.enabled``):
-  a provider has departed when its newest PROVIDER_DISABLE is later than its newest
-  PROVIDER_ENABLE, both read up to the cut. The cut is the UTC time (``at_utc_ns``) of the start
-  record of the newest cycle whose boundary is at or before ``as_of_ms`` (``CycleStartedRecord``
-  or ``CycleStartedRecordV2``; different start records of that cycle are refused,
-  ``PROVPERF_CYCLE_AMBIGUOUS``): a switch journaled after that start counts from the next
-  cycle. Journaled data only, no settings key and no time window. The current providers
-  (``ProvPerf.providers``) are those named by a cycle start at or before ``as_of_ms`` that have
-  not departed (none before the first cycle). Of the cells no successor replaced, a cell of a
-  departed provider is counted in ``departed``: never the candidate, never a rival, never
-  blocking. Its rows stay in ``rows``.
+* DEPARTED: a provider the user switched off, or one core holds in a lasting stop. Departure is
+  read from lasting journaled facts, never from one cycle's route set: the ``providers`` of a
+  cycle start record are the routes ``runtime.forecast_routes`` picked for THAT cycle, and it
+  leaves an enabled provider out for short-lived reasons (the cadence, which ramps to 3600 s and
+  then 1800 s after an enable or a QUOTA while a cycle starts every 15 minutes; a QUOTA or budget
+  refusal; an ERROR backoff, the ``BudgetRefusedError`` of ``_eligible_state`` while the ERROR
+  row's ``until_utc_ns`` lies ahead; an account operation in progress; a canary not passed yet).
+  Such a provider stays current: it leads and blocks on its evidence. Two facts are lasting:
+
+  - the user's switch, ``brain.provider.disable`` (``BrainAdminRecord``, journaled before it
+    takes effect, C5; it takes the provider out of ``settings.enabled``): the provider is
+    switched off when its newest PROVIDER_DISABLE is later than its newest PROVIDER_ENABLE (a
+    disable and an enable at the same instant leave it current);
+  - core's stop: the latest provider-level ``ProviderStateRecord`` (account None), or the latest
+    row of the account in effect (``AccountBook.current``), is DISABLED, UNAVAILABLE or
+    NOT_INSTALLED. ``BrainRuntime._eligible_state`` reads ``for account in (None, account_id)``
+    and, when ``state.state in {DISABLED, UNAVAILABLE, NOT_INSTALLED}``, raises
+    ``RuntimeRefusedError("PROVIDER_DISABLED")``, which is no backoff; ``forecast_routes`` and
+    ``_prepare`` call it before every route and every call, the canary included. So the
+    provider is out of every route until a human acts and a new row is journaled (a sign-in
+    journals SIGNING_IN, then CHECKING, and a passed canary OK). The user's ENABLE does not
+    lift it.
+
+  Both facts are read up to the cut, inclusive. A SIGN_IN_NEEDED row is no stop, as measured in
+  ``runtime.py``: ``_eligible_state`` does not refuse it; ``_state`` discards only the canary of
+  the failing call's model (canaries are kept per provider, account and model, and ``_prepare``
+  gives the forecaster, final and advisor groups their own configured models), so a forecaster
+  canary of another model survives and ``forecast_routes`` still routes the provider; and a
+  successful call journals no row, so a provider can forecast while its latest row still says
+  SIGN_IN_NEEDED. QUOTA, ERROR with ``until_utc_ns``, CHECKING and SIGNING_IN stay current too.
+
+  The rows are ProviderBook's native histories and the account is AccountBook's, both projected
+  from the same entries in journal order (rebuilt from their hash links, so the order they are
+  given in is not read). ``ProviderBook`` takes only the held ``BrainJournal``, so the view calls
+  the projection that ``ProviderBook.rebuild`` publishes (``providers_state._project``). Entries
+  that are not one chain from the genesis hash, or that either projection refuses, are refused
+  (``PROVPERF_JOURNAL_BROKEN``).
+
+  The cut is the UTC time (``at_utc_ns``) of the start record of the newest cycle whose
+  boundary is before ``as_of_ms`` (``CycleStartedRecord`` or ``CycleStartedRecordV2``; different
+  start records of that cycle are refused, ``PROVPERF_CYCLE_AMBIGUOUS``): a fact journaled after
+  that start counts from the next cycle. The boundary cuts the starts as it cuts the calls
+  (below). At an ``as_of_ms`` after a boundary, that cycle's start is read (its providers, and
+  its UTC time as the cut), although the cycle engine journals the start only at the pack's
+  ``as_of_exch_ms``, at or after the boundary plus ``cycle_offset_s`` (``cycle.py``). So, at an
+  ``as_of_ms`` inside that window, a fact journaled before the start counts even when it came
+  after ``as_of_ms``. Journaled data only, no settings key and no time window. The current
+  providers (``ProvPerf.providers``) are those named by a cycle start before ``as_of_ms`` that
+  have not departed (none before the first cycle). A provider the user enables again, and core
+  does not hold, is current again at once: it leads on its evidence before it forecasts again.
+  Of the cells no successor replaced, a cell of a departed provider is counted in ``departed``:
+  never the candidate, never a rival, never blocking. Its rows stay in ``rows``.
 * THE CANDIDATE: among the current cells of that regime, the one with the largest all-time paired
   skill among those whose n_eff reaches ``min_n_eff``; only when none does, the one with the
   largest skill (content order breaks a tie). A cell with a few lucky rows never stands before a
@@ -89,8 +123,13 @@ sample; the B11 regime heatmap greys it).
 
 THE CALLS. Per (provider, model, role), over the DECISION calls of the cycles whose boundary
 (exchange time, from the cycle's start record) is before ``as_of_ms``: a cycle that starts at
-``as_of_ms`` has not called yet. A call record carries UTC times only, so the calls of an earlier
-cycle are counted as journaled, whatever the time of their answer. Per group: the calls, the
+``as_of_ms`` has not called yet. The cut is the boundary, not the time of a call. The call
+record holds UTC times only (``at_utc_ns``, its result's ``started_utc_ns`` and
+``received_utc_ns``). Exchange times exist through its cycle's original pack (``as_of_exch_ms``,
+at or after the boundary plus ``cycle_offset_s``) and through the ``receipt_exch_ms`` of a parsed
+answer's predictions, but the view does not cut on them: every DECISION call of a cycle whose
+boundary is before ``as_of_ms`` is counted as journaled, whatever the time it was dispatched or
+answered, even at an ``as_of_ms`` before its cycle's start was journaled. Per group: the calls, the
 answered and the parsed ones, the latency order statistics of the answered calls (integer ms,
 nearest rank: min, p50, p95, max), the failures by ``BrainReason`` (``result.reason``) and core's
 check refusals by theirs. A DECISION call whose cycle has no start record is refused. PROBE calls
@@ -113,10 +152,14 @@ from enum import StrEnum
 from fractions import Fraction
 from typing import TYPE_CHECKING, Final, Literal
 
+from trader.agent.brain.accounts import AccountBook
+from trader.agent.brain.journal import JournalBrokenError
+from trader.agent.brain.providers_state import _project
 from trader.agent.brain.scores import ScoredRow, ScorePolicy, ScoreRefusedError, scored_join
 from trader_domain.brain_outputs import PlanSide
 from trader_domain.brain_pack import INSUFFICIENT_DATA, EvidencePack, RegimeBucket
 from trader_domain.brain_records import (
+    GENESIS_HASH,
     AdminVerb,
     AiCallRecord,
     BrainAdminRecord,
@@ -124,6 +167,7 @@ from trader_domain.brain_records import (
     CycleStartedRecord,
     CycleStartedRecordV2,
     JournalEntry,
+    ProviderBookState,
 )
 from trader_domain.brain_scoring import (
     Z_ONE_SIDED_90,
@@ -145,9 +189,10 @@ from trader_domain.brain_targets import LabelStatus, regime_of
 from trader_domain.brain_wire import BrainReason, CallOutcome, CallPurpose
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Sequence
+    from collections.abc import Callable, Iterable, Mapping, Sequence
 
     from trader_domain.brain_catalog import ProviderId, Role
+    from trader_domain.brain_records import ProviderStateRecord
 
 _CTX: Final = Context(prec=50)
 """A paired Brier loss as a Decimal in the 50-digit context of ``brain_scoring``."""
@@ -156,11 +201,19 @@ _P50: Final = 50
 _P95: Final = 95
 _SWITCHES: Final = frozenset({AdminVerb.PROVIDER_ENABLE, AdminVerb.PROVIDER_DISABLE})
 """The user's switches of a provider (``brain.provider.enable`` and ``.disable``)."""
+_STOPS: Final = frozenset(
+    {ProviderBookState.DISABLED, ProviderBookState.UNAVAILABLE, ProviderBookState.NOT_INSTALLED}
+)
+"""Core's lasting stops: the provider-book states ``BrainRuntime._eligible_state`` refuses with
+PROVIDER_DISABLED before every route and every call (the module docstring, DEPARTED). Defined
+here: ``trader.agent`` may not import ``trader.sys`` (AR-B-10-AGENT), where ``brain_admin`` names
+the same set ``_UNUSABLE_STATES``."""
 
 type _CellOrder = tuple[str, str, str, int, int, int]
 type _GroupKey = tuple[_CellOrder, str, str]
 type _Pool = tuple[Role, int, int]
 type _Counted = tuple[tuple[BrainReason, int], ...]
+type _Histories = Mapping[tuple[ProviderId, str | None], tuple[ProviderStateRecord, ...]]
 
 
 class PerfView(StrEnum):
@@ -231,8 +284,8 @@ class Strongest:
     reaches the floor and ``beaten`` those whose paired difference it clears; ``uncompared``
     counts the other current cells below that paired floor and ``ahead`` those of them whose
     shared rows say they are better (each blocks naming); ``superseded`` counts the cells a
-    successor replaced (C32) and ``departed`` the cells of a provider the user switched off
-    (its newest PROVIDER_DISABLE up to the cut is later than its newest PROVIDER_ENABLE)."""
+    successor replaced (C32) and ``departed`` the cells of a provider the user switched off or
+    core holds in a lasting stop at the cut (the module docstring, DEPARTED)."""
 
     role: Role
     target_version: int
@@ -279,8 +332,9 @@ class CallRow:
 @dataclass(frozen=True, slots=True)
 class ProvPerf:
     """``provider_performance`` at ``as_of_ms`` (exchange time). ``providers`` are the current
-    providers: those named by a cycle start record at or before ``as_of_ms`` that the user has
-    not switched off by the newest of those starts."""
+    providers: those named by a cycle start record whose boundary is before ``as_of_ms`` that
+    the user has not switched off, and core does not hold in a lasting stop, by the newest of
+    those starts."""
 
     as_of_ms: int
     min_n_eff: int
@@ -537,24 +591,81 @@ def _switched_off(provider: ProviderId, switches: Sequence[BrainAdminRecord]) ->
     return last(AdminVerb.PROVIDER_DISABLE) > last(AdminVerb.PROVIDER_ENABLE)
 
 
-def _roster(
-    entries: Sequence[JournalEntry], as_of_ms: int
-) -> tuple[tuple[ProviderId, ...], frozenset[ProviderId]]:
-    """(current, departed) providers at the newest cycle start at or before ``as_of_ms``: the
-    providers named by a start up to then, and those of them the user switched off by that
-    start's ``at_utc_ns`` (``brain.provider.disable``, not re-enabled). A provider a cycle start
-    leaves out is not departed: a start names that cycle's routes only. None before the first
-    cycle.
+def _stopped(
+    histories: _Histories,
+    accounts: AccountBook,
+    providers: Iterable[ProviderId],
+    cut_utc_ns: int,
+) -> frozenset[ProviderId]:
+    """The ``providers`` core holds in a lasting stop at ``cut_utc_ns``: the latest provider-level
+    row (account None) up to the cut, or the latest row up to the cut of the account in effect
+    then (``AccountBook.current``), is in ``_STOPS``. ``histories`` are ProviderBook's native
+    rows per (provider, account) in journal order; an ENABLE switch changes no row."""
+
+    def latest(provider: ProviderId, account: str | None) -> ProviderBookState | None:
+        rows = [
+            row for row in histories.get((provider, account), ()) if row.at_utc_ns <= cut_utc_ns
+        ]
+        return rows[-1].state if rows else None
+
+    def held(provider: ProviderId) -> bool:
+        in_effect = accounts.current(provider, cut_utc_ns)
+        keys: tuple[str | None, ...] = (
+            (None,) if in_effect is None else (None, in_effect.account_id)
+        )
+        return any(latest(provider, key) in _STOPS for key in keys)
+
+    return frozenset(provider for provider in providers if held(provider))
+
+
+def _chained(entries: Sequence[JournalEntry]) -> tuple[JournalEntry, ...]:
+    """The entries in journal order: from the genesis hash, each after the entry whose
+    ``record_hash`` it names as its ``prev_hash``. The order they are given in is not read, and
+    the same entry given twice is one entry.
 
     Raises:
-        ScoreRefusedError: the start records of the newest cycle differ
+        ScoreRefusedError: two different entries name the same ``prev_hash``, or an entry is not
+            linked to the genesis hash (``PROVPERF_JOURNAL_BROKEN``).
+    """
+    following: dict[str, JournalEntry] = {}
+    for entry in entries:
+        if following.setdefault(entry.prev_hash, entry) != entry:
+            raise ScoreRefusedError("PROVPERF_JOURNAL_BROKEN")
+    chained: list[JournalEntry] = []
+    tip = GENESIS_HASH
+    while tip in following and len(chained) < len(following):
+        chained.append(following[tip])
+        tip = chained[-1].record_hash
+    if len(chained) != len(following):
+        raise ScoreRefusedError("PROVPERF_JOURNAL_BROKEN")
+    return tuple(chained)
+
+
+def _roster(
+    entries: tuple[JournalEntry, ...], as_of_ms: int
+) -> tuple[tuple[ProviderId, ...], frozenset[ProviderId]]:
+    """(current, departed) providers at the newest cycle start whose boundary is before
+    ``as_of_ms``: the providers named by a start up to then, and those of them that, by that
+    start's ``at_utc_ns``, the user switched off (``brain.provider.disable``, not re-enabled) or
+    core holds in a lasting stop (``_stopped``). A provider a cycle start leaves out is not
+    departed: a start names that cycle's routes only. None before the first cycle. ``entries``
+    are in journal order (``_chained``).
+
+    Raises:
+        ScoreRefusedError: ProviderBook's or AccountBook's projection refuses the entries
+            (``PROVPERF_JOURNAL_BROKEN``), or the start records of the newest cycle differ
             (``PROVPERF_CYCLE_AMBIGUOUS``).
     """
+    try:
+        histories = _project(entries)
+        accounts = AccountBook(entries)
+    except JournalBrokenError:
+        raise ScoreRefusedError("PROVPERF_JOURNAL_BROKEN") from None
     starts = [
         entry.record
         for entry in entries
         if isinstance(entry.record, (CycleStartedRecord, CycleStartedRecordV2))
-        and entry.record.boundary_exch_ms <= as_of_ms
+        and entry.record.boundary_exch_ms < as_of_ms
     ]
     if not starts:
         return (), frozenset()
@@ -571,7 +682,10 @@ def _roster(
         and entry.record.at_utc_ns <= newest.at_utc_ns
     ]
     named = {provider for start in starts for provider in start.providers}
-    departed = frozenset(provider for provider in named if _switched_off(provider, switches))
+    stopped = _stopped(histories, accounts, named, newest.at_utc_ns)
+    departed = frozenset(
+        provider for provider in named if _switched_off(provider, switches) or provider in stopped
+    )
     current = tuple(sorted(named - departed, key=lambda provider: provider.value))
     return current, departed
 
@@ -687,7 +801,9 @@ def provider_performance(
 
     Raises:
         ScoreRefusedError: the policy is not a ``ScorePolicy``, ScoreBook's join refuses (the
-            same code), the start records of the newest cycle at or before ``as_of_ms`` differ
+            same code), the entries are not one hash chain from the genesis hash or
+            ProviderBook's or AccountBook's projection refuses them (``PROVPERF_JOURNAL_BROKEN``),
+            the start records of the newest cycle before ``as_of_ms`` differ
             (``PROVPERF_CYCLE_AMBIGUOUS``), or a DECISION call's cycle has no start record
             (``PROVPERF_CYCLE_UNAVAILABLE``).
         ValueError: a domain rule refuses a row (for example a (cycle, symbol) twice in a cell).
@@ -695,7 +811,7 @@ def provider_performance(
     if type(policy) is not ScorePolicy:
         raise ScoreRefusedError("SCORE_POLICY_REQUIRED")
     joined = scored_join(entries, load_pack=load_pack, as_of_ms=as_of_ms)
-    providers, departed = _roster(entries, as_of_ms)
+    providers, departed = _roster(_chained(entries), as_of_ms)
     groups = _groups(joined.rows)
     rows: list[PerfRow] = []
     members: list[_Member] = []

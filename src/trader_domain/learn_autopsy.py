@@ -351,7 +351,7 @@ class AutopsySkipped(LabModel):
 
 
 class Pass1Input(LabModel):
-    """Outcome-blind: decision-time facts only. The type itself is checked at import."""
+    """Outcome-blind: decision-time facts only; require_outcome_blind checks this type."""
 
     identity: TradeIdentity
     plan: FrozenPlan
@@ -589,8 +589,3 @@ def merge_review(job: AutopsyJob, ai: AiVerdict, reviewer: Proposer) -> AutopsyR
         ai=ai,
         merged=merge_claims(current.pass2.code, ai),
     )
-
-
-require_outcome_blind(Pass1Input)
-require_no_statistic(AiVerdict)
-require_no_verdict(AutopsySkipped)

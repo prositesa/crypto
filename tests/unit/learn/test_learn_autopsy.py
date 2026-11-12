@@ -755,3 +755,13 @@ def test_ai_verdict_has_no_statistic_or_gate_field_with_mutant() -> None:
         AiVerdict.model_validate(
             {**AI.model_dump(), "contributing_causes": (CauseCode.LATE_ENTRY,)}
         )
+
+
+def test_the_real_record_types_pass_their_structural_checks() -> None:
+    require_outcome_blind(Pass1Input)
+    require_no_statistic(AiVerdict)
+    require_no_verdict(AutopsySkipped)
+    assert structural_findings(Pass1Input, types=frozenset({TradeOutcome}), fragments=()) == []
+    assert structural_findings(PlantedOutcome, types=frozenset({TradeOutcome}), fragments=()) == [
+        "PlantedOutcome.outcome: TradeOutcome"
+    ]

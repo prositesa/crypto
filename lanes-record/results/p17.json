@@ -564,6 +564,48 @@
   "summary": "New pure L0 module src/trader_domain/portal_wire_schema.py. portal_wire_schema() builds one JSON document. Everything in it is derived from admin_wire; nothing is restated by hand, and admin_wire.py was not edited. It contains:\n- one $defs holding every Pydantic-derived model/enum schema, plus PortalRequest and PortalReply (discriminated unions on verb). Every $ref points into this $defs.\n- x-portal: dialect \"draft 2020-12\", schema_version 1, wire_version 1, and per-verb pins for all 34 PortalVerb values (kind, sorted peers, confirmation, answered_by read/done/stream/deferred). It also holds the deferred map (verb -> owning task) and the PortalRefusalCode list.\n- $id urn:trader:portal-wire:v1.\nexport_portal_wire_schema() returns a frozen PortalWireSchemaExport(data, sha256). data is canonical_json.canonical_bytes: sorted keys, ASCII, no timestamps. The module does not import portal_stream or portal_rows. It holds no remote URL literal: the JSON Schema $schema URL tripped the SCOPE-URL tripwire (measured), so the dialect is named instead.\n\nTests (tests/unit/domain/test_portal_wire_schema.py, 16 tests):\n- Determinism and canonical form.\n- EXPORT_SHA256 pin cd1d84ba5ecabcaa4b175d0899bc6a2b07eeac05866f4390adf9aa31b7b63db4. It changes whenever admin_wire's portal models change.\n- Every $ref resolves.\n- A minimal in-test validator over exactly the keywords the export uses. It refuses unknown keywords. jsonschema is locked only in deps/locks/shim.lock, so it is not used.\n- Five controls run on frames from the real encode_portal_request / encode_portal_reply: request validation, reply validation (every read verb, done verb and refusal code), negative controls, deferred verbs absent from the union, and pins against PORTAL_VERB_SPECS.\n- Document mutants that turn their control RED: verb dropped, peer changed or widened, RATE_CAPPED/LIMIT missing, audit.tail smuggled into the union, open objects, lost limit bound, confirmation changed.\n- Two source mutants built by exec of an edited copy of the real module: peers widened, deferred map dropped.\nSample payloads are reused from test_admin_wire_portal_schemas.",
   "blockers": []
  },
+ "review:p17:r2:p17-read-rows-r2b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/portal_rows.py",
+    "issue": "The settings.view value_json column is ColumnKind.JSON, so _json_fault accepts only the trader_domain.canonical_json form: floats refused, no spaces, ASCII escapes. The real source it claims to follow is trader.config.rows.ConfigRow.value_json. That field is any strict JSON (registry.load_json_strict uses json.loads and accepts floats and whitespace), and the registry writes float keys as JSON numbers. I measured this on HEAD d346e48: of the 311 class-H keys that have a VALUE default, 5 have a default that the contract refuses as 'is not canonical JSON': rate.ip_weight_fraction 0.5, rate.order_fraction 0.5, data.global_warn_frac 0.2, data.global_stale_frac 0.5 and data.candle_vol_tol_frac 0.001 (each value is reg.adapter(key).dump_json(default)). An FN1 settings.view handler built on this contract would therefore fail closed on legitimate class-H values. The test hides this because its only settings row is hand-written with value_json '\"ar\"', not taken from the registry or a ConfigRow.",
+    "fix": "Make the value_json check follow the ConfigRow/registry contract: strict JSON as registry.load_json_strict accepts it, within the admin_wire MAX_TEXT bound. Alternatively, require the producer to re-encode the value in a way that keeps floats, and document that. Add a control built from the real registry, one row for each class-H key default (including the float-typed keys), plus a mutant that turns it RED."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/portal_rows.py",
+    "issue": "In the notify.list contract every row field except event/urgency/template_id is optional, including event_id. It has no acknowledgement or delivery state. But the paired verb notify.ack (admin_wire NotifyAckRequest) needs an event_id, and FN12 describes notify.list as the in-portal notification centre the user acknowledges from. So a contract-valid notify.list row can carry nothing the portal can ack. notify_model defines the fields of the e-mail body, not the row of a notification-centre queue entry (its id, ack state and occurred time are FN12's notify_queue). The slice rule says a verb whose fields neither plan nor code defines is to be deferred to its owner, not filled with columns the builder chose. The comma-joined take_profit_prices encoding is also the builder's own invention, by the author's admission.",
+    "fix": "Either move notify.list to PORTAL_ROWS_DEFERRED with owner FN12, and widen the deferred-owner set in the test to match, or make event_id a required column. Add a test that every contract-valid notify.list row yields a valid NotifyAckRequest.event_id, and document that ack and delivery state are FN12's columns still to add."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_rows.py",
+    "issue": "The SYMBOL column is stricter than the source it claims to follow key for key. _symbol_fault requires value == value.upper(), but candles._symbol_fault (the check Candle actually runs) does not. I measured it: a real Candle(symbol='btcusdt', ...) constructs, and validate_rows(MARKET_CANDLES, (candle_row(c),)) raises 'the field symbol is not an exchange symbol'. So a stored candle the model accepts would make the whole read reply invalid.",
+    "fix": "Reuse the candle model's own symbol rule, or tighten Candle itself under its owner. Add a control showing that every symbol Candle accepts is accepted by the row contract."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_rows.py",
+    "issue": "The guard.status contract drops the RouterDownView fields as_of_ms and source_version. A view with no open positions yields zero rows, so the view's own read age cannot reach the portal (guard_view's docstring and law 6: every number carries its age). Cross-field invariants of the model are also left unchecked: a non-zero size (Sign.ANY accepts '0'), liquidation_price XOR liquidation_reason, the state versus the legs, leg_count equal to the number of following leg rows, and each leg row following a position row with the same instrument. A row set the model could never produce therefore validates.",
+    "fix": "Either add a 'view' row shape carrying as_of_ms and source_version, or record explicitly that the reply's as_of_utc_ns stands in for them. Consider a row_check for the cheap per-row invariants (size != 0, liquidation price XOR reason)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_rows.py",
+    "issue": "The notify contract imports private names of notify_model (_IDENTITY, _IDENTITY_FIELDS, _INTEGER_FIELDS). The wizard contract hand-copies _WIZARD_ENUMS and _WIZARD_BOOLS instead of reusing wizard_model's _ENUM_FIELDS and _BOOL_FIELDS. The notify integer unit is guessed from the '_utc_ns' name suffix. All three couple the contract to private names or to naming conventions; only the set-equality tests catch drift, and they do not catch a type change.",
+    "fix": "Have the owning models expose public field-class tables, or add tests pinning each column's kind and unit to the model's own field class."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_rows.py",
+    "issue": "The only settings.view row is a hand-built literal, not a row derived from a real model or registry entry, so the 'accepts a row built from the real L0 model' claim does not hold for this verb. That is how the float-value defect above went unnoticed. Also, the run on the architecture tests showed 3 failed and 131 errors on this Windows host. Each one examined was host-environmental: basetemp PermissionError, missing fcntl, and binance-mapping tests on files outside this diff. None touches portal_rows, but the focused leg still has to be judged on the Linux legs.",
+    "fix": "Build the settings.view rows from trader.config's registry/ConfigRow in a test-layer helper (allowed outside L0), and run the focused leg through run_with_receipt from a detached worktree on the Linux legs."
+   }
+  ],
+  "tests_rerun": "Import-origin proof: trader.__file__ resolves into the worktree wf_d49ea557-ade-11/src, HEAD d346e48217db. tests/unit/domain/test_portal_rows.py: 39 passed. The combined run with tests/architecture on the Windows host: 3 failed, 1313 passed, 131 errors in 977 s. The errors and failures examined were host-environmental (basetemp PermissionError, ModuleNotFoundError fcntl, binance-scoped mapping tests on files not in the diff), and none involves portal_rows. ruff check and ruff format --check: clean. The first pregate went RED only because transient tmp* directories from my concurrent test run made the tree unclean. The rerun on the clean tree: PREGATE GREEN (static), with affected set [tests/architecture, tests/unit/domain/test_portal_rows.py]. Probes: 5 of 311 class-H registry defaults are refused by the settings.view value_json check, and a real lowercase-symbol Candle row is refused by market.candles."
+ },
  "review:p17:r2:p17-stream-envelope-r2a": {
   "verdict": "CLEAN",
   "findings": [

@@ -1088,5 +1088,220 @@
   "host_tests": "Import origin checked: trader and trader_domain both import from inside the worktree. The run covered tests/unit/lab, tests/unit/config/test_registry.py, tests/unit/learn/test_records.py and tests/architecture on the merged head 0fc27d393. Result: 9 failed, 1813 passed, 171 errors. None of these failures come from combining the three slices. The new suites test_fill_model, test_importer and test_epochs passed. To check this, I reran the failing scope (tests/architecture plus tests/unit/lab/test_lab_records.py) on the merged head: 9 failed, 1133 passed, 130 errors, 139 distinct ids. I then ran the same scope on the lane base 8d87c81: 10 failed, 1132 passed, 130 errors. The base fails the same 139 ids plus test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter. Measured causes: (a) 130 errors are a Windows PermissionError [WinError 5] on the pytest basetemp. (b) One failure is ModuleNotFoundError fcntl in src/trader/store/writer_lock.py, which only exists on Linux. (c) Architecture failures name trader.positions and positions/manager.py PLN-5, trader.labdata (already on the base), and archive_paths VEN-1 and market_render_observe branch listings. (d) test_lab_records hash-seed subprocess failures. All are inherited from the base or specific to the host. These are Windows host results only (lesson 80). Logs: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p12-integ-r2-arch.txt and C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p12-integ-r2-base.txt",
   "pregate": "PREGATE RED. The pre-gate ran with --base 282b758e12c1769625e9f5b6a93113936d46dfda (merge-base with origin/main; 74 changed files). It reported four lesson-6 guard lines: tests/architecture/test_import_contracts.py:1073 and :1152, tests/unit/lab/test_lab_records.py:93, and tests/unit/learn/test_seq.py:169. Each says subprocess.run(timeout=...) with captured pipes; use a bounded own-session runner. All four are inherited. Their files did not change between the lane base 8d87c81 and the new head, which changed only the six new slice files, and the same subprocess.run lines are present in the base. They are not fixed here because they are outside this integration round. test_lab_records.py is also listed as changed on codex/p11-position-management, so it is forbidden to edit. The Docker legs the pre-gate prints were not run.",
   "summary": "claude/p12-lane moved from 8d87c81 to 0fc27d393 as a fast-forward push. I pushed it from the local branch p12-lane-integ-r2, because the local name claude/p12-lane is checked out in another worktree (wf_fa724d37-ce8-3). All three slices merged with --no-ff and no conflicts, since each adds only new files. fill-model adds src/trader_domain/fill_model.py and tests/unit/lab/test_fill_model.py. importer adds src/trader/labdata/importer.py and tests/unit/lab/test_importer.py. epochs adds src/trader/labdata/epochs.py and tests/unit/lab/test_epochs.py. None of these is on the open-branch forbidden list. No repair commit was needed: on this Windows host the new suites pass, and every failure also appears on the lane base. Still open before any merge to main: four pre-gate lesson-6 RED lines inherited from the lane base, each needing a run_bounded conversion by the owner of its file. The Linux Docker and router legs have not been run."
+ },
+ "plan:p12:r3": {
+  "lane_head": "0fc27d3935436b986af49ad1a2b70aa5050cccd5",
+  "phase_area": "src/trader_domain/ (Phase 12 L0 modules: replay_events, bar_chunk, data_manifest, lab_vocab, lab_spec, lab_splits, lab_stats, lab_rng, lab_records, lab_gate, latency_model, cost_model, fill_model, plus new L0 lab modules); src/trader/labdata/ (AR-P-12-LABDATA: imports trader_domain only, sinks/fetchers injected); src/trader/adapters/binance/archive_paths.py and parse_archive.py; tests/unit/lab/, tests/unit/binance/test_parse_archive.py; tests/architecture/rules/lab_static.py and tests/architecture/test_lab_static.py (new files of branch r1d). src/trader_lab/ exists (only __init__.py, py.typed) but cannot hold modules until scope.py opens it; tests/integration/lab and tests/acceptance/lab wait on trader_lab.",
+  "status_summary": "The lane is at 0fc27d393. It holds the PR28 base content (lane base codex/p11-position-management: BT1 vocab, BT2 codec and parser, BT3 tape_import, BT6 universe lookup, BT7 splits/stats, BT9 cost_model and latency_model L0) plus this lane's merged work: BT13 lab_gate (r1a), BT5 plan.py (r1c), BT10 fill_model (r2a, e5c58c709), BT5 importer.py (r2b), and BT6 epochs.py (r2d).\n\nThree branches are built but not on the lane:\n- claude/p12-cost-table-r2c (38a9fcdf0): BT9 labdata/cost_table.py, 14 host passes. Its review outcome is not visible to me.\n- claude/p12-lab-static-r1d (844c7af19 + 4e4f5a9c9): BT0 LAB-1/3/5/6 rules. The review finding about the LAB-6 imported receiver is fixed; 139 host passes.\n- claude/p12-replay-loop-r1b (54152b307): stays RED. The SCOPE-EMPTY tripwire refuses trader_lab/replay.py because tests/architecture/rules/scope.py:749 is PHASE_12_PACKAGES = frozenset({\"trader.labdata\"}). scope.py and test_tripwires.py are also changed on many codex/p5-* open branches (open_branch_files.txt lines 250, 256 and others), so this lane may not edit them.\n\nThat scope block, together with forbidden keys.py, market_client.py, httpx2_transport.py, venue_core.py and store/repos (all on codex branches) and the missing P5 E4/E10/E14/E15/E17-E19, P4 and Phase 10-11 kernels, blocks every trader_lab, store, ctl, config-key and venue_core piece.\n\nWhat can still be built now are pure L0 and labdata pieces behind injected ports:\n- the BT11 streaming chunk reader (the HANDOFF board row says the \"BT11 streaming codec gap\" is OPEN, and BarChunk.from_bytes in bar_chunk.py:216-251 builds every CandleData in bulk);\n- BT6 rest_backfill.py and sync.py (both not yet written, plan lines 905-927);\n- a point-in-time filter-snapshot history for BT6/BT10 (FILTERS_CURRENT is defined in lab_vocab.py:95 but nothing consumes it).\n\nNo router or native run, Docker leg, merge, key registration or full gate belongs to this lane. Phase 12 acceptance is far off.",
+  "remaining": [
+   {
+    "task": "Integrate built branches claude/p12-cost-table-r2c (BT9 cost_table), claude/p12-lab-static-r1d (BT0 LAB static rules) into claude/p12-lane after their review is confirmed",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "none for the merge itself; the orchestrator must confirm the review verdict of r2c, which this planner cannot see"
+   },
+   {
+    "task": "BT11 L0 streaming chunk reader: verify the digest, read day-block int columns lazily, build BarClosed events on demand (no bulk bar objects)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT6 labdata/rest_backfill.py: Stage 0 REST gap fills (klines/index pages, funding history) behind injected fetch ports, deterministic paging and weight schedule, page validation into BarChunk/FundingSettled",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT6 labdata/sync.py: nightly daily-file sync planner (expected daily 1m trade/mark/index keys for every listed epoch vs supplied listing, DownloadPlan via plan.build_plan, missing/late report)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT6/BT10 point-in-time filter snapshot history with FILTERS_CURRENT label (L0)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT0 scope/contracts part: PHASE_12_PACKAGES with trader_lab, trader.learn.lab, trader.simulation; PHASE_13 packages; pinned restricted lists; AR-P-12-LAB-NONET/LAB-EXACT/SIM and AR-P-13-SHADOW contracts; ARCHITECTURE.md rows",
+    "state": "BLOCKED",
+    "blocked_by": "shared/forbidden files: tests/architecture/rules/scope.py and tests/architecture/test_tripwires.py are changed on codex/p5-native-contract-price and other open codex branches; pyproject.toml is forbidden; docs/ARCHITECTURE.md is shared. Needs a HANDOFF request to Root/Codex and a release."
+   },
+   {
+    "task": "BT11 trader_lab/replay.py (built on r1b), replay_facts.py (ReplayMarketFacts, LookAheadError), archive_reader.py, LA-1..LA-9 leakage canaries, RLIMIT_AS memory test",
+    "state": "BLOCKED",
+    "blocked_by": "trader_lab is closed by the SCOPE-EMPTY tripwire (scope.py:749 PHASE_12_PACKAGES={'trader.labdata'}, and test_phase_12_opens_only_the_actual_readonly_tape_package); the RLIMIT_AS test also needs an arm64 router run"
+   },
+   {
+    "task": "BT3 remaining: lab.tape.silence_alarm_s key registration",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/config/keys.py is on open codex branches (forbidden); defaults.export.toml regeneration is shared"
+   },
+   {
+    "task": "BT4 product tape recorder (RecorderSink, hub wiring, D19 forceOrder streams, first_seen, weight governor, retention, kill -9 checkpoint)",
+    "state": "BLOCKED",
+    "blocked_by": "D19 extension in trader.marketdata and the composition-root hub wiring are Root/P5 files (marketdata/* on open codex branches); the HANDOFF board says 'do not invent a producer'; core must run on the router (LX L11); the kill -9 test is arm64/native"
+   },
+   {
+    "task": "BT5 remaining: HttpTransport.fetch_to_file, admin ctl lab.py and lab_real_wiring.py with SCOPE-URL grants, import keys (lab.import.*, lab.disk.*)",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/adapters/base/transport/httpx2_transport.py, scope.py and keys.py are on open codex branches; the first real fetch needs the user's Q2 yes to the Stage 1 manifest and a network download on the router"
+   },
+   {
+    "task": "BT6 remaining: additive MarketClient reads fetch_funding_history/fetch_index_price_klines, store rows lab_universe_epoch, backfill/universe keys",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/adapters/binance/market_client.py and store/repos are on open codex branches; the store needs P5 E4; keys.py is forbidden"
+   },
+   {
+    "task": "BT8 trial ledger, experiments, jobs, bundle ingest, trader_lab bundle/pool/job, store repo lab.py and migration, supervisor entry",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E4 (store), LE0 (promo.* keys), trader_lab and trader.learn.lab closed in scope.py, the deploy supervisor change (H-10), and the arm64 kill -9 test"
+   },
+   {
+    "task": "BT9 remaining: lab_cost_table store rows and lab.cost/lab.slip/lab.latency keys",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E14 and E4, store/repos and keys.py on open codex branches"
+   },
+   {
+    "task": "BT10 remaining: venue_core.py H-6 FM2 amendments, trader_lab/lab_venue.py, VenueContractSuite subclass, lab.fill/lab.funding keys",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader_domain/venue_core.py is on open codex branches and owned by P5 (needs the P5 owner's review); P5 E10/E15; trader_lab closed in scope.py"
+   },
+   {
+    "task": "BT12 BacktestRunner, shell equivalence",
+    "state": "BLOCKED",
+    "blocked_by": "P4 complete, P5 E11-E14, Phase 10-11 L0 kernels (H-1/H-2/H-3/H-5), trader_lab closed in scope.py, SCOPE-TRADE grants in scope.py"
+   },
+   {
+    "task": "BT13 remaining: trader_lab validation.py, montecarlo.py, benchmarks.py, crash.py, report.py (the ReportRecord builder emitting LabGateMetric names), crash-day selector, promo.lab.* keys",
+    "state": "BLOCKED",
+    "blocked_by": "BT12 runner output, trader_lab closed in scope.py, LE0 for the promo.lab.* keys (keys.py forbidden)"
+   },
+   {
+    "task": "BT14 SIMULATION rung (trader.simulation)",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E19 and BT12; trader.simulation is not opened in scope.py; arm64"
+   },
+   {
+    "task": "BT15 replay-screen API, AdminApi lab verbs, tool verbs, version pointers",
+    "state": "BLOCKED",
+    "blocked_by": "BT8, BT13, P5 E17 and E18"
+   },
+   {
+    "task": "BT16 acceptance workload, exit keys, evidence report, real-data runs",
+    "state": "BLOCKED",
+    "blocked_by": "BT0-BT15 complete, the user's Stage 1 (Q2) yes, real archive downloads and router/native runs; docs/evidence is a shared document"
+   }
+  ],
+  "slices": [
+   {
+    "title": "BT11 L0 streaming chunk reader (no bulk bar objects)",
+    "goal": "Add a pure L0 reader for the existing BT2 chunk format (bar_chunk.py MAGIC TRDBAR01, <8sIIQ prefix, canonical JSON _Header, eleven little-endian int64 columns stored column after column). It verifies the uncompressed-bytes sha256 against an expected digest (a ManifestFile.sha256 from data_manifest.py) before handing anything out. It applies the same prefix/header/size refusals as BarChunk.from_bytes, including a canonical header and a day-index/gap check derived from the actual columns, and exposes the header spec, day_blocks and gaps. It lets the caller iterate day blocks lazily, each block giving only plain int column tuples for rows [first_row, first_row+row_count) read by offset (struct.iter_unpack on memoryview slices), never CandleData in bulk. It builds ONE BarClosed event on demand from one row: exchange_ns = close_time_ms*NS_PER_MS, available_ns from AvailabilityPolicy.candle, family/epoch_id from ChunkSpec, a source_ref and seq supplied by the caller. The CandleData is decoded exactly like BarChunk._decode_bar. Also a bounded zlib entry point that mirrors from_compressed's exact-once rules. Do NOT edit bar_chunk.py: read its private helpers only through what is importable, or reimplement the decode with an equivalence test against BarChunk.from_bytes. Tests: (1) equivalence: for property-generated chunks, the streamed rows of every block equal the columns of BarChunk.from_bytes and the on-demand bars equal chunk.bars; (2) a digest mismatch and a single flipped byte in header/columns are refused before the first block; (3) truncation, trailing data and a non-canonical header are refused; (4) a laziness control shows that building the reader and iterating one block decodes no CandleData (a spy on the decode function counts zero for untouched blocks); (5) a BarClosed availability golden (close_time_ms+1ms+L_see); (6) a zlib bound refusal. Every control gets an in-memory mutant that turns it RED (digest check skipped, digest over compressed bytes, block slice off by one, bulk decode, header canonicality skipped). L0 purity: no I/O, clock, numpy, random, hash() or id().",
+    "plan_reference": ".cache/p12-design/PLAN.md BT11 (lines 1055-1077: 'the archive reader checks every chunk digest against the MANIFEST, streams day blocks of int columns, and never builds bar objects in bulk'); section 4.2 bar_chunk.py (digest over uncompressed canonical bytes); docs/HANDOFF.md board row 'Phases 11-16 position and research runtime' ('BT11 streaming codec+metadata gaps remain OPEN'); laws S4, S6, S10, S12",
+    "branch_name": "claude/p12-chunk-stream-r3a",
+    "owned_files": [
+     "src/trader_domain/chunk_stream.py",
+     "tests/unit/lab/test_chunk_stream.py"
+    ],
+    "new_files": [
+     "src/trader_domain/chunk_stream.py",
+     "tests/unit/lab/test_chunk_stream.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/lab/test_chunk_stream.py",
+     "tests/unit/lab/test_chunk_codec.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/bar_chunk.py (ChunkSpec, DayBlock, ChunkGap, _Header, from_bytes, from_compressed, _decode_bar, _amount)",
+     "src/trader_domain/replay_events.py (_ReplayEvent, BarClosed validator, AvailabilityPolicy.candle, CandleData, NS_PER_MS)",
+     "src/trader_domain/data_manifest.py (ManifestFile.sha256, size_bytes)",
+     "src/trader_domain/lab_vocab.py (LabModel, Ref, Nanoseconds)",
+     "tests/unit/lab/test_chunk_codec.py and tests/unit/lab/__init__.py (existing fixtures and helpers)",
+     "pyproject.toml AR-D-01 L0 contracts (read only)"
+    ]
+   },
+   {
+    "title": "BT6 labdata/rest_backfill.py: Stage 0 REST gap fills behind injected ports",
+    "goal": "Implement the BT6 REST backfill for Stage 0 (no approval needed): fill the supplied missing 1m bar intervals (for example BTC 2019-09-08..2019-12-30) and funding history gaps. Every effect is INJECTED: AR-P-12-LABDATA forbids trader.adapters, network, clock and config imports. (a) A pure deterministic planner turns typed gap intervals (key, family, epoch_id, CandleKind TRADE/INDEX/MARK, start/end ms) into backward or forward page requests, using the existing L0 paging helpers in trader_domain.candles (kline_weight, earlier_page_end_ms, page_ends_history, bar_close_ms). Page limit and weight come from kline_weight, and requests are in canonical order. (b) A weight schedule assigns each request to a minute slot so the weight per minute never exceeds a supplied max_weight_per_min (the planned key lab.backfill.max_weight_per_min 300 is passed in as a value, not read from Settings, because keys.py is forbidden) and every slot lies inside a supplied night window. The current time is an argument; nothing reads a clock or sleeps. (c) An executor calls an injected async or sync fetch port per request. The port returns the existing L0 KlinePage (trader_domain/market_models.py:553) or a typed funding-row tuple. The executor validates each page: closed bars only, inside the requested range, strictly increasing, no duplicates, symbol/timeframe/kind match, overlap with already-held bars byte-equal or refused. It then normalises bars into BarChunk (bar_chunk.py) per (epoch, day) and funding rows into FundingSettled events with the interval derived from rows, reusing universe.observed_funding_spacing rather than assuming 8 h. Results go to an injected sink. A gap that remains unfilled after the pages is reported as NO_DATA with its exact interval and never interpolated. Typed refusals subclass ValueError. Tests use fakes only (no network, no tmp_path, no sleep): a page-count golden for the BTC window (record the measured count and compare it with the plan's 'about 327 pages' as ESTIMATE), weight-cap property, night-window refusal, forming-bar and out-of-range page refusal, overlap conflict, residual NO_DATA, and 1h/4h/8h funding fixtures. Each control has a mutant that turns it RED (cap exceeded, 8 h assumed, overlap ignored, gap interpolated).",
+    "plan_reference": ".cache/p12-design/PLAN.md BT6 (lines 905-927: rest_backfill.py, 'REST gap fills of Stage 0, paced in the DATA lane', key lab.backfill.max_weight_per_min 300, 'funding interval derived from rows', mutation '8 h funding assumed'); section 4.7 Stages table, Stage 0 row; pyproject AR-P-12-LABDATA (lines 689-696); laws S2, S3, S6, S10",
+    "branch_name": "claude/p12-rest-backfill-r3b",
+    "owned_files": [
+     "src/trader/labdata/rest_backfill.py",
+     "tests/unit/lab/test_rest_backfill.py"
+    ],
+    "new_files": [
+     "src/trader/labdata/rest_backfill.py",
+     "tests/unit/lab/test_rest_backfill.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/lab/test_rest_backfill.py",
+     "tests/unit/lab/test_universe.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/candles.py (Candle, kline_weight, earlier_page_end_ms, page_ends_history, bar_close_ms, drop_forming_bar, Timeframe, CandleKind, CandleSource)",
+     "src/trader_domain/market_models.py KlinePage (line 553)",
+     "src/trader/adapters/binance/market_client.py fetch_klines signature (read only, lines 386-427)",
+     "src/trader_domain/bar_chunk.py (BarChunk, ChunkSpec)",
+     "src/trader_domain/replay_events.py (FundingSettled, CandleData.from_candle, FundingModel)",
+     "src/trader/labdata/universe.py (observed_funding_spacing, ObservedFundingSpacing)",
+     "src/trader/labdata/importer.py (the injected-ports style: ImportPorts, ImportSink, typed refusals)",
+     "pyproject.toml AR-P-12-LABDATA contract (read only)"
+    ]
+   },
+   {
+    "title": "BT6 labdata/sync.py: nightly daily-archive sync planner",
+    "goal": "Implement the BT6 nightly sync PLANNER, pure and with injected inputs. For a supplied UTC day D (an integer day start, never a clock read), take the epochs listed during D from universe.UniverseIndex.universe_at, which includes SETTLING and delisted epochs still inside their interval and never filters by today's volume. Using an INJECTED key builder, because labdata cannot import trader.adapters.binance.archive_paths (tests may pass the real archive_paths builder), compute the expected daily files: 1m trade klines, markPriceKlines and indexPriceKlines for each epoch, with their .CHECKSUM siblings. Compare them with a supplied listing (plan.ListingRow tuple) and produce a SyncPlan:\n- a DownloadPlan built only through plan.build_plan over the present expected rows;\n- a canonical MISSING list (expected but absent);\n- an UNEXPECTED list (listed rows for D outside the expected set, which are not planned);\n- a REPUBLISHED list (same key with a new LastModified or size compared with a supplied prior ManifestFile/PlanFile set, so a new manifest row is made and the old one kept);\n- totals (file count and bytes) checked against a supplied max file count and byte budget, refused when over.\nApproval semantics are unchanged: the plan hash still goes through the existing ApprovedPlan/require_in_plan, and sync.py approves nothing. Deterministic ordering, typed SyncError(ValueError). Tests with fakes: an expected-set golden for a small universe with one delisted and one SETTLING epoch; an epoch not listed on D is not expected; a missing and an unexpected file; a republished file keeps the old row; budget refusal; plan hash invariance under listing order; and a non-ASCII symbol written with \\u escapes (explicit UTF-8). Each control has a mutant that turns it RED (delisted dropped, today's-volume filter, unexpected file planned, republish deduped, budget check skipped).",
+    "plan_reference": ".cache/p12-design/PLAN.md BT6 (lines 905-927: sync.py, 'a nightly sync of yesterday's daily 1m trade, mark and index files for every TRADING pair (about 2,500 small GETs, about 0.15 GB a day, zero API weight)', Must NOT rank a universe by today's volume); BT5 republished-file rule (lines 872-903); section 4.7 Integrity; laws S2, S6, S10, S12",
+    "branch_name": "claude/p12-archive-sync-r3c",
+    "owned_files": [
+     "src/trader/labdata/sync.py",
+     "tests/unit/lab/test_archive_sync.py"
+    ],
+    "new_files": [
+     "src/trader/labdata/sync.py",
+     "tests/unit/lab/test_archive_sync.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/lab/test_archive_sync.py",
+     "tests/unit/lab/test_import_plan.py",
+     "tests/unit/lab/test_universe.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/labdata/plan.py (ListingRow, PlanFile, DownloadPlan, build_plan, ApprovedPlan, require_in_plan, PathParser/ArchiveName, CHECKSUM_SUFFIX, MAX_PLAN_FILES)",
+     "src/trader/labdata/universe.py (UniverseIndex.universe_at, UniverseSelection)",
+     "src/trader_domain/data_manifest.py (InstrumentEpoch, ManifestFile, DataManifest)",
+     "src/trader/adapters/binance/archive_paths.py (daily key grammar, read only, for the injected builder in tests)",
+     "tests/unit/lab/test_import_plan.py and tests/unit/lab/test_universe.py (existing fixtures)"
+    ]
+   },
+   {
+    "title": "BT6/BT10 L0 point-in-time filter snapshot history (FILTERS_CURRENT)",
+    "goal": "Add a pure L0 point-in-time history of instrument filter snapshots for later use by LabVenue's point-in-time rounding (BT10) and the replay facts (BT11). It lives in L0 because trader_lab may import only trader_domain. It builds from supplied FilterSnapshot events (replay_events.py:202, carrying an InstrumentSpec), one history per (InstrumentKey, epoch_id). It refuses duplicates at the same available_ns with different filters, events of another key or epoch, and unordered or malformed input, with a typed error. filters_at(key, epoch_id, at_ns) behaves as follows:\n- At or after the first snapshot, it returns the latest snapshot with available_ns <= at_ns and NEVER one with available_ns > at_ns.\n- Before the first snapshot, it returns the earliest snapshot labelled LabLabel.FILTERS_CURRENT (plan: 'FILTERS_CURRENT before our snapshots'). This design choice is flagged for the reviewer, as is the alternative of a typed refusal for callers that require point-in-time truth: a strict=True mode that raises instead of labelling.\n- Outside the epoch's [listed_from, listed_to) interval, when the epoch is supplied, it gives a typed refusal.\nThe result carries the snapshot, the labels and the source_ref. Deterministic and pure (no I/O, clock, numpy, hash() or id()); the lookup uses bisect on sorted available_ns. Tests: a lookup golden across three snapshots including the exact boundary at available_ns; before-first gives FILTERS_CURRENT, and strict mode refuses; a 'never later than t' property over random query times; refusal cases; a delisted epoch interval. Each control has a mutant that turns it RED (returns the next snapshot, uses exchange_ns instead of available_ns, drops the FILTERS_CURRENT label, accepts a conflicting duplicate, off-by-one boundary).",
+    "plan_reference": ".cache/p12-design/PLAN.md BT6 (lines 905-927: 'FILTERS_CURRENT before our snapshots', Must NOT 'read a filter snapshot later than t'); BT10 'point-in-time rounding' (lines 1020-1053); section 4.7 availability rule 'Filters: snapshot time'; law S8 label FILTERS_CURRENT; laws S4, S6, S10",
+    "branch_name": "claude/p12-filter-history-r3d",
+    "owned_files": [
+     "src/trader_domain/filter_history.py",
+     "tests/unit/lab/test_filter_history.py"
+    ],
+    "new_files": [
+     "src/trader_domain/filter_history.py",
+     "tests/unit/lab/test_filter_history.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/lab/test_filter_history.py",
+     "tests/unit/lab/test_replay_events.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/replay_events.py (FilterSnapshot, _ReplayEvent, AvailabilityPolicy.filters, event_order_key)",
+     "src/trader_domain/exchange_models.py InstrumentSpec (constructor and validators)",
+     "src/trader_domain/lab_vocab.py (LabLabel.FILTERS_CURRENT, LabModel, Ref)",
+     "src/trader_domain/data_manifest.py (InstrumentEpoch.listed_at)",
+     "src/trader_domain/venues.py (InstrumentKey)",
+     "tests/unit/lab/test_replay_events.py and tests/unit/lab/__init__.py (existing fixture builders)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

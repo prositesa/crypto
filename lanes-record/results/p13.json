@@ -627,6 +627,30 @@
    "Process notes: (1) The Python sandbox could not write in the session scratchpad, so --basetemp there failed. I used pytest's default temp instead, and it created pytest-of-NSDAA/ and tmp* folders inside the worktree. I removed them; they were never staged or committed (explicit-path commit) and the tree was clean for the pre-gate. (2) The 4 host failures in tests/architecture come from Linux-only fcntl and CRLF line endings on Windows. The Docker or Linux focused leg still has to confirm them there."
   ]
  },
+ "review:p13:r2:p13-shadow-thin-r2b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/shadow_thinning.py",
+    "issue": "admit_studies counts `active` with the new study included, so `active <= max_studies` admits. A composition caller that passes the number of studies already running (6 running, cap 6) would be admitted a 7th. The docstring states the convention, but the spec wording 'admit_studies(active, max_studies)' reads more naturally as the count already running. This is an off-by-one trap at integration time.",
+    "fix": "Rename the parameter to something unambiguous (for example `active_including_new`, or `running` with the check `running + 1 <= max_studies`), or pin the convention in the composition slice's contract with a test there."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/shadow_thinning.py",
+    "issue": "ThinResult.__post_init__ checks the count identity and that kept has at most one observation per group. It does not check that kept is a subset of raw, that every raw group has a kept member, or that each kept member is the minimum of its group under _order_key. A hand-built ThinResult can carry a kept observation that never appeared in raw and still pass validation. thin() itself is correct.",
+    "fix": "Add a check that every kept item is in raw, that the set of kept groups equals the set of raw groups, and optionally that each kept item is the group minimum. Add one refusal test per invariant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/shadow_thinning.py",
+    "issue": "The guard `if self.outcome is not ShadowOutcome.HYPOTHETICAL` is unreachable through the public API (the field is init=False and the class is frozen). A mutant that disables it SURVIVES, so the guard is defence-in-depth with no test.",
+    "fix": "Either accept this as an equivalent mutant and note it in the report, or add a test that builds an instance via object.__setattr__ / __new__ and checks the refusal. Do not weaken the guard."
+   }
+  ],
+  "tests_rerun": "I reviewed HEAD fcda3c9649a0dd1bdc07ae2eaa4c9e582223234f against 1c9ce903961014bad3764fe8c5b5df2482626768. The diff touches only the 2 owned new files.\n\nImport origin: trader and trader_domain both resolve to src/ inside the review worktree wf_8c5ca986-6d4-12.\n\ntests/unit/domain/test_shadow_thinning.py: 43 passed.\n\nruff check, ruff format --check and mypy on the 2 changed files: all clean.\n\nPre-gate (pregate.py --base 1c9ce9039):\n- The first run was RED: 'tree not clean' (?? tmp_p7wdekm, ?? tmpw555uaa5). Those were transient tmp folders from my own architecture test run, which was going at the same time. They were gone when I checked.\n- The rerun on the clean tree was GREEN (static). Its affected set is [tests/architecture, tests/unit/domain/test_shadow_thinning.py].\n\ntests/architecture on the Windows host: 1317 passed, 3 failed, 131 errors. I traced every failure I could see to the environment, not to this diff:\n- ModuleNotFoundError: fcntl when importing src/trader/store/writer_lock.py and src/trader_safebox/gate/server.py. This is the cause of the 3 failures in test_a_binance_scoped_mapping_has_exactly_the_binance_segments.\n- PermissionError (WinError 5) creating the pytest basetemp. On this host, python cannot create directories under Temp, even unsandboxed.\n- None of these tests reference shadow_thinning.\n- The Linux x86 and router legs were not run here.\n\nMutants: I ran 25 mutants in memory, without writing the tree. 24 turned RED and 1 survived.\n- RED: thinning off; key without cluster; key without lineage; key without hour; governor >=; governor ignored; unmeasured -> RUN; variant cap +1; variant cap <; study cap +1; study cap <; HARD_MAX 9; hour bucket from time.time(); hour bucket from datetime.now(); hour off by one; latest kept instead of earliest; no canonical-bytes tie-break; no text tie-break; raw ordered only by group; MAX_EXCHANGE_MS 10**17; plan-twin count 5; ThinResult duplicate-group check off; thinned_out check off; threshold validation removed.\n- SURVIVED: the unreachable outcome guard (MINOR above).\n\nHousekeeping: by mistake I redirected the pre-gate rerun's output into C:/Users/NSDAA/CRYPTO/.cache/rv_shadow_pregate_unused.txt. I deleted that file afterwards. The review worktree status is clean and nothing was committed or pushed."
+ },
  "review:p13:r2:p13-paper-evidence-r2c": {
   "verdict": "FINDINGS",
   "findings": [
@@ -672,5 +696,47 @@
    "The focused Docker legs A/B printed by the pre-gate were not run (Docker is outside this task's scope); they are still owed before any full gate.",
    "tests/architecture is RED on this Windows host: 131 errors from basetemp PermissionError [WinError 5] and 3 failures from fcntl ModuleNotFoundError. These are host-environment causes, unrelated to the two changed files, and only the Linux legs can qualify tests/architecture."
   ]
+ },
+ "review:p13:r2:p13-twin-exit-keys-r2d": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_twin.py",
+    "issue": "count_twin_collisions does not count one LIVE id paired with two different PAPER ids. After exact-duplicate removal, TwinPair(L1,P1) and TwinPair(L1,P2) count 0. A deterministic twin derivation can never produce this, so such input means corrupted or forged pairs, and an exit-key counter feeding twin_collisions would hide it. The plan wording (paper id equal to a live id, or one paper id shared by two live ids) does not require it, so this is a hardening gap, not a contract breach.",
+    "fix": "Optionally count each extra distinct paper id per live id, symmetric with lives_by_paper. Add a crafted test such as [TwinPair(_id(1),_id(2)), TwinPair(_id(1),_id(3))] -> 1. If not adopted, document that this case is out of scope."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/phase13_exit.py",
+    "issue": "ExitItemResult does not validate the types of key, status or reason. Phase13ExitVerdict compares keys and reasons by equality, so raw strings such as status='PASS' and reason='MET' are accepted as items. The overall check uses identity (is ReadinessStatus.PASS), so such a forged item can never produce a PASS verdict and the result fails safe. The record is still loosely typed DATA.",
+    "fix": "Add a __post_init__ to ExitItemResult requiring type(key) is ExitKey, type(status) is ReadinessStatus and type(reason) is ExitReason, with a refusal test for raw-string items."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture",
+    "issue": "Environment note, not a product defect. The required host run of tests/architecture on this Windows sandbox gave 1346 passed, 3 failed, 131 errors. All 131 errors are tmp_path/basetemp setup errors: the sandboxed Python process cannot create directories under Temp (PermissionError WinError 5). The 3 failures in test_venue_static binance-scoped mappings are ModuleNotFoundError 'fcntl', which is POSIX-only. Neither cause involves the 4 changed files, and no architecture test lists L0 module names (grep finds none). Architecture acceptance for this slice is therefore not proven on the host. It needs the Linux focused leg the pre-gate prints.",
+    "fix": "Run the pre-gate's printed focused leg (run_with_receipt.py ... --leg A -- tests/architecture tests/unit/domain/test_paper_twin.py tests/unit/domain/test_phase13_exit.py) from a detached frozen worktree at 9fd45f0bf before merge."
+   }
+  ],
+  "tests_rerun": "Import origin: trader and trader_domain both resolve into the worktree's src (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_8c5ca986-6d4-16\\src). HEAD is 9fd45f0bfcc8be89aa5350b66bc3b3fc8a7845d7 as expected. The diff 1c9ce9039..HEAD touches only the 4 owned new files; risk_intent.py is untouched and only imported. Pre-gate: PREGATE GREEN (static). Its affected set is tests/architecture plus the two new test files. Subject tests: the two new test files pass, 72 passed, inside every mutant run. The required host command over subject tests plus tests/architecture gave 3 failed, 1346 passed, 131 errors. All of these are environmental: tmp_path PermissionError in the sandbox, and a missing fcntl module on Windows in test_venue_static. None involves the changed files. Mutation probes ran on scratch copies of trader_domain with the real tests, and all 13 mutants turned RED: book not swapped (3 failed), PAPER input accepted (3), cross-set ignored (1), shared paper id ignored (1), >=0 instead of ==0 (5), UNKNOWN count treated as pass (5), UNKNOWN flag treated as pass (4), overall UNKNOWN treated as pass (9), void_soak key ignored (3), no paper rows treated as PASS (1), revalidation at evaluate removed (1), bool accepted for int (13), unlabelled rows with unknown total not failed (1). The exit key order matches PLAN BT22 lines 1337-1356 literally. The twin id is pinned by an independent canonical_json.content_id computation."
+ },
+ "rereview:p13:r2:p13-paper-evidence-r2c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_evidence.py",
+    "issue": "PaperTrade bounds the magnitude of net_r but not its exponent or digit count. _mean then builds Fraction(value), whose denominator is 10**-exp. Measured on acb12132c: one trade with net_r=Decimal('1E-3000000') takes 1.76 s and still gives 0E-12. A far smaller exponent such as 1E-999999999 is a memory/CPU DoS. The module docstring says a corrupt value is 'refused rather than averaged', but this one is not refused.",
+    "fix": "In __post_init__, also refuse net_r whose as_tuple().exponent is below a pinned bound (for example -40, or the LE1 input exponent) or whose digit count is above a pinned limit. Add a refusal test for it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_evidence.py",
+    "issue": "build_episodes runs tuple(trades) before it checks MAX_TRADES, so an oversized iterable is fully materialised before it is refused. The per-lineage loop also re-sorts and re-filters every group for each lineage, which is O(lineages x groups). Both are harmless at the expected sizes.",
+    "fix": "Optional: stop the iteration at MAX_TRADES+1 with itertools.islice. Sort the groups once and bucket them by lineage."
+   }
+  ],
+  "tests_rerun": "Import-origin proof: trader resolves to C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_8c5ca986-6d4-17\\src\\trader\\__init__.py (HEAD acb12132c). Command: pytest tests/unit/domain/test_paper_evidence.py tests/architecture on the Windows host. Result: 3 failed, 1358 passed, 131 errors in 971.67s. Every test in test_paper_evidence.py passed (the file has 84 tests, 63 + 21 in the mutant run). All 3 failures and the 131 errors are in tests/architecture. Measured cause of the sampled venue_static error: ModuleNotFoundError: No module named 'fcntl' (src/trader/store/writer_lock.py:68, a Linux-only module), a Windows host limitation unrelated to this 2-file L0 diff. The 3 binance-mapping FAILED rows cite files the diff does not touch; their exact assertion was not inspected, but the run cut off at the fcntl import, so they are probably the same host limitation. Pre-gate: PREGATE GREEN (static), merge-base 1c9ce9039, 2 changed .py files, affected set [tests/architecture, tests/unit/domain/test_paper_evidence.py]. Mutation check: a scratch copy with two mutants applied together (rounding changed to rest >= 1/2, and the episode key without cluster_ref). Result: 21 failed, 63 passed; it failed the half-even cases, all 16 context-independence cases, the cluster key-field split, the ordering test and the design_effect cluster test. The other claimed mutants were checked by reading the tests: HYPOTHETICAL counted, book filter instead of refusal, host-clock days, and abs() instead of copy_abs(). Each would be caught by test_hypothetical_rows_are_excluded_and_counted_apart, test_a_trade_of_another_book_is_refused_not_filtered, test_paper_days_come_from_exchange_ms (1970 values) and test_the_net_r_bound_does_not_depend_on_the_ambient_decimal_context. The paper-days convention, (last - first) // EXCHANGE_DAY_MS, matches paper_readiness.py line 378, and the constant is imported (identity-tested). The diff changes only the 2 owned new files."
  }
 }

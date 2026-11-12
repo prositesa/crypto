@@ -983,5 +983,47 @@
    }
   ],
   "tests_rerun": "The import-origin proof points into the review worktree (src/trader/__init__.py under wf_741a4312-39c-26). pytest on test_learn_stage.py, test_learn_static.py and test_learn_gate.py: 321 passed in 29.07s. pregate.py --base 698d2050: PREGATE GREEN (static), affected set tests/architecture and tests/unit/learn/test_learn_stage.py; the focused receipt leg was not run (Docker is out of scope for this review). A mutant probe was run from the scratchpad. Results: _check_next gives 'ValidationError'; _check_pairing, _check_source and _registered_before_window each give 'ACCEPTED'. HEAD verified as 95e4149e4e5609877d8c2d25092b01f9f103a8ea; the diff touches only the two owned files."
+ },
+ "review:p14:r3:p14-learn-admission-r3b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/learn_admission.py",
+    "issue": "EPISODES_BELOW_FLOOR (the LM07 / ESTIMATE-doubling rule) compares the raw study.n with a floor recomputed from gate.s1_min_obs. It ignores the verdict's own min_obs and n_eff, although PLAN S1 counts '100 paired episodes (n_eff)', and it never checks that verdict.min_obs matches the floor its estimate_share implies. For any consistent verdict from the real producer the rule cannot fire on its own. I measured this: real verdict(study(), estimate_share=0.6) already has passed=False, refusals=(N_EFF_BELOW_FLOOR,), min_obs=200, so admission refuses it through STUDY_NOT_PASSED anyway. The 'estimate_carried_needs_twice' case and the LM07 mutant only turn RED because study_with(estimate_share=0.6) forges a StudyVerdict that the producer cannot emit (estimate 0.6 with min_obs=100 and passed=True). The rule and its mutant are therefore proven only on fabricated, inconsistent DATA (lessons 24/31). The NO_DISCOVERY case does the same: study_with(log_e below threshold) keeps discovered=True and passed=True.",
+    "fix": "Bind the verdict: refuse, as an inconsistent verdict, any StudyVerdict whose min_obs != gate.s1_min_obs * (2 if estimate_share is None or > 1/2 else 1), and any whose n_eff is None or < min_obs. Report episodes as the verdict's n_eff (paired episodes), not n. Rebuild the ESTIMATE/LM07 cases from the real producer (verdict(study(), estimate_share=..., gate=policy(s1_min_obs=...))), with an at-floor neighbour admitted and an above-floor one refused. Add a forged-verdict refusal test. Make the LM07 mutant (trades counted instead of episodes) bite on consistent producer output. One way is a healthy admitted verdict whose scope trade count is below the floor, so the mutant refuses where the healthy code admits; or assert the reported episodes value."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/learn_admission.py",
+    "issue": "_quarantined trusts the .quarantined flag of learn_rollback.QuarantineVerdict, which is a plain frozen dataclass with no consistency validation. It checks only the type, the vector hash and window_start. I measured this: QuarantineVerdict(VECTOR, now-30d, rollbacks_in_window=5, quarantined=False) is ADMITTED for a LOOSEN. That contradicts the module's fail-closed claim and PLAN 5.7: two rollbacks in 30 days quarantine the vector.",
+    "fix": "Re-derive the outcome from the verdict's measured count: refuse a verdict whose quarantined != (rollbacks_in_window >= learn_rollback.QUARANTINE_ROLLBACKS) as inconsistent, or return rollbacks_in_window >= QUARANTINE_ROLLBACKS. Add a forged-verdict test, and a mutant that reads the flag alone and turns it RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_admission.py",
+    "issue": "_lineage_share always counts the candidate's own lineage. With fewer than 5 active lineages (active_lineages=4 measured: ACTIVE_LINEAGE_SHARE), no LOOSEN can ever be admitted. The author flagged this; it needs an owner decision recorded before merge, not a silent literal reading.",
+    "fix": "Record the owner's interpretation in readme-answers/HANDOFF (for example ceil(0.20*active) with a minimum of 1, or keep the literal rule) and pin it with a boundary test."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_admission.py",
+    "issue": "Only the frequency cap is clamped to the PLAN value (min(1/2, policy)). Every other threshold comes from the caller with no ceiling: loss_hold_drawdown up to 0.99, after_rollback_days=1, max_loosen_per_day, max_lineage_share=1 and so on. I measured that a policy with loss_hold_drawdown=0.99 admits a LOOSEN at a 50% drawdown. These are registered H config keys (PLAN section 7 lines 716-742), so caller ownership is defensible, but the asymmetry is undocumented.",
+    "fix": "Either document that Settings validates these domains, or clamp them the same way (the hold at most 0.03, cooldowns at least the PLAN values) and test it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_admission.py",
+    "issue": "The S1 StudyVerdict and lab_pair_ref are not bound to the candidate (no variant, scope or vector identity). Any passed study under the same gate policy, and any free-text lab_pair_ref, admits any candidate. The current StudyVerdict contract has no identity field, so Core must do this binding.",
+    "fix": "State explicitly in the docstring and HANDOFF that Core binds the study and Lab pair to the candidate, or add a candidate/vector ref to the inputs and check it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_admission.py",
+    "issue": "Trade and lineage counts (scope_trades_since_loosen, active_lineages, *_trades_7d, setbacks_in_window, episodes) are typed with the Nanoseconds alias. In addition, scope_trades_since_loosen is defined against the candidate scope's own last LOOSEN, while the cooldown triggers on the latest overlapping LOOSEN, which may be in a wider scope. The module docstring also says TIGHTEN has only the step caps, but the frequency rule also applies to TIGHTEN, consistent with learn_adapt's proxy requirement.",
+    "fix": "Use a non-negative count alias, define the trade count against the triggering overlapping effect, and correct the docstring."
+   }
+  ],
+  "tests_rerun": "Import origin: trader and trader_domain resolve into the review worktree. pytest on test_learn_admission.py, test_learn_static.py and test_learn_rollback.py: 210 passed in 14.98s. Pre-gate (--base 698d2050): GREEN static, affected set [tests/architecture, tests/unit/learn/test_learn_admission.py]; the focused leg with a receipt was not run (no detached frozen worktree, per the review scope). Extra probes from the scratchpad script probe_adm.py: the real producer verdict with estimate_share 0.6 is already not passed (N_EFF_BELOW_FLOOR, min_obs 200); a forged QuarantineVerdict with 5 rollbacks and quarantined=False is admitted; a policy with loss_hold_drawdown 0.99 admits at a 50% drawdown; active_lineages=4 gives ACTIVE_LINEAGE_SHARE."
  }
 }

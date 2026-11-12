@@ -1,4 +1,4 @@
-"""LE10 r5c: the proposal queue policy (learn_queue; PLAN LE10 sources, 5.10 freeze/UNFREEZE/PIN).
+"""LE10 r6b: the proposal queue policy (learn_queue; PLAN LE10 sources, 5.10 freeze/UNFREEZE/PIN).
 
 Every expectation is derived from the source contracts, never from a run: the order is TIGHTEN
 before LOOSEN, then received_ns, then the plateau score descending (absent last), then the
@@ -9,16 +9,22 @@ runs the real ``review_queue`` or ``QueueEntry`` on a concrete input, and each h
   LM10 the freeze ignored for the L4 ParamChange or the L7 SymbolChange alone;
 * the dedupe, the pin, the veto and the one-step-per-parameter rule each removed;
 * a vetoed first entry still anchors its vector: the mutant that skips vetoed entries as anchors
-  releases the duplicate (an AI re-proposal of a vetoed vector), RED on every brain;
+  releases the duplicate (an AI re-proposal of a vetoed vector), RED on every brain; the first
+  entry of a vector anchors it whatever its disposition, and the mutant that skips RELEASE,
+  PINNED, WOULD_CHANGE, RECHECK_EVIDENCE or WAITS_FOR_PARAMETER as an anchor is RED (skipping a
+  DUPLICATE is equivalent: its vector is already anchored);
 * the 7-day UNFREEZE boundary: exactly 7 days is not stale (the >= mutant is RED), 7 days plus
   1 ns is stale (the removed re-check is RED);
-* each provenance guard deleted lets its own refusal row through (the guards are disjoint);
-* the canonical order: direction, reception, plateau direction and absent-score place.
-Every AI row (the acceptance, each AI provenance refusal with its deletion mutant, the vetoed
-vector) runs on every brain: each brain_catalog.ProviderId (Gemini through agy and its API,
-Codex, Claude, Grok, Copilot, Kimi, Vibe and the two APIs), with OLLAMA twice, as the local Qwen
-and as Meta's Llama. None has an eligibility rule here, and a guard that exempts any one brain
-is RED on that brain's own row.
+* each provenance guard deleted lets its own refusal row through (the guards are disjoint); the
+  member half of the AI gate-number guard reading one prediction field alone is RED;
+* the canonical order: direction, reception, plateau direction and absent-score place;
+* a forged review: a second kept row of one vector and a duplicate naming another than the first
+  row of its vector are each refused, and each link guard deleted lets its own row through.
+Every AI row (the acceptance, each AI provenance refusal with its deletion mutant, every
+disposition, the vetoed vector) runs on every brain: each brain_catalog.ProviderId (Gemini
+through agy and its API, Codex, Claude, Grok, Copilot, Kimi, Vibe and the two APIs), with OLLAMA
+twice, as the local Qwen and as Meta's Llama. None has an eligibility rule here, and a guard or a
+disposition rule that singles out any one brain is RED on that brain's own row alone.
 
 These tests are UNRUN-PENDING-LINUX: they run only in the Linux legs (lesson 82,
 NO-WINDOWS-TESTS-20261112).
@@ -67,6 +73,8 @@ DAY: Final = 86_400 * 10**9
 NOW: Final = 400 * DAY
 RECEIVED: Final = NOW - DAY
 STALE: Final = NOW - EVIDENCE_RECHECK_NS - 1
+FRESH: Final = NOW - DAY
+"""Evidence that ended one day before now: younger than EVIDENCE_RECHECK_NS."""
 PERP: Final = ContractFamily.CRYPTO_PERPETUAL
 UP: Final = RegimeBucket.UP_NORMAL
 RANGE: Final = RegimeBucket.RANGE_NORMAL
@@ -340,6 +348,16 @@ def test_each_provenance_guard_refuses_its_own_row(
     assert isinstance(build(), QueueEntry)
 
 
+def member_before_only(brain: Brain) -> QueueEntry:
+    """The brain's analyst entry whose one member carries predicted_frequency_before alone."""
+    return entry(1, step(LOOSE, before=D(10)), source=S.AI_RESEARCH_ANALYST, proposer=ai(brain))
+
+
+def member_after_only(brain: Brain) -> QueueEntry:
+    """The brain's analyst entry whose one member carries predicted_frequency_after alone."""
+    return entry(1, step(LOOSE, after=D(12)), source=S.AI_RESEARCH_ANALYST, proposer=ai(brain))
+
+
 AI_GUARD_ROWS: Final[tuple[tuple[str, Callable[[Brain], QueueEntry], str], ...]] = (
     (
         "_ai_outside_analyst",
@@ -363,6 +381,8 @@ AI_GUARD_ROWS: Final[tuple[tuple[str, Callable[[Brain], QueueEntry], str], ...]]
         ),
         r"no number the gate reads",
     ),
+    ("_ai_gate_number", member_before_only, r"no number the gate reads"),
+    ("_ai_gate_number", member_after_only, r"no number the gate reads"),
     (
         "_ai_gate_number",
         lambda brain: entry(
@@ -390,6 +410,8 @@ AI_GUARD_IDS: Final = (
     "outside_analyst",
     "episode_unbound",
     "gate_number_member",
+    "gate_number_member_before_only",
+    "gate_number_member_after_only",
     "gate_number_joint",
     "plateau_off_lab",
 )
@@ -447,6 +469,55 @@ def test_a_guard_exempting_one_brain_is_red_on_that_brains_row_alone(
             build(brain)
 
 
+def _gate_number_reading_only(field: str) -> Callable[[QueueEntry], bool]:
+    """Mutant (lesson 46): the member half of ``_ai_gate_number`` reads one prediction field
+    alone; the joint half stays whole."""
+
+    def mutant(made: QueueEntry) -> bool:
+        if made.proposer.kind != "AI":
+            return False
+        candidate = made.candidate
+        members = any(
+            isinstance(change, ParamChange) and getattr(change, field) is not None
+            for change in candidate.changes
+        )
+        joint = (
+            candidate.pair_frequency_before is not None
+            or candidate.pair_frequency_after is not None
+        )
+        return members or joint
+
+    return mutant
+
+
+@pytest.mark.parametrize("brain", BRAINS, ids=brain_id)
+@pytest.mark.parametrize(
+    ("field", "refused", "admitted"),
+    [
+        ("predicted_frequency_before", member_before_only, member_after_only),
+        ("predicted_frequency_after", member_after_only, member_before_only),
+    ],
+    ids=["reads_before_alone", "reads_after_alone"],
+)
+def test_the_gate_number_guard_reading_one_member_field_alone_is_red(
+    monkeypatch: pytest.MonkeyPatch,
+    field: str,
+    refused: Callable[[Brain], QueueEntry],
+    admitted: Callable[[Brain], QueueEntry],
+    brain: Brain,
+) -> None:
+    """Either prediction alone is a number the gate reads (ParamChange ties no field to the
+    other): a guard reading one field still refuses that field's row and lets the other in."""
+    for build in (refused, admitted):
+        with pytest.raises(ValidationError, match=r"no number the gate reads"):
+            build(brain)
+    monkeypatch.setattr(learn_queue, "_ai_gate_number", _gate_number_reading_only(field))
+    with pytest.raises(ValidationError, match=r"no number the gate reads"):
+        refused(brain)
+    made = admitted(brain)
+    assert (made.proposer.provider, made.proposer.model) == (brain.provider, brain.model)
+
+
 # --- every brain proposes alike, and only as the research analyst --------------------------------
 
 
@@ -484,6 +555,190 @@ def test_one_review_of_every_brain_ranks_them_by_id_alone() -> None:
     )
     result = review(*reversed(made))
     assert outcome(result) == tuple((pid(n), Q.RELEASE) for n in range(1, len(BRAINS) + 1))
+
+
+# --- every brain faces every disposition (LE10: "they face the same code evidence") --------------
+
+
+def analyst(brain: Brain, n: int, change: ParamChange, **fields: Any) -> QueueEntry:
+    """Entry n as the brain's research analyst proposes it (its episode is the source_ref)."""
+    return entry(n, change, source=S.AI_RESEARCH_ANALYST, proposer=ai(brain), **fields)
+
+
+@dataclass(frozen=True)
+class DispositionCase:
+    """One disposition an AI entry faces: ``run`` is one review of the brain's analyst entry,
+    ``healthy`` its outcome. ``rule`` is the learn_queue function that decides it; the mutant
+    makes that rule answer ``verdict`` for one chosen brain's entries alone (the entry is the
+    rule's argument ``at``), and ``mutated`` is then the chosen brain's outcome."""
+
+    name: str
+    rule: str
+    at: int
+    verdict: bool
+    run: Callable[[Brain], QueueReview]
+    healthy: tuple[tuple[str, QueueDisposition], ...]
+    mutated: tuple[tuple[str, QueueDisposition], ...]
+
+
+def case_id(case: DispositionCase) -> str:
+    return case.name
+
+
+def _loosen_under(mode: FreezeMode | None) -> Callable[[Brain], QueueReview]:
+    return lambda brain: review(analyst(brain, 1, step(LOOSE)), freeze=mode)
+
+
+HOLDING_MODES: Final[tuple[tuple[str, FreezeMode | None], ...]] = (
+    ("hold", FreezeMode.HOLD),
+    ("full", FreezeMode.FULL),
+    ("revert_to_baseline", FreezeMode.REVERT_TO_BASELINE),
+    ("unreadable", None),
+)
+"""Every freeze state that holds a LOOSEN (5.10; None: unreadable, read as FULL)."""
+
+
+DISPOSITION_CASES: Final[tuple[DispositionCase, ...]] = (
+    *(
+        DispositionCase(
+            name=f"loosen_held_under_{label}",
+            rule="_freeze_holds",
+            at=2,
+            verdict=False,
+            run=_loosen_under(mode),
+            healthy=((pid(1), Q.WOULD_CHANGE),),
+            mutated=((pid(1), Q.RELEASE),),
+        )
+        for label, mode in HOLDING_MODES
+    ),
+    DispositionCase(
+        name="tighten_released_under_hold",
+        rule="_freeze_holds",
+        at=2,
+        verdict=True,
+        run=lambda brain: review(analyst(brain, 1, step(TIGHT)), freeze=FreezeMode.HOLD),
+        healthy=((pid(1), Q.RELEASE),),
+        mutated=((pid(1), Q.WOULD_CHANGE),),
+    ),
+    DispositionCase(
+        name="pinned",
+        rule="_pinned",
+        at=0,
+        verdict=False,
+        run=lambda brain: review(analyst(brain, 1, step(LOOSE)), pins=(SCOPE,)),
+        healthy=((pid(1), Q.PINNED),),
+        mutated=((pid(1), Q.RELEASE),),
+    ),
+    DispositionCase(
+        name="vetoed",
+        rule="_vetoed",
+        at=0,
+        verdict=False,
+        run=lambda brain: review(analyst(brain, 1, step(LOOSE)), vetoed=(pid(1),)),
+        healthy=((pid(1), Q.VETOED),),
+        mutated=((pid(1), Q.RELEASE),),
+    ),
+    DispositionCase(
+        name="stale_after_unfreeze",
+        rule="_stale",
+        at=0,
+        verdict=False,
+        run=lambda brain: review(
+            analyst(brain, 1, step(LOOSE), evidence_end_ns=STALE), after_unfreeze=True
+        ),
+        healthy=((pid(1), Q.RECHECK_EVIDENCE),),
+        mutated=((pid(1), Q.RELEASE),),
+    ),
+    DispositionCase(
+        name="waits_after_a_released_code_step",
+        rule="_waits",
+        at=0,
+        verdict=False,
+        run=lambda brain: review(
+            entry(1, step(LOOSE, base=1)), analyst(brain, 2, step(LOOSE, base=1))
+        ),
+        healthy=((pid(1), Q.RELEASE), (pid(2), Q.WAITS_FOR_PARAMETER)),
+        mutated=((pid(1), Q.RELEASE), (pid(2), Q.RELEASE)),
+    ),
+)
+"""The freeze table (HOLD, FULL, REVERT_TO_BASELINE, unreadable: an AI LOOSEN held; HOLD: an AI
+TIGHTEN released at once, G1/LM28), the pin, the veto of its own proposal_id, the UNFREEZE
+re-check and one step per parameter after a released CODE step of the same (rule_version_id,
+name). The analyst entry is the last row of each outcome."""
+
+
+def test_the_disposition_cases_cover_every_rule_and_read_the_entry_argument() -> None:
+    """The census: every disposition rule, each disposition a lone entry can get, and each
+    mutant wraps the argument that is the entry (by its name in the real signature)."""
+    assert {case.rule for case in DISPOSITION_CASES} == {
+        "_freeze_holds",
+        "_pinned",
+        "_vetoed",
+        "_stale",
+        "_waits",
+    }
+    assert {case.healthy[-1][1] for case in DISPOSITION_CASES} == set(QueueDisposition) - {
+        Q.DUPLICATE
+    }
+    assert [case.name for case in DISPOSITION_CASES if case.healthy[-1][1] is Q.WOULD_CHANGE] == [
+        "loosen_held_under_hold",
+        "loosen_held_under_full",
+        "loosen_held_under_revert_to_baseline",
+        "loosen_held_under_unreadable",
+    ]
+    held: set[FreezeMode | None] = {mode for _, mode in HOLDING_MODES}
+    assert held == (set(FreezeMode) - {FreezeMode.OFF}) | {None}
+    for case in DISPOSITION_CASES:
+        names = list(inspect.signature(getattr(learn_queue, case.rule)).parameters)
+        assert names[case.at] in {"entry", "_entry"}, case.name
+        assert case.mutated != case.healthy, case.name
+
+
+@pytest.mark.parametrize("brain", BRAINS, ids=brain_id)
+@pytest.mark.parametrize("case", DISPOSITION_CASES, ids=case_id)
+def test_every_brain_faces_every_disposition(case: DispositionCase, brain: Brain) -> None:
+    """The per-brain disposition golden: the brain's analyst entry gets exactly the code
+    entry's disposition (an AI DUPLICATE: the vetoed-vector rows)."""
+    result = case.run(brain)
+    assert outcome(result) == case.healthy
+    proposer = result.rows[-1].entry.proposer
+    assert (proposer.kind, proposer.provider, proposer.model) == ("AI", brain.provider, brain.model)
+    assert result.rows[-1].entry.source is S.AI_RESEARCH_ANALYST
+
+
+def _ruling(case: DispositionCase, chosen: Brain) -> Callable[..., bool]:
+    """Mutant: rule ``case.rule`` answers ``case.verdict`` for the chosen brain's entries alone
+    (False: a "trusted provider" or "trusted local model" exemption from the freeze, the pin, the
+    veto, the re-check or the step limit; True: that brain's TIGHTEN delayed under HOLD). It
+    keeps the original rule for every other entry, in the style of ``_exempting``."""
+    original: Callable[..., bool] = getattr(learn_queue, case.rule)
+
+    def mutant(*args: object) -> bool:
+        made = args[case.at]
+        if not isinstance(made, QueueEntry):
+            raise TypeError(f"{case.rule} reads its entry at argument {case.at}")
+        proposer = made.proposer
+        if proposer.provider is chosen.provider and proposer.model == chosen.model:
+            return case.verdict
+        return original(*args)
+
+    return mutant
+
+
+@pytest.mark.parametrize("chosen", BRAINS, ids=brain_id)
+@pytest.mark.parametrize("case", DISPOSITION_CASES, ids=case_id)
+def test_a_disposition_rule_singling_out_one_brain_is_red_on_that_brains_row_alone(
+    monkeypatch: pytest.MonkeyPatch, case: DispositionCase, chosen: Brain
+) -> None:
+    """A provider-conditional mutant of each disposition rule (OLLAMA's Llama alone, Codex
+    alone, Gemini's API alone, ...) changes the chosen brain's row and no other brain's."""
+    assert outcome(case.run(chosen)) == case.healthy
+    monkeypatch.setattr(learn_queue, case.rule, _ruling(case, chosen))
+    assert outcome(case.run(chosen)) == case.mutated
+    others = tuple(brain for brain in BRAINS if brain != chosen)
+    assert len(others) == len(BRAINS) - 1
+    for brain in others:
+        assert outcome(case.run(brain)) == case.healthy
 
 
 # --- G1 direction --------------------------------------------------------------------------------
@@ -715,6 +970,15 @@ PRECEDENCE_ROWS: Final[tuple[tuple[str, Callable[[], QueueReview], tuple[Any, ..
         ((pid(1), Q.VETOED, None, (pid(2),)), (pid(2), Q.DUPLICATE, pid(1), ())),
     ),
     (
+        "a_stale_first_entry_anchors_its_vector",
+        lambda: review(
+            entry(1, step(LOOSE, base=1), vector=85, evidence_end_ns=STALE),
+            entry(2, step(LOOSE, base=2), vector=85, evidence_end_ns=FRESH),
+            after_unfreeze=True,
+        ),
+        ((pid(1), Q.RECHECK_EVIDENCE, None, (pid(2),)), (pid(2), Q.DUPLICATE, pid(1), ())),
+    ),
+    (
         "veto_before_duplicate_and_names_one_proposal",
         lambda: review(
             entry(1, step(LOOSE, base=1), vector=83),
@@ -933,6 +1197,123 @@ def test_a_vetoed_vector_is_never_released_through_its_duplicate(
     assert mutated.released() == (made[1],)
 
 
+type Links = tuple[tuple[str, QueueDisposition, str | None, tuple[str, ...]], ...]
+type Anchor = Callable[[dict[str, str], QueueEntry, QueueDisposition], None]
+type AnchorRow = tuple[QueueDisposition, Callable[[], QueueReview], Links, Links]
+
+
+def _skipping_anchor(skipped: QueueDisposition) -> Anchor:
+    """Mutant: an entry of disposition ``skipped`` anchors no dedupe."""
+
+    def mutant(kept: dict[str, str], made: QueueEntry, disposition: QueueDisposition) -> None:
+        if disposition is not skipped:
+            kept.setdefault(made.candidate.vector_hash, made.proposal_id)
+
+    return mutant
+
+
+ANCHOR_ROWS: Final[tuple[AnchorRow, ...]] = (
+    (
+        Q.RELEASE,
+        lambda: review(
+            entry(1, step(LOOSE, base=1), vector=86), entry(2, step(LOOSE, base=2), vector=86)
+        ),
+        ((pid(1), Q.RELEASE, None, (pid(2),)), (pid(2), Q.DUPLICATE, pid(1), ())),
+        ((pid(1), Q.RELEASE, None, ()), (pid(2), Q.RELEASE, None, ())),
+    ),
+    (
+        Q.PINNED,
+        lambda: review(
+            entry(1, step(LOOSE, base=1), vector=87, scope=OTHER),
+            entry(2, step(LOOSE, base=2), vector=87),
+            pins=(PIN_B,),
+        ),
+        ((pid(1), Q.PINNED, None, (pid(2),)), (pid(2), Q.DUPLICATE, pid(1), ())),
+        ((pid(1), Q.PINNED, None, ()), (pid(2), Q.RELEASE, None, ())),
+    ),
+    (
+        Q.WOULD_CHANGE,
+        lambda: review(
+            entry(1, step(LOOSE, base=1), vector=88),
+            entry(2, step(LOOSE, base=2), vector=88),
+            freeze=FreezeMode.HOLD,
+        ),
+        ((pid(1), Q.WOULD_CHANGE, None, (pid(2),)), (pid(2), Q.DUPLICATE, pid(1), ())),
+        ((pid(1), Q.WOULD_CHANGE, None, ()), (pid(2), Q.WOULD_CHANGE, None, ())),
+    ),
+    (
+        Q.RECHECK_EVIDENCE,
+        lambda: review(
+            entry(1, step(LOOSE, base=1), vector=85, evidence_end_ns=STALE),
+            entry(2, step(LOOSE, base=2), vector=85, evidence_end_ns=FRESH),
+            after_unfreeze=True,
+        ),
+        ((pid(1), Q.RECHECK_EVIDENCE, None, (pid(2),)), (pid(2), Q.DUPLICATE, pid(1), ())),
+        ((pid(1), Q.RECHECK_EVIDENCE, None, ()), (pid(2), Q.RELEASE, None, ())),
+    ),
+    (
+        Q.WAITS_FOR_PARAMETER,
+        lambda: review(
+            entry(1, step(LOOSE, base=1)),
+            entry(2, step(LOOSE, base=1), vector=89),
+            entry(3, step(LOOSE, base=3), vector=89),
+        ),
+        (
+            (pid(1), Q.RELEASE, None, ()),
+            (pid(2), Q.WAITS_FOR_PARAMETER, None, (pid(3),)),
+            (pid(3), Q.DUPLICATE, pid(2), ()),
+        ),
+        (
+            (pid(1), Q.RELEASE, None, ()),
+            (pid(2), Q.WAITS_FOR_PARAMETER, None, ()),
+            (pid(3), Q.RELEASE, None, ()),
+        ),
+    ),
+)
+"""For each non-VETOED disposition a first entry of a vector can have: the review, its healthy
+links and its links when that disposition anchors nothing. The released set changes for
+RELEASE, PINNED, RECHECK_EVIDENCE and WAITS_FOR_PARAMETER; under a freeze every later entry of
+the vector is held too, so the WOULD_CHANGE skip changes the links alone."""
+
+
+@pytest.mark.parametrize(
+    ("skipped", "run", "healthy", "mutated"), ANCHOR_ROWS, ids=[row[0].value for row in ANCHOR_ROWS]
+)
+def test_each_disposition_skipped_as_an_anchor_is_red(
+    monkeypatch: pytest.MonkeyPatch,
+    skipped: QueueDisposition,
+    run: Callable[[], QueueReview],
+    healthy: Links,
+    mutated: Links,
+) -> None:
+    """The first entry of a vector anchors it whatever its disposition (the VETOED skip is the
+    every-brain row above)."""
+    assert links(run()) == healthy
+    assert [row[1] for row in healthy if row[3]] == [skipped]
+    monkeypatch.setattr(learn_queue, "_anchor", _skipping_anchor(skipped))
+    result = run()
+    assert links(result) == mutated
+    assert mutated != healthy
+
+
+def test_the_anchor_rows_cover_every_disposition_but_the_veto_and_the_duplicate() -> None:
+    assert {row[0] for row in ANCHOR_ROWS} == set(QueueDisposition) - {Q.VETOED, Q.DUPLICATE}
+
+
+def test_skipping_a_duplicate_as_an_anchor_is_equivalent(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A DUPLICATE is never the first entry of its vector: its vector is anchored already, so
+    the DUPLICATE skip changes nothing (an equivalent mutant, measured here, lesson 46)."""
+    made = (entry(1, vector=95), entry(2, vector=95), entry(3, vector=95))
+    healthy = links(review(*made))
+    assert healthy == (
+        (pid(1), Q.RELEASE, None, (pid(2), pid(3))),
+        (pid(2), Q.DUPLICATE, pid(1), ()),
+        (pid(3), Q.DUPLICATE, pid(1), ()),
+    )
+    monkeypatch.setattr(learn_queue, "_anchor", _skipping_anchor(Q.DUPLICATE))
+    assert links(review(*made)) == healthy
+
+
 @pytest.mark.parametrize(
     ("first", "second", "expected"),
     [
@@ -1031,19 +1412,25 @@ def test_each_seven_day_mutant_is_red(
 
 
 def test_data_errors_are_refused() -> None:
+    """Each fixture is built before its block, so only the review itself can raise."""
+    made = entry(1)
+    assert outcome(review(made)) == ((pid(1), Q.RELEASE),)
+    early = entry(1, received_ns=NOW + 1)
     with pytest.raises(ValueError, match=r"received after now"):
-        review(entry(1, received_ns=NOW + 1))
+        review(early)
+    ahead = entry(1, evidence_end_ns=NOW + 1)
     with pytest.raises(ValueError, match=r"evidence after now"):
-        review(entry(1, evidence_end_ns=NOW + 1))
+        review(ahead)
+    twice = (spec("entry.z_min"), spec("entry.z_min"))
     with pytest.raises(ValueError, match=r"ParamSpec names are unique"):
-        review(entry(1), specs=(spec("entry.z_min"), spec("entry.z_min")))
-    with pytest.raises(ValidationError):
-        review(entry(1), vetoed=("prp_short",))
+        review(made, specs=twice)
+    with pytest.raises(ValidationError, match=r"should match pattern"):
+        review(made, vetoed=("prp_short",))
     text_mode: Any = "OFF"
     with pytest.raises(TypeError, match=r"native FreezeMode"):
-        review(entry(1), freeze=text_mode)
+        review(made, freeze=text_mode)
     with pytest.raises(TypeError, match=r"native bool"):
-        review(entry(1), after_unfreeze=1)
+        review(made, after_unfreeze=1)
 
 
 def test_a_forged_review_with_broken_merge_links_is_refused() -> None:
@@ -1056,7 +1443,7 @@ def test_a_forged_review_with_broken_merge_links_is_refused() -> None:
             after_unfreeze=False,
             rows=(rows[0].model_copy(update={"merged": ()}), rows[1]),
         )
-    with pytest.raises(ValidationError, match=r"earlier kept entry"):
+    with pytest.raises(ValidationError, match=r"a duplicate merges into the first entry"):
         QueueReview(now_ns=NOW, freeze=FreezeMode.OFF, after_unfreeze=False, rows=rows[::-1])
     with pytest.raises(ValidationError, match=r"exactly a DUPLICATE"):
         QueueRow(
@@ -1092,6 +1479,85 @@ def test_a_vetoed_kept_entry_lists_its_duplicates_and_a_forged_list_is_refused()
         )
 
 
+def forged_row(
+    made: QueueEntry,
+    disposition: QueueDisposition,
+    duplicate_of: str | None,
+    merged: tuple[str, ...],
+) -> QueueRow:
+    """A row valid on its own (QueueRow._links holds); only the review's links are forged."""
+    return QueueRow(
+        entry=made,
+        direction=Direction.LOOSEN,
+        disposition=disposition,
+        duplicate_of=duplicate_of,
+        merged=merged,
+    )
+
+
+def forged_review(rows: tuple[QueueRow, ...]) -> QueueReview:
+    return QueueReview(now_ns=NOW, freeze=FreezeMode.OFF, after_unfreeze=False, rows=rows)
+
+
+def _two_kept_rows_of_one_vector() -> tuple[QueueRow, ...]:
+    """Entries 1 and 2 share vector 92 and both claim RELEASE: review_queue makes entry 2 the
+    DUPLICATE of entry 1, so the forged review releases one vector twice."""
+    one, two = entry(1, vector=92), entry(2, step(LOOSE, base=2), vector=92)
+    return (forged_row(one, Q.RELEASE, None, ()), forged_row(two, Q.RELEASE, None, ()))
+
+
+def _a_duplicate_names_a_later_vetoed_row() -> tuple[QueueRow, ...]:
+    """Entries 1, 2 and 3 share vector 93 and 2 is vetoed: review_queue merges 3 into the first
+    entry 1. The forged review merges 3 into the vetoed 2 instead and releases 1 alone."""
+    one, two, three = (entry(n, step(LOOSE, base=n), vector=93) for n in (1, 2, 3))
+    return (
+        forged_row(one, Q.RELEASE, None, ()),
+        forged_row(two, Q.VETOED, None, (pid(3),)),
+        forged_row(three, Q.DUPLICATE, pid(2), ()),
+    )
+
+
+FORGED_LINK_ROWS: Final[tuple[tuple[str, Callable[[], tuple[QueueRow, ...]], str], ...]] = (
+    ("_second_kept", _two_kept_rows_of_one_vector, r"only a vetoed entry follows"),
+    (
+        "_misplaced_duplicate",
+        _a_duplicate_names_a_later_vetoed_row,
+        r"a duplicate merges into the first entry",
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("name", "build", "match"), FORGED_LINK_ROWS, ids=[row[0] for row in FORGED_LINK_ROWS]
+)
+def test_a_forged_review_breaking_the_first_row_rule_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+    name: str,
+    build: Callable[[], tuple[QueueRow, ...]],
+    match: str,
+) -> None:
+    """The first row of a vector is its kept row: a second kept row of that vector (not
+    VETOED) and a duplicate naming another row are refused, each by its own guard; deleting
+    that guard lets exactly its own forged review through (lesson 46)."""
+    rows = build()
+    with pytest.raises(ValidationError, match=match):
+        forged_review(rows)
+    monkeypatch.setattr(learn_queue, name, lambda _: False)
+    assert forged_review(rows).rows == rows
+
+
+def test_a_vetoed_row_after_the_first_row_of_its_vector_is_accepted() -> None:
+    """The positive control of both link guards: review_queue's own review, rebuilt."""
+    made = tuple(entry(n, step(LOOSE, base=n), vector=93) for n in (1, 2, 3))
+    result = review(*made, vetoed=(pid(2),))
+    assert links(result) == (
+        (pid(1), Q.RELEASE, None, (pid(3),)),
+        (pid(2), Q.VETOED, None, ()),
+        (pid(3), Q.DUPLICATE, pid(1), ()),
+    )
+    assert forged_review(result.rows) == result
+
+
 # --- the module stays L0 and inside this round's import boundary ---------------------------------
 
 
@@ -1110,14 +1576,20 @@ ADMISSION: Final = "trader_domain.learn_admission"
 
 
 def boundary_findings(source: str) -> list[str]:
+    """Every import outside the boundary: a lane-changed module in any form, the whole
+    learn_admission module (``import`` or ``from trader_domain import learn_admission``), a
+    learn_admission name other than AdmissionCandidate and AdmissionScope, and any relative
+    import (its target is not checked by name here)."""
     found: list[str] = []
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.Import):
             found.extend(a.name for a in node.names if a.name in LANE_CHANGED | {ADMISSION})
+        elif isinstance(node, ast.ImportFrom) and node.level:
+            found.append(f"relative import {'.' * node.level}{node.module or ''}")
         elif isinstance(node, ast.ImportFrom):
             module = node.module or ""
             named = {f"{module}.{a.name}" for a in node.names}
-            found.extend(sorted(named & LANE_CHANGED))
+            found.extend(sorted(named & (LANE_CHANGED | {ADMISSION})))
             if module in LANE_CHANGED:
                 found.append(module)
             if module == ADMISSION:
@@ -1135,15 +1607,28 @@ def test_the_queue_module_is_scanned_as_l0_and_stays_inside_the_boundary() -> No
 
 
 @pytest.mark.parametrize(
-    "planted",
+    ("planted", "expected"),
     [
-        "from trader_domain.learn_gate import DAY_NS\n",
-        "import trader_domain.learn_memory\n",
-        "from trader_domain import learn_pack\n",
-        "from trader_domain.learn_stage import Stage\n",
-        "from trader_domain.learn_admission import evaluate_admission\n",
-        "import trader_domain.learn_admission\n",
+        ("from trader_domain.learn_gate import DAY_NS\n", ["trader_domain.learn_gate"]),
+        ("import trader_domain.learn_memory\n", ["trader_domain.learn_memory"]),
+        ("from trader_domain import learn_pack\n", ["trader_domain.learn_pack"]),
+        ("from trader_domain.learn_stage import Stage\n", ["trader_domain.learn_stage"]),
+        (
+            "from trader_domain.learn_admission import evaluate_admission\n",
+            ["trader_domain.learn_admission.evaluate_admission"],
+        ),
+        ("import trader_domain.learn_admission\n", ["trader_domain.learn_admission"]),
+        ("from trader_domain import learn_admission\n", ["trader_domain.learn_admission"]),
+        ("from .learn_gate import DAY_NS\n", ["relative import .learn_gate"]),
+        ("from . import learn_admission\n", ["relative import ."]),
+        ("from ..trader_domain import learn_pack\n", ["relative import ..trader_domain"]),
     ],
 )
-def test_a_planted_boundary_import_is_found(planted: str) -> None:
-    assert boundary_findings(planted) != []
+def test_a_planted_boundary_import_is_found(planted: str, expected: list[str]) -> None:
+    assert boundary_findings(planted) == expected
+
+
+def test_the_allowed_admission_import_is_no_finding() -> None:
+    """The positive control: the queue's own admission import is inside the boundary."""
+    allowed = "from trader_domain.learn_admission import AdmissionCandidate, AdmissionScope\n"
+    assert boundary_findings(allowed) == []

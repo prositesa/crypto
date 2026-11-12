@@ -34,7 +34,34 @@ direction is ``learn_adapt.classify_change`` on each member, reduced as learn_ad
 it: TIGHTEN only when every member is a TIGHTEN; MIXED, NEUTRAL and an unregistered parameter
 count as LOOSEN (G1).
 
-Dispositions: ``QueueDisposition``; its declaration order is the total precedence.
+Dispositions: ``QueueDisposition``; its declaration order is the total precedence. Every
+disposition rule reads the entry alike, whoever proposed it: an AI_RESEARCH_ANALYST entry of
+any brain meets the freeze table, the pin, the veto, the UNFREEZE re-check and the one step per
+parameter exactly as a code entry does (LE10 "they face the same code evidence").
+
+Core obligations (this pure policy cannot enforce them; Core does when it binds the queue):
+* a vetoed entry stays among the supplied ``entries`` while any entry of its vector is queued.
+  The dedupe anchors on the first supplied entry of a vector, so a review whose entries no
+  longer hold a vetoed first entry anchors on the next entry of that vector and may release it;
+* Core computes ``vector_hash`` by code from the changed parameter vector and never takes it
+  from an AI proposal: the queue trusts it for the dedupe and the anchor, so a supplied
+  colliding hash would merge one proposal into another;
+* an AI entry carries no frequency prediction (``_ai_gate_number``), so Core computes the
+  predictions by code before ``learn_admission`` reads a released AI entry.
+
+Open owner decisions (BLOCKED). The behaviour below is the current literal reading and stays
+unchanged until the owner decides:
+1. The veto names one proposal (option 1, implemented: section 13 "learn.veto (a proposal)"),
+   or every entry of its vector (option 2: an entry sharing a vector_hash with a vetoed entry
+   is itself VETOED).
+2. A PIN holds a TIGHTEN too (implemented: 5.10 "no learned change in that scope"), although
+   the 5.10 UNDO note lets the hard triggers still act under a HUMAN_PIN.
+3. RECHECK_EVIDENCE after an UNFREEZE delays a TIGHTEN too (implemented: 5.10 "the queue is
+   re-evaluated"), against PLAN 3.3 G1 "a TIGHTEN applies at once".
+4. The dedupe is keyed on ``vector_hash`` alone, across scopes (implemented: the literal LE10
+   rule), so a pin or freeze that holds one lineage's kept entry also holds another lineage's
+   same-vector entry. The alternatives are a key on (scope.lineage_id, vector_hash), or a DATA
+   refusal of one vector_hash in two scopes or with two different change lists.
 """
 
 from collections.abc import Sequence
@@ -85,23 +112,29 @@ class QueueDisposition(StrEnum):
     rule that applies decides, so every entry has exactly one disposition.
 
     VETOED: a person vetoed this ``proposal_id`` (learn.veto "(a proposal)", PLAN section 13).
-        A vetoed entry still anchors the dedupe of its vector when it is the first entry of
-        that vector, so the vetoed vector is never released through a duplicate of it.
+        A vetoed entry still anchors the dedupe of its vector when it is the first supplied
+        entry of that vector: then, in this review, every later unvetoed entry of that vector
+        is its DUPLICATE and is not released. That holds only while Core keeps supplying the
+        vetoed entry (a Core obligation of the module docstring); a veto of a later entry of a
+        vector protects nothing beyond that proposal (open decision 1).
     DUPLICATE: an earlier entry (canonical order), a VETOED one included, has the same candidate
-        ``vector_hash``. The first entry of the vector is the kept entry: it lists every merged
-        ``proposal_id`` and carries the remaining decision for all of them (a VETOED kept entry
-        releases none of them). A veto of a later entry of a vector names that proposal alone
-        and leaves the first entry's decision (it is VETOED itself, never DUPLICATE).
+        ``vector_hash`` (across scopes: open decision 4). The first entry of the vector is the
+        kept entry: it lists every merged ``proposal_id`` and carries the remaining decision for
+        all of them (a VETOED kept entry releases none of them). A veto of a later entry of a
+        vector names that proposal alone and leaves the first entry's decision (it is VETOED
+        itself, never DUPLICATE).
     PINNED: the candidate scope overlaps a pin (``AdmissionScope.overlaps``): "no learned change
-        in that scope until unpinned" (5.10), a TIGHTEN included.
+        in that scope until unpinned" (5.10), a TIGHTEN included (open decision 2).
     WOULD_CHANGE: the freeze table of 5.10 holds it. OFF holds nothing; HOLD holds every LOOSEN
         while a TIGHTEN still applies at once (LM28); FULL and REVERT_TO_BASELINE hold every
         layer (LM10); an unreadable state (None) counts as FULL (section 8, LM30).
     RECHECK_EVIDENCE: in the re-evaluation after an UNFREEZE, the code-measured evidence the
-        entry holds ended more than ``EVIDENCE_RECHECK_NS`` before now (5.10).
+        entry holds ended more than ``EVIDENCE_RECHECK_NS`` before now (5.10), a TIGHTEN
+        included (open decision 3).
     WAITS_FOR_PARAMETER: an earlier released entry of this review steps the same parameter
         (rule_version_id, name): at most one step per parameter per review (5.10).
-    RELEASE: handed on to ``learn_admission.evaluate_admission`` (cooldowns, caps, quarantine).
+    RELEASE: handed on to ``learn_admission.evaluate_admission`` (cooldowns, caps, quarantine);
+        a released AI entry first gets its code-computed frequency predictions from Core.
     """
 
     VETOED = "VETOED"
@@ -211,10 +244,43 @@ class QueueRow(LabModel):
         return self
 
 
+def _first_of_vectors(rows: tuple[QueueRow, ...]) -> dict[str, str]:
+    """The proposal_id of the first row of each vector_hash, in row order."""
+    first: dict[str, str] = {}
+    for row in rows:
+        first.setdefault(row.entry.candidate.vector_hash, row.entry.proposal_id)
+    return first
+
+
+def _misplaced_duplicate(rows: tuple[QueueRow, ...]) -> bool:
+    """A DUPLICATE names the first row of its own vector_hash and nothing else: not a later
+    row, not a VETOED row after that first row, not a row of another vector."""
+    first = _first_of_vectors(rows)
+    return any(
+        row.duplicate_of is not None and row.duplicate_of != first[row.entry.candidate.vector_hash]
+        for row in rows
+    )
+
+
+def _second_kept(rows: tuple[QueueRow, ...]) -> bool:
+    """A row that is not a DUPLICATE is the first row of its vector_hash; only a VETOED row
+    follows that first row without merging into it (a veto names one proposal). The DUPLICATE
+    rows are ``_misplaced_duplicate``'s alone, so the two guards never overlap."""
+    first = _first_of_vectors(rows)
+    return any(
+        row.duplicate_of is None
+        and row.disposition is not QueueDisposition.VETOED
+        and row.entry.proposal_id != first[row.entry.candidate.vector_hash]
+        for row in rows
+    )
+
+
 class QueueReview(LabModel):
     """One review: every distinct entry once, in canonical order, each with its disposition.
     ``freeze`` is the state as read (None: unreadable, applied as FULL). DATA for Core, never
-    an applied effect or an authority."""
+    an applied effect or an authority. The links are those ``review_queue`` makes: the first
+    row of a vector_hash is its kept row, every DUPLICATE names it, only a VETOED row follows
+    it unmerged, and each kept row lists exactly its duplicates."""
 
     now_ns: Nanoseconds
     freeze: FreezeMode | None
@@ -226,18 +292,19 @@ class QueueReview(LabModel):
         ids = [row.entry.proposal_id for row in self.rows]
         if len(set(ids)) != len(ids):
             raise ValueError("a review lists each proposal once")
-        kept: dict[str, QueueRow] = {}
+        if _misplaced_duplicate(self.rows):
+            raise ValueError("a duplicate merges into the first entry of its vector")
+        if _second_kept(self.rows):
+            raise ValueError("only a vetoed entry follows the first entry of its vector unmerged")
         named: dict[str, list[str]] = {}
         for row in self.rows:
-            anchor = row.duplicate_of
-            if anchor is None:
-                kept[row.entry.proposal_id] = row
-                continue
-            head = kept.get(anchor)
-            if head is None or head.entry.candidate.vector_hash != row.entry.candidate.vector_hash:
-                raise ValueError("a duplicate merges into an earlier kept entry of its vector")
-            named.setdefault(anchor, []).append(row.entry.proposal_id)
-        if any(tuple(named.get(key, ())) != row.merged for key, row in kept.items()):
+            if row.duplicate_of is not None:
+                named.setdefault(row.duplicate_of, []).append(row.entry.proposal_id)
+        if any(
+            tuple(named.get(row.entry.proposal_id, ())) != row.merged
+            for row in self.rows
+            if row.duplicate_of is None
+        ):
             raise ValueError("a kept entry lists exactly the duplicates merged into it")
         return self
 
@@ -283,8 +350,11 @@ def _duplicate_of(entry: QueueEntry, kept: dict[str, str]) -> str | None:
 def _anchor(kept: dict[str, str], entry: QueueEntry, _disposition: QueueDisposition) -> None:
     """The first entry of a vector (canonical order) anchors its dedupe whatever its own
     disposition, a VETOED one included: the literal LE10 rule "an earlier entry has the same
-    vector_hash". A later entry of a vetoed vector is its DUPLICATE and is never released. The
-    disposition is passed so that a disposition-specific mutant has this same signature."""
+    vector_hash". When that first supplied entry is VETOED, every later unvetoed entry of its
+    vector in this review is its DUPLICATE and is not released; when Core no longer supplies the
+    vetoed entry, the next entry of the vector anchors instead (the Core obligation of the module
+    docstring), and a vetoed later entry anchors nothing. The disposition is passed so that a
+    disposition-specific mutant has this same signature."""
     kept.setdefault(entry.candidate.vector_hash, entry.proposal_id)
 
 
@@ -340,7 +410,7 @@ def _controls(
     *,
     freeze: FreezeMode | None,
     pins: tuple[AdmissionScope, ...],
-    vetoed: tuple[str, ...],
+    vetoed: tuple[ProposalId, ...],
     now_ns: int,
     after_unfreeze: bool,
 ) -> _Controls:
@@ -386,7 +456,7 @@ def review_queue(
     *,
     freeze: FreezeMode | None,
     pins: tuple[AdmissionScope, ...],
-    vetoed: tuple[str, ...],
+    vetoed: tuple[ProposalId, ...],
     specs: tuple[ParamSpec, ...],
     now_ns: int,
     after_unfreeze: bool,

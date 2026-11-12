@@ -2,8 +2,13 @@
 """Offline pinned CLI bundle controls; synthetic archives never qualify a native release.
 
 Every archive here is synthetic: the pin table is monkeypatched to the synthetic bytes and no
-vendor artifact is opened. Each refusal control names, in a comment, one mutant of the builder
-that turns it RED.
+vendor artifact is opened. Each refusal control names, in a comment, the mutant of the builder
+that turns it RED. Where guards overlap (the member type and link-name checks, the first-block
+length check and tarfile's own header checks, the three input identity comparisons, stat
+against lstat, the gzip MTIME), test_named_mutant_measurement executes every named mutant of
+those controls in memory on the real builder text, singly and combined, and records each single
+mutant that the overlap leaves GREEN (AGENTS lesson 46). The mutants named by the other rows are
+stated in their comments and not executed here.
 """
 
 import ast
@@ -14,10 +19,13 @@ import io
 import json
 import os
 import struct
+import sys
 import tarfile
-from collections.abc import Callable
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
-from types import MappingProxyType
+from types import MappingProxyType, ModuleType
+from typing import Final
 
 import pytest
 from scripts.deploy import build_pinned_cli_bundle as builder
@@ -29,6 +37,8 @@ from trader_safebox.attestd import spawn_profile
 
 ELF_SIZE = 128
 BLOCK = 512
+# The gzip header MTIME field (RFC 1952: bytes 4 to 8 of the member).
+GZIP_MTIME = slice(4, 8)
 # GNU tar fills its 10240-byte record with zero blocks; the overhead must admit a full record.
 TAR_RECORD_BLOCKS = 20
 MEMBERS = {
@@ -142,13 +152,42 @@ def _flip(data: bytes, index: int) -> bytes:
 
 KIMI = _header("kimi")
 KIMI_ARCHIVE = _gz(_tar(KIMI))
+# The archive rows whose named mutants test_named_mutant_measurement executes, as
+# (uncompressed tar bytes, refusal); the refusal tests below use the same entries.
+MEASURED_TARS: Final[Mapping[str, tuple[bytes, str]]] = MappingProxyType(
+    {
+        "member-symlink": (_tar(_header("kimi", kind=tarfile.SYMTYPE)), "TAR_MEMBER_TYPE"),
+        "member-hardlink": (_tar(_header("kimi", kind=tarfile.LNKTYPE)), "TAR_MEMBER_TYPE"),
+        "member-directory": (_tar(_header("kimi", kind=tarfile.DIRTYPE)), "TAR_MEMBER_TYPE"),
+        "member-fifo": (_tar(_header("kimi", kind=tarfile.FIFOTYPE)), "TAR_MEMBER_TYPE"),
+        "member-pax-header": (_pax_tar("kimi"), "TAR_MEMBER_TYPE"),
+        "member-old-regular": (_tar(_header("kimi", kind=tarfile.AREGTYPE)), "TAR_MEMBER_TYPE"),
+        "member-regular-with-link": (_tar(_header("kimi", linkname="target")), "TAR_MEMBER_TYPE"),
+        "member-symlink-with-link": (
+            _tar(_header("kimi", kind=tarfile.SYMTYPE, linkname="target")),
+            "TAR_MEMBER_TYPE",
+        ),
+        "member-hardlink-with-link": (
+            _tar(_header("kimi", kind=tarfile.LNKTYPE, linkname="target")),
+            "TAR_MEMBER_TYPE",
+        ),
+        "first-block-empty": (b"", "TAR_FORMAT"),
+        "first-block-short-zeros": (bytes(100), "TAR_FORMAT"),
+        "first-block-short-header": (KIMI[:100], "TAR_FORMAT"),
+    }
+)
 
 
 def _install(
-    monkeypatch: pytest.MonkeyPatch, provider: str, archive: bytes, binary: bytes
-) -> builder.PinRow:
-    """Pin one row to synthetic bytes; its names and version stay the approved ones."""
-    approved = builder.PINS[provider]
+    monkeypatch: pytest.MonkeyPatch,
+    provider: str,
+    archive: bytes,
+    binary: bytes,
+    module: ModuleType = builder,
+) -> None:
+    """Pin one row of ``module`` (the builder or an in-memory mutant of it) to synthetic bytes;
+    its names and version stay the approved ones."""
+    approved = module.PINS[provider]
     pinned = approved.binary_bytes is not None
     row = dataclasses.replace(
         approved,
@@ -157,8 +196,7 @@ def _install(
         binary_bytes=len(binary) if pinned else None,
         binary_sha256=_sha(binary) if pinned else None,
     )
-    monkeypatch.setattr(builder, "PINS", MappingProxyType({**builder.PINS, provider: row}))
-    return row
+    monkeypatch.setattr(module, "PINS", MappingProxyType({**module.PINS, provider: row}))
 
 
 def _prepare(
@@ -168,9 +206,10 @@ def _prepare(
     *,
     archive: bytes | None = None,
     binary: bytes = ELF,
+    module: ModuleType = builder,
 ) -> Path:
     data = _gz(_tar(_header(MEMBERS[provider]))) if archive is None else archive
-    _install(monkeypatch, provider, data, binary)
+    _install(monkeypatch, provider, data, binary, module)
     path = tmp_path / "vendor.tar.gz"
     path.write_bytes(data)
     return path
@@ -208,6 +247,22 @@ def _reason(provider: str, artifact: Path, output: Path) -> str:
     with pytest.raises(builder.QualificationError) as caught:
         builder.build_bundle(provider, artifact, output)
     return str(caught.value)
+
+
+def _outcome(module: ModuleType, provider: str, artifact: Path, output: Path) -> str:
+    """The closed refusal code, the class of an escaped error, or BUILT: what a control compares
+    when it runs on the builder or on an in-memory mutant of it."""
+    try:
+        module.build_bundle(provider, artifact, output)
+    except module.QualificationError as exc:
+        return str(exc)
+    except (OSError, tarfile.TarError) as exc:
+        return type(exc).__name__
+    return "BUILT"
+
+
+def _stable(info: os.stat_result) -> tuple[int, int, int, int, int]:
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns)
 
 
 def test_approved_pins_are_fixed_literals() -> None:
@@ -339,14 +394,17 @@ def test_candidate_installed_tree_matches_image_algorithm(
 def test_two_builds_are_byte_identical(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str
 ) -> None:
-    # RED if the gzip MTIME or a tar member time, owner or order follows the build host.
+    # RED if the gzip header MTIME follows the build clock (gzip-mtime-clock, measured below):
+    # bytes 4:8 turn nonzero. This comparison names no tar member time, owner or order mutant:
+    # two builds in one process, on one host and in one second would agree on those;
+    # _read_bundle compares them with fixed values in the envelope test instead.
     artifact = _prepare(tmp_path, monkeypatch, provider)
     first, second = tmp_path / "first.tar.gz", tmp_path / "second.tar.gz"
     one = builder.build_bundle(provider, artifact, first)
     two = builder.build_bundle(provider, artifact, second)
     assert one == two
     assert first.read_bytes() == second.read_bytes()
-    assert first.read_bytes()[4:8] == b"\0\0\0\0"
+    assert first.read_bytes()[GZIP_MTIME] == bytes(4)
     serialised = gzip.decompress(first.read_bytes())
     assert one["tar_bytes"] == len(serialised)
     assert one["tar_sha256"] == two["tar_sha256"] == _sha(serialised) != one["bundle_sha256"]
@@ -530,31 +588,26 @@ def test_pin_mismatch_is_refused(
         pytest.param(_tar(_header("./kimi")), "TAR_MEMBER_NAME", id="dot-prefixed-name"),
         # RED if only the base name is compared.
         pytest.param(_tar(_header("bin/kimi")), "TAR_MEMBER_NAME", id="nested-name"),
-        # RED if the member type is not checked (the link would be hashed as a file).
-        pytest.param(
-            _tar(_header("kimi", kind=tarfile.SYMTYPE, linkname="target")),
-            "TAR_MEMBER_TYPE",
-            id="symlink",
-        ),
-        pytest.param(
-            _tar(_header("kimi", kind=tarfile.LNKTYPE, linkname="target")),
-            "TAR_MEMBER_TYPE",
-            id="hardlink",
-        ),
-        pytest.param(
-            _tar(_header("kimi", kind=tarfile.DIRTYPE)), "TAR_MEMBER_TYPE", id="directory"
-        ),
-        pytest.param(_tar(_header("kimi", kind=tarfile.FIFOTYPE)), "TAR_MEMBER_TYPE", id="fifo"),
-        # RED if the old-style regular type is admitted beside the measured REGTYPE.
-        pytest.param(
-            _tar(_header("kimi", kind=tarfile.AREGTYPE)), "TAR_MEMBER_TYPE", id="old-regular"
-        ),
-        # RED if a regular member may carry a link name.
-        pytest.param(
-            _tar(_header("kimi", linkname="target")), "TAR_MEMBER_TYPE", id="regular-with-link"
-        ),
-        # RED if the type check is dropped: the pax header would then fail on its name.
-        pytest.param(_pax_tar("kimi"), "TAR_MEMBER_TYPE", id="pax-header"),
+        # RED if the member type is not checked (drop-member-type): the link, directory or FIFO
+        # header would be hashed as a file. Their link names are empty, so the link-name check
+        # cannot refuse them in its place.
+        pytest.param(*MEASURED_TARS["member-symlink"], id="symlink"),
+        pytest.param(*MEASURED_TARS["member-hardlink"], id="hardlink"),
+        pytest.param(*MEASURED_TARS["member-directory"], id="directory"),
+        pytest.param(*MEASURED_TARS["member-fifo"], id="fifo"),
+        # Combined case: a link naming its target is refused by the type check and by the
+        # link-name check alike, so only dropping both (drop-member-type-and-link) builds it;
+        # drop-member-type or drop-member-link alone leaves these rows GREEN (measured below).
+        pytest.param(*MEASURED_TARS["member-symlink-with-link"], id="symlink-with-link"),
+        pytest.param(*MEASURED_TARS["member-hardlink-with-link"], id="hardlink-with-link"),
+        # RED if the old-style regular type is admitted beside the measured REGTYPE
+        # (admit-old-regular).
+        pytest.param(*MEASURED_TARS["member-old-regular"], id="old-regular"),
+        # RED if a regular member may carry a link name (drop-member-link).
+        pytest.param(*MEASURED_TARS["member-regular-with-link"], id="regular-with-link"),
+        # RED if the type check is dropped (drop-member-type): the pax header would then fail
+        # on its name.
+        pytest.param(*MEASURED_TARS["member-pax-header"], id="pax-header"),
         # RED if the mode is compared without its setuid bits, or only for execute bits.
         pytest.param(_tar(_header("kimi", mode=0o4755)), "TAR_MEMBER_MODE", id="setuid"),
         pytest.param(_tar(_header("kimi", mode=0o775)), "TAR_MEMBER_MODE", id="group-write"),
@@ -628,8 +681,15 @@ def test_member_header_refusals(
         ),
         # RED if an all-zero first block is handed to the header parser.
         pytest.param(bytes(2 * BLOCK), "TAR_EMPTY", id="empty-archive"),
-        # RED if a short first header block is parsed.
-        pytest.param(KIMI[:100], "TAR_FORMAT", id="short-header"),
+        # RED if the builder's first-block length check is dropped (drop-first-block-length):
+        # an empty or short all-zero first block would then be refused as TAR_EMPTY.
+        pytest.param(*MEASURED_TARS["first-block-empty"], id="empty-member"),
+        pytest.param(*MEASURED_TARS["first-block-short-zeros"], id="short-zero-block"),
+        # A short nonzero first block. tarfile's own TruncatedHeaderError overlaps the builder's
+        # length check, so only dropping the length check and the TarError-to-TAR_FORMAT mapping
+        # together turns it RED (drop-first-block-length-and-tar-error-mapping); each alone
+        # leaves it GREEN (measured below).
+        pytest.param(*MEASURED_TARS["first-block-short-header"], id="short-header"),
         # RED if the header checksum is not verified.
         pytest.param(_tar(b"j" + KIMI[1:]), "TAR_FORMAT", id="header-checksum"),
     ],
@@ -755,43 +815,165 @@ def test_unpinned_binary_size_is_bounded(
     assert not output.exists()
 
 
-@pytest.mark.parametrize("which", ["directory", "symlink"])
+type Runner = Callable[[Path, pytest.MonkeyPatch, ModuleType], str]
+
+
+def _still_names(descriptor: int, device: int, inode: int) -> bool:
+    try:
+        info = os.fstat(descriptor)
+    except OSError:
+        return False
+    return (info.st_dev, info.st_ino) == (device, inode)
+
+
+@contextmanager
+def _closing_descriptors_of(monkeypatch: pytest.MonkeyPatch, path: Path) -> Iterator[None]:
+    """Close the descriptors this build opened on ``path`` and left open, and nothing else.
+
+    os.fdopen leaves a directory descriptor open when it refuses it (IsADirectoryError); only a
+    mutant without the lstat S_ISREG check opens one. A recorded descriptor is closed only while
+    it still names the inode it was opened on.
+    """
+    original_open = os.open
+    opened: list[tuple[int, int, int]] = []
+
+    def record(target: Path, flags: int) -> int:
+        descriptor = original_open(target, flags)
+        if target == path:
+            info = os.fstat(descriptor)
+            opened.append((descriptor, info.st_dev, info.st_ino))
+        return descriptor
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "open", record)
+        try:
+            yield
+        finally:
+            for descriptor, device, inode in opened:
+                if _still_names(descriptor, device, inode):
+                    os.close(descriptor)
+
+
+def _input_directory(root: Path, monkeypatch: pytest.MonkeyPatch, module: ModuleType) -> str:
+    artifact = _prepare(root, monkeypatch, module=module)
+    artifact.unlink()
+    artifact.mkdir()
+    with _closing_descriptors_of(monkeypatch, artifact):
+        return _outcome(module, "kimi_cli", artifact, root / "out.tar.gz")
+
+
+def _input_symlink(root: Path, monkeypatch: pytest.MonkeyPatch, module: ModuleType) -> str:
+    artifact = _prepare(root, monkeypatch, module=module)
+    original = artifact.with_suffix(".original")
+    artifact.rename(original)
+    artifact.symlink_to(original)
+    return _outcome(module, "kimi_cli", artifact, root / "out.tar.gz")
+
+
+@pytest.mark.parametrize(
+    "run",
+    [
+        # RED if the lstat S_ISREG check is dropped (drop-lstat-regular): the directory then
+        # reaches the size bound (INPUT_SIZE) or the open (IsADirectoryError) instead. Examining
+        # it with stat changes nothing for a directory (measured below).
+        pytest.param(_input_directory, id="directory"),
+        # RED if the input is examined with stat, following the link (stat-follows-link): the
+        # O_NOFOLLOW open then fails with an OSError instead.
+        pytest.param(_input_symlink, id="symlink"),
+    ],
+)
 def test_nonregular_input_is_refused(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, which: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, run: Runner
 ) -> None:
-    # RED if the input is examined with stat (following the link) instead of lstat.
-    artifact = _prepare(tmp_path, monkeypatch)
-    if which == "directory":
-        artifact.unlink()
-        artifact.mkdir()
-    else:
-        original = artifact.with_suffix(".original")
-        artifact.rename(original)
-        artifact.symlink_to(original)
-    output = tmp_path / "out.tar.gz"
-    assert _reason("kimi_cli", artifact, output) == "INPUT_NOT_REGULAR"
-    assert not output.exists()
+    assert run(tmp_path, monkeypatch, builder) == "INPUT_NOT_REGULAR"
+    assert not (tmp_path / "out.tar.gz").exists()
+
+
+def _input_replaced_at_open(root: Path, monkeypatch: pytest.MonkeyPatch, module: ModuleType) -> str:
+    """Put a same-byte replacement at the path only around the open, then the original back.
+
+    The path checks before and after the read see the unchanged original; the descriptor holds
+    the replacement, so only the descriptor identity comparisons can refuse it.
+    """
+    artifact = _prepare(root, monkeypatch, module=module)
+    replacement, stash = root / "replacement", root / "original"
+    replacement.write_bytes(artifact.read_bytes())
+    before = artifact.lstat()
+    original_open = os.open
+    swapped: list[Path] = []
+
+    def swap_around_open(path: Path, flags: int) -> int:
+        if path != artifact or swapped:
+            return original_open(path, flags)
+        swapped.append(path)
+        artifact.replace(stash)
+        replacement.replace(artifact)
+        try:
+            return original_open(path, flags)
+        finally:
+            stash.replace(artifact)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "open", swap_around_open)
+        outcome = _outcome(module, "kimi_cli", artifact, root / "out.tar.gz")
+    assert swapped == [artifact]
+    assert _stable(artifact.lstat()) == _stable(before)
+    assert not replacement.exists()
+    assert not stash.exists()
+    return outcome
+
+
+def _input_replaced_after_read(
+    root: Path, monkeypatch: pytest.MonkeyPatch, module: ModuleType
+) -> str:
+    """Put a same-byte replacement at the path right after the post-read descriptor fstat.
+
+    The descriptor read the original bytes unchanged, so only the final path re-check can see
+    that the path now names another inode.
+    """
+    artifact = _prepare(root, monkeypatch, module=module)
+    content = artifact.read_bytes()
+    replacement = root / "replacement"
+    replacement.write_bytes(content)
+    before = artifact.lstat()
+    original_fstat = os.fstat
+    observed: list[int] = []
+
+    def replace_after_second_fstat(descriptor: int) -> os.stat_result:
+        result = original_fstat(descriptor)
+        if (result.st_dev, result.st_ino) == (before.st_dev, before.st_ino):
+            observed.append(descriptor)
+            if len(observed) == 2:
+                replacement.replace(artifact)
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "fstat", replace_after_second_fstat)
+        outcome = _outcome(module, "kimi_cli", artifact, root / "out.tar.gz")
+    assert len(observed) == 2
+    assert artifact.lstat().st_ino != before.st_ino
+    assert artifact.read_bytes() == content
+    return outcome
 
 
 def test_input_replacement_between_path_check_and_open_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # RED if the opened descriptor is not compared with the checked path identity: the
-    # replacement holds the same approved bytes, so only the identity can refuse it.
-    artifact = _prepare(tmp_path, monkeypatch)
-    replacement = tmp_path / "replacement"
-    replacement.write_bytes(artifact.read_bytes())
-    original_open = os.open
+    # RED if both descriptor identity comparisons are dropped (drop-both-descriptor-identities):
+    # the replacement holds the same approved bytes and the original is back at the path before
+    # the final path re-check. Either comparison alone still refuses, and so does the open-time
+    # one when the path re-check is dropped (measured below).
+    assert _input_replaced_at_open(tmp_path, monkeypatch, builder) == "INPUT_CHANGED"
+    assert not (tmp_path / "out.tar.gz").exists()
 
-    def replace_before_open(path: Path, flags: int) -> int:
-        if path == artifact:
-            Path(replacement).replace(artifact)
-        return original_open(path, flags)
 
-    monkeypatch.setattr(os, "open", replace_before_open)
-    output = tmp_path / "out.tar.gz"
-    assert _reason("kimi_cli", artifact, output) == "INPUT_CHANGED"
-    assert not output.exists()
+def test_input_replacement_after_the_read_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # RED if the final path re-check is dropped (drop-path-recheck); the descriptor comparisons
+    # cannot see this replacement (measured below).
+    assert _input_replaced_after_read(tmp_path, monkeypatch, builder) == "INPUT_CHANGED"
+    assert not (tmp_path / "out.tar.gz").exists()
 
 
 @pytest.mark.parametrize("which", ["file", "dangling-symlink"])
@@ -882,3 +1064,148 @@ def test_main_reports_and_refuses_without_data(
     assert builder.main(args) == 1
     assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "INPUT_INVALID"}
     assert not refused.exists()
+
+
+def _archive_runner(tar: bytes) -> Runner:
+    def run(root: Path, monkeypatch: pytest.MonkeyPatch, module: ModuleType) -> str:
+        artifact = _prepare(root, monkeypatch, archive=_gz(tar), module=module)
+        return _outcome(module, "kimi_cli", artifact, root / "out.tar.gz")
+
+    return run
+
+
+def _gzip_header_mtime(root: Path, monkeypatch: pytest.MonkeyPatch, module: ModuleType) -> str:
+    """The gzip MTIME field of one built bundle, in hex: the two-builds test's [4:8] check."""
+    artifact = _prepare(root, monkeypatch, module=module)
+    output = root / "out.tar.gz"
+    assert _outcome(module, "kimi_cli", artifact, output) == "BUILT"
+    return output.read_bytes()[GZIP_MTIME].hex()
+
+
+# Each control whose named mutant is executed, with the result the real builder gives it.
+CASES: Final[Mapping[str, tuple[Runner, str]]] = MappingProxyType(
+    {
+        **{name: (_archive_runner(tar), reason) for name, (tar, reason) in MEASURED_TARS.items()},
+        "input-replaced-at-open": (_input_replaced_at_open, "INPUT_CHANGED"),
+        "input-replaced-after-read": (_input_replaced_after_read, "INPUT_CHANGED"),
+        "input-directory": (_input_directory, "INPUT_NOT_REGULAR"),
+        "input-symlink": (_input_symlink, "INPUT_NOT_REGULAR"),
+        "gzip-header-mtime": (_gzip_header_mtime, bytes(4).hex()),
+    }
+)
+# In-memory edits of the real builder text: (exact unique original, replacement).
+_TYPE_CHECK = "if member.type != tarfile.REGTYPE or member.linkname:"
+_FIRST_BLOCK_LENGTH = ("if len(header) != TAR_BLOCK_BYTES:", "if False:")
+_TAR_ERROR_MAPPING = (
+    "except (tarfile.TarError, UnicodeError) as exc:",
+    "except UnicodeError as exc:",
+)
+_OPEN_IDENTITY = (
+    "if not stat.S_ISREG(opened.st_mode) or _identity(opened) != _identity(before):",
+    "if not stat.S_ISREG(opened.st_mode):",
+)
+_READ_IDENTITY = ("or _identity(after) != _identity(before)", "or False")
+_PATH_RECHECK = ("or _identity(path.lstat()) != _identity(before)", "or False")
+MUTANTS: Final[Mapping[str, tuple[tuple[str, str], ...]]] = MappingProxyType(
+    {
+        "drop-member-type": ((_TYPE_CHECK, "if member.linkname:"),),
+        "drop-member-link": ((_TYPE_CHECK, "if member.type != tarfile.REGTYPE:"),),
+        "drop-member-type-and-link": ((_TYPE_CHECK, "if False:"),),
+        "admit-old-regular": (
+            (
+                _TYPE_CHECK,
+                "if member.type not in {tarfile.REGTYPE, tarfile.AREGTYPE} or member.linkname:",
+            ),
+        ),
+        "drop-first-block-length": (_FIRST_BLOCK_LENGTH,),
+        "drop-tar-error-mapping": (_TAR_ERROR_MAPPING,),
+        "drop-first-block-length-and-tar-error-mapping": (_FIRST_BLOCK_LENGTH, _TAR_ERROR_MAPPING),
+        "drop-open-identity": (_OPEN_IDENTITY,),
+        "drop-read-identity": (_READ_IDENTITY,),
+        "drop-both-descriptor-identities": (_OPEN_IDENTITY, _READ_IDENTITY),
+        "drop-path-recheck": (_PATH_RECHECK,),
+        "drop-all-identities": (_OPEN_IDENTITY, _READ_IDENTITY, _PATH_RECHECK),
+        "stat-follows-link": (("before = path.lstat()", "before = path.stat()"),),
+        "drop-lstat-regular": (("if not stat.S_ISREG(before.st_mode):", "if False:"),),
+        "gzip-mtime-clock": (('filename="", mtime=0)', 'filename="", mtime=None)'),),
+    }
+)
+# (control, mutant, bites). bites False records a single mutant that an overlapping guard
+# leaves GREEN on that control; its combined mutant is listed beside it and bites.
+MEASURED: Final = (
+    ("member-symlink", "drop-member-type", True),
+    ("member-hardlink", "drop-member-type", True),
+    ("member-directory", "drop-member-type", True),
+    ("member-fifo", "drop-member-type", True),
+    ("member-pax-header", "drop-member-type", True),
+    ("member-old-regular", "admit-old-regular", True),
+    ("member-regular-with-link", "drop-member-link", True),
+    ("member-symlink-with-link", "drop-member-type", False),
+    ("member-symlink-with-link", "drop-member-link", False),
+    ("member-symlink-with-link", "drop-member-type-and-link", True),
+    ("member-hardlink-with-link", "drop-member-type", False),
+    ("member-hardlink-with-link", "drop-member-link", False),
+    ("member-hardlink-with-link", "drop-member-type-and-link", True),
+    ("first-block-empty", "drop-first-block-length", True),
+    ("first-block-short-zeros", "drop-first-block-length", True),
+    ("first-block-short-header", "drop-first-block-length", False),
+    ("first-block-short-header", "drop-tar-error-mapping", False),
+    ("first-block-short-header", "drop-first-block-length-and-tar-error-mapping", True),
+    ("input-replaced-at-open", "drop-open-identity", False),
+    ("input-replaced-at-open", "drop-read-identity", False),
+    ("input-replaced-at-open", "drop-path-recheck", False),
+    ("input-replaced-at-open", "drop-both-descriptor-identities", True),
+    ("input-replaced-at-open", "drop-all-identities", True),
+    ("input-replaced-after-read", "drop-both-descriptor-identities", False),
+    ("input-replaced-after-read", "drop-path-recheck", True),
+    ("input-replaced-after-read", "drop-all-identities", True),
+    ("input-directory", "stat-follows-link", False),
+    ("input-directory", "drop-lstat-regular", True),
+    ("input-symlink", "stat-follows-link", True),
+    ("gzip-header-mtime", "gzip-mtime-clock", True),
+)
+
+
+def _mutant_module(monkeypatch: pytest.MonkeyPatch, mutant: str) -> ModuleType:
+    """An executed copy of the real builder text with one named mutant applied in memory."""
+    filename = builder.__file__
+    source = Path(filename).read_text(encoding="utf-8")
+    for old, new in MUTANTS[mutant]:
+        assert source.count(old) == 1, (mutant, old)
+        source = source.replace(old, new)
+    name = builder.__name__ + "_mutant"
+    module = ModuleType(name)
+    module.__file__ = filename
+    monkeypatch.setitem(sys.modules, name, module)
+    exec(compile(source, filename, "exec"), module.__dict__)  # noqa: S102 - the in-memory mutant
+    return module
+
+
+def test_every_named_mutant_and_control_is_measured() -> None:
+    assert len({(case, mutant) for case, mutant, _ in MEASURED}) == len(MEASURED)
+    assert {mutant for _, mutant, _ in MEASURED} == set(MUTANTS)
+    assert {case for case, _, _ in MEASURED} == set(CASES)
+    # Every measured control has a mutant that turns it RED.
+    assert {case for case, _, bites in MEASURED if bites} == set(CASES)
+
+
+@pytest.mark.parametrize(
+    ("case", "mutant", "bites"),
+    [pytest.param(*row, id=f"{row[0]}:{row[1]}") for row in MEASURED],
+)
+def test_named_mutant_measurement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str, mutant: str, bites: bool
+) -> None:
+    # Lesson 46: the control runs on the real builder first, then on the mutant with the same
+    # input, check and comparison. A biting mutant changes the result; a non-biting one is the
+    # measured overlap that the control's comment names.
+    run, expected = CASES[case]
+    healthy, changed = tmp_path / "healthy", tmp_path / "mutant"
+    healthy.mkdir()
+    changed.mkdir()
+    assert run(healthy, monkeypatch, builder) == expected
+    outcome = run(changed, monkeypatch, _mutant_module(monkeypatch, mutant))
+    if bites:
+        assert outcome != expected
+    else:
+        assert outcome == expected

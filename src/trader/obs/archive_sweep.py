@@ -48,9 +48,13 @@ Lib/zipfile/__init__.py, the copy on the build host); the product and its Linux 
   follows. A damaged pax or GNU sparse record that ``TarFile`` raises as ValueError, IndexError
   or RecursionError instead of a TarError ends its tar as ``UNREADABLE`` (``TRUNCATED`` when the
   stream had ended).
-* A member whose GNU sparse map (old GNU, pax 0.0, 0.1 or 1.0) or GNU.sparse.size or realsize
-  record makes ``extractfile`` serve other bytes than the data blocks the archive stores for it
-  is an ``UNREADABLE`` error at the member and is not read; the members after it are.
+* A member is read only when ``extractfile`` serves exactly the data the archive stores for it:
+  no GNU sparse map (old GNU, pax 0.0, 0.1 or 1.0), and a size that is the size record of its one
+  extended header (in plain decimal) or else the size field of its own header block. A size that
+  a GNU.sparse.size or realsize record changed (its own or a global one, also within the same
+  512-byte block), a size record in a global header, two extended headers, or a global header
+  between an extended header and its member make the member an ``UNREADABLE`` error, and it is
+  not read; the members after it are.
 * The header records of one member (its header blocks, pax and GNU long-name or long-link
   records, GNU sparse extension blocks and a sparse 1.0 map) are read up to ``MAX_HEADER_BYTES``
   together; a read past that is refused before ``TarFile`` makes it, a ``CAP_EXCEEDED`` error at
@@ -406,6 +410,10 @@ _SHORT_HEADER_ERRORS: Final[tuple[type[tarfile.HeaderError], ...]] = (
     tarfile.EmptyHeaderError,  # type: ignore[attr-defined]
     tarfile.TruncatedHeaderError,  # type: ignore[attr-defined]
 )
+# Header types that carry records for the member after them, never a member of their own.
+_EXTENDED: Final = (tarfile.XHDTYPE, tarfile.SOLARIS_XHDTYPE)
+_PAX_TYPES: Final = (*_EXTENDED, tarfile.XGLTYPE)
+_CHAIN_TYPES: Final = (*_PAX_TYPES, tarfile.GNUTYPE_LONGNAME, tarfile.GNUTYPE_LONGLINK)
 _MAGICS: Final = (
     (b"\x1f\x8b\x08", Codec.GZIP),
     (b"\xfd7zXZ\x00", Codec.XZ),
@@ -541,13 +549,32 @@ def _keep_header_error(archive: tarfile.TarFile, error: tarfile.HeaderError) -> 
 
 
 class _HeaderTarInfo(tarfile.TarInfo):
-    """A TarInfo whose header records are read within MAX_HEADER_BYTES and whose errors are kept.
+    """A TarInfo whose header records are read within MAX_HEADER_BYTES, whose errors are kept, and
+    which keeps where its size came from.
 
     ``TarFile.next()`` calls ``fromtarfile`` once per member; the records of a pax or GNU
-    long-name chain are parsed inside that call.
+    long-name chain are parsed inside that call, one header at a time by ``_proc_member`` (the
+    method Lib/tarfile.py names for a subclass to extend). The header before a member returns
+    only after the member's own header was processed, so the chain is seen from the member back.
     """
 
-    __slots__ = ()
+    __slots__ = ("header_size", "pax_chain")
+
+    def __init__(self, name: str = "") -> None:
+        super().__init__(name)
+        # The size field of the member's own header block, before any pax record replaces it.
+        self.header_size: int | None = None
+        # The types of the pax headers (extended and global) before the member, in archive order.
+        self.pax_chain: tuple[bytes, ...] = ()
+
+    def _proc_member(self, archive: tarfile.TarFile) -> "_HeaderTarInfo":
+        if self.type not in _CHAIN_TYPES:
+            # The member's own header: TarFile steps over data blocks of this size field.
+            self.header_size = self.size
+        member = cast("_HeaderTarInfo", super()._proc_member(archive))  # type: ignore[misc]
+        if self.type in _PAX_TYPES:
+            member.pax_chain = (self.type, *member.pax_chain)
+        return member
 
     @classmethod
     def fromtarfile(cls, archive: tarfile.TarFile) -> Self:
@@ -564,17 +591,72 @@ class _HeaderTarInfo(tarfile.TarInfo):
             archive.fileobj = stream
 
 
-def _stored_layout(tar: tarfile.TarFile, info: tarfile.TarInfo) -> bool:
-    """True when ``extractfile`` serves exactly the data blocks TarFile steps over for a member.
+def _blocks(size: int) -> int:
+    """``size`` rounded up to whole tar blocks."""
+    return -(-size // tarfile.BLOCKSIZE) * tarfile.BLOCKSIZE
 
-    TarFile moves to the next header by the size in the header blocks or a pax size record, but
-    a GNU sparse map (old GNU, pax 0.0, 0.1 or 1.0) makes it serve the map's regions instead, and
-    a GNU.sparse.size or GNU.sparse.realsize record changes the size alone. Either way the stored
-    blocks are not what is read, and they would be stepped over unswept.
+
+def _unmapped(info: tarfile.TarInfo) -> bool:
+    """No GNU sparse map (old GNU, pax 0.0, 0.1 or 1.0): ``extractfile`` serves the stored data
+    blocks in order, not the map's regions with zeros between them."""
+    return info.sparse is None
+
+
+def _global_size(tar: tarfile.TarFile) -> bool:
+    """A global pax header holds a size record.
+
+    TarFile applies it to every later member, and copies it into the records of a member with an
+    extended header of its own, where it reads as that header's size record. A size belongs to the
+    data of one member, so a member read under it is never taken as stored.
     """
-    size = info.size
-    blocks = -(-size // tarfile.BLOCKSIZE) * tarfile.BLOCKSIZE
-    return info.sparse is None and size >= 0 and tar.offset - info.offset_data == blocks
+    return "size" in tar.pax_headers
+
+
+def _single_extended(info: _HeaderTarInfo) -> bool:
+    """At most one extended header precedes the member, and no pax header lies between them.
+
+    TarFile applies a chain of extended headers from the member back, so the first one in the
+    archive sets the size; and a global header between an extended header and its member does not
+    stop TarFile from applying the extended one. Which of them another reader keeps is not this
+    module's to guess: such a size is never taken as stored.
+    """
+    chain = info.pax_chain
+    extended = sum(kind in _EXTENDED for kind in chain)
+    return extended == 0 or (extended == 1 and chain[-1] in _EXTENDED)
+
+
+def _exact_size(tar: tarfile.TarFile, info: tarfile.TarInfo) -> bool:
+    """The size ``extractfile`` serves is the size the archive stores the member's data under.
+
+    That is the size record of the member's one extended header, in its plain decimal form, or,
+    without one, the size field of its own header block. A GNU.sparse.size or GNU.sparse.realsize
+    record (the member's own or a global one) that changes it, also within the same 512-byte
+    block, leaves stored bytes that ``extractfile`` never serves.
+    """
+    if not isinstance(info, _HeaderTarInfo) or _global_size(tar) or not _single_extended(info):
+        return False
+    record = info.pax_headers.get("size")
+    if record is not None:
+        # TarFile reads a record that is not a number as 0; only the plain form is taken.
+        return record == str(info.size)
+    return info.size == info.header_size
+
+
+def _stepped(tar: tarfile.TarFile, info: tarfile.TarInfo) -> bool:
+    """TarFile steps over exactly the data blocks of the size ``extractfile`` serves.
+
+    The other two clauses imply it under the Lib/tarfile.py read here; it stands guard over the
+    TarFile that actually runs.
+    """
+    return tar.offset - info.offset_data == _blocks(info.size)
+
+
+def _stored_layout(tar: tarfile.TarFile, info: tarfile.TarInfo) -> bool:
+    """True when ``extractfile`` serves exactly the data the archive stores for a member.
+
+    Otherwise the stored bytes are not what is read, and they would be stepped over unswept.
+    """
+    return _unmapped(info) and _exact_size(tar, info) and _stepped(tar, info)
 
 
 def _encoded(text: str, codec: str) -> bytes:

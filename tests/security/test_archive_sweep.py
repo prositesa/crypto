@@ -44,7 +44,7 @@ from trader.obs.archive_sweep import (
     StepKind,
     sweep_archive,
 )
-from trader.obs.byte_sweep import CanaryNeedles
+from trader.obs.byte_sweep import CanaryNeedles, sweep_bytes
 
 VALUES = tuple(value for _, value in sinks.CANARIES)
 NEEDLES = CanaryNeedles(VALUES)
@@ -416,6 +416,12 @@ QUIET_CASES = {
 }
 
 
+def _framed(hidden: bytes) -> bytes:
+    """``hidden`` between a clean member and a symlink, then the end-of-archive blocks."""
+    link = _blocks(_info("etc/after", kind=tarfile.SYMTYPE, linkname="a.txt"))
+    return _member("etc/a.txt", b"first a") + hidden + link + END_BLOCKS
+
+
 def _hidden_by_size(name: str, data: bytes, *, global_record: bool) -> bytes:
     """A member whose GNU.sparse.size of 0 (its own pax record, or a global one) hides its data,
     between a clean member and a symlink."""
@@ -424,8 +430,7 @@ def _hidden_by_size(name: str, data: bytes, *, global_record: bool) -> bytes:
         hidden = tarfile.TarInfo.create_pax_global_header(record) + _member(name, data)
     else:
         hidden = _member(name, data, record)
-    link = _blocks(_info("etc/after", kind=tarfile.SYMTYPE, linkname="a.txt"))
-    return _member("etc/a.txt", b"first a") + hidden + link + END_BLOCKS
+    return _framed(hidden)
 
 
 @dataclass(frozen=True)
@@ -450,6 +455,125 @@ LAYOUT_CASES = {
     "member-sparse-size-0-gzip": _layout_case(global_record=False, visible=False),
     "global-sparse-size-0-canary": _layout_case(global_record=True, visible=True),
     "global-sparse-size-0-gzip": _layout_case(global_record=True, visible=False),
+}
+
+# A gzip member that decodes cleanly, then one with a canary. Both fit in one 512-byte block, so a
+# size cut to the first member leaves the block count, and every header after it, where they are.
+BENIGN_TEXT = b"benign log line"
+BENIGN = gzip.compress(BENIGN_TEXT)
+PAIRED = "logs/app.log.gz"
+SHORT = str(len(BENIGN))
+
+
+def _pair() -> bytes:
+    return BENIGN + _blob()
+
+
+def _sized(pax: dict[str, str]) -> bytes:
+    """The paired member with its own pax records, framed."""
+    return _framed(_member(PAIRED, _pair(), pax))
+
+
+def _extended_only(pax: dict[str, str]) -> bytes:
+    """The extended header blocks TarFile writes for ``pax``, without the member's own header."""
+    header = _info(PAIRED, _pair(), pax=pax).tobuf(tarfile.PAX_FORMAT, "utf-8", "surrogateescape")
+    return header[: -tarfile.BLOCKSIZE]
+
+
+def _after_global(
+    record: dict[str, str], *between: bytes, pax: dict[str, str] | None = None
+) -> bytes:
+    """The paired member after a global header that holds ``record`` and the blocks ``between``."""
+    head = tarfile.TarInfo.create_pax_global_header(record) + b"".join(between)
+    return _framed(head + _member(PAIRED, _pair(), pax))
+
+
+def _old_gnu_sparse(name: str, data: bytes, mapped: int) -> bytes:
+    """An old GNU sparse member whose one map entry covers its first ``mapped`` stored bytes; its
+    real size is its stored size."""
+    info = _info(name, data, kind=tarfile.GNUTYPE_SPARSE)
+    block = bytearray(info.tobuf(tarfile.GNU_FORMAT, "utf-8", "surrogateescape"))
+    # The GNU sparse header layout: the first map entry (offset, length), then the real size.
+    block[386:398] = b"%011o\x00" % 0
+    block[398:410] = b"%011o\x00" % mapped
+    block[483:495] = b"%011o\x00" % len(data)
+    block[148:156] = b" " * 8  # the checksum sums its own field as eight spaces
+    block[148:155] = b"%06o\x00" % sum(block)
+    return bytes(block) + data + bytes(-len(data) % tarfile.BLOCKSIZE)
+
+
+def _accepts(*_args: object) -> bool:
+    """Mutant of one layout clause: it holds for every member."""
+    return True
+
+
+def _no_global_size(*_args: object) -> bool:
+    """Mutant of _global_size: no global header holds a size record."""
+    return False
+
+
+@dataclass(frozen=True)
+class ClauseCase:
+    """A member that one layout clause alone refuses; ``clause`` replaced by ``mutant`` (the module
+    attribute and its mutant) reads the whole archive as clean, so every other clause accepts it."""
+
+    build: Callable[[], bytes]
+    clause: str
+    mutant: Callable[..., bool]
+
+
+CLAUSE_CASES = {
+    # The map serves the first gzip member and zeros where the second is stored.
+    "pax-0.1-map": ClauseCase(
+        lambda: _sized({"GNU.sparse.map": f"0,{SHORT}"}), "_unmapped", _accepts
+    ),
+    "old-gnu-sparse": ClauseCase(
+        lambda: _framed(_old_gnu_sparse(PAIRED, _pair(), len(BENIGN))), "_unmapped", _accepts
+    ),
+    # TarFile still steps over the one stored block and serves the first gzip member only.
+    "member-realsize": ClauseCase(
+        lambda: _sized({"GNU.sparse.realsize": SHORT}), "_exact_size", _accepts
+    ),
+    "member-size-then-realsize": ClauseCase(
+        lambda: _sized({"size": str(len(_pair())), "GNU.sparse.realsize": SHORT}),
+        "_exact_size",
+        _accepts,
+    ),
+    # The first member after the global header (a directory, never read) gets an empty sparse
+    # map; on the second the record changes the size alone.
+    "global-sparse-size-second-member": ClauseCase(
+        lambda: _after_global(
+            {"GNU.sparse.size": SHORT}, _blocks(_info("logs", kind=tarfile.DIRTYPE))
+        ),
+        "_exact_size",
+        _accepts,
+    ),
+    # TarFile copies a global size into the member's records, where it reads as the member's own.
+    "global-size": ClauseCase(
+        lambda: _after_global({"size": SHORT}), "_global_size", _no_global_size
+    ),
+    "global-size-own-extended": ClauseCase(
+        lambda: _after_global({"size": SHORT}, pax={"comment": "own"}),
+        "_global_size",
+        _no_global_size,
+    ),
+    # TarFile applies the first of the two extended headers last: its size is the one served.
+    "two-extended-headers": ClauseCase(
+        lambda: _framed(
+            _extended_only({"size": SHORT}) + _member(PAIRED, _pair(), {"comment": "second"})
+        ),
+        "_single_extended",
+        _accepts,
+    ),
+    "extended-then-global": ClauseCase(
+        lambda: _framed(
+            _extended_only({"size": SHORT})
+            + tarfile.TarInfo.create_pax_global_header({"comment": "global"})
+            + _member(PAIRED, _pair())
+        ),
+        "_single_extended",
+        _accepts,
+    ),
 }
 
 
@@ -1110,6 +1234,68 @@ def test_mutants_of_the_layout_guards_read_a_hidden_member_as_clean(
     monkeypatch.setattr(archive_sweep, "_stored_layout", _trusted_layout)
     for path, _prefix in placements:
         assert sweep_archive(NEEDLES, path).clean, path
+
+
+def test_the_paired_member_shows_its_canary_only_when_both_gzip_members_are_read(
+    tmp_path: Path,
+) -> None:
+    pair = _pair()
+    # Both gzip members lie in one tar block, and the canary only in the second, compressed.
+    assert len(BENIGN) < len(pair) <= tarfile.BLOCKSIZE
+    assert sweep_bytes(NEEDLES, pair).findings == ()
+    assert gzip.decompress(pair) == BENIGN_TEXT + _plant(sinks._TVK1)
+    assert gzip.decompress(BENIGN + bytes(len(pair) - len(BENIGN))) == BENIGN_TEXT
+    # The same member with no record that hides part of it: its canary is found decoded.
+    place = len(BENIGN_TEXT) + OFFSET
+    for path, prefix in _placements(tmp_path, _framed(_member(PAIRED, pair))):
+        result = sweep_archive(NEEDLES, path)
+        chain = (*prefix, (M, PAIRED), (D, "GZIP"))
+        assert _found(result, sinks._TVK1, L.DATA, chain, place), path
+        assert result.errors == (), path
+
+
+@pytest.mark.parametrize("name", list(CLAUSE_CASES))
+def test_a_member_one_layout_clause_refuses_is_unreadable(name: str, tmp_path: Path) -> None:
+    for path, prefix in _placements(tmp_path, CLAUSE_CASES[name].build()):
+        result = sweep_archive(NEEDLES, path)
+        assert _error_rows(result) == [(R.UNREADABLE, (*prefix, (M, PAIRED)))], path
+        # The member is not read and its canary is only compressed: nothing is found.
+        assert result.findings == (), path
+        assert (NoticeKind.SYMLINK, (*prefix, (M, "etc/after"))) in _notices(result), path
+        assert _went_on(result, prefix), path
+
+
+@pytest.mark.parametrize("name", list(CLAUSE_CASES))
+def test_mutant_without_the_one_refusing_clause_reads_the_hidden_canary_as_clean(
+    name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case = CLAUSE_CASES[name]
+    placements = _placements(tmp_path, case.build())
+    for path, _prefix in placements:
+        assert not sweep_archive(NEEDLES, path).clean, path
+    monkeypatch.setattr(archive_sweep, case.clause, case.mutant)
+    for path, _prefix in placements:
+        assert sweep_archive(NEEDLES, path).clean, path
+
+
+def test_the_step_clause_alone_refuses_a_member_tarfile_does_not_step_over_exactly(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Under the Lib/tarfile.py read for this module the other two clauses imply this one, so no
+    # archive makes it refuse alone: TarFile's step past a member it really read is moved instead.
+    archive = _member("etc/a.txt", b"first a") + END_BLOCKS
+    with tarfile.open(
+        fileobj=io.BytesIO(archive), mode="r|", tarinfo=archive_sweep._HeaderTarInfo
+    ) as tar:
+        info = tar.next()
+        assert info is not None
+        assert archive_sweep._stored_layout(tar, info)
+        tar.offset += tarfile.BLOCKSIZE
+        assert archive_sweep._unmapped(info)
+        assert archive_sweep._exact_size(tar, info)
+        assert not archive_sweep._stored_layout(tar, info)
+        monkeypatch.setattr(archive_sweep, "_stepped", _accepts)
+        assert archive_sweep._stored_layout(tar, info)
 
 
 @pytest.mark.parametrize("name", list(CAP_CASES))

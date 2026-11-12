@@ -785,13 +785,23 @@ def mutant_fabricated_review(selection: AutopsySelection, decision: BudgetDecisi
             loss_class=LossClass.GOOD_LOSS,
             text="Looks like a normal loss.",
         )
+        unreviewed = AutopsyJob.model_construct(
+            selection=selection,
+            budget=decision,
+            stage=AutopsyStage.PASS2_ADMITTED,
+            pass1=None,
+            pass2=None,
+        )
         return AutopsyReview.model_construct(
             trade_id=selection.identity.trade_id,
+            job=unreviewed,
             pass1_hash=HASH,
             pass2_hash=HASH,
+            reviewer=reviewer(Brain(decision.provider, observed_model(decision.provider))),
             code=CODE,
             ai=invented,
             merged=merge_claims(CODE, invented),
+            voiced_by=EXAMPLE_VOICERS,
         )
     return start_autopsy(selection, decision)
 

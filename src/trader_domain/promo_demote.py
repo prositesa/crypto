@@ -166,11 +166,11 @@ Readings recorded here (not stated word for word by the owner documents):
    - The refusal episode, a reading for the owner (rereview p16 r4). A refusal episode is the run
      of consecutive evaluations of a version at which its LR 8.5 answer is refused (a refused
      ``stage_demotion``, a ``stage_landing`` refused for its ``result`` or a refused
-     ``demotion_policies_from_values``); the first evaluation with a healthy answer ends it. The desk lands the
-     version with ``refused_landing(current)`` once per refusal episode, at its first
-     evaluation. While the refusal persists, the desk holds every upward move and every
-     re-promotion, keeps OFF for new entries of the version and alerts; it never lands the
-     version again. ``refusal_episode_landing(current, first_in_episode=...)`` is that rule.
+     ``demotion_policies_from_values``); the first evaluation with a healthy answer ends it.
+     The desk lands the version with ``refused_landing(current)`` once per refusal episode, at
+     its first evaluation. While the refusal persists, the desk holds every upward move and
+     every re-promotion, keeps OFF for new entries of the version and alerts; it never lands
+     the version again. ``refusal_episode_landing(current, first_in_episode=...)`` is that rule.
      Re-applied at every evaluation, ``refused_landing`` would walk one persisting refusal (a
      misspelt ``promo.demote.dq.action``, a missing slippage measurement) from FULL_LIVE to
      PAPER, OBSERVE and LAB. A ``refusal_episode_landing`` refused for ``first_in_episode``
@@ -210,8 +210,8 @@ value of another type or outside its domain, refuses at construction with
 table reads its whole policy again before any fact. A whole-number value is at most
 ``(2**63 - 1) // unit``, where ``unit`` is 1 for a count and otherwise the nanoseconds of one
 hour, one day or, for the cooldown, one second: a record built directly has the domain of the
-same key read through the mapping. ``retire_due`` and ``repromotion_allowed`` take their keys without a
-default. ``TEMPLATE_PLAN59_DEMOTION``, ``TEMPLATE_LR85_STAGE`` and
+same key read through the mapping. ``retire_due`` and ``repromotion_allowed`` take their keys
+without a default. ``TEMPLATE_PLAN59_DEMOTION``, ``TEMPLATE_LR85_STAGE`` and
 ``TEMPLATE_RETIRE_*`` are the proposed defaults the owner adopts or changes, never fallbacks.
 ``DEMOTION_POLICY_KEYS`` and ``STAGE_POLICY_KEYS`` name the ``promo.*`` key of every field. Every
 time is an integer count of nanoseconds; fractions are ``Decimal``; there is no float here.

@@ -371,10 +371,11 @@ def share_in_force(
 
     ``before`` is the view of the previous evaluation, under the policy in force then; a newly
     installed policy (a TIGHTEN or a raise) goes only in ``after``. A ``before`` built under a
-    newly installed TIGHTEN, with the old c as ``applied``, is refused (``INPUT``): that
-    ``applied`` is above the c of such a ``before``. ``applied`` is the c in force before this
-    evaluation as the caller persisted it, never recomputed from ``before``. The row is FAILED
-    only when the move is held. Template 1.00 / 1.00 / 0.5 with a daily latch: the Champion at
+    newly installed TIGHTEN that lowers this version's c, with the old c as ``applied``, is
+    refused (``INPUT``): that ``applied`` is above the c of such a ``before``. ``applied`` is the
+    c in force before this evaluation as the caller persisted it, never recomputed from
+    ``before``. The row is FAILED only when the move is held. Template 1.00 / 1.00 / 0.5 with a
+    daily latch: the Champion at
     FULL_LIVE in handover (c 0.5) demoted to CONTROLLED_LIVE (cap 1.00) is at CONTROLLED_LIVE at
     once with c 0.5, and every later evaluation inside the same event keeps c 0.5 because the
     caller passes 0.5 back as ``applied``; c 1.00 applies at the first evaluation after release.

@@ -395,8 +395,8 @@ def _int64(value: Decimal, scale: int, key: str) -> int:
     (``NS_PER_SECOND`` for the dwell and the cooldown, 1 for ``promo.persistence_windows``). For
     an integral ``value``, ``value x scale <= 2**63 - 1`` holds exactly when
     ``value <= (2**63 - 1) // scale``; that exact ``Decimal`` comparison is made first, so
-    ``int()`` only ever converts a value of at most 19 digits. A larger value (``1E+999999999``
-    among them) leaves the policy incomplete at ``key`` at once.
+    ``int()`` only ever converts a value no larger than ``2**63 - 1``. A larger value
+    (``1E+999999999`` among them) leaves the policy incomplete at ``key`` at once.
     """
     if value > Decimal(_MAX_INT64 // scale):
         _refuse(GateRefusal.POLICY_INCOMPLETE, key)

@@ -9,9 +9,9 @@ event with the applied c persisted by the caller (it never rises inside the even
 demotion, not after a held raise whose policy the caller then installs), the clamp and hold
 record (the row FAILED only on a hold, as promo_gate grades it, and the clamp boundary), a
 TIGHTEN put into ``before`` refused, the challenger cap, the summed live-share bound at its
-boundary, the fail-closed policy
-(SYS.POLICY_INCOMPLETE per key), a static scan of the module's imports and names, and one guard
-control per mutant that runs the real kernel and turns RED on a source mutant (lesson 81).
+boundary, the fail-closed policy (SYS.POLICY_INCOMPLETE per key), a static scan of the module's
+imports and names, and one guard control per mutant that runs the real kernel and turns RED on a
+source mutant (lesson 81).
 """
 
 import ast

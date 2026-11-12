@@ -1,34 +1,53 @@
 """Pure judge of the release health gates G1-G8 (Phase 20 FN31), feeding ``release_model``.
 
-"Given what was observed for this gate, and how long the gate has been running, did it pass, is it
-still pending, or did it fail?" The caller (the activation pipeline) reads the facts and the
-monotonic clock; this module reads nothing. It does no I/O, reads no clock and holds no
-configuration value. It grants no activation and no resumption: a judgement only becomes a state
-through ``release_model.apply_gate``, which ``step`` calls.
+"Given what was observed for this gate of this release, and how long the gate and its gate sequence
+have been running, did it pass, is it still pending, or did it fail?" The caller (the activation
+pipeline) reads the facts and the monotonic clock; this module reads nothing. It does no I/O, reads
+no clock and holds no configuration value. It grants no activation and no resumption: a judgement
+only becomes a state through ``release_model.apply_gate``, which ``step`` calls.
+
+Every judgement is of one gate of one release target (``ReleaseTarget``): the new release, or its
+parent after the switch back (ROLLING_BACK). The target's gate sequence started at the activation
+(NEW) or at the switch back (PARENT); ``judge`` takes that instant as ``sequence_started_mono_ns``
+besides the gate's own start.
 
 Fail-closed rules:
 
 - One observation type per gate. ``judge`` refuses an observation of another gate's type, a value
-  that is not a native bool/int and a ``now`` before the gate's start; a refusal is an exception,
-  never a verdict.
+  that is not a native bool/int, a target that is not a ``ReleaseTarget``, a ``now`` before the
+  gate's start and a gate start before its sequence start; a refusal is an exception, never a
+  verdict.
+- Provenance (FN31 :1542, "any failure means an automatic rollback, then the same gates"): a
+  judgement carries its target, and ``step`` refuses one whose target is not the progress's current
+  target with ``GateRefusalCode.RELEASE_TARGET``, so a judgement of the new release never passes
+  the parent's same gate. Only ``judge`` builds a ``GateJudgement`` (its construction guard is
+  documented on the class); one built by hand or edited with ``replace`` is refused with
+  ``GateRefusalCode.NOT_JUDGED``.
 - A fact that proves the release unhealthy fails at once with its own cause: a non-zero selfcheck
   exit (G1), a fresh core.alive that says HALTED (G2), a schema newer than ``schema_to`` (G3), an
   EXCHANGE_FAULT or a DURABILITY_VIOLATION (G5), ``CRASH_ROLLBACK_LIMIT`` crashes inside any
   ``CRASH_WINDOW_S`` window (G8).
+- G8 counts every crash since the sequence start, not only those since the G8 gate started: FN31
+  :1540 ("3 crashes in 10 minutes means rollback") gives the crash rule no G8-only scope, so crashes
+  during G1-G7 count too. This is the stricter fail-closed reading. A crash time before the sequence
+  start or after now is refused.
 - Everything else that is not a pass is PENDING until the gate's deadline. At an elapsed time at or
   past the deadline a gate that has not passed is FAIL with ``GateFailure.DEADLINE``. The deadlines
   are ``ReleaseGate.deadline_s`` of ``release_model``; they are never retyped here.
-- G8 is the stability window: it passes only once its whole deadline has elapsed without the crash
-  limit, so it never fails with DEADLINE.
-- A core.alive written at or before the gate's start, or older than ``ALIVE_MAX_AGE_S``, is the
-  previous process's word: it neither passes nor fails G2.
+- G8 is the stability window: it passes only once its whole deadline has elapsed since the G8 gate
+  started without the crash limit, so it never fails with DEADLINE.
+- A core.alive written at or before the sequence start (not the G2 gate start), or older than
+  ``ALIVE_MAX_AGE_S``, is the previous process's word: it neither passes nor fails G2.
+- G4 requires every venue row the caller gives to be healthy, the Binance row always. This is
+  stricter than the FN31 row, which names Binance only, and is kept as a documented choice.
 
 All times are nanoseconds of ONE monotonic clock (the caller's), so a wall-clock step cannot move a
-deadline. Not modelled here (deferred to SI22, see ``release_model``): gate G0 and every SI release
-item, and the rule that /healthz answers 200 during a planned activation.
+deadline. Not modelled here: gate G0, the G8 refinement for SI releases (a watch with automatic
+rollback, si-design :1234) and every other SI release item, deferred to SI22 (see
+``release_model``). The /healthz answer during a planned activation is ``release_status``'s.
 """
 
-from dataclasses import dataclass
+from dataclasses import InitVar, dataclass
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Final
@@ -40,6 +59,7 @@ from trader_domain.release_model import (
     ReleaseProgress,
     ReleaseRefusalCode,
     ReleaseRefusalError,
+    ReleaseState,
     apply_gate,
 )
 from trader_domain.venues import VenueId
@@ -60,6 +80,9 @@ USER_GROUPS: Final[frozenset[str]] = frozenset(
 )
 """G6: the four contract groups the user sees (``ContractFamily.user_group``, UNKNOWN excluded)."""
 
+_JUDGE_SEAL: Final = object()
+"""The module-private construction token of ``GateJudgement``; only ``judge`` passes it."""
+
 
 class GateVerdict(StrEnum):
     PASS = "PASS"  # noqa: S105 - a verdict name, not a credential
@@ -77,6 +100,29 @@ class GateFailure(StrEnum):
     EXCHANGE_FAULT = "EXCHANGE_FAULT"
     DURABILITY_VIOLATION = "DURABILITY_VIOLATION"
     CRASH_LIMIT = "CRASH_LIMIT"
+
+
+class ReleaseTarget(StrEnum):
+    """Whose gates a judgement is of: the release being activated, or its parent after the switch
+    back (``ReleaseState.ROLLING_BACK``)."""
+
+    NEW = "NEW"
+    PARENT = "PARENT"
+
+
+class GateRefusalCode(StrEnum):
+    """Why a judgement was refused; a closed set, one member per cause."""
+
+    NOT_JUDGED = "NOT_JUDGED"
+    RELEASE_TARGET = "RELEASE_TARGET"
+
+
+class GateRefusalError(ValueError):
+    """A fixed refusal code; no caller text is copied into the error."""
+
+    def __init__(self, code: GateRefusalCode) -> None:
+        self.code = code
+        super().__init__(code.value)
 
 
 class CoreStartState(StrEnum):
@@ -128,6 +174,16 @@ def _failed(failure: GateFailure, *, crashes: int = 0) -> _Raw:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class _Instants:
+    """The instants one judgement reads, already checked by ``judge``: sequence start <= gate start
+    <= now, all nanoseconds of the caller's one monotonic clock."""
+
+    sequence_start_ns: int
+    gate_start_ns: int
+    now_ns: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class G1Observation:
     """G1: services started, selfcheck 0. ``selfcheck_exit`` is None while it has not exited."""
 
@@ -139,8 +195,8 @@ class G1Observation:
         if self.selfcheck_exit is not None:
             _int(self.selfcheck_exit, "selfcheck_exit")
 
-    def assess(self, started_mono_ns: int, now_mono_ns: int) -> _Raw:
-        del started_mono_ns, now_mono_ns
+    def assess(self, at: _Instants) -> _Raw:
+        del at
         if self.selfcheck_exit is not None and self.selfcheck_exit != 0:
             return _failed(GateFailure.SELFCHECK_FAILED)
         if self.services_started and self.selfcheck_exit == 0:
@@ -154,6 +210,9 @@ class G2Observation:
 
     ``alive_written_mono_ns`` is when core.alive was last written and ``start_state`` the state it
     carries; both are None while no core.alive was read, and neither is given without the other.
+    A core.alive written at or before the sequence start is the previous process's word, also when
+    it is still fresh; one written by this target after the sequence start counts even if it was
+    written before the G2 gate started, so a HALTED written during G1 fails G2 at once.
     """
 
     alive_written_mono_ns: int | None
@@ -167,15 +226,15 @@ class G2Observation:
         if (self.alive_written_mono_ns is None) != (self.start_state is None):
             raise ValueError("core.alive carries its write time and its state together")
 
-    def assess(self, started_mono_ns: int, now_mono_ns: int) -> _Raw:
+    def assess(self, at: _Instants) -> _Raw:
         written = self.alive_written_mono_ns
         if written is None:
             return _PENDING
-        if written > now_mono_ns:
+        if written > at.now_ns:
             raise ValueError("core.alive cannot be written after now")
-        if written <= started_mono_ns:
+        if written <= at.sequence_start_ns:
             return _PENDING
-        if now_mono_ns - written > ALIVE_MAX_AGE_S * NS_PER_S:
+        if at.now_ns - written > ALIVE_MAX_AGE_S * NS_PER_S:
             return _PENDING
         if self.start_state is CoreStartState.HALTED:
             return _failed(GateFailure.CORE_HALTED)
@@ -198,8 +257,8 @@ class G3Observation:
             _nonnegative(self.schema_version, "schema_version")
         _nonnegative(self.schema_to, "schema_to")
 
-    def assess(self, started_mono_ns: int, now_mono_ns: int) -> _Raw:
-        del started_mono_ns, now_mono_ns
+    def assess(self, at: _Instants) -> _Raw:
+        del at
         if self.schema_version is not None and self.schema_version > self.schema_to:
             return _failed(GateFailure.SCHEMA_AHEAD)
         if self.writer_open and self.schema_version == self.schema_to:
@@ -245,7 +304,8 @@ class VenueClockRow:
 class G4Observation:
     """G4: venue time read, |offset| < 1000 ms, account read if the key exists.
 
-    One row per venue, Binance always; every row given must be healthy for the gate to pass.
+    One row per venue, Binance always; every row given must be healthy for the gate to pass. The
+    FN31 row names Binance only; requiring every given venue is a documented stricter choice.
     """
 
     venues: tuple[VenueClockRow, ...]
@@ -261,8 +321,8 @@ class G4Observation:
         if VenueId.BINANCE not in seen:
             raise ValueError("the Binance row is required")
 
-    def assess(self, started_mono_ns: int, now_mono_ns: int) -> _Raw:
-        del started_mono_ns, now_mono_ns
+    def assess(self, at: _Instants) -> _Raw:
+        del at
         if all(row.healthy for row in self.venues):
             return _PASSED
         return _PENDING
@@ -283,8 +343,8 @@ class G5Observation:
         _bool(self.exchange_fault, "exchange_fault")
         _bool(self.durability_violation, "durability_violation")
 
-    def assess(self, started_mono_ns: int, now_mono_ns: int) -> _Raw:
-        del started_mono_ns, now_mono_ns
+    def assess(self, at: _Instants) -> _Raw:
+        del at
         if self.exchange_fault:
             return _failed(GateFailure.EXCHANGE_FAULT)
         if self.durability_violation:
@@ -310,8 +370,8 @@ class G6Observation:
         if not self.ready_groups <= USER_GROUPS:
             raise ValueError("ready_groups must name only the user contract groups")
 
-    def assess(self, started_mono_ns: int, now_mono_ns: int) -> _Raw:
-        del started_mono_ns, now_mono_ns
+    def assess(self, at: _Instants) -> _Raw:
+        del at
         if self.hub_ready and self.ready_groups == USER_GROUPS:
             return _PASSED
         return _PENDING
@@ -330,8 +390,8 @@ class G7Observation:
         if type(status) is not int or not _HTTP_STATUS_MIN <= status <= _HTTP_STATUS_MAX:
             raise ValueError("healthz_status must be a native HTTP status code or None")
 
-    def assess(self, started_mono_ns: int, now_mono_ns: int) -> _Raw:
-        del started_mono_ns, now_mono_ns
+    def assess(self, at: _Instants) -> _Raw:
+        del at
         if self.healthz_status == HEALTHZ_OK:
             return _PASSED
         return _PENDING
@@ -339,8 +399,14 @@ class G7Observation:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class G8Observation:
-    """G8: 10-minute stability. ``crash_mono_ns`` are the crash times seen since the gate started,
-    oldest first."""
+    """G8: 10-minute stability; 3 crashes in 10 minutes means rollback.
+
+    ``crash_mono_ns`` are the crash times seen since the target's gate sequence started (the
+    activation for the new release, the switch back for the parent), oldest first, so crashes
+    during G1-G7 count as well as those during G8: the stricter fail-closed reading of FN31 :1540,
+    whose crash rule has no G8-only scope. The G8 refinement for SI releases (si-design :1234) is
+    deferred to SI22.
+    """
 
     crash_mono_ns: tuple[int, ...]
 
@@ -349,14 +415,14 @@ class G8Observation:
             raise TypeError("crash_mono_ns must be a tuple")
         _crash_times(self.crash_mono_ns)
 
-    def assess(self, started_mono_ns: int, now_mono_ns: int) -> _Raw:
+    def assess(self, at: _Instants) -> _Raw:
         crashes = self.crash_mono_ns
-        if crashes and (crashes[0] < started_mono_ns or crashes[-1] > now_mono_ns):
-            raise ValueError("crash times must lie between the gate start and now")
+        if crashes and (crashes[0] < at.sequence_start_ns or crashes[-1] > at.now_ns):
+            raise ValueError("crash times must lie between the sequence start and now")
         count = crashes_in_window(crashes)
         if count >= CRASH_ROLLBACK_LIMIT:
             return _failed(GateFailure.CRASH_LIMIT, crashes=count)
-        if now_mono_ns - started_mono_ns >= ReleaseGate.G8.deadline_s * NS_PER_S:
+        if at.now_ns - at.gate_start_ns >= ReleaseGate.G8.deadline_s * NS_PER_S:
             return _Raw(GateVerdict.PASS, crashes=count)
         return _Raw(GateVerdict.PENDING, crashes=count)
 
@@ -400,8 +466,10 @@ def crashes_in_window(
 ) -> int:
     """The largest number of crashes inside any one window of ``window_ns`` (both ends included).
 
-    Two crashes exactly ``window_ns`` apart are in one window: "3 crashes in 10 minutes" counts a
-    crash at minute 0 and one at minute 10 together, the stricter reading.
+    Every window that trails a crash is counted, the one ending at the newest crash included, so
+    the result is never less than the count of the window ending now. Two crashes exactly
+    ``window_ns`` apart are in one window: "3 crashes in 10 minutes" counts a crash at minute 0 and
+    one at minute 10 together, the stricter reading.
     """
     if type(crash_mono_ns) is not tuple:
         raise TypeError("crash_mono_ns must be a tuple")
@@ -419,20 +487,36 @@ def crashes_in_window(
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class GateJudgement:
-    """The verdict of one gate at one instant. ``failure`` is set exactly when it is FAIL.
+    """The verdict of one gate of one release target at one instant; only ``judge`` builds one.
 
+    ``target`` is the release whose gate was judged; ``step`` feeds the judgement only to a
+    progress that runs that target's gates. ``failure`` is set exactly when it is FAIL.
     ``crashes_in_10m`` is the G8 crash count ``release_model.apply_gate`` takes; it is 0 for every
     other gate.
+
+    Construction guard: the init-only ``seal`` must be the module-private token ``_JUDGE_SEAL``,
+    which only ``judge`` passes. ``GateJudgement(...)`` without it and ``dataclasses.replace`` or
+    ``copy.replace`` of a judgement (which fall back to the ``None`` default) are refused with
+    ``GateRefusalCode.NOT_JUDGED`` before any other check. Python has no true privacy: code that
+    passes ``_JUDGE_SEAL`` itself, calls ``object.__setattr__`` or forges pickle state still gets
+    through. The guard stops a judgement built by hand or edited with ``replace``, not a deliberate
+    forgery inside the process.
     """
 
     gate: ReleaseGate
+    target: ReleaseTarget
     verdict: GateVerdict
     failure: GateFailure | None
     crashes_in_10m: int = 0
+    seal: InitVar[object] = None
 
-    def __post_init__(self) -> None:
+    def __post_init__(self, seal: object) -> None:
+        if seal is not _JUDGE_SEAL:
+            raise GateRefusalError(GateRefusalCode.NOT_JUDGED)
         if type(self.gate) is not ReleaseGate:
             raise TypeError("gate must be a ReleaseGate")
+        if type(self.target) is not ReleaseTarget:
+            raise TypeError("target must be a ReleaseTarget")
         if type(self.verdict) is not GateVerdict:
             raise TypeError("verdict must be a GateVerdict")
         if self.failure is not None and type(self.failure) is not GateFailure:
@@ -451,29 +535,56 @@ def judge(
     gate: ReleaseGate,
     observation: GateObservation,
     *,
+    target: ReleaseTarget,
+    sequence_started_mono_ns: int,
     started_mono_ns: int,
     now_mono_ns: int,
 ) -> GateJudgement:
-    """Judge one gate from its observation and the time elapsed since the gate started.
+    """Judge one gate of one release target from its observation.
 
-    An immediate failure keeps its own cause, also past the deadline. Otherwise a gate that has not
-    passed when ``now - started`` reaches its deadline is FAIL DEADLINE.
+    ``target`` is the release that produced ``observation``. ``sequence_started_mono_ns`` is when
+    that target's gate sequence started (the activation for NEW, the switch back for PARENT),
+    ``started_mono_ns`` when this gate started and ``now_mono_ns`` now; sequence start <= gate start
+    <= now. An immediate failure keeps its own cause, also past the deadline. Otherwise a gate that
+    has not passed when ``now - started`` reaches its deadline is FAIL DEADLINE.
     """
     if type(gate) is not ReleaseGate:
         raise TypeError("gate must be a ReleaseGate")
     if type(observation) is not _OBSERVATIONS[gate]:
         raise TypeError(f"gate {gate.value} takes a {_OBSERVATIONS[gate].__name__}")
+    _nonnegative(sequence_started_mono_ns, "sequence_started_mono_ns")
     _nonnegative(started_mono_ns, "started_mono_ns")
     _nonnegative(now_mono_ns, "now_mono_ns")
     if now_mono_ns < started_mono_ns:
         raise ValueError("now_mono_ns cannot be before started_mono_ns")
-    raw = observation.assess(started_mono_ns, now_mono_ns)
+    if started_mono_ns < sequence_started_mono_ns:
+        raise ValueError("started_mono_ns cannot be before sequence_started_mono_ns")
+    raw = observation.assess(
+        _Instants(
+            sequence_start_ns=sequence_started_mono_ns,
+            gate_start_ns=started_mono_ns,
+            now_ns=now_mono_ns,
+        )
+    )
     elapsed_ns = now_mono_ns - started_mono_ns
     if raw.verdict is GateVerdict.PENDING and elapsed_ns >= gate.deadline_s * NS_PER_S:
         raw = _failed(GateFailure.DEADLINE, crashes=raw.crashes)
     return GateJudgement(
-        gate=gate, verdict=raw.verdict, failure=raw.failure, crashes_in_10m=raw.crashes
+        gate=gate,
+        target=target,
+        verdict=raw.verdict,
+        failure=raw.failure,
+        crashes_in_10m=raw.crashes,
+        seal=_JUDGE_SEAL,
     )
+
+
+def _target_of(progress: ReleaseProgress) -> ReleaseTarget:
+    """The release whose gates ``progress`` runs now: the parent while ROLLING_BACK, else the new
+    release."""
+    if progress.state is ReleaseState.ROLLING_BACK:
+        return ReleaseTarget.PARENT
+    return ReleaseTarget.NEW
 
 
 def step(
@@ -486,8 +597,11 @@ def step(
     """Feed one judgement to the release state machine.
 
     PENDING leaves ``progress`` exactly as it is; PASS and FAIL go through
-    ``release_model.apply_gate``, which alone decides the next state. A judgement of another gate,
-    or of a gate that is not the next one, is refused before anything else.
+    ``release_model.apply_gate``, which alone decides the next state. Before anything else, a
+    judgement of another gate, or of a gate that is not the next one, is refused with
+    ``ReleaseRefusalCode.GATE_ORDER``, and a judgement of another release target (a judgement of
+    the new release fed to the parent's same gate during ROLLING_BACK, or the reverse) with
+    ``GateRefusalCode.RELEASE_TARGET``.
     """
     if type(progress) is not ReleaseProgress:
         raise TypeError("progress must be ReleaseProgress")
@@ -502,6 +616,8 @@ def step(
         or judgement.gate is not gate
     ):
         raise ReleaseRefusalError(ReleaseRefusalCode.GATE_ORDER)
+    if judgement.target is not _target_of(progress):
+        raise GateRefusalError(GateRefusalCode.RELEASE_TARGET)
     if judgement.verdict is GateVerdict.PENDING:
         return progress
     return apply_gate(

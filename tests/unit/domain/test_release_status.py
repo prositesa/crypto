@@ -13,7 +13,7 @@ from typing import Any, Final
 import pytest
 
 from tests.conftest import PROJECT_ROOT
-from trader_domain import release_status
+from trader_domain import backup_model, release_gates, release_status
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.release_model import (
     GATE_ORDER,
@@ -698,6 +698,30 @@ def _confirmation_checked(m: ModuleType) -> bool:
     return _refused_with(_authorize(typed="RESTORE"), m, _B.CONFIRMATION)
 
 
+# The module keeps two hand copies of private contracts (lesson 10: a copy is pinned to its source
+# with an equality test, and a mutant of the copy must turn the pin RED).
+
+
+def _snapshot_id_is_backup_models(m: ModuleType) -> bool:
+    """The snapshot id grammar is the one ``backup_model.Snapshot`` validates (``_ID``)."""
+    mine, source = m._SNAPSHOT_ID, backup_model._ID
+    return bool((mine.pattern, mine.flags) == (source.pattern, source.flags))
+
+
+def _http_bounds_are_release_gates(m: ModuleType) -> bool:
+    """The HTTP status bounds are the ones ``release_gates.G7Observation`` validates."""
+    mine = (m._HTTP_STATUS_MIN, m._HTTP_STATUS_MAX)
+    return bool(mine == (release_gates._HTTP_STATUS_MIN, release_gates._HTTP_STATUS_MAX))
+
+
+def test_hand_copies_equal_their_sources() -> None:
+    assert release_status._SNAPSHOT_ID.pattern == backup_model._ID.pattern
+    assert _snapshot_id_is_backup_models(release_status)
+    assert release_status._HTTP_STATUS_MIN == release_gates._HTTP_STATUS_MIN
+    assert release_status._HTTP_STATUS_MAX == release_gates._HTTP_STATUS_MAX
+    assert _http_bounds_are_release_gates(release_status)
+
+
 _NAMED_MUTANTS: Final = {
     "healthz_200_at_the_deadline": (
         _quiet_only_until_deadline,
@@ -721,6 +745,21 @@ _NAMED_MUTANTS: Final = {
         _confirmation_checked,
         "    if request.typed != offer.confirmation_phrase:\n",
         "    if False:\n",
+    ),
+    "snapshot_id_grammar_drifts": (
+        _snapshot_id_is_backup_models,
+        '_SNAPSHOT_ID: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}")\n',
+        '_SNAPSHOT_ID: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,126}")\n',
+    ),
+    "http_status_min_drifts": (
+        _http_bounds_are_release_gates,
+        "_HTTP_STATUS_MIN: Final = 100\n",
+        "_HTTP_STATUS_MIN: Final = 101\n",
+    ),
+    "http_status_max_drifts": (
+        _http_bounds_are_release_gates,
+        "_HTTP_STATUS_MAX: Final = 599\n",
+        "_HTTP_STATUS_MAX: Final = 598\n",
     ),
 }
 

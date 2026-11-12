@@ -25,18 +25,27 @@ Where each ParamSpec field comes from (``MANAGE_SPEC_SOURCES`` records it per ke
 * ``lo``/``hi``: the bounds the ``manage_vocab`` validator accepts, read from its own constants.
   For ``manage.be_r`` and ``manage.trail.activate_r`` these are the plan's ranges NARROWED by P4
   AMENDMENT 6 (1.0..2.0 instead of 0.5..2.0, and 1.5..3.0 instead of 1.0..3.0): the validator is
-  the authority. ``manage.time.soft_rho`` has no plan range; its validator domain is ``(0, 1]``,
-  so ``lo`` is the lowest grid point above zero and ``hi`` is 1.
+  the authority. ``manage.time.soft_rho`` has no plan range and its validator domain ``(0, 1]``
+  is open at zero, so it has no ``lo``: it is a fixed number (see below), not a ParamSpec.
 * ``default``: the OP16 table.
 * ``direction_when_raised``: the plan states it only for ``manage.be_r`` (PM-2 "LOOSEN when
-  raised": the protective move happens later). The other four are DERIVED in that same sense
+  raised": the protective move happens later). The other three are DERIVED in that same sense
   from the evaluator's own formulas and are pinned by tests that run those formulas at ``lo``
   and ``hi``: a later trailing start and a wider chandelier multiple leave the stop further
-  away (LOOSEN), a later soft time stop keeps a stale trade longer (LOOSEN), a longer funding
-  lead opens the close window earlier (TIGHTEN).
+  away (LOOSEN), a longer funding lead opens the close window earlier (TIGHTEN).
 * ``grid_step``: the plan gives none for these keys. The steps here are an engineering
-  declaration (every default and both bounds lie on the grid; ``manage.funding.tau_s`` stays a
-  whole number of seconds); they are the one field with no source text.
+  declaration with no source text, bounded by two checked constraints: every default and both
+  bounds lie on the grid (``manage.funding.tau_s`` stays a whole number of seconds), and the
+  real LE2 consumer can move between every pair of neighbouring grid points.
+  ``learn_adapt.apply_change`` refuses a parameter change larger than one grid step OR larger
+  than 20 percent of the old value (learning plan LE2: "at most 1 grid step and 20% relative"),
+  so a grid point ``p`` can be left only when ``grid_step <= p/5``; on a uniform grid that is
+  ``grid_step * 5 <= lo`` (``MAX_STEP_SHARE_OF_LO``). ``manage.trail.m`` (2..4, default 3)
+  therefore steps by 0.25, the largest exact decimal step that is at most 2/5 and keeps 2, 3
+  and 4 on the grid; a step of 0.5 would make 2.0 reachable but impossible to leave.
+  ``manage.time.soft_rho`` cannot meet the rule on its validator domain: whatever the step,
+  the points below five steps are unreachable, so its lower bound would only be a product of
+  an invented step. It is left out until the rules designer states its range and grid.
 * ``frequency_proxy``: false for all. Management acts on a trade that is already open; none of
   these keys changes how often an entry is taken, which is what LE2's paired frequency
   prediction measures.
@@ -115,8 +124,6 @@ class SpecSource(StrEnum):
     """The plan text states it and the ``manage_vocab`` validator agrees."""
     AMENDED = "AMENDED"
     """The plan states a range that P4 AMENDMENT 6 narrowed; the validator's bounds are used."""
-    VALIDATOR = "VALIDATOR"
-    """The plan is silent; the ``manage_vocab`` validator's own domain is used."""
     EVALUATOR = "EVALUATOR"
     """The plan is silent; derived from the ``manage_eval`` formula and pinned by a test."""
 
@@ -125,7 +132,10 @@ class SpecSource(StrEnum):
 # The ParamSpecs (sorted by name, as RuleVersion.params requires)
 # ---------------------------------------------------------------------------------------------
 
-_SOFT_RHO_STEP: Final = Decimal("0.05")
+MAX_STEP_SHARE_OF_LO: Final = 5
+"""LE2 moves a parameter by at most one grid step and at most a fifth of its old value
+(``learn_adapt``: "parameter change exceeds one grid step or 20 percent relative"), so every
+spec here keeps ``grid_step * 5 <= lo``: each grid point can be reached and left."""
 
 MANAGE_PARAM_SPECS: Final[tuple[ParamSpec, ...]] = (
     ParamSpec(
@@ -147,15 +157,6 @@ MANAGE_PARAM_SPECS: Final[tuple[ParamSpec, ...]] = (
         frequency_proxy=False,
     ),
     ParamSpec(
-        name=KEY_TIME_SOFT_RHO,
-        lo=_SOFT_RHO_STEP,
-        hi=Decimal(1),
-        grid_step=_SOFT_RHO_STEP,
-        default=Decimal("0.5"),
-        direction_when_raised=Direction.LOOSEN,
-        frequency_proxy=False,
-    ),
-    ParamSpec(
         name=KEY_TRAIL_ACTIVATE_R,
         lo=TRAIL_MIN_START_R,
         hi=TRAIL_MAX_START_R,
@@ -168,7 +169,7 @@ MANAGE_PARAM_SPECS: Final[tuple[ParamSpec, ...]] = (
         name=KEY_TRAIL_M,
         lo=TRAIL_MIN_ATR_MULTIPLE,
         hi=TRAIL_MAX_ATR_MULTIPLE,
-        grid_step=Decimal("0.5"),
+        grid_step=Decimal("0.25"),
         default=Decimal(3),
         direction_when_raised=Direction.LOOSEN,
         frequency_proxy=False,
@@ -182,7 +183,6 @@ MANAGE_SPEC_SOURCES: Final[Mapping[str, tuple[SpecSource, SpecSource]]] = Mappin
     {
         KEY_BE_R: (SpecSource.AMENDED, SpecSource.PLAN),
         KEY_FUNDING_TAU_S: (SpecSource.PLAN, SpecSource.EVALUATOR),
-        KEY_TIME_SOFT_RHO: (SpecSource.VALIDATOR, SpecSource.EVALUATOR),
         KEY_TRAIL_ACTIVATE_R: (SpecSource.AMENDED, SpecSource.EVALUATOR),
         KEY_TRAIL_M: (SpecSource.PLAN, SpecSource.EVALUATOR),
     }
@@ -197,6 +197,7 @@ MANAGE_FIXED_NUMBERS: Final[Mapping[str, Decimal]] = MappingProxyType(
     {
         KEY_TRAIL_MIN_STEP_ATR: Decimal("0.25"),
         KEY_TRAIL_MIN_INTERVAL_S: Decimal(60),
+        KEY_TIME_SOFT_RHO: Decimal("0.5"),
         KEY_TIME_SOFT_MU: Decimal("0.5"),
         KEY_FUNDING_PHI_HARD: Decimal("0.25"),
         KEY_FUNDING_PHI: Decimal("0.10"),
@@ -204,7 +205,8 @@ MANAGE_FIXED_NUMBERS: Final[Mapping[str, Decimal]] = MappingProxyType(
     }
 )
 """The numeric keys with no closed range in the plan or in a ``manage_vocab`` validator
-(``soft_mu >= 0``, ``0 < phi <= phi_hard``, ``pre_close_s >= 0`` have no upper bound; the two
+(``0 < soft_rho <= 1`` is open at zero, so LE2's 20 percent rule leaves it no sourced lower
+bound; ``soft_mu >= 0``, ``0 < phi <= phi_hard``, ``pre_close_s >= 0`` have no upper bound; the two
 trail limits have no policy field at all: ``manage_eval.TRAIL_STEP_ATR_SHARE`` is a constant and
 the interval is the manager's ``stop_interval_ns`` argument). Fixed at the OP16 default."""
 
@@ -273,14 +275,13 @@ def trail_spec(values: Sequence[ParamValue], *, exchange_trail: bool = True) -> 
     )
 
 
-def time_stop_spec(
-    values: Sequence[ParamValue], *, hard_hold_ns: int, expiry_close_ns: int | None
-) -> TimeStopSpec:
-    """PM-4 from ``manage.time.soft_rho`` and the fixed ``manage.time.soft_mu``; the hard time
-    stop ``H`` and a dated contract's expiry close belong to the trade, fixed at entry."""
+def time_stop_spec(*, hard_hold_ns: int, expiry_close_ns: int | None) -> TimeStopSpec:
+    """PM-4: both of its keys are fixed (``manage.time.soft_rho`` and ``manage.time.soft_mu``
+    have no closed range), so it takes no values; the hard time stop ``H`` and a dated
+    contract's expiry close belong to the trade, fixed at entry."""
     return TimeStopSpec(
         hard_hold_ns=hard_hold_ns,
-        soft_fraction=checked_values(values)[KEY_TIME_SOFT_RHO],
+        soft_fraction=MANAGE_FIXED_NUMBERS[KEY_TIME_SOFT_RHO],
         soft_mfe_r=MANAGE_FIXED_NUMBERS[KEY_TIME_SOFT_MU],
         expiry_close_ns=expiry_close_ns,
     )

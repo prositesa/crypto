@@ -1972,3 +1972,8 @@ The user used a free quota reset at about 11:38 UTC («عندي ريسيت مج�
 ## 2026-11-12 - No handover to Codex now; Claude continues and records all its work
 
 The user said: «لاتسلم كوديكس شي الحين كمل واحفظ وسجل كل شغلك». Decision NO-HANDOVER-NOW-20261112: Claude hands nothing over to Codex now. It keeps every lane (Phases 7-20) and every Phase 5 lease Root released to it, keeps working, and saves and records all of its work as it goes: every finished piece committed and pushed on its claude/* branch, the machine-readable lane state in .cache/claude-85437152/lanes-20261112/LANES_STATE.json, and a current record entry in HANDOFF. That HANDOFF entry is a record, not a handover. Live coordination with Root, the disjoint file leases and every gate rule stay as they are.
+
+
+## ROUTER-ONLY-IMAGE-QUALIFICATION-20261112
+
+User reaffirmation: «احنا قلنا مافي ويندوز كل شي عالراوتر» after Root proposed a privileged Windows synthetic test. Keep product operation and target-hardware qualification native Linux on the router. The proposed UAC/Windows test requirement is withdrawn: no Windows command, privileged execution, Developer Mode or other policy change was performed or is authorized by that proposal. Existing laptop orchestration/browser work does not become a production dependency. Root proceeds with the same image goal through a qualified Linux/router path; preserve the unused Windows source/evidence without treating it as required product acceptance or claiming it passed. Existing official test/deploy tools, exact source identity, ownership, user-executed RouterOS acts, no LIVE, no emulation and phase acceptance rules remain.

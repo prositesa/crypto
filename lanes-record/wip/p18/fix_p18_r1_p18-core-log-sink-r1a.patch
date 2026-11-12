@@ -74,9 +74,3 @@ index fbf11b202..c1573611f 100644
 +    assert "WARNING outer: outer-record\n" in written
 +    nested = "RuntimeError: nested-unraisable" if mode == "unraisable" else "nested: nested-log"
 +    assert nested in written
-diff --git a/tmp1d26c0r4 b/tmp1d26c0r4
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/tmpezqtvp3d b/tmpezqtvp3d
-new file mode 100644
-index 000000000..e69de29bb

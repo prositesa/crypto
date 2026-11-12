@@ -472,5 +472,35 @@
    }
   ],
   "tests_rerun": "Import-origin proof: trader is imported from the worktree (wf_d02b348a-16c-6/src/trader/__init__.py) at HEAD 60bb7ee84. The requested command (test_discussion_material.py, test_prompts.py and tests/architecture) gave 3 failed, 1384 passed, 131 errors in 911.84s. Every failure and error is in tests/architecture/test_venue_static.py. The causes that print, rerunning that file alone, are Windows-host only and do not involve the two changed files: ModuleNotFoundError 'fcntl' (in src/trader/store/writer_lock.py and src/trader_safebox/gate/server.py) and PermissionError (WinError 5) on the basetemp directory. The laptop was heavily loaded with concurrent pytest and pregate runs. The 131 setup errors were not inspected one by one, so this attribution is not proven for each. tests/unit/brain/test_discussion_material.py and test_prompts.py run alone: 110 passed in 6.67s. Pre-gate with --base 8e709fbb: GREEN (static), 2 changed .py files, affected set: tests/architecture and tests/unit/brain/test_discussion_material.py. The changed files are exactly the 2 owned files, and discussion.py imports nothing from BRAIN_AGENT_FORBIDDEN. The round-2 fix is verified: round-2 rows have thesis=False, the validator refuses a peer thesis in round 2 (even an empty one) and refuses a missing thesis for the round-1 RISK and FINAL rows, and the mutant that sets round 2 to thesis=True turns _thesis_free and _confined RED."
+ },
+ "rereview:p09:r1:p09-score-weight-books-r1b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/scores.py",
+    "issue": "_weights builds a successor's prior from successor_prior(scores[chain[-2]].skill_all) alone. Since the fix, chains can contain unlabelled cells whose n_eff is 0 (cells known only from their FORECAST predictions). Take a provider that changes cells twice within one label horizon (a -> b -> c, for example a CLI major bump followed by a model change). b has no labels yet, so c's weight prior comes from b's empty skill and a's evidence is lost (0.3 x 0 = 0). _calibrations does pass the prior through b, because each map takes the previous map as its prior. So the weight path and the calibration path disagree about C32 inheritance.",
+    "fix": "Carry the prior through unlabelled predecessors: use the nearest predecessor in the chain that has labels, or chain the successor prior the way _calibrations does. Add a control for a -> b(unlabelled) -> c with a named mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/scores.py",
+    "issue": "Membership and the label set are cut by what the journal holds when the owner runs, not only by as_of_ms. Two kinds of entry can be journaled after a WeightBook run but still fall inside its as_of: a FORECAST with as_of_exch_ms <= as_of_ms (from a cycle still running at 00:30), or a label with ready_ms <= as_of_ms. A rerun for the same as_of then raises SCORE_REPLAY_BINDING_REFUSED. Such a rerun happens only for crash recovery after a partial append, for example when only the 1h snapshot was appended. That day's books would then stay split: pool.py takes weights[-1] and calibrations[-1] independently. The author's late-label control covers the score/weight split between owners, not a partial append within one owner.",
+    "fix": "Record this in HANDOFF as a known limit. Alternatively, accept a partially journaled set for the same as_of by comparing only the kinds and keys already journaled, or append the owner's records atomically."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/scores.py",
+    "issue": "This is a known limit the author disclosed. A brain that starts forecasting with a new model or CLI major after the daily as_of has no member until the next snapshot. pool.py _forecasts then raises POOL_WEIGHT_CELL_UNAVAILABLE for the whole cycle, not just for that voter, so a CLI auto-update can block the ensemble for up to 24h. The kernel supports any as_of; the gap is in scheduling and in the consumer's strictness, which are outside this slice.",
+    "fix": "Record a follow-up in HANDOFF for the pool.py and scheduler owner: either publish a fresh snapshot when a new forecasting cell appears, or let pool.py drop an unknown-cell voter instead of refusing the pool."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/brain/test_scores.py",
+    "issue": "red() counts any Exception as RED. I measured each mutant's failure with a probe. Three mutants go RED through a kernel refusal or crash rather than the control's assertion: no-pnl-input (SCORE_HORIZON_UNSUPPORTED), no-decision-label (SCORE_PREDICTION_UNAVAILABLE) and pool-row-keeps-the-unweighted-remainder (ValueError: sum to 1). Each is still caused by the mutated line, so the controls are valid, but the guard's own oracle is less specific than it could be (lesson 46/62 spirit). The other 8 mutants fail on the intended assertion or refusal.",
+    "fix": "Optionally assert the expected exception type or code per mutant in CONTROLS, so that a mutant crashing for an unrelated reason cannot pass as a bite."
+   }
+  ],
+  "tests_rerun": "The import-origin proof points into the worktree (src/trader/__init__.py). I ran pytest on tests/unit/brain/test_scores.py, test_scoring.py, test_weights.py, test_calibration.py and tests/architecture: 1395 passed, 3 failed, 2 skipped, 131 errors in 973s. All 3 failures and all 131 errors are in tests/architecture and are host-environment only, unrelated to the diff, which changes only scores.py and test_scores.py. I measured two causes: ModuleNotFoundError 'fcntl' on Windows (test_venue_static binance-scoped) and PermissionError [WinError 5] creating the --basetemp directory (test_risk_static, for example). Every brain test passed, including all 11 mutant controls. A separate probe confirmed that every mutant turns its control RED. The fcntl owner tests (test_the_owners_append_their_own_kinds_once, test_an_owner_needs_the_real_journal...) were not run on the host. Pre-gate on the base 8e709fbb4: PREGATE GREEN (static); affected set: tests/architecture and tests/unit/brain/test_scores.py."
  }
 }

@@ -520,5 +520,165 @@
   ],
   "tests_rerun": "Import origin: trader resolves to the worktree src (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_ce09ce6c-75e-7\\src\\trader\\__init__.py), head 3822e2a94. tests/unit/promo/test_promo_pin.py: 230 passed. Combined run with tests/architecture on the Windows host: 3 failed, 1504 passed, 131 errors. The failures and errors come from the environment (no fcntl on Windows, one basetemp PermissionError), not from this diff. Pre-gate against base 8e709fbb: RED, ruff INP001 implicit-namespace-package on tests/unit/promo/test_promo_pin.py (r1a's __init__.py is missing). Extra probes I ran: an int value for max_concurrent_challengers raises TypeError; a bool value for require_user_approval raises TypeError; a pin storing a waived ci_level is created, then effective_values raises WaiverNotPermittedError.",
   "verdict": "FINDINGS"
+ },
+ "plan:p16:r2": {
+  "lane_head": "8e709fbb4537e9b49193ec1258cde959422e87a1",
+  "phase_area": "src/trader_domain/promo_*.py (pure L0 kernels of LE13), tests/unit/promo/** ; later (blocked) src/trader/learn/promote/** (PromotionDesk per .cache/learning-design/PLAN.md line 1419)",
+  "status_summary": "The lane integration branch origin/claude/p16-lane (8e709fbb4) has no Phase 16 code yet. Its diff against origin/main is empty, and src/trader/learn holds only __init__.py. Round 1 left three unmerged kernel branches, all pure stdlib L0 in trader_domain:\n- r1a origin/claude/p16-verdict-kernel-r1a (c509529f0 plus 2967f9d30, promo_gate.py with 152 tests). Not ready. One finding is still open: NicheMetrics accepts a negative drawdown, and the lower-is-better veto then flips (-0.5 vs -0.1 gives DRAWDOWN PASSED, the LM24 failure).\n- r1b origin/claude/p16-direction-pin-r1b (c81d534dc plus 3822e2a94, promo_pin.py: the LR-32 direction register and the LR-44 demotion pin). Not ready. Its review status was cut off in the task text.\n- r1c origin/claude/p16-demotion-kernel-r1c (9a0a8487b plus 20de751bb, promo_demote.py: the 5.9 demotion table, retirement, re-promotion cooldown). Its review status was not supplied.\n\nNone of these is on the lane, so nothing of LE13 is integrated. Only tests/unit/promo/__init__.py exists, and only on r1a.\n\nThe things that would make LE13 complete are all blocked for this lane:\n- PromotionDesk needs LE12 (Phase 15, which only has unmerged r1 branches on origin/claude/p15-*).\n- The promo.* keys must be registered: src/trader/config/registry.py:268 has the \"promo.\" prefix but no keys, and it is a shared config file (LE0).\n- The e-process and CUSUM kernels are owned by LE1. They exist only on the unmerged origin/claude/le1-le2 (learn_seq.py EbEProcess and CusumState) and must not be reimplemented.\n- Store and audit rows, the risk_state loss-event flags (Phase 5/6), and the portal and notifications (Phase 17) are also missing.\n- LIVE, GO LIVE, router acceptance and merges are outside this lane.\n\nWhat can be built now is the remaining pure L0 decision logic: the r1a fix, the absolute 8.3 gate criteria and persistence, the stage ladder with LIVE probation, and the LR-45/LR-47 allocation and handover arithmetic.",
+  "remaining": [
+   {
+    "task": "Close the r1a review finding: drawdown sign convention in promo_gate NicheMetrics (negative drawdown inverts the M§37 veto, LM24)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Finish the review of r1b promo_pin (findings beyond round 1 not supplied) and r1c promo_demote (review status not supplied), then mark them ready for lane integration",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Absolute gate criteria kernel of LEARNING_RESEARCH 8.2/8.3 (min_trades/min_days/min_distinct_regimes with floor max(policy, inv.evidence.min_n_floor), expectancy LCB, drawdown, slippage error, unresolved incidents, lab_to_paper.require items, NOT_REQUIRED waiver except floor-protected, dwell/cooldown HOLD PROMO.DWELL_NOT_MET, promo.persistence_windows consecutive passes, PAPER forward absolute e-value >= 1/alpha taken as an input)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Stage ladder kernel: closed rungs, next rung only (INV-13, LAB may enter PAPER directly), stage skip impossible, live tiers need live_authorized and GO LIVE inputs, LIVE PROBATION m 0.5 for max(100 trades, 14 days) then ACTIVE, demotion targets one rung / PAPER, RETIRED terminal (returns only as a new version)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Allocation and handover kernel of LR-45/LR-A6/LR-47: per-tier c from promo.alloc.<tier>.cap_fraction, Champion effective c during a Challenger CONTROLLED_LIVE dwell (champion_share), classify whether a move raises c (HOLD loss_event_inactive while a loss event flag is active), summed live allocation bound, max_concurrent_challengers admission",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Reconcile the separate key tables and stage sets of promo_gate (r1a), promo_pin (r1b), promo_demote (r1c) and the r2 kernels into one closed promo key table with equality tests",
+    "state": "BLOCKED",
+    "blocked_by": "r1a/r1b/r1c (and r2 slices) are not yet integrated on claude/p16-lane; needs them on one branch first"
+   },
+   {
+    "task": "L0 desk decision composition (pin -> dwell -> evidence snapshot -> criteria -> vs-champion -> persistence -> loss hold -> approval) over the r1/r2 kernels",
+    "state": "BLOCKED",
+    "blocked_by": "same: the r1 and r2 kernels must first be integrated on claude/p16-lane"
+   },
+   {
+    "task": "Paired-statistic and absolute e-process values for PAPER forward and e-BH inputs, and the CUSUM OFF level feeding demotion",
+    "state": "BLOCKED",
+    "blocked_by": "LE1 owns EbEProcess/CusumState (src/trader_domain/learn_seq.py on origin/claude/le1-le2, held in stack claude/stack-s1, not on main); reimplementation forbidden"
+   },
+   {
+    "task": "PromotionDesk src/trader/learn/promote/desk.py consuming LE12 qualified candidates (trial ledger, DSR, PBO, CPCV)",
+    "state": "BLOCKED",
+    "blocked_by": "LE12 (Phase 15) not merged; Phase 15 lane only has unmerged r1 branches"
+   },
+   {
+    "task": "Register promo.* keys (human-owned, AI NEVER, HUMAN rows) in config registry/settings and bind them in the desk",
+    "state": "BLOCKED",
+    "blocked_by": "shared file src/trader/config/registry.py / settings.py (LE0 owner); no keys registered under the promo. prefix yet (registry.py:268)"
+   },
+   {
+    "task": "Durable stage/audit records (audit row first, STAGE_PROMOTED/STAGE_DEMOTED), risk_state loss-event read, notifications and portal notice",
+    "state": "BLOCKED",
+    "blocked_by": "Store/risk_state composition owned by Root Phase 5/6; portal and notifications belong to Phase 17 LE14b"
+   },
+   {
+    "task": "Automatic LIVE champion replacement after GO LIVE, LIVE probation running live",
+    "state": "BLOCKED",
+    "blocked_by": "user act (GO LIVE, M§77) and LIVE authorization; outside this lane"
+   },
+   {
+    "task": "QuantStats reporting cross-check for LE13",
+    "state": "BLOCKED",
+    "blocked_by": "new dependency / network download not allowed in this lane"
+   },
+   {
+    "task": "Phase acceptance: full x86 gate, router A/B native legs, mutation run (LM24, hypothetical-row promotion, loss hold removed), integrated review, merge to main",
+    "state": "BLOCKED",
+    "blocked_by": "router/native runs, merges and the final train are excluded from this lane (PARALLEL-PHASES-7-20-20261112)"
+   },
+   {
+    "task": "Hardening LH1-LH6 after LE13",
+    "state": "BLOCKED",
+    "blocked_by": "LE13 completion"
+   }
+  ],
+  "slices": [
+   {
+    "title": "LE13a fix: drawdown and loss-metric sign convention in the verdict kernel",
+    "goal": "Close the open r1a finding. NicheMetrics must fix and enforce a sign convention for the lower-is-better veto metrics. Drawdown is a non-negative magnitude, as in PLAN 5.9 'drawdown <= 0.30' and in risk.py drawdown=Decimal(\"0.15\"). A negative drawdown (and likewise a negative cost_drag where that is impossible) is refused with PromoGateError, never compared. The convention goes in the NicheMetrics docstring and the module docstring. Add the measured failing case as a causal test: challenger -0.5 vs champion -0.1 at margin 0.10 is now refused, not PASSED. Add a mutant control that turns RED when the refusal is removed (lesson 81), and keep all 152 existing tests unchanged.",
+    "plan_reference": ".cache/learning-design/PLAN.md 5.9 (PAPER forward M§37 vetoes) and LE13 Mutations LM24 (line ~1436); docs/LEARNING_RESEARCH.md 8.1 table rows Maximum drawdown/tail risk (line ~196). BASE: origin/claude/p16-verdict-kernel-r1a head 2967f9d30 (not the lane head).",
+    "branch_name": "claude/p16-verdict-sign-r2a",
+    "owned_files": [
+     "src/trader_domain/promo_gate.py",
+     "tests/unit/promo/test_promo_gate.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/promo/test_promo_gate.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/promo_gate.py (r1a: NicheMetrics, _veto_values, champion_vetoes)",
+     "src/trader/risk/ (search drawdown=Decimal to confirm the positive-magnitude convention)"
+    ]
+   },
+   {
+    "title": "LE13e: absolute gate criteria and persistence kernel (LR 8.2/8.3)",
+    "goal": "New pure L0 module src/trader_domain/promo_criteria.py (stdlib only, Decimal, integer ns, no clock or I/O, no class named Promo). It evaluates one gate of LEARNING_RESEARCH 8.3 against a typed evidence summary and returns named CriterionRow-like rows. The rows cover:\n- the floors min_trades, min_days and min_distinct_regimes, each taken as max(policy value, inv.evidence.min_n_floor);\n- min_expectancy_lcb_R, max_drawdown_fraction, max_slippage_model_error and max_unresolved_incidents;\n- the lab_to_paper.require items: oos_expectancy_lcb_R, wf_positive_window_fraction, wf_degradation_ratio, param_stability_ratio, stress_expectancy_lcb_R, mc_drawdown_pctl_fraction, baseline_p, dsr_min, pbo_max and leakage_flags;\n- the PAPER forward absolute test: e_value >= 1/alpha. The e-value is an input, because LE1 owns the e-process.\n\nPolicy rules:\n- NOT_REQUIRED waives only a waivable criterion and is recorded.\n- A floor-protected item refuses a waiver.\n- A missing key gives SYS.POLICY_INCOMPLETE.\n\nDwell and cooldown not met gives HOLD PROMO.DWELL_NOT_MET. promo.persistence_windows consecutive passing evaluations are required, and a failed evaluation resets the count. Gates are the closed set of 8.3, plus the plan 5.9 numbers. Tests cover:\n- each boundary exactly at and one step beyond;\n- each missing key;\n- each waiver on a protected item;\n- the persistence reset;\n- the 8.3 template values as a golden;\n- a mutant control for each guard.",
+    "plan_reference": ".cache/learning-design/PLAN.md 5.9 LAB to PAPER and PAPER forward lists (lines 607-622); docs/LEARNING_RESEARCH.md 8.2 flowchart and LR-25 (lines ~203-222), 8.3 table and key table (lines ~224-240). BASE: origin/claude/p16-verdict-kernel-r1a 2967f9d30 (tests/unit/promo/__init__.py exists there; do not edit it or promo_gate.py).",
+    "branch_name": "claude/p16-gate-criteria-r2b",
+    "owned_files": [],
+    "new_files": [
+     "src/trader_domain/promo_criteria.py",
+     "tests/unit/promo/test_promo_criteria.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/promo/test_promo_criteria.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/promo_gate.py on r1a (CriterionRow, RowOutcome, GateRefusal, PromoGateError: reuse by import, do not copy)",
+     "docs/LEARNING_RESEARCH.md lines 195-240",
+     "origin/claude/p16-direction-pin-r1b:src/trader_domain/promo_pin.py (read-only: waivable vs floor-protected reading, gate names) to keep spelling consistent"
+    ]
+   },
+   {
+    "title": "LE13f: stage ladder and LIVE probation kernel",
+    "goal": "New pure L0 module src/trader_domain/promo_stage.py. It defines the closed rungs LAB, OBSERVE, PAPER, SHADOW, CONTROLLED_LIVE and FULL_LIVE (the same spelling as r1b STAGES), the plan 5.9 LIVE PROBATION / ACTIVE sub-state of a live tier, and RETIRED.\n\nupward_move(current, target, facts) allows the next rung only, per INV-13 and LR-26:\n- LAB may enter PAPER directly.\n- Any skip is refused. This is the PLAN test 'A stage skip is impossible'.\n- A live tier needs the live_authorized and go_live_approved inputs (M§77), each a fact the kernel never infers.\n\nprobation_status(entered_ns, trades, now_ns, policy) gives m 0.5 until both max(100 trades) and 14 days hold, then ACTIVE. Both numbers come from the passed policy values, missing gives SYS.POLICY_INCOMPLETE, and the boundaries are exact.\n\ndemotion_target(current, action) handles the actions ONE_RUNG and PAPER:\n- ONE_RUNG from FULL_LIVE is reported as UNDECIDED_FIRST_LIVE (RD-Q-49), never guessed.\n- RETIRED is terminal: it returns only as a new version.\n\nInclude hypothesis properties: no sequence of moves skips a rung, and no demotion raises a stage. Each control gets a named mutant.",
+    "plan_reference": ".cache/learning-design/PLAN.md 5.9 'After the forward gate' (LIVE PROBATION m 0.5 for max(100 trades, 14 days), GO LIVE) and LE13 Tests 'A stage skip is impossible' (line ~1430); docs/LEARNING_RESEARCH.md LR-26 (line 222) and 8.5 LR-27 / USER DEPARTURE RD-Q-29 (line 274). BASE: origin/claude/p16-verdict-kernel-r1a 2967f9d30 (uses the existing tests/unit/promo/__init__.py; do not edit it).",
+    "branch_name": "claude/p16-stage-ladder-r2c",
+    "owned_files": [],
+    "new_files": [
+     "src/trader_domain/promo_stage.py",
+     "tests/unit/promo/test_promo_stage.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/promo/test_promo_stage.py"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p16-direction-pin-r1b:src/trader_domain/promo_pin.py STAGES and demotion action values PAPER/ONE_RUNG (read-only; keep identical spelling, no import across unmerged branches)",
+     "origin/claude/p16-demotion-kernel-r1c:src/trader_domain/promo_demote.py DemotionAction (read-only)",
+     "docs/LEARNING_RESEARCH.md lines 218-275"
+    ]
+   },
+   {
+    "title": "LE13g: allocation share, handover and loss-event raise kernel (LR-45, LR-A6, LR-47)",
+    "goal": "New pure L0 module src/trader_domain/promo_alloc.py with:\n- effective_share(version tier, policy, handover): c = promo.alloc.<tier>.cap_fraction for live tiers and c = 1 for PAPER/SHADOW (RK-40). While a Challenger is in its CONTROLLED_LIVE dwell, the Champion's effective c = FULL_LIVE cap x promo.handover.champion_share.\n- raises_share(before, after): true for a promotion into a live tier, the end of a handover returning the Champion to the full cap, or a raised cap_fraction or champion_share reaching a live version.\n- loss_event_hold(raises, loss_event_flags): HOLD with the named criterion loss_event_inactive. The persistence count is kept, and the flags are read-only inputs.\n- challenger_admission(active_challengers, policy): refuses beyond promo.max_concurrent_challengers.\n- a summed live-share bound check.\n\nUse exact Decimal with an own Context. A missing or out-of-domain key gives SYS.POLICY_INCOMPLETE. The kernel only computes c and never sizes orders: the Risk Engine applies c. Tests cover:\n- the 8.3 template values (1.00/1.00/0.5);\n- each raise case and each non-raise case (a demotion never raises);\n- the boundaries;\n- a mutant per guard, including 'loss hold removed' from the LE13 mutation list.",
+    "plan_reference": "docs/LEARNING_RESEARCH.md 8.3 key table rows promo.alloc.* / promo.handover.champion_share / promo.max_concurrent_challengers and LR-45, LR-47 paragraphs (lines ~236-260); .cache/learning-design/PLAN.md LE13 Mutations 'the loss hold removed' (line ~1436). BASE: origin/claude/p16-verdict-kernel-r1a 2967f9d30 (existing tests/unit/promo/__init__.py; do not edit it or promo_gate.py).",
+    "branch_name": "claude/p16-alloc-handover-r2d",
+    "owned_files": [],
+    "new_files": [
+     "src/trader_domain/promo_alloc.py",
+     "tests/unit/promo/test_promo_alloc.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/promo/test_promo_alloc.py"
+    ],
+    "contracts_to_read_first": [
+     "docs/LEARNING_RESEARCH.md lines 236-262 (LR-45, LR-A6, LR-47)",
+     "src/trader_domain/promo_gate.py on r1a (PromoGateError/GateRefusal.POLICY_INCOMPLETE and loss-hold row naming, reuse by import)",
+     "origin/claude/p16-direction-pin-r1b:src/trader_domain/promo_pin.py (read-only: promo.alloc.* and handover key spelling and direction)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

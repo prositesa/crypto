@@ -1,0 +1,956 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/brain_outputs.py b/src/trader_domain/brain_outputs.py
+index ad5bda2d9..d80dd0ae4 100644
+--- a/src/trader_domain/brain_outputs.py
++++ b/src/trader_domain/brain_outputs.py
+@@ -140,7 +140,8 @@ PERCENT_SUM_HIGH: Final = 102
+ """Brain plan task B2: a percent triplet sums to 100 plus or minus 2, then is renormalised."""
+ MIN_VOLUME_RATIO: Final = Decimal(1)
+ MAX_VOLUME_RATIO: Final = Decimal(50)
+-"""Engineering bound, no document id: a VOLUME_RATIO trigger asks for 1 to 50 times the mean."""
++"""Engineering bound, no document id: a VOLUME_RATIO trigger asks for 1 to 50 times the median
++quote volume of the 60 closed bars before it (PLAN amendment LR-1: V1's baseline)."""
+ MAX_TRIGGER_FUNDING: Final = Decimal("0.05")
+ """Engineering bound, no document id: a FUNDING_RANGE bound is within plus or minus 5 percent."""
+ MAX_SIZING_FRACTION: Final = Decimal(1)
+@@ -379,7 +380,8 @@ class CrossConfirm(StrEnum):
+ 
+ 
+ class VolumeFrame(StrEnum):
+-    """VOLUME_RATIO: the bar whose volume is compared with its recent mean."""
++    """VOLUME_RATIO: the bar whose quote volume is compared with the median quote volume of the
++    60 closed bars before it."""
+ 
+     M1 = "1m"
+     M5 = "5m"
+diff --git a/src/trader_domain/brain_pack.py b/src/trader_domain/brain_pack.py
+index 055c8da9f..ad2723a17 100644
+--- a/src/trader_domain/brain_pack.py
++++ b/src/trader_domain/brain_pack.py
+@@ -14,9 +14,9 @@ one from a float.
+ Per symbol (``SymbolFacts``): family, venue, the trading session, the book top and its spread,
+ the mark and index prices with the PERCENT_PRICE band and the tick, funding, the data-quality
+ verdict and its reason codes, closed bars of five timeframes (or INSUFFICIENT_DATA), and the code
+-statistics stored for scoring (log returns, ATR14, EWMA sigma_1h, z24, the volume ratio, theta_1h,
+-theta_4h, the 30-day class counts of 1h and 4h, and the regime bucket; brain plan tasks B2 and
+-B3). Bars are closed bars only: every series must end at or before ``as_of_exch_ms``.
++statistics stored for scoring (log returns, ATR14, EWMA sigma_1h, z24, the volatility ratio,
++theta_1h, theta_4h, the 30-day class counts of 1h and 4h, and the regime bucket; brain plan tasks
++B2 and B3). Bars are closed bars only: every series must end at or before ``as_of_exch_ms``.
+ 
+ The SELF-REVIEW (brain plan AMENDMENT 3) is a capped (2 KiB) section built by CODE from the
+ brain's own record (task B8), never written by an AI: its format mistakes with the exact
+diff --git a/src/trader_domain/plan_vocab.py b/src/trader_domain/plan_vocab.py
+index 60253304b..94530d239 100644
+--- a/src/trader_domain/plan_vocab.py
++++ b/src/trader_domain/plan_vocab.py
+@@ -16,16 +16,20 @@ for the brains' conditional plans (brain task B2), the code rules (task OP12) an
+   most one ANY group of at most 3, the group counting as one term) and an INVALIDATION (an ANY of
+   at most 4). ``validate_plan`` returns every fault as a value: NOT only on S1, S3 and S9; every
+   TRIGGER holds a DATA price predicate (P1, P3, P4 or S5) in its ALL part; SAMPLE and ESTIMATE
+-  kinds are never the only market condition (a DATA price predicate, S5 included, is one);
++  kinds are never the only market condition (every DATA price predicate, S5 included, and every
++  SAMPLE or ESTIMATE kind, S11 included, is one whatever its group);
+   SURGE_ALARM stands in ARM only; ``max_entries`` is 1; a brain plan lives 60..14,400 s and a
+   code-rule instance at most an arming's longest validity (K39); a code rule is authorized by an
+   ARMING and a brain plan by its own PLAN decision (P10 amendment 1: nothing trades without the
+   brains). The G4 fire margin is the configured key ``plans.fire_margin_ms``, never a plan field.
+ * A ``ref`` names a token of its kind's closed state enum (``KindRule.refs``): S1 SHOCK_UP or
+-  SHOCK_DOWN (task OP7), S3 the regime groups of K13. S4, S6, S8 and C6 need a ref but no task
+-  has pinned their enums yet, so every ref of them is refused (``REF_NOT_FOR_KIND``), as is S5's
+-  optional ref: a misspelled or invented token would otherwise never match, and a NOT or an
+-  INVALIDATION holding it would fail open.
++  SHOCK_DOWN (task OP7), S3 the regime groups of K13, C6 the Phase 3 session types without
++  UNKNOWN (PLAN amendment LR-2). S4, S6 and S8 need a ref but no task has pinned their enums
++  yet, so every ref of them is refused (``REF_NOT_FOR_KIND``): a misspelled or invented token
++  would otherwise never match, and a NOT or an INVALIDATION holding it would fail open. S5 needs
++  a ref (UP or DOWN) and a timeframe, but the function that defines its tokens is not on main
++  yet (OP7-C), so S5 is refused with a ref (``REF_NOT_FOR_KIND``) and without one
++  (``REF_REQUIRED``).
+ * ``plan_spec_of`` and ``predicate_of`` read a record (the decoded strict JSON) and refuse an
+   unknown field: free text has nowhere to go (T-SEQ-11). ``plan_id_of`` is ``pln_`` plus 26
+   Crockford characters of the SHA-256 of the canonical record (``canonical_json.content_id``).
+@@ -34,9 +38,9 @@ for the brains' conditional plans (brain task B2), the code rules (task OP12) an
+ * ``migrate_b2_triggers`` reads the plan form that brain task B2 landed first
+   (``brain_outputs.Trigger``: PRICE_CROSS, VOLUME_RATIO, BTC_STATE, FUNDING_RANGE, TIME_WINDOW)
+   into TV v1 predicates, so the B2 form is migrated here and never forked (HB-01). TIME_WINDOW is
+-  not a predicate kind of TV v1: it narrows the plan's activation instead. VOLUME_RATIO is
+-  refused (``B2_SEMANTICS``) until the lead settles V1's baseline: B2 says the recent mean, TV v1
+-  the median of 60 closed bars.
++  not a predicate kind of TV v1: it narrows the plan's activation instead. VOLUME_RATIO becomes
++  V1 over one bar of its timeframe: one meaning of the word, the median quote volume of the 60
++  closed bars before the window (PLAN amendment LR-1).
+ 
+ Readings taken where the plan text is silent (the lead confirms; each is pinned by a test):
+ 
+@@ -70,8 +74,11 @@ Owner document: the Phase 10-11 plan of 2026-10-15 (``.cache/p10-design/PLAN.md`
+ Filled in: Phase 10 (AR-P-10), lane E of task OP6 (2026-10-23): vocabulary, validator, plan id,
+     grounding and the B2 migration; review round 2 (2026-10-23): closed ref enums, S5 as a
+     market condition, the fire margin out of the record, an empty enum text refused with a
+-    reason, the B2 VOLUME_RATIO refusal. ParamSpec bindings, the entry spec and
+-    ``intent_of_plan`` come with OP6 itself.
++    reason, the B2 VOLUME_RATIO refusal. OP6-R part 2a (PLAN amendment LR-1, LR-2, LR-6):
++    the B2 VOLUME_RATIO migration to V1 (the median baseline), C6's session refs pinned, S5's
++    ref and timeframe required with S5 refused until its producer, and every SAMPLE or ESTIMATE
++    kind a market condition. ParamSpec bindings, the entry spec and ``intent_of_plan`` come
++    with OP6 itself.
+ 
+ Pure L0: no I/O, no clock, no randomness.
+ """
+@@ -88,6 +95,7 @@ from typing import Final, Protocol
+ from trader_domain.canonical_json import content_id
+ from trader_domain.contract_family import decimal_text
+ from trader_domain.exchange_models import SYMBOL_MAX_LENGTH, PositionDirection
++from trader_domain.market_models import SessionType
+ from trader_domain.risk_intent import AuthorityKind
+ 
+ # ---------------------------------------------------------------------------------------------
+@@ -139,6 +147,13 @@ B2_SHOCK_REFS: Final = ("SHOCK_UP", "SHOCK_DOWN")
+ REGIME_REFS: Final = ("TREND_UP", "TREND_DOWN", "RANGE", "EXPANSION", "STRESS", "EVENT", "THIN")
+ """Plan K13: the regime groups S3 names (UNKNOWN is the producer's fail-closed state, never a
+ ref: a plan cannot ask for it)."""
++SESSION_REFS: Final = tuple(
++    session.value for session in SessionType if session is not SessionType.UNKNOWN
++)
++"""PLAN amendment LR-2: the session types C6 names, the Phase 3 ``SessionType`` without its
++fail-closed UNKNOWN (a symbol without a session group, crypto, reads UNKNOWN)."""
++DONCHIAN_REFS: Final = ("UP", "DOWN")
++"""PLAN amendment LR-2: the directions S5 names (its third token, INSIDE, is never a ref)."""
+ 
+ _DECIMAL_TEXT: Final = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?")
+ _REF_TEXT: Final = re.compile(r"[A-Z][A-Z0-9_]*")
+@@ -380,7 +395,6 @@ class FaultCode(StrEnum):
+     B2_FIELD = "B2_FIELD"
+     B2_EMPTY_WINDOW = "B2_EMPTY_WINDOW"
+     REF_NOT_FOR_KIND = "REF_NOT_FOR_KIND"
+-    B2_SEMANTICS = "B2_SEMANTICS"
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -608,7 +622,9 @@ KIND_RULES: Final[Mapping[PredicateKind, KindRule]] = MappingProxyType(
+             scope=KindScope.CLOCK,
+             not_blocks=_EVERY_BLOCK,
+         ),
+-        PredicateKind.SESSION_STATE: KindRule("C6", _C, _DATA, _IS_OPS, _STATE_UNIT, ref=_REQ),
++        PredicateKind.SESSION_STATE: KindRule(
++            "C6", _C, _DATA, _IS_OPS, _STATE_UNIT, ref=_REQ, refs=frozenset(SESSION_REFS)
++        ),
+         PredicateKind.BTC_SHOCK: KindRule(
+             "S1",
+             _S,
+@@ -638,7 +654,14 @@ KIND_RULES: Final[Mapping[PredicateKind, KindRule]] = MappingProxyType(
+             "S4", _S, _DATA, _IS_OPS, _STATE_UNIT, frame=_OPT, ref=_REQ
+         ),
+         PredicateKind.DONCHIAN_BREAK: KindRule(
+-            "S5", _S, _DATA, _IS_OPS, _STATE_UNIT, frame=_OPT, ref=_OPT
++            "S5",
++            _S,
++            _DATA,
++            _IS_OPS,
++            _STATE_UNIT,
++            frame=_REQ,
++            ref=_REQ,
++            refs=frozenset(DONCHIAN_REFS),
+         ),
+         PredicateKind.RANGE_STATE: KindRule(
+             "S6", _S, _DATA, _IS_OPS, _STATE_UNIT, frame=_OPT, ref=_REQ
+@@ -693,14 +716,23 @@ DATA_PRICE_KINDS: Final = frozenset(
+ """Plan 6.6: every TRIGGER holds at least one of P1, P3, P4 or S5 on strict data."""
+ MARKET_GROUPS: Final = frozenset({KindGroup.PRICE, KindGroup.FLOW, KindGroup.DERIVATIVES})
+ """The groups whose kinds are market conditions (SAMPLE and ESTIMATE never stand alone); every
+-DATA price predicate (S5 included) is one too."""
++DATA price predicate (S5 included) and every SAMPLE or ESTIMATE kind (S11 included, PLAN
++amendment LR-6) is one too."""
+ LABELLED_GRADES: Final = frozenset({DataGrade.SAMPLE, DataGrade.ESTIMATE})
+-UNPINNED_REF_KINDS: Final = frozenset(
+-    kind for kind, rule in KIND_RULES.items() if rule.ref is FieldUse.REQUIRED and not rule.refs
++REFS_WITHOUT_PRODUCER: Final = frozenset({PredicateKind.DONCHIAN_BREAK})
++"""PLAN amendment LR-2: kinds whose ref enum is pinned but whose defining L0 function is not on
++main yet (S5: OP7-C). Every ref of them is refused until it lands."""
++UNPINNED_REF_KINDS: Final = (
++    frozenset(
++        kind
++        for kind, rule in KIND_RULES.items()
++        if rule.ref is FieldUse.REQUIRED and not rule.refs
++    )
++    | REFS_WITHOUT_PRODUCER
+ )
+-"""The kinds that need a ref whose state enum no task has pinned yet (S4, S6, S8 and C6): every
+-plan naming one is refused until the producing task pins its tokens. S5's optional ref is refused
+-the same way; S5 without a ref is complete."""
++"""The kinds that need a ref no plan may name yet (S4, S6 and S8, whose state enums no task has
++pinned, and S5, whose producer is not on main): every plan naming one is refused, with a ref
++(REF_NOT_FOR_KIND) and without one (REF_REQUIRED)."""
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+@@ -850,7 +882,9 @@ def _text_faults(pred: Predicate, rule: KindRule, where: str) -> list[Fault]:
+     if pred.ref != NONE:
+         if not is_state_token(pred.ref):
+             faults.append(Fault(FaultCode.REF_MALFORMED, where))
+-        elif rule.ref is not FieldUse.UNUSED and pred.ref not in rule.refs:
++        elif rule.ref is not FieldUse.UNUSED and (
++            pred.ref not in rule.refs or pred.kind in UNPINNED_REF_KINDS
++        ):
+             faults.append(Fault(FaultCode.REF_NOT_FOR_KIND, where))
+     if pred.window_s not in WINDOWS_S:
+         faults.append(Fault(FaultCode.OUTSIDE_ENUM, where))
+@@ -974,11 +1008,15 @@ def _grammar_faults(plan: PlanSpec) -> list[Fault]:
+ 
+ def _only_labelled(preds: Sequence[Predicate]) -> bool:
+     """True when the market conditions among ``preds`` exist and are all SAMPLE or ESTIMATE (a
+-    DATA price predicate is a market condition whatever its group)."""
++    DATA price predicate and every SAMPLE or ESTIMATE kind are market conditions whatever their
++    group: PLAN amendment LR-6, so an ARM of S11 alone, or with clock or state kinds only, is
++    refused)."""
+     market = [
+         pred.rule
+         for pred in preds
+-        if pred.rule.group in MARKET_GROUPS or pred.kind in DATA_PRICE_KINDS
++        if pred.rule.group in MARKET_GROUPS
++        or pred.kind in DATA_PRICE_KINDS
++        or pred.rule.grade in LABELLED_GRADES
+     ]
+     return bool(market) and all(rule.grade in LABELLED_GRADES for rule in market)
+ 
+@@ -1434,6 +1472,10 @@ _B2_CROSS_OPS: Final = MappingProxyType(
+ )
+ _B2_SOURCES: Final = MappingProxyType({"LAST": PriceSource.LAST, "MARK": PriceSource.MARK})
+ _B2_TOUCH: Final = "TOUCH"
++_B2_FRAMES: Final = MappingProxyType(
++    {"1m": BarFrame.M1, "5m": BarFrame.M5, "15m": BarFrame.M15, "1h": BarFrame.H1}
++)
++"""``brain_outputs.VolumeFrame`` to the bar frame V1 reads (NONE has none)."""
+ 
+ 
+ def _flat(
+@@ -1475,14 +1517,26 @@ def _b2_cross(trigger: B2Trigger) -> tuple[Predicate, ...] | FaultCode:
+     return (cross,)
+ 
+ 
+-def _b2_volume(trigger: B2Trigger) -> tuple[Predicate, ...] | FaultCode:  # noqa: ARG001 - one shape
+-    """Refused (B2_SEMANTICS) until the lead settles V1's baseline. B2 compares the bar's volume
+-    with its recent MEAN (``brain_outputs.VolumeFrame``); TV v1's V1 with the MEDIAN of the 60
+-    closed bars before the window (the trigger oracle's reading V1, OP7's VR_60). Bar volume is
+-    right-skewed, so the median lies below the mean and a migrated trigger would fire on smaller
+-    spikes than the brain asked for: a fork of meaning that HB-01 forbids, refused rather than
+-    loosened."""
+-    return FaultCode.B2_SEMANTICS
++def _b2_volume(trigger: B2Trigger) -> tuple[Predicate, ...] | FaultCode:
++    """V1 GE ``ratio_min`` over one bar of the B2 timeframe (PLAN amendment LR-1). B2's
++    VOLUME_RATIO compares the bar's quote volume with the median quote volume of the 60 closed
++    bars before it, which is V1's baseline (``plan_eval.BASELINE_BARS``, OP7's VR_60): one
++    meaning of the word, migrated and never forked (HB-01)."""
++    frame, ratio = _B2_FRAMES.get(trigger.timeframe), _b2_decimal(trigger.ratio_min)
++    if frame is None or ratio is None:
++        return FaultCode.B2_FIELD
++    volume = Predicate(
++        PredicateKind.VOLUME_RATIO,
++        NONE,
++        PriceSource.NONE,
++        frame,
++        frame.milliseconds // MS_PER_S,
++        PredicateOp.GE,
++        ratio,
++        PredicateUnit.RATIO,
++        NONE,
++    )
++    return (volume,)
+ 
+ 
+ def _b2_btc(trigger: B2Trigger) -> tuple[Predicate, ...] | FaultCode:
+@@ -1531,8 +1585,9 @@ def migrate_b2_triggers(triggers: Sequence[B2Trigger]) -> B2Migration | PlanRefu
+     """The TV v1 predicates of a B2 trigger list, or every fault (HB-01: one vocabulary).
+ 
+     PRICE_CROSS becomes P1 (ABOVE = CROSS_UP; a bar-close confirm is refused until OP6 binds its
+-    filter); VOLUME_RATIO is refused (B2_SEMANTICS) until the lead settles V1's baseline (B2's
+-    mean against TV v1's median); BTC_STATE CALM becomes S2,
++    filter); VOLUME_RATIO becomes V1 GE ratio_min with tf the B2 timeframe and window_s one bar
++    of it (the median of the 60 closed bars before it, PLAN amendment LR-1); BTC_STATE CALM
++    becomes S2,
+     SHOCK_UP and SHOCK_DOWN become S1 IS with that ref, NO_SHOCK becomes NOT S1 for both refs;
+     FUNDING_RANGE becomes D1 GE min and D1 LE max (FRACTION); TIME_WINDOW narrows the activation.
+     Every predicate is validated for TRIGGER.all.
+diff --git a/tests/unit/trigger/oracles/fraction_eval.py b/tests/unit/trigger/oracles/fraction_eval.py
+index caf2ea12e..b4aec8935 100644
+--- a/tests/unit/trigger/oracles/fraction_eval.py
++++ b/tests/unit/trigger/oracles/fraction_eval.py
+@@ -46,6 +46,18 @@ LR-10), written here from the amendment's text, not from the product:
+   cross. The old filter on observations newer than the evaluated event is gone: an event is
+   stored and then evaluated at once, so no stored observation is newer than it.
+ 
++Vocabulary readings of the lead (the same amendment, LR-1, LR-2 and LR-6), written here from its
++text, not from the product:
++
++* Every kind that takes a ref needs one. SESSION_STATE names a session type: PRE_MARKET,
++  REGULAR, AFTER_MARKET, OVERNIGHT or NO_TRADING (never UNKNOWN). TREND_STATE, RANGE_STATE,
++  VOL_REGIME and DONCHIAN_BREAK have no admissible ref yet (DONCHIAN_BREAK also needs a
++  timeframe), so a plan naming one is refused with or without a ref.
++* A SAMPLE or ESTIMATE kind is a market condition whatever its group: an ARM of LIQ_CLUSTER_DIST
++  alone, or beside clock or state kinds only, is refused.
++* B2's VOLUME_RATIO is V1 (the median of the 60 closed bars before the window); this oracle has
++  no B2 form, so nothing else changes here.
++
+ One helper differs from the draft: ``ok_guards`` also publishes ``TF_OK`` TRUE, because the
+ product fails closed on a missing G10 verdict while this oracle passes it (the draft's lenient
+ default).
+@@ -129,9 +141,12 @@ REF_KINDS: Final = (
+ REF_LISTS: Final = {
+     "BTC_SHOCK": ("SHOCK_DOWN", "SHOCK_UP"),
+     "REGIME_IS": ("EVENT", "EXPANSION", "RANGE", "STRESS", "THIN", "TREND_DOWN", "TREND_UP"),
++    "SESSION_STATE": ("AFTER_MARKET", "NO_TRADING", "OVERNIGHT", "PRE_MARKET", "REGULAR"),
+ }
+-"""The pinned enums (task OP7's shock directions, plan K13's groups); the other ref kinds have
+-none yet, so every ref of them is refused."""
++"""The pinned enums (task OP7's shock directions, plan K13's groups, the Phase 3 session types
++without UNKNOWN); the other ref kinds have none yet, so every ref of them is refused."""
++FRAME_KINDS: Final = ("DONCHIAN_BREAK",)
++"""The ref kinds that also need a timeframe (LR-2: S5 reads the closed bars of one tf)."""
+ SHOCK_LATCHES: Final = {
+     "CALM": "",
+     "NORMAL": "",
+@@ -385,8 +400,12 @@ def validate_predicate(p: Pred, where: str) -> list[str]:  # noqa: C901, PLR0912
+         errs.append(f"{where}: {k} symbol is not a symbol")
+     if not REF_RE.match(p.ref):
+         errs.append(f"{where}: {k} ref must be an enum token or NONE")
+-    elif k in REF_KINDS and p.ref != "NONE" and p.ref not in REF_LISTS.get(k, ()):
++    elif k in REF_KINDS and p.ref == "NONE":
++        errs.append(f"{where}: {k} needs a ref")
++    elif k in REF_KINDS and p.ref not in REF_LISTS.get(k, ()):
+         errs.append(f"{where}: {k} ref {p.ref} is not in its pinned enum")
++    if k in FRAME_KINDS and p.tf == "NONE":
++        errs.append(f"{where}: {k} needs a timeframe")
+     if k in BOUND_ALWAYS and p.op != "GE":
+         errs.append(f"{where}: {k} is a lower bound and takes GE only")
+     spec = KSPEC.get(k)
+@@ -441,7 +460,9 @@ def validate_plan(plan: Plan) -> list[str]:  # noqa: C901, PLR0912 - the draft's
+         market = [
+             p
+             for p in chosen
+-            if KINDS[p.kind][1] in {"PRICE", "FLOW", "DERIV"} or p.kind in PRICE_DATA
++            if KINDS[p.kind][1] in {"PRICE", "FLOW", "DERIV"}
++            or p.kind in PRICE_DATA
++            or KINDS[p.kind][2] in {"SAMPLE", "ESTIMATE"}
+         ]
+         if market and all(KINDS[p.kind][2] in {"SAMPLE", "ESTIMATE"} for p in market):
+             errs.append(f"{where}: SAMPLE or ESTIMATE kinds are the only market condition")
+diff --git a/tests/unit/trigger/test_plan_eval_inputs.py b/tests/unit/trigger/test_plan_eval_inputs.py
+index 65f12b55b..7b844de42 100644
+--- a/tests/unit/trigger/test_plan_eval_inputs.py
++++ b/tests/unit/trigger/test_plan_eval_inputs.py
+@@ -10,6 +10,9 @@ and the tape's retention.
+ OP6-R part 1 (PLAN amendment LR-7 items 1 and 4 with LR-10): the calendar's coverage end for C5,
+ the lower-bound rule of V5 and V6, the window reference without an age on an illiquid stream, the
+ retention's hour of margin and the BTC state age's upper bound.
++
++OP6-R part 2a (LR-1, LR-2): a B2 VOLUME_RATIO migrated to V1 decides like V1 on skewed volume;
++C6 reads its session token within the five session types.
+ """
+ 
+ import hashlib
+@@ -25,6 +28,15 @@ import pytest
+ from tests.unit.trigger.oracles import fraction_eval as oracle
+ from tests.unit.trigger.support.plans import SYMBOL, T0, cross_up, pred, spec
+ from trader_domain.arming import ArmingParams
++from trader_domain.brain_outputs import BtcState as B2BtcState
++from trader_domain.brain_outputs import (
++    CrossConfirm,
++    CrossDirection,
++    Trigger,
++    TriggerKind,
++    VolumeFrame,
++)
++from trader_domain.brain_outputs import PriceSource as B2Source
+ from trader_domain.btc_state import BtcReading, BtcState, btc_vetoes_entry
+ from trader_domain.exchange_models import PositionDirection
+ from trader_domain.plan_eval import (
+@@ -72,6 +84,7 @@ from trader_domain.plan_eval import (
+ )
+ from trader_domain.plan_vocab import (
+     AdmittedPlan,
++    B2Migration,
+     BarFrame,
+     Block,
+     Predicate,
+@@ -79,6 +92,7 @@ from trader_domain.plan_vocab import (
+     PredicateOp,
+     PredicateUnit,
+     PriceSource,
++    migrate_b2_triggers,
+ )
+ 
+ K = PredicateKind
+@@ -343,15 +357,43 @@ def test_volume_ratio_over_the_longest_window_keeps_enough_bars() -> None:
+     assert tape.bar(T0 + 299 * 60_000, "2999").value(longest) is Tri.FALSE
+ 
+ 
+-def test_v1s_median_baseline_and_b2s_mean_answer_differently_on_skewed_volume() -> None:
+-    """Why the B2 VOLUME_RATIO migration is refused (B2_SEMANTICS) until the lead decides: 31
+-    bars of 1,000 and 29 of 9,000 have a median of 1,000 and a mean of 4,866.67, so a 3,000 bar
+-    is 3x the median (V1 TRUE) and 0.62x the mean."""
+-    skewed = Tape()
++def _b2_volume_ratio(ratio_min: str) -> Predicate:
++    """The V1 predicate migrated from a B2 VOLUME_RATIO trigger on 1m bars (PLAN amendment LR-1)."""
++    trigger = Trigger(
++        kind=TriggerKind.VOLUME_RATIO,
++        direction=CrossDirection.NONE,
++        level="",
++        price_source=B2Source.NONE,
++        confirm=CrossConfirm.NONE,
++        timeframe=VolumeFrame.M1,
++        ratio_min=ratio_min,
++        btc_state=B2BtcState.NONE,
++        funding_min="",
++        funding_max="",
++        start_min=0,
++        end_min=0,
++    )
++    migrated = migrate_b2_triggers([trigger])
++    assert isinstance(migrated, B2Migration)
++    (volume,) = migrated.predicates
++    return volume
++
++
++def test_a_migrated_b2_trigger_and_v1_decide_alike_on_the_skewed_series() -> None:
++    """LR-1: B2's VOLUME_RATIO means V1's median baseline. 31 bars of 1,000 and 29 of 9,000 have
++    a median of 1,000 and a mean of 4,866.67: a 3,000 bar is 3x the median and 0.62x the mean.
++    The migrated B2 trigger is V1 itself and answers TRUE (a mean baseline would answer FALSE);
++    a 2,999 bar gives FALSE for both."""
++    migrated = _b2_volume_ratio("3")
++    assert migrated == VR3
+     volumes = [1000] * 31 + [9000] * 29
+-    for i, volume in enumerate(volumes):
+-        skewed.bar(T0 + i * 60_000, str(volume))
+-    assert skewed.bar(T0 + 60 * 60_000, "3000").value(VR3) is Tri.TRUE
++    for last, expected in (("3000", Tri.TRUE), ("2999", Tri.FALSE), ("27000", Tri.TRUE)):
++        skewed = Tape()
++        for i, volume in enumerate(volumes):
++            skewed.bar(T0 + i * 60_000, str(volume))
++        skewed.bar(T0 + 60 * 60_000, last)
++        assert skewed.value(migrated) is expected, last
++        assert skewed.value(VR3) is expected, last
+     mean = Fraction(sum(volumes), len(volumes))
+     assert Fraction(3000) / mean < Fraction(1)
+ 
+@@ -597,6 +639,17 @@ def test_a_token_outside_its_kinds_vocabulary_is_unknown(
+     assert Tape().state(T0, predicate.kind, token).value(predicate) is expected
+ 
+ 
++def test_c6_reads_its_session_token_and_a_crypto_symbols_c6_is_unknown() -> None:
++    """LR-2 and LR-10 item 9 (c): C6 compares within the five session types; a published
++    UNKNOWN, or a symbol without a session group (crypto: no C6 state at all), reads UNKNOWN."""
++    regular = pred(K.SESSION_STATE, IS, "1", U.STATE, ref="REGULAR")
++    assert Tape().state(T0, K.SESSION_STATE, "REGULAR").value(regular) is Tri.TRUE
++    assert Tape().state(T0, K.SESSION_STATE, "OVERNIGHT").value(regular) is Tri.FALSE
++    assert Tape().state(T0, K.SESSION_STATE, "UNKNOWN").value(regular) is Tri.UNKNOWN
++    assert Tape().state(T0, K.SESSION_STATE, "LUNCH").value(regular) is Tri.UNKNOWN
++    assert Tape().tick(T0).value(regular) is Tri.UNKNOWN
++
++
+ @pytest.mark.parametrize(
+     ("token", "down", "up"),
+     [
+diff --git a/tests/unit/trigger/test_plan_vocab.py b/tests/unit/trigger/test_plan_vocab.py
+index d15090fac..7b14426d5 100644
+--- a/tests/unit/trigger/test_plan_vocab.py
++++ b/tests/unit/trigger/test_plan_vocab.py
+@@ -9,6 +9,13 @@ from the code under test. The B2 migration is fed real ``brain_outputs.Trigger``
+ OP6-R part 1 (PLAN amendment LR-10 items 5 (b) and 8 (a)): V6 LIQ_FLOW takes GE only and never
+ stands in an INVALIDATION; the re-pinned kind table differs from lane E's (kept as test data in
+ ``data/kind_table_lane_e.json``) in the V6 row alone; a ref-less S1 is refused in every block.
++
++OP6-R part 2a (PLAN amendment LR-1, LR-2, LR-6, LR-10 item 8 (a)): B2's VOLUME_RATIO migrates to
++V1 over one bar of its timeframe; C6 names the five session types (never UNKNOWN); S5 needs a ref
++and a timeframe and stays refused until its producer lands; every SAMPLE or ESTIMATE kind is a
++market condition (an ARM of S11 alone is refused). The re-pinned kind table differs from lane
++E's in exactly C6, S5 and V6, and from round 1's (``data/kind_table_op6r1.json``) in exactly C6's
++refs and S5's tf, ref and refs. Product and oracle agree on every vocabulary case.
+ """
+ 
+ import base64
+@@ -22,6 +29,7 @@ from typing import Final
+ import pytest
+ 
+ from tests.unit.trigger.oracles import fraction_eval as oracle
++from tests.unit.trigger.support.bridge import product_predicate, product_spec
+ from tests.unit.trigger.support.plans import SYMBOL, T0, cross_up, ocross, oplan, pred, spec
+ from trader_domain.brain_outputs import (
+     BtcState,
+@@ -34,7 +42,9 @@ from trader_domain.brain_outputs import (
+ from trader_domain.brain_outputs import PriceSource as B2Source
+ from trader_domain.canonical_json import canonical_bytes
+ from trader_domain.exchange_models import PositionDirection
++from trader_domain.market_models import SessionType
+ from trader_domain.plan_vocab import (
++    DATA_PRICE_KINDS,
+     KIND_RULES,
+     PLAN_KEYS,
+     PREDICATE_KEYS,
+@@ -46,6 +56,7 @@ from trader_domain.plan_vocab import (
+     Block,
+     DataGrade,
+     FaultCode,
++    FieldUse,
+     KindGroup,
+     PlanAction,
+     PlanOrigin,
+@@ -90,12 +101,20 @@ GRADE_OF_ORACLE: Final = {
+     "SAMPLE": DataGrade.SAMPLE,
+     "SCAN": DataGrade.SCAN,
+ }
+-KIND_TABLE_SHA256: Final = "d37197969522347c8f06b93209ef84a34d4f6e10ba93b236d030cf467eddbe29"
++KIND_TABLE_SHA256: Final = "8d684a92845668094f194b9d46d32a81558806491b31c75bc12ab5070cf3f0ab"
+ LANE_E_TABLE_SHA256: Final = "53a73559ba3e42158fbdfad2a9080ac2211cbda2625ef6ca2f172112b0b3a31a"
+ """The digest pinned by lane E (PR24), before the lead readings of 2026-10-29."""
+ LANE_E_TABLE_PATH: Final = Path(__file__).resolve().parent / "data" / "kind_table_lane_e.json"
++OP6R1_TABLE_SHA256: Final = "d37197969522347c8f06b93209ef84a34d4f6e10ba93b236d030cf467eddbe29"
++"""The digest pinned by OP6-R part 1 (V6 GE only, never in an INVALIDATION)."""
++OP6R1_TABLE_PATH: Final = Path(__file__).resolve().parent / "data" / "kind_table_op6r1.json"
+ OPS_COLUMN: Final = 4
++FRAME_COLUMN: Final = 8
++REF_COLUMN: Final = 10
+ BLOCKS_COLUMN: Final = 11
++REFS_COLUMN: Final = 16
++SESSION_TOKENS: Final = ("PRE_MARKET", "REGULAR", "AFTER_MARKET", "OVERNIGHT", "NO_TRADING")
++"""PLAN amendment LR-2: C6's refs, spelled here (the Phase 3 SessionType without UNKNOWN)."""
+ 
+ 
+ def _kind_table() -> list[list[object]]:
+@@ -145,25 +164,66 @@ def test_the_kind_table_is_pinned_append_only() -> None:
+     assert _table_digest(_kind_table()) == KIND_TABLE_SHA256
+ 
+ 
+-def test_the_repinned_kind_table_differs_from_lane_es_in_the_v6_row_alone() -> None:
+-    """LR-10 item 8 (a): the re-pin cannot absorb another row. The previous table is test data
+-    (its own digest is lane E's pin); in this slice only V6 changed: its ops and its blocks."""
+-    previous: list[list[object]] = json.loads(LANE_E_TABLE_PATH.read_text(encoding="utf-8"))
+-    assert _table_digest(previous) == LANE_E_TABLE_SHA256
+-    current = _kind_table()
++def _changed_rows(
++    previous: list[list[object]], current: list[list[object]]
++) -> dict[str, list[int]]:
++    """The kinds whose row changed, with the indices of their changed columns."""
+     assert [row[0] for row in current] == [row[0] for row in previous]
+-    changed = {
+-        str(new[0]): (old, new) for old, new in zip(previous, current, strict=True) if old != new
++    return {
++        str(new[0]): [i for i, (a, b) in enumerate(zip(old, new, strict=True)) if a != b]
++        for old, new in zip(previous, current, strict=True)
++        if old != new
+     }
+-    assert set(changed) == {"LIQ_FLOW"}
+-    old, new = changed["LIQ_FLOW"]
+-    columns = [i for i, (a, b) in enumerate(zip(old, new, strict=True)) if a != b]
+-    assert columns == [OPS_COLUMN, BLOCKS_COLUMN]
++
++
++def _table(path: Path, digest: str) -> list[list[object]]:
++    table: list[list[object]] = json.loads(path.read_text(encoding="utf-8"))
++    assert _table_digest(table) == digest
++    return table
++
++
++def test_the_repinned_kind_table_differs_from_lane_es_in_c6_s5_and_v6_only() -> None:
++    """LR-10 item 8 (a): the re-pin cannot absorb another row. Lane E's table is test data (its
++    own digest is lane E's pin); since then exactly C6, S5 and V6 changed."""
++    previous = _table(LANE_E_TABLE_PATH, LANE_E_TABLE_SHA256)
++    current = _kind_table()
++    changed = _changed_rows(previous, current)
++    assert set(changed) == {"SESSION_STATE", "DONCHIAN_BREAK", "LIQ_FLOW"}
++    old, new = next(
++        (o, n) for o, n in zip(previous, current, strict=True) if n[0] == "LIQ_FLOW"
++    )
++    assert changed["LIQ_FLOW"] == [OPS_COLUMN, BLOCKS_COLUMN]
+     assert (old[OPS_COLUMN], new[OPS_COLUMN]) == (["GE", "LE"], ["GE"])
+     assert old[BLOCKS_COLUMN] == ["arm", "invalidation", "trigger.all", "trigger.any"]
+     assert new[BLOCKS_COLUMN] == ["arm", "trigger.all", "trigger.any"]
+ 
+ 
++def test_the_repinned_kind_table_differs_from_round_1s_in_c6s_refs_and_s5s_tf_ref_refs() -> None:
++    """LR-10 item 8 (a) for this slice (LR-2): round 1's table is test data; C6 gained its refs,
++    S5 a required tf and a required ref with refs UP and DOWN; nothing else changed."""
++    previous = _table(OP6R1_TABLE_PATH, OP6R1_TABLE_SHA256)
++    current = _kind_table()
++    changed = _changed_rows(previous, current)
++    assert changed == {
++        "SESSION_STATE": [REFS_COLUMN],
++        "DONCHIAN_BREAK": [FRAME_COLUMN, REF_COLUMN, REFS_COLUMN],
++    }
++    rows = {str(row[0]): (old, row) for old, row in zip(previous, current, strict=True)}
++    c6_old, c6_new = rows["SESSION_STATE"]
++    assert (c6_old[REFS_COLUMN], c6_new[REFS_COLUMN]) == ([], sorted(SESSION_TOKENS))
++    s5_old, s5_new = rows["DONCHIAN_BREAK"]
++    assert [s5_old[i] for i in (FRAME_COLUMN, REF_COLUMN, REFS_COLUMN)] == [
++        "OPTIONAL",
++        "OPTIONAL",
++        [],
++    ]
++    assert [s5_new[i] for i in (FRAME_COLUMN, REF_COLUMN, REFS_COLUMN)] == [
++        "REQUIRED",
++        "REQUIRED",
++        ["DOWN", "UP"],
++    ]
++
++
+ def test_the_record_enumerations_are_plan_6_6s() -> None:
+     assert [s.value for s in PriceSource] == list(oracle.SOURCES)
+     assert [f.value for f in BarFrame] == list(oracle.TFS)
+@@ -214,10 +274,10 @@ VALID: Final = {
+     K.DAY_OF_WEEK: (pred(K.DAY_OF_WEEK, GE, "1", U.RATIO), Block.ALL),
+     K.TIME_TO_HOUR_CLOSE: (pred(K.TIME_TO_HOUR_CLOSE, LE, "600", U.SECONDS), Block.ALL),
+     K.EVENT_WINDOW: (pred(K.EVENT_WINDOW, IS, "0", U.STATE), Block.ALL),
++    K.SESSION_STATE: (pred(K.SESSION_STATE, IS, "1", U.STATE, ref="REGULAR"), Block.ARM),
+     K.BTC_SHOCK: (pred(K.BTC_SHOCK, IS, "0", U.STATE, ref="SHOCK_DOWN"), Block.ARM),
+     K.BTC_CALM: (pred(K.BTC_CALM, IS, "1", U.STATE), Block.ALL),
+     K.REGIME_IS: (pred(K.REGIME_IS, IS, "0", U.STATE, ref="STRESS"), Block.ALL),
+-    K.DONCHIAN_BREAK: (pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.H1), Block.ALL),
+     K.COMPRESSION: (pred(K.COMPRESSION, IS, "1", U.STATE, tf=BarFrame.M5), Block.ARM),
+     K.CHANGE_ALARM: (pred(K.CHANGE_ALARM, IS, "1", U.STATE), Block.INVALIDATION),
+     K.BREADTH: (pred(K.BREADTH, GE, "0.6", U.FRACTION), Block.ARM),
+@@ -227,19 +287,102 @@ VALID: Final = {
+ 
+ 
+ def test_every_kind_has_a_valid_example_but_those_whose_ref_enum_is_not_pinned() -> None:
+-    unpinned = {K.SESSION_STATE, K.TREND_STATE, K.RANGE_STATE, K.VOL_REGIME}
++    unpinned = {K.TREND_STATE, K.DONCHIAN_BREAK, K.RANGE_STATE, K.VOL_REGIME}
+     assert set(UNPINNED_REF_KINDS) == unpinned
+     assert set(VALID) == set(PredicateKind) - UNPINNED_REF_KINDS
+ 
+ 
+ @pytest.mark.parametrize("kind", sorted(UNPINNED_REF_KINDS))
+-def test_a_kind_without_a_pinned_ref_enum_is_refused_with_any_ref(kind: PredicateKind) -> None:
+-    """Plan 6.6: "ref: a state enum or NONE"; no task has pinned these enums yet."""
+-    for ref in ("UP", "OPEN", "INSIDE", "LOW"):
+-        faults = validate_predicate(pred(kind, IS, "1", U.STATE, ref=ref), Block.ALL, "p")
+-        assert {fault.code for fault in faults} == {FaultCode.REF_NOT_FOR_KIND}
+-    faults = validate_predicate(pred(kind, IS, "1", U.STATE), Block.ALL, "p")
+-    assert {fault.code for fault in faults} == {FaultCode.REF_REQUIRED}
++def test_a_kind_without_an_admissible_ref_is_refused_with_any_ref(kind: PredicateKind) -> None:
++    """Plan 6.6: "ref: a state enum or NONE"; S4, S6 and S8 have no pinned enum, S5 no producer
++    on main (LR-2): every ref is refused and so is the ref-less form (S5 with its timeframe)."""
++    for ref in ("UP", "DOWN", "OPEN", "INSIDE", "LOW"):
++        named = pred(kind, IS, "1", U.STATE, tf=BarFrame.H1, ref=ref)
++        assert _fault_codes(named, Block.ALL) == {FaultCode.REF_NOT_FOR_KIND}, ref
++        oracle_errs = oracle.validate_predicate(_oracle_pred(named), "p")
++        assert oracle_errs == [f"p: {kind.value} ref {ref} is not in its pinned enum"]
++    bare = pred(kind, IS, "1", U.STATE, tf=BarFrame.H1)
++    assert _fault_codes(bare, Block.ALL) == {FaultCode.REF_REQUIRED}
++    assert oracle.validate_predicate(_oracle_pred(bare), "p") == [f"p: {kind.value} needs a ref"]
++
++
++def _oracle_pred(predicate: Predicate) -> oracle.Pred:
++    """The oracle's record of a product predicate (the bridge maps it back exactly)."""
++    record = oracle.Pred(
++        predicate.kind.value,
++        predicate.op.value,
++        str(predicate.value),
++        predicate.unit.value,
++        symbol=predicate.symbol,
++        source=predicate.source.value,
++        tf=predicate.tf.value,
++        window_s=predicate.window_s,
++        ref=predicate.ref,
++    )
++    assert product_predicate(record) == predicate
++    return record
++
++
++@pytest.mark.parametrize("block", [Block.ARM, Block.ALL, Block.ANY, Block.INVALIDATION])
++@pytest.mark.parametrize("ref", SESSION_TOKENS)
++def test_c6_names_each_of_the_five_session_types(ref: str, block: Block) -> None:
++    """LR-2: C6 SESSION_STATE is pinned to the Phase 3 session types without UNKNOWN."""
++    session = pred(K.SESSION_STATE, IS, "1", U.STATE, ref=ref)
++    assert _fault_codes(session, block) == set()
++    assert oracle.validate_predicate(_oracle_pred(session), "p") == []
++    assert isinstance(admit_plan(spec((cross_up("2000"), session))), AdmittedPlan)
++    assert oracle.validate_plan(oplan("c6", (ocross("2000"), _oracle_pred(session)))) == []
++
++
++@pytest.mark.parametrize("ref", ["UNKNOWN", "OPEN", "ASIA", "REGULAR_HOURS", "NONE"])
++def test_c6_refuses_unknown_an_invented_token_and_no_ref(ref: str) -> None:
++    session = pred(K.SESSION_STATE, IS, "1", U.STATE, ref=ref)
++    code = FaultCode.REF_REQUIRED if ref == "NONE" else FaultCode.REF_NOT_FOR_KIND
++    assert _fault_codes(session, Block.ALL) == {code}
++    errs = oracle.validate_predicate(_oracle_pred(session), "p")
++    if ref == "NONE":
++        assert errs == ["p: SESSION_STATE needs a ref"]
++    else:
++        assert errs == [f"p: SESSION_STATE ref {ref} is not in its pinned enum"]
++    refused = admit_plan(spec((cross_up("2000"), session)))
++    assert isinstance(refused, PlanRefusal)
++    assert refused.codes == {code}
++    assert oracle.validate_plan(oplan("c6", (ocross("2000"), _oracle_pred(session)))) != []
++
++
++def test_c6s_refs_are_the_phase_3_session_types_without_unknown() -> None:
++    """The product derives C6's refs from market_models.SessionType; this spelling pins them."""
++    assert {s.value for s in SessionType} - {"UNKNOWN"} == set(SESSION_TOKENS)
++    assert KIND_RULES[K.SESSION_STATE].refs == set(SESSION_TOKENS)
++    assert "UNKNOWN" not in KIND_RULES[K.SESSION_STATE].refs
++
++
++@pytest.mark.parametrize("block", [Block.ARM, Block.ALL, Block.ANY, Block.INVALIDATION])
++def test_s5_needs_a_ref_and_a_timeframe_and_is_refused_until_its_producer(block: Block) -> None:
++    """LR-2: S5's ref (UP or DOWN) and its tf are required; until OP7-C lands its producer, S5 is
++    refused with or without a ref (REF_REQUIRED without, REF_NOT_FOR_KIND with)."""
++    rule = KIND_RULES[K.DONCHIAN_BREAK]
++    assert (rule.ref, rule.frame, rule.refs) == (
++        FieldUse.REQUIRED,
++        FieldUse.REQUIRED,
++        frozenset({"UP", "DOWN"}),
++    )
++    bare = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.H1)
++    assert _fault_codes(bare, block) == {FaultCode.REF_REQUIRED}
++    for ref in ("UP", "DOWN"):
++        up = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.H1, ref=ref)
++        assert _fault_codes(up, block) == {FaultCode.REF_NOT_FOR_KIND}, ref
++    no_tf = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, ref="UP")
++    assert _fault_codes(no_tf, block) == {FaultCode.FRAME_REQUIRED, FaultCode.REF_NOT_FOR_KIND}
++    assert oracle.validate_predicate(_oracle_pred(no_tf), "p") == [
++        "p: DONCHIAN_BREAK ref UP is not in its pinned enum",
++        "p: DONCHIAN_BREAK needs a timeframe",
++    ]
++    for refused_pred in (bare, no_tf):
++        refused = admit_plan(spec((refused_pred,)))
++        assert isinstance(refused, PlanRefusal)
++        assert FaultCode.NO_DATA_PRICE_PREDICATE not in refused.codes
++        assert oracle.validate_plan(oplan("s5", (_oracle_pred(refused_pred),))) != []
+ 
+ 
+ def test_the_pinned_ref_enums_are_op7s_shock_directions_and_k13s_groups() -> None:
+@@ -253,9 +396,18 @@ def test_the_pinned_ref_enums_are_op7s_shock_directions_and_k13s_groups() -> Non
+         "EVENT",
+         "THIN",
+     }
+-    assert {kind for kind, rule in KIND_RULES.items() if rule.refs} == {K.BTC_SHOCK, K.REGIME_IS}
++    assert KIND_RULES[K.SESSION_STATE].refs == set(SESSION_TOKENS)
++    assert KIND_RULES[K.DONCHIAN_BREAK].refs == {"UP", "DOWN"}
++    assert {kind for kind, rule in KIND_RULES.items() if rule.refs} == {
++        K.BTC_SHOCK,
++        K.REGIME_IS,
++        K.SESSION_STATE,
++        K.DONCHIAN_BREAK,
++    }
+     for kind, refs in oracle.REF_LISTS.items():
+         assert KIND_RULES[PredicateKind(kind)].refs == set(refs)
++    admissible = {kind for kind, rule in KIND_RULES.items() if rule.refs} - UNPINNED_REF_KINDS
++    assert admissible == {PredicateKind(kind) for kind in oracle.REF_LISTS}
+ 
+ 
+ @pytest.mark.parametrize("kind", [k for k in PredicateKind if k not in UNPINNED_REF_KINDS])
+@@ -378,8 +530,8 @@ BAD: Final = [
+         FaultCode.REF_NOT_FOR_KIND,
+     ),
+     (
+-        "a ref on DONCHIAN_BREAK (its enum is not pinned)",
+-        pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, ref="UP"),
++        "a ref on DONCHIAN_BREAK (its producer is not on main)",
++        pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.H1, ref="UP"),
+         Block.ALL,
+         FaultCode.REF_NOT_FOR_KIND,
+     ),
+@@ -765,9 +917,10 @@ def test_every_trigger_holds_a_data_price_predicate_in_its_all_part() -> None:
+         cross_up("1"),
+         pred(K.RETURN, GE, "0", U.BPS, source=PriceSource.LAST, window_s=1),
+         pred(K.HOUR_TO_DATE, GE, "10", U.BPS),
+-        pred(K.DONCHIAN_BREAK, IS, "1", U.STATE),
+     ):
+         assert _codes(spec((price,))) == set(), price.kind
++    assert DATA_PRICE_KINDS == {K.PRICE_CROSS, K.RETURN, K.HOUR_TO_DATE, K.DONCHIAN_BREAK}
++    assert set(oracle.PRICE_DATA) == {kind.value for kind in DATA_PRICE_KINDS}
+ 
+ 
+ def test_sample_and_estimate_kinds_are_never_the_only_market_condition() -> None:
+@@ -784,13 +937,77 @@ def test_sample_and_estimate_kinds_are_never_the_only_market_condition() -> None
+     assert FaultCode.ONLY_SAMPLE_OR_ESTIMATE in armed(liq, book)
+ 
+ 
+-def test_s5_is_a_market_condition_so_adding_a_labelled_kind_to_it_stays_valid() -> None:
+-    """Plan 6.6 names S5 a DATA price predicate: S5 alone is valid, and so is S5 with V3 or V6
+-    (the rule is monotone: adding a condition never makes a valid trigger invalid)."""
+-    donchian = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE)
+-    assert _codes(spec((donchian,))) == set()
+-    assert _codes(spec((donchian, pred(K.BOOK_IMBALANCE, GE, "0.2", U.RATIO)))) == set()
+-    assert _codes(spec((donchian, pred(K.LIQ_FLOW, GE, "1000", U.USD)))) == set()
++def test_s5_stays_a_data_price_predicate_but_every_s5_trigger_is_refused_until_its_producer() -> (
++    None
++):
++    """Plan 6.6 names S5 a DATA price predicate (it stays one, so OP7-C only has to admit its
++    ref); until then a trigger on S5, alone or beside V3 or V6, is refused for S5 itself, never
++    for a missing price predicate or a labelled-only trigger (LR-2)."""
++    for ref in ("NONE", "UP", "DOWN"):
++        donchian = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.M5, ref=ref)
++        code = FaultCode.REF_REQUIRED if ref == "NONE" else FaultCode.REF_NOT_FOR_KIND
++        for others in (
++            (),
++            (pred(K.BOOK_IMBALANCE, GE, "0.2", U.RATIO),),
++            (pred(K.LIQ_FLOW, GE, "1000", U.USD),),
++        ):
++            plan = spec((donchian, *others))
++            assert _codes(plan) == {code}, (ref, others)
++            oplan_ = oplan("s5", tuple(_oracle_pred(p) for p in plan.trigger_all))
++            assert oracle.validate_plan(oplan_) != [], (ref, others)
++
++
++S11: Final = pred(K.LIQ_CLUSTER_DIST, LE, "50", U.BPS)
++REGIME_UP: Final = pred(K.REGIME_IS, IS, "1", U.STATE, ref="TREND_UP")
++CLOCK_EARLY: Final = pred(K.MINUTE_OF_HOUR, LE, "10", U.RATIO)
++
++
++@pytest.mark.parametrize(
++    ("arm", "refused"),
++    [
++        ((S11,), True),
++        ((S11, REGIME_UP), True),
++        ((S11, CLOCK_EARLY, REGIME_UP), True),
++        ((S11, cross_up("2000")), False),
++        ((S11, SPREAD_OK), False),
++        ((REGIME_UP,), False),
++        ((SURGE,), False),
++        ((SURGE, S11), True),
++    ],
++    ids=[
++        "S11 alone",
++        "S11 + S3",
++        "S11 + clock + S3",
++        "S11 + P1",
++        "S11 + V4",
++        "S3 alone (no market condition)",
++        "S12 alone (unchanged)",
++        "S12 + S11",
++    ],
++)
++def test_an_arm_holding_only_s11_among_its_market_conditions_is_refused(
++    arm: tuple[Predicate, ...], refused: bool
++) -> None:
++    """LR-6: every SAMPLE or ESTIMATE kind is a market condition whatever its group, so S11
++    (MODEL ESTIMATE, STATE group) never opens the window alone; S12 (SCAN) is unchanged."""
++    plan = spec(arm=arm, arm_window_s=60, origin=PlanOrigin.FAST, until=T0 + 60_000)
++    codes = _codes(plan)
++    assert codes == ({FaultCode.ONLY_SAMPLE_OR_ESTIMATE} if refused else set()), codes
++    if refused:
++        assert [f.where for f in validate_plan(plan)] == [Block.ARM.value]
++    mirror = replace(
++        oplan("s11", (ocross("2000"),)),
++        arm=tuple(_oracle_pred(p) for p in arm),
++        arm_window_s=60,
++        origin="FAST",
++        authority="ARMING",
++        created_at=T0,
++        valid_until=T0 + 60_000,
++    )
++    assert product_spec(mirror) == plan
++    errs = oracle.validate_plan(mirror)
++    expected = ["arm: SAMPLE or ESTIMATE kinds are the only market condition"] if refused else []
++    assert errs == expected
+ 
+ 
+ def test_max_entries_side_ids_and_authority() -> None:
+@@ -986,14 +1203,51 @@ def test_b2_price_cross_becomes_p1() -> None:
+     assert validate_plan(spec(migrated.predicates)) == ()
+ 
+ 
+-@pytest.mark.parametrize("frame", [VolumeFrame.M1, VolumeFrame.M5, VolumeFrame.H1])
+-def test_b2_volume_ratio_is_refused_until_the_lead_settles_v1s_baseline(frame: VolumeFrame) -> None:
+-    """B2 compares with the recent MEAN, V1 with the MEDIAN of 60 bars (they disagree on skewed
+-    volume: test_plan_eval_inputs.py); migrating would loosen the brain's trigger (HB-01)."""
+-    volume = _b2(TriggerKind.VOLUME_RATIO, timeframe=frame, ratio_min="2.5")
+-    refused = migrate_b2_triggers([CROSS_B2, volume])
+-    assert isinstance(refused, PlanRefusal)
+-    assert [(f.code, f.where) for f in refused.faults] == [(FaultCode.B2_SEMANTICS, "triggers[1]")]
++@pytest.mark.parametrize(
++    ("frame", "ratio", "tf", "window_s"),
++    [
++        (VolumeFrame.M1, "2.5", BarFrame.M1, 60),
++        (VolumeFrame.M5, "1", BarFrame.M5, 300),
++        (VolumeFrame.M15, "3", BarFrame.M15, 900),
++        (VolumeFrame.H1, "50", BarFrame.H1, 3600),
++    ],
++)
++def test_b2_volume_ratio_migrates_to_v1_over_one_bar_of_its_timeframe(
++    frame: VolumeFrame, ratio: str, tf: BarFrame, window_s: int
++) -> None:
++    """LR-1: B2's VOLUME_RATIO and V1 share one baseline (the median quote volume of the 60
++    closed bars before the window), so the B2 frame becomes V1 GE ratio_min, tf the B2
++    timeframe, window_s one bar of it; every B2 frame but NONE is covered."""
++    volume = _b2(TriggerKind.VOLUME_RATIO, timeframe=frame, ratio_min=ratio)
++    migrated = migrate_b2_triggers([CROSS_B2, volume])
++    assert migrated == B2Migration(
++        (
++            pred(K.PRICE_CROSS, OP.CROSS_UP, "2010.5", U.PRICE, source=PriceSource.MARK),
++            pred(K.VOLUME_RATIO, GE, ratio, U.RATIO, tf=tf, window_s=window_s),
++        ),
++        0,
++        None,
++    )
++    assert validate_plan(spec(migrated.predicates)) == ()
++    assert {f for f in VolumeFrame if f is not VolumeFrame.NONE} == {
++        VolumeFrame.M1,
++        VolumeFrame.M5,
++        VolumeFrame.M15,
++        VolumeFrame.H1,
++    }
++
++
++def test_a_b2_volume_ratio_without_a_frame_or_a_decimal_ratio_is_a_field_fault() -> None:
++    """The migration fails closed on the B2 fields it reads (the Trigger model refuses them
++    first; a protocol reader that passes them is refused here)."""
++    no_frame = _b2(TriggerKind.VOLUME_RATIO, timeframe=VolumeFrame.M1, ratio_min="2")
++    no_frame = no_frame.model_copy(update={"timeframe": VolumeFrame.NONE})
++    bad_ratio = _b2(TriggerKind.VOLUME_RATIO, timeframe=VolumeFrame.M1, ratio_min="2")
++    bad_ratio = bad_ratio.model_copy(update={"ratio_min": "2e1"})
++    for trigger in (no_frame, bad_ratio):
++        refused = migrate_b2_triggers([CROSS_B2, trigger])
++        assert isinstance(refused, PlanRefusal)
++        assert [(f.code, f.where) for f in refused.faults] == [(FaultCode.B2_FIELD, "triggers[1]")]
+ 
+ 
+ @pytest.mark.parametrize(
+diff --git a/tests/unit/trigger/data/kind_table_op6r1.json b/tests/unit/trigger/data/kind_table_op6r1.json
+new file mode 100644
+index 000000000..44844d4b2
+--- /dev/null
++++ b/tests/unit/trigger/data/kind_table_op6r1.json
+@@ -0,0 +1,36 @@
++[
++ ["PRICE_CROSS","P1","PRICE","DATA",["CROSS_DOWN","CROSS_UP"],["PRICE"],"SYMBOL","REQUIRED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],null,null,false,[]],
++ ["PRICE_LEVEL","P2","PRICE","DATA",["GE","LE"],["PRICE"],"SYMBOL","REQUIRED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],null,null,false,[]],
++ ["RETURN","P3","PRICE","DATA",["GE","LE"],["BPS","SIGMA"],"SYMBOL","REQUIRED","UNUSED","REQUIRED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],null,null,false,[]],
++ ["HOUR_TO_DATE","P4","PRICE","DATA",["GE","LE"],["BPS"],"SYMBOL","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],null,null,false,[]],
++ ["RANGE_POSITION","P5","PRICE","DATA",["GE","LE"],["FRACTION"],"SYMBOL","UNUSED","OPTIONAL","OPTIONAL","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],"0","1",false,[]],
++ ["VOLUME_RATIO","V1","FLOW","DATA",["GE","LE"],["RATIO"],"SYMBOL","UNUSED","REQUIRED","REQUIRED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],"0",null,false,[]],
++ ["TAKER_IMBALANCE","V2","FLOW","DATA",["GE","LE"],["RATIO"],"SYMBOL","UNUSED","REQUIRED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],"-1","1",false,[]],
++ ["BOOK_IMBALANCE","V3","FLOW","ESTIMATE",["GE","LE"],["RATIO"],"SYMBOL","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],"-1","1",false,[]],
++ ["SPREAD","V4","FLOW","DATA",["GE","LE"],["BPS"],"SYMBOL","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],"0",null,false,[]],
++ ["DEPTH","V5","FLOW","DATA",["GE","LE"],["USD"],"SYMBOL","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],"0",null,false,[]],
++ ["LIQ_FLOW","V6","FLOW","SAMPLE",["GE"],["USD"],"SYMBOL","UNUSED","UNUSED","OPTIONAL","UNUSED",["arm","trigger.all","trigger.any"],[],"0",null,false,[]],
++ ["OI_CHANGE","V7","FLOW","DATA",["GE","LE"],["BPS","FRACTION"],"SYMBOL","UNUSED","UNUSED","OPTIONAL","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],null,null,false,[]],
++ ["FUNDING","D1","DERIVATIVES","DATA",["GE","LE"],["BPS","FRACTION"],"SYMBOL","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],null,null,false,[]],
++ ["TIME_TO_FUNDING","D2","DERIVATIVES","DATA",["GE","LE"],["SECONDS"],"SYMBOL","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],"0",null,false,[]],
++ ["PREMIUM","D3","DERIVATIVES","DATA",["GE","LE"],["BPS"],"SYMBOL","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],null,null,false,[]],
++ ["BASIS","D4","DERIVATIVES","DATA",["GE","LE"],["BPS"],"SYMBOL","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],null,null,false,[]],
++ ["MINUTE_OF_HOUR","C1","CLOCK","DATA",["GE","LE"],["RATIO"],"CLOCK","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],"0","59",true,[]],
++ ["HOUR_OF_DAY","C2","CLOCK","DATA",["GE","LE"],["RATIO"],"CLOCK","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],"0","23",true,[]],
++ ["DAY_OF_WEEK","C3","CLOCK","DATA",["GE","LE"],["RATIO"],"CLOCK","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],"1","7",true,[]],
++ ["TIME_TO_HOUR_CLOSE","C4","CLOCK","DATA",["GE","LE"],["SECONDS"],"CLOCK","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],"0","3600",false,[]],
++ ["EVENT_WINDOW","C5","CLOCK","DATA",["IS"],["STATE"],"CLOCK","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],["arm","invalidation","trigger.all","trigger.any"],null,null,false,[]],
++ ["SESSION_STATE","C6","CLOCK","DATA",["IS"],["STATE"],"SYMBOL","UNUSED","UNUSED","UNUSED","REQUIRED",["arm","invalidation","trigger.all","trigger.any"],[],null,null,false,[]],
++ ["BTC_SHOCK","S1","STATE","DATA",["IS"],["STATE"],"MARKET","UNUSED","UNUSED","UNUSED","REQUIRED",["arm","invalidation","trigger.all","trigger.any"],["arm","invalidation","trigger.all","trigger.any"],null,null,false,["SHOCK_DOWN","SHOCK_UP"]],
++ ["BTC_CALM","S2","STATE","DATA",["IS"],["STATE"],"MARKET","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],null,null,false,[]],
++ ["REGIME_IS","S3","STATE","DATA",["IS"],["STATE"],"SYMBOL","UNUSED","OPTIONAL","UNUSED","REQUIRED",["arm","invalidation","trigger.all","trigger.any"],["arm","invalidation","trigger.all","trigger.any"],null,null,false,["EVENT","EXPANSION","RANGE","STRESS","THIN","TREND_DOWN","TREND_UP"]],
++ ["TREND_STATE","S4","STATE","DATA",["IS"],["STATE"],"SYMBOL","UNUSED","OPTIONAL","UNUSED","REQUIRED",["arm","invalidation","trigger.all","trigger.any"],[],null,null,false,[]],
++ ["DONCHIAN_BREAK","S5","STATE","DATA",["IS"],["STATE"],"SYMBOL","UNUSED","OPTIONAL","UNUSED","OPTIONAL",["arm","invalidation","trigger.all","trigger.any"],[],null,null,false,[]],
++ ["RANGE_STATE","S6","STATE","DATA",["IS"],["STATE"],"SYMBOL","UNUSED","OPTIONAL","UNUSED","REQUIRED",["arm","invalidation","trigger.all","trigger.any"],[],null,null,false,[]],
++ ["COMPRESSION","S7","STATE","DATA",["IS"],["STATE"],"SYMBOL","UNUSED","OPTIONAL","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],null,null,false,[]],
++ ["VOL_REGIME","S8","STATE","DATA",["IS"],["STATE"],"SYMBOL","UNUSED","OPTIONAL","UNUSED","REQUIRED",["arm","invalidation","trigger.all","trigger.any"],[],null,null,false,[]],
++ ["CHANGE_ALARM","S9","STATE","DATA",["IS"],["STATE"],"SYMBOL","UNUSED","UNUSED","UNUSED","UNUSED",["invalidation"],["arm","invalidation","trigger.all","trigger.any"],null,null,false,[]],
++ ["BREADTH","S10","STATE","DATA",["GE","LE"],["FRACTION"],"MARKET","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation","trigger.all","trigger.any"],[],"0","1",false,[]],
++ ["LIQ_CLUSTER_DIST","S11","STATE","ESTIMATE",["GE","LE"],["BPS"],"SYMBOL","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation"],[],"0",null,false,[]],
++ ["SURGE_ALARM","S12","STATE","SCAN",["IS"],["STATE"],"SYMBOL","UNUSED","UNUSED","UNUSED","UNUSED",["arm"],[],null,null,false,[]]
++]
+diff --git a/tmp0osbwcr2 b/tmp0osbwcr2
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmpik8gkd9b b/tmpik8gkd9b
+new file mode 100644
+index 000000000..e69de29bb

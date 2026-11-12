@@ -1,0 +1,1059 @@
+diff --git a/src/trader_domain/fill_model.py b/src/trader_domain/fill_model.py
+new file mode 100644
+index 000000000..f3d6963a3
+--- /dev/null
++++ b/src/trader_domain/fill_model.py
+@@ -0,0 +1,1053 @@
++"""P12 BT10 FM2 fill kernel: tier sources, entries, queue Rule A and STOP_MARKET (pure L0).
++
++PLAN 4.4 FM2. Every order is computed twice, BASE (best estimate, display and book PnL) and
++STRESS (every gate): STRESS doubles the adverse cost terms, uses the STRESS latency budget,
++needs ``through_ticks.stress`` for a maker fill and takes the worse of its own and the BASE
++reference level, so a STRESS price is never better than its BASE price.
++
++Policy values (participation, through ticks, latency components) are explicit caller data
++(``FillPolicy``); this module reads no Settings, has no default policy, no clock, no float and
++no numpy. Arithmetic is exact Decimal (an inexact step raises) except the contract-equivalent
++stop level ``S_c``, an exact Fraction rounded to the tick grid in the adverse direction.
++
++Scope of this kernel: T0 (1m TRADE and MARK klines) and T1 (aggTrades) marketable entries,
++T0 queue Rule A for a resting LIMIT/GTX order, T0 STOP_MARKET (mark-price trigger) with the
++optional take-profit, the immediate-trigger reject, and the same-bar order. T2 book walks,
++funding, liquidation, delivery and delist settlement belong to VenueCore/BT10 follow-ups.
++Quantities are linear base-equivalent units (USD-M); COIN-M contract conversion stays with the
++caller, as in cost_model. Results are DATA, never venue evidence or permission to trade.
++"""
++
++from collections.abc import Iterable
++from dataclasses import dataclass
++from decimal import (
++    Context,
++    Decimal,
++    DivisionByZero,
++    FloatOperation,
++    Inexact,
++    InvalidOperation,
++    Overflow,
++    localcontext,
++)
++from enum import StrEnum
++from fractions import Fraction
++from itertools import pairwise
++from math import ceil, floor
++from typing import Final, Literal
++
++from trader_domain.candles import CandleKind, Timeframe
++from trader_domain.clock import NS_PER_MS, NS_PER_S
++from trader_domain.exchange_models import PositionDirection, Side, to_decimal
++from trader_domain.lab_records import FillAuditRecord
++from trader_domain.lab_vocab import INT64_MAX, DataTier, LabLabel, ResultContext
++from trader_domain.latency_model import (
++    LatencyBudget,
++    Profile,
++    protection_activation_delay,
++)
++from trader_domain.replay_events import AggTradePrint, CandleData
++from trader_domain.venues import InstrumentKey
++
++GTX_WOULD_TAKE: Final = -5022
++"""Binance: a post-only (GTX) order that would immediately match; terminal reject."""
++STOP_WOULD_TRIGGER: Final = -2021
++"""Binance: the stop would immediately trigger; the protection is rejected."""
++MINUTE_NS: Final = 60 * NS_PER_S
++T1_PRINT_WINDOW_NS: Final = 2 * NS_PER_S
++BPS: Final = Decimal(10_000)
++_EXACT: Final = Context(
++    prec=400,
++    traps=[InvalidOperation, DivisionByZero, Overflow, Inexact, FloatOperation],
++)
++
++
++class TriggerKind(StrEnum):
++    BAR_CLOSE = "BAR_CLOSE"
++    INTRABAR_CROSS = "INTRABAR_CROSS"
++    SUB_MINUTE = "SUB_MINUTE"
++
++
++class OrderKind(StrEnum):
++    MARKETABLE = "MARKETABLE"
++    RESTING_LIMIT = "RESTING_LIMIT"
++    GTX_LIMIT = "GTX_LIMIT"
++    STOP_MARKET = "STOP_MARKET"
++    TAKE_PROFIT = "TAKE_PROFIT"
++    REDUCE_ONLY_MARKET = "REDUCE_ONLY_MARKET"
++
++
++class Liquidity(StrEnum):
++    MAKER = "MAKER"
++    TAKER = "TAKER"
++
++
++class SameBarEvent(StrEnum):
++    """PLAN 4.4 same-bar order at T0, in processing order."""
++
++    FUNDING = "FUNDING"
++    LIQUIDATION = "LIQUIDATION"
++    STOP = "STOP"
++    TAKE_PROFIT = "TAKE_PROFIT"
++    RESTING_ENTRY = "RESTING_ENTRY"
++
++
++SAME_BAR_ORDER: Final = tuple(SameBarEvent)
++_MKT: Final = OrderKind.MARKETABLE
++_ROM: Final = OrderKind.REDUCE_ONLY_MARKET
++_STOP: Final = OrderKind.STOP_MARKET
++_TAKER: Final = Liquidity.TAKER
++
++_TIER_RANK: Final = {DataTier.T0: 0, DataTier.T1: 1, DataTier.T2: 2}
++
++
++@dataclass(frozen=True, slots=True)
++class TierRequirement:
++    screening: DataTier
++    gate: DataTier
++
++
++def _native_bool(value: object, name: str) -> bool:
++    if type(value) is not bool:
++        raise TypeError(f"{name} is a strict native boolean")
++    return value
++
++
++def _native_int(value: object, name: str, *, minimum: int = 0) -> int:
++    if type(value) is not int or not minimum <= value <= INT64_MAX:
++        raise ValueError(f"{name} is a native integer in [{minimum}, INT64_MAX]")
++    return value
++
++
++def tier_requirement(
++    kind: TriggerKind,
++    *,
++    median_hold_ns: int,
++    bar_ns: int,
++    maker_entry: bool,
++    reads_book: bool,
++) -> TierRequirement:
++    """PLAN 4.4 trigger-kind table: screening tier and gate-evidence tier.
++
++    A book-reading trigger (book imbalance) and any maker/GTX entry take the SUB_MINUTE row.
++    BAR_CLOSE with a median hold under 15 bars has no row in the plan and is refused.
++    """
++    if type(kind) is not TriggerKind:
++        raise TypeError("trigger kind is the native closed enum")
++    hold = _native_int(median_hold_ns, "median hold")
++    bar = _native_int(bar_ns, "bar length", minimum=1)
++    maker = _native_bool(maker_entry, "maker entry")
++    book = _native_bool(reads_book, "reads book")
++    if kind is TriggerKind.SUB_MINUTE or maker or book:
++        return TierRequirement(DataTier.T1, DataTier.T2 if book else DataTier.T1)
++    if kind is TriggerKind.INTRABAR_CROSS:
++        return TierRequirement(DataTier.T0, DataTier.T1 if hold < 60 * MINUTE_NS else DataTier.T0)
++    if hold < 15 * bar:
++        raise ValueError("BAR_CLOSE with a median hold under 15 bars has no plan tier row")
++    return TierRequirement(DataTier.T0, DataTier.T0)
++
++
++def lowest_tier(tiers: Iterable[DataTier]) -> DataTier:
++    """A result carries the lowest tier among its trades."""
++    items = tuple(tiers)
++    if not items or any(type(tier) is not DataTier for tier in items):
++        raise ValueError("lowest tier needs at least one native DataTier")
++    return min(items, key=_TIER_RANK.__getitem__)
++
++
++def same_bar_sorted(events: Iterable[SameBarEvent]) -> tuple[SameBarEvent, ...]:
++    """Order one bar's events: funding, liquidation, stop, take-profit, resting entry."""
++    items = tuple(events)
++    if any(type(event) is not SameBarEvent for event in items):
++        raise TypeError("same-bar events are the native closed enum")
++    if len(set(items)) != len(items):
++        raise ValueError("one bar holds each event kind at most once")
++    return tuple(sorted(items, key=SAME_BAR_ORDER.index))
++
++
++def _decimal(value: object, name: str, *, positive: bool) -> Decimal:
++    if type(value) is not Decimal:
++        raise TypeError(f"{name} is a native Decimal, never float/int/text")
++    number = to_decimal(value)
++    if number < 0 or (positive and number == 0):
++        raise ValueError(f"{name} must be {'positive' if positive else 'nonnegative'}")
++    return number
++
++
++@dataclass(frozen=True, slots=True)
++class FillPolicy:
++    """Explicit FM2 policy values (lab.fill.* keys are read by the caller, not here)."""
++
++    max_participation: Decimal
++    through_ticks_base: int
++    through_ticks_stress: int
++    base: LatencyBudget
++    stress: LatencyBudget
++
++    def __post_init__(self) -> None:
++        share = _decimal(self.max_participation, "max participation", positive=True)
++        if share > 1:
++            raise ValueError("max participation is a fraction in (0, 1]")
++        base = _native_int(self.through_ticks_base, "BASE through ticks", minimum=1)
++        stress = _native_int(self.through_ticks_stress, "STRESS through ticks", minimum=1)
++        if stress < base:
++            raise ValueError("STRESS needs at least as many through ticks as BASE")
++        if type(self.base) is not LatencyBudget or type(self.stress) is not LatencyBudget:
++            raise TypeError("latency budgets are the native LatencyBudget")
++        LatencyBudget.model_validate(self.base)
++        LatencyBudget.model_validate(self.stress)
++        if self.base.profile is not Profile.BASE or self.stress.profile is not Profile.STRESS:
++            raise ValueError("policy budgets are the BASE and the STRESS profile")
++        if self.base.path is not self.stress.path:
++            raise ValueError("BASE and STRESS budgets describe the same write path")
++        if self.base.decision_ns + self.base.order_ns <= 0:
++            raise ValueError("a decision never matches at its own instant")
++        for field in ("decision_ns", "order_ns", "ack_ns", "algo_ns"):
++            if getattr(self.stress, field) < getattr(self.base, field):
++                raise ValueError("STRESS latency components are never faster than BASE")
++
++    def budget(self, profile: Profile) -> LatencyBudget:
++        return self.base if profile is Profile.BASE else self.stress
++
++    def through_ticks(self, profile: Profile) -> int:
++        return self.through_ticks_base if profile is Profile.BASE else self.through_ticks_stress
++
++
++@dataclass(frozen=True, slots=True)
++class ExecutionCosts:
++    """BASE adverse terms in bps of the reference level; STRESS applies them twice."""
++
++    half_spread_bps: Decimal
++    walk_bps: Decimal
++    drift_bps: Decimal
++
++    def __post_init__(self) -> None:
++        total = Decimal(0)
++        for name in ("half_spread_bps", "walk_bps", "drift_bps"):
++            total += _decimal(getattr(self, name), name, positive=False)
++        if 2 * total >= BPS:
++            raise ValueError("doubled adverse costs must stay below 10000 bps")
++
++    def total_bps(self) -> Decimal:
++        with localcontext(_EXACT):
++            return self.half_spread_bps + self.walk_bps + self.drift_bps
++
++
++@dataclass(frozen=True, slots=True)
++class Listing:
++    """Point-in-time trading window: onboardDate and the delist time (None: listed)."""
++
++    onboard_ns: int
++    delist_ns: int | None
++
++    def __post_init__(self) -> None:
++        onboard = _native_int(self.onboard_ns, "onboard time")
++        if self.delist_ns is not None and _native_int(self.delist_ns, "delist time") <= onboard:
++            raise ValueError("a delist time follows the onboard time")
++
++    def refusal(self, at_ns: int) -> str | None:
++        if at_ns < self.onboard_ns:
++            return "BEFORE_ONBOARD"
++        if self.delist_ns is not None and at_ns >= self.delist_ns:
++            return "AFTER_DELIST"
++        return None
++
++
++@dataclass(frozen=True, slots=True)
++class Fill:
++    match_ns: int
++    price: Decimal
++    quantity: Decimal
++    reference_price: Decimal
++    """M_arr: the venue level before costs (bar open, print, limit or stop level)."""
++    source_event_ref: str
++    low_liquidity: bool
++
++
++@dataclass(frozen=True, slots=True)
++class ProfileOutcome:
++    profile: Profile
++    order_kind: OrderKind
++    liquidity: Liquidity
++    status: Literal["FILLED", "PARTIAL", "EXPIRED", "REJECTED", "OPEN", "UNRESOLVED"]
++    fills: tuple[Fill, ...]
++    reason: str | None
++    reject_code: int | None
++    latency_model_version: str
++
++    def filled_quantity(self) -> Decimal:
++        with localcontext(_EXACT):
++            return sum((fill.quantity for fill in self.fills), Decimal(0))
++
++
++@dataclass(frozen=True, slots=True)
++class FillResult:
++    """FillAudit facts of one order: BASE and STRESS outcomes and their shared provenance."""
++
++    tier: DataTier
++    side: Side
++    symbol: str
++    decision_price: Decimal | None
++    """M_dec, the price seen at the decision; never a fill price."""
++    labels: tuple[LabLabel, ...]
++    base: ProfileOutcome
++    stress: ProfileOutcome
++
++    def outcome(self, profile: Profile) -> ProfileOutcome:
++        return self.base if profile is Profile.BASE else self.stress
++
++    def fill_path(self, profile: Profile) -> str:
++        outcome = self.outcome(profile)
++        return (
++            f"FM2/{self.tier.value}/{outcome.order_kind.value}/{profile.value}"
++            f"/{outcome.liquidity.value}"
++        )
++
++
++def _side(side: object) -> Side:
++    if type(side) is not Side or side is Side.UNKNOWN:
++        raise ValueError("order side is BUY or SELL")
++    return side
++
++
++def _bar_ns(bar: CandleData) -> tuple[int, int]:
++    return bar.open_time_ms * NS_PER_MS, (bar.close_time_ms + 1) * NS_PER_MS
++
++
++def _series(bars: object, kind: CandleKind) -> tuple[CandleData, ...]:
++    if type(bars) is not tuple:
++        raise TypeError("bars are an explicit immutable tuple")
++    items: tuple[CandleData, ...] = bars
++    for bar in items:
++        if type(bar) is not CandleData:
++            raise TypeError("bars are the native CandleData")
++        CandleData.model_validate(bar)
++        if bar.kind is not kind or bar.timeframe is not Timeframe.M1:
++            raise ValueError(f"T0 series holds 1m {kind.value} bars")
++    if len({bar.symbol for bar in items}) > 1:
++        raise ValueError("one series holds one instrument")
++    for left, right in pairwise(items):
++        if right.open_time_ms <= left.open_time_ms:
++            raise ValueError("bars are strictly increasing by open time")
++    return items
++
++
++def _bar_ref(bar: CandleData) -> str:
++    return f"bar:{bar.kind.value}:1m:{bar.symbol}:{bar.open_time_ms}"
++
++
++def _adverse(level: Decimal, side: Side, bps: Decimal, multiplier: int) -> Decimal:
++    """BUY pays above the level, SELL receives below it."""
++    with localcontext(_EXACT):
++        shift = bps * multiplier
++        factor = BPS + shift if side is Side.BUY else BPS - shift
++        return (level * factor).scaleb(-4)
++
++
++def _worse(side: Side, *levels: Decimal) -> Decimal:
++    return max(levels) if side is Side.BUY else min(levels)
++
++
++def _low_liquidity(
++    quantity: Decimal, price: Decimal, quote_volume: Decimal, share: Decimal
++) -> bool:
++    with localcontext(_EXACT):
++        return quantity * price > share * quote_volume
++
++
++def _outcome(
++    profile: Profile,
++    kind: OrderKind,
++    liquidity: Liquidity,
++    budget: LatencyBudget,
++    status: Literal["FILLED", "PARTIAL", "EXPIRED", "REJECTED", "OPEN", "UNRESOLVED"],
++    fills: tuple[Fill, ...] = (),
++    reason: str | None = None,
++    code: int | None = None,
++) -> ProfileOutcome:
++    return ProfileOutcome(
++        profile, kind, liquidity, status, fills, reason, code, budget.model_version
++    )
++
++
++def _match_ns(decision_ns: int, budget: LatencyBudget) -> int:
++    t_m = decision_ns + budget.decision_ns + budget.order_ns
++    if t_m > INT64_MAX:
++        raise ValueError("match time exceeds the timestamp range")
++    return t_m
++
++
++def _t0_bar_at(
++    bars: tuple[CandleData, ...], t_m: int, listing: Listing
++) -> CandleData | str:
++    """The first 1m bar with open_time >= t_m, or the refusal reason."""
++    refusal = listing.refusal(t_m)
++    if refusal is not None:
++        return refusal
++    open_ns = ceil(Fraction(t_m, MINUTE_NS)) * MINUTE_NS
++    bar = next((b for b in bars if b.open_time_ms * NS_PER_MS == open_ns), None)
++    if bar is None:
++        return "NO_BAR"
++    refusal = listing.refusal(open_ns)
++    if refusal is not None:
++        return refusal
++    if bar.trades == 0:
++        return "NO_TRADES"
++    return bar
++
++
++def marketable_entry_t0(
++    *,
++    side: Side,
++    quantity: Decimal,
++    decision_ns: int,
++    decision_price: Decimal,
++    trades: tuple[CandleData, ...],
++    listing: Listing,
++    costs: ExecutionCosts,
++    policy: FillPolicy,
++) -> FillResult:
++    """T0 capped IOC: first bar open with open_time >= t_dec + L_dec + L_order, plus costs.
++
++    Never at the decision price, never on a trades=0 bar, after the delist time or before
++    onboardDate (the IOC remainder expires). Above max participation of the minute's quote
++    volume the fill is LOW_LIQUIDITY and its BASE is costed at STRESS.
++    """
++    order_side = _side(side)
++    qty = _decimal(quantity, "quantity", positive=True)
++    m_dec = _decimal(decision_price, "decision price", positive=True)
++    decision = _native_int(decision_ns, "decision time")
++    bars = _series(trades, CandleKind.TRADE)
++    if type(listing) is not Listing or type(costs) is not ExecutionCosts:
++        raise TypeError("listing and costs are native typed inputs")
++    if type(policy) is not FillPolicy:
++        raise TypeError("policy is the explicit FillPolicy")
++    bps = costs.total_bps()
++    outcomes: dict[Profile, ProfileOutcome] = {}
++    base_level: Decimal | None = None
++    for profile in (Profile.BASE, Profile.STRESS):
++        budget = policy.budget(profile)
++        t_m = _match_ns(decision, budget)
++        found = _t0_bar_at(bars, t_m, listing)
++        if isinstance(found, str):
++            status: Literal["EXPIRED", "REJECTED"] = (
++                "EXPIRED" if found in {"NO_BAR", "NO_TRADES"} else "REJECTED"
++            )
++            outcomes[profile] = _outcome(profile, _MKT, _TAKER, budget, status, reason=found)
++            continue
++        level = found.open
++        if profile is Profile.BASE:
++            base_level = level
++        elif base_level is not None:
++            level = _worse(order_side, level, base_level)
++        low = _low_liquidity(qty, level, found.quote_volume, policy.max_participation)
++        multiplier = 2 if profile is Profile.STRESS or low else 1
++        fill = Fill(
++            match_ns=_bar_ns(found)[0],
++            price=_adverse(level, order_side, bps, multiplier),
++            quantity=qty,
++            reference_price=level,
++            source_event_ref=_bar_ref(found),
++            low_liquidity=low,
++        )
++        outcomes[profile] = _outcome(profile, _MKT, _TAKER, budget, "FILLED", (fill,))
++    return FillResult(
++        DataTier.T0,
++        order_side,
++        bars[0].symbol if bars else "",
++        m_dec,
++        (LabLabel.ESTIMATE,),
++        outcomes[Profile.BASE],
++        outcomes[Profile.STRESS],
++    )
++
++
++def _prints(prints: object) -> tuple[AggTradePrint, ...]:
++    if type(prints) is not tuple:
++        raise TypeError("prints are an explicit immutable tuple")
++    items: tuple[AggTradePrint, ...] = prints
++    for item in items:
++        if type(item) is not AggTradePrint:
++            raise TypeError("prints are the native AggTradePrint")
++        AggTradePrint.model_validate(item)
++    if len({item.key for item in items}) > 1:
++        raise ValueError("one print stream holds one instrument")
++    for left, right in pairwise(items):
++        if (right.exchange_ns, right.seq) <= (left.exchange_ns, left.seq):
++            raise ValueError("prints are strictly ordered by exchange time and sequence")
++    return items
++
++
++def marketable_entry_t1(
++    *,
++    side: Side,
++    quantity: Decimal,
++    decision_ns: int,
++    decision_price: Decimal,
++    prints: tuple[AggTradePrint, ...],
++    trades: tuple[CandleData, ...],
++    listing: Listing,
++    impact_bps: Decimal,
++    policy: FillPolicy,
++) -> FillResult:
++    """T1: the first opposite print in [t_m, t_m + 2 s] plus impact; else the IOC expires.
++
++    An opposite print for a BUY lifted the ask (buyer was taker, ``buyer_maker`` False); for a
++    SELL it hit the bid (``buyer_maker`` True). ``trades`` supplies the print's 1m bar for the
++    participation check.
++    """
++    order_side = _side(side)
++    qty = _decimal(quantity, "quantity", positive=True)
++    m_dec = _decimal(decision_price, "decision price", positive=True)
++    impact = _decimal(impact_bps, "impact", positive=False)
++    if 2 * impact >= BPS:
++        raise ValueError("doubled impact must stay below 10000 bps")
++    decision = _native_int(decision_ns, "decision time")
++    stream = _prints(prints)
++    bars = _series(trades, CandleKind.TRADE)
++    if type(listing) is not Listing or type(policy) is not FillPolicy:
++        raise TypeError("listing and policy are native typed inputs")
++    if stream and bars and stream[0].key.symbol != bars[0].symbol:
++        raise ValueError("prints and bars describe one instrument")
++    wanted_maker = order_side is Side.SELL
++    outcomes: dict[Profile, ProfileOutcome] = {}
++    base_level: Decimal | None = None
++    for profile in (Profile.BASE, Profile.STRESS):
++        budget = policy.budget(profile)
++        t_m = _match_ns(decision, budget)
++        refusal = listing.refusal(t_m)
++        if refusal is not None:
++            outcomes[profile] = _outcome(
++                profile, _MKT, _TAKER, budget, "REJECTED", reason=refusal
++            )
++            continue
++        hit = next(
++            (
++                p
++                for p in stream
++                if t_m <= p.exchange_ns <= t_m + T1_PRINT_WINDOW_NS
++                and p.buyer_maker is wanted_maker
++            ),
++            None,
++        )
++        if hit is None or listing.refusal(hit.exchange_ns) is not None:
++            outcomes[profile] = _outcome(
++                profile, _MKT, _TAKER, budget, "EXPIRED", reason="NO_PRINT"
++            )
++            continue
++        minute = next(
++            (b for b in bars if _bar_ns(b)[0] <= hit.exchange_ns < _bar_ns(b)[1]), None
++        )
++        if minute is None or minute.trades == 0:
++            raise ValueError("a print needs its own live 1m bar for the participation check")
++        level = hit.price
++        if profile is Profile.BASE:
++            base_level = level
++        elif base_level is not None:
++            level = _worse(order_side, level, base_level)
++        low = _low_liquidity(qty, level, minute.quote_volume, policy.max_participation)
++        multiplier = 2 if profile is Profile.STRESS or low else 1
++        fill = Fill(
++            match_ns=hit.exchange_ns,
++            price=_adverse(level, order_side, impact, multiplier),
++            quantity=qty,
++            reference_price=level,
++            source_event_ref=f"agg:{hit.key.symbol}:{hit.trade_id}",
++            low_liquidity=low,
++        )
++        outcomes[profile] = _outcome(profile, _MKT, _TAKER, budget, "FILLED", (fill,))
++    symbol = stream[0].key.symbol if stream else (bars[0].symbol if bars else "")
++    return FillResult(
++        DataTier.T1,
++        order_side,
++        symbol,
++        m_dec,
++        (LabLabel.ESTIMATE,),
++        outcomes[Profile.BASE],
++        outcomes[Profile.STRESS],
++    )
++
++
++def _through(side: Side, bar: CandleData, limit: Decimal, tick: Decimal, ticks: int) -> bool:
++    """Rule A: a print strictly beyond the limit by ``ticks``; a touch never fills."""
++    with localcontext(_EXACT):
++        if side is Side.BUY:
++            return bar.low <= limit - tick * ticks
++        return bar.high >= limit + tick * ticks
++
++
++def _rule_a_fill(
++    *,
++    side: Side,
++    bar: CandleData,
++    limit: Decimal,
++    tick: Decimal,
++    ticks: int,
++    remaining: Decimal,
++    share: Decimal,
++    at_ns: int,
++) -> Fill | None:
++    if bar.trades == 0 or not _through(side, bar, limit, tick, ticks):
++        return None
++    with localcontext(_EXACT):
++        quantity = min(remaining, share * bar.volume)
++    if quantity <= 0:
++        return None
++    return Fill(
++        match_ns=max(_bar_ns(bar)[0], at_ns),
++        price=limit,
++        quantity=quantity,
++        reference_price=limit,
++        source_event_ref=_bar_ref(bar),
++        low_liquidity=False,
++    )
++
++
++def _on_grid(price: Decimal, tick: Decimal) -> None:
++    if Fraction(price) % Fraction(tick) != 0:
++        raise ValueError("price lies on the instrument tick grid")
++
++
++def resting_limit_t0(
++    *,
++    side: Side,
++    quantity: Decimal,
++    limit_price: Decimal,
++    tick_size: Decimal,
++    post_only: bool,
++    opposite_touch: Decimal,
++    place_ns: int,
++    cancel_ns: int | None,
++    trades: tuple[CandleData, ...],
++    listing: Listing,
++    policy: FillPolicy,
++) -> FillResult:
++    """T0 queue Rule A: a bar strictly beyond the limit by through_ticks fills at the limit.
++
++    Active from place_ns + L_order; a cancel decided at cancel_ns takes L_order to act. Each bar
++    fills at most max participation of its volume; a touch never fills. A GTX order crossing
++    the opposite touch at placement is a terminal -5022 reject.
++    """
++    order_side = _side(side)
++    qty = _decimal(quantity, "quantity", positive=True)
++    limit = _decimal(limit_price, "limit price", positive=True)
++    tick = _decimal(tick_size, "tick size", positive=True)
++    touch = _decimal(opposite_touch, "opposite touch", positive=True)
++    _on_grid(limit, tick)
++    gtx = _native_bool(post_only, "post only")
++    placed = _native_int(place_ns, "place time")
++    cancel = None if cancel_ns is None else _native_int(cancel_ns, "cancel time")
++    if cancel is not None and cancel < placed:
++        raise ValueError("a cancel follows its placement")
++    bars = _series(trades, CandleKind.TRADE)
++    if type(listing) is not Listing or type(policy) is not FillPolicy:
++        raise TypeError("listing and policy are native typed inputs")
++    crossing = limit >= touch if order_side is Side.BUY else limit <= touch
++    if crossing and not gtx:
++        raise ValueError("a crossing plain LIMIT is a marketable order, not a resting one")
++    kind = OrderKind.GTX_LIMIT if gtx else OrderKind.RESTING_LIMIT
++    outcomes: dict[Profile, ProfileOutcome] = {}
++    for profile in (Profile.BASE, Profile.STRESS):
++        budget = policy.budget(profile)
++        if crossing:
++            outcomes[profile] = _outcome(
++                profile,
++                kind,
++                Liquidity.MAKER,
++                budget,
++                "REJECTED",
++                reason="GTX_WOULD_TAKE",
++                code=GTX_WOULD_TAKE,
++            )
++            continue
++        active = placed + budget.order_ns
++        refusal = listing.refusal(active)
++        if refusal is not None:
++            outcomes[profile] = _outcome(
++                profile, kind, Liquidity.MAKER, budget, "REJECTED", reason=refusal
++            )
++            continue
++        end = None if cancel is None else cancel + budget.order_ns
++        remaining = qty
++        fills: list[Fill] = []
++        for bar in bars:
++            start, stop = _bar_ns(bar)
++            if start < active or listing.refusal(start) is not None:
++                continue
++            if end is not None and stop > end:
++                break
++            fill = _rule_a_fill(
++                side=order_side,
++                bar=bar,
++                limit=limit,
++                tick=tick,
++                ticks=policy.through_ticks(profile),
++                remaining=remaining,
++                share=policy.max_participation,
++                at_ns=active,
++            )
++            if fill is not None:
++                fills.append(fill)
++                with localcontext(_EXACT):
++                    remaining -= fill.quantity
++                if remaining == 0:
++                    break
++        if remaining == 0:
++            status: Literal["FILLED", "PARTIAL", "EXPIRED", "OPEN"] = "FILLED"
++        elif fills:
++            status = "PARTIAL"
++        else:
++            status = "EXPIRED" if end is not None else "OPEN"
++        outcomes[profile] = _outcome(
++            profile, kind, Liquidity.MAKER, budget, status, tuple(fills)
++        )
++    return FillResult(
++        DataTier.T0,
++        order_side,
++        bars[0].symbol if bars else "",
++        None,
++        (LabLabel.ESTIMATE,),
++        outcomes[Profile.BASE],
++        outcomes[Profile.STRESS],
++    )
++
++
++def _aligned(
++    trades: tuple[CandleData, ...], marks: tuple[CandleData, ...]
++) -> tuple[tuple[CandleData, ...], tuple[CandleData, ...]]:
++    contract = _series(trades, CandleKind.TRADE)
++    mark = _series(marks, CandleKind.MARK)
++    if len(contract) != len(mark) or any(
++        c.open_time_ms != m.open_time_ms or c.symbol != m.symbol
++        for c, m in zip(contract, mark, strict=True)
++    ):
++        raise ValueError("contract and mark bars are aligned minute by minute")
++    for left, right in pairwise(contract):
++        if right.open_time_ms - left.open_time_ms != MINUTE_NS // NS_PER_MS:
++            raise ValueError("stop scanning needs contiguous minutes")
++    return contract, mark
++
++
++def _crossed(direction: PositionDirection, mark: CandleData, stop: Decimal) -> bool:
++    """STOP_MARKET working on the MARK price: a long's sell stop, a short's buy stop."""
++    return mark.low <= stop if direction is PositionDirection.LONG else mark.high >= stop
++
++
++def contract_equivalent_stop(
++    *,
++    direction: PositionDirection,
++    stop_price: Decimal,
++    previous_close: Decimal,
++    previous_mark_close: Decimal,
++    tick_size: Decimal,
++) -> Decimal:
++    """S_c = S x close / mark_close of the previous bar, rounded adversely to the tick grid."""
++    stop = _decimal(stop_price, "stop price", positive=True)
++    close = _decimal(previous_close, "previous close", positive=True)
++    mark = _decimal(previous_mark_close, "previous mark close", positive=True)
++    tick = _decimal(tick_size, "tick size", positive=True)
++    if direction not in {PositionDirection.LONG, PositionDirection.SHORT}:
++        raise ValueError("a stop protects a LONG or a SHORT position")
++    steps = Fraction(stop) * Fraction(close) / (Fraction(mark) * Fraction(tick))
++    count = floor(steps) if direction is PositionDirection.LONG else ceil(steps)
++    with localcontext(_EXACT):
++        return Decimal(count) * tick
++
++
++def _live_from(bars: tuple[CandleData, ...], index: int, listing: Listing) -> int | None:
++    for position in range(index, len(bars)):
++        bar = bars[position]
++        if listing.refusal(_bar_ns(bar)[0]) is not None:
++            return None
++        if bar.trades > 0:
++            return position
++    return None
++
++
++@dataclass(frozen=True, slots=True)
++class _Exit:
++    kind: OrderKind
++    liquidity: Liquidity
++    outcome: ProfileOutcome
++    level: Decimal | None
++    """The pre-cost level of the exit, the STRESS worse-of reference."""
++
++
++def _stop_profile(
++    *,
++    profile: Profile,
++    direction: PositionDirection,
++    quantity: Decimal,
++    entry_fill_ns: int,
++    stop: Decimal,
++    take_profit: Decimal | None,
++    tick: Decimal,
++    bps: Decimal,
++    contract: tuple[CandleData, ...],
++    mark: tuple[CandleData, ...],
++    listing: Listing,
++    policy: FillPolicy,
++    base_level: Decimal | None,
++    base_kind: OrderKind | None,
++) -> _Exit:
++    budget = policy.budget(profile)
++    exit_side = Side.SELL if direction is PositionDirection.LONG else Side.BUY
++    active = entry_fill_ns + protection_activation_delay(budget).delay_ns
++    multiplier = 2 if profile is Profile.STRESS else 1
++    window = [
++        i
++        for i, bar in enumerate(mark)
++        if _bar_ns(bar)[0] <= active and _bar_ns(bar)[1] > entry_fill_ns
++    ]
++    if not window:
++        raise ValueError("the protection window needs its own mark bars")
++    if any(_crossed(direction, mark[i], stop) for i in window):
++        # Mark already through the stop when it becomes active: -2021, then reduce-only MARKET.
++        market_ns = active + budget.decision_ns + budget.order_ns
++        first = next(
++            (i for i, bar in enumerate(contract) if _bar_ns(bar)[0] >= market_ns), len(contract)
++        )
++        live = _live_from(contract, first, listing)
++        if live is None:
++            outcome = _outcome(
++                profile,
++                _ROM,
++                _TAKER,
++                budget,
++                "UNRESOLVED",
++                reason="NO_LIVE_BAR",
++                code=STOP_WOULD_TRIGGER,
++            )
++            return _Exit(OrderKind.REDUCE_ONLY_MARKET, Liquidity.TAKER, outcome, None)
++        bar = contract[live]
++        level = bar.open
++        if base_kind is OrderKind.REDUCE_ONLY_MARKET and base_level is not None:
++            level = _worse(exit_side, level, base_level)
++        low = _low_liquidity(quantity, level, bar.quote_volume, policy.max_participation)
++        fill = Fill(
++            match_ns=_bar_ns(bar)[0],
++            price=_adverse(level, exit_side, bps, 2 if low else multiplier),
++            quantity=quantity,
++            reference_price=level,
++            source_event_ref=_bar_ref(bar),
++            low_liquidity=low,
++        )
++        outcome = _outcome(
++            profile,
++            _ROM,
++            _TAKER,
++            budget,
++            "FILLED",
++            (fill,),
++            "STOP_WOULD_TRIGGER",
++            STOP_WOULD_TRIGGER,
++        )
++        return _Exit(OrderKind.REDUCE_ONLY_MARKET, Liquidity.TAKER, outcome, level)
++    remaining = quantity
++    fills: list[Fill] = []
++    for i in range(window[-1] + 1, len(contract)):
++        bar = contract[i]
++        start = _bar_ns(bar)[0]
++        if listing.refusal(start) is not None:
++            break
++        # Same-bar order: the stop is processed before the take-profit.
++        if _crossed(direction, mark[i], stop):
++            level_c = contract_equivalent_stop(
++                direction=direction,
++                stop_price=stop,
++                previous_close=contract[i - 1].close,
++                previous_mark_close=mark[i - 1].close,
++                tick_size=tick,
++            )
++            live = _live_from(contract, i, listing)
++            if live is None:
++                outcome = _outcome(
++                    profile, _STOP, _TAKER, budget, "UNRESOLVED", tuple(fills), "NO_LIVE_BAR"
++                )
++                return _Exit(OrderKind.STOP_MARKET, Liquidity.TAKER, outcome, None)
++            fill_bar = contract[live]
++            # BASE min(S_c, open): a gap through the stop fills at the open; no trade before a
++            # later live bar means its open.
++            level = (
++                _worse(exit_side, level_c, fill_bar.open) if live == i else fill_bar.open
++            )
++            if profile is Profile.STRESS:
++                after = _live_from(contract, live + 1, listing)
++                if after is None:
++                    outcome = _outcome(
++                        profile,
++                        _STOP,
++                        _TAKER,
++                        budget,
++                        "UNRESOLVED",
++                        tuple(fills),
++                        "NO_NEXT_BAR",
++                    )
++                    return _Exit(OrderKind.STOP_MARKET, Liquidity.TAKER, outcome, None)
++                level = _worse(exit_side, level, contract[after].open)
++                if base_kind is OrderKind.STOP_MARKET and base_level is not None:
++                    level = _worse(exit_side, level, base_level)
++            low = _low_liquidity(remaining, level, fill_bar.quote_volume, policy.max_participation)
++            fills.append(
++                Fill(
++                    match_ns=max(_bar_ns(fill_bar)[0], active) + budget.algo_ns,
++                    price=_adverse(level, exit_side, bps, 2 if low else multiplier),
++                    quantity=remaining,
++                    reference_price=level,
++                    source_event_ref=_bar_ref(fill_bar),
++                    low_liquidity=low,
++                )
++            )
++            outcome = _outcome(profile, _STOP, _TAKER, budget, "FILLED", tuple(fills), "STOP")
++            return _Exit(OrderKind.STOP_MARKET, Liquidity.TAKER, outcome, level)
++        if take_profit is not None:
++            fill = _rule_a_fill(
++                side=exit_side,
++                bar=bar,
++                limit=take_profit,
++                tick=tick,
++                ticks=policy.through_ticks(profile),
++                remaining=remaining,
++                share=policy.max_participation,
++                at_ns=active,
++            )
++            if fill is not None:
++                fills.append(fill)
++                with localcontext(_EXACT):
++                    remaining -= fill.quantity
++                if remaining == 0:
++                    outcome = _outcome(
++                        profile,
++                        OrderKind.TAKE_PROFIT,
++                        Liquidity.MAKER,
++                        budget,
++                        "FILLED",
++                        tuple(fills),
++                        "TAKE_PROFIT",
++                    )
++                    return _Exit(OrderKind.TAKE_PROFIT, Liquidity.MAKER, outcome, take_profit)
++    status: Literal["PARTIAL", "OPEN"] = "PARTIAL" if fills else "OPEN"
++    kind = OrderKind.TAKE_PROFIT if fills else OrderKind.STOP_MARKET
++    liquidity = Liquidity.MAKER if fills else Liquidity.TAKER
++    return _Exit(
++        kind, liquidity, _outcome(profile, kind, liquidity, budget, status, tuple(fills)), None
++    )
++
++
++def protect_position_t0(
++    *,
++    direction: PositionDirection,
++    quantity: Decimal,
++    entry_fill_ns: int,
++    stop_price: Decimal,
++    take_profit: Decimal | None,
++    tick_size: Decimal,
++    trades: tuple[CandleData, ...],
++    marks: tuple[CandleData, ...],
++    listing: Listing,
++    costs: ExecutionCosts,
++    policy: FillPolicy,
++) -> FillResult:
++    """T0 STOP_MARKET on the mark price, with an optional reduce-only take-profit (Rule A).
++
++    The protection is active only after t_fill + L_ack + L_dec + L_order. A mark bar inside
++    that window already through the stop rejects it (-2021) and a reduce-only MARKET follows
++    at the first live bar after L_dec + L_order. A later mark cross fills at the contract level
++    S_c (BASE min(S_c, open), STRESS also the next-bar open); the stop precedes the
++    take-profit in one bar. T0 cannot order prices inside a bar, so stops are labelled APPROX.
++    """
++    if direction not in {PositionDirection.LONG, PositionDirection.SHORT}:
++        raise ValueError("a stop protects a LONG or a SHORT position")
++    qty = _decimal(quantity, "quantity", positive=True)
++    stop = _decimal(stop_price, "stop price", positive=True)
++    tick = _decimal(tick_size, "tick size", positive=True)
++    target = None if take_profit is None else _decimal(take_profit, "take profit", positive=True)
++    _on_grid(stop, tick)
++    if target is not None:
++        _on_grid(target, tick)
++        wrong = target <= stop if direction is PositionDirection.LONG else target >= stop
++        if wrong:
++            raise ValueError("the take-profit lies on the profit side of the stop")
++    fill_ns = _native_int(entry_fill_ns, "entry fill time")
++    contract, mark = _aligned(trades, marks)
++    if type(listing) is not Listing or type(costs) is not ExecutionCosts:
++        raise TypeError("listing and costs are native typed inputs")
++    if type(policy) is not FillPolicy:
++        raise TypeError("policy is the explicit FillPolicy")
++    bps = costs.total_bps()
++    base = _stop_profile(
++        profile=Profile.BASE,
++        direction=direction,
++        quantity=qty,
++        entry_fill_ns=fill_ns,
++        stop=stop,
++        take_profit=target,
++        tick=tick,
++        bps=bps,
++        contract=contract,
++        mark=mark,
++        listing=listing,
++        policy=policy,
++        base_level=None,
++        base_kind=None,
++    )
++    stress = _stop_profile(
++        profile=Profile.STRESS,
++        direction=direction,
++        quantity=qty,
++        entry_fill_ns=fill_ns,
++        stop=stop,
++        take_profit=target,
++        tick=tick,
++        bps=bps,
++        contract=contract,
++        mark=mark,
++        listing=listing,
++        policy=policy,
++        base_level=base.level,
++        base_kind=base.kind,
++    )
++    return FillResult(
++        DataTier.T0,
++        Side.SELL if direction is PositionDirection.LONG else Side.BUY,
++        contract[0].symbol if contract else "",
++        None,
++        (LabLabel.ESTIMATE, LabLabel.APPROX),
++        base.outcome,
++        stress.outcome,
++    )
++
++
++def fill_audit_record(
++    result: FillResult,
++    profile: Profile,
++    index: int,
++    *,
++    key: InstrumentKey,
++    context: ResultContext,
++    experiment_ref: str,
++    trial_ref: str,
++    sequence: int,
++    trade_ref: str,
++    order_ref: str,
++) -> FillAuditRecord:
++    """One FillAuditRecord row for one fill of one profile (fill_path names tier/profile/side)."""
++    if type(result) is not FillResult or type(profile) is not Profile:
++        raise TypeError("audit takes the native FillResult and Profile")
++    if type(key) is not InstrumentKey or key.symbol != result.symbol:
++        raise ValueError("audit key is the instrument of the fill")
++    fill = result.outcome(profile).fills[index]
++    return FillAuditRecord(
++        experiment_ref=experiment_ref,
++        trial_ref=trial_ref,
++        sequence=sequence,
++        context=context,
++        trade_ref=trade_ref,
++        order_ref=order_ref,
++        key=key,
++        match_ns=fill.match_ns,
++        price=fill.price,
++        quantity=fill.quantity,
++        fill_path=result.fill_path(profile),
++        source_event_ref=fill.source_event_ref,
++    )

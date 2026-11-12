@@ -423,5 +423,200 @@
   "host_tests": "Import origin is inside the worktree. On the Windows host, tests/unit/sys/power (excluding test_heartbeat.py) gave 45 passed, 22 skipped, 0 failed; the skipped tests are POSIX-only. test_heartbeat.py cannot be collected on Windows because heartbeat.py uses os.O_DIRECTORY. Neither file is changed by these merges (diff from base 8e709fbb4 is empty). With --basetemp under the scratchpad, 6 tmp_path tests errored with PermissionError [WinError 5] on os.mkdir of the basetemp. That is a host sandbox refusal, not a test failure. The same tests passed with pytest's default temp. That default temp turned out to be inside the worktree; the folder was removed before the pre-gate and nothing was committed. tests/architecture together with power on the host: 1313 passed, 3 failed, 22 skipped, 137 errors. The failure causes I looked at are from the Windows host: ModuleNotFoundError fcntl from trader/store/writer_lock.py (test_venue_static, test_risk_static), and WinError 5 basetemp mkdir from test_import_contracts_sb. I did not check every error. No failing architecture test is in the files this merge changed. Host evidence only (lesson 80); the Linux legs were not run.",
   "pregate": "GREEN (static) with --base 8e709fbb4537e9b49193ec1258cde959422e87a1 on clean HEAD ed9db45f8. The first run was RED only because of two untracked transient tmp* dirs from my concurrent host test runs; they were gone before the rerun. Affected set: tests/architecture, tests/unit/sys/power/test_alive.py, test_alive_kill.py, test_outage.py, test_restart.py. Docker legs not run (not allowed here): run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A (and B) --label PRE-<label> -- with those 5 paths.",
   "summary": "Phase 19 lane round 1: claude/p19-lane fast-forwarded from 8e709fbb4 to ed9db45f8 with two ordinary --no-ff merges, both without conflicts. First claude/p19-alive-record-r1a (47f64ee2c, FN24 alive.json writer/reader plus kill -9 loop). Then claude/p19-restart-classify-r1b (c9c89432f, FN24 restart classification with clock-jump refusals). Changed: src/trader/sys/power/{alive,restart,outage}.py and tests/unit/sys/power/{test_alive,test_alive_kill,test_restart}.py. No forbidden or shared files were touched. No combination failure, so no fix commit was needed. The power package passes on the host (45 passed, 22 POSIX skips). The remaining host architecture errors come from the Windows host (fcntl, sandboxed basetemp mkdir). No failing architecture test is in the merged files. Pre-gate GREEN. Not done: the Linux x86 focused legs A/B and the router legs on the printed affected set."
+ },
+ "plan:p19:r2": {
+  "lane_head": "ed9db45f8b6b70339c65912ca7a9061150ab6f40",
+  "phase_area": "src/trader/sys/power/ (the only Phase 19 package registered in tests/architecture/rules/scope.py:746 PHASE_19_PACKAGES); src/trader/sys/preflight/data_volume.py (FN23, branch r1c); src/trader_domain/{outage_model,resume_model,backup_model,guard_view}.py plus new pure Phase 19 modules in trader_domain (for example resume_gap.py); tests/unit/sys/power/**, tests/unit/domain/test_{outage_model,resume_model,backup_model,guard_view,resume_gap}.py. New packages such as trader.sys.recovery are outside this area, because opening one means editing the shared tests/architecture/rules/scope.py.",
+  "status_summary": "Lane claude/p19-lane at ed9db45f8 holds two merged round-1 slices on top of main 8e709fbb4. Slice 47f64ee2c adds alive.json (PowerAlive, AliveRecorder and read_power_alive in src/trader/sys/power/alive.py, plus the kill -9 loop). Its 22 POSIX tests have never run, because they are Linux-only and the host is Windows. Slice c9c89432f adds restart classification (src/trader/sys/power/restart.py; checked_bounds was extracted in outage.py) and is host-tested. The FN23 slice is on branch claude/p19-data-volume-anchor-r1c (head 29d80a258) and is NOT ready. That head dropped the hand-written HKDF install-id derivation, so derive_install_id needs a home outside trader.sys that may use cryptography. Its tests only ran under a diagnostic import stub, because trader.store cannot be imported on Windows. It is not merged into the lane. The pure domain models already on main are outage_model.py, resume_model.py (C1 predicate, S13 gap and arming rules, CRASH_LOOP), backup_model.py (FN27 retention) and guard_view.py. No piece is wired into the runtime: app.py is Root's, and the settings keys and store are on open Codex branches (open_branch_files.txt lists config/keys.py, config/settings/defaults.export.toml, src/trader/store/*.py and deploy/router/supervisor.py under codex/p5-native-contract-price and claude/p6-si9-init). The setting runtime.heartbeat.interval_s already exists, with value 5 (src/trader/config/keys.py:667, config/settings/defaults.export.toml:670); the plan text says 10 s. FN24 and FN25 acceptance (gates a, b and c, and the router drills) are far off: the phase needs V18, the P5 AMENDMENT 3 start sequence, and native and router runs. This round can still add pure and host-testable FN24/FN25 components in the lane's own area.",
+  "remaining": [
+   {
+    "task": "FN24 alive.json heartbeat loop: async periodic writer of PowerAlive at the caller-supplied interval, using injected clocks and boot id, plus glue from PowerAlive to classify_restart to RestartEvidence (no wiring)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN25 crash-loop evidence: durable private start/clean-stop log in sys/power giving crashes_in_hour for ResumeFacts, with clock-jump refusal, on a generic private-record file helper",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN25 S13 gap evidence (pure domain): kline request plan (one per plan symbol, at most 1500 bars, 1m last price and mark), gap coverage check, InvalidationState from per-bar crossing results, per-plan and per-arming restart actions (gap over 900 s invalidates all plans; DISARMED_AFTER_GAP comes with a re-arm request), and the WAITING_FOR_YOU 6 h urgent reminder schedule",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN24 NTC.ON_BATTERY pure part: on-battery/on-mains state record codec, idempotent transitions and the entries_blocked decision after block_after_min (taken as a parameter)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Move alive.json and the battery record onto the shared private-record helper; durable battery record file",
+    "state": "BLOCKED",
+    "blocked_by": "Waits for this round's slices r2a, r2b and r2d to merge into claude/p19-lane (next round). alive.py's mutant tests build mutants from exact source text, so a refactor must move those mutants with it."
+   },
+   {
+    "task": "Finish FN23 data-volume anchor (branch r1c): install_id derivation home and a qualified test run",
+    "state": "BLOCKED",
+    "blocked_by": "A home outside trader.sys is needed for HKDF via cryptography (SCOPE-CRED, AR-B-01-VAULT-PRIMITIVES and EXC-8 bar it in trader.sys; the candidate trader.admin.vault is Phase 2/shared), so this is a decision. The tests need a Linux leg (Docker or native), which this lane may not run."
+   },
+   {
+    "task": "FN23 store open option create=False and the exit 75 rule for fsync EIO/ENOSPC and SQLite IOERR in the store",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/store/*.py are changed on open branches codex/p5-native-contract-price and others (open_branch_files.txt); the store is not Phase 19's area"
+   },
+   {
+    "task": "FN23 static tests (no fsync retry, no *-wal/*-shm names outside database_file, no plain open w under /data/state, /data/vault, /data/portal)",
+    "state": "BLOCKED",
+    "blocked_by": "The scan covers store and journal files owned by Root/Codex with open branches; any finding needs those owners' fixes. The natural home tests/architecture is shared infrastructure, so a HANDOFF notice comes first."
+   },
+   {
+    "task": "FN24/FN25 runtime wiring: heartbeat task in app.py, settings keys power.on_battery.block_after_min, arming.restart.max_gap_s and plans.restart.max_gap_s, and NTC.ON_BATTERY in risk_codes",
+    "state": "BLOCKED",
+    "blocked_by": "app.py is Root-owned; config/keys.py and defaults.export.toml are on open branch codex/p5-native-contract-price; risk_codes.py is on open branch claude/p10-op2"
+   },
+   {
+    "task": "trader-ctl power on-battery|on-mains root wrapper called by RS9",
+    "state": "BLOCKED",
+    "blocked_by": "Root wrapper in the router image (deploy/router, on open branches) plus a RouterOS act by the user"
+   },
+   {
+    "task": "FN25 src/trader/sys/control/resume.py (S12 OutageRecord persisted to core.db and the outbox, S14 resume runtime, UPDATE_HOLD) and the kill -9 SP-S0a..SP-S14 60-case set",
+    "state": "BLOCKED",
+    "blocked_by": "Needs P5 AMENDMENT 3 / E13 start sequence (Root, open codex/p5-system-startup-recovery). sys/control/authority.py and actions.py are on many open Codex branches. Also needs a store schema for OutageRecord."
+   },
+   {
+    "task": "FN26 supervisor auto-trigger, PID 1 rule, start ordering and tape/archive services",
+    "state": "BLOCKED",
+    "blocked_by": "deploy/router/supervisor.py is on open branches codex/p5-native-contract-price and claude/p6-si9-init; image 0.2.3 build is a router act"
+   },
+   {
+    "task": "FN27 snapshots (VACUUM INTO), quick_check policy, restore tool and monthly drill",
+    "state": "BLOCKED",
+    "blocked_by": "SQL is allowed only in trader.store (AR-R-01-SQL, tests/architecture/rules/contracts.py:269-278), and the store is on open Codex branches. Opening the planned trader.sys.recovery package needs a shared scope.py edit. The restore wrapper is a root/router act."
+   },
+   {
+    "task": "FN28 guard page, API and recovery e-mails",
+    "state": "BLOCKED",
+    "blocked_by": "The portal stack is waiting on the PORTAL-REACT-TS-20261108 decision path (admin/api is Phase 5/portal-owned). The FN12 templates and the external heartbeat need the notify/vault entry set by the user."
+   },
+   {
+    "task": "FN29 kill harness K1-K10/D/C/G/REC, drill kit DR-1..DR-9 and V19",
+    "state": "BLOCKED",
+    "blocked_by": "Needs FN25-FN27 and native/router runs. DR-* are user-run on the router and DR-9 is the user's own act. V18 and the user's approval come first."
+   }
+  ],
+  "slices": [
+   {
+    "title": "FN24 heartbeat loop and alive-to-restart glue",
+    "goal": "Add src/trader/sys/power/alive_loop.py. (1) A pure function restart_from_alive(previous: PowerAlive | None, *, current_boot_id: str, now_utc_ns: int, now_mono_ns: int, precision_s: int) -> RestartEvidence. It maps None to RESTART_UNKNOWN and otherwise calls classify_restart with previous.boot_id, previous.ts_utc_ns and previous.ts_mono_ns, so every refusal (ClockJumpError, invalid boot id) passes through unchanged. (2) An async AliveLoop that writes one PowerAlive per tick through an injected write callable (AliveRecorder.write in production), at the caller-supplied interval_s. It reads injected UTC and monotonic ns clocks and the injected boot id, and sleeps through an injected async sleeper. A write failure (OSError) stops the loop and re-raises; an fsync is never retried. The first write happens before the first sleep. stop() is an Event that ends the loop at its next await with bounded wait. Not wired into app.py. Take the interval from the caller; the real key runtime.heartbeat.interval_s = 5 is read only by later wiring. Read alive.py, restart.py and outage_model.OutageWindow first. Tests are host-runnable with a fake writer and fake clocks: no production clock, no busy spin, waits with Event or a real asyncio tick (lesson 5). Each control gets a mutant that turns it RED: loop sleeps before the first write; loop swallows write errors; glue swaps utc and mono; glue returns a window for None.",
+    "plan_reference": ".cache/p17-design/PLAN.md:1396-1405 (FN24 alive.json every runtime.heartbeat.interval_s, boot class, outage window); src/trader/sys/power/restart.py on lane ed9db45f8",
+    "branch_name": "claude/p19-alive-loop-r2a",
+    "owned_files": [
+     "src/trader/sys/power/alive_loop.py",
+     "tests/unit/sys/power/test_alive_loop.py"
+    ],
+    "new_files": [
+     "src/trader/sys/power/alive_loop.py",
+     "tests/unit/sys/power/test_alive_loop.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/sys/power/test_alive_loop.py",
+     "tests/unit/sys/power/test_restart.py",
+     "tests/unit/sys/power/test_alive.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/sys/power/alive.py",
+     "src/trader/sys/power/restart.py",
+     "src/trader/sys/power/outage.py",
+     "src/trader/sys/power/boot.py",
+     "src/trader_domain/outage_model.py",
+     "tests/support/journal_wait.py"
+    ]
+   },
+   {
+    "title": "FN25 crash-loop evidence on a generic private-record file",
+    "goal": "Add src/trader/sys/power/private_record.py, a generic atomic private-record writer and reader parametrised by file name, temp-name pattern and max bytes, with bytes in and bytes out. It follows exactly the discipline of alive.py: canonical owned non-foreign-writable directory fd; O_CREAT|O_EXCL|O_NOFOLLOW 0600 temp; full-write loop; fsync file; identity rechecks; os.replace; fsync directory; own temp unlinked on failure; no fsync retry; reader returns None only when absent and refuses every other state. Linux O_* constants stay under the sys.platform guard as in alive.py. Do NOT edit alive.py: its mutant tests build mutants from exact source text, and migration is next round. Add src/trader/sys/power/crash_log.py with a strict frozen codec (v=1, bounded list of the last N start entries {boot_id, start_utc_ns, start_mono_ns, clean_stop: bool}) stored as crashes.json through private_record. record_start(...) appends a start entry. record_clean_stop(...) marks the newest entry of the same boot and refuses another boot. crashes_in_hour(log, now_utc_ns) counts starts within 3600 s whose predecessor run did not stop cleanly. A UTC stamp in the future beyond the tolerance, or a log ordering violation, raises a refusal, which the caller must treat as a blocked resume and never as zero. The count feeds ResumeFacts.crashes_in_hour (resume_model.CRASH_LOOP_LIMIT = 10). Codec and counting are host-tested; the file parts are Linux-only tests (kill -9 between writer calls, as in test_alive_kill.py) plus their mutants (reader returns None on OSError; writer in place without temp+replace; counter counts clean restarts; counter treats a future stamp as zero).",
+    "plan_reference": ".cache/p17-design/PLAN.md:1418 (CRASH_LOOP more than 10 in 1 h is ENGINE_FAULT HUMAN) and src/trader_domain/resume_model.py CRASH_LOOP_LIMIT and ResumeFacts.crashes_in_hour",
+    "branch_name": "claude/p19-crash-log-r2b",
+    "owned_files": [
+     "src/trader/sys/power/private_record.py",
+     "src/trader/sys/power/crash_log.py",
+     "tests/unit/sys/power/test_private_record.py",
+     "tests/unit/sys/power/test_crash_log.py"
+    ],
+    "new_files": [
+     "src/trader/sys/power/private_record.py",
+     "src/trader/sys/power/crash_log.py",
+     "tests/unit/sys/power/test_private_record.py",
+     "tests/unit/sys/power/test_crash_log.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/sys/power/test_private_record.py",
+     "tests/unit/sys/power/test_crash_log.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/sys/power/alive.py",
+     "tests/unit/sys/power/test_alive.py",
+     "tests/unit/sys/power/test_alive_kill.py",
+     "src/trader/sys/power/boot.py",
+     "src/trader_domain/resume_model.py",
+     "tests/unit/scaffold/test_hypothesis.py"
+    ]
+   },
+   {
+    "title": "FN25 S13 gap evidence and WAITING_FOR_YOU reminder (pure domain)",
+    "goal": "Add src/trader_domain/resume_gap.py (pure: no I/O, clock or settings). (1) gap_kline_requests(window: OutageWindow, symbols): exactly one request per plan symbol for each of the 1m last-price and the mark klines, covering [start_ms - precision_ms, end_ms + precision_ms], refusing more than 1500 bars (the caller then gets UNKNOWN, never a truncated check). (2) gap_coverage(window, bars) over KlineBar (market_models.py:492) and MarkPriceKlinePage (mark_price_klines.py:57): contiguous 1m coverage or not. (3) gap_invalidation(coverage_ok, per_bar_crossed: sequence of bool | None) -> InvalidationState: any True is CROSSED; any None or missing coverage is UNKNOWN; NOT_CROSSED only with full coverage and every bar False. (4) restart_actions(gap_s, plans, armings) applying evaluate_plan_gap and evaluate_arming: a gap over PLAN_MAX_GAP_S invalidates all plans; DISARMED_AFTER_GAP also emits a re-arm request. Also add to src/trader_domain/resume_model.py a WAITING_FOR_YOU reminder schedule, next_urgent_reminder(last_sent_utc_ms | None, now_utc_ms) with a 6 h period, with a clock-backwards refusal. Change none of the existing names or behaviour there and keep test_resume_model.py green. Read the real constructors and validators of KlineBar, MarkPriceKlinePage, OutageWindow (precision_s/precision_ms) and the resume_model enums first. Do not evaluate PlanSpec predicates here: plan_eval is Phase 10's. The per-bar crossing result is supplied by the caller. Every control comes with a mutant that turns it RED (UNKNOWN treated as NOT_CROSSED; a gap bar dropped; 900 s boundary off by one; the reminder fires before 6 h).",
+    "plan_reference": ".cache/p17-design/PLAN.md:1412-1417 (S13 arming 120 s, plan invalidation against REST 1m and mark klines of the gap, at most 1500 bars, 900 s invalidates all; S14 WAITING_FOR_YOU urgent e-mail every 6 h)",
+    "branch_name": "claude/p19-resume-gap-r2c",
+    "owned_files": [
+     "src/trader_domain/resume_gap.py",
+     "src/trader_domain/resume_model.py",
+     "tests/unit/domain/test_resume_gap.py",
+     "tests/unit/domain/test_resume_model.py"
+    ],
+    "new_files": [
+     "src/trader_domain/resume_gap.py",
+     "tests/unit/domain/test_resume_gap.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_resume_gap.py",
+     "tests/unit/domain/test_resume_model.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/resume_model.py",
+     "src/trader_domain/outage_model.py",
+     "src/trader_domain/market_models.py",
+     "src/trader_domain/mark_price_klines.py",
+     "src/trader_domain/arming.py",
+     "src/trader_domain/plan_vocab.py",
+     "tests/architecture/rules/contracts.py"
+    ]
+   },
+   {
+    "title": "FN24 NTC.ON_BATTERY pure state and entry-block decision",
+    "goal": "Add src/trader/sys/power/battery.py (pure; no file, clock or settings read). It holds a strict frozen PowerSource record {v=1, state: ON_BATTERY | ON_MAINS, since_utc_ns, boot_id via boot.valid_boot_id} with one canonical JSON byte form and a decoder that refuses every other form, in the same style as PowerAlive in alive.py. apply_power_event(previous: PowerSource | None, event: ON_BATTERY | ON_MAINS, *, now_utc_ns, boot_id) is idempotent: a repeated on-battery keeps the original since, so the block timer is not reset, and on-mains clears it. A since in the future, or a backwards clock beyond tolerance, raises a refusal. entries_blocked(source: PowerSource | None, *, now_utc_ns, block_after_min: int) -> bool blocks new entries only after block_after_min whole minutes on battery. Exits and protection are never blocked; the docstring says so, and the function returns only the entry-block bit. block_after_min is a caller parameter, documented with the proposed default 30, because the settings key and the NTC risk code are blocked on open branches. Host-tested: codec round trip and refusals, the exact boundary (29:59 not blocked, 30:00 blocked), an idempotent repeat, on-mains clearing, and a mutant for each control (repeat resets since; boundary uses >; on-mains ignored; future since accepted).",
+    "plan_reference": ".cache/p17-design/PLAN.md:1403 (NTC.ON_BATTERY set by trader-ctl power on-battery|on-mains, blocks new entries after power.on_battery.block_after_min, 30 proposed)",
+    "branch_name": "claude/p19-on-battery-r2d",
+    "owned_files": [
+     "src/trader/sys/power/battery.py",
+     "tests/unit/sys/power/test_battery.py"
+    ],
+    "new_files": [
+     "src/trader/sys/power/battery.py",
+     "tests/unit/sys/power/test_battery.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/sys/power/test_battery.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/sys/power/alive.py",
+     "src/trader/sys/power/boot.py",
+     "src/trader_domain/clock.py",
+     "src/trader_domain/risk_codes.py"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

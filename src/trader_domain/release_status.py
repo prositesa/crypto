@@ -24,6 +24,12 @@ with a fixed ``ReleaseStatusBlock`` code and no copied payload text.
    ``authorize_restore`` accepts a request only in STUCK_SAFE, for exactly the offered snapshot and
    releases, with exactly the offer's confirmation phrase.
 
+This module was first written from FN31 :1522-1553 before P17 AMENDMENT 3 FN31 (:1941,
+si-design :3008) and FN32 (:1942) were checked. FN31 :1941 is now checked: G0 "safe box READY",
+the stage from the sbgk token, the G8 refinement for SI releases, the si peer, staged activation
+at his START and the pending/tries rule are deferred to SI22 in ``release_model`` (its module
+docstring), so this view shows none of them before SI22. FN32 :1942 is question Q2 below.
+
 Item 3 follows FN31 as worded at P17 :1542, a typed PORTAL action. Where his act happens is open
 owner question Q2 below; until it is answered, ``RestorePreUpdateSnapshot`` and ``restore_offer``
 stay DATA as written, and no verb, page or caller is wired to them.

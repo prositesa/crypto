@@ -623,6 +623,20 @@ def test_wvr_excludes_the_current_wave() -> None:
     assert rows[10].wv == Decimal(30)
 
 
+def test_a_zero_median_effort_has_no_wvr_and_no_absorption() -> None:
+    """WYK-F03 with the ten waves before wave 11 all of zero volume: the median WV is 0, so the
+    guard ``wv_median > 0`` of ``_effort`` leaves WVr and absorption None (r3d re-review MINOR).
+    Two mutants, each RED on this test's own node id,
+    tests/unit/scanner/test_weis_waves.py::test_a_zero_median_effort_has_no_wvr_and_no_absorption
+    (1) the guard removed: ``_ratio`` divides by the zero median (ZeroDivisionError); (2) 0 for WVr
+    and False for absorption in place of None."""
+    rows = efforts(single_bar_waves(["0"] * 10 + ["5"]))
+    assert len(rows) == 11
+    assert [row.wv for row in rows] == [ZERO] * 10 + [Decimal(5)]
+    assert rows[10].wv_r is None
+    assert rows[10].absorption is None
+
+
 def absorption_bars(current_volume: str, current_low: str) -> list[Candle]:
     """Ten waves of length 6 and volume 10 (100 / 106), then a down-wave 106 -> ``current_low``
     carrying ``current_volume``, confirmed back at 106."""

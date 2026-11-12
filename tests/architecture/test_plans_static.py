@@ -495,6 +495,8 @@ def test_actual_present_l0_sources_are_part_of_the_declared_scan() -> None:
         "src/trader_domain/manage_vocab.py",
         "src/trader_domain/manage_eval.py",
         "src/trader_domain/swing_pivots.py",
+        "src/trader_domain/weis_waves.py",
+        "src/trader_domain/trading_range.py",
     }
     assert retained <= files
     assert retained <= L0_PLAN_FILES

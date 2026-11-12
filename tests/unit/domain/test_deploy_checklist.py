@@ -848,9 +848,7 @@ def test_each_bool_fact_belongs_to_exactly_its_item(field: str, item: str) -> No
 
 
 def test_the_bool_table_covers_every_bool_fact_and_every_bool_item() -> None:
-    bools = [
-        field.name for field in dataclasses.fields(DeployChecklistFacts) if field.type is bool
-    ]
+    bools = [field.name for field in dataclasses.fields(DeployChecklistFacts) if field.type is bool]
     assert [field for field, _ in _BOOL_ITEMS] == bools
     items = {item for _, item in _BOOL_ITEMS}
     # the three items not decided by a bool fact: versions, RS8, the hash pair

@@ -789,6 +789,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 (87) Prepared owned directories and container extraction roots are separate contracts. Before releasing RouterOS add commands, validate that every extraction root is a unique absent leaf beneath its retained parent, with explicit before-effect absence guards. Bind later exact-root/rollback consumers to that same path. Keep original ownership capsules and failed kit pins; never repair an existing-root refusal by deleting prepared parents or silently replacing accepted artifacts.
 
+- Dependency-repair tooling is qualified on its own exact source and complete tool-derived affected scope before it generates replacement dependency evidence. Do not require a known failing product dependency regression to pass before resolving its approved repair. Preserve that regression and run it with the repaired dependency before product acceptance. A narrowed tool carrier must prove every runtime input unchanged, keep all other parent source entries exact, retain current pre-gate/receipt/review guards and bind any deployment helper to the honestly qualified head; no diagnostic-to-qualified promotion.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

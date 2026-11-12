@@ -407,6 +407,36 @@
    "tests/architecture on this Windows host gives 3 failed and 131 errors. The 3 failures are in test_venue_static, for files outside this slice. The traceback text I captured is ModuleNotFoundError fcntl (Linux-only), seen for the error case only. The Linux legs are needed for a real verdict."
   ]
  },
+ "rereview:p16:r1:p16-demotion-kernel-r1c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/promo/test_promo_demote.py",
+    "issue": "The pre-gate is RED on 20de751bb when this branch stands alone. ruff INP001 fires because tests/unit/promo has no __init__.py. This is the carried-over finding 2. The fix belongs to slice r1a: origin/claude/p16-verdict-kernel-r1a (2967f9d30) already contains tests/unit/promo/__init__.py. Until then this head cannot be gated or merged by itself. The same pre-gate run also reported 'tree not clean' (?? tmplw7a20pb, ?? tmptxp7cms2). Those were transient temporary folders from my concurrent pytest run. git status was clean afterwards, so they are not a defect of the branch.",
+    "fix": "Merge only through a carrier that contains r1a's tests/unit/promo/__init__.py. On that carrier, rerun pregate.py (ruff included) and the focused legs it prints, with a source receipt. Do not add a noqa and do not create the file in this slice."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_demote.py",
+    "issue": "Line 240 short-circuits the role-quorum check when is_brain_plan_family is False. role_quorum_lost_since_ns is then never validated: a malformed value such as True, -5 or a str is silently accepted for non-brain families. Every other fact is always type-checked.",
+    "fix": "Validate role_quorum_lost_since_ns (None or _time_ns) before the family gate. Add a test_a_malformed_fact_is_refused row with is_brain_plan_family=False."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_demote.py",
+    "issue": "LR-27 (docs/LEARNING_RESEARCH.md 8.5) keys the execution-incident trigger on promo.demote.exec_incidents.max (default 1) together with .window_days (30). The kernel hard-codes 'at least one incident in the window', and DemotionPolicy has no max field. PLAN 5.9 and the slice text only require 'an incident in 30 days', so this matches the slice but leaves the max key unbound for LE13.",
+    "fix": "Either add exec_incidents_max (default 1, fail closed) to DemotionPolicy, or record in the module docstring that LE13 must bind promo.demote.exec_incidents.max."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_demote.py",
+    "issue": "The two functions treat future times differently. demotion_decision counts a fact time after now_ns as fired (the strict side). retire_due and repromotion_allowed refuse future times with TIME_IN_FUTURE. Both are documented and tested, but a caller with clock skew gets a decision from one function and an exception from the other.",
+    "fix": "No code change needed. LE13 should catch DemoteError from retire_due and repromotion_allowed and fail closed."
+   }
+  ],
+  "tests_rerun": "The import-origin proof passed: trader and trader_domain both resolve to src in worktree wf_ce09ce6c-75e-4. The prescribed command (tests/unit/promo/test_promo_demote.py plus tests/architecture, --basetemp in the scratchpad) gave 3 failed, 1346 passed, 131 errors. I saved only the tail of that run, so I could not read the causes of all 131 errors. I reran test_venue_static.py and test_risk_static.py with reasons: the 3 failures are ModuleNotFoundError fcntl (Windows host, in src/trader/store/writer_lock.py and src/trader_safebox/gate/server.py), and the 3 errors there are PermissionError on the scratchpad basetemp during setup. Both are host-environment problems in files outside this slice. The other 4 errors listed in the first run's summary are setup errors of the same kind. I did not attribute the rest. A separate run of tests/architecture/test_tripwires.py plus the slice tests with the default temp gave 256 passed. The slice test file alone gave 72 passed. ruff format --check is clean and mypy reports no issues on both files; ruff check fails only on INP001. Pre-gate (base 8e709fbb4) is RED: the INP001 error plus 2 transient tmp folders from my concurrent pytest run, gone afterwards. In-memory mutation probes (module exec'd into sys.modules, no files written) against 72 baseline passes: removing the ordering overrides gives 5 failed; falling back to text order in _rank_pair gives 4 failed; incident <= changed to < gives 2 failed; lasted >= changed to > gives 2 failed; removing the future-fires clause gives 2 failed; retirement >= changed to > gives 3 failed. The fix for finding 1 (strictness ordering of DemotionAction) is confirmed: its controls run the real subject, and the mutant with the overrides removed turns them RED. No Docker, router or network was used."
+ },
  "rereview:p16:r1:p16-verdict-kernel-r1a": {
   "verdict": "FINDINGS",
   "findings": [
@@ -430,5 +460,23 @@
    }
   ],
   "tests_rerun": "The import origin points into the worktree (wf_ce09ce6c-75e-5/src/trader/__init__.py). HEAD is 2967f9d3085131aa85e6fb8c4ee253d50d1bd73c. tests/unit/promo/test_promo_gate.py: 162 passed. tests/architecture plus promo on the Windows host: 3 failed, 1436 passed, 131 errors. The failures and errors are host-environment only (fcntl import, basetemp PermissionError) and none touch the changed files. Pregate --base 8e709fbb4537e9b49193ec1258cde959422e87a1: PREGATE GREEN (static). The Linux focused leg was not run (no Docker, as instructed)."
+ },
+ "fix:p16:r1:p16-direction-pin-r1b": {
+  "branch": "claude/p16-direction-pin-r1b",
+  "head_sha": "3822e2a941c7b3c17ab50da7692a2ac93c883960",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/promo_pin.py",
+   "tests/unit/promo/test_promo_pin.py"
+  ],
+  "host_tests": "These are host results only, on Windows (lesson 80). I first checked the import origin: trader and trader_domain both load from inside this worktree. tests/unit/promo/test_promo_pin.py: 230 passed. I also ran a cross-slice probe that loads r1a's promo_gate.py (from origin/claude/p16-verdict-kernel-r1a) as trader_domain.promo_gate, using C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/r1a_probe.py: its POLICY_KEYS match the tuple copied into the test, and 19 passed. ruff format is clean and mypy reports no issues on both files. tests/architecture: 1274 passed, 3 failed, 131 errors (log: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p16-r1b-arch.log). All 131 errors are PermissionError [WinError 5] on the host --basetemp directory bt-p16-r1bfix3. The 3 failures are ModuleNotFoundError 'fcntl' in test_venue_static binance-segment cases, a Windows host limitation. No failure or error involves promo. I did not rerun them; they stay unqualified on this host.",
+  "pregate": "RED on the committed head 3822e2a94 (base 8e709fbb4). The only failure is ruff INP001 implicit-namespace-package on tests/unit/promo/test_promo_pin.py. Its cause is the missing tests/unit/promo/__init__.py, which slice r1a owns. The task said not to add it here, so it stays out. The pre-gate should be GREEN once r1a's commit is on the same head. No other ruff, format, mypy, MANIFEST or pin finding was reported. I did not run any Docker or focused legs.",
+  "summary": "Round 1 fixes for LE13b, pushed fast-forward c81d534dc..3822e2a94. The local branch is p16-r1b-fix-r1, because claude/p16-direction-pin-r1b is checked out in worktree wf_7b7dfe27-168-3.\n\nMAJOR 1 (stage set), fixed. Cause measured: with cooldown 100 s and PAPER dwell 1000 s, 'Paper' gave a 100 s horizon instead of 1000 s, so the pin released early. The module now has a closed set STAGES = (LAB, OBSERVE, PAPER, SHADOW, CONTROLLED_LIVE, FULL_LIVE). demotion_pin raises ValueError for any other stage_entered. Dwell 0 now applies only to known stages that have no dwell key. New refusal control covers 'Paper', 'paper', 'PAPER ', 'OFF', 'RETIRED' and ''; its mutant is the old dwell_key-in-REGISTER fallback. I removed 'OFF' from the dwell-zero test, and STAGES has its own test.\n\nMAJOR 3 (key shape), fixed on the r1b side. LR 8.3 says 'margin 0.10 relative' and register row 2 says 'the margin of noworse_metrics', so the noworse margin is one key. promo.gate.vs_champion.noworse_metrics is now registered as a single key, RISES and waivable (NOWORSE_MARGIN_KEY), matching what r1a reads. Membership remains one key per metric, promo.gate.vs_champion.noworse_metrics.<metric>, as an ORDERED row with order (REQUIRED,) and waivable. Waiving or removing a member is LOOSEN and adding one is TIGHTEN, which is register row 9. New controls:\n- The member rows and the single margin row, including the case where tightening the margin classes the policy as TIGHTEN.\n- A cross-slice control: every documented key that r1a's gate kernel reads has a row.\n- When trader_domain.promo_gate can be imported (on the combined head), its POLICY_KEYS must equal the copied tuple.\npromo.require_user_approval stays deliberately unregistered, so any change to it is a fail-safe LOOSEN. LR section 9 says that under UD-17 there is no human approval step, and the document has no row for this key. Writing an invented row here would go beyond what this slice may do.\n\nMAJOR 2 (__init__.py), not changed in r1b as instructed. r1b depends on r1a's tests/unit/promo/__init__.py and must merge together with r1a or after it.",
+  "blockers": [
+   "The pre-gate is RED on r1b alone: ruff INP001 because tests/unit/promo/__init__.py is missing (slice r1a owns it). r1b must be carried or merged together with r1a or after it. Someone with HANDOFF access needs to record this on the lane; HANDOFF is forbidden to this agent.",
+   "Lane decision needed for r1a: promo.require_user_approval has no row in LEARNING_RESEARCH (section 9: under UD-17 there is no human approval step). Either r1a drops the key, or the document owner adds a register row. Until then r1b classes any change to it as an unregistered LOOSEN, and the cross-slice control records this explicitly.",
+   "Value types differ between the slices (measured from source): r1a's policy_from_values requires int for promo.max_concurrent_challengers and bool for promo.require_user_approval. r1b's direction and effective_values accept only Decimal or str and raise TypeError on int or bool. So one policy mapping cannot be fed to both today, and the lane needs one value convention before the two are wired together.",
+   "Host tests/architecture result is not a clean result: 131 errors (PermissionError WinError 5 on --basetemp) and 3 failures ('fcntl' missing on Windows), none in promo. The Linux legs need to qualify it."
+  ]
  }
 }

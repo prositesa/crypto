@@ -918,10 +918,18 @@
      "summary": "Added the pure L0 kernel C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_f0e9d059-599-5\\src\\trader_domain\\live_ladder.py and its tests C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_f0e9d059-599-5\\tests\\unit\\domain\\test_live_ladder.py (one commit, pushed; no PR, claude/p13-lane untouched).\n\nLadder: LadderThresholds (frozen; ladder tuple of strictly increasing Decimal fractions in (0,1], step_min_days, step_min_trades, step_max_dd_of_base, step_slip_model_error_max; no defaults), StepFacts (frozen; current_fraction, step_started_exchange_ms/now_exchange_ms, live_trades, live_lcb95, drawdown_of_base, slip_model_error, incidents, loss_event), propose_step(thresholds, facts, demotion=None) -> LadderProposal with verdict PROPOSE_STEP (only the step directly above, only when ALL seven conditions hold), NO_PROPOSAL (every failing LadderReason in fixed order, TOP_STEP at the last step) or DEMOTE (immediate when a DemotionCondition is given). base_fraction(ladder, equity_share) = min(equity_share, ladder[0]) as a fraction only. whole_days gives floor days from exchange-clock ms. LineageStart + lineage_start_active/lineage_multiplier: the start multiplier while trades < min OR days < min.\n\nConsistency: SampleSummary(mean, deviation, count), ConsistencyThresholds(z_min <= 0, min_n_eff), backtest_consistency(...) -> ConsistencyResult: z = (m_f - 0.5 m_b)/sqrt(s_f^2/n_f + (0.5 s_b)^2/n_b); BACKTEST_INCONSISTENT + THROTTLE when z < z_min and n_eff >= min_n_eff; CONSISTENT only with n_eff >= min and"
     },
     {
+     "blockers": [
+      "The Linux Docker focused leg (tests/architecture plus tests/unit/domain/test_paper_readiness.py) has not run. The Windows architecture leg is not qualifying: 131 basetemp PermissionError errors (Python cannot create folders in the scratchpad on this host) and 3 fcntl ModuleNotFoundError failures.",
+      "The promo.golive.* and promo.paper.slip_ratio_max Settings keys are not registered yet. This is debt for the composition slice; this slice takes them as explicit arguments only."
+     ],
+     "branch": "claude/p13-bt21-readiness-kernel-r1c",
+     "head_sha": "73386e7d0ef1ba208ef93ce24f9f5dbae59d1dc5",
+     "host_tests": "Import origin is inside this worktree: trader and trader_domain both load from C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_8c5ca986-6d4-1\\src.\n\n1. Slice test file: tests/unit/domain/test_paper_readiness.py: \"101 passed in 14.09s\".\n\n2. Mutants, run on copies of the module in a temporary folder that was then deleted. The unchanged copy passes, and 28 of 28 single mutants turn the test file RED: >= changed to > for each item, <= to <, the 50% drawdown bound, all() replaced by any() in buckets, rates and the overall verdict, abs dropped in buckets and rates, the floor, fraction and band constants, the 14-day and weekend-pair rules, maker always skipped, UNKNOWN counted as PASS, the label dropped, and the ms bound.\n\n3. Combined run of tests/unit/domain/test_paper_readiness.py and tests/architecture: \"3 failed, 1375 passed, 131 errors in 1005.45s\". The same counts came back in an earlier sandboxed run (1584s). The causes were measured, and none involves the new files:\n- The errors are a PermissionError (WinError 5, Access is denied) when pytest creates its --basetemp under the scratchpad. Even with the sandbox off, Python cannot create folders in the scratchpad on this host, while bash mkdir works there.\n- The 3 failures, all test_venue_static::test_a_binance_scoped_mapping_has_exactly_the_binance_segments (market_render_observe _REST_HOST, listenkey LISTEN_ROWS, shell BINANCE_ROW_PREFIX), are \"ModuleNotFoundError: No module named 'fcntl'\". That module is Linux-only and is reached f",
      "label": "build:p13:r1:p13-bt21-readiness-kernel-r1c",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-1",
-     "worktree_exists": true
+     "pregate": "GREEN (static) on the clean committed tree at HEAD 73386e7d0, base a98aaf3d6, 2 changed .py files. Affected set: [\"tests/architecture\", \"tests/unit/domain/test_paper_readiness.py\"].\n\nThe first pre-gate attempt was RED with \"tree not clean: ?? tmp383_e2vk ?? tmp3orfblhl\". These were temporary folders the concurrent host architecture run created in the worktree. They were already gone when checked afterwards. The rerun on the quiet tree is GREEN.\n\nThe Docker focused leg it prints was not run, as instructed: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_paper_readiness.py",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "BT21a adds src/trader_domain/paper_readiness.py, a pure L0 module that uses only the standard library. Its parts:\n- ReadinessFacts: a frozen, validated record of measured facts; None means not measured.\n- ReadinessThresholds: a frozen, validated record with one field per promo.golive.* key plus promo.paper.slip_ratio_max. None of these has a default; the missing key registration is recorded as debt in the docstring.\n- evaluate_readiness(facts, thresholds): returns a ReadinessVerdict with 12 ordered items, each PASS, FAIL or UNKNOWN with a reason, plus an overall verdict.\n\nThe overall verdict is PASS only when every item is PASS. Any FAIL makes it FAIL; otherwise it is UNKNOWN. The verdict record refuses to be built if its overall verdict, item order or reasons do not match its items.\n\nThe 12 items:\n- Six readiness items from PLAN.md:1303-1311: lineage LIVE-eligible, paper days, LCB95 >= 0, drawdown <= 50% of the limit, incidents, and reconciliation clean days.\n- Six fill-realism items from PLAN.md:487-493: taker coverage; bucket error within max(1 bp, 20% of modelled cost), where a bucket below min_fills_per_bucket gives UNKNOWN; reject and partial rates within ±50%; slippage ratio; 14 days with 2 whole Saturday+Sunday weekends and the stress days; and maker orders, which count as NOT_REQUIRED only when has_maker_strategy is False.\n\nPaper days and the clean reconciliation run are computed only from exchange-clock milliseconds. There is no now or host-clock parameter, and a mi"
     },
     {
      "findings": [
@@ -953,6 +961,12 @@
      "label": "review:p13:r1:p13-bt21-live-ladder-kernel-r1d",
      "state": "DONE",
      "verdict": "CLEAN"
+    },
+    {
+     "label": "review:p13:r1:p13-bt21-readiness-kernel-r1c",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-5",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
@@ -1480,10 +1494,15 @@
      "summary": "Finding 1 (MAJOR, DemotionAction ordering) is fixed. The measured cause comes from the review on 9a0a8487: StrEnum takes str's alphabetical order, so max(THROTTLE, OFF) returned THROTTLE. The predecessor worktree wf_7b7dfe27-168-9 held an uncommitted fix. I read it, judged it sound, copied it in and checked it myself. DemotionAction now defines __lt__/__le__/__gt__/__ge__, which rank through _ACTION_RANK. Ordering it against anything that is not a DemotionAction raises TypeError. Equality and hash stay those of the text value. New controls: test_the_native_ordering_of_actions_is_the_strictness_order checks max/min/sorted, the full 3x3 operator table against the rank, and that equality and hash are unchanged. test_ordering_an_action_against_a_bare_text_is_refused covers 4 cases, including reflected str comparison and max with a bare text. The mutant with the overrides removed turns all 5 of these RED. Finding 2 (MAJOR, INP001) is left as the review prescribed: no __init__.py was created (r1a owns it) and no noqa was added. ruff and the pre-gate must be rerun on a carrier that already contains r1a's tests/unit/promo/__init__.py. Do not gate or merge this branch on its own. Branch handling: the branch name was already checked out in worktree wf_7b7dfe27-168-4. I therefore worked on the local branch p16-demote-fix-r1c, which tracks origin, and pushed HEAD:refs/heads/claude/p16-demotion-kernel-r1c as a fast-forward (9a0a8487b..20de751bb). The Docker legs printed by the pre-gate we"
     },
     {
+     "findings": [
+      "MAJOR: The pre-gate is RED on 20de751bb when this branch stands alone. ruff INP001 fires because tests/unit/promo has no __init__.py. This is the carried-over finding 2. The fix belongs to slice r1a: origin/claude/p16-verdict-kernel-r1a (2967f9d30) already contains tests/unit/promo/__init__.py. Until then this head cannot be gated or merged by itself. The same pre-gate run also reported 'tree not clean' ",
+      "MINOR: Line 240 short-circuits the role-quorum check when is_brain_plan_family is False. role_quorum_lost_since_ns is then never validated: a malformed value such as True, -5 or a str is silently accepted for non-brain families. Every other fact is always type-checked.",
+      "MINOR: LR-27 (docs/LEARNING_RESEARCH.md 8.5) keys the execution-incident trigger on promo.demote.exec_incidents.max (default 1) together with .window_days (30). The kernel hard-codes 'at least one incident in the window', and DemotionPolicy has no max field. PLAN 5.9 and the slice text only require 'an incident in 30 days', so this matches the slice but leaves the max key unbound for LE13.",
+      "MINOR: The two functions treat future times differently. demotion_decision counts a fact time after now_ns as fired (the strict side). retire_due and repromotion_allowed refuse future times with TIME_IN_FUTURE. Both are documented and tested, but a caller with clock skew gets a decision from one function and an exception from the other."
+     ],
      "label": "rereview:p16:r1:p16-demotion-kernel-r1c",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-4",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "FINDINGS"
     },
     {
      "findings": [
@@ -1496,15 +1515,31 @@
      "verdict": "FINDINGS"
     },
     {
+     "blockers": [
+      "The pre-gate is RED on r1b alone: ruff INP001 because tests/unit/promo/__init__.py is missing (slice r1a owns it). r1b must be carried or merged together with r1a or after it. Someone with HANDOFF access needs to record this on the lane; HANDOFF is forbidden to this agent.",
+      "Lane decision needed for r1a: promo.require_user_approval has no row in LEARNING_RESEARCH (section 9: under UD-17 there is no human approval step). Either r1a drops the key, or the document owner adds a register row. Until then r1b classes any change to it as an unregistered LOOSEN, and the cross-slice control records this explicitly.",
+      "Value types differ between the slices (measured from source): r1a's policy_from_values requires int for promo.max_concurrent_challengers and bool for promo.require_user_approval. r1b's direction and effective_values accept only Decimal or str and raise TypeError on int or bool. So one policy mapping cannot be fed to both today, and the lane needs one value convention before the two are wired together.",
+      "Host tests/architecture result is not a clean result: 131 errors (PermissionError WinError 5 on --basetemp) and 3 failures ('fcntl' missing on Windows), none in promo. The Linux legs need to qualify it."
+     ],
+     "branch": "claude/p16-direction-pin-r1b",
+     "head_sha": "3822e2a941c7b3c17ab50da7692a2ac93c883960",
+     "host_tests": "These are host results only, on Windows (lesson 80). I first checked the import origin: trader and trader_domain both load from inside this worktree. tests/unit/promo/test_promo_pin.py: 230 passed. I also ran a cross-slice probe that loads r1a's promo_gate.py (from origin/claude/p16-verdict-kernel-r1a) as trader_domain.promo_gate, using C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/r1a_probe.py: its POLICY_KEYS match the tuple copied into the test, and 19 passed. ruff format is clean and mypy reports no issues on both files. tests/architecture: 1274 passed, 3 failed, 131 errors (log: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p16-r1b-arch.log). All 131 errors are PermissionError [WinError 5] on the host --basetemp directory bt-p16-r1bfix3. The 3 failures are ModuleNotFoundError 'fcntl' in test_venue_static binance-segment cases, a Windows host limitation. No failure or error involves promo. I did not rerun them; they stay unqualified on this host.",
      "label": "fix:p16:r1:p16-direction-pin-r1b",
+     "pregate": "RED on the committed head 3822e2a94 (base 8e709fbb4). The only failure is ruff INP001 implicit-namespace-package on tests/unit/promo/test_promo_pin.py. Its cause is the missing tests/unit/promo/__init__.py, which slice r1a owns. The task said not to add it here, so it stays out. The pre-gate should be GREEN once r1a's commit is on the same head. No other ruff, format, mypy, MANIFEST or pin finding was reported. I did not run any Docker or focused legs.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Round 1 fixes for LE13b, pushed fast-forward c81d534dc..3822e2a94. The local branch is p16-r1b-fix-r1, because claude/p16-direction-pin-r1b is checked out in worktree wf_7b7dfe27-168-3.\n\nMAJOR 1 (stage set), fixed. Cause measured: with cooldown 100 s and PAPER dwell 1000 s, 'Paper' gave a 100 s horizon instead of 1000 s, so the pin released early. The module now has a closed set STAGES = (LAB, OBSERVE, PAPER, SHADOW, CONTROLLED_LIVE, FULL_LIVE). demotion_pin raises ValueError for any other stage_entered. Dwell 0 now applies only to known stages that have no dwell key. New refusal control covers 'Paper', 'paper', 'PAPER ', 'OFF', 'RETIRED' and ''; its mutant is the old dwell_key-in-REGISTER fallback. I removed 'OFF' from the dwell-zero test, and STAGES has its own test.\n\nMAJOR 3 (key shape), fixed on the r1b side. LR 8.3 says 'margin 0.10 relative' and register row 2 says 'the margin of noworse_metrics', so the noworse margin is one key. promo.gate.vs_champion.noworse_metrics is now registered as a single key, RISES and waivable (NOWORSE_MARGIN_KEY), matching what r1a reads. Membership remains one key per metric, promo.gate.vs_champion.noworse_metrics.<metric>, as an ORDERED row with order (REQUIRED,) and waivable. Waiving or removing a member is LOOSEN and adding one is TIGHTEN, which is register row 9. New controls:\n- The member rows and the single margin row, including the case where tightening the margin classes the policy as TIGHTEN.\n- A cross-slice control: every documen"
+    },
+    {
+     "label": "rereview:p16:r1:p16-direction-pin-r1b",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-6",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-7",
      "worktree_exists": true
     }
    ],
    "branches_on_origin": {
     "claude/p16-demotion-kernel-r1c": "20de751bb6823d32dd4beba27aa62187d28d8905",
-    "claude/p16-direction-pin-r1b": "c81d534dcdd9aa2219b9abb72eeb7f40b5b9b0e9",
+    "claude/p16-direction-pin-r1b": "3822e2a941c7b3c17ab50da7692a2ac93c883960",
     "claude/p16-lane": "8e709fbb4537e9b49193ec1258cde959422e87a1",
     "claude/p16-verdict-kernel-r1a": "2967f9d3085131aa85e6fb8c4ee253d50d1bd73c"
    },
@@ -2392,10 +2427,18 @@
      "state": "DONE"
     },
     {
+     "findings": [
+      "MAJOR: The receiver read builds a second read loan in Source.latest/install. Root has already delivered a protection query loan over the same two hooks. The two loans have opposite install policies, and the bridge the design names (query_read) is not the delivered ABI. Root told Claude not to author a competing financial authority.",
+      "MAJOR: The COMPLETION work leaves out the execution loan and the work-cut-writer cross-binding of the STATE precedent it cites. Nothing on the Writer side proves the FULL runs on the runtime's retained job for this exact work. Root's binding asks for 'a retained WRITE with the original write budget and physical worker retirement'.",
+      "MAJOR: Obligations that a genuine read discovers are thrown away. When the read does not verify, E2 derives new effects such as PROTECT_FILL for an unrecorded venue fill, INCIDENT, ADOPT or CHECK_EXCESS. The design turns these into result DATA that the service explicitly ignores. Nothing durable or visible records that the venue disagrees with the risk journal, and S9 reports only its generic JOIN_REQUIR",
+      "MINOR: Checking the read against the head order alone can discharge a RELEASE debt whose own released quantity the head contradicts. The rule in 2.4, that one head read verifies every earlier observation of K, does not hold for debts that carry a reservation release.",
+      "MINOR: 'Once-only construction' of the receiver is per instance, not per runtime, so the receiver's authority is simply possession of the runtime. The once-per-binding stage then goes to whichever caller opens it first.",
+      "MINOR: The single replay verifier does not explicitly keep Stage 1's audit-anchor refusals, even though _primary_effect_completions 'stops verifying' and check_primary_effect_completion becomes private. Dropping them would weaken S1's refusals of a tampered completion audit.",
+      "MINOR: ABI refinement (a) says complete_primary_effect reads 'after protect_primary for a PROTECT_FILL debt'. That conflicts with Root's binding answer if protect_primary is awaited from inside the completion task, which holds PAPER admission."
+     ],
      "label": "challenge1:1",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4743f86f-4b8-2",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "NEEDS_CHANGES"
     },
     {
      "findings": [
@@ -2415,9 +2458,24 @@
      "verdict": "NEEDS_CHANGES"
     },
     {
+     "findings": [
+      "BLOCKING: The identity custody that answers c1 MAJOR cannot work. Section 4.2(iv) requires `evidence.result.outcome is read.outcome` and `evidence.result.snapshot is read.snapshot`, and it builds the evidence with the field mapping of tools.py:933-941. That mapping re-wraps the read as `VenueResult(result.outcome, result.snapshot)`, and the VenueResult constructor always replaces both members with copies. S",
+      "BLOCKING: No positive exists for S3-S6 at 04e, and the S1 producer plan is mis-specified. P1 and P2 depend on 'profile latency 0', but latency is not configurable: every venue write overwrites it with the measured RTT, there is no zero fallback, and each operation runs at one frozen clock instant. So `accept` always leaves a submitted order NEW, and REJECTED or EXPIRED can only come from `_execute` in a LAT",
+      "MAJOR: The design completes nothing that is reachable today. The only genuine debt is an ACKED/0 VERIFY_ORDER, and a genuine QUERY does verify it with zero effects, but only by changing durable E2 fields. That is exactly alternative J (a durable order change, which needs a `_source` installer), and the design rejects J for a reason that holds only for terminal orders. Root is asked to approve (E), whose ",
+      "MAJOR: The receiver issuer creates a new trader.risk -> trader.sys dependency hidden in sys.modules. `_complete_native_paper_receiver_issuer()` would live in native_paper.py and look up trader.sys.service.paper_primary_effects by name. The design claims this 'keeps AR-P-04 intact', but the current rule says a dynamic lookup is still a dependency and forbids hiding a forbidden higher-package edge in sys.m",
+      "MAJOR: The no-install accounting is stricter than the existing accounting contract and can turn a durable completion into a runtime retirement. Section 5.1 requires `self._root is before` after return, with `_digest`, `_source` and the machine identical. The existing accounting compares only the five sub-root identities and carries the latest clock and market sub-roots forward. A legitimate clock or mark",
+      "MINOR: The new names collide with the existing PRIMARY completion vocabulary in paper_financial_source.py, and so does the census placement. A Source method named `_retire_primary_completion` already retires submit observation completions, and `_run_economic` calls it. `_PrimaryCompletion` and `_PRIMARY_COMPLETIONS` also exist and are in `_ECONOMIC_HOLDERS`. The design adds `_PrimaryCompletionPending`, `",
+      "MINOR: The verifier and the read arm do not use the exact existing contracts. (a) Step 2.3(4) names only the `_EVIDENCE` canonical round trip. The existing validator also binds the evidence to `note_payload(dispatch.key, evidence)['evidence']`. (b) ClassifiedOutcome has no 'reason' field; the text is `rule`, and http_status, exchange_code, retry_after_s and native_code must also be fixed. (c) The new Sou",
+      "MINOR: The build slices cannot be integrated in the order given. In S2, the enumerator and the idempotence lookup trust only `_verified_completions`, and the design says they raise UNVERIFIED for any unindexed completion row. That index is filled only by `verify_primary_completion` from `_consume`, and the `_consume` branch arrives only in S3. So between S2 and S3, any committed completion row makes `pri"
+     ],
      "label": "challenge1:3",
+     "state": "DONE",
+     "verdict": "NEEDS_CHANGES"
+    },
+    {
+     "label": "revise2",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4743f86f-4b8-4",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4743f86f-4b8-5",
      "worktree_exists": true
     }
    ],
@@ -2913,10 +2971,18 @@
      "verdict": "FINDINGS"
     },
     {
+     "blockers": [
+      "Docker x86 focused legs A/B on tests/architecture and tests/unit/brain/test_scores.py were not run (not allowed in this task); they need a detached worktree with a receipt.",
+      "The real-journal owner tests (fcntl) are unrun on the Windows host; they need a Linux leg."
+     ],
+     "branch": "claude/p09-score-weight-books-r1b",
+     "head_sha": "2e1348b51c98c3af45ed924715ad5b27bb722784",
+     "host_tests": "Import origin checked: trader resolves inside worktree wf_d02b348a-16c-4. Windows host run of tests/unit/brain/test_scores.py, test_scoring.py, test_weights.py and test_calibration.py: 121 passed, 2 skipped. The 2 skips are the real-journal owner tests behind importorskip('fcntl'); they did not run on the host. That count includes the parametrized control/mutant test, which runs every control with its named mutant. ruff check, ruff format --check and mypy on both files: clean. tests/architecture on the host under heavy concurrent laptop load: 1273 passed, 4 failed, 131 errors. Every one of these is environmental and none mentions scores.py. The 131 errors are all PermissionError [WinError 5] on the basetemp directory. The failures are ModuleNotFoundError fcntl (x3) and one 60 s subprocess TimeoutExpired in test_ctl_risk_scope. That run left an untracked tmpoq5ch7x0/intent.json (risk-scope test temp dir) in the worktree; I removed it before the pre-gate. This is HOST evidence only (lesson 80).",
      "label": "fix:p09:r1:p09-score-weight-books-r1b",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-4",
-     "worktree_exists": true
+     "pregate": "GREEN (static) on clean tree 2e1348b51, base 8e709fbb4 (merge-base 8e709fbb4), 2 changed .py files. An earlier attempt was RED only because the leftover test temp dir made the tree unclean. Affected set printed: tests/architecture and tests/unit/brain/test_scores.py. Docker focused leg NOT run, per instructions: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/brain/test_scores.py, plus leg B.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "All three MAJOR findings are fixed in one commit, 2e1348b51, pushed fast-forward from a598af339. The fixes reuse the predecessor's uncommitted work in wf_44d42c90-935-8 (same base, a598af3). I checked it against the real contracts, added a kinds guard, and reran everything.\n\n(1) Pool member: weight-snapshot members are now prediction-driven.\n- Cause: the reviewer measured that the newest labelled cell, not the current forecasting cell, becomes the member, so pool.py refuses with POOL_WEIGHT_CELL_UNAVAILABLE.\n- Fix: the new _seen() adds, for both horizons, the cell of every FORECASTER FORECAST prediction with as_of_exch_ms <= as_of_ms. Its call's cli_version is parsed with the same grammar as pool.py, and target_version is TARGET_VERSION. _chains orders cells by newest cycle, so the current cell is a member even without labels. Such a cell has n_eff 0, takes the successor prior from its predecessor, and gets a calibration map from calibrate_cell with no rows. SCORE records are still emitted only for labelled cells.\n- Control member-is-the-forecasting-brain: a model-a to model-b switch inside the last 4h horizon, and a first day with no labels. Both are fed through pool.py's real _snapshots and _forecasts (source exec'd without the journal import) for 3600 and 14400, and the forecasting voter is accepted. Mutant: the FORECAST status filter is inverted.\n\n(2) w_clim rows come from the journaled PoolRecord.\n- Fix: _pool_row now takes the brains' part of the cycle's PoolRecord: sum"
     },
     {
      "blockers": [
@@ -2941,6 +3007,12 @@
      "label": "rereview:p09:r1:p09-discussion-material-r1d",
      "state": "DONE",
      "verdict": "CLEAN"
+    },
+    {
+     "label": "rereview:p09:r1:p09-score-weight-books-r1b",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-7",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
@@ -3024,9 +3096,36 @@
      "verdict": "FINDINGS"
     },
     {
+     "blockers": [
+      "Focused legs A and B have NOT run. Required: all 11 pre-gate paths, from a dedicated detached frozen worktree at 068af6d7f, through _wf/claude-85437152/run_with_receipt.py. Until then the real-Writer receiver test, its 10 hostile-row cases, rollback, idempotence and the 9 existing affected tests are UNRUN (lesson 80). The Windows host cannot import trader.store (fcntl, measured) and Docker was out of scope.",
+      "Before the receiver test is trusted, its untested real-Writer assumptions must be measured on Linux: DROP/CREATE TRIGGER inside a paper.db FULL rolls back cleanly; paper._sync is unaffected by the aborted forged rows; the _active_case teardown does not re-enumerate after the final UNVERIFIED rows.",
+      "The positive completion path stays UNQUALIFIED until Root decides VERIFY_ORDER and PROTECT_FILL (design blockers 1-2). Every real debt from the original STREAM producer includes VERIFY_ORDER, so no real debt can complete under the product rule.",
+      "No real-Writer CANCELED or filled PRIMARY reception exists in the reused rig. Producing one needs producer or fixture work outside the released file scope."
+     ],
+     "head_sha": "068af6d7f2bf95856a541e90602cf1da5a7828f7",
+     "host_tests": "On the plain host, the run fails at collection: PYTHONPATH=src pytest tests/unit/store/test_paper_primary_effect_completion.py gives exit 4, ModuleNotFoundError 'fcntl' at src/trader/store/writer_lock.py:68 (measured; trader.__file__ resolves to this worktree). As a DIAGNOSTIC that does not qualify the piece, I ran the pure tier with an out-of-tree import shim (scratchpad shim_run.py, which fakes fcntl/grp and os.O_* flags): 22 passed in 243 s. Lesson-81 mutants were run one at a time under the same shim on the pure tier, and the paper_risk.py bytes were restored and checked (sha256 e4413f7c43df86d3fbdd6347b737819fd35dcce95dc81354094cf99ae2bdeaa7). Each mutant turned RED: M1 remove audit-owner check gives 2 failed; M2 remove DUPLICATED check gives 1 failed; M3 remove head bound gives 1 failed; M4 codec accepts VERIFY_ORDER gives 1 failed; M5 remove audit payload join gives 1 failed. The real-Writer receiver test, including its 10 new hostile-row cases, is UNRUN: trader.store cannot be imported on Windows.",
      "label": "fix:r1",
+     "pregate": "GREEN (static) on clean HEAD 068af6d7f, base f82a49486. The printed affected set has 11 paths: tests/architecture, tests/unit/risk/test_paper_native_issuer.py, test_native_paper_fresh_bootstrap.py, test_native_paper_order_records.py, test_native_paper_primary_effect_receiver.py, test_native_paper_primary_observed.py, test_native_paper_system_journal.py, test_paper_configuration.py, test_paper_runtime.py, tests/unit/store/test_e4_paper.py, test_paper_primary_effect_completion.py. Its Docker focused legs A/B were not run, as instructed.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Round-1 fixes are on claude/p5-primary-receiver at 068af6d7f, pushed as a fast-forward from d485cd542. Handling of each finding:\n\n(1) MAJOR, replay weaker than write. Fixed. check_primary_effect_completion(row, debt, audit_anchor, audit_payload, *, head_sequence) now checks the exact typed audit owner tuple itself (_COMPLETION_AUDIT_OWNER = action, PAPER, paper.risk, paper.db, SYSTEM, None) and the debt-within-head bound. A new pure function, check_primary_effect_completions, adds the DUPLICATED check. _primary_effect_completions now only reads DATA and calls that one shared function, so the write and any later _consume replay make the same judgement. A row that does not re-verify always raises UNVERIFIED, because AuditIntegrityError and refusals are ValueErrors and are wrapped. It is never reported as refusal DATA.\n\n(2) MAJOR, the four enumerator guards had no tests. Fixed. DATA controls now cover each anchor column, a missing or non-tuple anchor, the head bound, the payload join, order, kind and duplicates, and mutants M1-M5 turned RED. The real-Writer test gains _hostile_rows: 10 cases, each in an aborted FULL, built with the original AuditLog.append_pending/outbox_pending. The cases are owner action, actor, component, book and risk_record_hash; audit payload mismatch; in-place outbox mutation (lesson 62: first prove the 'append-only row' refusal, then DROP the trigger, make a coherent payload/hash/id update and restore the exact captured definition); duplicate; non-debt p"
+    },
+    {
+     "label": "review1:r2",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_da9108ce-0f3-4",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_da9108ce-0f3-5",
+     "worktree_exists": true
+    },
+    {
+     "label": "review2:r2",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_da9108ce-0f3-6",
+     "worktree_exists": true
+    },
+    {
+     "label": "review3:r2",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_da9108ce-0f3-7",
      "worktree_exists": true
     }
    ],
@@ -3286,5 +3385,5 @@
   }
  },
  "ls_remote_exit": 0,
- "primary_receiver_branch_on_origin": "d485cd5420354be201e27078fbba9951e787bd4b"
+ "primary_receiver_branch_on_origin": "068af6d7f2bf95856a541e90602cf1da5a7828f7"
 }

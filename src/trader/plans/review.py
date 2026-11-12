@@ -282,6 +282,8 @@ class ReviewDue:
     interval_ns/max_per_day come from manage.review settings; timeout_ns from the
     real caller's response budget. The fixed 30m dedupe and 15m notice are OP17.
     A reserved uncertain call consumes quota and is never automatically repeated.
+    FAST_REVIEW is served before MANAGE: a MANAGE batch never takes the last daily units
+    while FIRST_FILL entries wait behind their own book's call in flight.
     """
 
     def __init__(
@@ -520,7 +522,20 @@ class ReviewDue:
             created_ns=now,
             deadline_ns=now + self._timeout_ns,
         )
-        if state.reserved_today >= self._max_per_day:
+        # FAST_REVIEW before MANAGE (OP17, CallBudget order): a MANAGE batch never takes the
+        # units still needed by FIRST_FILL entries waiting behind their own book's call in flight.
+        held = (
+            0
+            if batch.purpose is ReviewPurpose.FAST_REVIEW
+            else len(
+                {
+                    s.position.book
+                    for s in slots
+                    if s.position.book in occupied and ReviewWake.FIRST_FILL in s.wakes
+                }
+            )
+        )
+        if state.reserved_today + held >= self._max_per_day:
             return self._miss(state, batch, "REVIEW_QUOTA"), None
         state = replace(
             state,
@@ -534,12 +549,16 @@ class ReviewDue:
         return state, batch
 
     async def run_once(self, producer: ReviewProducer, sink: ReviewSink) -> ReviewBatch | None:
-        """Reserve one book batch, call outside the queue lock, persist then deliver."""
+        """Drain the intake outbox, reserve one book batch, call outside the lock, then deliver.
+
+        The outbox is drained before the reservation: a stuck intake stops the run before any
+        quota is spent or wake cleared, so every reservation is prepared in its own run.
+        """
+        await self.drain(sink)
         async with self._lock:
             state, expected, now = self._load()
             state, batch = self._begin(state, now)
             self._save(state, expected, now)
-        await self.drain(sink)
         if batch is None:
             return None
         try:

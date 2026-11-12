@@ -4,8 +4,9 @@ Synthetic cases with known answers; every oracle is spelled here with fractions.
 with the product helpers. The M§37 golden (Sharpe up, return up, drawdown far up: no promotion),
 CC3 (a better mean with 3% gap losses of -6R: the CVaR veto), a policy with any key missing or of
 another type (SYS.POLICY_INCOMPLETE, nothing promoted), the approval switch, the five no-worse
-members (REQUIRED grades the veto, NOT_REQUIRED gives a NOT_APPLIED row marked waived), the waiver
-of the paired primary, the veto boundary at exactly the margin for every metric and both signs of
+members (REQUIRED grades the veto, NOT_REQUIRED gives a NOT_APPLIED row marked waived), the paired
+primary that refuses the waiver (the M§37 superiority proof: a challenger only no worse than the
+champion is held), the veto boundary at exactly the margin for every metric and both signs of
 the champion's value, the paired primary's strict bound, e-BH against its thresholds (60, 30, 20
 for three e-values at level 0.05), its cap and refusals, inadmissible and pre-demotion evidence
 rows, the loss-event hold, and a static scan of the module's imports and names.
@@ -335,6 +336,9 @@ def test_each_missing_key_is_policy_incomplete_and_nothing_is_built(missing: str
         ("promo.gate.vs_champion.min_improvement", D("Infinity")),
         ("promo.gate.vs_champion.min_improvement", "REQUIRED"),
         ("promo.gate.vs_champion.min_improvement", "not_required"),
+        # the paired primary is the M§37 superiority proof: it is never waived
+        ("promo.gate.vs_champion.min_improvement", "NOT_REQUIRED"),
+        ("promo.gate.vs_champion.min_improvement", None),
         ("promo.tail_q", D(0)),
         ("promo.tail_q", D(1)),
         ("promo.tail_q", 0.05),
@@ -376,8 +380,11 @@ def test_a_policy_built_directly_is_held_to_the_same_checks() -> None:
     with pytest.raises(PromoGateError) as improvement:
         replace(_policy(), min_improvement=bad)
     assert _refusal(improvement) == ("SYS.POLICY_INCOMPLETE", KEY_MIN_IMPROVEMENT)
-    # None is the waiver of the paired primary, never a missing number
-    assert replace(_policy(), min_improvement=None).min_improvement is None
+    # the paired primary has no waiver: None is a missing number, refused like any other value
+    missing: Any = None
+    with pytest.raises(PromoGateError) as absent:
+        replace(_policy(), min_improvement=missing)
+    assert _refusal(absent) == ("SYS.POLICY_INCOMPLETE", KEY_MIN_IMPROVEMENT)
 
 
 def test_the_verdict_refuses_anything_that_is_not_a_built_policy() -> None:
@@ -470,29 +477,40 @@ def test_every_member_waived_leaves_the_paired_primary_and_e_bh_to_decide() -> N
     assert (short.verdict, short.failed) == (Verdict.HOLD, (Criterion.PAIRED_PRIMARY,))
 
 
-def test_a_waived_minimum_improvement_records_the_paired_primary_as_waived() -> None:
-    """Mutant: ``_paired_row`` grades the lower bound whatever the policy says."""
-    failing = _case(paired_lcb=D("-0.5"))
-    assert promotion_verdict(_policy(), failing).failed == (Criterion.PAIRED_PRIMARY,)
-
-    policy = _policy(**{KEY_MIN_IMPROVEMENT: WAIVED})
-    assert policy.min_improvement is None
-    waived = promotion_verdict(policy, failing)
-    assert (waived.verdict, waived.failed) == (Verdict.PROMOTE, ())
-    assert waived.waived == (Criterion.PAIRED_PRIMARY,)
-    row = _row(waived, Criterion.PAIRED_PRIMARY)
-    assert (row.outcome, row.observed, row.bound, row.waived) == (
-        RowOutcome.NOT_APPLIED,
-        D("-0.5"),
-        None,
-        True,
-    )
-    # without a champion the waiver is still recorded; a malformed lower bound is still refused
-    alone = promotion_verdict(policy, _case(champion=None, paired_lcb=None))
-    assert alone.waived == (Criterion.PAIRED_PRIMARY,)
+def test_the_paired_primary_cannot_be_waived_and_a_merely_no_worse_challenger_is_held() -> None:
+    """M§37: "the Challenger must prove superiority before replacing the Champion" (LR-24 b). The
+    reader refuses ``NOT_REQUIRED`` on ``min_improvement`` with ``SYS.POLICY_INCOMPLETE`` naming
+    the key, alone or with every member waived, so no policy skips the paired primary, and a
+    challenger equal to the champion (no improvement) is held on that graded row. Fails on
+    0eaf35fba, whose ``_policy_criterion`` read the waiver as None and whose ``_paired_row`` then
+    made the row NOT_APPLIED (PROMOTE with every member waived too). Mutants: ``min_improvement``
+    read with a waivable reader and the field typed ``Decimal | None`` (the refusal half turns
+    RED); the paired-primary row made NOT_APPLIED whatever the policy says (the HOLD half)."""
     with pytest.raises(PromoGateError) as error:
-        promotion_verdict(policy, _case(paired_lcb=0.5))
-    assert error.value.code is GateRefusal.INPUT
+        _policy(**{KEY_MIN_IMPROVEMENT: WAIVED})
+    assert _refusal(error) == ("SYS.POLICY_INCOMPLETE", KEY_MIN_IMPROVEMENT)
+    every_waiver = {**dict.fromkeys(NOWORSE_MEMBER_KEYS, WAIVED), KEY_MIN_IMPROVEMENT: WAIVED}
+    with pytest.raises(PromoGateError) as everything:
+        _policy(**every_waiver)
+    assert _refusal(everything) == ("SYS.POLICY_INCOMPLETE", KEY_MIN_IMPROVEMENT)
+
+    equal = _case(paired_lcb=D(0))
+    members_waived = _policy(**dict.fromkeys(NOWORSE_MEMBER_KEYS, WAIVED))
+    for policy in (_policy(), members_waived):
+        verdict = promotion_verdict(policy, equal)
+        assert (verdict.verdict, verdict.code) == (Verdict.HOLD, VerdictCode.CRITERIA_FAILED)
+        assert verdict.failed == (Criterion.PAIRED_PRIMARY,)
+        assert Criterion.PAIRED_PRIMARY not in verdict.waived
+        row = _row(verdict, Criterion.PAIRED_PRIMARY)
+        assert (row.outcome, row.observed, row.bound, row.waived) == (
+            RowOutcome.FAILED,
+            D(0),
+            D(0),
+            False,
+        )
+    # the same challenger proving superiority by one step above the minimum is promoted
+    better = promotion_verdict(members_waived, _case(paired_lcb=STEP))
+    assert (better.verdict, better.failed) == (Verdict.PROMOTE, ())
 
 
 @pytest.mark.parametrize(

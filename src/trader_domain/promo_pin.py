@@ -43,6 +43,13 @@ tests hold them equal to what ``promo_gate`` and ``promo_criteria`` read.
     pinned value; its type is still fixed (exactly ``bool``);
   - the margin of ``noworse_metrics`` is a number, not a criterion: it cannot be waived (row 2
     orders it by its value); its members carry the waiver (row 9);
+  - ``promo.gate.vs_champion.min_improvement`` is the paired primary, the M§37 superiority proof
+    ("the Challenger must prove superiority before replacing the Champion"; LR-24: "PROMOTE only
+    if ... (b)"). It cannot be waived: its row is a plain FALLS row, not waivable, so
+    ``NOT_REQUIRED`` on it is refused with ``WaiverNotPermittedError``, exactly as ``promo_gate``
+    reads it (a finite ``Decimal`` only). A waived paired primary would let a challenger that is
+    only no worse than the champion replace it. A waivable reading needs an owner decision
+    recorded in ``docs/spec/readme-answers.md`` first;
   - ``promo.demote.drawdown.action`` is ONE key for a trigger with two thresholds (8.5:
     ``drawdown.soft_fraction`` 0.08 and ``.hard_fraction`` 0.15, action "one rung; PAPER"). The
     key is the action at the soft threshold (template ONE_RUNG). A breach of the hard threshold
@@ -52,7 +59,8 @@ tests hold them equal to what ``promo_gate`` and ``promo_criteria`` read.
   any change (fail-safe, LR-32); a criterion that becomes ``NOT_REQUIRED`` or is removed (``None``)
   is LOOSEN and the reverse is TIGHTEN (waived and removed are equally loose). Only the criteria
   of LR-25 may carry the waiver: the sample-size items (``min_trades``, ``min_days``,
-  ``min_distinct_regimes``), the no-worse margin and every key that is not a gate criterion
+  ``min_distinct_regimes``), the no-worse margin, the paired primary's ``min_improvement``
+  (M§37, above) and every key that is not a gate criterion
   (``promo.ci_level``, the evaluation interval, dwell, cooldown, demotion and allocation keys)
   refuse it with ``WaiverNotPermittedError`` (floor-protected items cannot be waived).
 * ``classify_policy_change(old, new)``: BOOTSTRAP when there is no old policy, else NEUTRAL,
@@ -271,7 +279,9 @@ def _build_register() -> dict[str, RegisterRow]:
         rows[f"promo.gate.{gate}.min_days"] = _FALLS
         rows[f"promo.gate.{gate}.min_distinct_regimes"] = _FALLS
         rows[f"promo.gate.{gate}.min_expectancy_lcb_R"] = _FALLS_CRITERION
-    rows["promo.gate.vs_champion.min_improvement"] = _FALLS_CRITERION
+    # The paired primary is the M§37 superiority proof (LR-24 b): never waived, as promo_gate
+    # reads it (exactly a finite Decimal).
+    rows["promo.gate.vs_champion.min_improvement"] = _FALLS
     # Register row 2: LOOSEN when the value rises.
     for gate in _GATES:
         rows[f"promo.gate.{gate}.max_drawdown_fraction"] = _RISES_CRITERION

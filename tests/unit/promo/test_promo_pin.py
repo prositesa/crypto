@@ -103,10 +103,12 @@ FALLS_PLAIN = (
     *(f"promo.gate.{g}.min_distinct_regimes" for g in GATES),
     "promo.demote.exec_incidents.window_days",
     "promo.retire.window_days",
+    # the paired primary is the M§37 superiority proof (LR-24 b): a number that is never waived,
+    # as promo_gate reads it
+    "promo.gate.vs_champion.min_improvement",
 )
 FALLS_CRITERIA = (
     *(f"promo.gate.{g}.min_expectancy_lcb_R" for g in GATES),
-    "promo.gate.vs_champion.min_improvement",
     "promo.gate.lab_to_paper.require.oos_expectancy_lcb_R",
     "promo.gate.lab_to_paper.require.wf_positive_window_fraction",
     "promo.gate.lab_to_paper.require.wf_degradation_ratio",
@@ -729,6 +731,7 @@ def test_a_pin_needs_the_cooldown_and_dwell_of_its_own_policy() -> None:
         ("promo.gate.paper_to_shadow.min_trades", NOT_REQUIRED, "not permitted"),
         ("promo.tail_q", NOT_REQUIRED, "not permitted"),
         ("promo.gate.vs_champion.noworse_metrics", NOT_REQUIRED, "not permitted"),
+        ("promo.gate.vs_champion.min_improvement", NOT_REQUIRED, "not permitted"),
     ],
 )
 def test_an_invalid_pinned_value_is_refused_at_demote_and_never_stored(
@@ -989,9 +992,12 @@ def test_the_register_and_the_gate_read_the_same_vs_champion_keys_with_one_spell
 
 @pytest.mark.parametrize("key", POLICY_KEYS)
 def test_the_pin_accepts_exactly_the_values_the_gate_reads(key: str) -> None:
-    """The value domain of the pin equals the gate's typed reader, waivers included. Fails on
-    3822e2a94 (the int count and the bool switch refused by the pin, the margin's waiver accepted
-    by it). Mutants: ``VALUE_KINDS`` typing the count WHOLE; the margin row waivable again."""
+    """The value domain of the pin equals the gate's typed reader, waivers included: the
+    ``NOT_REQUIRED`` probe is accepted by both only on a member and refused by both on the margin
+    and on ``min_improvement``. Fails on 3822e2a94 (the int count and the bool switch refused by
+    the pin, the margin's waiver accepted by it). Mutants: ``VALUE_KINDS`` typing the count WHOLE;
+    the margin row waivable again; the ``min_improvement`` row waivable in the pin only, or its
+    waiver read by the gate only."""
     probes = (GATE_VALUES[key], *PROBES)
     verdicts = {
         repr(value): (_pin_accepts(key, value), _gate_accepts(key, value)) for value in probes
@@ -1000,6 +1006,41 @@ def test_the_pin_accepts_exactly_the_values_the_gate_reads(key: str) -> None:
     accepted = [name for name, (pin, _) in verdicts.items() if pin]
     assert repr(GATE_VALUES[key]) in accepted
     assert len(accepted) < len(verdicts)
+
+
+IMPROVEMENT_KEY: Final = "promo.gate.vs_champion.min_improvement"
+
+
+def test_the_paired_primary_refuses_the_waiver_in_the_pin_and_in_the_gate() -> None:
+    """M§37 ("the Challenger must prove superiority before replacing the Champion"; LR-24 b): the
+    pin and the gate both refuse ``NOT_REQUIRED`` on ``min_improvement``, the gate naming the key,
+    so no policy, classified change or pin carries a waived paired primary. Fails on 0eaf35fba,
+    whose register row was waivable and whose gate read the waiver as None (both accepted it).
+    Mutants: the row built from ``_FALLS_CRITERION`` again (the pin half turns RED); ``promo_gate``
+    reading the key with a waivable reader (the gate half)."""
+    row = REGISTER[IMPROVEMENT_KEY]
+    assert (row.loosen_when, row.waivable) == (LoosenWhen.FALLS, False)
+    assert _pin_accepts(IMPROVEMENT_KEY, NOT_REQUIRED) is False
+    assert _gate_accepts(IMPROVEMENT_KEY, NOT_REQUIRED) is False
+    # the valid number is accepted by both, so the refusal belongs to the waiver alone
+    assert _pin_accepts(IMPROVEMENT_KEY, Decimal(0)) is True
+    assert _gate_accepts(IMPROVEMENT_KEY, Decimal(0)) is True
+    with pytest.raises(WaiverNotPermittedError, match="not permitted"):
+        direction(IMPROVEMENT_KEY, Decimal(0), NOT_REQUIRED)
+    with pytest.raises(PromoGateError) as error:
+        policy_from_values({**GATE_VALUES, IMPROVEMENT_KEY: NOT_REQUIRED})
+    assert (error.value.code.value, error.value.key) == ("SYS.POLICY_INCOMPLETE", IMPROVEMENT_KEY)
+
+    values = _typed_policy()
+    waived = {**values, IMPROVEMENT_KEY: NOT_REQUIRED}
+    with pytest.raises(WaiverNotPermittedError):
+        classify_policy_change(values, waived)
+    with pytest.raises(WaiverNotPermittedError):
+        demotion_pin("P1", waived, 0, "PAPER")
+    # a lower minimum stays an ordinary LOOSEN of the number ("falls includes more negative")
+    lowered = {**values, IMPROVEMENT_KEY: Decimal("-0.01")}
+    assert classify_policy_change(values, lowered) is PolicyChange.LOOSEN
+    assert policy_from_values(lowered).min_improvement == Decimal("-0.01")
 
 
 def _criteria_refuses_waiver(gate: Gate, key: str) -> bool:

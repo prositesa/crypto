@@ -8,11 +8,17 @@ mutants are "the AAD without the last-flag" and "the nonce reused" (a recording 
 nonce it has already been given). Two independent guards against reordering (the index in the
 nonce and in the AAD) are mutated together (lesson 46).
 
-The key scheme is P17 AMENDMENT 3 FN32 (si-design C18, verb backup.public_key): the file is sealed
+The recipient is P17 AMENDMENT 3 FN32 (si-design C18, verb backup.public_key): the file is sealed
 to sbox's X25519 public key and carries the sealing side's 32-byte ephemeral public key right
 after the 64-byte header. Most controls bind a fixed AESGCM key so that the framing alone (the
-prefix in every AAD) is what refuses a changed ephemeral key; one control runs the documented
-X25519 + HKDF-SHA256 derivation end to end with fixed, public test keys.
+prefix in every AAD) is what refuses a changed ephemeral key; one control runs the PROPOSED
+X25519 + HKDF-SHA256 derivation (module docstring, pending the FN32/SI owner) end to end with
+fixed, public test keys. That derivation lives only in this test and pins no product code.
+
+A refusal is raised outside the foreign AEAD handler (no __context__), and the refusing frame
+holds no partly opened plaintext. Opening walks the records by offset: a corrupt first record
+under a hostile chunk_bytes = 1 costs one AEAD call and one record, which tracemalloc measures
+against the len / 17 objects the eager slicing of round 2 made before its first refusal.
 """
 
 import ast
@@ -20,6 +26,7 @@ import dataclasses
 import importlib.util
 import struct
 import sys
+import tracemalloc
 from collections.abc import Callable
 from functools import partial
 from pathlib import Path
@@ -57,6 +64,10 @@ _HEADER = 64
 _PREFIX = _HEADER + 32
 _MIB4 = 4 * 1024 * 1024
 _MARKER = b"payload-marker-must-never-leak"
+# A hostile header with chunk_bytes = 1 over this many 17-byte records: one live object per
+# record would trace at least _HOSTILE_RECORDS * 17 bytes (557 056); the lazy walk holds one.
+_HOSTILE_RECORDS = 2**15
+_LAZY_TRACED_BOUND = 64 * 1024
 
 Control = Callable[[ModuleType], None]
 Edits = tuple[tuple[str, str], ...]
@@ -104,6 +115,41 @@ class BytearrayAead:
         return bytearray(self._inner.decrypt(nonce, data, associated_data))
 
 
+class CountingAead:
+    """Real AESGCM that counts decrypt calls and records the traced memory at the first one."""
+
+    def __init__(self, key: bytes) -> None:
+        self._inner = AESGCM(key)
+        self.decrypts = 0
+        self.traced_at_first: int | None = None
+
+    def encrypt(self, nonce: bytes, data: bytes, associated_data: bytes, /) -> bytes:
+        return self._inner.encrypt(nonce, data, associated_data)
+
+    def decrypt(self, nonce: bytes, data: bytes, associated_data: bytes, /) -> bytes:
+        self.decrypts += 1
+        if self.traced_at_first is None:
+            self.traced_at_first = tracemalloc.get_traced_memory()[0]
+        return self._inner.decrypt(nonce, data, associated_data)
+
+
+class TurncoatAead:
+    """Real AESGCM that returns the genuine plaintext of chunk ``lie_at`` as a bytearray."""
+
+    def __init__(self, key: bytes, lie_at: int) -> None:
+        self._inner = AESGCM(key)
+        self._lie_at = lie_at
+
+    def encrypt(self, nonce: bytes, data: bytes, associated_data: bytes, /) -> bytes:
+        return self._inner.encrypt(nonce, data, associated_data)
+
+    def decrypt(self, nonce: bytes, data: bytes, associated_data: bytes, /) -> bytes | bytearray:
+        chunk = self._inner.decrypt(nonce, data, associated_data)
+        if int.from_bytes(nonce, "big") == self._lie_at:
+            return bytearray(chunk)
+        return chunk
+
+
 def _header(m: ModuleType, **overrides: Any) -> Any:
     fields: dict[str, Any] = {
         "key_id": _KEY_ID,
@@ -139,13 +185,37 @@ def _open(m: ModuleType, blob: bytes) -> bytes:
     return payload
 
 
-def _code(m: ModuleType, call: Callable[[], object]) -> str:
+def _error(m: ModuleType, call: Callable[[], object]) -> Any:
     with pytest.raises(m.BackupContainerError) as caught:
         call()
     error = caught.value
     assert type(error) is m.BackupContainerError
     assert error.args == (error.code.value,)
-    return str(error.code.value)
+    return error
+
+
+def _code(m: ModuleType, call: Callable[[], object]) -> str:
+    return str(_error(m, call).code.value)
+
+
+def _plaintext_in_refusing_frame(
+    m: ModuleType, error: BaseException, pieces: frozenset[bytes]
+) -> list[str]:
+    """The names of open_container's locals that still hold a plaintext piece when it refused."""
+    frames = []
+    trace = error.__traceback__
+    while trace is not None:
+        if trace.tb_frame.f_code is m.open_container.__code__:
+            frames.append(trace.tb_frame)
+        trace = trace.tb_next
+    assert len(frames) == 1
+    held: list[str] = []
+    for name, value in frames[0].f_locals.items():
+        items = list(value) if type(value) in {list, tuple} else [value]
+        held.extend(
+            name for item in items if type(item) in {bytes, bytearray} and bytes(item) in pieces
+        )
+    return sorted(held)
 
 
 def _refuse(m: ModuleType, blob: object, *, key: bytes = _KEY, key_id: object = _KEY_ID) -> str:
@@ -158,7 +228,7 @@ def _record(blob: bytes, index: int) -> bytes:
 
 
 def _file_key(shared_secret: bytes, salt: bytes) -> bytes:
-    """The documented derivation: HKDF-SHA256 over the X25519 shared secret with the salt."""
+    """The PROPOSED derivation (pending the FN32/SI owner); test-local, it pins no product code."""
     return HKDF(algorithm=hashes.SHA256(), length=32, salt=salt, info=_HKDF_INFO).derive(
         shared_secret
     )
@@ -218,9 +288,58 @@ def wrong_key_is_a_closed_auth_failure(m: ModuleType) -> None:
         m.open_container(blob, AESGCM(_OTHER_KEY), key_id=_KEY_ID)
     error = caught.value
     assert error.args == ("AUTH_FAILED",)
+    # Raised outside the foreign AEAD handler: no foreign exception as cause OR context.
     assert error.__cause__ is None
-    assert error.__suppress_context__ is True
+    assert error.__context__ is None
     assert _MARKER.decode("ascii") not in repr(error) + str(error)
+
+
+def refusals_drop_partly_opened_plaintext(m: ModuleType) -> None:
+    """A refusal after some chunks opened leaves none of their plaintext in the refusing frame."""
+    payload = _payload(3 * _CHUNK + 2)
+    pieces = frozenset(payload[start : start + _CHUNK] for start in range(0, len(payload), _CHUNK))
+    assert len(pieces) == 4
+    blob = _seal(m, payload)
+    tampered = bytearray(blob)
+    tampered[-1] ^= 0x01
+    counting = CountingAead(_KEY)
+    auth = _error(m, partial(m.open_container, bytes(tampered), counting, key_id=_KEY_ID))
+    assert auth.code.value == "AUTH_FAILED"
+    assert counting.decrypts == 4
+    assert _plaintext_in_refusing_frame(m, auth, pieces) == []
+    turncoat = TurncoatAead(_KEY, lie_at=2)
+    contract = _error(m, partial(m.open_container, blob, turncoat, key_id=_KEY_ID))
+    assert contract.code.value == "AEAD_CONTRACT"
+    assert _plaintext_in_refusing_frame(m, contract, pieces) == []
+
+
+def hostile_chunk_bytes_cost_one_record(m: ModuleType) -> None:
+    """chunk_bytes = 1 from the unauthenticated header: a corrupt first record is refused after
+    one AEAD call, before the rest of the body is sliced into records."""
+    stride = 1 + _TAG
+    prefix = m.encode_prefix(_header(m, chunk_bytes=1), _EPHEMERAL)
+    blob = prefix + bytes(stride * _HOSTILE_RECORDS)
+    aead = CountingAead(_KEY)
+    refusal: BaseException | None = None
+    started = not tracemalloc.is_tracing()
+    if started:
+        tracemalloc.start()
+    try:
+        # Only the call itself is traced: no pytest machinery between the two readings.
+        before = tracemalloc.get_traced_memory()[0]
+        try:
+            m.open_container(blob, aead, key_id=_KEY_ID)
+        except m.BackupContainerError as error:
+            refusal = error
+    finally:
+        if started:
+            tracemalloc.stop()
+    assert refusal is not None
+    assert type(refusal) is m.BackupContainerError
+    assert refusal.args == ("AUTH_FAILED",)
+    assert aead.decrypts == 1
+    assert aead.traced_at_first is not None
+    assert aead.traced_at_first - before < _LAZY_TRACED_BOUND
 
 
 def foreign_key_id_refused(m: ModuleType) -> None:
@@ -431,6 +550,8 @@ _CONTROLS: tuple[Control, ...] = (
     nonces_are_never_reused,
     reorder_refused,
     wrong_key_is_a_closed_auth_failure,
+    refusals_drop_partly_opened_plaintext,
+    hostile_chunk_bytes_cost_one_record,
     foreign_key_id_refused,
     header_change_refused,
     ephemeral_key_change_refused,
@@ -450,7 +571,20 @@ _AAD_RETURN = (
 )
 _AAD_PREFIX = "    return prefix_bytes + _INDEX.pack("
 _NONCE_RETURN = 'return _index(index).to_bytes(NONCE_BYTES, "big")'
-_AUTH_RAISE = "raise BackupContainerError(ContainerCode.AUTH_FAILED) from None"
+_HANDLER_SENTINEL = "traceback.\n            chunk = _REFUSED\n"
+_IN_HANDLER = "traceback.\n            "
+_AUTH_RAISE = "raise BackupContainerError(ContainerCode.AUTH_FAILED)"
+_AUTH_DROP = "            chunks.clear()\n            " + _AUTH_RAISE + "\n"
+_CONTRACT_RAISE = "            raise BackupContainerError(ContainerCode.AEAD_CONTRACT)\n"
+_CONTRACT_DROP = "            chunks.clear()\n            chunk = _REFUSED\n"
+_RECORD_SLICE = "        record = data[start : start + stride]\n"
+_CHUNKS_START = "    chunks: list[bytes] = []\n"
+_EAGER_RECORDS = (
+    "    eager = tuple(\n"
+    "        data[s : s + stride] for s in range(PREFIX_BYTES, len(data), stride)\n"
+    "    )\n"
+)
+_TAIL_CHECK = "    if body_bytes - (count - 1) * stride < TAG_BYTES:\n"
 _NATIVE = "    return type(value) is bytes and len(value) == size\n"
 _U16 = "    return type(value) is int and 0 <= value < _U16_LIMIT\n"
 _CHUNK_SIZE = "    return type(value) is int and 1 <= value <= MAX_CHUNK_BYTES\n"
@@ -465,7 +599,16 @@ _OPEN_CONTRACT = "if type(chunk) is not bytes or len(chunk) != len(record) - TAG
 _MUTANTS: tuple[tuple[Edits, Control], ...] = (
     ((("count = max(1, ", "count = max(0, "),), round_trip_at_chunk_edges),
     (
-        (("    stride = chunk_bytes + TAG_BYTES\n", "    stride = chunk_bytes + TAG_BYTES + 1\n"),),
+        (
+            (
+                "    stride = header.chunk_bytes + TAG_BYTES\n",
+                "    stride = header.chunk_bytes + TAG_BYTES + 1\n",
+            ),
+        ),
+        round_trip_at_chunk_edges,
+    ),
+    (
+        (("    count = -(-body_bytes // stride)\n", "    count = body_bytes // stride\n"),),
         round_trip_at_chunk_edges,
     ),
     # open_container takes the ephemeral key from the file into the AAD and skips it in the body.
@@ -479,7 +622,11 @@ _MUTANTS: tuple[tuple[Edits, Control], ...] = (
         round_trip_at_chunk_edges,
     ),
     (
-        (("_records(data[PREFIX_BYTES:], ", "_records(data[HEADER_BYTES:], "),),
+        (("start = PREFIX_BYTES + index * stride", "start = HEADER_BYTES + index * stride"),),
+        round_trip_at_chunk_edges,
+    ),
+    (
+        (("_record_count(len(data) - PREFIX_BYTES, ", "_record_count(len(data) - HEADER_BYTES, "),),
         round_trip_at_chunk_edges,
     ),
     # Plan mutant 1: the AAD without the last-flag.
@@ -506,11 +653,40 @@ _MUTANTS: tuple[tuple[Edits, Control], ...] = (
         ),
         reorder_refused,
     ),
-    (((_AUTH_RAISE, "raise"),), wrong_key_is_a_closed_auth_failure),
-    (((_AUTH_RAISE, "continue"),), wrong_key_is_a_closed_auth_failure),
+    # Round 3: the refusal raised back INSIDE the foreign handler (the round-2 form, with and
+    # without "from None") keeps the AEAD exception as __context__.
     (
-        (("ContainerCode.AUTH_FAILED) from None", "ContainerCode.AUTH_FAILED)"),),
+        ((_HANDLER_SENTINEL, _IN_HANDLER + _AUTH_RAISE + " from None\n"),),
         wrong_key_is_a_closed_auth_failure,
+    ),
+    (((_HANDLER_SENTINEL, _IN_HANDLER + _AUTH_RAISE + "\n"),), wrong_key_is_a_closed_auth_failure),
+    (((_HANDLER_SENTINEL, _IN_HANDLER + "raise\n"),), wrong_key_is_a_closed_auth_failure),
+    (((_HANDLER_SENTINEL, _IN_HANDLER + "continue\n"),), wrong_key_is_a_closed_auth_failure),
+    (
+        ((_AUTH_DROP, _AUTH_DROP.removesuffix("\n") + " from KeyError()\n"),),
+        wrong_key_is_a_closed_auth_failure,
+    ),
+    (
+        (("        if chunk is _REFUSED:\n", _FIELD_IF_FALSE),),
+        wrong_key_is_a_closed_auth_failure,
+    ),
+    # Round 3: the refusing frame keeps the partly opened chunks, or the lying AEAD's plaintext.
+    (
+        ((_AUTH_DROP, "            " + _AUTH_RAISE + "\n"),),
+        refusals_drop_partly_opened_plaintext,
+    ),
+    (((_CONTRACT_DROP, "            chunk = _REFUSED\n"),), refusals_drop_partly_opened_plaintext),
+    (
+        (("            chunk = _REFUSED\n" + _CONTRACT_RAISE, _CONTRACT_RAISE),),
+        refusals_drop_partly_opened_plaintext,
+    ),
+    # Round 3: the round-2 eager slicing restored: every record sliced before the first decrypt.
+    (
+        (
+            (_CHUNKS_START, _CHUNKS_START + _EAGER_RECORDS),
+            (_RECORD_SLICE, "        record = eager[index]\n"),
+        ),
+        hostile_chunk_bytes_cost_one_record,
     ),
     ((("    if header.key_id != key_id:\n", _IF_FALSE),), foreign_key_id_refused),
     (
@@ -532,15 +708,15 @@ _MUTANTS: tuple[tuple[Edits, Control], ...] = (
         x25519_recipient_scheme_round_trips,
     ),
     (
-        (("    if len(records[-1]) < TAG_BYTES:\n", _IF_FALSE),),
+        ((_TAIL_CHECK, _IF_FALSE),),
         short_tail_and_trailing_bytes_refused,
     ),
-    ((("    if len(body) < TAG_BYTES:\n", _IF_FALSE),), short_tail_and_trailing_bytes_refused),
+    ((("    if body_bytes < TAG_BYTES:\n", _IF_FALSE),), short_tail_and_trailing_bytes_refused),
     (
         (
             (
-                "        raise BackupContainerError(ContainerCode.TRUNCATED)\n    return records\n",
-                "        records = records[:-1]\n    return records\n",
+                "        raise BackupContainerError(ContainerCode.TRUNCATED)\n    return count\n",
+                "        count -= 1\n    return count\n",
             ),
         ),
         short_tail_and_trailing_bytes_refused,

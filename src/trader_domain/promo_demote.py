@@ -75,11 +75,38 @@ class DemotionTrigger(StrEnum):
 
 
 class DemotionAction(StrEnum):
-    """What a demotion does, from the mildest to the strictest: NONE < THROTTLE < OFF."""
+    """What a demotion does, from the mildest to the strictest: NONE < THROTTLE < OFF.
+
+    ``<``, ``<=``, ``>``, ``>=`` (and so ``max``, ``min``, ``sorted``) follow that strictness
+    order, not the alphabetical order of the text values (where "OFF" < "THROTTLE"). Ordering an
+    action against anything that is not a ``DemotionAction`` is a ``TypeError``: a bare text has
+    no strictness. Equality and hashing stay those of the text value.
+    """
 
     NONE = "NONE"
     THROTTLE = "THROTTLE"
     OFF = "OFF"
+
+    def _rank_pair(self, other: object) -> tuple[int, int]:
+        if type(other) is not DemotionAction:
+            raise TypeError("a DemotionAction is ordered only against a DemotionAction")
+        return _ACTION_RANK[self], _ACTION_RANK[other]
+
+    def __lt__(self, other: str) -> bool:
+        mine, theirs = self._rank_pair(other)
+        return mine < theirs
+
+    def __le__(self, other: str) -> bool:
+        mine, theirs = self._rank_pair(other)
+        return mine <= theirs
+
+    def __gt__(self, other: str) -> bool:
+        mine, theirs = self._rank_pair(other)
+        return mine > theirs
+
+    def __ge__(self, other: str) -> bool:
+        mine, theirs = self._rank_pair(other)
+        return mine >= theirs
 
 
 _ACTION_RANK: Final = MappingProxyType(

@@ -5,6 +5,7 @@ that turns it RED. The expected actions are written out here from plan 5.9, neve
 the product's own table.
 """
 
+import operator
 from dataclasses import replace
 from itertools import combinations
 from typing import Any, Final
@@ -90,6 +91,47 @@ def test_the_trigger_and_action_sets_are_closed_and_ordered() -> None:
     assert strictest([]) is DemotionAction.NONE
     mixed = [DemotionAction.THROTTLE, DemotionAction.OFF, DemotionAction.NONE]
     assert strictest(mixed) is DemotionAction.OFF
+
+
+def test_the_native_ordering_of_actions_is_the_strictness_order() -> None:
+    """Mutant: the four ordering overrides of ``DemotionAction`` removed (text order returns).
+
+    Under the text order "OFF" < "THROTTLE", so ``max`` picks THROTTLE over OFF: the milder one.
+    """
+    none, throttle, off = DemotionAction.NONE, DemotionAction.THROTTLE, DemotionAction.OFF
+    assert max(throttle, off) is off
+    assert max(off, throttle) is off
+    assert min(throttle, off) is throttle
+    assert sorted([off, none, throttle]) == [none, throttle, off]
+    assert sorted(DemotionAction) == [none, throttle, off]
+    for low in DemotionAction:
+        for high in DemotionAction:
+            below = RANK[low] < RANK[high]
+            same = RANK[low] == RANK[high]
+            assert (low < high) is below
+            assert (low <= high) is (below or same)
+            assert (low > high) is (not below and not same)
+            assert (low >= high) is (not below)
+            assert (low == high) is same
+    assert max(DemotionAction, key=action_rank) is max(DemotionAction)
+    assert off == "OFF"
+    assert hash(off) == hash("OFF")
+
+
+@pytest.mark.parametrize("index", range(4))
+def test_ordering_an_action_against_a_bare_text_is_refused(index: int) -> None:
+    """Mutant: ``_rank_pair`` falls back to the text comparison for a value that is no action.
+
+    "THROTTLE" > "OFF" as text, so a silent fallback would again rank THROTTLE above OFF.
+    """
+    compare = (
+        lambda: DemotionAction.THROTTLE > "OFF",
+        lambda: DemotionAction.OFF < "THROTTLE",
+        lambda: operator.gt("THROTTLE", DemotionAction.OFF),
+        lambda: max("THROTTLE", DemotionAction.OFF),
+    )[index]
+    with pytest.raises(TypeError, match=r"ordered only against a DemotionAction"):
+        compare()
 
 
 def test_nothing_fired_is_none() -> None:

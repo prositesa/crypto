@@ -197,16 +197,35 @@ MUTANT_UTC_CREDIT_BETWEEN_BOOTS = (
 """An invented credit: the UTC distance between two boots' starts taken as proven time."""
 MUTANT_CREDIT_ANY_BOOT = (("    if alive_boot != previous.boot_id:\n        return entries\n", ""),)
 """A heartbeat credited to the newest start whatever its boot."""
-MUTANT_HEARTBEAT_BEFORE_START_ACCEPTED = (
+STALE_HEARTBEAT_LINES = "    if alive_mono < previous.start_mono_ns:\n        return entries\n"
+CREDIT_STORE_LINE = (
+    '    return (*entries[:-1], previous.model_copy(update={"last_alive_mono_ns": alive_mono}))\n'
+)
+MUTANT_STALE_HEARTBEAT_REFUSED = (
     (
+        STALE_HEARTBEAT_LINES,
         (
             "    if alive_mono < previous.start_mono_ns:\n"
             "        raise CrashLogError(\"the heartbeat of the newest start's boot lies before"
             ' that start")\n'
         ),
-        "",
     ),
 )
+"""The r4 slice rule back: an earlier run's heartbeat of the newest start's boot is refused."""
+MUTANT_STALE_HEARTBEAT_STORED = ((STALE_HEARTBEAT_LINES, ""),)
+"""An earlier run's heartbeat stored as it is on the newest start of its boot."""
+MUTANT_STALE_HEARTBEAT_CLAMPED = (
+    (STALE_HEARTBEAT_LINES, ""),
+    (
+        CREDIT_STORE_LINE,
+        (
+            "    credit = max(alive_mono, previous.start_mono_ns)\n"
+            "    return (*entries[:-1],"
+            ' previous.model_copy(update={"last_alive_mono_ns": credit}))\n'
+        ),
+    ),
+)
+"""An earlier run's heartbeat stored raised to the newest start of its boot: a credit of nothing."""
 MUTANT_NEWEST_OF_ANOTHER_BOOT_COUNTED = (
     (
         (
@@ -246,7 +265,9 @@ MUTANTS = {
     "credit_dropped": MUTANT_CREDIT_DROPPED,
     "utc_credit_between_boots": MUTANT_UTC_CREDIT_BETWEEN_BOOTS,
     "credit_any_boot": MUTANT_CREDIT_ANY_BOOT,
-    "heartbeat_before_start_accepted": MUTANT_HEARTBEAT_BEFORE_START_ACCEPTED,
+    "stale_heartbeat_refused": MUTANT_STALE_HEARTBEAT_REFUSED,
+    "stale_heartbeat_stored": MUTANT_STALE_HEARTBEAT_STORED,
+    "stale_heartbeat_clamped": MUTANT_STALE_HEARTBEAT_CLAMPED,
     "newest_of_another_boot_counted": MUTANT_NEWEST_OF_ANOTHER_BOOT_COUNTED,
     "newest_aged_by_utc": MUTANT_NEWEST_AGED_BY_UTC,
     "no_slew_margin": MUTANT_NO_SLEW_MARGIN,
@@ -949,37 +970,70 @@ def _control_a_crash_an_hour_back_by_a_fast_clock(module: ModuleType) -> None:
     assert count == 2, f"counted {count} crashes"
 
 
-def _control_a_heartbeat_before_its_start_is_refused(module: ModuleType) -> None:
-    log = module.append_start(
-        None, boot_id=BOOT_A, start_utc_ns=T0, start_mono_ns=10 * S, **NO_ALIVE
-    )
-    with pytest.raises(module.CrashLogError, match="lies before that start"):
-        module.append_start(
+STALE_ALIVE_MONO_NS = STEP_NS + STEP_NS // 2
+"""The last heartbeat of A's first run, which starts at STEP_NS; every later run of A dies first."""
+
+
+def _control_an_earlier_run_s_heartbeat_in_a_crash_loop_of_one_boot(module: ModuleType) -> None:
+    """A's first run heartbeats until 15 s and dies; three more runs die before their first one.
+
+    ``alive.json`` keeps (A, 15 s), so from the third start on it lies before the newest start.
+    """
+    log: Any = None
+    for k in range(4):
+        log = module.append_start(
             log,
             boot_id=BOOT_A,
-            start_utc_ns=T0 + S,
-            start_mono_ns=11 * S,
-            alive_boot_id=BOOT_A,
-            alive_mono_ns=10 * S - 1,
+            start_utc_ns=T0 + k * STEP_NS,
+            start_mono_ns=STEP_NS + k * STEP_NS,
+            alive_boot_id=None if k == 0 else BOOT_A,
+            alive_mono_ns=None if k == 0 else STALE_ALIVE_MONO_NS,
         )
-    with pytest.raises(module.CrashLogError, match="lies before that start"):
-        module.append_start(
-            log,
-            boot_id=BOOT_B,
-            start_utc_ns=T0 + S,
-            start_mono_ns=S,
-            alive_boot_id=BOOT_A,
-            alive_mono_ns=10 * S - 1,
-        )
-    credited = module.append_start(
+    starts = [item.start_mono_ns for item in log.entries]
+    assert starts == [STEP_NS * (k + 1) for k in range(4)], starts
+    stored = [item.last_alive_mono_ns for item in log.entries]
+    assert stored == [None] * 4, f"stored a credit {stored}"
+    # every start after the first followed an unclean run of A, all within the hour
+    count = module.crashes_in_hour(
+        log, boot_id=BOOT_A, now_utc_ns=T0 + 3 * STEP_NS + S, now_mono_ns=4 * STEP_NS + S
+    )
+    assert count == 3, f"counted {count} crashes"
+
+
+def _control_an_earlier_run_s_heartbeat_after_a_power_cut(module: ModuleType) -> None:
+    """A's first run heartbeats until 15 s and dies; its second records its start at 20 s and the
+    power fails before its first heartbeat. B's first start reads (A, 15 s) from ``alive.json``.
+    """
+    log = module.append_start(
+        None, boot_id=BOOT_A, start_utc_ns=T0, start_mono_ns=STEP_NS, **NO_ALIVE
+    )
+    log = module.append_start(
+        log,
+        boot_id=BOOT_A,
+        start_utc_ns=T0 + STEP_NS,
+        start_mono_ns=2 * STEP_NS,
+        alive_boot_id=BOOT_A,
+        alive_mono_ns=STALE_ALIVE_MONO_NS,
+    )
+    first = T0 + DAY_NS
+    log = module.append_start(
         log,
         boot_id=BOOT_B,
-        start_utc_ns=T0 + S,
-        start_mono_ns=S,
+        start_utc_ns=first,
+        start_mono_ns=BOOT_MONO_NS,
         alive_boot_id=BOOT_A,
-        alive_mono_ns=10 * S,
+        alive_mono_ns=STALE_ALIVE_MONO_NS,
     )
-    assert credited.entries[0].last_alive_mono_ns == 10 * S
+    boots = [item.boot_id for item in log.entries]
+    assert boots == [BOOT_A, BOOT_A, BOOT_B], boots
+    stored = [item.last_alive_mono_ns for item in log.entries]
+    assert stored == [None] * 3, f"stored a credit {stored}"
+    # A's second start (A's first run was unclean) and B's start (so was A's second); nothing
+    # proves A ran past its second start, so that start is at most as old as B's
+    count = module.crashes_in_hour(
+        log, boot_id=BOOT_B, now_utc_ns=first + S, now_mono_ns=BOOT_MONO_NS + S
+    )
+    assert count == 2, f"counted {count} crashes"
 
 
 def test_clean_restarts_are_not_crashes() -> None:
@@ -1210,16 +1264,44 @@ def test_mutant_without_the_slew_margin_turns_the_fast_clock_control_red(
         _control_a_crash_an_hour_back_by_a_fast_clock(module)
 
 
-def test_a_heartbeat_of_the_newest_start_s_boot_before_that_start_is_refused() -> None:
-    _control_a_heartbeat_before_its_start_is_refused(crash_log)
+def test_an_earlier_run_s_heartbeat_never_stops_a_crash_loop_of_one_boot_being_recorded() -> None:
+    _control_an_earlier_run_s_heartbeat_in_a_crash_loop_of_one_boot(crash_log)
 
 
-def test_mutant_accepting_a_heartbeat_before_its_start_turns_its_control_red(
+def test_mutant_refusing_an_earlier_run_s_heartbeat_turns_the_one_boot_control_red(
     mutant: Callable[[str], ModuleType],
 ) -> None:
-    module = mutant("heartbeat_before_start_accepted")
-    with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
-        _control_a_heartbeat_before_its_start_is_refused(module)
+    module = mutant("stale_heartbeat_refused")
+    with pytest.raises(module.CrashLogError, match="lies before that start"):
+        _control_an_earlier_run_s_heartbeat_in_a_crash_loop_of_one_boot(module)
+
+
+def test_the_first_start_after_a_power_cut_before_a_heartbeat_is_recorded_uncredited() -> None:
+    _control_an_earlier_run_s_heartbeat_after_a_power_cut(crash_log)
+
+
+def test_mutant_refusing_an_earlier_run_s_heartbeat_turns_the_power_cut_control_red(
+    mutant: Callable[[str], ModuleType],
+) -> None:
+    module = mutant("stale_heartbeat_refused")
+    with pytest.raises(module.CrashLogError, match="lies before that start"):
+        _control_an_earlier_run_s_heartbeat_after_a_power_cut(module)
+
+
+def test_mutant_storing_an_earlier_run_s_heartbeat_turns_the_power_cut_control_red(
+    mutant: Callable[[str], ModuleType],
+) -> None:
+    module = mutant("stale_heartbeat_stored")
+    with pytest.raises(module.CrashLogError, match="breaks the log order"):
+        _control_an_earlier_run_s_heartbeat_after_a_power_cut(module)
+
+
+def test_mutant_clamping_an_earlier_run_s_heartbeat_turns_the_power_cut_control_red(
+    mutant: Callable[[str], ModuleType],
+) -> None:
+    module = mutant("stale_heartbeat_clamped")
+    with pytest.raises(AssertionError, match="stored a credit"):
+        _control_an_earlier_run_s_heartbeat_after_a_power_cut(module)
 
 
 @pytest.mark.parametrize("name", sorted(MUTANTS))
@@ -1343,16 +1425,18 @@ def test_starts_and_clean_stops_are_stored_and_read_back(tmp_path: Path) -> None
         recorder.record_start(boot_id=BOOT_B, start_utc_ns=T0, start_mono_ns=2, **NO_ALIVE)
     with pytest.raises(CrashLogError, match="breaks the log order"):
         recorder.record_start(boot_id=BOOT_A, start_utc_ns=T0 + 2 * S, start_mono_ns=2, **NO_ALIVE)
-    with pytest.raises(CrashLogError, match="lies before that start"):
-        recorder.record_start(
-            boot_id=BOOT_C,
-            start_utc_ns=T0 + 2 * S,
-            start_mono_ns=1,
-            alive_boot_id=BOOT_B,
-            alive_mono_ns=0,
-        )
     assert read_crash_log(directory, owner_uid=owner) == second
-    assert (directory / CRASHES_JSON_NAME).read_bytes() == second.to_bytes()
+    # B's run ended before its first heartbeat: alive.json still holds an older stamp of B
+    third = recorder.record_start(
+        boot_id=BOOT_C,
+        start_utc_ns=T0 + 2 * S,
+        start_mono_ns=1,
+        alive_boot_id=BOOT_B,
+        alive_mono_ns=0,
+    )
+    assert third == log_of(*second.entries, entry(T0 + 2 * S, boot=BOOT_C, mono=1, clean=False))
+    assert read_crash_log(directory, owner_uid=owner) == third
+    assert (directory / CRASHES_JSON_NAME).read_bytes() == third.to_bytes()
     assert names(directory) == [CRASHES_JSON_NAME]
     recorder.close()
 

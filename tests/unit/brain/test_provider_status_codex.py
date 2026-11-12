@@ -6,11 +6,12 @@ and K02 CAPTURED, S11 CAPTURED, S12 SYNTHETIC), read here straight from the fixt
 ``input.stdout_lines`` joined with a newline after each line, as ``cli_fixtures.load`` joins
 them. The status fixtures carry the captured STANDARD ERROR line of ``codex login status`` as the
 status text (their ``derivation``; O2: exit 0 signed in, exit 1 signed out). A Codex version
-other than the pin wins over any sign-in and leaves that sign-in UNKNOWN, an unreadable status
-text is CLI_ERROR (Error), never a guessed sign-in, and every report carries the account, tree
-digest and time it was given.
+other than the pin wins over any sign-in and leaves that sign-in UNKNOWN, an unreadable or
+conflicting status text is CLI_ERROR (Error), never a guessed sign-in, and every report carries
+the account, tree digest and time it was given.
 
-Each control and one mutant of ``status.py`` that turns it RED (lessons 46 and 81):
+Each control and one mutant of ``status.py`` (or, where named, of the L0 parser it binds) that
+turns it RED (lessons 46 and 81):
 
 * fixture texts: a fixture line or exit code edited (the controls below would then test
   another input);
@@ -19,7 +20,9 @@ Each control and one mutant of ``status.py`` that turns it RED (lessons 46 and 8
 * another version wins: the status text read despite a refused version (K01 then shows
   signed in);
 * unknown status: an unknown status taken as signed in (``signed_in=True`` when the parser
-  says UNKNOWN);
+  says UNKNOWN); its two conflicting-line cases (both state lines, in either order) also go RED
+  under the old first-match-wins branch of ``brain_cli.parse_codex_login_status`` (both then
+  show signed in), since ``status.py`` adds no parsing of its own;
 * status not run: a status not run parsed as an empty text (CLI_ERROR instead of no reason);
 * not installed: the missing tree digest not refused (the wire then raises), the unreadable
   version judged after the missing tree (no reason instead of CLI_ERROR), or a version text of
@@ -148,6 +151,9 @@ def test_another_codex_version_wins_over_any_sign_in(status: str | None) -> None
         # The state line must be a whole line: a longer line that only contains it is unknown.
         f"note: {SIGNED_IN_LINE} maybe\n",
         f"note: {SIGNED_OUT_LINE} maybe\n",
+        # Two conflicting state lines are UNKNOWN, whichever comes first.
+        f"{SIGNED_IN_LINE}\n{SIGNED_OUT_LINE}\n",
+        f"{SIGNED_OUT_LINE}\n{SIGNED_IN_LINE}\n",
     ],
 )
 def test_an_unknown_status_is_an_error_never_a_guessed_sign_in(text: str) -> None:

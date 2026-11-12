@@ -1111,9 +1111,19 @@
      "verdict": "CLEAN"
     },
     {
+     "findings": [
+      "MINOR: POST_EXIT_MARK_MAX_LAG_NS = 15 min is a new policy value. It does not come from the plan: OP18 and LE2 name only the 1 h/4 h/24 h windows. Once the bound exists, the new order check is redundant, because any marks inside the bound are already in order (15 min is under the 3 h gap). The order check only changes which refusal message appears.",
+      "MINOR: _check_times refuses protection_verified_ns earlier than the fill, but accepts it later than the final exit. A verification that only happened after the position was closed is mapped to an entry_to_stop_window_ms longer than the trade itself. There is also no check that the ManageState belongs to the same profile, for example that the stop in force is consistent with the profile.",
+      "MINOR: Not caused by this diff. In the required host command, test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service and test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier fail with AssertionError 'trader.labdata'. They fail because the trader.labdata frontier is missing from the P5/P10 contract sets. The diff changes neither pyproject, tests/architecture nor src/tr"
+     ],
      "label": "rereview:p11:r3:p11-training-record-r3c",
+     "state": "DONE",
+     "verdict": "CLEAN"
+    },
+    {
+     "label": "integrate:p11:r3",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-31",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-32",
      "worktree_exists": true
     }
    ],
@@ -2276,10 +2286,15 @@
      "verdict": "FINDINGS"
     },
     {
+     "findings": [
+      "MAJOR: FeedPlanDiff.is_empty is not tested for an unsubscribe-only diff, which is exactly the 'close the last order/position' case of the plan. I ran a mutant that patches is_empty to `not self.subscribe` (it ignores unsubscribe), and all 61 tests still PASS. test_closing_the_last_position_unsubscribes_its_streams and test_full_lifecycle_open_then_close check the unsubscribe tuple but never `not diff.is_",
+      "MINOR: No test covers the direct-construction validation in FeedPlanRefusal.__post_init__ beyond the size check. I ran a mutant that drops its tuple, symbol, and sorted/unique checks (keeping only max_symbols and the size check), and all 61 tests still PASS. FeedPlan has a parametrized refusal test for these checks; FeedPlanRefusal does not.",
+      "MINOR: plan_diff returns subscribe and unsubscribe with no stated order of application. With MAX_SYMBOLS_CEILING=450, one plan fills the 900-stream connection. Moving between two disjoint large plans by subscribing before unsubscribing would briefly carry more than 900 streams, which the module's own docstring says closes the connection (code 4). The kernel only proves that each plan is within the cap, n",
+      "MINOR: test_symbol_rule_matches_domain_symbol_and_stream_name_rule restates the domain Symbol rule by hand (`upper`, non-empty, length) instead of calling the real exchange_models Symbol validator. Its printable/whitespace checks are covered only because the \\w rule happens to imply them. The stream_names side is the real function, as required."
+     ],
      "label": "review:p13:r2:p13-feed-plan-r2a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-14",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "FINDINGS"
     },
     {
      "blockers": [
@@ -2313,6 +2328,12 @@
      "label": "rereview:p13:r2:p13-paper-evidence-r2c",
      "state": "DONE",
      "verdict": "CLEAN"
+    },
+    {
+     "label": "fix:p13:r2:p13-feed-plan-r2a",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-18",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
@@ -2896,16 +2917,27 @@
      "worktree_exists": true
     },
     {
+     "blockers": [],
+     "branch": "claude/p14-learn-admission-r3b",
+     "head_sha": "1c6fe5a4962c33756106b2a42260a232929a0d25",
+     "host_tests": "Windows host only, so this is HOST evidence (lesson 80). The import origin is inside the worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_741a4312-39c-30\\src\\trader\\__init__.py). Running tests/unit/learn/test_learn_admission.py, test_learn_static.py and test_learn_rollback.py gave 220 passed. ruff check, ruff format and mypy on both changed files are clean.",
      "label": "fix:p14:r3:p14-learn-admission-r3b",
+     "pregate": "GREEN (static) on the clean committed HEAD 1c6fe5a49 with --base 698d2050823acb8c3a2d45e8355f033f547e23ff. Affected set: tests/architecture and tests/unit/learn/test_learn_admission.py. Not run, as instructed: the focused Docker leg it prints, `run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/learn/test_learn_admission.py`, run from a dedicated detached worktree (lesson 73).",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Both MAJOR findings were valid and both are fixed.\n\nFinding 1 (EPISODES_BELOW_FLOOR / LM07). Measured with the real producer: `verdict(study(), estimate_share=0.6)` gives passed=False, refusals=(N_EFF_BELOW_FLOOR,), min_obs=200, n_eff=120. A small-edge study (d=0.05) gives refusals=(NO_DISCOVERY,), log_e 0.7499 against threshold 2.9957. So the old ESTIMATE case, the old NO_DISCOVERY case and the old LM07 mutant were only RED on forged StudyVerdicts. Changes:\n- `_study` now raises ValueError for an inconsistent verdict in three cases:\n  - min_obs differs from `gate.s1_min_obs` × (2 if estimate_share is None or above 1/2, else 1);\n  - the claim (n_eff is None or n_eff < min_obs) disagrees with N_EFF_BELOW_FLOOR being in its refusals. A refused verdict with a genuine low n_eff stays consistent;\n  - discovered disagrees with quantize(log_e) >= quantize(log_threshold). This is the same comparison the producer uses (`EbEProcess.crossed`), and `log_threshold` is computed with the same LEARN_CTX `ln`.\n- Episodes are now the verdict's n_eff, and `AdmissionVerdict.episodes` is a Decimal ≥ 0.\n- The ESTIMATE, unknown-share, NO_DISCOVERY and study_not_passed cases now use real producer verdicts (`verdict(study(days=2))` for study_not_passed). The `admit` helper takes the matching gate:\n  - at twice the floor (s1_min_obs=60, floor 120 = n_eff): admitted;\n  - one above (61, floor 122): refused (STUDY_NOT_PASSED, EPISODES_BELOW_FLOOR).\n- The named-mutant test now asserts that the mutant drop"
+    },
+    {
+     "label": "rereview:p14:r3:p14-learn-admission-r3b",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-30",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-31",
      "worktree_exists": true
     }
    ],
    "branches_on_origin": {
     "claude/p14-gate-properties-r2c": "7c1b73ba6db80bc34eebbff61edc51661d77f94b",
     "claude/p14-lane": "698d2050823acb8c3a2d45e8355f033f547e23ff",
-    "claude/p14-learn-admission-r3b": "e196be25480c664168ebaf4d2bacd0122b8bf0b4",
+    "claude/p14-learn-admission-r3b": "1c6fe5a4962c33756106b2a42260a232929a0d25",
     "claude/p14-learn-autopsy-r3c": "0bfc9525e80121f5e2d03c46345efe722caf5796",
     "claude/p14-learn-gate-s1-r1a": "c44ae42191e4cd23819205818d79aea97c52b03a",
     "claude/p14-learn-gate-s2-r2a": "48596f7b089fdb41623780e0e8e49fb8df1d8208",
@@ -3716,9 +3748,24 @@
      "verdict": "FINDINGS"
     },
     {
+     "host_tests": "HOST evidence only (Windows; lesson 80). The import origin was checked first: trader and trader_domain both import from the worktree's src. tests/unit/promo (gate, criteria and stage tests together): 563 passed in 17.00s. A combined run of tests/unit/promo plus tests/architecture gave 3 failed, 1837 passed, 131 errors (935s). I measured the cause on two of those tests: the 3 venue_static failures are ModuleNotFoundError 'fcntl', raised in src/trader/store/writer_lock.py:68 and src/trader_safebox/gate/server.py:44; the sampled test_risk_static setup error is PermissionError [WinError 5] on the pytest basetemp directory. Both are Windows-host limits in files outside this lane. All 7 changed files are promo_* modules or tests, and no architecture output mentions promo. Not every one of the 131 errors was inspected; the architecture leg needs the Linux legs.",
      "label": "integrate:p16:r2",
+     "lane_head": "6054e104a95561a7b06cfcf1c1b898387c8edec0",
+     "merged": [
+      "claude/p16-verdict-sign-r2a",
+      "claude/p16-gate-criteria-r2b",
+      "claude/p16-stage-ladder-r2c"
+     ],
+     "pregate": "GREEN (static) on clean HEAD 6054e104a, base 8e709fbb4 (merge-base with origin/main), 7 changed .py files. The first pre-gate attempt was RED for 'tree not clean' only: two transient empty tmp* directories left by the concurrent architecture host run, already gone when checked. The rerun on the clean tree was GREEN. Affected set it prints: tests/architecture, tests/unit/promo/test_promo_criteria.py, tests/unit/promo/test_promo_gate.py, tests/unit/promo/test_promo_stage.py. Docker focused leg NOT run (forbidden here): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/promo/test_promo_criteria.py tests/unit/promo/test_promo_gate.py tests/unit/promo/test_promo_stage.py (plus leg B).",
+     "pushed": true,
+     "skipped": [],
+     "state": "DONE",
+     "summary": "Lane claude/p16-lane was reset from origin at 8e709fbb4. Three slices were merged in order with ordinary --no-ff merges and no conflicts:\n- r2a: promo_gate verdict kernel with the drawdown sign fix\n- r2b: promo_criteria; it shares r2a's base commits c509529f0 and 2967f9d30\n- r2c: promo_stage\n\nThe lane now changes 7 files, all in the phase's own area (src/trader_domain/promo_{gate,criteria,stage}.py and tests/unit/promo/*), with no overlap with open_branch_files.txt. No fix commit was needed: the combined promo tests passed. The lane was pushed as a fast-forward (8e709fbb4..6054e104a), and origin/claude/p16-lane is verified at 6054e104a95561a7b06cfcf1c1b898387c8edec0.\n\nStill open:\n- Docker legs A and B on the affected set, from a detached worktree.\n- The Linux architecture legs.\n- The router legs.\n- The integrated review."
+    },
+    {
+     "label": "plan:p16:r3",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-19",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-20",
      "worktree_exists": true
     }
    ],
@@ -3727,7 +3774,7 @@
     "claude/p16-demotion-kernel-r1c": "20de751bb6823d32dd4beba27aa62187d28d8905",
     "claude/p16-direction-pin-r1b": "3822e2a941c7b3c17ab50da7692a2ac93c883960",
     "claude/p16-gate-criteria-r2b": "553b4923789e9fa88a720e484c60eca0c1bba338",
-    "claude/p16-lane": "8e709fbb4537e9b49193ec1258cde959422e87a1",
+    "claude/p16-lane": "6054e104a95561a7b06cfcf1c1b898387c8edec0",
     "claude/p16-stage-ladder-r2c": "33b3c2850b3d2e39c2ca032126d56ef3ff875eb7",
     "claude/p16-verdict-kernel-r1a": "2967f9d3085131aa85e6fb8c4ee253d50d1bd73c",
     "claude/p16-verdict-sign-r2a": "d6fdbfad938871b38cf3ffca013636bed044d387"
@@ -3735,7 +3782,7 @@
    "full_results": "results/p16.json",
    "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_7b7dfe27-168/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_ce09ce6c-75e/journal.jsonl",
    "lane_branch": "claude/p16-lane",
-   "lane_head_on_origin": "8e709fbb4537e9b49193ec1258cde959422e87a1",
+   "lane_head_on_origin": "6054e104a95561a7b06cfcf1c1b898387c8edec0",
    "workflow_run": "wf_ce09ce6c-75e",
    "workflow_runs": [
     "wf_7b7dfe27-168",
@@ -4836,9 +4883,24 @@
      "summary": "The single MAJOR finding asks for a run, not a code change: it is unrun Linux verification. Its fix, the focused leg A/B on Linux from a detached frozen worktree with a receipt, needs Docker or the router. Project rule 4 of this task forbids both to this agent, so I left the source unchanged. There is no new commit and no push; the branch stays at 0ef6875d8. I checked the finding's points that can be checked without Linux. Reading the code agrees there is no visible defect: the kill loop asserts operations % WRITES == 0 and checks survivors with check(). Without Linux, the 64-entry assertion of the crashes.json loop can only be argued statically. The runs that keep records are the initial complete run (4 starts), every (call, phase) point twice, the point (ops+1, pre) and 16 seeded extras. With k counted calls per record_start, the guaranteed points alone keep about 12k+8 starts. That is at least 64 once k is 5 or more, but k itself has not been measured, so the loop stays UNQUALIFIED until it runs on Linux. One host finding came up and is resolved: the 7 host setup errors came from this session's venv launcher being denied mkdir. With the system interpreter, the slice gives 21 passed and 15 skipped on the host. The 4 required mutants stand as follows. Both crash_log counting mutants pass their RED controls on the host. Both private_record mutants (reader_none_on_any_error, writer_in_place) have their RED controls only under linux_only, so they are still not shown RED."
     },
     {
+     "host_tests": "HOST evidence only (Windows; lesson 80). The import origin is proven inside the worktree. (1) The merged slices plus every importer of a changed module (tests/unit/sys/power without test_heartbeat.py, tests/unit/domain/test_resume_gap.py and test_resume_model.py): 262 passed, 22 skipped (POSIX-only skips), 0 failed. test_heartbeat.py cannot be collected on Windows (os.O_DIRECTORY is missing in the unchanged heartbeat.py), so I left it out. (2) tests/architecture, which is in the pre-gate affected set: 4 failed, 1404 passed in 2251.84s. The failed tests are test_import_contracts::test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror (CRLF vs LF bytes in the Windows checkout) and 3 cases of test_venue_static::test_a_binance_scoped_mapping_has_exactly_the_binance_segments (ModuleNotFoundError: fcntl). The same 4 tests fail the same way on the pre-merge lane base ed9db45f8: 4 failed, 14 passed. They are host-platform failures that already existed, not caused by the combination. Environment note: the venv Python was refused mkdir in the scratchpad (WinError 5, measured; still refused with the sandbox disabled) and its TMP resolves to the worktree. I therefore used basetemp dirs inside the worktree, deleted them afterwards and staged none of them. The tree is clean.",
      "label": "integrate:p19:r2",
+     "lane_head": "349c39a5499960e50b60d5a349f614f5f2f85575",
+     "merged": [
+      "claude/p19-alive-loop-r2a",
+      "claude/p19-resume-gap-r2c",
+      "claude/p19-on-battery-r2d"
+     ],
+     "pregate": "GREEN (static) at HEAD 349c39a54 with --base 8e709fbb4 (the merge-base with origin/main); 13 changed .py files. Affected focused set: tests/architecture, tests/unit/domain/test_resume_gap.py, tests/unit/domain/test_resume_model.py, tests/unit/sys/power/{test_alive,test_alive_kill,test_alive_loop,test_battery,test_outage,test_restart}.py. The Docker/receipt focused leg it prints was NOT run, as instructed: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A on those 9 paths.",
+     "pushed": true,
+     "skipped": [],
+     "state": "DONE",
+     "summary": "I merged all three Phase 19 round 2 slices into the lane with ordinary --no-ff merges and no conflicts: alive_loop (src/trader/sys/power/alive_loop.py), resume_gap (src/trader_domain/resume_gap.py plus additions to resume_model.py) and on_battery (src/trader/sys/power/battery.py), each with its tests. None of the changed files are on the forbidden or open-branch lists. The lane started at ed9db45f8 as expected. claude/p19-lane is already checked out in another worktree (wf_62d2dfa6-c5b-4), so I integrated on a local branch, p19-lane-r2-integ, and pushed HEAD:claude/p19-lane as a fast-forward (ed9db45f8..349c39a54, no force). No fix commits were needed: the combined slice tests pass on the host, and the only architecture failures are the same 4 Windows-platform failures (CRLF, fcntl) that also fail on the lane base. Still open: the pre-gate's x86 Docker focused leg and the router legs, which were not run here."
+    },
+    {
+     "label": "plan:p19:r3",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_62d2dfa6-c5b-15",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_62d2dfa6-c5b-16",
      "worktree_exists": true
     }
    ],
@@ -4847,7 +4909,7 @@
     "claude/p19-alive-record-r1a": "47f64ee2cca3b00f59df42437ca0de59249bd713",
     "claude/p19-crash-log-r2b": "0ef6875d81718470b12ec05d39f14461591c4d0d",
     "claude/p19-data-volume-anchor-r1c": "29d80a258d22344b931d8a2e182b3956fba1dd64",
-    "claude/p19-lane": "ed9db45f8b6b70339c65912ca7a9061150ab6f40",
+    "claude/p19-lane": "349c39a5499960e50b60d5a349f614f5f2f85575",
     "claude/p19-on-battery-r2d": "022c9180fb43921d58228653def0299d6bd3b471",
     "claude/p19-power-hardening": "dc3b7313bb4d0fee50af6747cd066cb03764e34c",
     "claude/p19-restart-classify-r1b": "c9c89432f045e7eb49157d8e0e9d9aad7e1eb0a8",
@@ -4856,7 +4918,7 @@
    "full_results": "results/p19.json",
    "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_d32bfd83-439/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_62d2dfa6-c5b/journal.jsonl",
    "lane_branch": "claude/p19-lane",
-   "lane_head_on_origin": "ed9db45f8b6b70339c65912ca7a9061150ab6f40",
+   "lane_head_on_origin": "349c39a5499960e50b60d5a349f614f5f2f85575",
    "workflow_run": "wf_62d2dfa6-c5b",
    "workflow_runs": [
     "wf_d32bfd83-439",
@@ -5212,6 +5274,7 @@
    "branches_on_origin": {
     "claude/p20-deploy-checklist-r1b": "6d8d1ae617ae3d9a7c893c7974abb68d85f4998c",
     "claude/p20-lane": "957ecff785be3b649b555c4b3354542eab73cf8d",
+    "claude/p20-ops-alerts-r2d": "80076f51a3477ed8ed3d95d20b1aab4ea389a3c0",
     "claude/p20-release-gates-r1a": "0e1ecf13f07c834e4f7eb4b476fb71d901647685",
     "claude/p20-release-status-r2b": "ea68d1d9be12c4e1c63516ec078ac96a440482c1",
     "claude/p20-routeros-static-r1d": "2d0ecb9c04fcabec6b6a1e688cbb200e1a4673c9",
@@ -6155,6 +6218,12 @@
      ],
      "state": "DONE",
      "status_summary": "Phase 8 is OPEN. It is not accepted and not complete. Lane head is d6028d2d3: round 1 added the Grok L0/L1 status report (1dcc33940, merged in c6f457683) and round 2 added the evidence report (089a3ea2b, merged in d6028d2d3). Both are HOST evidence only. Nothing is left that the lane can build now without a forbidden file, a capture, a router run or a user act. I measured each item on this tree.\n\n(1) Grok, B13 mutations. Two of the three already exist as tests:\n- env-forbidden leak: tests/unit/brain/test_specs_grok.py:132.\n- lockdown event ignored: the s09 attestd tool-event fixture is covered in tests/unit/brain/test_fixture_conformance.py:299-429, which asserts PROV.LOCKDOWN_VIOLATION / tool_use:attestd_tool_event.\n- quota string mapped to CLI_ERROR: this needs a captured Grok quota text. test_cli_parsers_grok.py:176 deliberately refuses an uncaptured one. PLAN.md:1489 says O2 captures settle this before classifiers are accepted.\n\n(2) Grok, the rest:\n- Runner wiring needs src/trader_harness/supervisor/runner.py, which is on open Codex branches.\n- The GROK_SPEC open items (sign-out command, signed-out CALL text, models) need captures.\n- The B10 tree pin needs a release image.\n- Sign-in and canary are the user's act.\n\n(3) Kimi:\n- Captures: .cache/brain-design/captures holds only agy, claude, codex, copilot and grok, and PLAN.md:1672 says D25 needs O2 Kimi captures.\n- Shared files: no spec row is possible because brain_specs.py is on open branches. A new providers/kimi package"
+    },
+    {
+     "label": "plan:p08:r1",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_25dda0cc-6b0-1",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
@@ -6163,13 +6232,14 @@
     "claude/p08-lane": "d6028d2d3e30d35e33f274b093a1cb6d5c0cb515"
    },
    "full_results": "results/p8.json",
-   "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_278db439-861/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_a4a8534d-aa7/journal.jsonl",
+   "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_278db439-861/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_a4a8534d-aa7/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_25dda0cc-6b0/journal.jsonl",
    "lane_branch": "claude/p08-lane",
    "lane_head_on_origin": "d6028d2d3e30d35e33f274b093a1cb6d5c0cb515",
-   "workflow_run": "wf_a4a8534d-aa7",
+   "workflow_run": "wf_25dda0cc-6b0",
    "workflow_runs": [
     "wf_278db439-861",
-    "wf_a4a8534d-aa7"
+    "wf_a4a8534d-aa7",
+    "wf_25dda0cc-6b0"
    ]
   },
   "p9": {

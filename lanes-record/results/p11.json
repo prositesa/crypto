@@ -1436,5 +1436,29 @@
    }
   ],
   "tests_rerun": "The import origin points into the worktree (src/trader/__init__.py). pytest on tests/integration/campaigns/test_crash_day_faults.py, tests/unit/position/test_campaign_paths.py and tests/unit/position/test_manager_runtime.py: 86 passed, 1 xfailed (the strict PP8_DEFECT xfail), 22.20s. pregate.py --base 1274fefe6 on HEAD db3ad503d: PREGATE GREEN (static); the affected set is test_crash_day_faults.py only. The diff contains only the 2 owned files."
+ },
+ "rereview:p11:r3:p11-training-record-r3c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_record.py",
+    "issue": "POST_EXIT_MARK_MAX_LAG_NS = 15 min is a new policy value. It does not come from the plan: OP18 and LE2 name only the 1 h/4 h/24 h windows. Once the bound exists, the new order check is redundant, because any marks inside the bound are already in order (15 min is under the 3 h gap). The order check only changes which refusal message appears.",
+    "fix": "Record the 15-min lag as an assistant default in the HLE-01 hand-off, or ask the learning lead to confirm it. Keep it as one named constant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_record.py",
+    "issue": "_check_times refuses protection_verified_ns earlier than the fill, but accepts it later than the final exit. A verification that only happened after the position was closed is mapped to an entry_to_stop_window_ms longer than the trade itself. There is also no check that the ManageState belongs to the same profile, for example that the stop in force is consistent with the profile.",
+    "fix": "Either refuse verified_ns > exit_ns, or record it as a policy decision. Add a refusal test for it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/test_import_contracts.py",
+    "issue": "Not caused by this diff. In the required host command, test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service and test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier fail with AssertionError 'trader.labdata'. They fail because the trader.labdata frontier is missing from the P5/P10 contract sets. The diff changes neither pyproject, tests/architecture nor src/trader/labdata; it adds only two new files. So these failures were not caused by this slice, but the full gate will report them RED. The 99 errors in the same run were PermissionError on the --basetemp directory, an environment problem.",
+    "fix": "Have the labdata owner fix the architecture contract before the final train. Do not count those failures against this slice."
+   }
+  ],
+  "tests_rerun": "Import origin was proven: trader and trader_domain resolve to C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_4816961f-339-31\\src. HEAD is 0f4ab31b69d7fae00acdef6a86f07d94d21bdb53. tests/unit/position/test_manage_record.py + tests/unit/learn/test_records.py: 96 passed. The combined run with tests/architecture/test_import_contracts.py: 235 passed, 2 failed (the trader.labdata frontier failures, not caused by this diff since it adds only two files), 99 errors (PermissionError on --basetemp, an environment problem; the architecture file run alone gave 109 passed). pregate.py --base 1274fefe6: PREGATE GREEN (static), affected set tests/architecture + tests/unit/position/test_manage_record.py. The MAJOR from the last review is verified fixed: the reviewer's input (marks at exit+30 h, exit+5 h, exit+24 h) is now refused by the order check. A stale mark is refused for each window. The closed bound is accepted. The lesson-81 mutant that widens the lag reproduces post_exit_1h_r -6.25 with path_complete True, and the test catches it. Removing the order check would turn test_post_exit_marks_out_of_order_refused RED, because its expected message would no longer match. The default-basetemp attempt left stray temp dirs in the worktree; they were removed, so the tree is clean. Nothing was committed or pushed."
  }
 }

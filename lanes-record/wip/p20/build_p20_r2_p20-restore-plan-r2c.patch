@@ -1,4 +1,42 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
+From 551c82f6304d31ebd3c718be500ebf6cb9ca731d Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 20:55:27 +0300
+Subject: [PATCH] P20 FN32: pure restore plan (chunk verification, manifest
+ diff, typed confirmation)
+
+Add src/trader_domain/restore_plan.py (pure: no I/O, clock or secret; does not import
+backup_container, the verification result arrives as plain DATA):
+- VerifiedBackup (backup id, key_id, release, created_utc_ms, frozen Manifest of
+  closed-set logical paths with size and lowercase sha256, all_chunks_verified bool);
+- plan_restore(): sorted added/removed/changed diff and unchanged count, the closed
+  restored list (daily snapshot, vault.tv1, portal leaf key) and never-restored list
+  (brain logins Q14, archive, tape, portal CA key), a sha256 digest of the whole plan
+  and the exact phrase "RESTORE <backup id> <12-hex short hash>";
+- confirm(plan, typed, current=...): recomputes the plan from the current manifest
+  (STALE_PLAN on any change), compares the phrase byte for byte and returns the fixed
+  steps STOP_ENTRIES, RESTORE_FILES, RESTART_CORE, RECONCILE, RESUME_ENTRIES_ALLOWED.
+- Closed refusal codes: unverified/incomplete backup, path grammar, outside set,
+  never restored, duplicate path, manifest order, hash/size/id/version/created,
+  wrong phrase, stale plan, inconsistent plan.
+
+The portal CA key is in the never-restored list: P17 AMENDMENT 3 (FN32, FN17 TLS) says
+.tbk1 "never contains a CA key", which amends the FN32 Contents line.
+
+Tests: goldens (diff, digest recomputed from the canonical lines, phrase), a refusal
+table with exact codes, 31 controls each with a source mutant (unverified accepted,
+RECONCILE dropped or reordered after entry resume, phrase not bound to the backup id,
+brain logins not refused, ...).
+Host (Windows, system Python 3.14 with the venv site-packages because the venv
+python is denied mkdir under Temp in this session): test_restore_plan.py 87 passed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/restore_plan.py      | 373 ++++++++++++++
+ tests/unit/domain/test_restore_plan.py | 679 +++++++++++++++++++++++++
+ 2 files changed, 1052 insertions(+)
+ create mode 100644 src/trader_domain/restore_plan.py
+ create mode 100644 tests/unit/domain/test_restore_plan.py
+
 diff --git a/src/trader_domain/restore_plan.py b/src/trader_domain/restore_plan.py
 new file mode 100644
 index 000000000..23f8d3e16
@@ -1063,9 +1101,12 @@ index 000000000..3a5df2ad9
 +        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
 +    }
 +    assert not called & {"open", "print", "input", "exec", "eval", "__import__"}
-diff --git a/tmpc_9o80q4 b/tmpc_9o80q4
+-- 
+2.56.0.windows.3
+
+diff --git a/tmpb3bdozl7 b/tmpb3bdozl7
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpwms5golk b/tmpwms5golk
+diff --git a/tmpbtw7q7h7 b/tmpbtw7q7h7
 new file mode 100644
 index 000000000..e69de29bb

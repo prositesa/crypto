@@ -681,6 +681,36 @@
   ],
   "tests_rerun": "The import origin points into the review worktree (src/trader/__init__.py under wf_8c5ca986-6d4-13), and HEAD is 939709c811f2b3a0d904d0cf1f70f82c4896da91 as expected. tests/unit/domain/test_paper_evidence.py: 67 passed. The combined run with tests/architecture reported 3 failed, 1341 passed, 131 errors. I traced these to host conditions, not to this diff. The 3 test_venue_static FAILED cases import modules that reach trader.store.writer_lock, which does `import fcntl`, and that module does not exist on Windows. The test_venue_static ERROR I sampled was a pytest --basetemp PermissionError (WinError 5) at setup and passes when run alone without --basetemp. I did not inspect the other 130 errors one by one. The diff only adds the two owned files, and the architecture checks that scan new L0 files passed. Pre-gate: GREEN (static), affected set [tests/architecture, tests/unit/domain/test_paper_evidence.py]. Probes: the result changes with the ambient decimal precision (MAJOR), a value just over the abs() bound is accepted, and an exponent of -10^7 costs 13 s. The mean, the HYPOTHETICAL exclusion, the book refusal, the key fields, the days convention ((last-first)//EXCHANGE_DAY_MS, the same as paper_readiness._whole_days) and the design_effect(values, clusters) input shape all match the plan and the real contracts. The five required mutants are covered by concrete assertions: HYPOTHETICAL counted, book filter instead of refusal, key without cluster, mean rounding changed, host-clock days."
  },
+ "review:p13:r2:p13-feed-plan-r2a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/domain/test_paper_feed_plan.py",
+    "issue": "FeedPlanDiff.is_empty is not tested for an unsubscribe-only diff, which is exactly the 'close the last order/position' case of the plan. I ran a mutant that patches is_empty to `not self.subscribe` (it ignores unsubscribe), and all 61 tests still PASS. test_closing_the_last_position_unsubscribes_its_streams and test_full_lifecycle_open_then_close check the unsubscribe tuple but never `not diff.is_empty`. A shell that uses is_empty to decide whether to send frames would then never unsubscribe when a symbol closes, and no test would catch it. This breaks lesson 81: a public predicate whose mutant survives.",
+    "fix": "Add `assert not diff.is_empty` to the close-last test (and to the filled->closed step of the lifecycle test). Report the is_empty mutant with its RED count."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_paper_feed_plan.py",
+    "issue": "No test covers the direct-construction validation in FeedPlanRefusal.__post_init__ beyond the size check. I ran a mutant that drops its tuple, symbol, and sorted/unique checks (keeping only max_symbols and the size check), and all 61 tests still PASS. FeedPlan has a parametrized refusal test for these checks; FeedPlanRefusal does not.",
+    "fix": "Add parametrized refusals for FeedPlanRefusal: unsorted symbols, duplicate symbols, a lowercase/invalid symbol, a list instead of a tuple, and max_symbols as a bool or out of range."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_feed_plan.py",
+    "issue": "plan_diff returns subscribe and unsubscribe with no stated order of application. With MAX_SYMBOLS_CEILING=450, one plan fills the 900-stream connection. Moving between two disjoint large plans by subscribing before unsubscribing would briefly carry more than 900 streams, which the module's own docstring says closes the connection (code 4). The kernel only proves that each plan is within the cap, not each transition. The paper streams may also share the connection with other Phase 3 streams, so 900 for paper alone is optimistic.",
+    "fix": "State in the plan_diff/FeedPlanDiff docstring (and ideally in a helper or test) that the unsubscribe frames go before the subscribe frames. Also note that the shell must count streams the connection already holds against PER_CONNECTION_STREAM_CAP."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_paper_feed_plan.py",
+    "issue": "test_symbol_rule_matches_domain_symbol_and_stream_name_rule restates the domain Symbol rule by hand (`upper`, non-empty, length) instead of calling the real exchange_models Symbol validator. Its printable/whitespace checks are covered only because the \\w rule happens to imply them. The stream_names side is the real function, as required.",
+    "fix": "Compute domain_ok with TypeAdapter(exchange_models.Symbol).validate_python(symbol, strict=True) so that the pin follows the real contract."
+   }
+  ],
+  "tests_rerun": "Checked out 45046c28c in detached mode; the import origin points into the review worktree (src/trader and src/trader_domain). Combined run (test_paper_feed_plan.py + tests/architecture, with the given --basetemp): 1335 passed, 3 failed, 131 errors in 918 s. All 131 errors are PermissionError on mkdir of the scratchpad basetemp (a host/sandbox problem). The tests that errored pass with the default basetemp (4/4 rerun, including the kraken L0-file and risk-static scope tests). The 3 failures are test_venue_static binance-scoped-mapping cases that import fcntl, which does not exist on Windows. They are unrelated to this diff. The default-basetemp rerun created a stray pytest-of-NSDAA dir in the review worktree, which I deleted. Subject file: 61 passed. Changed files: ruff check, ruff format --check and mypy all clean. Two extra mutants run through a monkeypatch harness, with no tree edits, both SURVIVED with 61/61 passing: is_empty ignoring unsubscribe, and FeedPlanRefusal validation stripped. pregate.py --base 1c9ce903 (pid 83332) had produced no output and was still running after more than 50 min, alongside 6 other parallel pregates on the host. Its verdict is NOT obtained."
+ },
  "fix:p13:r2:p13-paper-evidence-r2c": {
   "branch": "claude/p13-paper-evidence-r2c",
   "head_sha": "acb12132c20b1be6448ee3f559825b595a84b47f",

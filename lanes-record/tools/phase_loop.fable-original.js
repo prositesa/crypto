@@ -24,7 +24,7 @@ PROJECT RULES (binding; AGENTS.md also applies in full):
 3. Stay inside this phase's own area (its own packages, modules, tests and scripts). FORBIDDEN: scripts/linux_gate.py, tests/conftest.py, tests/support/**, src/trader_safebox/data/MANIFEST.toml, AGENTS.md, CLAUDE.md, docs/HANDOFF.md, docs/spec/**, pyproject.toml, deps/**, .claude/**, _wf/**, .cache/**, every file listed in ${SP}/open_branch_files.txt (files changed on other owners' open branches) unless it changes only on this lane's own base, and core Phase 5/6 runtime files owned by Root (src/trader/sys/service/app.py, admin_composition.py, execution_bootstrap.py, oms_runtime.py, market_source, candle_store, quality, safebox runtime). If the work needs a forbidden or shared edit, STOP and report it as a blocker.
 4. No Docker, no router, no SSH, no network downloads, no pip installs, no provider CLIs or sign-ins, no LIVE or paid request. Never open credential files, .env files or .claude/settings.local.json. No secret in any file.
 5. MEASURE BEFORE YOU ACT: read the real contracts (constructors, validators, Settings keys, enums, codecs, schemas) from source before writing code or fixtures. AGENTS.md lessons: no production clocks in tests (FUNCTIONAL_JOURNAL_WAIT_MS), no busy spin, nested processes through run_bounded, raw-string regexes, explicit encoding="utf-8", every control runs its subject on a concrete input and has a mutant that turns it RED (lesson 81), sha/MANIFEST pins move with their files, no weakened assertion or guard.
-6. Host tests: prove the import origin first: PYTHONPATH="$PWD/src" C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -c "import trader;print(trader.__file__)" must print a path INSIDE your worktree (lesson 36). Then run only the relevant tests: PYTHONPATH="$PWD/src" C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest <paths> -q -p no:cacheprovider --basetemp=${SP}/bt-p${l.num}-<unique> . A Windows host pass is HOST evidence only (lesson 80).
+6. NO TEST RUNS ON WINDOWS (user 2026-11-12, AGENTS lesson 82): never run pytest or any test or probe of product code on this Windows host, and never cite a Windows/host run as evidence. The product is Linux-only on the router; tests run only on Linux: the coordinator runs the focused Linux Docker legs and the router legs of each lane branch. Your checks here are the static pre-gate only (rule 7). Write tests so they pass on Linux, read the real contracts to get them right, and report every test you add or touch as UNRUN-PENDING-LINUX.
 7. Commit with explicit paths (never git add -A or git add .), a message with what changed and the measured host result, ending with: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>. Run the pre-gate on the clean committed tree: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py "$PWD" --base <base sha you were given> ; fix and recommit until GREEN or report its exact RED lines. Do not run the Docker legs it prints; report them.
 8. NO GUESSING: a fix states its measured cause. RED stays RED; counts come from the actual output.
 `
@@ -131,10 +131,10 @@ ${COMMON}`
 
 function buildPrompt(round, s, laneHead) {
   return `You are a BUILDER of the Phase ${l.num} lane (${l.title}), round ${round}.
-You start in your own fresh isolated worktree. git fetch origin; git checkout -b ${s.branch_name} ${laneHead} (the lane head of origin/${LANE}). Read the plan section and the contracts FIRST, then implement this slice fully (source and tests), run the host tests, commit, run the pre-gate with --base ${laneHead}, and push ${s.branch_name}. Do not open a pull request and do not touch ${LANE}.
+You start in your own fresh isolated worktree. git fetch origin; git checkout -b ${s.branch_name} ${laneHead} (the lane head of origin/${LANE}). Read the plan section and the contracts FIRST, then implement this slice fully (source and tests), commit, run the pre-gate with --base ${laneHead}, and push ${s.branch_name}. Do not open a pull request and do not touch ${LANE}.
 Slice: ${JSON.stringify(s, null, 1)}
 ${COMMON}
-Return branch, head sha, pushed, files changed, the exact host test result line(s), the pre-gate verdict (RED lines if any), a summary and blockers.`
+Return branch, head sha, pushed, files changed, the tests added or touched marked UNRUN-PENDING-LINUX (host_tests field), the pre-gate verdict (RED lines if any), a summary and blockers.`
 }
 
 function reviewPrompt(round, s, b, laneHead, label) {
@@ -142,7 +142,7 @@ function reviewPrompt(round, s, b, laneHead, label) {
 You start in your own isolated worktree: git fetch origin ${b.branch}; git checkout --detach origin/${b.branch} (expect ${b.head_sha}); review git diff ${laneHead}..HEAD. Never commit or push.
 Slice claimed: ${JSON.stringify(s)}
 Author summary: ${b.summary}
-Check correctness against the plan section and the REAL contracts consumed; that tests exercise the actual subject on concrete inputs and would turn RED under a mutant (no literal-pass rows, no mock replacing the subject, no production clock or busy spin); scope (no forbidden or other-owner file, phase area only); AGENTS.md lessons. Rerun the tests with the import-origin proof (PYTHONPATH="$PWD/src" C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -c "import trader;print(trader.__file__)" must point into your worktree; then PYTHONPATH="$PWD/src" C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest ${(s.host_test_paths || []).join(' ')} -q -p no:cacheprovider --basetemp=${SP}/rv-p${l.num}-r${round}-${s.branch_name.split('/').pop()}) and the pre-gate (C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py "$PWD" --base ${laneHead}). No Docker, router, network or secrets.
+Check correctness against the plan section and the REAL contracts consumed; that tests exercise the actual subject on concrete inputs and would turn RED under a mutant (no literal-pass rows, no mock replacing the subject, no production clock or busy spin); scope (no forbidden or other-owner file, phase area only); AGENTS.md lessons. Do NOT run any test on this Windows host (lesson 82); review the tests by reading them against the source, and run only the pre-gate (C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py "$PWD" --base ${laneHead}). No Docker, router, network or secrets.
 Grade findings BLOCKING (wrong behaviour, fake/missing test of the subject, forbidden scope, RED), MAJOR (real gap to fix before merge) or MINOR. Verdict CLEAN only with no BLOCKING/MAJOR.`
 }
 
@@ -151,7 +151,7 @@ function fixPrompt(round, s, b, r, laneHead) {
 You start in your own fresh isolated worktree: git fetch origin ${b.branch}; git checkout -B ${b.branch} origin/${b.branch} (expect ${b.head_sha}). Fix each BLOCKING/MAJOR finding with its measured cause (if a finding is wrong, leave it and give evidence):
 ${JSON.stringify(r.findings.filter(f => f.severity !== 'MINOR'), null, 1)}
 Slice: ${JSON.stringify(s)}
-Rerun the host tests, commit, rerun the pre-gate (--base ${laneHead}) and push the same branch fast-forward.
+Recommit, rerun the pre-gate (--base ${laneHead}) and push the same branch fast-forward.
 ${COMMON}
 Return the builder fields with the new head sha and how each finding was handled.`
 }
@@ -159,9 +159,9 @@ Return the builder fields with the new head sha and how each finding was handled
 function integratePrompt(round, laneHead, ready) {
   return `You are the INTEGRATOR of the Phase ${l.num} lane (${l.title}), round ${round}.
 You start in your own fresh isolated worktree: git fetch origin; git checkout -B ${LANE} origin/${LANE} (expect ${laneHead}). Merge these reviewed slice branches with ordinary merges (git merge --no-ff origin/<branch>), in order: ${JSON.stringify(ready)}.
-A conflict you cannot resolve mechanically without changing either side's meaning: abort that merge (git merge --abort) and list the branch as skipped with the reason. After the merges run the host tests of every merged slice together plus any test importing a changed module of the phase, and the pre-gate with --base $(git merge-base HEAD origin/main). If a combined test fails because of the combination, fix it only with a measured cause in a separate commit, otherwise revert the offending merge and list it skipped. Push ${LANE} as a fast-forward (never force).
+A conflict you cannot resolve mechanically without changing either side's meaning: abort that merge (git merge --abort) and list the branch as skipped with the reason. After the merges run NO tests on this Windows host (lesson 82); run the pre-gate with --base $(git merge-base HEAD origin/main). If the pre-gate fails because of the combination, fix it only with a measured cause in a separate commit, otherwise revert the offending merge and list it skipped. Report tests as UNRUN-PENDING-LINUX. Push ${LANE} as a fast-forward (never force).
 ${COMMON}
-Return the new lane head, pushed, merged and skipped branches (with reasons), the host test result, the pre-gate verdict and a summary.`
+Return the new lane head, pushed, merged and skipped branches (with reasons), host_tests = UNRUN-PENDING-LINUX, the pre-gate verdict and a summary.`
 }
 
 const history = []

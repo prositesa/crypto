@@ -790,9 +790,3 @@ index 000000000..3999489e4
 +    assert not called & {"open", "print", "input", "exec", "eval", "__import__", "compile"}
 +    attributes = {node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute)}
 +    assert not attributes & {"urandom", "time", "time_ns", "now", "utcnow", "token_bytes"}
-diff --git a/tmp49c1glit b/tmp49c1glit
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/tmpp2vzet_q b/tmpp2vzet_q
-new file mode 100644
-index 000000000..e69de29bb

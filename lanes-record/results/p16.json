@@ -893,5 +893,18 @@
    }
   ],
   "tests_rerun": "The import origin points into the review worktree (src/trader/__init__.py and src/trader_domain/promo_alloc.py both under wf_ce09ce6c-75e-18). tests/unit/promo/test_promo_alloc.py: 162 passed in 5.67s. Pre-gate with --base 8e709fbb4: GREEN (static); affected set is tests/architecture, test_promo_alloc.py and test_promo_gate.py. Mutants (in-place edit, original bytes restored, worktree clean at 91fe7f3d0): M1 clamp removed: 6 failed. M2 flags.active dropped: 18 failed. M3 live-tier scope dropped: 6 failed. M4 loss hold removed: 6 failed. M5 demotion counted as a raise: 9 failed. The run of tests/architecture together with tests/unit/promo hit the 600 s tool limit, moved to the background and was stopped before it finished: no result is claimed for it. A probe confirmed the MAJOR finding: c is 0.500 at the transition and 1.00 at the next evaluation inside the same event."
+ },
+ "integrate:p16:r2": {
+  "lane_head": "6054e104a95561a7b06cfcf1c1b898387c8edec0",
+  "pushed": true,
+  "merged": [
+   "claude/p16-verdict-sign-r2a",
+   "claude/p16-gate-criteria-r2b",
+   "claude/p16-stage-ladder-r2c"
+  ],
+  "skipped": [],
+  "host_tests": "HOST evidence only (Windows; lesson 80). The import origin was checked first: trader and trader_domain both import from the worktree's src. tests/unit/promo (gate, criteria and stage tests together): 563 passed in 17.00s. A combined run of tests/unit/promo plus tests/architecture gave 3 failed, 1837 passed, 131 errors (935s). I measured the cause on two of those tests: the 3 venue_static failures are ModuleNotFoundError 'fcntl', raised in src/trader/store/writer_lock.py:68 and src/trader_safebox/gate/server.py:44; the sampled test_risk_static setup error is PermissionError [WinError 5] on the pytest basetemp directory. Both are Windows-host limits in files outside this lane. All 7 changed files are promo_* modules or tests, and no architecture output mentions promo. Not every one of the 131 errors was inspected; the architecture leg needs the Linux legs.",
+  "pregate": "GREEN (static) on clean HEAD 6054e104a, base 8e709fbb4 (merge-base with origin/main), 7 changed .py files. The first pre-gate attempt was RED for 'tree not clean' only: two transient empty tmp* directories left by the concurrent architecture host run, already gone when checked. The rerun on the clean tree was GREEN. Affected set it prints: tests/architecture, tests/unit/promo/test_promo_criteria.py, tests/unit/promo/test_promo_gate.py, tests/unit/promo/test_promo_stage.py. Docker focused leg NOT run (forbidden here): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/promo/test_promo_criteria.py tests/unit/promo/test_promo_gate.py tests/unit/promo/test_promo_stage.py (plus leg B).",
+  "summary": "Lane claude/p16-lane was reset from origin at 8e709fbb4. Three slices were merged in order with ordinary --no-ff merges and no conflicts:\n- r2a: promo_gate verdict kernel with the drawdown sign fix\n- r2b: promo_criteria; it shares r2a's base commits c509529f0 and 2967f9d30\n- r2c: promo_stage\n\nThe lane now changes 7 files, all in the phase's own area (src/trader_domain/promo_{gate,criteria,stage}.py and tests/unit/promo/*), with no overlap with open_branch_files.txt. No fix commit was needed: the combined promo tests passed. The lane was pushed as a fast-forward (8e709fbb4..6054e104a), and origin/claude/p16-lane is verified at 6054e104a95561a7b06cfcf1c1b898387c8edec0.\n\nStill open:\n- Docker legs A and B on the affected set, from a detached worktree.\n- The Linux architecture legs.\n- The router legs.\n- The integrated review."
  }
 }

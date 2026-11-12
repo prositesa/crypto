@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import re
 from contextlib import contextmanager
+from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
 from hashlib import sha256
@@ -32,7 +33,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from tests.unit.execution.oms_normal_inputs import stream_event
 from tests.unit.service.test_native_paper_primary_observed import _model_sent_prefix
-from trader.risk.native_paper import prepare_native_paper_observed
+from trader.risk.native_paper import decode_paper_step, prepare_native_paper_observed
 from trader.store.audit_db import AuditIntegrityError
 from trader.store.repos import paper_risk as defining
 from trader.store.repos.events import OutboxEvent
@@ -60,7 +61,11 @@ from trader_domain.exec_machine import (
     apply_evidence,
 )
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_reservations import ReservationEventKind, ReservationPhase
+from trader_domain.risk_reservations import (
+    ReservationEventKind,
+    ReservationPhase,
+    confirm_terminal,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -442,7 +447,13 @@ def test_product_configuration_reaches_the_first_refusal_of_every_real_debt_shap
 def test_release_unfilled_is_discharged_only_by_the_terminal_fact_of_its_own_step(
     model: _Model,
 ) -> None:
-    """Mutants: accept any quantity, ignore the STEP, or read a later head -> a case is RED."""
+    """Mutants: accept any quantity, or accept a lifecycle with no terminal fact -> RED.
+
+    This test calls the rule with hand-assembled facts; the cause join, the order state,
+    the unfilled units, the conflicts, the client binding and the cumulative are each
+    controlled through the ORIGINAL derivation in the ``test_discharge_refuses_*`` and
+    ``test_keep_discharge_refuses_*`` tests below (mutants M1-M7).
+    """
     calculation, value = _canceled(model)
     order, item, facts = _rule_inputs(value, model)
     quantity = model[3].quantity
@@ -504,6 +515,206 @@ def test_keep_reservation_follows_the_committed_lifecycle_not_the_effect_name(
         defining._reservation_discharge(keep, order, item, foreign)
         == "PAPER_PRIMARY_EFFECT_KEEP_RESERVATION_NOT_COMMITTED"
     )
+
+
+def _origin(value: PaperRiskEvent) -> dict[str, Any]:
+    assert value.plan_origin_json is not None
+    origin = loads_strict(value.plan_origin_json.encode("ascii"))
+    assert isinstance(origin, dict)
+    return origin
+
+
+def _discharge(value: PaperRiskEvent, index: int, effect: OrderEffect) -> dict[str, object] | str:
+    """The ORIGINAL composed per-effect rule: its row, or the typed refusal code."""
+    try:
+        return defining._primary_effect_discharge(_EVENT_ID, value, _origin(value), index, effect)
+    except PaperPrimaryEffectRefusedError as refusal:
+        return refusal.code
+
+
+def _with_order(value: PaperRiskEvent, order: OrderRecord) -> PaperRiskEvent:
+    """The publication with ONE changed fact: its committed order record."""
+    return value.model_copy(update={"order_json": _order_json(order)})
+
+
+def _other_client(client_id: str) -> str:
+    """Another valid own client id (the last Crockford character changed)."""
+    return client_id[:-1] + ("1" if client_id[-1] == "0" else "0")
+
+
+# Review round 1, finding 6: one fact changed at a time from the complete valid input. Each
+# case goes through the ORIGINAL ``_primary_effect_discharge`` (STEP decode,
+# ``_step_reservation``, ``_committed_lifecycle``, ``_reservation_discharge``) unless the
+# guard cannot be isolated on that composed path, which its test then says. The mutants,
+# each applied alone to paper_risk.py, and the test each turns RED:
+# M1 ``_committed_lifecycle`` ignores the cause join (``mine = tuple(item.events)``) and
+# M2 drop ``order.state in _RELEASED_ORDER_STATES`` and
+# M5 ``_step_reservation`` ignores the ``client_order_id`` binding
+#    -> test_discharge_refuses_a_foreign_cause_state_or_client;
+# M3 drop ``item.unfilled_units == 0`` and
+# M7 RELEASE_RESERVATION drops ``cumulative != 0``
+#    -> test_discharge_refuses_working_units_and_filled_reservation_release;
+# M4 ``_step_reservation`` ignores ``matches[0].conflicts``
+#    -> test_discharge_refuses_a_conflicted_step_item;
+# M6 ``_keep_discharge`` drops ``order.state is not OrderState.UNKNOWN``
+#    -> test_keep_discharge_refuses_a_non_unknown_committed_order.
+_RELEASE_NOT_COMMITTED = "PAPER_PRIMARY_EFFECT_RELEASE_UNFILLED_NOT_COMMITTED"
+
+
+def _healthy_cancel(
+    model: _Model,
+) -> tuple[PaperRiskEvent, OrderEffect, dict[str, object]]:
+    _calculation, canceled = _canceled(model)
+    release = OrderEffect(EffectKind.RELEASE_UNFILLED, model[3].quantity)
+    healthy = _discharge(canceled, 0, release)
+    assert isinstance(healthy, dict)
+    assert (healthy["rule"], healthy["units"]) == ("H1_TERMINAL_IN_PUBLICATION", "0/1")
+    return canceled, release, healthy
+
+
+def test_discharge_refuses_a_foreign_cause_state_or_client(model: _Model) -> None:
+    """M1, M2 and M5 above, each on the composed original path."""
+    canceled, release, _healthy = _healthy_cancel(model)
+    order, item, facts = _rule_inputs(canceled, model)
+    not_committed = _RELEASE_NOT_COMMITTED
+
+    # M1: the STEP's terminal fact was committed by ANOTHER publication's evidence.
+    for donor_build in (_canceled_without_quantity, _acked):
+        _donor_calculation, donor = donor_build(model)
+        assert donor.order_evidence_json != canceled.order_evidence_json
+        foreign = canceled.model_copy(update={"order_evidence_json": donor.order_evidence_json})
+        _order, foreign_item, foreign_facts = _rule_inputs(foreign, model)
+        assert foreign_item == item
+        assert foreign_facts.cause != facts.cause
+        assert (foreign_facts.terminal, foreign_facts.unknown) == ((), ())
+        assert any(event.kind is ReservationEventKind.TERMINAL for event in item.events)
+        assert _discharge(foreign, 0, release) == not_committed, donor_build
+
+    # M2: an otherwise released item under a non-terminal committed order state.
+    for state in (OrderState.ACKED, OrderState.UNKNOWN):
+        assert _discharge(_with_order(canceled, replace(order, state=state)), 0, release) == (
+            not_committed
+        ), state
+
+    # M5: the committed order names another own client id than the STEP item's binding.
+    other = replace(order, client_id=_other_client(order.client_id))
+    assert other.client_id != order.client_id
+    assert _discharge(_with_order(canceled, other), 0, release) == (
+        "PAPER_PRIMARY_EFFECT_RESERVATION_STEP_REQUIRED"
+    )
+
+
+def test_discharge_refuses_working_units_and_filled_reservation_release(model: _Model) -> None:
+    """M3 and M7 above, at the rule boundary with facts the ORIGINAL producers made.
+
+    M3 is isolated only at ``_reservation_discharge``: on the composed path the
+    cause-filtered terminal fact is itself an event of the item, so ``unfilled_units`` is
+    0 there and M3 is equivalent to M1's guard (lesson 46).
+    """
+    canceled, release, _healthy = _healthy_cancel(model)
+    order, _item_canceled, facts = _rule_inputs(canceled, model)
+    quantity = model[3].quantity
+
+    # M3: a working item (a fill, no terminal) with the cancel's own terminal facts.
+    partial_calculation, _partial_value = _partial(model)
+    working = _item(partial_calculation)
+    assert working.unfilled_units != 0
+    assert defining._reservation_discharge(release, order, working, facts) == (
+        _RELEASE_NOT_COMMITTED
+    )
+
+    # M7: a terminal fact with filled units, committed by the ORIGINAL H1 producer onto the
+    # partially filled item (the cancel's own terminal event, its units = the fill).
+    terminal = facts.terminal[0]
+    assert partial_calculation.after is not None
+    half = quantity / 2
+    final = replace(terminal, units=Fraction(half))
+    filled = confirm_terminal(
+        partial_calculation.after.books[RiskBook.PAPER].ledger,
+        working.spec.original.reservation_id,
+        final,
+    )
+    assert filled.changed
+    assert not filled.faults
+    (filled_item,) = filled.ledger.items
+    assert filled_item.unfilled_units == 0
+    filled_facts = defining._committed_lifecycle(canceled, model[2], filled_item)
+    assert filled_facts.terminal == (final,)
+    filled_order = replace(order, cumulative_quantity=half)
+    assert defining._reservation_discharge(
+        OrderEffect(EffectKind.RELEASE_UNFILLED, quantity - half),
+        filled_order,
+        filled_item,
+        filled_facts,
+    ) == ("H1_TERMINAL_IN_PUBLICATION", Fraction(half))
+    assert (
+        defining._reservation_discharge(
+            OrderEffect(EffectKind.RELEASE_RESERVATION), filled_order, filled_item, filled_facts
+        )
+        == "PAPER_PRIMARY_EFFECT_RELEASE_RESERVATION_NOT_COMMITTED"
+    )
+
+
+def test_discharge_refuses_a_conflicted_step_item(
+    model: _Model, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """M4 above. The conflict is made by the ORIGINAL H1 producer (the same terminal fact
+    replayed with other units -> CONTENT_CONFLICT); only the decoded STEP item changes."""
+    canceled, release, healthy = _healthy_cancel(model)
+    _order, item, facts = _rule_inputs(canceled, model)
+    calculation, _value = _canceled(model)
+    terminal = facts.terminal[0]
+    assert calculation.after is not None
+    assert terminal.units is not None
+    transition = confirm_terminal(
+        calculation.after.books[RiskBook.PAPER].ledger,
+        item.spec.original.reservation_id,
+        replace(terminal, units=terminal.units + 1),
+    )
+    assert transition.changed
+    assert transition.faults
+    (conflicted,) = transition.ledger.items
+    assert conflicted.conflicts
+    assert (conflicted.spec, conflicted.binding, conflicted.events) == (
+        item.spec,
+        item.binding,
+        item.events,
+    )
+    original_decode = decode_paper_step
+    assert vars(defining)["decode_paper_step"] is original_decode
+
+    def decode_with_conflict(data: bytes) -> Any:
+        step = original_decode(data)
+        replaced = tuple(
+            (index, conflicted if entry == item else entry) for index, entry in step.ledger_items
+        )
+        assert sum(entry is conflicted for _index, entry in replaced) == 1
+        return replace(step, ledger_items=replaced)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(defining, "decode_paper_step", decode_with_conflict)
+        assert _discharge(canceled, 0, release) == "PAPER_PRIMARY_EFFECT_RESERVATION_STEP_REQUIRED"
+    assert vars(defining)["decode_paper_step"] is original_decode
+    assert _discharge(canceled, 0, release) == healthy
+
+
+def test_keep_discharge_refuses_a_non_unknown_committed_order(model: _Model) -> None:
+    """M6 above: KEEP on an UNKNOWN lifecycle whose committed order is not UNKNOWN."""
+    _calculation, canceled = _canceled(model)
+    _order, item, _facts = _rule_inputs(canceled, model)
+    _unknown_calculation, unknown = _unknown(model)
+    keep = OrderEffect(EffectKind.KEEP_RESERVATION)
+    assert _discharge(unknown, 1, keep) == {
+        "rule": "H1_UNKNOWN_IN_PUBLICATION",
+        "reservation_id": item.spec.original.reservation_id,
+        "reservation_event_id": _rule_inputs(unknown, model)[2].cause,
+        "units": None,
+    }
+    assert unknown.order_json is not None
+    unknown_order = TypeAdapter(OrderRecord).validate_json(unknown.order_json, strict=True)
+    assert _discharge(
+        _with_order(unknown, replace(unknown_order, state=OrderState.ACKED)), 1, keep
+    ) == ("PAPER_PRIMARY_EFFECT_KEEP_RESERVATION_NOT_COMMITTED")
 
 
 def test_reservation_effect_needs_its_own_applied_step(

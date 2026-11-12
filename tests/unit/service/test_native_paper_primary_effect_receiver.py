@@ -15,8 +15,18 @@ Two parts, kept apart on purpose:
   rollback, conflict and the enumerator are exercised with the stand-in; restoring the
   product table then proves a row that does not re-verify RAISES and is never skipped.
 * HOSTILE ROWS (``_hostile_rows``): one fact at a time is forged or mutated from a valid
-  stand-in completion inside an aborted FULL, and each raises its guard-specific code from
-  both the enumerator and the write; the debt tuple never shortens.
+  stand-in completion inside an aborted FULL, and each raises the FIRST refusal the real
+  producers reach, from the enumerator and from the write (named separately where the two
+  paths differ, read from the source order); the debt tuple never shortens.
+
+NOT POSITIVE ACCEPTANCE (review round 1, finding 7): every real-Writer completion here is
+made under the synthetic stand-in, which replaces the discharge subject itself. No product
+reservation discharge rule runs on the real Writer, because the original STREAM producer
+emits no reservation-only debt at this base (measured in the store test). A no-patch
+real-Writer positive, with its rollback and idempotence oracles, is an OPEN requirement:
+it needs Root's VERIFY_ORDER decision or a released producer path that yields a fully
+dischargeable debt. Until then this piece is HOLD on that missing positive, and every
+stand-in row here stays UNQUALIFIED synthetic evidence.
 
 Not producible on this rig (measured, ``_actual_primary_scenario``): the original history
 reaches ACKED with ``fills == ()`` and ``cumulative_quantity == 0``, so no real PROTECT_FILL
@@ -46,6 +56,7 @@ from tests.unit.store.test_paper_primary_effect_completion import (
 from trader.execution.engine import ExecStatus
 from trader.risk.native_paper import encode_paper_root
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+from trader.store.repos import risk as risk_repo
 from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
 from trader.store.repos.paper_risk import (
     PAPER_PRIMARY_EFFECT_COMPLETION_ACTION,
@@ -375,6 +386,9 @@ def _mutate_in_place(
     statement = "UPDATE event_outbox SET payload_json=?, payload_hash=?, event_id=? WHERE seq=?"
     with pytest.raises(sqlite3.IntegrityError, match="append-only row"):
         writer.execute(statement, (body, digest, new_id, row.sequence))
+    # WriterAuthorizer (src/trader/store/authorizer.py) denies only audit_log UPDATE/DELETE,
+    # DETACH, foreign ATTACH, forbidden functions and guarded PRAGMAs: trigger DDL is allowed,
+    # as in the same pattern on the paper Writer in tests/unit/paper/test_financial_restart.py.
     writer.execute("DROP TRIGGER event_outbox_no_update")
     try:
         writer.execute(statement, (body, digest, new_id, row.sequence))
@@ -384,24 +398,65 @@ def _mutate_in_place(
         "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='event_outbox_no_update'"
     )
     assert restored == [(definition,)]
-    assert journal._event(writer, new_id).payload == forged
+    # The audit row keeps the original payload, so the ORIGINAL outbox reader refuses the
+    # coherently changed row first (events.py read_events), before any completion check.
+    assert writer.query("SELECT payload_json FROM event_outbox WHERE seq=?", (row.sequence,)) == [
+        (body,)
+    ]
+    assert forged != row.payload
+    with pytest.raises(AuditIntegrityError, match=r"^OUTBOX_AUDIT_BINDING_CHANGED$"):
+        journal._event(writer, new_id)
 
 
-def _hostile_cases(
-    debts: _Debts,
-) -> tuple[tuple[str, Callable[[PaperRiskRepository, WriterConnection], None], str], ...]:
-    """(name, forge, guard code). Each forge changes ONE fact of a valid completion.
+def _forge_risk_record(
+    journal: PaperRiskRepository, writer: WriterConnection, debt: PaperPrimaryEffectDebt
+) -> None:
+    """A completion audit row that names a risk record hash: ONE owner column changed.
+
+    ``audit_log.risk_record_hash`` is UNIQUE (0002_paper.sql), so the value is fresh and
+    asserted absent; ``risk._head`` then returns it, which the write path's earlier
+    ``check_complete`` refuses (``_head`` reads the latest non-null hash, risk.py).
+    """
+    forged = hashlib.sha256(b"test-only forged completion risk record").hexdigest()
+    assert writer.query("SELECT COUNT(*) FROM audit_log WHERE risk_record_hash=?", (forged,)) == [
+        (0,)
+    ]
+    assert risk_repo._head(writer) != forged
+    _forge(journal, writer, debt, risk_record_hash=forged)
+    assert risk_repo._head(writer) == forged
+
+
+_HostileCase = tuple[str, "Callable[[PaperRiskRepository, WriterConnection], None]", str, str]
+
+
+def _hostile_cases(debts: _Debts) -> tuple[_HostileCase, ...]:
+    """(name, forge, enumerator code, write code). Each forge changes ONE fact.
+
+    The codes are the FIRST refusal each real path reaches, read from the producers'
+    order (golden rule 5): the enumerator reads every completion row through the original
+    outbox reader (``read_events``) and then the shared pure check; the write runs
+    ``check_complete`` before it reads any completion row.
 
     Mutants, each turning its case RED (the forged row would verify, so the enumerator
     returns a shortened tuple and the write returns instead of raising):
-    owner/* -> drop the exact audit owner tuple check in ``check_primary_effect_completion``;
-    audit-payload, in-place -> drop the ``audit_payload != row.payload`` join;
+    owner/action|actor|component|book -> drop the exact audit owner tuple check in
+    ``check_primary_effect_completion`` (both paths RED);
+    owner/risk-record -> the same mutant turns the ENUMERATOR RED; on the write path that
+    owner column is masked by the earlier ``check_complete``
+    (PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY), an equivalent mutant there (lesson 46), so the
+    write asserts that actual first refusal;
+    audit-payload, in-place -> NOT the ``audit_payload != row.payload`` join: on the DB path
+    the original reader refuses first with OUTBOX_AUDIT_BINDING_CHANGED, so that join is an
+    equivalent guard here and its live control is the pure DATA replay test in
+    tests/unit/store/test_paper_primary_effect_completion.py; the mutant that turns these
+    two cases RED is dropping the audit binding in ``read_events`` (outside this piece);
     duplicate -> drop the DUPLICATED check in ``check_primary_effect_completions``;
     non-debt -> catch and skip an unverified row instead of raising;
     other-kind -> drop the ``debt.kind`` check (the row then raises UNVERIFIED instead).
     """
     debt = debts[-1]
     owner = "PAPER_PRIMARY_EFFECT_COMPLETION_AUDIT_OWNER_CHANGED"
+    binding = r"^OUTBOX_AUDIT_BINDING_CHANGED$"
 
     def forged(**change: Any) -> Callable[[PaperRiskRepository, WriterConnection], None]:
         def forge(journal: PaperRiskRepository, writer: WriterConnection) -> None:
@@ -411,6 +466,9 @@ def _hostile_cases(
 
     def in_place(journal: PaperRiskRepository, writer: WriterConnection) -> None:
         _mutate_in_place(journal, writer, debt)
+
+    def risk_record(journal: PaperRiskRepository, writer: WriterConnection) -> None:
+        _forge_risk_record(journal, writer, debt)
 
     def twice(journal: PaperRiskRepository, writer: WriterConnection) -> None:
         _forge(journal, writer, debt)
@@ -426,21 +484,35 @@ def _hostile_cases(
         change: dict[str, object] = {"publication_id": _event_of_other_kind(writer)}
         _forge(journal, writer, debt, payload_change=change)
 
+    duplicated = "PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED"
+    unverified = "PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED"
+    outbox = "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED"
     return (
-        ("owner/action", forged(action="PAPER_PRIMARY_EFFECT_COMPLETION_FORGED"), owner),
-        ("owner/actor", forged(context=AuditContext("HUMAN", "paper.risk", _PAPER)), owner),
-        ("owner/component", forged(context=AuditContext("SYSTEM", "paper.x", _PAPER)), owner),
-        ("owner/book", forged(context=AuditContext("SYSTEM", "paper.risk")), owner),
-        ("owner/risk-record", forged(risk_record_hash="0" * 64), owner),
+        ("owner/action", forged(action="PAPER_PRIMARY_EFFECT_COMPLETION_FORGED"), owner, owner),
+        (
+            "owner/actor",
+            forged(context=AuditContext("HUMAN", "paper.risk", _PAPER)),
+            owner,
+            owner,
+        ),
+        (
+            "owner/component",
+            forged(context=AuditContext("SYSTEM", "paper.x", _PAPER)),
+            owner,
+            owner,
+        ),
+        ("owner/book", forged(context=AuditContext("SYSTEM", "paper.risk")), owner, owner),
+        ("owner/risk-record", risk_record, owner, "PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY"),
         (
             "audit-payload",
             forged(audit_change={"saved_sequence": debt.saved_sequence + 1}),
-            "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED",
+            binding,
+            binding,
         ),
-        ("in-place", in_place, "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED"),
-        ("duplicate", twice, "PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED"),
-        ("non-debt", non_debt, "PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED"),
-        ("other-kind", other_kind, "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED"),
+        ("in-place", in_place, binding, binding),
+        ("duplicate", twice, duplicated, duplicated),
+        ("non-debt", non_debt, unverified, unverified),
+        ("other-kind", other_kind, outbox, outbox),
     )
 
 
@@ -449,15 +521,15 @@ def _hostile_full(
     writer: WriterConnection,
     publication: PaperRiskPublication,
     other: PaperPrimaryEffectDebt,
-    case: tuple[str, Callable[[PaperRiskRepository, WriterConnection], None], str],
+    case: _HostileCase,
 ) -> None:
     """ONE hostile fact inside one FULL that is always aborted (rolled back)."""
-    name, forge, code = case
+    name, forge, enumerator_code, write_code = case
     with writer.transaction():
         forge(journal, writer)
-        with pytest.raises(AuditIntegrityError, match=code):
+        with pytest.raises(AuditIntegrityError, match=enumerator_code):
             journal.primary_effects_pending(writer, publication)
-        with pytest.raises(AuditIntegrityError, match=code):
+        with pytest.raises(AuditIntegrityError, match=write_code):
             journal.complete_primary_effect_pending(writer, publication, **_identity(other))
         raise _AbortFullError(name)
 
@@ -465,7 +537,7 @@ def _hostile_full(
 def _hostile_rows(paper: PaperRepository, writer: WriterConnection, debts: _Debts) -> None:
     """SYNTHETIC rows (stand-in active), each case in its own aborted FULL.
 
-    Every case raises its exact guard code from ``primary_effects_pending`` and from
+    Every case raises its first real refusal from ``primary_effects_pending`` and from
     ``complete_primary_effect_pending`` (for another debt identity); after the abort no row
     survives, the trigger definition is the captured one and every debt is still owed.
     """
@@ -474,9 +546,10 @@ def _hostile_rows(paper: PaperRepository, writer: WriterConnection, debts: _Debt
         "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='event_outbox_no_update'"
     )
     assert len(trigger) == 1
-    for name, forge, code in _hostile_cases(debts):
+    for case in _hostile_cases(debts):
+        name = case[0]
         with pytest.raises(_AbortFullError, match=name):
-            _hostile_full(journal, writer, publication, debts[0], (name, forge, code))
+            _hostile_full(journal, writer, publication, debts[0], case)
         assert _completion_rows(writer) == (0, 0), name
         assert journal.primary_effects_pending(writer, publication) == debts, name
         assert (

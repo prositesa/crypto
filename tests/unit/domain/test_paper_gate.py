@@ -17,11 +17,13 @@ the mutant, where one of the scenario's own assertions must fail.
 import ast
 import inspect
 import math
+import re
 import textwrap
 from collections.abc import Callable
 from dataclasses import MISSING, FrozenInstanceError, fields, replace
 from decimal import ROUND_DOWN, ROUND_HALF_EVEN, ROUND_UP, Decimal, localcontext
 from fractions import Fraction
+from functools import partial
 from pathlib import Path
 from typing import Any, cast
 
@@ -43,6 +45,7 @@ from trader_domain.paper_evidence import (
     PaperOutcomeKind,
     PaperTrade,
     build_episodes,
+    paper_days_between,
 )
 from trader_domain.paper_gate import (
     ELOND_MIN_THRESHOLD_TIMES_ALPHA,
@@ -96,6 +99,38 @@ def consistency(forward_mean: float, n_eff: float) -> ConsistencyResult:
 CONSISTENT = consistency(0.5, 100.0)
 INCONSISTENT = consistency(-0.5, 100.0)
 UNDECIDED = consistency(-0.5, 50.0)
+CONSISTENT_BELOW_ZERO = consistency(0.1, 100.0)  # z about -0.89: at or above z_min, below 0
+
+
+def _without_z(forward: SampleSummary) -> ConsistencyResult:
+    """The real producer on a forward sample that gives no z, against the backtest of
+    ``consistency``."""
+    backtest = SampleSummary(mean=0.4, deviation=1.0, count=100)
+    return backtest_consistency(_Z, forward, backtest, 100.0)
+
+
+TOO_SMALL = _without_z(SampleSummary(mean=0.5, deviation=1.0, count=1))
+FLAT = backtest_consistency(
+    _Z,
+    SampleSummary(mean=0.5, deviation=0.0, count=100),
+    SampleSummary(mean=0.4, deviation=0.0, count=100),
+    100.0,
+)
+OVERFLOW = _without_z(SampleSummary(mean=0.5, deviation=1e200, count=100))  # s_f^2 is inf
+
+PRODUCER_RESULTS: dict[str, tuple[ConsistencyResult, ConsistencyReason]] = {
+    "consistent": (CONSISTENT, ConsistencyReason.Z_AT_OR_ABOVE_MIN),
+    "consistent below zero": (CONSISTENT_BELOW_ZERO, ConsistencyReason.Z_AT_OR_ABOVE_MIN),
+    "inconsistent": (INCONSISTENT, ConsistencyReason.Z_BELOW_MIN),
+    "n_eff below min": (UNDECIDED, ConsistencyReason.N_EFF_BELOW_MIN),
+    "sample too small": (TOO_SMALL, ConsistencyReason.SAMPLE_TOO_SMALL),
+    "zero variance": (FLAT, ConsistencyReason.ZERO_VARIANCE),
+    "not finite": (OVERFLOW, ConsistencyReason.NOT_FINITE),
+}
+"""What the real ``live_ladder.backtest_consistency`` gives, one result per reason."""
+
+E_1E88 = Decimal((0, (1, *([0] * 100)), -12))
+"""An e-value of 1e88 quantized at 1E-12 (the LE1 output form): 101 digits."""
 
 # Exactness goldens: under a 28-digit context the products round onto the wrong side.
 E_JUST_BELOW_20 = Decimal("19.99999999999999999999999999999")  # x 0.05 = 0.99...95 < 1
@@ -135,8 +170,9 @@ def evidence(count: int = 100, *, last_ms: int = T0 + 14 * DAY) -> PaperEvidence
 
 
 def facts(**changes: Any) -> PaperGateFacts:
-    """Every input exactly at its threshold under ``THRESHOLDS``; no champion."""
+    """Every input of ``lin-a`` exactly at its threshold under ``THRESHOLDS``; no champion."""
     base: dict[str, Any] = {
+        "lineage_ref": "lin-a",
         "n_eff": Decimal(80),
         "distinct_regimes": 2,
         "e_value": Decimal(40),
@@ -160,11 +196,12 @@ def judge(
     thresholds: PaperGateThresholds = THRESHOLDS,
     lineage: str = "lin-a",
 ) -> PaperGateVerdict:
-    """The kernel through its module attribute, so an installed mutant is the one called."""
+    """The kernel through its module attribute, so an installed mutant is the one called. The
+    default facts are those of the judged lineage."""
     return paper_gate.evaluate_paper_gate(
         evidence() if book_evidence is None else book_evidence,
         lineage,
-        facts() if gate_facts is None else gate_facts,
+        facts(lineage_ref=lineage) if gate_facts is None else gate_facts,
         thresholds,
     )
 
@@ -192,6 +229,32 @@ def test_the_fixtures_come_from_the_real_producers() -> None:
     )
     (lineage,) = evidence().lineages
     assert (lineage.trade_count, lineage.episode_count, lineage.paper_days) == (100, 2, 14)
+    assert [episode.trade_count for episode in lineage.episodes] == [99, 1]
+    assert CONSISTENT_BELOW_ZERO.z is not None
+    assert CONSISTENT_BELOW_ZERO.z < 0
+
+
+@pytest.mark.parametrize("name", sorted(PRODUCER_RESULTS))
+def test_every_result_the_producer_gives_is_accepted(name: str) -> None:
+    result, reason = PRODUCER_RESULTS[name]
+    assert result.reason is reason
+    assert (result.z is None) is (reason in paper_gate._NO_Z_REASONS)
+    assert facts(consistency=result).consistency is result
+
+
+def test_the_producer_results_cover_every_reason() -> None:
+    reasons = {reason for _result, reason in PRODUCER_RESULTS.values()}
+    assert reasons == set(ConsistencyReason)
+    without_z = {reason for result, reason in PRODUCER_RESULTS.values() if result.z is None}
+    assert (
+        without_z
+        == paper_gate._NO_Z_REASONS
+        == {
+            ConsistencyReason.SAMPLE_TOO_SMALL,
+            ConsistencyReason.ZERO_VARIANCE,
+            ConsistencyReason.NOT_FINITE,
+        }
+    )
 
 
 # --- the whole gate, its order and its shape ---------------------------------------------------
@@ -471,18 +534,53 @@ def test_each_lineage_is_judged_on_its_own_counts() -> None:
     assert other.lineage_ref == "lin-b"
 
 
-def _forged(**changes: Any) -> PaperEvidence:
-    (lineage,) = evidence().lineages
-    return PaperEvidence(
-        book=PAPER, lineages=(replace(lineage, **changes),), excluded_hypothetical=0
-    )
+def test_facts_of_another_lineage_are_refused() -> None:
+    book = build_episodes([*rows(100), *rows(100, lineage="lin-b")], PAPER)
+    foreign = facts(lineage_ref="lin-b")
+    with pytest.raises(PaperGateError, match=r"another lineage"):
+        paper_gate.evaluate_paper_gate(book, "lin-a", foreign, THRESHOLDS)
+    # Controls: the same facts judge their own lineage, and lin-a's own facts judge lin-a.
+    assert paper_gate.evaluate_paper_gate(book, "lin-b", foreign, THRESHOLDS).overall is PASS
+    own = facts()
+    assert paper_gate.evaluate_paper_gate(book, "lin-a", own, THRESHOLDS).overall is PASS
+
+
+def _forged(base: PaperEvidence | None = None, **changes: Any) -> PaperEvidence:
+    """The one lineage of ``base`` (``evidence()`` by default) with ``changes`` written AFTER its
+    constructor (``object.__setattr__``): ``LineageEvidence`` refuses them in its own
+    constructor, so here only the gate's boundary check can see them."""
+    (lineage,) = (evidence() if base is None else base).lineages
+    copy = replace(lineage)
+    for name, value in changes.items():
+        object.__setattr__(copy, name, value)
+    return PaperEvidence(book=PAPER, lineages=(copy,), excluded_hypothetical=0)
 
 
 def _foreign_episode() -> PaperEvidence:
     (lineage,) = evidence().lineages
     first, *others = lineage.episodes
-    episodes = (replace(first, lineage_ref="lin-b"), *others)
+    return _forged(episodes=(replace(first, lineage_ref="lin-b"), *others))
+
+
+def _negative_episode_count() -> PaperEvidence:
+    """Episode counts (150, -50) in place of (99, 1): their sum is still the 100 trades."""
+    (lineage,) = evidence().lineages
+    episodes = tuple(replace(episode) for episode in lineage.episodes)
+    for episode, count in zip(episodes, (150, -50), strict=True):
+        object.__setattr__(episode, "trade_count", count)
     return _forged(episodes=episodes)
+
+
+def test_the_new_forgeries_pass_the_old_count_and_day_checks() -> None:
+    """The two r3a findings: each forgery agrees with every check the gate had before."""
+    (stretched,) = cast("PaperEvidence", EVIDENCE_FORGERIES["a stretched span"]()).lineages
+    assert stretched.paper_days == paper_days_between(
+        stretched.first_exchange_ms, stretched.last_exchange_ms
+    )
+    assert stretched.paper_days == 30
+    (negative,) = _negative_episode_count().lineages
+    assert negative.trade_count == sum(episode.trade_count for episode in negative.episodes)
+    assert negative.episode_count == len(negative.episodes)
 
 
 def _twice() -> PaperEvidence:
@@ -492,7 +590,12 @@ def _twice() -> PaperEvidence:
 
 EVIDENCE_FORGERIES: dict[str, Callable[[], object]] = {
     "paper days off the span": lambda: _forged(paper_days=30),
-    "paper days as a bool": lambda: _forged(paper_days=True, last_exchange_ms=T0 + DAY),
+    "paper days as a bool": lambda: _forged(evidence(last_ms=T0 + DAY), paper_days=True),
+    "a stretched span": lambda: _forged(last_exchange_ms=T0 + 30 * DAY, paper_days=30),
+    "a negative episode count": _negative_episode_count,
+    "no episodes": lambda: _forged(
+        episodes=(), trade_count=0, episode_count=0, episode_values=(), episode_clusters=()
+    ),
     "trades off the episodes": lambda: _forged(trade_count=500),
     "episode count off the episodes": lambda: _forged(episode_count=1),
     "an episode of another lineage": _foreign_episode,
@@ -690,7 +793,11 @@ def test_invalid_thresholds_are_refused(changes: dict[str, Any]) -> None:
         {"n_eff": 80},
         {"n_eff": Decimal("sNaN")},
         {"n_eff": Decimal("1E+1001")},
-        {"n_eff": Decimal("1" * 101)},
+        {"n_eff": Decimal((0, (1, 1, 1), -1001))},
+        {"lineage_ref": ""},
+        {"lineage_ref": "lin a"},
+        {"lineage_ref": None},
+        {"lineage_ref": 7},
         {"distinct_regimes": -1},
         {"distinct_regimes": True},
         {"e_value": Decimal(-1)},
@@ -717,6 +824,49 @@ def test_invalid_facts_are_refused(changes: dict[str, Any]) -> None:
         facts(**changes)
 
 
+@pytest.mark.parametrize(
+    ("value", "message"),
+    [
+        (Decimal("1E+1001"), r"magnitude bound"),
+        (Decimal("0E+1001"), r"magnitude bound"),
+        (Decimal("1E-1001"), r"quantum bound"),
+        (Decimal("0E-1001"), r"quantum bound"),
+        (Decimal((0, (1, 1, 1), -1001)), r"quantum bound"),
+    ],
+)
+def test_a_decimal_outside_the_bounds_is_refused(value: Decimal, message: str) -> None:
+    with pytest.raises(PaperGateError, match=message):
+        facts(e_value=value)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        Decimal("1E+1000"),
+        Decimal("1E-1000"),
+        E_1E88,
+        Decimal("1" * 101),
+        Decimal((0, (9,) * 2001, -1000)),  # the most digits the two bounds allow
+    ],
+)
+def test_a_large_well_formed_decimal_is_accepted(value: Decimal) -> None:
+    assert facts(n_eff=value, e_value=value).e_value == value
+
+
+def test_a_large_well_formed_e_value_is_judged_not_refused() -> None:
+    assert len(E_1E88.as_tuple().digits) == 101  # one past the old 100-digit limit
+    assert Decimal("1E+88") == E_1E88
+    elond = judge(facts(e_value=E_1E88, elond_threshold=Decimal(400)))
+    assert outcome(elond, ITEM.E_PROCESS) == (PASS, R.MET)
+    absolute = judge(facts(e_value=E_1E88, elond_threshold=None), thresholds=ABSOLUTE)
+    assert outcome(absolute, ITEM.E_PROCESS) == (PASS, R.MET)
+
+
+_UNKNOWN_SHAPE: dict[str, Any] = {
+    "verdict": ConsistencyVerdict.UNKNOWN,
+    "action": ConsistencyAction.NONE,
+}
+
 FORGED_CONSISTENCY: dict[str, dict[str, Any]] = {
     "inconsistent without THROTTLE": {"action": ConsistencyAction.NONE},
     "inconsistent with a foreign reason": {"reason": ConsistencyReason.Z_AT_OR_ABOVE_MIN},
@@ -732,6 +882,31 @@ FORGED_CONSISTENCY: dict[str, dict[str, Any]] = {
         "verdict": ConsistencyVerdict.UNKNOWN,
         "reason": ConsistencyReason.N_EFF_BELOW_MIN,
     },
+    "too small a sample with a z": {
+        **_UNKNOWN_SHAPE,
+        "reason": ConsistencyReason.SAMPLE_TOO_SMALL,
+        "z": -3.0,
+    },
+    "zero variance with a z": {
+        **_UNKNOWN_SHAPE,
+        "reason": ConsistencyReason.ZERO_VARIANCE,
+        "z": 0.0,
+    },
+    "not finite with a z": {**_UNKNOWN_SHAPE, "reason": ConsistencyReason.NOT_FINITE, "z": -3.0},
+    "n_eff below min without z": {
+        **_UNKNOWN_SHAPE,
+        "reason": ConsistencyReason.N_EFF_BELOW_MIN,
+        "z": None,
+    },
+    "consistent without z": {
+        "verdict": ConsistencyVerdict.CONSISTENT,
+        "action": ConsistencyAction.NONE,
+        "reason": ConsistencyReason.Z_AT_OR_ABOVE_MIN,
+        "z": None,
+    },
+    "inconsistent with z at 0": {"z": 0.0},
+    "inconsistent with z at negative 0": {"z": -0.0},
+    "inconsistent with a positive z": {"z": 1.5},
 }
 
 
@@ -748,6 +923,10 @@ def test_a_record_forged_after_construction_is_refused_at_the_boundary() -> None
     object.__setattr__(gate_facts, "n_eff", Decimal(-1))
     with pytest.raises(PaperGateError):
         paper_gate.evaluate_paper_gate(book, "lin-a", gate_facts, THRESHOLDS)
+    rebound = facts()
+    object.__setattr__(rebound, "lineage_ref", "lin-b")
+    with pytest.raises(PaperGateError, match=r"another lineage"):
+        paper_gate.evaluate_paper_gate(book, "lin-a", rebound, THRESHOLDS)
     limits = replace(THRESHOLDS)
     object.__setattr__(limits, "eprocess_alpha", Decimal(2))
     healthy = facts()
@@ -896,11 +1075,15 @@ def assert_bites(scenario: Callable[[], object]) -> None:
     pytest.fail("the scenario passed on the mutant: this guard does not bite")
 
 
-def assert_refused(call: Callable[[], object]) -> None:
-    """The call is refused with PaperGateError; a returned value fails the scenario."""
+def assert_refused(call: Callable[[], object], message: str | None = None) -> None:
+    """The call is refused with PaperGateError; a returned value fails the scenario. With
+    ``message``, the refusal text must match it (the text of the intended guard): a refusal by
+    another guard fails the scenario too."""
     try:
         call()
-    except PaperGateError:
+    except PaperGateError as error:
+        if message is not None and re.search(message, str(error)) is None:
+            raise AssertionError(f"refused by another guard: {error}") from error
         return
     raise AssertionError("the call was not refused")
 
@@ -1003,14 +1186,88 @@ def scenario_the_item_order_is_enforced() -> None:
     assert_refused(lambda: replace(good, items=tuple(reversed(good.items))))
 
 
-def scenario_a_paper_days_forgery_is_refused() -> None:
-    forged, gate_facts = _forged(paper_days=30), facts()
-    assert_refused(lambda: paper_gate.evaluate_paper_gate(forged, "lin-a", gate_facts, THRESHOLDS))
+def _judge_forged(name: str) -> PaperGateVerdict:
+    forged = cast("Any", EVIDENCE_FORGERIES[name]())
+    return paper_gate.evaluate_paper_gate(forged, "lin-a", facts(), THRESHOLDS)
+
+
+def scenario_forged_lineages_are_refused_at_the_boundary() -> None:
+    assert_refused(partial(_judge_forged, "a stretched span"), r"last episode hour")
+    assert_refused(partial(_judge_forged, "a negative episode count"), r"from 1 to")
+    assert_refused(partial(_judge_forged, "paper days off the span"), r"paper_days must be")
 
 
 def scenario_an_unknown_lineage_is_refused() -> None:
-    book, gate_facts = evidence(), facts()
-    assert_refused(lambda: paper_gate.evaluate_paper_gate(book, "lin-z", gate_facts, THRESHOLDS))
+    # The facts name lin-z as well, so only the evidence lookup can refuse it.
+    book, gate_facts = evidence(), facts(lineage_ref="lin-z")
+    assert_refused(
+        lambda: paper_gate.evaluate_paper_gate(book, "lin-z", gate_facts, THRESHOLDS),
+        r"unknown lineage_ref",
+    )
+
+
+def scenario_facts_of_another_lineage_are_refused() -> None:
+    book = build_episodes([*rows(100), *rows(100, lineage="lin-b")], PAPER)
+    foreign = facts(lineage_ref="lin-b")
+    assert_refused(
+        lambda: paper_gate.evaluate_paper_gate(book, "lin-a", foreign, THRESHOLDS),
+        r"another lineage",
+    )
+
+
+def scenario_the_facts_lineage_ref_is_text() -> None:
+    assert_refused(lambda: facts(lineage_ref="lin a"), r"lineage_ref must be")
+
+
+def scenario_every_producer_result_is_accepted() -> None:
+    for result, reason in PRODUCER_RESULTS.values():
+        try:
+            facts(consistency=result)
+        except PaperGateError as error:
+            raise AssertionError(f"a genuine {reason} result was refused") from error
+
+
+def scenario_a_no_z_reason_never_carries_a_z() -> None:
+    for result in (TOO_SMALL, FLAT, OVERFLOW):
+        assert_refused(partial(facts, consistency=replace(result, z=-3.0)), r"carries no z")
+
+
+def scenario_a_decided_z_is_never_missing() -> None:
+    # UNDECIDED first: it is the case only this guard refuses (an UNKNOWN verdict has no sign
+    # check after it).
+    for result in (UNDECIDED, CONSISTENT, INCONSISTENT):
+        assert_refused(partial(facts, consistency=replace(result, z=None)), r"finite float")
+
+
+def scenario_an_inconsistent_z_is_below_zero() -> None:
+    for z in (0.0, -0.0, 1.5):
+        assert_refused(partial(facts, consistency=replace(INCONSISTENT, z=z)), r"below 0")
+
+
+def scenario_a_magnitude_past_the_bound_is_refused() -> None:
+    assert_refused(lambda: facts(e_value=Decimal("1E+1001")), r"magnitude bound")
+
+
+def scenario_a_quantum_past_the_bound_is_refused() -> None:
+    assert_refused(lambda: facts(e_value=Decimal("1E-1001")), r"quantum bound")
+
+
+def scenario_a_large_e_value_is_judged() -> None:
+    try:
+        verdict = judge(facts(e_value=E_1E88, elond_threshold=Decimal(400)))
+    except PaperGateError as error:
+        raise AssertionError("a well-formed e-value of 1e88 was refused") from error
+    assert outcome(verdict, ITEM.E_PROCESS) == (PASS, R.MET)
+
+
+def scenario_the_elond_threshold_is_met_at_equality() -> None:
+    verdict = judge(facts(e_value=Decimal(40), elond_threshold=Decimal(40)))
+    assert outcome(verdict, ITEM.E_PROCESS) == (PASS, R.MET)
+
+
+def scenario_a_reason_of_another_item_is_refused() -> None:
+    good = judge()
+    assert_refused(lambda: replace(good, items=_swap(good, ITEM.TRADES, PASS, R.NOT_REQUIRED)))
 
 
 _THROTTLE_CHECK = "if self.throttle is not (self.items[-1].status is ReadinessStatus.FAIL):"
@@ -1134,15 +1391,10 @@ MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
         [("if tuple(result.item for result in self.items) != PAPER_GATE_ITEMS:", "if False:")],
         scenario_the_item_order_is_enforced,
     ),
-    "paper days not checked against the span": (
+    "lineage invariants not checked again at the boundary": (
         "_check_lineage",
-        [
-            (
-                "if type(lineage.paper_days) is not int or lineage.paper_days != days:",
-                "if type(lineage.paper_days) is not int:",
-            )
-        ],
-        scenario_a_paper_days_forgery_is_refused,
+        [("LineageEvidence.__post_init__(lineage)", "None")],
+        scenario_forged_lineages_are_refused_at_the_boundary,
     ),
     "an unknown lineage falls back to the first": (
         "_paper_lineage",
@@ -1153,6 +1405,79 @@ MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
             )
         ],
         scenario_an_unknown_lineage_is_refused,
+    ),
+    "facts of another lineage judged": (
+        "evaluate_paper_gate",
+        [("if facts.lineage_ref != lineage_ref:", "if False:")],
+        scenario_facts_of_another_lineage_are_refused,
+    ),
+    "facts lineage_ref not validated": (
+        "PaperGateFacts.__post_init__",
+        [('_text(self.lineage_ref, "lineage_ref")', "None")],
+        scenario_the_facts_lineage_ref_is_text,
+    ),
+    "a no-z reason narrowed to one": (
+        "_check_consistency",
+        [
+            (
+                "if result.reason in _NO_Z_REASONS:",
+                "if result.reason is ConsistencyReason.SAMPLE_TOO_SMALL:",
+            )
+        ],
+        scenario_every_producer_result_is_accepted,
+    ),
+    "a z on a no-z reason accepted": (
+        "_check_consistency",
+        [("if z is not None:", "if False:")],
+        scenario_a_no_z_reason_never_carries_a_z,
+    ),
+    "a missing z accepted on a decided reason": (
+        "_check_consistency",
+        [
+            (
+                "if type(z) is not float or not math.isfinite(z):",
+                "if z is not None and (type(z) is not float or not math.isfinite(z)):",
+            )
+        ],
+        scenario_a_decided_z_is_never_missing,
+    ),
+    "an inconsistent z at or above 0 accepted": (
+        "_check_consistency",
+        [("and not z < 0:", "and False:")],
+        scenario_an_inconsistent_z_is_below_zero,
+    ),
+    "Decimal magnitude bound dropped": (
+        "_decimal",
+        [("if value.adjusted() > DECIMAL_EXPONENT_LIMIT:", "if False:")],
+        scenario_a_magnitude_past_the_bound_is_refused,
+    ),
+    "Decimal quantum bound dropped": (
+        "_decimal",
+        [("or exponent < -DECIMAL_EXPONENT_LIMIT", "or False")],
+        scenario_a_quantum_past_the_bound_is_refused,
+    ),
+    "a 100-digit limit restored": (
+        "_decimal",
+        [
+            (
+                "if value.adjusted() > DECIMAL_EXPONENT_LIMIT:",
+                (
+                    "if value.adjusted() > DECIMAL_EXPONENT_LIMIT"
+                    " or len(value.as_tuple().digits) > 100:"
+                ),
+            )
+        ],
+        scenario_a_large_e_value_is_judged,
+    ),
+    "e-LOND >= changed to >": (
+        "_e_process",
+        [(">= Fraction(threshold)", "> Fraction(threshold)")],
+        scenario_the_elond_threshold_is_met_at_equality,
+    ),
+    "item status pairing not checked": (
+        "PaperGateVerdict.__post_init__",
+        [("if (result.status, result.reason) not in _ALLOWED[result.item]:", "if False:")],
+        scenario_a_reason_of_another_item_is_refused,
     ),
 }
 

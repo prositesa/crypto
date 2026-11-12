@@ -797,6 +797,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Coordination event times come from the actual UTC clock or verified Git/receipt metadata, never an estimated future time. A prepared handover is not an executed transfer: keep current ownership until the owner posts the explicit execution marker in the current HANDOFF, and recheck new messages before dispatching a formerly reserved check. Preserve and correct premature claims; do not reset valid source work or duplicate a newly started run.
 
+- Lifecycle tests obey the original nonzero-yield rule even for a fixed small cancellation loop. Before the first expensive pre-gate, inspect new loop waits with its literal/async-loop guards as well as Ruff; keep cancellation counts and assertions unchanged when fixing a refused zero-delay yield. A static refusal is not an observed target-hardware starvation result.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import faulthandler
 import os
 import sys
 import threading
-from contextlib import asynccontextmanager, contextmanager
+from contextlib import asynccontextmanager, contextmanager, suppress
 from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -39,6 +40,8 @@ if TYPE_CHECKING:
 
 initial_inputs = system_cases.initial_inputs
 __all__ = ["initial_inputs"]
+
+_CALL_ONLY_COST_PROBE = False
 
 
 @asynccontextmanager
@@ -140,7 +143,7 @@ def test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_deb
 ) -> None:
     async def scenario() -> None:
         async with _actual_primary(
-            initial_inputs, monkeypatch, observe_cost=False, observe_pages=True
+            initial_inputs, monkeypatch, observe_cost=_CALL_ONLY_COST_PROBE, observe_pages=True
         ) as actual:
             active = actual.original.active
             case, venue = active.case, actual.original.plans._owned().venue
@@ -647,3 +650,97 @@ def test_actual_market_initial_read_observer_loss_retains_read_work_until_barrie
             assert healthy.transition.operation == "MARKET"
 
     asyncio.run(scenario())
+
+
+def test_actual_positive_rtt_market_call_cost_diagnostic(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The original scenario with explicit inclusive call timing, never acceptance."""
+    try:
+        with monkeypatch.context() as mode:
+            mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", value=True)
+            test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+                initial_inputs, monkeypatch
+            )
+    finally:
+        assert _CALL_ONLY_COST_PROBE is False
+
+
+def test_actual_positive_rtt_market_copy_contributor_diagnostic(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Same original scenario; bounded type/caller costs are diagnostic DATA only."""
+    try:
+        with monkeypatch.context() as mode:
+            mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", value=True)
+            mode.setattr(actor_cases, "_COPY_CONTRIBUTOR_PROBE", True)
+            test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+                initial_inputs, monkeypatch
+            )
+    finally:
+        assert _CALL_ONLY_COST_PROBE is False
+        assert actor_cases._COPY_CONTRIBUTOR_PROBE is False
+
+
+def test_actual_positive_rtt_market_stack_location_diagnostic(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Bounded Python stack locations around the unchanged cost-OFF original case."""
+    stop = threading.Event()
+    output = tmp_path / "paper-stack-locations.txt"
+    errors: list[str] = []
+    snapshots: list[int] = []
+    byte_bound, snapshot_bound = 131_072, 24
+
+    def sample() -> None:
+        try:
+            # This thread alone owns the descriptor, including exceptional exit.
+            with output.open("wb") as stream:
+                for ordinal in range(1, snapshot_bound + 1):
+                    if stop.wait(2.0):
+                        break
+                    stream.write(f"PAPER-STACK-SNAPSHOT {ordinal}\n".encode("ascii"))
+                    stream.flush()
+                    faulthandler.dump_traceback(file=stream, all_threads=True)
+                    stream.flush()
+                    snapshots.append(ordinal)
+                    if stream.tell() > byte_bound:
+                        break
+        except Exception as error:  # noqa: BLE001 - observer cannot replace original failure
+            errors.append(type(error).__name__)
+
+    worker = threading.Thread(target=sample, name="paper-stack-observer", daemon=True)
+    try:
+        worker.start()
+    except RuntimeError as error:
+        errors.append(type(error).__name__)
+    try:
+        assert _CALL_ONLY_COST_PROBE is False
+        assert actor_cases._COPY_CONTRIBUTOR_PROBE is False
+        test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+            initial_inputs, monkeypatch
+        )
+    finally:
+        stop.set()
+        if worker.ident is not None:
+            worker.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        original_error = sys.exception()
+        try:
+            if worker.is_alive():
+                sys.stdout.write("PAPER-STACK-UNKNOWN retirement_unconfirmed\n")
+            elif errors:
+                sys.stdout.write(f"PAPER-STACK-UNKNOWN observer_error {tuple(errors)!r}\n")
+            else:
+                with output.open("rb") as stream:
+                    payload = stream.read(byte_bound + 1)
+                overflow = len(payload) > byte_bound or len(snapshots) == snapshot_bound
+                sys.stdout.write(
+                    f"PAPER-STACK-BEGIN {len(snapshots)} overflow_UNKNOWN {overflow}\n"
+                    + payload[:byte_bound].decode("utf-8", errors="replace")
+                    + "\nPAPER-STACK-END\n"
+                )
+        except Exception as error:
+            if original_error is None:
+                raise
+            with suppress(Exception):
+                sys.stdout.write(f"PAPER-STACK-UNKNOWN output_error {type(error).__name__}\n")

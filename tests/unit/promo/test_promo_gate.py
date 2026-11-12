@@ -540,6 +540,139 @@ def test_the_verdict_uses_e_bh_at_one_minus_the_interval_level_among_the_challen
     assert promotion_verdict(strict, _case(e_values=high)).verdict is Verdict.PROMOTE
 
 
+def test_a_candidate_e_bh_does_not_select_is_held_while_a_neighbour_is_selected() -> None:
+    # thresholds 60, 30, 20: only "other" is selected; the selection is not empty
+    crowd = {"other": D(100), ME: D(1), "third": D(1)}
+    assert _e_bh_oracle(crowd, Fraction(5, 100)) == {"other"}
+    assert e_bh(crowd, D("0.05"), 3) == {"other"}
+
+    mine = promotion_verdict(_policy(), _case(e_values=crowd))
+    assert (mine.verdict, mine.code) == (Verdict.HOLD, VerdictCode.CRITERIA_FAILED)
+    assert mine.failed == (Criterion.E_BH,)
+    assert _row(mine, Criterion.E_BH).observed == D(1)
+
+    theirs = promotion_verdict(_policy(), _case(candidate="other", e_values=crowd))
+    assert (theirs.verdict, theirs.failed) == (Verdict.PROMOTE, ())
+    assert _row(theirs, Criterion.E_BH).observed == D(100)
+
+
+# --- exact decisions: nothing is rounded into or out of a bound ---------------------------------
+
+NINES_34: Final = D("59." + "9" * 32)
+"""34 significant digits, below 60: times 0.05 it is 2.99...95 (35 digits), which a
+34-digit context rounds half-even to 3."""
+
+
+def test_a_34_digit_e_value_just_below_the_threshold_is_not_selected() -> None:
+    assert len(NINES_34.as_tuple().digits) == 34
+    assert Fraction(NINES_34) < 60
+    below = {"a": NINES_34, "b": D(1), "c": D(1)}
+    assert _e_bh_oracle(below, Fraction(5, 100)) == frozenset()
+
+    assert e_bh(below, D("0.05"), 3) == frozenset()
+    assert e_bh({**below, "a": D(60)}, D("0.05"), 3) == {"a"}
+    above = D("60." + "0" * 31 + "1")
+    assert e_bh({**below, "a": above}, D("0.05"), 3) == {"a"}
+
+    held = promotion_verdict(_policy(), _case(candidate="a", e_values=below))
+    assert (held.verdict, held.failed) == (Verdict.HOLD, (Criterion.E_BH,))
+    # one challenger: 1 / alpha = 20
+    alone = D("19." + "9" * 32)
+    assert e_bh({ME: alone}, D("0.05"), 3) == frozenset()
+    assert promotion_verdict(_policy(), _case(e_values={ME: alone})).failed == (Criterion.E_BH,)
+
+
+@pytest.mark.parametrize(("field", "criterion", "lower_is_better"), VETO_FIELDS)
+def test_a_veto_is_graded_by_the_exact_bound_beyond_34_digits(
+    field: str, criterion: Criterion, lower_is_better: bool
+) -> None:
+    margin = D("0.1")
+    reference = D("0.4" + "0" * 36 + "4")  # 0.4 + 4e-38
+    bound = _bound_oracle(reference, margin, lower_is_better=lower_is_better)
+    # lower is better: 0.44 + 4.4e-38; higher is better: 0.36 + 3.6e-38
+    base, tail = ("0.44", 44) if lower_is_better else ("0.36", 36)
+    assert bound == Fraction(base) + Fraction(tail, 10**39)
+    champion = _metrics(**{field: reference})
+
+    def outcome(tail_units: int) -> RowOutcome:
+        value = D(base + "0" * 35 + str(tail_units))
+        assert Fraction(value) == Fraction(base) + Fraction(tail_units, 10**39)
+        rows = champion_vetoes(_metrics(**{field: value}), champion, margin)
+        (row,) = (row for row in rows if row.criterion is criterion)
+        assert row.bound is not None
+        assert Fraction(row.bound) == bound
+        verdict = promotion_verdict(
+            _policy(), _case(challenger=_metrics(**{field: value}), champion=champion)
+        )
+        assert verdict.failed == (() if row.outcome is RowOutcome.PASSED else (criterion,))
+        return row.outcome
+
+    better, worse = (tail - 1, tail + 1) if lower_is_better else (tail + 1, tail - 1)
+    assert outcome(better) is RowOutcome.PASSED
+    assert outcome(tail) is RowOutcome.PASSED
+    assert outcome(worse) is RowOutcome.FAILED
+
+
+def test_the_e_bh_level_is_exactly_one_minus_the_interval_level() -> None:
+    level = D("0." + "9" * 40 + "5")
+    policy = _policy(**{KEY_CI_LEVEL: level})
+
+    assert Fraction(policy.alpha) == 1 - Fraction(level) == Fraction(5, 10**41)
+    # 1 / alpha = 2e40: selected at it, not one unit below it
+    at, under = D("2" + "0" * 40), D("1" + "9" * 40)
+    assert Fraction(at) == 2 * 10**40 == Fraction(under) + 1
+    assert e_bh({ME: at}, policy.alpha, 3) == {ME}
+    assert e_bh({ME: under}, policy.alpha, 3) == frozenset()
+
+    # 1 - (0.5 + 1e-41) has 41 significant digits: a 34-digit context rounds it to 0.5
+    long_level = D("0.5" + "0" * 39 + "1")
+    long_policy = _policy(**{KEY_CI_LEVEL: long_level})
+    assert (
+        Fraction(long_policy.alpha)
+        == 1 - Fraction(long_level)
+        == Fraction(1, 2) - Fraction(1, 10**41)
+    )
+    # 1 / alpha is just above 2: e = 2 is not selected, e = 2.0000000001 is
+    assert _e_bh_oracle({ME: D(2)}, Fraction(long_policy.alpha)) == frozenset()
+    assert e_bh({ME: D(2)}, long_policy.alpha, 3) == frozenset()
+    assert e_bh({ME: D("2.0000000001")}, long_policy.alpha, 3) == {ME}
+
+
+def test_the_tail_count_is_the_exact_ceiling_of_q_times_n() -> None:
+    q = D("0.05" + "0" * 40 + "1")
+    outcomes = [D(index - 50) for index in range(100)]
+    assert _cvar_oracle(outcomes, Fraction(q)) == Fraction(50 + 49 + 48 + 47 + 46 + 45, 6)
+
+    assert Fraction(cvar_r(outcomes, q)) == _cvar_oracle(outcomes, Fraction(q))
+    assert cvar_r(outcomes, D("0.05")) == D(48)
+
+
+def test_a_result_that_cannot_be_exact_is_refused_not_rounded() -> None:
+    wide = D("1" + "0" * 4999 + "1")
+    assert len(wide.as_tuple().digits) == 5001
+    fits = D("1" + "0" * 2000 + "1")
+    rows = champion_vetoes(_metrics(drawdown=fits), _metrics(drawdown=fits), D("0.1"))
+    assert rows[0].outcome is RowOutcome.PASSED
+    assert rows[0].bound is not None
+    assert Fraction(rows[0].bound) == Fraction(fits) * Fraction(11, 10)
+
+    with pytest.raises(PromoGateError) as veto:
+        champion_vetoes(_metrics(drawdown=wide), _metrics(drawdown=wide), D("0.1"))
+    assert veto.value.code is GateRefusal.INEXACT
+    with pytest.raises(PromoGateError) as in_verdict:
+        promotion_verdict(_policy(), _case(champion=_metrics(drawdown=wide)))
+    assert in_verdict.value.code is GateRefusal.INEXACT
+    with pytest.raises(PromoGateError) as selection:
+        e_bh({ME: wide}, D("0.05"), 3)
+    assert selection.value.code is GateRefusal.INEXACT
+    with pytest.raises(PromoGateError) as tail:
+        cvar_r([D(-1), wide, D("0.5")], D("0.9"))
+    assert tail.value.code is GateRefusal.INEXACT
+    with pytest.raises(PromoGateError) as level:
+        _policy(**{KEY_CI_LEVEL: D("0.5" + "0" * 5000 + "1")})
+    assert _refusal(level) == ("SYS.POLICY_INCOMPLETE", KEY_CI_LEVEL)
+
+
 def test_a_case_whose_candidate_has_no_e_value_is_refused() -> None:
     assert _case(e_values={ME: D(100), "other": D(100)}).candidate == ME
     with pytest.raises(PromoGateError) as error:

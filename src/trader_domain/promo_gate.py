@@ -36,8 +36,12 @@ registers no setting key; it imports the standard library only.
   here.
 * Approval. ``promo.require_user_approval`` turns PROMOTE into AWAIT_APPROVAL.
 
-Arithmetic is ``Decimal`` under the module's own context (precision 34, ROUND_HALF_EVEN, traps
-on); comparisons of ``Decimal`` values are exact. The verdict codes are this kernel's reasons;
+Arithmetic is ``Decimal``. Every value a decision is compared with (the e-BH product
+``e * alpha * k``, a veto bound, ``1 - promo.ci_level``, the tail count ``q * n`` and the tail
+sum) is computed under ``_EXACT``, a wide context that traps Inexact and Rounded: the result is
+the exact number or the typed refusal ``INEXACT``, never a rounded one, and comparisons of
+``Decimal`` values are exact. Only the tail mean's one division is rounded (precision 34,
+ROUND_HALF_EVEN, ``_CTX``). The verdict codes are this kernel's reasons;
 the only GLOSSARY code it names is ``SYS.POLICY_INCOMPLETE``. Criterion failures are named rows,
 not codes (GLOSSARY, ``PROMO`` row).
 """
@@ -49,9 +53,12 @@ from decimal import (
     ROUND_HALF_EVEN,
     Context,
     Decimal,
+    DecimalException,
     DivisionByZero,
+    Inexact,
     InvalidOperation,
     Overflow,
+    Rounded,
 )
 from enum import StrEnum
 from typing import Final, NoReturn
@@ -76,6 +83,12 @@ POLICY_KEYS: Final = (
 _CTX: Final = Context(
     prec=34, rounding=ROUND_HALF_EVEN, traps=[InvalidOperation, DivisionByZero, Overflow]
 )
+_EXACT: Final = Context(
+    prec=4096,
+    rounding=ROUND_HALF_EVEN,
+    traps=[InvalidOperation, DivisionByZero, Overflow, Inexact, Rounded],
+)
+"""Exact or refused: a sum or product that does not fit 4096 digits exactly raises."""
 _ZERO: Final = Decimal(0)
 _ONE: Final = Decimal(1)
 
@@ -90,6 +103,7 @@ class GateRefusal(StrEnum):
     ALPHA = "ALPHA"
     CAP = "CAP"
     NEGATIVE_E = "NEGATIVE_E"
+    INEXACT = "INEXACT"
 
 
 class PromoGateError(ValueError):
@@ -114,6 +128,22 @@ def _is_number(value: object) -> bool:
 
 def _is_open_unit(value: object) -> bool:
     return type(value) is Decimal and value.is_finite() and _ZERO < value < _ONE
+
+
+def _plus(left: Decimal, right: Decimal, key: str | None = None) -> Decimal:
+    """``left + right`` exactly, or the refusal ``INEXACT`` (for a policy key: its own code)."""
+    try:
+        return _EXACT.add(left, right)
+    except DecimalException:
+        _refuse(GateRefusal.INEXACT if key is None else GateRefusal.POLICY_INCOMPLETE, key)
+
+
+def _times(left: Decimal, right: Decimal) -> Decimal:
+    """``left * right`` exactly, or the refusal ``INEXACT``."""
+    try:
+        return _EXACT.multiply(left, right)
+    except DecimalException:
+        _refuse(GateRefusal.INEXACT)
 
 
 # --- the policy ---------------------------------------------------------------------------------
@@ -144,11 +174,12 @@ class PromoPolicy:
             _refuse(GateRefusal.POLICY_INCOMPLETE, KEY_CI_LEVEL)
         if type(self.require_user_approval) is not bool:
             _refuse(GateRefusal.POLICY_INCOMPLETE, KEY_REQUIRE_APPROVAL)
+        _plus(_ONE, self.ci_level.copy_negate(), KEY_CI_LEVEL)
 
     @property
     def alpha(self) -> Decimal:
-        """The e-BH level: ``1 - promo.ci_level``."""
-        return _CTX.subtract(_ONE, self.ci_level)
+        """The e-BH level: exactly ``1 - promo.ci_level``."""
+        return _plus(_ONE, self.ci_level.copy_negate(), KEY_CI_LEVEL)
 
 
 def _policy_number(values: Mapping[str, object], key: str) -> Decimal:
@@ -188,7 +219,10 @@ def policy_from_values(values: Mapping[str, object]) -> PromoPolicy:
 
 
 def cvar_r(net_r: Sequence[Decimal], q: Decimal) -> Decimal:
-    """Mean of the worst ``ceil(q * n)`` outcomes of ``net_r``, as a loss magnitude."""
+    """Mean of the worst ``ceil(q * n)`` outcomes of ``net_r``, as a loss magnitude.
+
+    The count and the tail sum are exact; the mean is their quotient at precision 34.
+    """
     if not _is_open_unit(q):
         _refuse(GateRefusal.QUANTILE)
     count = len(net_r)
@@ -196,10 +230,10 @@ def cvar_r(net_r: Sequence[Decimal], q: Decimal) -> Decimal:
         _refuse(GateRefusal.EMPTY)
     if not all(_is_number(value) for value in net_r):
         _refuse(GateRefusal.INPUT)
-    worst = int(_CTX.multiply(q, Decimal(count)).to_integral_value(rounding=ROUND_CEILING))
+    worst = int(_times(q, Decimal(count)).to_integral_value(rounding=ROUND_CEILING))
     total = _ZERO
     for value in sorted(net_r)[:worst]:
-        total = _CTX.add(total, value)
+        total = _plus(total, value)
     return _CTX.divide(total, Decimal(worst)).copy_negate()
 
 
@@ -302,7 +336,10 @@ def _veto_values(metrics: NicheMetrics) -> tuple[Decimal, ...]:
 def champion_vetoes(
     challenger: NicheMetrics, champion: NicheMetrics | None, margin: Decimal
 ) -> tuple[CriterionRow, ...]:
-    """One row per M§37 veto metric; NOT_APPLIED rows when the niche has no champion."""
+    """One row per M§37 veto metric; NOT_APPLIED rows when the niche has no champion.
+
+    Each bound is the exact number ``champion +/- margin * |champion|`` (or ``INEXACT``).
+    """
     if not (_is_number(margin) and margin >= _ZERO):
         _refuse(GateRefusal.INPUT)
     observed_values = _veto_values(challenger)
@@ -315,12 +352,12 @@ def champion_vetoes(
     for (criterion, lower_is_better), observed, reference in zip(
         _VETOES, observed_values, _veto_values(champion), strict=True
     ):
-        slack = _CTX.multiply(margin, reference.copy_abs())
+        slack = _times(margin, reference.copy_abs())
         if lower_is_better:
-            bound = _CTX.add(reference, slack)
+            bound = _plus(reference, slack)
             ok = observed <= bound
         else:
-            bound = _CTX.subtract(reference, slack)
+            bound = _plus(reference, slack.copy_negate())
             ok = observed >= bound
         rows.append(_graded(criterion, ok=ok, observed=observed, bound=bound))
     return tuple(rows)
@@ -361,8 +398,8 @@ def e_bh(e_values: Mapping[str, Decimal], alpha: Decimal, cap: int) -> frozenset
     ranked = sorted(e_values.items(), key=lambda item: (item[1].copy_negate(), item[0]))
     selected = 0
     for rank, (_, value) in enumerate(ranked, start=1):
-        # e_(k) >= K / (alpha * k), written without a division
-        if _CTX.multiply(_CTX.multiply(value, alpha), Decimal(rank)) >= total:
+        # e_(k) >= K / (alpha * k), written without a division; the product is exact
+        if _times(_times(value, alpha), Decimal(rank)) >= total:
             selected = rank
     return frozenset(name for name, _ in ranked[:selected])
 
@@ -482,7 +519,7 @@ def promotion_verdict(policy: PromoPolicy, case: PromotionCase) -> PromotionVerd
     """Grade ``case`` under ``policy``: PROMOTE, AWAIT_APPROVAL, HOLD or REJECT, with its rows.
 
     Refusals (``PromoGateError``) promote nothing: more e-values than the policy's cap, a
-    negative e-value or a malformed input.
+    negative e-value, a malformed input or a bound or product that is not exact (``INEXACT``).
     """
     if type(policy) is not PromoPolicy:
         _refuse(GateRefusal.INPUT)

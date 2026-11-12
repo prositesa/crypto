@@ -611,7 +611,24 @@ def pool(
 
 
 class SkipReason(StrEnum):
-    """Why a pooled symbol is not discussed (checked in this order)."""
+    """Why a pooled symbol is not discussed (``candidate_gate`` checks the first six in this
+    order).
+
+    EPISODE_TAKEN is appended for the candidate owner (brain plan tasks B4 and B9, 2026-11-12) and
+    is never returned by ``candidate_gate``: the gate would admit this pool, but its symbol's one
+    discussion of the cycle (``brain_ids.episode_id_of`` has no horizon) is already the CANDIDATE
+    of an earlier horizon, so a second CANDIDATE of the same episode is never recorded.
+
+    This is the closed value domain of the durable CANDIDATE/version1 ``skip_reason``
+    (``brain_records.CandidateRecord``). EPISODE_TAKEN widens it without a reader revision: a
+    reader from before EPISODE_TAKEN refuses such a CANDIDATE line as BAD_RECORD
+    (``brain_records.read_entry``) and its ``BrainJournal`` latches JOURNAL_BROKEN on restore,
+    while ``RECORD_READER_REVISION`` 6 and ``record_capability_sha256`` name readers by
+    kind/version pairs only. BLOCKING: no release may compose ``candidates.CandidateBook`` into a
+    deployed runtime until a reader-revision bump covering this value lands (the proposed hunk:
+    docs/evidence/phase-9/candidate-skip-reason-reader-hunk.md). The members and their order are
+    pinned by ``tests/unit/brain/test_candidates.py``.
+    """
 
     DATA_QUALITY = "DATA_QUALITY"
     SESSION_CLOSED = "SESSION_CLOSED"
@@ -619,6 +636,7 @@ class SkipReason(StrEnum):
     NO_EDGE = "NO_EDGE"
     DEDUPED = "DEDUPED"
     DEBATE_CAP = "DEBATE_CAP"
+    EPISODE_TAKEN = "EPISODE_TAKEN"
 
 
 @dataclass(frozen=True, slots=True)

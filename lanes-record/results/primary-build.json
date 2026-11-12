@@ -199,5 +199,41 @@
    "The outbox event_id is sha256(canonical_json({kind, audit_seq, payload_hash})) (base.py:302), and read_events verifies payload_hash and event_id. So the in-place mutation control updates all three to reach the audit payload join.",
    "Pre-gate GREEN (static) on 068af6d7f, 11 affected paths."
   ]
+ },
+ "review1:r2": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "file": "tests/unit/store/test_paper_primary_effect_completion.py",
+    "issue": "No new or affected test has executed anywhere at 068af6d7f. On this host, collection stops in tests/unit/store/conftest.py with trader.store.writer_lock `import fcntl` -> ModuleNotFoundError, so the pure DATA tier cannot run either: paper_risk imports trader.store.connection. Docker and router runs are forbidden in this scope. The following therefore rest only on static reading: the product positive, the refusal and retained-debt controls, idempotence, the conflicting and tampered rows (10 _hostile_rows cases), rollback, the trigger drop and restore, and every claimed mutant RED (M1-M5 and each hostile-case mutant). Lessons 80/81 apply: a control that has never turned RED is not proven, and the trigger drop/restore depends on WriterAuthorizer allowing DDL, which has not been measured.",
+    "fix": "Run the pre-gate's focused leg on its 11 affected paths, both x86 legs, from a detached frozen worktree with a receipt. Run each named mutant at least once and record it RED. Until then, label every real-Writer and DATA claim UNRUN and do not treat the branch as merge-ready."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "_reservation_discharge for RELEASE_RESERVATION checks a single TERMINAL from this cause, cumulative == 0 and quantity None, but it does not check order.state in _RELEASED_ORDER_STATES the way RELEASE_UNFILLED does. Today this is safe only because H1 (_primary_observed_terminal) commits TERMINAL only for FILLED/CANCELED/EXPIRED/REJECTED, and FILLED cannot have cumulative 0. The rule depends on that coupling and does not state it.",
+    "fix": "Add `order.state not in _RELEASED_ORDER_STATES` to the RELEASE_RESERVATION refusal, with a DATA control and a mutant that turns it RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "The authority over completion-row kinds in the codec is a module-global name, _COMPLETION_ROW_KINDS. PaperPrimaryEffectCompletion.closed_rows reads it at call time, and it was split out so the tests could rebind it. This is a mutable test seam inside the product codec. Lessons 38 and 59 favour originals captured at initialisation over current module attributes. In-process rebinding would widen which completion kinds are accepted at write time and at replay.",
+    "fix": "Keep the product codec on an immutable value captured at import (for example a closure or class constant compared by identity with _RESERVATION_EFFECTS at use). Move the VERIFY stand-in to a test-only subclass or codec path, so product code exposes no rebindable name."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "check_primary_effect_completion checks the audit row's book, but not the completion outbox row's own `book` column (outbox_pending writes context.book.value). An outbox row whose book column alone was changed would still verify. It cannot forge a discharge, because the content is re-derived purely from the debt bytes, but the replay check is slightly weaker than the write on this field.",
+    "fix": "Include the outbox row's book (if OutboxEvent exposes it) in the OUTBOX_CHANGED predicate, with a hostile-row case."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/service/paper_primary_effects.py",
+    "issue": "In exec_machine, every STREAM evidence appends VERIFY_ORDER (lines 672-673). So every real PRIMARY_OBSERVED debt, including every DUPLICATE-disposition delivery (refused with DUPLICATE_COMMITTED_NO_LIFECYCLE), stays pending for good under the product configuration. That is financially safe (fail-closed, no double discharge), but the pending set only grows, and no product positive is reachable until Root decides on the VERIFY_ORDER executor (blockers 1-2). The receiver docstring does not say that DUPLICATE debts can never complete.",
+    "fix": "Record in the receiver docstring and in the claim that DUPLICATE-disposition debts have no completion path by design, and keep this as an explicit Root item next to blockers 1-2."
+   }
+  ],
+  "tests_rerun": "Pre-gate (static) on the clean detached HEAD 068af6d7f, base f82a49486: GREEN, 11 affected paths printed. Host pytest of tests/unit/store/test_paper_primary_effect_completion.py and tests/unit/service/test_native_paper_primary_effect_receiver.py did not reach collection: tests/unit/store/conftest.py -> trader.store.writer_lock `import fcntl` ModuleNotFoundError. No test ran, and the focused Docker leg was not run because it is forbidden in this scope. Financial-safety reading: no path ACKs an effect outside durable state. Discharge is re-derived only from the debt publication's own STEP item, filtered by its own H1 cause (it matches the content_hash in native_paper.py _primary_observed_terminal, and TERMINAL units = cumulative). KEEP_RESERVATION after a committed TERMINAL is refused. DUPLICATE is refused. Every unavailable kind is refused before any write. A tampered completion row raises UNVERIFIED and never skips. Idempotence is by exact identity, with event_id bound to audit_seq, and DUPLICATED raises. An unknown outbox kind is ignored by paper.py _consume, so the new rows do not break restart replay."
  }
 }

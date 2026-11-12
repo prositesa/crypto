@@ -490,5 +490,29 @@
    "The PLN-5 failure in tests/architecture/test_plans_static.py (src/trader/positions/manager.py:166,470) comes from the base and is outside this slice's files; its owner has to fix it before the focused leg can be GREEN.",
    "The focused Docker/router legs were not run (forbidden for this agent); they are still needed with a source receipt."
   ]
+ },
+ "rereview:p11:r1:p11-cluster-binding-r1c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/test_plans_static.py",
+    "issue": "test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures is RED on HEAD 45cf6e58d (2 PLN-5 violations, first src/trader/positions/manager.py:166, TradeIntent constructed outside its exact homes). The same test with the same violation is RED at base a578b26f4, measured from a detached base worktree. So it is inherited and not caused by this slice, which touches only manage_cluster.py and test_cluster_binding.py.",
+    "fix": "Do not attribute this RED to this slice. The PLN-5 violation needs its own owner/fix on main before the train's whole gate, and the slice's focused-leg receipt should record it as inherited with the base measurement."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_cluster.py",
+    "issue": "New rule: NOT_COVERABLE withholds the whole automatic reduction when the members' contributions are below the excess, even though partial reductions would still lower the cluster's use. This is a policy choice the plan does not state (PM-7 says to reduce until under the cap). It only withholds an action and keeps the review and break-even, so PP-9 is safe. It is still a departure from the plan text.",
+    "fix": "Record the departure (NOT_COVERABLE and linked COIN-M legs excluded from members) in the OP15 plan evidence/HANDOFF so the plan owner sees it. No code change needed."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_cluster_binding.py",
+    "issue": "Linked COIN-M detection relies on the P4 row shape (delta != notional, documented on Exposure), not on the instrument's quantity_unit. This is correct for every current P4 producer (book_exposures, risk_aggregate/risk_verify scale both fields identically). If a future producer rescales delta on a POSITION row, a linear leg would be silently treated as linked, which is safe but would lose reductions. The goldens pin only the current producer.",
+    "fix": "Optional: add a one-line assertion test that every linear POSITION row from book_exposures has delta == notional and every CONTRACT_INVERSE row has delta 0, so a P4 change turns this binding's assumption RED."
+   }
+  ],
+  "tests_rerun": "Import-origin proof: trader -> C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_4816961f-339-3\\src\\trader\\__init__.py (the review worktree, HEAD 45cf6e58d).\n\nHost run of tests/unit/position/test_cluster_binding.py, tests/unit/position and tests/architecture/test_plans_static.py: RED, 1 failed, 434 passed. The failure is test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures (PLN-5 in src/trader/positions/manager.py:166). The same test is RED with the same violation at base a578b26f4, measured in a detached base worktree, so it is inherited.\n\nPre-gate:\n- First attempt RED only because of transient untracked tmp* dirs left by my own concurrent base run. They were already gone when I checked, and the tree was clean.\n- Rerun on the clean tree: PREGATE GREEN (static). Affected set: tests/architecture and tests/unit/position/test_cluster_binding.py.\n\nMutants, each reverted afterwards (tree clean, HEAD unchanged):\n- Linked-COIN-M check disabled: both PP-9 properties RED.\n- NOT_COVERABLE branch removed: 5 RED (both coin-M goldens, the not-coverable golden, both PP-9 properties)."
  }
 }

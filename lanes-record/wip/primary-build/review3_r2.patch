@@ -1,6 +1,20 @@
-diff --git a/tmpi18hbkh2 b/tmpi18hbkh2
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader/store/repos/paper_risk.py b/src/trader/store/repos/paper_risk.py
+index 1ea9fbde8..257037fa8 100644
+--- a/src/trader/store/repos/paper_risk.py
++++ b/src/trader/store/repos/paper_risk.py
+@@ -1020,7 +1020,7 @@ def _step_reservation(
+             and item.binding.trade_ref == item.spec.original.trade_ref
+         )
+     )
+-    if len(matches) != 1 or matches[0].conflicts:
++    if len(matches) != 1:
+         return None
+     return matches[0]
+ 
+diff --git a/tmpizfsw3an b/tmpizfsw3an
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpp27r7xgf b/tmpp27r7xgf
+diff --git a/tmpqdj2zsds b/tmpqdj2zsds
 new file mode 100644
 index 000000000..e69de29bb

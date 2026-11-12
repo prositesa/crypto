@@ -53,8 +53,22 @@ Checks: every replay holds every ``CHECKS`` function (no LIQUIDATION_PATH on the
 accepted; decided exits reach the venue; no ADD and no risk increase; no duplicate venue order and
 no re-fire; no close after -2021; protection first on recover; every pending action terminal) and
 ``_faults_fired``. ``test_crash_day_replay_reaches_its_intended_situation`` pins what each replay
-exercised, so no check passes vacuously; each check has a mutant below that turns it RED on the
-real data (lesson 81).
+exercised, including what each of its recover segments touched (``Replay.recovers``); each check
+has a mutant below that turns it RED on the real data (lesson 81).
+
+OPEN, carried (not closed here): protection first on recover has no subject in these six replays,
+so ``check_protection_first`` passes on them with nothing to judge; only the ``_reduction_first``
+mutant gives it one. No recover segment holds a protective stop together with a reduction: X-M1
+long, X-M2 short and X-M3 long recover only the stop, X-M2 long only its lost reduction (the
+break-even stop of the same decision completed inside the handle), X-M3 short only the CLOSE
+(exempt), and X-M1 short never recovers. The cause is the base manager, not this file: a plan that
+leaves a stop and its same-decision reduction pending together meets the PP-8 stale-version drop
+recorded in ``test_crash_day_faults`` (recover confirms the stop, the confirmation bumps
+``state_ver``, and the reduction ends NOT_SENT and is never sent), which this slice must not build.
+Once the recover fix that re-prepares a stale exit (lane branch claude/p11-recover-exits-r4a) is in
+the lane, a replay whose break-even stop reply is lost in the same decision as the cluster
+reduction closes this item, with its stop-before-reduction recover order pinned. Until then
+``test_protection_first_has_no_subject_in_the_product_replays`` pins the gap so it cannot hide.
 
 This is HOST evidence only: no SimExchange, no real ExecEngine or kill harness, no router, and not
 OP18 acceptance. Prices are CAPTURED; positions, faults, ATRs and cluster shares are SYNTHETIC.
@@ -246,6 +260,10 @@ class Replay:
     """The exits the manager decided and journalled, in order."""
     reasons: frozenset[ManageReason]
     """The reasons of every decided step."""
+    recovers: frozenset[tuple[ManageAction, ...]]
+    """What each recover segment touched (``_recover_shapes``): the management actions of its
+    status reads and resends, distinct and in first-touch order, one tuple per distinct shape (the
+    seeded 429 and 503 burst lengths decide how often a shape repeats, not which shapes occur)."""
     stop_fill_in_gap: bool = False
     liquidating: bool
     """Whether the window's mark crosses Phase 4's liquidation price (the low for a long, the high
@@ -278,6 +296,7 @@ REPLAYS: Final = {
             faults=frozenset({"429", "503_status"}),
             exits=(ManageAction.REDUCE,),
             reasons=frozenset({ManageReason.BREAK_EVEN, ManageReason.CLUSTER_DRIFT_REDUCE}),
+            recovers=frozenset({(ManageAction.TIGHTEN_STOP,)}),
             stop_fill_in_gap=True,
             liquidating=True,
         ),
@@ -297,6 +316,7 @@ REPLAYS: Final = {
             fills=("STOP",),
             faults=frozenset({"-2021"}),
             reasons=frozenset({ManageReason.BREAK_EVEN}),
+            recovers=frozenset(),
             liquidating=True,
         ),
         Replay(
@@ -321,6 +341,7 @@ REPLAYS: Final = {
             faults=frozenset({"503_lost", "503_status"}),
             exits=(ManageAction.REDUCE,),
             reasons=frozenset({ManageReason.BREAK_EVEN, ManageReason.CLUSTER_DRIFT_REDUCE}),
+            recovers=frozenset({(ManageAction.REDUCE,)}),
             liquidating=True,
         ),
         Replay(
@@ -343,6 +364,7 @@ REPLAYS: Final = {
             fills=("STOP",),
             faults=frozenset({"503_lost"}),
             reasons=frozenset({ManageReason.BREAK_EVEN, ManageReason.TRAIL_STEP}),
+            recovers=frozenset({(ManageAction.TIGHTEN_STOP,)}),
             stop_fill_in_gap=True,
             liquidating=False,
         ),
@@ -367,6 +389,7 @@ REPLAYS: Final = {
             fills=("STOP",),
             faults=frozenset({"503_lost", "503_status"}),
             reasons=frozenset({ManageReason.BREAK_EVEN}),
+            recovers=frozenset({(ManageAction.TIGHTEN_STOP,)}),
             stop_fill_in_gap=True,
             liquidating=True,
         ),
@@ -392,6 +415,7 @@ REPLAYS: Final = {
             faults=frozenset({"429", "503_status"}),
             exits=(ManageAction.CLOSE,),
             reasons=frozenset({ManageReason.TIME_STOP_HIT}),
+            recovers=frozenset({(ManageAction.CLOSE,)}),
             liquidating=False,
         ),
     )
@@ -719,6 +743,28 @@ def _every_check(run: CampaignRun) -> None:
         check(run)
 
 
+REDUCTIONS: Final = frozenset({ManageAction.REDUCE, ManageAction.ADD_TRAIL})
+"""The actions ``check_protection_first`` counts as a reduction (a CLOSE is exempt there)."""
+
+
+def _recover_shapes(run: CampaignRun) -> frozenset[tuple[ManageAction, ...]]:
+    """What each recover segment touched, read as ``check_protection_first`` reads it: the
+    management actions of the segment's status reads and submits, distinct and in first-touch
+    order, one tuple per distinct shape."""
+    actions = _journalled_actions(run)
+    touched: dict[int, dict[ManageAction, None]] = {}
+    for entry in run.port.log:
+        if entry.segment_kind == "recover" and entry.op in {"status", "submit"}:
+            touched.setdefault(entry.segment, {})[actions[entry.intent_id]] = None
+    return frozenset(tuple(kinds) for kinds in touched.values())
+
+
+def _protection_subject(shape: tuple[ManageAction, ...]) -> bool:
+    """Whether one recover segment touched a protective stop and a reduction together: the only
+    segment on which ``check_protection_first`` has anything to judge."""
+    return ManageAction.TIGHTEN_STOP in shape and not REDUCTIONS.isdisjoint(shape)
+
+
 # ---------------------------------------------------------------------------------------------
 # The fixture
 # ---------------------------------------------------------------------------------------------
@@ -771,9 +817,11 @@ def _crosses_liquidation(name: str, price: Decimal) -> bool:
 
 @pytest.mark.parametrize("name", NAMES)
 def test_crash_day_replay_reaches_its_intended_situation(name: str) -> None:
-    """Pins what each replay exercised, so no check passes vacuously: the bars replayed, the
-    entry's Phase 4 liquidation and PM-1, the faults that fired, the fills, the decided exits and
-    reasons, the stop that fired (at break-even or better, inside the gap when planned)."""
+    """Pins what each replay exercised, so a check without a subject cannot hide: the bars
+    replayed, the entry's Phase 4 liquidation and PM-1, the faults that fired, the fills, the
+    decided exits and reasons, what each recover segment touched, the stop that fired (at
+    break-even or better, inside the gap when planned). Protection first on recover has no
+    subject in these replays (OPEN, module docstring)."""
     replay = REPLAYS[name]
     crash = _golden(name)
     run, port = crash.run, crash.run.port
@@ -794,6 +842,7 @@ def test_crash_day_replay_reaches_its_intended_situation(name: str) -> None:
     assert {step.reason for decision in run.decisions for step in decision.steps} == (
         replay.reasons
     )
+    assert _recover_shapes(run) == replay.recovers
     assert all(
         sign * (stop - replay.entry) > 0 for source, _, _, stop in port.fills if source == "STOP"
     )
@@ -812,6 +861,21 @@ def test_crash_crosses_the_exchange_stop_inside_the_stream_gap(name: str) -> Non
     assert gap is not None
     (at_ms,) = crash.stop_fills_ms
     assert gap <= at_ms - crash.fill_ms < gap + GAP_MS
+
+
+def test_protection_first_has_no_subject_in_the_product_replays() -> None:
+    """OPEN, carried (module docstring): no product replay recovers a protective stop together
+    with a reduction, so ``check_protection_first`` judges nothing on them; the
+    ``_reduction_first`` mutant below is its only subject here (and turns this predicate RED).
+    A replay that gives it a real subject, once the stale-exit recover fix is in the lane, turns
+    this RED; the pin then moves to that replay's stop-before-reduction order."""
+    subjects = [
+        (name, shape)
+        for name in NAMES
+        for shape in _recover_shapes(_golden(name).run)
+        if _protection_subject(shape)
+    ]
+    assert subjects == []
 
 
 # ---------------------------------------------------------------------------------------------
@@ -950,9 +1014,15 @@ def test_mutant_manager_reducing_before_protection_is_red(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """X-M2 long: the reduction goes first and its reply is lost, so recover reads it before the
-    break-even stop that was never sent."""
+    break-even stop that was never sent. The same run is the mutant of the recover-shape pin and of
+    the no-subject predicate: it moves the replay off its pinned shapes and gives
+    ``check_protection_first`` the subject the product replays lack."""
     _patched_decide(monkeypatch, _reduction_first)
-    _red("xm2-long", check_protection_first, r"reduction before protection")
+    crash = _red("xm2-long", check_protection_first, r"reduction before protection")
+    shapes = _recover_shapes(crash.run)
+    assert (ManageAction.REDUCE, ManageAction.TIGHTEN_STOP) in shapes
+    assert any(_protection_subject(shape) for shape in shapes)
+    assert shapes != REPLAYS["xm2-long"].recovers
 
 
 def test_mutant_port_never_reconciling_leaves_a_pending_action_red() -> None:

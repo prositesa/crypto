@@ -629,6 +629,36 @@
   ],
   "tests_rerun": "Import origin: trader and trader_domain both resolve into C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_741a4312-39c-17/src at HEAD 16406afc67c8dd61f71c65d03185dc837b7b37b0. pytest tests/unit/learn/test_learn_rollback.py tests/unit/learn/test_learn_static.py: 132 passed in 10.43s. pregate --base fc30ef24d: GREEN (static); affected set is tests/architecture and tests/unit/learn/test_learn_rollback.py. The focused receipt leg was not run (it needs Docker, which this review does not use)."
  },
+ "rereview:p14:r2:p14-gate-properties-r2c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/learn/test_learn_properties_adapt.py",
+    "issue": "In the gate profile, CC2 accepts a tolerance of 0.142 (max(0.05, z99.5 x binomial SE at 80 studies)). The PLAN LE10 'Tests (gate scale)' line asks for +/-0.05. The 0.05 band is only asserted at the thorough exit, where it runs on 800 studies. I ran the thorough profile and it is GREEN: 13 passed in 180 s. Acceptance requires both GATE and thorough GREEN, so the plan figure is still enforced, but only at the thorough exit, not at gate scale.",
+    "fix": "Record this deviation from the PLAN wording (gate +/-0.142, thorough +/-0.05) in the slice evidence/HANDOFF so the integrated review accepts it explicitly. One option for meeting +/-0.05 at gate scale: prune the alpha_j count separately from the LM08 count, which frees updates for more studies."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/learn/test_learn_properties_adapt.py",
+    "issue": "The gate budget is still above the sizes.py figure of about 50,000 kernel updates per leg. The docstring reports 56,670 for this file alone, and LE1's test_worlds null control adds 40,000, giving a lane total of about 97k per leg. The docstring also measures 300-420 us per update, against the 100 us in sizes.py. This test leaves the lane-budget question to 'the owner's budget decision' inside the docstring, which is not a coordination channel. On this host the gate run took 22 s of calls under heavy laptop contention.",
+    "fix": "Raise the per-leg lane total (this file plus test_worlds) as an explicit owner decision in HANDOFF, or trim further, for example by running CC1 at a smaller gate share now that pruning is exact."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/learn/test_learn_properties_adapt.py",
+    "issue": "At gate scale MT1 runs only 3 families, so the family-wise rate moves in steps of 1/3. The level-not-decayed mutant goes RED on a single family (1/3). Its expected FWER is about 0.45 given the CC1 per-stream rate, so about 17% of seeds would leave this mutant GREEN. It is deterministic under the fixed seed 1403, but weak as a control. The thorough exit's 30 families carry the real check.",
+    "fix": "Acceptable as is. Optionally add a short comment noting the gate's 1/3 granularity and that the mutant's RED rests on one family, so that a later seed change is not misread."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_gate.py",
+    "issue": "Product observation, outside this slice's owned files. evaluate_study sets discovered with crossed(alpha=alpha_j), meaning ln(1/alpha_j) with alpha_j floor-quantized. ELondBudget.advance instead compares with ln(next_threshold), with next_threshold ceil-quantized. For j>=3 (alpha_j=0.1/12) the two thresholds differ by about 1e-11. MT1 mirrors only advance, so the S1 'discovered' flag and the budget's 'passed' could disagree at that boundary. Because the effect is negligible in probability it does not change this test's results.",
+    "fix": "No change in this slice. Note it for the learn_gate/learn_seq owner, so that one threshold source is used for both the S1 discovery and the e-LOND advance."
+   }
+  ],
+  "tests_rerun": "Import-origin proof: trader resolves to C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_741a4312-39c-18\\src\\trader\\__init__.py at HEAD 7c1b73ba6db80bc34eebbff61edc51661d77f94b. The gate profile gave 13 passed in 29.58 s. The thorough profile (--hypothesis-profile=thorough) gave 13 passed in 180.44 s, which confirms CC2 within +/-0.05 at 800 studies, MT1 at 30 families and IND1 at 400 worlds. Ruff check and format check on the file both passed, and mypy reported no issues. The first pregate.py --base fc30ef24d run was RED only because of transient untracked tmp5a2x8hx7/tmpmp_ggf6q directories created during the concurrent runs. They were gone when I checked. The rerun on the clean tree was PREGATE GREEN (static), with affected set [\"tests/unit/learn/test_learn_properties_adapt.py\"]. I did not run the receipt-wrapped Docker focused leg (no Docker in scope)."
+ },
  "rereview:p14:r2:p14-learn-memory-r2d": {
   "verdict": "CLEAN",
   "findings": [

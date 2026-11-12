@@ -730,5 +730,41 @@
    "No exchange-clock receipt or record time exists for a decision: DecisionRecord and AiCallRecord carry only host UTC times. BarrierTarget.receipt_ms and recorded_ms cannot be derived without breaking the exchange-clock and no-look-ahead rules (C11, M51).",
    "The fix needs src/trader_domain/brain_records.py to persist the scored plan and its receipt_exch_ms with the DECISION. That file is outside this slice's owned files and is changed on 11 open Codex branches (forbidden by rule 3). The lane owner must decide: either a Phase 9 record-version slice, coordinated with Codex in HANDOFF, adds those fields at the DECISION producer, or the slice is re-scoped."
   ]
+ },
+ "review:p09:r2:p09-read-views-r2a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/agent/brain/readviews.py",
+    "issue": "Look-ahead in exchange time. _visible() shows a CANDIDATE or DECISION as soon as its cycle boundary is <= as_of, but those records come from the pool of the cycle's PREDICTIONs, and a PREDICTION is only visible from its receipt_exch_ms, which is at or after the boundary. Probe: log_view(golden, as_of_ms=boundary(0)) returns ['CANDIDATE','DECISION'] and no PREDICTION, so the view shows a decision before the forecasts it was built from could exist. The control check_a_prediction_is_visible_from_its_receipt asserts exactly this inverted state, so the test locks the defect in. status_view has the same problem: cycles_finished and cycles_aborted are counted at the cycle's start boundary, so a cycle counts as finished at the moment it starts.",
+    "fix": "Bound CANDIDATE and DECISION visibility by an exchange time that really comes after their inputs. For example, use the largest receipt_exch_ms of the cycle's predictions (or of the predictions named by the pool record), and refuse or hide the record when that time cannot be established. Do not use the cycle boundary. Apply the same rule to the finished and aborted counts, or document them as not filtered by as_of the way provider tiles are. Change the control so it asserts that nothing derived is visible before its inputs, and add a mutant that turns it RED."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/agent/brain/readviews.py",
+    "issue": "cycles_skipped counts CYCLE_SKIPPED records, not skipped cycles. The contract (brain_records.CycleSkippedRecord) says one record covers one SYMBOL, and symbol None means the whole cycle. The view also counts a list, so it does not remove exact repeats. That contradicts the module's own rule that an exact repeat is the same record. Probe: one started cycle plus skip(XAUUSDT), skip(BTCUSDT) and a repeat of skip(XAUUSDT) gives cycles_skipped=3 with cycles_started=3. test_skipped_and_aborted_cycles_count_at_their_boundary enshrines a per-symbol skip inside a started cycle as one skipped cycle.",
+    "fix": "Count distinct cycle_ids whose skip has symbol None (whole-cycle skips). If skipped symbols are wanted, report them in a separate field as distinct (cycle_id, symbol) pairs. In either case remove exact repeats by content, and refuse two different records with one key, the same way the other views do. Add a control with two symbols and a repeat, plus a mutant (for example a list count instead of a set) that turns it RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/readviews.py",
+    "issue": "_journal re-implements chain linking. It never anchors the first entry to GENESIS_HASH and does not reuse brain_records.verify_chain. Probe: scoreboard_view(entries[len//2:]) accepts the truncated tail and returns 3 cells, even though the docstring relies on the authenticated hash-chain order for the provider tiles. BrainJournal.replay always returns the whole chain from genesis, so a missing prefix (older weights, provider transitions) is dropped without any refusal.",
+    "fix": "Require entries[0].prev_hash == GENESIS_HASH, or take an explicit start hash, refusing with READ_CHAIN_BROKEN otherwise. Better still, reuse verify_chain over the entry lines. Add a control for the truncated head, with a mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/readviews.py",
+    "issue": "Provider tiles in status_view ignore as_of_ms. A status taken at a past as_of shows the latest provider state of the whole journal next to cycle counts cut at that as_of. This is documented, but the view mixes time frames. Also, an aborted or finished record whose cycle has no CYCLE_STARTED is ignored without refusal, while log records refuse with READ_CYCLE_UNKNOWN in the same case.",
+    "fix": "Either refuse a status view for an as_of before the newest transition, or report the tiles as an explicit 'current, not as_of' field. Treat an orphan CYCLE_ABORTED or CYCLE_FINISHED the same way as orphan log records."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/brain/test_readviews.py",
+    "issue": "red() counts any Exception as RED, so a mutant that breaks on some unrelated error (NameError, TypeError in a different path) would count as killed. The controls do not show that the mutant fails on the intended assertion or refusal.",
+    "fix": "Catch only AssertionError, or the expected refusal-code mismatch, in red(). Alternatively check that the mutant's failure is the control's intended oracle."
+   }
+  ],
+  "tests_rerun": "Import origin: trader.__file__ is in the review worktree (src/trader/__init__.py). tests/unit/brain/test_readviews.py on the host: 32 passed in 9.86s at 7dcbad2c2. Pre-gate (base 4d99736c9): GREEN (static), affected set [tests/architecture, tests/unit/brain/test_readviews.py]. On the Windows host, tests/architecture hit an unrelated PermissionError in test_ctl_risk_scope.py (31 passed, then stopped at the first error with -x). The full run went past 10 minutes and was stopped, so the architecture leg is unqualified here and still has to run on the Linux legs. Ad-hoc probes in the scratchpad (probe_rv.py) confirmed the look-ahead, the skipped over-count (3) and the acceptance of a truncated tail."
  }
 }

@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
 from types import MappingProxyType
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -484,6 +484,57 @@ def test_the_pack_index_refuses_malformed_rows() -> None:
         PackedPosition(0, PositionDirection.FLAT, D("1"))
     with pytest.raises(ValueError, match="packed position"):
         PackedPosition(-1, PositionDirection.LONG, D("1"))
+
+
+def check_plain_string_side_refused() -> None:
+    """A plain str side equals the StrEnum member but is not it: the pack refuses it."""
+    for side in ("LONG", "SHORT"):
+        with pytest.raises(ValueError, match="packed position"):
+            PackedPosition(0, cast("PositionDirection", side), D("98"))
+    assert PackedPosition(0, PositionDirection.LONG, D("98")).side is PositionDirection.LONG
+
+
+def check_tightens_never_defaults_to_short() -> None:
+    """M10-41 per side, by the exact member; a str side is never tighter (never read as SHORT)."""
+    assert mr._tightens(PositionDirection.LONG, D("99"), D("98")) is True
+    assert mr._tightens(PositionDirection.LONG, D("90"), D("98")) is False
+    assert mr._tightens(PositionDirection.SHORT, D("101"), D("102")) is True
+    assert mr._tightens(PositionDirection.SHORT, D("110"), D("102")) is False
+    assert mr._tightens(cast("PositionDirection", "LONG"), D("90"), D("98")) is False
+    assert mr._tightens(PositionDirection.FLAT, D("90"), D("98")) is False
+
+
+def test_a_plain_string_side_is_refused() -> None:
+    check_plain_string_side_refused()
+
+
+def test_mutant_membership_side_check_turns_the_str_side_control_red(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The pre-fix ``in`` membership test accepts the str ``"LONG"``."""
+    open_sides = {PositionDirection.LONG, PositionDirection.SHORT}
+    monkeypatch.setattr(mr, "_is_open_side", lambda side: side in open_sides)
+    with pytest.raises(pytest.fail.Exception):
+        check_plain_string_side_refused()
+
+
+def test_tightens_matches_each_side_exactly() -> None:
+    check_tightens_never_defaults_to_short()
+
+
+def test_mutant_short_default_turns_the_tightens_control_red(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The pre-fix body read every non-LONG side, a str side included, as SHORT."""
+
+    def short_default(side: PositionDirection, stop: Decimal, captured: Decimal) -> bool:
+        if side is PositionDirection.LONG:
+            return stop > captured
+        return stop < captured
+
+    monkeypatch.setattr(mr, "_tightens", short_default)
+    with pytest.raises(AssertionError):
+        check_tightens_never_defaults_to_short()
 
 
 def test_each_answer_is_a_review_envelope_position() -> None:

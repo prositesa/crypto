@@ -479,6 +479,13 @@ def review_v1_of_bytes(data: bytes) -> ReviewV1 | ReviewRefusal:
 # ---------------------------------------------------------------------------------------------
 
 
+def _is_open_side(side: object) -> bool:
+    """True only for the exact LONG or SHORT member: ``PositionDirection`` is a StrEnum, so a
+    membership test would let the plain string ``"LONG"`` through and ``_tightens`` would then
+    read it as neither side."""
+    return side is PositionDirection.LONG or side is PositionDirection.SHORT
+
+
 @dataclass(frozen=True, slots=True)
 class PackedPosition:
     """What the pack captured of one open trade: its ``state_ver``, side and stop in force.
@@ -496,7 +503,7 @@ class PackedPosition:
         stop: object = self.stop
         checks = (
             type(version) is int and self.state_ver >= 0,
-            self.side in {PositionDirection.LONG, PositionDirection.SHORT},
+            _is_open_side(self.side),
             isinstance(stop, Decimal) and self.stop.is_finite() and self.stop > 0,
         )
         if not all(checks):
@@ -552,10 +559,16 @@ def _packed_of(index: ReviewPackIndex, trade_ref: str) -> PackedPosition | None:
 
 
 def _tightens(side: PositionDirection, stop: Decimal, captured: Decimal) -> bool:
-    """True when ``stop`` is strictly tighter than ``captured`` for ``side`` (M10-41)."""
+    """True when ``stop`` is strictly tighter than ``captured`` for ``side`` (M10-41).
+
+    Each side is matched by its exact member; anything else is never tighter, so it is refused
+    as widening rather than read as SHORT.
+    """
     if side is PositionDirection.LONG:
         return stop > captured
-    return stop < captured
+    if side is PositionDirection.SHORT:
+        return stop < captured
+    return False
 
 
 def _directive_of(position: ReviewV1Position, packed: PackedPosition) -> ReviewDirective:

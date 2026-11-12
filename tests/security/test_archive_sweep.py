@@ -17,11 +17,12 @@ import struct
 import sys
 import tarfile
 import zipfile
+import zlib
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType, ModuleType
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 import pytest
 
@@ -30,6 +31,7 @@ from tests.security import test_secret_sinks as sinks
 from trader.obs import archive_sweep
 from trader.obs.archive_sweep import (
     MAX_DEPTH,
+    MAX_HEADER_BYTES,
     WITHHELD_NAME,
     ArchiveError,
     ArchiveErrorReason,
@@ -189,7 +191,7 @@ def _no_nest(*_args: object) -> None:
 
 
 def _drained_rest(_run: object, stream: Any, _end: int, _chain: object) -> None:
-    """Mutant of _Run._tar_rest: what follows a tar's end is drained, never swept or checked."""
+    """Mutant of _Run._tar_rest: what follows a tar's end is drained and never checked."""
     archive_sweep._drain(stream)
 
 
@@ -198,10 +200,12 @@ END_BLOCKS = bytes(2 * tarfile.BLOCKSIZE)
 GLOBAL_PLANT = f"prefix {sinks._TVK1} suffix"
 
 
-def _blocks(info: tarfile.TarInfo, data: bytes = b"") -> bytes:
-    """One member as PAX blocks: its headers, then its data padded to whole blocks."""
+def _blocks(
+    info: tarfile.TarInfo, data: bytes = b"", fmt: Literal[0, 1, 2] = tarfile.PAX_FORMAT
+) -> bytes:
+    """One member as PAX (or ``fmt``) blocks: its headers, then its data padded to whole blocks."""
     padding = bytes(-len(data) % tarfile.BLOCKSIZE)
-    return info.tobuf(tarfile.PAX_FORMAT, "utf-8", "surrogateescape") + data + padding
+    return info.tobuf(fmt, "utf-8", "surrogateescape") + data + padding
 
 
 def _first() -> bytes:
@@ -307,6 +311,242 @@ def _placed(tmp_path: Path, archive: bytes, *, in_layer: bool) -> tuple[Path, St
 def _concatenated(second: bytes) -> bytes:
     """What ``cat a.tar.gz b.tar.gz`` writes: a clean tar, then ``second``, as two gzip members."""
     return gzip.compress(_layer(None)) + gzip.compress(second)
+
+
+def _member(name: str, data: bytes, pax: dict[str, str] | None = None) -> bytes:
+    """One regular member as PAX blocks, with its own pax records when given."""
+    return _blocks(_info(name, data, pax=pax), data)
+
+
+def _blob() -> bytes:
+    """A gzip blob that holds a canary which no sweep of its stored bytes can see."""
+    return gzip.compress(_plant(sinks._TVK1))
+
+
+def _placements(tmp_path: Path, archive: bytes) -> list[tuple[Path, Steps]]:
+    """The tar as the archive file, and gzipped as an image layer between two clean members.
+
+    Nothing here but the tar may hold a canary, so a mutant can read the whole image as clean;
+    the symlink after the layer shows that the image was read on past it.
+    """
+    image = _tar(
+        ("notes/first.txt", b"first notes"),
+        (LAYER_BLOB, gzip.compress(archive)),
+        (_info("notes/after", kind=tarfile.SYMTYPE, linkname="first.txt"), b""),
+    )
+    return [
+        (_write(tmp_path, "case.tar", archive), ()),
+        (_write(tmp_path, "image.tar", image), ((M, LAYER_BLOB), (D, "GZIP"))),
+    ]
+
+
+def _notices(result: ArchiveSweepResult) -> set[tuple[NoticeKind, Steps]]:
+    return {(notice.kind, _steps(notice.chain)) for notice in result.notices}
+
+
+def _went_on(result: ArchiveSweepResult, prefix: Steps) -> bool:
+    """For a layer, the image member after it was read (its symlink notice is there)."""
+    return not prefix or (NoticeKind.SYMLINK, ((M, "notes/after"),)) in _notices(result)
+
+
+def _unkept(*_args: object) -> None:
+    """Mutant of _keep_header_error: no header error is kept."""
+
+
+def _zero_recent(_stream: object, _start: int, size: int) -> bytes:
+    """Mutant of _Replay.recent: whatever follows the end of a tar reads as zero padding."""
+    return bytes(size)
+
+
+_RECENT = archive_sweep._Replay.recent
+
+
+def _recent_past_end(stream: Any, start: int, size: int) -> bytes | None:
+    """Mutant of _Replay.recent as r2d had it: an end past what was served reads as nothing."""
+    if start > stream.count:
+        return b""
+    return _RECENT(stream, start, size)
+
+
+def _unswept(*_args: object) -> None:
+    """Mutant of _Run._raw: a decoded stream is not swept as data."""
+
+
+def _trusted_layout(*_args: object) -> bool:
+    """Mutant of _stored_layout: whatever TarFile would serve is taken for the member's data."""
+    return True
+
+
+# A middle member larger than one record TarFile reads, so the end it skips to lies past what it
+# was served when its header record is refused.
+BIG = tarfile.RECORDSIZE + 4 * tarfile.BLOCKSIZE
+
+
+@dataclass(frozen=True)
+class QuietCase:
+    """A tar that TarFile.next() ends quietly on a header record it cannot parse."""
+
+    build: Callable[[], bytes]
+    past_end: bool  # the end TarFile stops at lies past what it was served
+
+
+def _quiet_last(pax: dict[str, str]) -> bytes:
+    """A clean member, then a gzip member (a canary inside) whose pax records end the archive."""
+    return _member("etc/a.txt", b"first a") + _member("logs/app.log.gz", _blob(), pax) + END_BLOCKS
+
+
+def _quiet_middle() -> bytes:
+    """A pax size below zero on a middle member of BIG bytes; a gzip member with a canary after."""
+    return (
+        _member("etc/a.txt", b"first a")
+        + _member("data/big.bin", b"." * BIG, {"size": "-1"})
+        + _member("logs/app.log.gz", _blob())
+        + END_BLOCKS
+    )
+
+
+QUIET_CASES = {
+    # TarInfo._block refuses a size below zero with InvalidHeaderError.
+    "pax-size-below-zero-last": QuietCase(lambda: _quiet_last({"size": "-1"}), past_end=False),
+    "pax-size-below-zero-middle": QuietCase(_quiet_middle, past_end=True),
+    # TarInfo._proc_gnusparse_00 refuses an offset that is not a number with InvalidHeaderError.
+    "gnu-sparse-offset-not-a-number": QuietCase(
+        lambda: _quiet_last({"GNU.sparse.size": "1", "GNU.sparse.offset": "x"}), past_end=False
+    ),
+}
+
+
+def _hidden_by_size(name: str, data: bytes, *, global_record: bool) -> bytes:
+    """A member whose GNU.sparse.size of 0 (its own pax record, or a global one) hides its data,
+    between a clean member and a symlink."""
+    record = {"GNU.sparse.size": "0"}
+    if global_record:
+        hidden = tarfile.TarInfo.create_pax_global_header(record) + _member(name, data)
+    else:
+        hidden = _member(name, data, record)
+    link = _blocks(_info("etc/after", kind=tarfile.SYMTYPE, linkname="a.txt"))
+    return _member("etc/a.txt", b"first a") + hidden + link + END_BLOCKS
+
+
+@dataclass(frozen=True)
+class LayoutCase:
+    """A member that TarFile would serve as other bytes than the data blocks it stores."""
+
+    build: Callable[[], bytes]
+    member: str
+    visible: bool  # its stored bytes show the canary as they are
+
+
+def _layout_case(*, global_record: bool, visible: bool) -> LayoutCase:
+    name = "etc/hidden.conf" if visible else "logs/app.log.gz"
+    data = _plant(sinks._TVK1) if visible else _blob()
+    return LayoutCase(
+        lambda: _hidden_by_size(name, data, global_record=global_record), name, visible
+    )
+
+
+LAYOUT_CASES = {
+    "member-sparse-size-0-canary": _layout_case(global_record=False, visible=True),
+    "member-sparse-size-0-gzip": _layout_case(global_record=False, visible=False),
+    "global-sparse-size-0-canary": _layout_case(global_record=True, visible=True),
+    "global-sparse-size-0-gzip": _layout_case(global_record=True, visible=False),
+}
+
+
+def _hex_text(size: int) -> str:
+    """``size`` characters of a hex counter: text that deflate shrinks little (ratio cap)."""
+    return "".join(f"{n:08x}" for n in range(size // 8 + 1))[:size]
+
+
+def _sparse_map(fields: int) -> bytes:
+    """A GNU sparse 1.0 map of ``fields`` regions, one number per line."""
+    return b"%d\n" % fields + b"".join(b"%d\n" % n for n in range(2 * fields))
+
+
+@dataclass(frozen=True)
+class CapCase:
+    """A tar whose header records for one member pass MAX_HEADER_BYTES."""
+
+    build: Callable[[], bytes]
+    sparse_member: str | None = None  # read whole, the map's member is refused by its layout
+
+
+def _capped(record_member: bytes) -> bytes:
+    return _member("etc/a.txt", b"first a") + record_member + END_BLOCKS
+
+
+SPARSE_MAP = {"GNU.sparse.major": "1", "GNU.sparse.minor": "0"}
+CAP_CASES = {
+    "pax-member-record": CapCase(
+        lambda: _capped(_member("etc/b.txt", b"later", {"comment": _hex_text(MAX_HEADER_BYTES)}))
+    ),
+    "pax-global-record": CapCase(
+        lambda: _capped(
+            tarfile.TarInfo.create_pax_global_header({"comment": _hex_text(MAX_HEADER_BYTES)})
+            + _member("etc/b.txt", b"later")
+        )
+    ),
+    "gnu-long-name": CapCase(
+        lambda: _capped(
+            _blocks(
+                _info("d/" + _hex_text(MAX_HEADER_BYTES), b"later"), b"later", tarfile.GNU_FORMAT
+            )
+        )
+    ),
+    "sparse-1.0-map": CapCase(
+        lambda: _capped(_member("data/sparse.bin", _sparse_map(MAX_HEADER_BYTES // 8), SPARSE_MAP)),
+        sparse_member="data/sparse.bin",
+    ),
+}
+
+# "report.txt" in Arabic letters, as a 0x7075 Unicode Path extra field names a member.
+ARABIC = "\u062a\u0642\u0631\u064a\u0631.txt"
+
+
+def _unicode_path(stored: str, shown: str) -> zipfile.ZipInfo:
+    """A member stored under the ASCII name ``stored``, with a valid 0x7075 field naming ``shown``.
+
+    ZipFile shows the field's name when its CRC is the CRC-32 of the stored name bytes
+    (ZipInfo._decodeExtra), and keeps the stored name as ``orig_filename``.
+    """
+    named = shown.encode("utf-8")
+    crc = zlib.crc32(stored.encode("ascii"))
+    info = zipfile.ZipInfo(stored)
+    info.extra = struct.pack("<HHBL", 0x7075, 5 + len(named), 1, crc) + named
+    return info
+
+
+def _extra_field(tag: int, payload: bytes) -> bytes:
+    """One zip extra field: its tag, its size, its bytes."""
+    return struct.pack("<HH", tag, len(payload)) + payload
+
+
+def _extra_zip() -> bytes:
+    """A zip whose one member has a canary in an extra field of a tag zipfile does not read."""
+    tagged = zipfile.ZipInfo("notes/plain.txt")
+    tagged.extra = _extra_field(0xCAFE, _plant(sinks._GITHUB))
+    return _zip((tagged, b"plain"))
+
+
+def _shown_name(info: zipfile.ZipInfo) -> bytes:
+    """Mutant of _stored_name: the name ZipFile shows stands in for the name the zip stores."""
+    return info.filename.encode("utf-8")
+
+
+def _cp437_only(text: str, _codec: str) -> bytes:
+    """Mutant of _encoded: every name as cp437, the codec r2d encoded this zip name with."""
+    return text.encode("cp437", "surrogateescape")
+
+
+_TEXT = archive_sweep._Run._text
+
+
+def _text_without_extra(
+    run: Any, text: str | bytes, location: ArchiveLocation, chain: tuple[ArchiveStep, ...]
+) -> None:
+    """Mutant of _Run._text: a zip member's extra field is not swept."""
+    if location is not L.EXTRA_FIELD:
+        _TEXT(run, text, location, chain)
 
 
 def test_a_canary_in_a_plain_tar_member_is_found_with_its_member_chain(tmp_path: Path) -> None:
@@ -640,8 +880,17 @@ def test_a_damaged_header_after_the_first_is_an_error_not_a_short_clean_archive(
     assert _errors(result) == {(R.UNREADABLE, ())}
     assert result.members == 1
     assert not result.clean
-    # Mutant: without the end-block check the damaged archive reads as a short, clean one.
-    monkeypatch.setattr(archive_sweep._Replay, "recent", lambda _self, _start, size: bytes(size))
+    # Two guards refuse it: the bad checksum kept as TarFile ended the archive on it, and the
+    # end-block check. Each mutant alone leaves the error.
+    with monkeypatch.context() as patched:
+        patched.setattr(archive_sweep._Replay, "recent", _zero_recent)
+        assert _errors(sweep_archive(NEEDLES, path)) == {(R.UNREADABLE, ())}
+    with monkeypatch.context() as patched:
+        patched.setattr(archive_sweep, "_keep_header_error", _unkept)
+        assert _errors(sweep_archive(NEEDLES, path)) == {(R.UNREADABLE, ())}
+    # Mutant of both: the damaged archive reads as a short, clean one.
+    monkeypatch.setattr(archive_sweep._Replay, "recent", _zero_recent)
+    monkeypatch.setattr(archive_sweep, "_keep_header_error", _unkept)
     assert sweep_archive(NEEDLES, path).clean
 
 
@@ -750,8 +999,15 @@ def test_mutants_of_the_rest_check_read_a_concatenated_archive_as_clean(
     decoded = ((D, "GZIP"),)
     assert _found(sweep_archive(NEEDLES, visible), sinks._TVK1, L.DATA, decoded, place)
     assert not sweep_archive(NEEDLES, hidden).clean
-    # Mutant: the rest drained without a sweep or a check. Both read as clean.
+    # Mutant: the rest drained without a check. The decoded bytes are still swept as data, so the
+    # visible canary is found, with no error; the compressed one reads as clean.
     monkeypatch.setattr(archive_sweep._Run, "_tar_rest", _drained_rest)
+    drained = sweep_archive(NEEDLES, visible)
+    assert _found(drained, sinks._TVK1, L.DATA, decoded, place)
+    assert drained.errors == ()
+    assert sweep_archive(NEEDLES, hidden).clean
+    # With the decoded bytes left unswept as well, both read as clean.
+    monkeypatch.setattr(archive_sweep._Run, "_raw", _unswept)
     assert sweep_archive(NEEDLES, visible).clean
     assert sweep_archive(NEEDLES, hidden).clean
     monkeypatch.undo()
@@ -760,6 +1016,210 @@ def test_mutants_of_the_rest_check_read_a_concatenated_archive_as_clean(
     monkeypatch.setattr(archive_sweep, "_padding", lambda _data: True)
     assert _found(sweep_archive(NEEDLES, visible), sinks._TVK1, L.DATA, decoded, place)
     assert sweep_archive(NEEDLES, hidden).clean
+
+
+def _error_rows(result: ArchiveSweepResult) -> list[tuple[ArchiveErrorReason, Steps]]:
+    return [(error.reason, _steps(error.chain)) for error in result.errors]
+
+
+@pytest.mark.parametrize("name", list(QUIET_CASES))
+def test_a_header_error_tarfile_ends_an_archive_on_quietly_is_unreadable(
+    name: str, tmp_path: Path
+) -> None:
+    for path, prefix in _placements(tmp_path, QUIET_CASES[name].build()):
+        result = sweep_archive(NEEDLES, path)
+        assert _error_rows(result) == [(R.UNREADABLE, prefix)], path
+        # TarFile stopped at the record: only the member before it was read (and, in a layer,
+        # the three image members), the canary after it is never reached.
+        assert result.members == (4 if prefix else 1), path
+        assert result.findings == (), path
+        assert _went_on(result, prefix), path
+        assert not result.clean
+
+
+@pytest.mark.parametrize("name", list(QUIET_CASES))
+def test_mutants_of_the_header_error_guards_read_a_quiet_end_as_clean(
+    name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case = QUIET_CASES[name]
+    placements = _placements(tmp_path, case.build())
+    with monkeypatch.context() as patched:
+        # Mutant: no header error is kept. An end past what was served is still refused.
+        patched.setattr(archive_sweep, "_keep_header_error", _unkept)
+        for path, prefix in placements:
+            result = sweep_archive(NEEDLES, path)
+            if case.past_end:
+                assert _error_rows(result) == [(R.UNREADABLE, prefix)], path
+            else:
+                assert result.clean, path
+    with monkeypatch.context() as patched:
+        # Mutant: an end past what was served reads as nothing. The kept error remains.
+        patched.setattr(archive_sweep._Replay, "recent", _recent_past_end)
+        for path, prefix in placements:
+            assert _error_rows(sweep_archive(NEEDLES, path)) == [(R.UNREADABLE, prefix)], path
+    # Mutant of both: every case reads as a short, clean archive.
+    monkeypatch.setattr(archive_sweep, "_keep_header_error", _unkept)
+    monkeypatch.setattr(archive_sweep._Replay, "recent", _recent_past_end)
+    for path, _prefix in placements:
+        assert sweep_archive(NEEDLES, path).clean, path
+
+
+@pytest.mark.parametrize("name", list(LAYOUT_CASES))
+def test_a_member_whose_records_change_what_tarfile_reads_is_unreadable(
+    name: str, tmp_path: Path
+) -> None:
+    case = LAYOUT_CASES[name]
+    for path, prefix in _placements(tmp_path, case.build()):
+        result = sweep_archive(NEEDLES, path)
+        member = (*prefix, (M, case.member))
+        assert _error_rows(result) == [(R.UNREADABLE, member)], path
+        # The member is not read; the members after it are.
+        assert not any(_steps(finding.chain) == member for finding in result.findings), path
+        assert (NoticeKind.SYMLINK, (*prefix, (M, "etc/after"))) in _notices(result), path
+        assert _went_on(result, prefix), path
+        # A layer's decoded bytes are swept as data, the hidden member's stored bytes among them.
+        visible = case.visible and bool(prefix)
+        assert _found(result, sinks._TVK1, L.DATA, prefix, None) is visible, path
+        assert {finding.canary for finding in result.findings} == (
+            {VALUES.index(sinks._TVK1)} if visible else set()
+        ), path
+
+
+@pytest.mark.parametrize("name", list(LAYOUT_CASES))
+def test_mutants_of_the_layout_guards_read_a_hidden_member_as_clean(
+    name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case = LAYOUT_CASES[name]
+    placements = _placements(tmp_path, case.build())
+    with monkeypatch.context() as patched:
+        # Mutant: a decoded stream that holds a tar is not swept as data. The error remains.
+        patched.setattr(archive_sweep._Run, "_raw", _unswept)
+        for path, prefix in placements:
+            result = sweep_archive(NEEDLES, path)
+            assert _error_rows(result) == [(R.UNREADABLE, (*prefix, (M, case.member)))], path
+            assert result.findings == (), path
+    with monkeypatch.context() as patched:
+        # Mutant: the layout is trusted. Only a layer's decoded bytes still show a plain canary.
+        patched.setattr(archive_sweep, "_stored_layout", _trusted_layout)
+        for path, prefix in placements:
+            result = sweep_archive(NEEDLES, path)
+            assert result.errors == (), path
+            assert result.clean is not (case.visible and bool(prefix)), path
+    # Mutant of both: the hidden member reads as clean everywhere.
+    monkeypatch.setattr(archive_sweep._Run, "_raw", _unswept)
+    monkeypatch.setattr(archive_sweep, "_stored_layout", _trusted_layout)
+    for path, _prefix in placements:
+        assert sweep_archive(NEEDLES, path).clean, path
+
+
+@pytest.mark.parametrize("name", list(CAP_CASES))
+def test_header_records_past_the_bound_are_refused_before_tarfile_reads_them(
+    name: str, tmp_path: Path
+) -> None:
+    for path, prefix in _placements(tmp_path, CAP_CASES[name].build()):
+        result = sweep_archive(NEEDLES, path)
+        assert _error_rows(result) == [(R.CAP_EXCEEDED, prefix)], path
+        assert _went_on(result, prefix), path
+
+
+def test_a_header_record_within_the_bound_is_read_and_swept(tmp_path: Path) -> None:
+    value = _hex_text(MAX_HEADER_BYTES // 2) + " " + sinks._SK
+    archive = _member("etc/b.txt", b"later", {"comment": value}) + END_BLOCKS
+    place = len("comment=") + len(value) - len(sinks._SK)
+    for path, prefix in _placements(tmp_path, archive):
+        result = sweep_archive(NEEDLES, path)
+        assert result.errors == (), path
+        assert _found(result, sinks._SK, L.PAX_HEADER, (*prefix, (M, "etc/b.txt")), place), path
+
+
+@pytest.mark.parametrize("name", list(CAP_CASES))
+def test_mutant_without_the_header_bound_reads_the_oversized_records(
+    name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case = CAP_CASES[name]
+    placements = _placements(tmp_path, case.build())
+    monkeypatch.setattr(archive_sweep, "MAX_HEADER_BYTES", 1 << 40)
+    for path, prefix in placements:
+        result = sweep_archive(NEEDLES, path)
+        if case.sparse_member is None:
+            assert result.clean, path
+        else:
+            # The map is read whole; the member it describes is then refused by its layout.
+            member = (*prefix, (M, case.sparse_member))
+            assert _error_rows(result) == [(R.UNREADABLE, member)], path
+
+
+def test_a_zip_unicode_path_name_is_swept_as_shown_and_as_stored(tmp_path: Path) -> None:
+    stored = f"keys/{sinks._SK}.txt"
+    archive = _zip((_unicode_path(stored, ARABIC), b"plain"))
+    # ZipFile shows the 0x7075 name and keeps the stored one; flag 0x800 is clear, so the stored
+    # codec is cp437, which cannot encode the name shown (r2d encoded it so and raised).
+    with zipfile.ZipFile(io.BytesIO(archive)) as opened:
+        (info,) = opened.infolist()
+    assert (info.filename, info.orig_filename, info.flag_bits & 0x800) == (ARABIC, stored, 0)
+    with pytest.raises(UnicodeEncodeError):
+        info.filename.encode("cp437", "surrogateescape")
+    for path, prefix in (
+        (_write(tmp_path, "names.zip", archive), ()),
+        (_write(tmp_path, "app.tar", _tar(("app/lib.zip", archive))), ((M, "app/lib.zip"),)),
+    ):
+        result = sweep_archive(NEEDLES, path)
+        assert _found(result, sinks._SK, L.NAME, (*prefix, (M, WITHHELD_NAME)), len("keys/")), path
+        assert result.errors == (), path
+        # A canary in one form of the name withholds the other form too.
+        assert ARABIC not in {step.name for f in result.findings for step in f.chain}, path
+    # A clean stored name leaves the 0x7075 name shown, and its notices taken from it.
+    clean = _write(tmp_path, "clean.zip", _zip((_unicode_path("docs/a.txt", "../" + ARABIC), b"x")))
+    result = sweep_archive(NEEDLES, clean)
+    assert result.clean
+    assert _notices(result) == {(NoticeKind.PARENT_NAME, ((M, "../" + ARABIC),))}
+
+
+def test_a_canary_in_a_zip_extra_field_is_found(tmp_path: Path) -> None:
+    for path, prefix in (
+        (_write(tmp_path, "extra.zip", _extra_zip()), ()),
+        (_write(tmp_path, "app.tar", _tar(("app/lib.zip", _extra_zip()))), ((M, "app/lib.zip"),)),
+    ):
+        result = sweep_archive(NEEDLES, path)
+        member = (*prefix, (M, "notes/plain.txt"))
+        assert _found(result, sinks._GITHUB, L.EXTRA_FIELD, member, 4 + OFFSET), path
+        assert result.errors == (), path
+
+
+def test_mutants_of_the_zip_name_guards_read_a_named_canary_as_clean_or_raise(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    named = _write(
+        tmp_path, "names.zip", _zip((_unicode_path(f"keys/{sinks._SK}.txt", ARABIC), b"x"))
+    )
+    extra = _write(tmp_path, "extra.zip", _extra_zip())
+    assert not sweep_archive(NEEDLES, named).clean
+    assert not sweep_archive(NEEDLES, extra).clean
+    with monkeypatch.context() as patched:
+        # Mutant: the stored name is swept only as the name ZipFile shows.
+        patched.setattr(archive_sweep, "_stored_name", _shown_name)
+        assert sweep_archive(NEEDLES, named).clean
+    with monkeypatch.context() as patched:
+        # Mutant: the extra field is not swept.
+        patched.setattr(archive_sweep._Run, "_text", _text_without_extra)
+        assert sweep_archive(NEEDLES, extra).clean
+    # Mutant: the name ZipFile shows encoded as cp437, the stored codec: it raises out of the sweep.
+    monkeypatch.setattr(archive_sweep, "_encoded", _cp437_only)
+    with pytest.raises(UnicodeEncodeError):
+        sweep_archive(NEEDLES, named)
+
+
+def test_a_name_is_encoded_as_stored_and_never_raises() -> None:
+    # The bytes a reader decoded come back as they were stored.
+    assert archive_sweep._encoded("\u00c7a.txt", "cp437") == b"\x80a.txt"
+    assert archive_sweep._encoded("a\udcffb", "utf-8") == b"a\xffb"
+    # Text the codec cannot hold comes back as UTF-8 with its surrogates kept, never raised.
+    with pytest.raises(UnicodeEncodeError):
+        ARABIC.encode("cp437", "surrogateescape")
+    assert archive_sweep._encoded(ARABIC, "cp437") == ARABIC.encode("utf-8")
+    with pytest.raises(UnicodeEncodeError):
+        "a\ud800b".encode("utf-8", "surrogateescape")
+    assert archive_sweep._encoded("a\ud800b", "utf-8") == b"a\xed\xa0\x80b"
 
 
 def test_zstd_is_decoded_when_it_imports_and_otherwise_an_explicit_error(tmp_path: Path) -> None:

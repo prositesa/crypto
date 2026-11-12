@@ -1,0 +1,113 @@
+{
+  "status": "EXACT3_RELEASED_READY_TO_APPLY",
+  "timestamp_utc": "2026-11-12T22:47:51.187278+00:00",
+  "head_before": "82e4e452c0fcd334b435843b284f22134931ba31",
+  "targets_before": {
+    "src/trader/store/repos/paper_risk.py": "44db01e256b6c830bd5979bb0245b6a96b5ab49af500569e01b36d60f92b4335",
+    "src/trader/store/repos/paper.py": "8d7bec385b3759a43884f06518eb7e6fa40072e5e1a5e2f11e5363fa8edf9612",
+    "tests/unit/store/test_paper_primary_effect_index.py": null
+  },
+  "frozen_packet_sha256": "b5e541ab9ec5124501e3d501e2e28043dbdae75ddd156b11bcc8be43e5b4872b",
+  "patch_sha256": "6dcd793a1992696741df789e53ba71d0c3af45affb04836c532d801dfa978b70",
+  "pre_move_rule": {
+    "source": "AGENTS.md:357-359 and docs/spec/readme-answers.md:1696",
+    "wording": "before moving, renaming or splitting product code, run tests/hardening",
+    "s0b_triggered": false,
+    "reason": "All original method identities/names retained; exact original _sync body wrapped in failure guard and original _consume branches wrapped in contexts. New helper bodies are additive. __init__, reset_replay and pending receive additive state guards. No original method moved, renamed or split.",
+    "proof_sha256": "2b3c5aaee02b1d240951121e3ea85754928c0bd2d0d5dcd24324d4e37da7da13",
+    "q2_historical_split_triggered_and_held": true,
+    "affected_hardening_still_required_if_named_by_current_gate": true
+  },
+  "h_receipt_read_only": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-prim-1b8-H-A.json",
+      "present": true,
+      "sha256": "4237c5c6064310d8a10e6171d60bf33bff87bff2a8a5893a01e8cde30d6e3134",
+      "receipt": {
+        "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-prim-1b8h",
+        "label": "PRE-prim-1b8-H-A",
+        "command": [
+          "scripts/linux_gate.py",
+          "pytest",
+          "--leg",
+          "A",
+          "--label",
+          "PRE-prim-1b8-H-A",
+          "--",
+          "tests/hardening"
+        ],
+        "before": {
+          "utc": "2026-11-12T21:28:31Z",
+          "head": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+          "tree": "d1729228ef0806f78239da39eefcf39043065c73",
+          "status_porcelain": [],
+          "tracked_files": 2579,
+          "tracked_index_sha256": "7b78172a6bfaf270c02bd8fb1f6bb474db2706d4ee0fdb48cc35d7c2a3f086ee"
+        },
+        "after": {
+          "utc": "2026-11-12T22:47:27Z",
+          "head": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+          "tree": "d1729228ef0806f78239da39eefcf39043065c73",
+          "status_porcelain": [],
+          "tracked_files": 2579,
+          "tracked_index_sha256": "7b78172a6bfaf270c02bd8fb1f6bb474db2706d4ee0fdb48cc35d7c2a3f086ee"
+        },
+        "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+        "exit": 1,
+        "result_lines": [
+          "  - step pytest-A failed with exit 1",
+          "  - failed: tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+          "  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-02]",
+          "  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-21]",
+          "RED PRE-prim-1b8-H-A: pytest-A: 4 finding(s)"
+        ],
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-prim-1b8-H-B.json",
+      "present": false
+    }
+  ],
+  "same_fix_lesson": {
+    "status": "PROPOSED_FOR_ROOT_SAME_FIX_COMMIT_NO_SHARED_DOC_EDITS",
+    "cause": "The test prefix oracle initially passed an unbounded event sequence as read_events.limit; first pagination repair then incorrectly assumed contiguous sequence values. Original API caps batch size and uses an ordered cursor, permitting gaps.",
+    "agents_text": "When paginating an existing read API, preserve its actual ordering, cursor and exhaustion semantics. Respect its documented batch cap without inventing a total-history cap or assuming contiguous IDs. Prefix checks stop/filter at the target coordinate, advance by actual returned coordinates and retain the original read budget. Preserve rejected attempts and add causal gap/cap coverage only within the changed scope.",
+    "ledger_text": "S0b oracle repair: bounded original read_events batches replace limit=sequence; rejected contiguous-prefix assertion preserved. Corrected oracle filters at target or exhaustion using actual sequence cursor. This changes test iteration only, not product limits or journal authority."
+  },
+  "dependencies": [
+    {
+      "path": "tests/unit/store/test_paper_primary_effect_completion.py",
+      "sha256": "e2ae9e8b4b1939aa3ad9e77fde4015241f7208958f3733190b4581dc13692e1e",
+      "original4744_held": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "sha256": "58c956c2b5ea6fe3b702fae14a094bb411c1950567f50dc4f231315f0e224076",
+      "original4744_held": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "sha256": "5170218c01a3b553fb93a1a25a7b7cee08a12fe1b440eda873abaf35d27c26bb",
+      "original4744_held": true
+    },
+    {
+      "path": "tests/support/journal_wait.py",
+      "sha256": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418",
+      "original4744_held": true
+    },
+    {
+      "path": "src/trader/store/connection.py",
+      "sha256": "047e386c538244c1cd04b8b732eea6e500c52ec4ce9f060f475b41987407db75",
+      "original4744_held": true
+    }
+  ],
+  "selector_manifest_sha256": "4c1d52ba735757e84235dfdf17e6588606272c0c0a62d5000a26712ba7e97ab4",
+  "static_reuse": {
+    "original_product2": "STATIC_R9/R10 and MYPY_R4 retained exact candidate bytes",
+    "final_test": "TEST_ORACLE_PAGINATION_R2_PROOF and MYPY retained exact ea7 test",
+    "integrated_changed_dependency": "preserved PFS terminal delivery shim d1ec belongs Root; no claim it is runtime qualified or whole-tree typing held",
+    "current_authoritative_pre_gate": "Root after exact source commit"
+  },
+  "no_runtime_launched": true
+}

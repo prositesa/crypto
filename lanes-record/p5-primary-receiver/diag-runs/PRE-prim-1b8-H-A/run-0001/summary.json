@@ -1,0 +1,133 @@
+{
+ "label": "PRE-prim-1b8-H-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+  "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-02]",
+  "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-21]"
+ ],
+ "started_utc": "2026-11-12T21:28:37.525311+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 338120,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 73.3,
+   "tail": "{\"files\": 2579, \"directories\": 203, \"skipped\": 1}",
+   "files": 2579,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 4650.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 1322
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+      "kind": "failed",
+      "fingerprint": "e93b4d2a90d9d607df53bfad2085be34663c964a4400e7e44775fdcfee72fd89",
+      "lines": [
+       "E       AssertionError: assert ['src/trader/sys/service/paper_financial_source.py:N [SCOPE-TRADE] calls submit_order', 'src/trader/sys/service/paper_financial_source.py:N [SCOPE-TRADE] calls set_leverage'] == []",
+       "E",
+       "E         Left contains 2 more items, first extra item: 'src/trader/sys/service/paper_financial_source.py:N [SCOPE-TRADE] calls submit_order'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/sys/service/paper_financial_source.py:N [SCOPE-TRADE] calls '",
+       "E         +     'submit_order',",
+       "E         +     'src/trader/sys/service/paper_financial_source.py:N [SCOPE-TRADE] calls '",
+       "E         +     'set_leverage',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-02]",
+      "kind": "failed",
+      "fingerprint": "507f46332160d568e3040b5b2604af15fad4bc04873a30db8ea6f879468e58db",
+      "lines": [
+       "E       AssertionError: NEW-E15-CF-02: ZERO_CREDIT:other (marker {'file_sha256': '5dde857fa0e2a1b9465ee261463bb38e40ba5e9f3344a4d5538967ae66646a26', 'import': 'ok', 'module': 'trader.adapters.paper.venue', 'mutated_sha256': 'f9040d46b8486e395ae57e597ab2e10df2f7a3f6cfa67fef097f307a46056bb4', 'origin': '/work/src/trader/adapters/paper/venue.py', 'row': 'NEW-E15-CF-02', 'source_sha256': '5dde857fa0e2",
+       "E         .                                                                        [100%]",
+       "E         1 passed in 3.85s",
+       "E",
+       "E       assert 'ZERO_CREDIT:other' == 'KILLED'",
+       "E",
+       "E         - KILLED",
+       "E         + ZERO_CREDIT:other"
+      ]
+     },
+     {
+      "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-21]",
+      "kind": "failed",
+      "fingerprint": "cc3b83b341ca287359728468d80d247e2ddaa17a07f83f3564bf57890102347b",
+      "lines": [
+       "E       AssertionError: GATE-SI5-21: BASELINE_RED (the baseline exited 1; tests.safebox.gate.test_web_pins_leaf::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load did not pass: (('failure', 'AssertionError: (10217604, 0)\\nassert 10217604 < 5000000'),))",
+       "E         F                                                                        [100%]",
+       "E         =================================== FAILURES ===================================",
+       "E         ___ test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load ____",
+       "E",
+       "E             @pytest.mark.usefixtures(\"earlier_garbage_collected\")",
+       "E             def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() -> None:",
+       "E                 \"\"\"A hold is the wall time between two yields less the run-queue wait inside it (TRAIN6D",
+       "E                 leg B, a loaded laptop: one 9.1 ms interval among 0.3 ms ones matched the run-queue-wait",
+       "E                 signature of the diagnosis; host steal, which WSL2 does not report, cannot be ruled out for",
+       "E                 that one interval, so full gates run on a quiet laptop). Everything else counts: the CPU",
+       "E                 work, and a wait made with the GIL held, sleeping, blocked or faulting.\"\"\"",
+       "E                 data = bench.exchange_info_document()",
+       "E                 waits = RunQueueWait()",
+       "E                 held: list[int] = []",
+       "E                 queued: list[int] = []",
+       "E                 last = [waits.stamp()]",
+       "E",
+       "E                 def pause() -> None:",
+       "E                     now, waited = waits.stamp()",
+       "E                     queued.append(waited - last[0][1])",
+       "E                     held.append(now - last[0][0] - queued[-1])",
+       "E                     last[0] = (now, waited)",
+       "E",
+       "E                 try:",
+       "E                     decoder.decode_array(data, (\"symbols\",), frozenset({\"symbol\"}), pause=pause, reload=True)",
+       "E                 finally:",
+       "E                     waits.close()",
+       "E                 assert len(held) > 10, \"the decoder never yielded\"",
+       "E                 # The first interval holds the plan's gc.collect before a reload; every later one is",
+       "E                 # pure decoding between two yields: each GIL hold stays bounded (PC2-12).",
+       "E                 longest = max(range(1, len(held)), key=held.__getitem__)",
+       "E         >       assert held[longest] < 5_000_000, (held[longest], queued[longest])",
+       "E         E       AssertionError: (10217604, 0)",
+       "E         E       assert 10217604 < 5000000",
+       "E",
+       "E         tests/safebox/gate/test_web_pins_leaf.py:N: AssertionError",
+       "E         =========================== short test summary info ============================",
+       "E         FAILED tests/safebox/gate/test_web_pins_leaf.py::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load",
+       "E         1 failed in 0.87s",
+       "E",
+       "E       assert 'BASELINE_RED' == 'KILLED'",
+       "E",
+       "E         - KILLED",
+       "E         + BASELINE_RED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

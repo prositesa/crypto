@@ -1,0 +1,276 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/hardening
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+......................Timeout (0:02:00)!
+Thread 0x00007086c3841380 [python] (most recent call first):
+  File "/work/tests/architecture/rules/exec_static.py", line 323 in scan_exec_boundaries
+  File "/work/tests/architecture/test_exec_static.py", line 484 in test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner
+  File "/work/tests/hardening/h3/test_tripwire_mutations.py", line 212 in _assert_bites
+  File "/work/tests/hardening/h3/test_tripwire_mutations.py", line 247 in test_m02_the_whole_src_guards_fail_on_a_write_in_recon
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+...............F.................................. [ 27%]
+........................................................................ [ 32%]
+........................................................................ [ 38%]
+........................................................................ [ 43%]
+........................................................................ [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+..Timeout (0:02:00)!
+Thread 0x00007086c3841380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 557 in run
+  File "/work/tests/hardening/h5/runner.py", line 244 in run_child
+  File "/work/tests/hardening/h5/runner.py", line 451 in mutation_round
+  File "/work/tests/hardening/h5/test_mutation_round.py", line 79 in test_run_row_is_killed_in_the_call_phase
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+..Timeout (0:02:00)!
+Thread 0x00007086c3841380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 557 in run
+  File "/work/tests/hardening/h5/runner.py", line 244 in run_child
+  File "/work/tests/hardening/h5/runner.py", line 442 in mutation_round
+  File "/work/tests/hardening/h5/test_mutation_round.py", line 79 in test_run_row_is_killed_in_the_call_phase
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+..............F.......................F............................. [ 76%]
+........................................................................ [ 81%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+_____ test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7086b845c0c0>
+
+    def test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        rogue = (
+            ROGUE_TRADE_GRANT,
+            replace(ROGUE_TRADE_GRANT, detail="calls submit_order"),
+        )
+        _rewrite(monkeypatch, {"src/trader/recon/recon.py": lambda text: text + TRADE_CALL})
+        monkeypatch.setattr(tt, "PHASE_5_GRANTS", (*PHASE_5_GRANTS, *rogue))
+        monkeypatch.setattr(tt, "ALL_GRANTS", (*tt.ALL_GRANTS, *rogue))
+>       tt.test_step_1b_scope_law_holds_in_src()  # the attacker's grant hides the finding
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/hardening/h3/test_tripwire_mutations.py:304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        _assert_e2_journal_denylist_context(_e2_journal_source())
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       AssertionError: assert ['src/trader/sys/service/paper_financial_source.py:2468 [SCOPE-TRADE] calls submit_order', 'src/trader/sys/service/paper_financial_source.py:2474 [SCOPE-TRADE] calls set_leverage'] == []
+E         
+E         Left contains 2 more items, first extra item: 'src/trader/sys/service/paper_financial_source.py:2468 [SCOPE-TRADE] calls submit_order'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/sys/service/paper_financial_source.py:2468 [SCOPE-TRADE] calls '
+E         +     'submit_order',
+E         +     'src/trader/sys/service/paper_financial_source.py:2474 [SCOPE-TRADE] calls '
+E         +     'set_leverage',
+E         + ]
+
+tests/architecture/test_tripwires.py:346: AssertionError
+___________ test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-02] ____________
+
+row = Row(row_id='NEW-E15-CF-02', group='E15-NEW', fault='PaperVenue accepts and executes a LIVE-enveloped request (breaks P...iew RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation).")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_63')
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/scratch/basetemp'), _trace=<pluggy._tracing.TagTracerSub object at 0x7086c0e3c8a0>, _basetemp=PosixPath('/scratch/basetemp'), _retention_count=3, _retention_policy='all')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(
+        row: Row, tmp_path: Path, tmp_path_factory: pytest.TempPathFactory
+    ) -> None:
+        result = mutation_round(row, tmp_path, short_root=tmp_path_factory.getbasetemp())
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: NEW-E15-CF-02: ZERO_CREDIT:other (marker {'file_sha256': '5dde857fa0e2a1b9465ee261463bb38e40ba5e9f3344a4d5538967ae66646a26', 'import': 'ok', 'module': 'trader.adapters.paper.venue', 'mutated_sha256': 'f9040d46b8486e395ae57e597ab2e10df2f7a3f6cfa67fef097f307a46056bb4', 'origin': '/work/src/trader/adapters/paper/venue.py', 'row': 'NEW-E15-CF-02', 'source_sha256': '5dde857fa0e2a1b9465ee261463bb38e40ba5e9f3344a4d5538967ae66646a26'})
+E         .                                                                        [100%]
+E         1 passed in 3.85s
+E         
+E       assert 'ZERO_CREDIT:other' == 'KILLED'
+E         
+E         - KILLED
+E         + ZERO_CREDIT:other
+
+tests/hardening/h5/test_mutation_round.py:80: AssertionError
+____________ test_run_row_is_killed_in_the_call_phase[GATE-SI5-21] _____________
+
+row = Row(row_id='GATE-SI5-21', group='GATE-SI5', fault="a json.loads of a whole table on the gate's process without the inc...c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf).')
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_87')
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/scratch/basetemp'), _trace=<pluggy._tracing.TagTracerSub object at 0x7086c0e3c8a0>, _basetemp=PosixPath('/scratch/basetemp'), _retention_count=3, _retention_policy='all')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(
+        row: Row, tmp_path: Path, tmp_path_factory: pytest.TempPathFactory
+    ) -> None:
+        result = mutation_round(row, tmp_path, short_root=tmp_path_factory.getbasetemp())
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: GATE-SI5-21: BASELINE_RED (the baseline exited 1; tests.safebox.gate.test_web_pins_leaf::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load did not pass: (('failure', 'AssertionError: (10217604, 0)\nassert 10217604 < 5000000'),))
+E         F                                                                        [100%]
+E         =================================== FAILURES ===================================
+E         ___ test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load ____
+E         
+E             @pytest.mark.usefixtures("earlier_garbage_collected")
+E             def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() -> None:
+E                 """A hold is the wall time between two yields less the run-queue wait inside it (TRAIN6D
+E                 leg B, a loaded laptop: one 9.1 ms interval among 0.3 ms ones matched the run-queue-wait
+E                 signature of the diagnosis; host steal, which WSL2 does not report, cannot be ruled out for
+E                 that one interval, so full gates run on a quiet laptop). Everything else counts: the CPU
+E                 work, and a wait made with the GIL held, sleeping, blocked or faulting."""
+E                 data = bench.exchange_info_document()
+E                 waits = RunQueueWait()
+E                 held: list[int] = []
+E                 queued: list[int] = []
+E                 last = [waits.stamp()]
+E             
+E                 def pause() -> None:
+E                     now, waited = waits.stamp()
+E                     queued.append(waited - last[0][1])
+E                     held.append(now - last[0][0] - queued[-1])
+E                     last[0] = (now, waited)
+E             
+E                 try:
+E                     decoder.decode_array(data, ("symbols",), frozenset({"symbol"}), pause=pause, reload=True)
+E                 finally:
+E                     waits.close()
+E                 assert len(held) > 10, "the decoder never yielded"
+E                 # The first interval holds the plan's gc.collect before a reload; every later one is
+E                 # pure decoding between two yields: each GIL hold stays bounded (PC2-12).
+E                 longest = max(range(1, len(held)), key=held.__getitem__)
+E         >       assert held[longest] < 5_000_000, (held[longest], queued[longest])
+E         E       AssertionError: (10217604, 0)
+E         E       assert 10217604 < 5000000
+E         
+E         tests/safebox/gate/test_web_pins_leaf.py:495: AssertionError
+E         =========================== short test summary info ============================
+E         FAILED tests/safebox/gate/test_web_pins_leaf.py::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load
+E         1 failed in 0.87s
+E         
+E       assert 'BASELINE_RED' == 'KILLED'
+E         
+E         - KILLED
+E         + BASELINE_RED
+
+tests/hardening/h5/test_mutation_round.py:80: AssertionError
+=========================== short test summary info ============================
+FAILED tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-02]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-21]
+3 failed, 1322 passed in 4644.64s (1:17:24)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-12T21:28:37.525311+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 338120, "steps": {"snapshot": {"exit": 0, "seconds": 73.3, "tail": "{\"files\": 2579, \"directories\": 203, \"skipped\": 1}", "files": 2579, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 5.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 4650.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 1322}, "deselected": 0, "failures": [{"id": "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin", "kind": "failed", "fingerprint": "e93b4d2a90d9d607df53bfad2085be34663c964a4400e7e44775fdcfee72fd89", "lines": ["E       AssertionError: assert ['src/trader/sys/service/paper_financial_source.py:N [SCOPE-TRADE] calls submit_order', 'src/trader/sys/service/paper_financial_source.py:N [SCOPE-TRADE] calls set_leverage'] == []", "E", "E         Left contains 2 more items, first extra item: 'src/trader/sys/service/paper_financial_source.py:N [SCOPE-TRADE] calls submit_order'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/sys/service/paper_financial_source.py:N [SCOPE-TRADE] calls '", "E         +     'submit_order',", "E         +     'src/trader/sys/service/paper_financial_source.py:N [SCOPE-TRADE] calls '", "E         +     'set_leverage',", "E         + ]"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-02]", "kind": "failed", "fingerprint": "507f46332160d568e3040b5b2604af15fad4bc04873a30db8ea6f879468e58db", "lines": ["E       AssertionError: NEW-E15-CF-02: ZERO_CREDIT:other (marker {'file_sha256': '5dde857fa0e2a1b9465ee261463bb38e40ba5e9f3344a4d5538967ae66646a26', 'import': 'ok', 'module': 'trader.adapters.paper.venue', 'mutated_sha256': 'f9040d46b8486e395ae57e597ab2e10df2f7a3f6cfa67fef097f307a46056bb4', 'origin': '/work/src/trader/adapters/paper/venue.py', 'row': 'NEW-E15-CF-02', 'source_sha256': '5dde857fa0e2", "E         .                                                                        [100%]", "E         1 passed in 3.85s", "E", "E       assert 'ZERO_CREDIT:other' == 'KILLED'", "E", "E         - KILLED", "E         + ZERO_CREDIT:other"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-21]", "kind": "failed", "fingerprint": "cc3b83b341ca287359728468d80d247e2ddaa17a07f83f3564bf57890102347b", "lines": ["E       AssertionError: GATE-SI5-21: BASELINE_RED (the baseline exited 1; tests.safebox.gate.test_web_pins_leaf::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load did not pass: (('failure', 'AssertionError: (10217604, 0)\\nassert 10217604 < 5000000'),))", "E         F                                                                        [100%]", "E         =================================== FAILURES ===================================", "E         ___ test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load ____", "E", "E             @pytest.mark.usefixtures(\"earlier_garbage_collected\")", "E             def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() -> None:", "E                 \"\"\"A hold is the wall time between two yields less the run-queue wait inside it (TRAIN6D", "E                 leg B, a loaded laptop: one 9.1 ms interval among 0.3 ms ones matched the run-queue-wait", "E                 signature of the diagnosis; host steal, which WSL2 does not report, cannot be ruled out for", "E                 that one interval, so full gates run on a quiet laptop). Everything else counts: the CPU", "E                 work, and a wait made with the GIL held, sleeping, blocked or faulting.\"\"\"", "E                 data = bench.exchange_info_document()", "E                 waits = RunQueueWait()", "E                 held: list[int] = []", "E                 queued: list[int] = []", "E                 last = [waits.stamp()]", "E", "E                 def pause() -> None:", "E                     now, waited = waits.stamp()", "E                     queued.append(waited - last[0][1])", "E                     held.append(now - last[0][0] - queued[-1])", "E                     last[0] = (now, waited)", "E", "E                 try:", "E                     decoder.decode_array(data, (\"symbols\",), frozenset({\"symbol\"}), pause=pause, reload=True)", "E                 finally:", "E                     waits.close()", "E                 assert len(held) > 10, \"the decoder never yielded\"", "E                 # The first interval holds the plan's gc.collect before a reload; every later one is", "E                 # pure decoding between two yields: each GIL hold stays bounded (PC2-12).", "E                 longest = max(range(1, len(held)), key=held.__getitem__)", "E         >       assert held[longest] < 5_000_000, (held[longest], queued[longest])", "E         E       AssertionError: (10217604, 0)", "E         E       assert 10217604 < 5000000", "E", "E         tests/safebox/gate/test_web_pins_leaf.py:N: AssertionError", "E         =========================== short test summary info ============================", "E         FAILED tests/safebox/gate/test_web_pins_leaf.py::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load", "E         1 failed in 0.87s", "E", "E       assert 'BASELINE_RED' == 'KILLED'", "E", "E         - KILLED", "E         + BASELINE_RED"]}], "skips": {}, "skip_ids": {}}}}}

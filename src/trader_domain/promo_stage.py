@@ -13,13 +13,15 @@ inputs: no clock, no float, no I/O and no other project module.
   only; the one exception is that LAB may enter PAPER directly. Any skip is refused
   (``STAGE_SKIP``), as is a move that is not upward (``NOT_UPWARD``) and any move out of RETIRED
   (``RETIRED_TERMINAL``). A move into a live tier also needs both facts ``live_authorized`` and
-  ``go_live_approved`` (M§77 GO LIVE). They are inputs the kernel never infers: each must be given
-  as a ``bool`` (anything else, ``None`` included, is ``FACT_MISSING``), and both are read for
-  every move so a missing fact is never hidden by a move that would not need it. Every refusal that
-  applies is listed in a fixed order; the move is allowed only when the list is empty. A move into
-  a live tier starts in PROBATION. Whether the CONTROLLED_LIVE to FULL_LIVE gate applies (USER
-  DEPARTURE RD-Q-29, UNDECIDED-FIRST-LIVE RD-Q-49) is the gate's question, not the ladder's: the
-  ladder only says FULL_LIVE is the next rung of CONTROLLED_LIVE.
+  ``go_live_approved`` (M§77 GO LIVE). They are inputs the kernel never infers: ``facts`` must be
+  a ``MoveFacts`` (anything else, ``None`` or a look-alike object included, is ``FACT_MISSING``
+  on ``facts``) and each fact must be given as a ``bool`` (anything else, ``None`` included, is
+  ``FACT_MISSING``); both are read for every move so a missing fact is never hidden by a move
+  that would not need it. Every refusal that applies is listed in a fixed order; the move is
+  allowed only when the list is empty. A move into a live tier starts in PROBATION. Whether the
+  CONTROLLED_LIVE to FULL_LIVE gate applies (USER DEPARTURE RD-Q-29, UNDECIDED-FIRST-LIVE
+  RD-Q-49) is the gate's question, not the ladder's: the ladder only says FULL_LIVE is the next
+  rung of CONTROLLED_LIVE.
 * ``probation_status(entered_ns, trades, now_ns, policy)``: m 0.5 (PROBATION) until BOTH at least
   ``policy.min_trades`` trades and at least ``policy.min_days`` days since entry hold, then m 1
   (ACTIVE): plan 5.9 "max(100 trades, 14 days)". Both numbers come only from the passed policy;
@@ -34,6 +36,19 @@ inputs: no clock, no float, no I/O and no other project module.
   both live tiers at c = 1.00 which rung it lands on is RD-Q-49, not decided), never guessed. A
   demotion never raises a stage: a stage at or below the destination (LAB under ONE_RUNG, LAB,
   OBSERVE and PAPER under PAPER) is ``UNCHANGED``. RETIRED is ``RETIRED_TERMINAL`` with no stage.
+
+Two readings for the integrated review (review p16 r2, stage-ladder-r2c), each pinned by one
+assertion in ``tests/unit/promo/test_promo_stage.py``:
+
+* Every promotion into a live tier re-enters PROBATION, CONTROLLED_LIVE to FULL_LIVE included
+  (PLAN C8: "every promoted change, and every new version, enters PROBATION at m_state 0.5").
+  Plan 5.9 names one LIVE PROBATION after the forward gate; the second probation at FULL_LIVE
+  is UNDECIDED-FIRST-LIVE (RD-Q-49: whether two live tiers remain at c = 1.00, RD-Q-29), so the
+  desk may still drop it when RD-Q-49 is decided.
+* ``ONE_RUNG`` below PAPER follows the literal ladder: PAPER goes to OBSERVE and OBSERVE to LAB.
+  LR 8.5 defines its triggers on stage books and does not fix where "one rung" lands below
+  PAPER (a version that entered PAPER straight from LAB is sent to OBSERVE, a stage it never
+  held); this is a reading, not a documented rule.
 
 Owner document: the learning plan ``.cache/learning-design/PLAN.md`` 5.9 ("After the forward
     gate") and task LE13 (test "A stage skip is impossible"); ``docs/LEARNING_RESEARCH.md`` LR-26
@@ -255,6 +270,8 @@ def upward_move(current: Stage | str, target: Stage | str, facts: MoveFacts) -> 
     """INV-13 / LR-26: may a version at ``current`` move up to ``target``?"""
     here = _stage(current, "current")
     there = _stage(target, "target")
+    if type(facts) is not MoveFacts:
+        raise StageError(StageRefusal.FACT_MISSING, "facts")
     authorized = _fact(facts.live_authorized, "live_authorized")
     approved = _fact(facts.go_live_approved, "go_live_approved")
     refusals: list[MoveRefusal] = []

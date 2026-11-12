@@ -5,8 +5,10 @@ that turns it RED. The expected rungs, moves and targets are written out here by
 plan 5.9 and LR 8.5, never read back from the product's own tables.
 """
 
+from collections.abc import Callable
 from decimal import Decimal
-from typing import Final
+from types import SimpleNamespace
+from typing import Any, Final
 
 import pytest
 from hypothesis import given
@@ -62,13 +64,27 @@ def test_the_stage_set_is_closed_with_the_register_spelling() -> None:
     assert [action.value for action in RungAction] == ["ONE_RUNG", "PAPER"]
 
 
-@pytest.mark.parametrize("bad", ["Paper", "paper", "RETIRE", "", "LIVE", 2, None])
-def test_a_misspelt_stage_is_refused(bad: object) -> None:
-    """Mutant: ``_stage`` accepts a case-folded name (``Paper`` read as PAPER)."""
+MISSPELT: Final = ("Paper", "paper", "RETIRE", "", "LIVE", 2, None)
+# Each stage argument a caller can misspell, the call that passes it, and the field it is named by.
+STAGE_ARGUMENTS: Final[dict[str, tuple[Callable[[Any], object], str]]] = {
+    "upward_move.current": (lambda bad: upward_move(bad, "PAPER", GO), "current"),
+    "upward_move.target": (lambda bad: upward_move("PAPER", bad, GO), "target"),
+    "demotion_target.current": (lambda bad: demotion_target(bad, RungAction.ONE_RUNG), "current"),
+}
+
+
+@pytest.mark.parametrize("bad", MISSPELT)
+@pytest.mark.parametrize("argument", sorted(STAGE_ARGUMENTS))
+def test_a_misspelt_stage_is_refused_naming_its_argument(argument: str, bad: object) -> None:
+    """Mutant: ``_stage`` accepts a case-folded name (``Paper`` read as PAPER), or ``upward_move``
+    names its target ``current`` (or skips ``_stage`` on it, so ``rung_index`` refuses it as
+    ``stage``), or ``demotion_target`` passes a field name other than ``current``.
+    """
+    call, field = STAGE_ARGUMENTS[argument]
     with pytest.raises(StageError) as caught:
-        upward_move(bad, "PAPER", GO)  # type: ignore[arg-type]
+        call(bad)
     assert caught.value.code is StageRefusal.VALUE_INVALID
-    assert caught.value.field == "current"
+    assert caught.value.field == field
 
 
 def test_rung_index_refuses_retired() -> None:
@@ -156,6 +172,52 @@ def test_a_go_live_fact_is_never_inferred(facts: MoveFacts) -> None:
     with pytest.raises(StageError) as caught:
         upward_move("PAPER", "SHADOW", facts)
     assert caught.value.code is StageRefusal.FACT_MISSING
+
+
+@pytest.mark.parametrize(
+    "facts",
+    [
+        None,
+        (True, True),
+        {"live_authorized": True, "go_live_approved": True},
+        SimpleNamespace(live_authorized=True, go_live_approved=True),
+    ],
+    ids=["none", "tuple", "dict", "look-alike"],
+)
+@pytest.mark.parametrize(
+    ("current", "target"), [("PAPER", "SHADOW"), ("SHADOW", "CONTROLLED_LIVE")]
+)
+def test_facts_that_are_not_move_facts_are_refused(current: str, target: str, facts: Any) -> None:
+    """Mutant: the ``MoveFacts`` type check removed from ``upward_move``.
+
+    ``None``, a tuple and a dict then raise ``AttributeError`` (the closed refusal domain leaks),
+    and a look-alike object with both attributes is read as GO LIVE facts and the move allowed.
+    """
+    with pytest.raises(StageError) as caught:
+        upward_move(current, target, facts)
+    assert caught.value.code is StageRefusal.FACT_MISSING
+    assert caught.value.field == "facts"
+
+
+def test_reading_every_promotion_into_a_live_tier_re_enters_probation() -> None:
+    """Reading (PLAN C8; the CONTROLLED_LIVE to FULL_LIVE part is UNDECIDED-FIRST-LIVE RD-Q-49).
+
+    Mutant: PROBATION given only on the first entry to live (SHADOW to CONTROLLED_LIVE), so the
+    move to FULL_LIVE carries no sub-state.
+    """
+    assert upward_move("CONTROLLED_LIVE", "FULL_LIVE", GO).sub_state is LiveSubState.PROBATION
+
+
+def test_reading_one_rung_below_paper_follows_the_literal_ladder() -> None:
+    """Reading (LR 8.5 does not fix where ONE_RUNG lands below PAPER): the literal ladder.
+
+    Mutant: ONE_RUNG below PAPER reported UNCHANGED (as LAB is), or OBSERVE skipped so PAPER
+    lands on LAB.
+    """
+    assert [demotion_target(stage, RungAction.ONE_RUNG) for stage in ("PAPER", "OBSERVE")] == [
+        DemotionTarget(DemotionOutcome.MOVED, Stage.OBSERVE),
+        DemotionTarget(DemotionOutcome.MOVED, Stage.LAB),
+    ]
 
 
 def test_retired_is_terminal() -> None:

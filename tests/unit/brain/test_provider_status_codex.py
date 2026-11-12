@@ -40,7 +40,6 @@ fixtures or the fake) that turns it RED (lessons 46 and 81):
 import ast
 import json
 import os
-import subprocess
 import sys
 from pathlib import Path
 from typing import Final
@@ -50,6 +49,7 @@ import pytest
 
 from tests.unit.brain.cli_fixtures import load
 from tests.unit.brain.fakecli import fake_argv, fixture_path, write_fake
+from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_specs import CODEX_VERSION_PIN
 from trader_domain.brain_status import ProviderDisplay, probe_display
@@ -277,24 +277,20 @@ def test_the_wire_refuses_a_bad_account_id_or_digest(account: str, tree: str) ->
 
 
 def _run_fake(tmp_path: Path, scenario: str) -> tuple[str, str]:
-    """Run the fake ``codex`` of one fixture; its (standard output, standard error)."""
+    """Run the fake ``codex`` of one fixture to its end; its (standard output, standard error).
+
+    The run is bounded in its own session (``run_bounded``, AGENTS lesson 6): past ``TIMEOUT_S``
+    the whole session is killed and ``TimeoutExpired`` fails the test, never a wait on pipes.
+    """
     folder = tmp_path / f"{_CODEX.value}-{scenario}"
     folder.mkdir()
     launcher = write_fake(folder, _CODEX, scenario, {})
     env = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
     if sys.platform == "win32":
         env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
-    result = subprocess.run(
-        fake_argv(launcher),
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
-        env=env,
-        cwd=folder,
-        timeout=TIMEOUT_S,
-        check=False,
-    )
+    result = run_bounded(fake_argv(launcher), cwd=folder, env=env, timeout_s=TIMEOUT_S)
     assert result.returncode == load(fixture_path(_CODEX, scenario)).exit_code
-    return result.stdout.decode("utf-8"), result.stderr.decode("utf-8")
+    return result.stdout, result.stderr
 
 
 @pytest.mark.parametrize(

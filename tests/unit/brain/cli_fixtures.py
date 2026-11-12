@@ -392,8 +392,8 @@ def evaluate(fixture: Fixture) -> Outcome:
             parse,
         )
     if fixture.kind == "status":
-        found = parse_status(fixture.provider, status_text(fixture))
-        return Outcome(_reason_text(found.reason), *_NONE)
+        status = parse_status(fixture.provider, status_text(fixture))
+        return Outcome(_reason_text(status.reason), *_NONE)
     if fixture.kind == "version":
         return Outcome(_reason_text(version_reason(spec, fixture.stdout)), *_NONE)
     if fixture.kind == "watch":

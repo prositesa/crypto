@@ -1,12 +1,12 @@
 """BT21e: the pure L0 PaperGate kernel: the PAPER-forward evidence status of ONE lineage.
 
 One ``PaperEvidence`` of the PAPER book (``paper_evidence.build_episodes``), the ref of one of its
-lineages, one frozen record of the other MEASURED inputs and one frozen record of thresholds go
-in; an ordered tuple of per-item results (PASS, FAIL or UNKNOWN, each with a reason), one overall
-verdict and the THROTTLE flag come out. The pattern is the one of ``paper_readiness`` and
-``phase13_exit``, reusing ``paper_readiness.ReadinessStatus``. The overall verdict is PASS only
-when EVERY item is PASS: an input that was not measured (``None``) makes its item UNKNOWN and
-UNKNOWN never passes.
+lineages, one frozen record of the other MEASURED inputs of that same lineage and one frozen record
+of thresholds go in; an ordered tuple of per-item results (PASS, FAIL or UNKNOWN, each with a
+reason), one overall verdict and the THROTTLE flag come out. The pattern is the one of
+``paper_readiness`` and ``phase13_exit``, reusing ``paper_readiness.ReadinessStatus``. The overall
+verdict is PASS only when EVERY item is PASS: an input that was not measured (``None``) makes its
+item UNKNOWN and UNKNOWN never passes.
 
 What the gate is (P12 AMENDMENT 1, .cache/p12-design/PLAN.md lines 1528-1529, and the learning
 plan line 1746, "LIVE FROM THE FIRST DAY"): paper runs IN PARALLEL with live as learning and
@@ -33,10 +33,19 @@ The items, in their fixed order (plan section 4.5 PAPER forward, lines 559-566; 
 * PROTECTION_INCIDENTS: zero.
 * BACKTEST_CONSISTENCY: a ``live_ladder.ConsistencyResult``. CONSISTENT is PASS;
   BACKTEST_INCONSISTENT is FAIL and sets ``throttle`` (the producer's THROTTLE action); UNKNOWN
-  is UNKNOWN.
+  is UNKNOWN. A result is accepted only in a shape ``live_ladder.backtest_consistency`` gives:
+  its action and reason belong to its verdict; ``z`` is None exactly for SAMPLE_TOO_SMALL,
+  ZERO_VARIANCE and NOT_FINITE (``_unknown`` without z) and a finite float otherwise
+  (N_EFF_BELOW_MIN keeps its z); and a BACKTEST_INCONSISTENT ``z`` is below 0, because it is
+  below ``z_min`` and ``ConsistencyThresholds`` refuses a ``z_min`` above 0.
 
 Books are never pooled: evidence of another book is REFUSED with ``PaperGateError``, never
-filtered, and so is a lineage ref the evidence does not hold.
+filtered, and so is a lineage ref the evidence does not hold. One lineage at a time: the facts
+name their lineage (``PaperGateFacts.lineage_ref``) and facts of another lineage are REFUSED, so
+another lineage's LE1 or LE13 outputs are never judged here. The ``LineageEvidence`` invariants
+(``paper_evidence``: non-empty episodes of at least one trade each, a span that starts and ends
+in the episode hours, paper days of that span, counts of those episodes) are checked again at the
+call boundary, so a record forged after its constructor is refused too.
 
 R, basis points and counts only: no USD and no equity field. No clock is read: there is no "now"
 parameter; the days come from the exchange-clock span of the evidence (M13-08). Every comparison
@@ -45,8 +54,29 @@ depends on the caller's ambient decimal context.
 
 Thresholds arrive in ``PaperGateThresholds`` as explicit, validated arguments with no default:
 ``promo.paper.min_trades`` (100), ``.min_n_eff`` (80), ``.min_days`` (14), ``.min_regimes`` (2),
-``.eprocess_alpha`` (0.05), ``.elond`` (true) and ``.slip_ratio_max`` (1.5). Debt: these keys are
-not registered in the settings registry yet; the caller that reads them is a later task.
+``.eprocess_alpha`` (0.05), ``.elond`` (true) and ``.slip_ratio_max`` (1.5). The eighth key of the
+BT21 list, ``promo.paper.backtest_consistency_z`` (-2.33), is not read here: it lands in
+``live_ladder.ConsistencyThresholds.z_min``, and it reaches this gate only through the
+``ConsistencyResult`` that ``live_ladder.backtest_consistency`` produces with it. Debt: these keys
+are not registered in the settings registry yet; the caller that reads them is a later task.
+
+Input Decimals: the leading digit of each is at most ``10**DECIMAL_EXPONENT_LIMIT`` (its adjusted
+exponent) and its quantum at least ``10**-DECIMAL_EXPONENT_LIMIT`` (its exponent). The two bound
+its exact rational, so its digit count is bounded too (at most ``2 * DECIMAL_EXPONENT_LIMIT + 1``)
+without a separate digit limit: a large well-formed value, such as an e-value of 1e88 or more in
+the LE1 output form (quantized to 1E-12, learning plan LE1), is judged, not refused.
+
+Caller obligations (stated, not hidden; for the composition owner):
+
+* A lineage with no counted paper trade yet (no rows, or HYPOTHETICAL shadow rows only) is absent
+  from ``build_episodes``' result, so this gate refuses it as an unknown ``lineage_ref``. The
+  caller must tell such a lineage (nothing to judge yet; TRADES would not be met) from a lineage
+  ref it does not know BEFORE it calls ``evaluate_paper_gate``.
+* With ``promo.paper.elond`` false an ``elond_threshold`` is refused, never silently ignored. A
+  caller that always forwards LE1's ``ELondBudget`` threshold must drop it (pass None) while the
+  key is false.
+* The facts must be the measurements of the judged lineage: the gate refuses facts that name
+  another lineage, but it cannot see whether the values themselves were computed for it.
 
 Debts stated, not hidden:
 
@@ -81,22 +111,15 @@ from trader_domain.live_ladder import (
     ConsistencyResult,
     ConsistencyVerdict,
 )
-from trader_domain.paper_evidence import (
-    LineageEvidence,
-    PaperEpisode,
-    PaperEvidence,
-    paper_days_between,
-)
+from trader_domain.paper_evidence import LineageEvidence, PaperEvidence
 from trader_domain.paper_readiness import ReadinessStatus
 from trader_domain.risk_intent import RiskBook
 
 MAX_COUNT: Final = 10**12
 MAX_REF_LENGTH: Final = 200
-DECIMAL_DIGIT_LIMIT: Final = 100
-"""At most this many significant digits in an input Decimal."""
 DECIMAL_EXPONENT_LIMIT: Final = 1000
-"""An input Decimal's exponent lies in ``[-DECIMAL_EXPONENT_LIMIT, DECIMAL_EXPONENT_LIMIT]``, so
-its exact rational stays small."""
+"""An input Decimal's adjusted exponent is at most ``DECIMAL_EXPONENT_LIMIT`` and its exponent at
+least ``-DECIMAL_EXPONENT_LIMIT``, so its exact rational stays small (module docstring)."""
 ELOND_MIN_THRESHOLD_TIMES_ALPHA: Final = 2
 """Every e-LOND threshold ``1/alpha_j`` is at least ``2/alpha`` (``alpha_j <= alpha/2``)."""
 
@@ -155,6 +178,15 @@ _ALLOWED: Final = MappingProxyType(
     }
 )
 """The (status, reason) pairs each item may carry."""
+
+_NO_Z_REASONS: Final = frozenset(
+    {
+        ConsistencyReason.SAMPLE_TOO_SMALL,
+        ConsistencyReason.ZERO_VARIANCE,
+        ConsistencyReason.NOT_FINITE,
+    }
+)
+"""The reasons ``live_ladder.backtest_consistency`` gives without a z (``_z_or_reason``)."""
 
 _CONSISTENCY_OUTCOMES: Final = MappingProxyType(
     {
@@ -225,13 +257,12 @@ def _decimal(
         raise PaperGateError(f"{name} is required")
     if type(value) is not Decimal or not value.is_finite():
         raise PaperGateError(f"{name} must be a finite Decimal")
-    shape = value.as_tuple()
-    if (
-        not isinstance(shape.exponent, int)
-        or len(shape.digits) > DECIMAL_DIGIT_LIMIT
-        or not -DECIMAL_EXPONENT_LIMIT <= shape.exponent <= DECIMAL_EXPONENT_LIMIT
-    ):
-        raise PaperGateError(f"{name} is outside the Decimal bounds of the gate")
+    # The adjusted exponent (O(1)) before the digits are read; there is no separate digit limit.
+    if value.adjusted() > DECIMAL_EXPONENT_LIMIT:
+        raise PaperGateError(f"{name} is above the Decimal magnitude bound of the gate")
+    exponent = value.as_tuple().exponent
+    if not isinstance(exponent, int) or exponent < -DECIMAL_EXPONENT_LIMIT:
+        raise PaperGateError(f"{name} is below the Decimal quantum bound of the gate")
     if minimum is not None and value < minimum:
         raise PaperGateError(f"{name} must be at least {minimum}")
     if positive and value <= 0:
@@ -259,11 +290,14 @@ def _check_consistency(result: object) -> None:
     if result.action is not action or result.reason not in reasons:
         raise PaperGateError("the consistency action or reason does not belong to its verdict")
     z = result.z
-    if z is None:
-        if result.verdict is not ConsistencyVerdict.UNKNOWN:
-            raise PaperGateError("a decided consistency verdict carries its z")
-    elif type(z) is not float or not math.isfinite(z):
+    if result.reason in _NO_Z_REASONS:
+        if z is not None:
+            raise PaperGateError("this consistency reason carries no z")
+        return
+    if type(z) is not float or not math.isfinite(z):
         raise PaperGateError("the consistency z must be a finite float")
+    if result.verdict is ConsistencyVerdict.BACKTEST_INCONSISTENT and not z < 0:
+        raise PaperGateError("a BACKTEST_INCONSISTENT z is below z_min, so below 0")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -304,8 +338,11 @@ class PaperGateThresholds:
 
 @dataclass(frozen=True, slots=True)
 class PaperGateFacts:
-    """The measured inputs that do not come from the evidence. ``None`` means "not measured"."""
+    """The measured inputs of ONE lineage that do not come from the evidence. ``None`` means
+    "not measured"."""
 
+    lineage_ref: str
+    """The lineage these measurements belong to; facts of another lineage are refused."""
     n_eff: Decimal | None
     """LE1's effective number of independent episodes (>= 0)."""
     distinct_regimes: int | None
@@ -329,6 +366,7 @@ class PaperGateFacts:
     """``live_ladder.backtest_consistency`` of the lineage's forward sample."""
 
     def __post_init__(self) -> None:
+        _text(self.lineage_ref, "lineage_ref")
         _decimal(self.n_eff, "n_eff", minimum=_ZERO)
         _count(self.distinct_regimes, "distinct_regimes")
         _decimal(self.e_value, "e_value", minimum=_ZERO)
@@ -486,28 +524,13 @@ def _throttle(facts: PaperGateFacts) -> bool:
 
 
 def _check_lineage(lineage: LineageEvidence) -> None:
-    """The consumed counts agree with the lineage's own episodes and exchange span."""
-    episodes = lineage.episodes
-    if type(episodes) is not tuple or any(
-        type(episode) is not PaperEpisode
-        or episode.lineage_ref != lineage.lineage_ref
-        or type(episode.trade_count) is not int
-        for episode in episodes
-    ):
-        raise PaperGateError("a lineage holds a tuple of its own PaperEpisode records")
-    _count(lineage.trade_count, "trade_count", optional=False)
-    if (
-        type(lineage.episode_count) is not int
-        or lineage.episode_count != len(episodes)
-        or lineage.trade_count != sum(episode.trade_count for episode in episodes)
-    ):
-        raise PaperGateError("the lineage counts do not match its episodes")
+    """The ``LineageEvidence`` invariants, checked again at the call boundary: the consumed
+    counts and days agree with the lineage's own episodes and exchange span, even for a record
+    changed after its constructor."""
     try:
-        days = paper_days_between(lineage.first_exchange_ms, lineage.last_exchange_ms)
+        LineageEvidence.__post_init__(lineage)
     except ValueError as error:
-        raise PaperGateError("the lineage exchange span is invalid") from error
-    if type(lineage.paper_days) is not int or lineage.paper_days != days:
-        raise PaperGateError("paper_days must be the whole exchange days of the lineage span")
+        raise PaperGateError(f"the lineage evidence is malformed: {error}") from error
 
 
 def _paper_lineage(evidence: object, lineage_ref: object) -> LineageEvidence:
@@ -529,7 +552,10 @@ def _paper_lineage(evidence: object, lineage_ref: object) -> LineageEvidence:
         raise PaperGateError("a lineage appears twice in the evidence")
     found = [lineage for lineage in lineages if lineage.lineage_ref == lineage_ref]
     if not found:
-        raise PaperGateError(f"unknown lineage_ref {lineage_ref!r}: the evidence does not hold it")
+        raise PaperGateError(
+            f"unknown lineage_ref {lineage_ref!r}: the evidence does not hold it (a lineage with"
+            " no counted paper trade is absent too; the caller tells the two apart)"
+        )
     _check_lineage(found[0])
     return found[0]
 
@@ -553,15 +579,21 @@ def evaluate_paper_gate(
     """Judge every PaperGate item of one PAPER lineage; pure, no clock, no I/O.
 
     Raises:
-        PaperGateError: evidence of another book, a lineage ref the evidence does not hold, a
-            record that is not its exact type or is malformed (checked again here, including a
-            record forged outside its constructor), or an e-LOND threshold the key refuses.
+        PaperGateError: evidence of another book, a lineage ref the evidence does not hold,
+            facts of another lineage, a record that is not its exact type or is malformed
+            (checked again here, including a record forged outside its constructor), or an
+            e-LOND threshold the key refuses.
     """
     if type(facts) is not PaperGateFacts or type(thresholds) is not PaperGateThresholds:
         raise PaperGateError("evaluate_paper_gate takes PaperGateFacts and PaperGateThresholds")
     PaperGateFacts.__post_init__(facts)
     PaperGateThresholds.__post_init__(thresholds)
     lineage = _paper_lineage(evidence, lineage_ref)
+    if facts.lineage_ref != lineage_ref:
+        raise PaperGateError(
+            f"the facts are of lineage {facts.lineage_ref!r}, not of the judged {lineage_ref!r}:"
+            " another lineage's inputs are never judged here"
+        )
     _check_elond_threshold(facts, thresholds)
     outcomes: dict[PaperGateItem, _Outcome] = {
         PaperGateItem.TRADES: _at_least(lineage.trade_count, thresholds.min_trades),

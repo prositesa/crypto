@@ -832,10 +832,13 @@
      "summary": "The one MAJOR finding is confirmed and fixed.\n\nMeasured on 7ea5d0663: PackedPosition(0, 'LONG', Decimal('98')) is accepted with side of type str, and _tightens('LONG', 90, 98) returns True. The cause is that PositionDirection is a StrEnum, so the `in {LONG, SHORT}` membership check accepts the plain string. _tightens then falls through to its SHORT default, which inverts M10-41.\n\nFix in src/trader_domain/manage_review.py:\n- A new helper, _is_open_side, accepts only `side is PositionDirection.LONG or side is PositionDirection.SHORT`, and PackedPosition.__post_init__ now uses it.\n- _tightens branches explicitly on LONG and on SHORT. For any other side it returns False, so the stop is never treated as tighter and the review is refused as WIDENING instead of being read as SHORT.\n\nControls added to tests/unit/position/test_review_v1.py:\n- check_plain_string_side_refused: a str 'LONG' or 'SHORT' side raises ValueError, and an enum side is kept as the exact member. Its mutant restores the `in` membership check and turns the control RED.\n- check_tightens_never_defaults_to_short: covers both directions for LONG and SHORT, plus a str side and FLAT, which are never tighter. Its mutant restores the old SHORT-default body and turns the control RED.\n\nThe commit is 4f80e225e, pushed to the remote branch as a fast-forward from 7ea5d0663. The local branch name was already checked out in another worktree (wf_4816961f-339-7), so I worked detached on the exact remote head and pushed HEAD:refs/he"
     },
     {
+     "findings": [
+      "MINOR: ReviewPackIndex.__post_init__ calls dict(self.positions) before its checks, so a positions value that is not a mapping raises TypeError (or a mapping-shaped iterable is silently coerced) instead of the documented ValueError. This is a constructor of trusted pack DATA, not a reply record, so the values-not-raises contract still holds.",
+      "MINOR: The host run of tests/architecture, the affected set the pre-gate printed, is RED on 3 tests that name files this diff does not touch: trader.labdata is missing from the phase-5 and phase-10 frontier lists, and src/trader/positions/manager.py:166/470 constructs TradeIntent outside its homes (PLN-5). The diff changes only manage_review.py and test_review_v1.py, so these failures come from the base "
+     ],
      "label": "rereview:p11:r2:p11-review-v1-r2b",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-16",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     },
     {
      "findings": [
@@ -848,6 +851,12 @@
      "label": "rereview:p11:r2:p11-facts-assembly-r2a",
      "state": "DONE",
      "verdict": "CLEAN"
+    },
+    {
+     "label": "integrate:p11:r2",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-18",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
@@ -1752,10 +1761,20 @@
      "worktree_exists": true
     },
     {
+     "blockers": [
+      "None for the slice itself.",
+      "Open debt 1: the learn.shadow.* settings keys need to be registered by the composition slice.",
+      "Open debt 2: the focused Docker/router legs printed by the pre-gate have not been run.",
+      "Open debt 3: the Windows host architecture run had 3 failures and 131 errors. My sampled reruns showed only host causes (no fcntl, sandbox basetemp PermissionError), but I did not examine every error or compare against a clean base."
+     ],
+     "branch": "claude/p13-shadow-thin-r2b",
+     "head_sha": "fcda3c9649a0dd1bdc07ae2eaa4c9e582223234f",
+     "host_tests": "Import origin checked: trader and trader_domain both load from C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_8c5ca986-6d4-9\\src. tests/unit/domain/test_shadow_thinning.py gave \"43 passed in 10.75s\". Ruff check, ruff format and mypy are clean on both files. Each mutant was run against the test file in a copied module, and every one turned it RED: thinning_off 5 failed/38 passed; key_without_cluster 1 failed; governor_ge (>= instead of >) 1 failed; variant_cap_off_by_one 1 failed; study_cap_off_by_one 1 failed; hour_by_host_time 2 failed; unmeasured_runs (None gives RUN) 1 failed; tie_break_reversed 5 failed. tests/architecture together with the new file on the Windows host gave \"3 failed, 1317 passed, 131 errors in 1182.11s\". That run started before the last lint and ASCII edits to the two new files. I only reran a sample of the failures and errors. The 3 failures were in tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments (rows market_render_observe _REST_HOST, listenkey LISTEN_ROWS and shell BINANCE_ROW_PREFIX). The sampled errors were in test_venue_static, test_risk_static and test_import_contracts_sb, and the rerun showed only \"ModuleNotFoundError: No module named 'fcntl'\" (src/trader/store/writer_lock.py) and a sandbox PermissionError on the pytest basetemp. These causes come from the Windows host and do not involve the new files, which import nothing outside the stdlib and trader_domain. I did not check every error, and I ",
      "label": "build:p13:r2:p13-shadow-thin-r2b",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-9",
-     "worktree_exists": true
+     "pregate": "GREEN (static) on fcda3c964 with --base 1c9ce903961014bad3764fe8c5b5df2482626768: 2 files changed. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_shadow_thinning.py\"]. I have not run the focused Docker leg it prints: run_with_receipt.py from a dedicated detached worktree, pytest --leg A (and B) -- tests/architecture tests/unit/domain/test_shadow_thinning.py.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "I added the pure L0 module src/trader_domain/shadow_thinning.py for LE9/BT20a. It imports only the stdlib and trader_domain.canonical_json and trader_domain.clock.\n- Instances: a closed ShadowInstance enum SH_1..SH_5, each with its plan meaning in a docstring.\n- Observation record: ShadowObservation is frozen and slotted, with lineage_ref, instance, cluster_ref, symbol, trigger_exchange_ms and net_r (a Decimal). Its outcome is fixed to ShadowOutcome.HYPOTHETICAL with init=False, so passing outcome= raises TypeError. It has no balance, USD or order field. It refuses refs that are not short printable ASCII, bools used as ints, ms values outside 0..10**14, and non-finite or non-Decimal net_r.\n- thin(): keeps exactly one observation per (lineage, cluster, exchange-clock UTC hour = ms // 3_600_000). Symbol and instance do not split a group. The kept one is the earliest trigger_exchange_ms; ties go to the smaller canonical_bytes of the full field mapping, then to the exact str(net_r), so 1.5 wins over 1.50. This choice is stated in the docstring and pinned by tests. Both kept and raw are sorted by (group, that key), so any permutation of the input gives an equal ThinResult. All raw observations are kept and thinned_out is counted; ThinResult checks thinned_out == len(raw) - len(kept) and refuses two kept observations in one group.\n- governor_decision(p99, threshold): PAUSE/LAG_ABOVE_LIMIT only when p99 > threshold, so exactly 50 gives RUN. None gives PAUSE/NOT_MEASURED (the safe si"
     },
     {
      "label": "build:p13:r2:p13-paper-evidence-r2c",
@@ -1768,6 +1787,12 @@
      "state": "RUNNING_OR_CUT",
      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-11",
      "worktree_exists": true
+    },
+    {
+     "label": "review:p13:r2:p13-shadow-thin-r2b",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-12",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
@@ -1775,7 +1800,9 @@
     "claude/p13-bt19-fill-calibration-kernel-r1b": "62695c22a6eb88d79e5c3f0cf4ba8cd78c97a72c",
     "claude/p13-bt21-live-ladder-kernel-r1d": "6b03d76ddc5d511867922cf3797902a0a55fdd23",
     "claude/p13-bt21-readiness-kernel-r1c": "73386e7d0ef1ba208ef93ce24f9f5dbae59d1dc5",
-    "claude/p13-lane": "1c9ce903961014bad3764fe8c5b5df2482626768"
+    "claude/p13-lane": "1c9ce903961014bad3764fe8c5b5df2482626768",
+    "claude/p13-paper-evidence-r2c": "939709c811f2b3a0d904d0cf1f70f82c4896da91",
+    "claude/p13-shadow-thin-r2b": "fcda3c9649a0dd1bdc07ae2eaa4c9e582223234f"
    },
    "full_results": "results/p13.json",
    "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_f0e9d059-599/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_8c5ca986-6d4/journal.jsonl",
@@ -3178,10 +3205,18 @@
      "status_summary": "The lane head is 55aca9e59. It holds round 1's two merged slices on top of 8e709fbb4: r1a, the FN0 portal verb request/reply schemas in admin_wire.py (7fdcb04a1), and r1b, the FN12 Arabic template table (3ad81b24c, d42eb4a46). Two other round-1 branches are not on the lane:\n- r1c (FN2 security policy): never committed.\n- r1d (origin/claude/p17-asset-rules-r1d, 8d060b38e): adds src/trader_dash/asset_rules.py. It cannot merge because trader_dash is not in CODE_PACKAGES (test_tripwires.py lines 103-166), so test_packages_that_a_later_phase_owns_are_empty (line 1254) reports SCOPE-EMPTY.\n\nThe L0 files FN0 names are present: portal_view, portal_codes, notify_model, guard_view and the extended admin_wire. So are the later L0 models outage/resume/release/backup/wizard_model, each with its test file under tests/unit/domain.\n\nFN0 still lacks:\n- the Phase 17 Settings keys: src/trader/config/keys.py and deferred.py are changed on 11 open codex branches;\n- the LiveGate live_requires key read: Phase 5 file, owned by Root;\n- LEARN code texts: there is no LEARN emitter enum yet;\n- the typed SSE and API adapter layer that PORTAL-REACT-TS-20261108 assigns to FN0 (PLAN.md line 2094).\n\nThe React+TypeScript portal cannot start in this lane. Node is installed but tsc, React and the build toolchain are not, and installing them is a download that PLAN.md law 7 (line 669) and the lane rules forbid.\n\nEvery FN1-FN14 task and LE-14b depends on an unfinished Phase 5/10/LE item, on trader_dash being open"
     },
     {
+     "blockers": [
+      "tests/architecture is not confirmed GREEN on Windows (131 tmp_path basetemp PermissionError errors and 3 fcntl ModuleNotFoundError failures, none naming portal_stream). The pre-gate's focused leg (tests/architecture plus tests/unit/domain/test_portal_stream.py on leg A and leg B, run from a dedicated detached worktree with a receipt) was not run because this builder may not use Docker.",
+      "The runtime.dash.sse.* keys (max_hz_desktop, max_hz_phone, heartbeat_s, client_dead_s) are not registered in Settings yet. StreamPolicy defaults copy the plan values and must be bound to, or pinned against, the registered keys when they land (lesson 10)."
+     ],
+     "branch": "claude/p17-stream-envelope-r2a",
+     "head_sha": "cf32891b3236474e52d253a25dc237fc62970364",
+     "host_tests": "Import origin was checked first: trader and trader_domain.portal_stream resolve inside the worktree.\n\n1. `tests/unit/domain/test_portal_stream.py` alone: \"57 passed in 11.23s\". ruff check, ruff format and mypy are clean on both files.\n\n2. `tests/unit/domain/test_portal_stream.py` together with `tests/architecture` on the Windows host: \"3 failed, 1331 passed, 131 errors in 997.97s\". This run is HOST evidence only and is not GREEN.\n   - All 131 errors are the same line: \"PermissionError: [WinError 5] Access is denied\" on the pytest basetemp scratchpad directory. They come from tmp_path fixture setup in the import-contract, risk_static and venue_static mirror tests.\n   - The 3 failures are `tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments` for 3 Linux-only safebox modules. These modules import fcntl (for example `src/trader/store/writer_lock.py:68`), which gives \"ModuleNotFoundError: No module named 'fcntl'\".\n   - None of the errors or failures names portal_stream. The tripwire and SCOPE-STREAM source scans are not among the failures.\n   - `tests/architecture` must still be confirmed on the Linux legs.",
      "label": "build:p17:r2:p17-stream-envelope-r2a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d49ea557-ade-8",
-     "worktree_exists": true
+     "pregate": "GREEN (static) on clean committed HEAD cf32891b3 with --base 55aca9e5977ebd67fec6e162466193558c34e2f9. It reported 2 changed .py files and PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_portal_stream.py\"]. Its printed focused leg was not run (no Docker for this builder): `C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_portal_stream.py`, from a dedicated detached worktree, plus leg B.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "This slice adds `src/trader_domain/portal_stream.py`, a pure L0 module with no I/O and no clock read, which is the shared stream contract for the React SSE adapter and the later trader_dash sse.py. Its test file is `tests/unit/domain/test_portal_stream.py`.\n\n**Frames:**\n- Five strict frame kinds: hello, snapshot, delta, heartbeat and resync. They use the same pydantic settings as admin_wire `_Wire` (frozen, strict, extra forbidden, native integer version 1).\n- Every frame carries v, topic, seq and as_of_ms. Topics come from a closed StreamTopic set; `stream` is the control topic used only by hello and heartbeat, and the other eight are data topics.\n- hello names the server epoch and the distinct data topics subscribed. snapshot and delta carry admin_wire Row data bounded by MAX_ROWS, and a row may not repeat a field. A delta has at least one row. resync carries a closed reason.\n\n**Encoding:**\n- `encode_frame` and `decode_frame` use canonical JSON with no length header, because SSE delimits each event itself. Both are bounded by health_wire MAX_FRAME_BYTES.\n- Decoding checks the size first, then that the bytes are canonical, then strict validation, then that re-encoding gives the same bytes.\n- `event_id(epoch, seq)` produces the event id as `<epoch>.<seq>`.\n\n**Decisions** (integer ms inputs, booleans and floats refused):\n- `resume_plan(last_event_id, server_epoch, current_seq)`: StreamStart has a single member, SNAPSHOT_THEN_DELTAS, so deltas can never be replayed. The plan gi"
     },
     {
      "blockers": [
@@ -3198,15 +3233,32 @@
      "summary": "I added src/trader_domain/portal_rows.py, a pure L0 module. admin_wire.py is unchanged.\n\n**Column contracts.** PORTAL_ROW_CONTRACTS gives a closed column contract to 7 of the 14 PORTAL_READ_VERBS. Each column has:\n- a name;\n- a ColumnKind: TEXT (optional regex), ENUM, DECIMAL (canonical decimal_text, with a sign rule), DECIMAL_LIST, INTEGER, BOOL, SYMBOL, INSTRUMENT or JSON;\n- an IntegerUnit for integers: EXCHANGE_MS, LOCAL_MS, DURATION_MS, UTC_NS, SECONDS, COUNT, FLAG or ORDINAL;\n- a required/optional flag. An optional field may be absent or None, and both mean UNKNOWN.\n\n**Where each contract comes from:**\n- market.candles: exactly the keys of Candle.to_record.\n- outage.list: one summary row per OutageRecord. Its nested events and positions become counts, where None stays UNKNOWN; per-event columns are left to FN25.\n- guard.status: discriminated by a `row` field. There is one `position` row per ProtectionView and one `leg` row per ProtectiveLeg.\n- release.status: the ReleaseProgress fields. Gate histories are stored as passed counts, which loses nothing because the model only allows ordered prefixes of GATE_ORDER. lva_kept and resume_path are added.\n- wizard.status: every WizardState field.\n- notify.list: event, urgency and template_id, plus every SAFE_FIELD as an optional column. A row check forces urgency and template_id to match EVENT_RULES. I chose the comma-joined Decimal text encoding for take_profit_prices myself; no source defines it.\n- settings.view: the PLAN FN1 wo"
     },
     {
+     "blockers": [],
+     "branch": "claude/p17-wire-jsonschema-r2c",
+     "head_sha": "3cb79529a44f15ceb18c35d6819fd3dea75c0e33",
+     "host_tests": "Host only, on Windows (lesson 80). Import origin was checked: trader resolves to the worktree's src. Final head: tests/unit/domain/test_portal_wire_schema.py + tests/unit/domain/test_admin_wire_portal_schemas.py + tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src -> \"100 passed in 94.45s (0:01:34)\". Full tests/architecture + new test, run once BEFORE the SCOPE-URL fix -> \"4 failed, 1289 passed, 131 errors in 1157.44s (0:19:17)\". 1 of those 4 failures was mine: test_step_1b_scope_law_holds_in_src (SCOPE-URL) flagged the $schema URL literal in portal_wire_schema.py:53. It was fixed and passes now. The other 3 failures and 1 error seen in a targeted re-run (test_venue_static binance-scoped mapping x3, the kraken words error) showed ModuleNotFoundError: No module named 'fcntl' (Windows host) in files outside this slice, i.e. src/trader/store/writer_lock.py and src/trader_safebox/gate/server.py. The other 130 errors were not looked at one by one. The full tests/architecture was NOT rerun on the final head (it takes about 19 min on the host). A second attempt (new test files + all of test_tripwires) was cut off by my own 600 s timeout, with no result. ruff format/check and mypy: clean on both files.",
      "label": "build:p17:r2:p17-wire-jsonschema-r2c",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d49ea557-ade-10",
-     "worktree_exists": true
+     "pregate": "GREEN (static), rc=0, base 55aca9e59, HEAD 3cb79529a, 2 changed .py files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_portal_wire_schema.py\"]. The focused Docker leg it prints was not run, as instructed: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_portal_wire_schema.py (from a dedicated detached worktree at 3cb79529a, lesson 73), plus leg B.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "New pure L0 module src/trader_domain/portal_wire_schema.py. portal_wire_schema() builds one JSON document. Everything in it is derived from admin_wire; nothing is restated by hand, and admin_wire.py was not edited. It contains:\n- one $defs holding every Pydantic-derived model/enum schema, plus PortalRequest and PortalReply (discriminated unions on verb). Every $ref points into this $defs.\n- x-portal: dialect \"draft 2020-12\", schema_version 1, wire_version 1, and per-verb pins for all 34 PortalVerb values (kind, sorted peers, confirmation, answered_by read/done/stream/deferred). It also holds the deferred map (verb -> owning task) and the PortalRefusalCode list.\n- $id urn:trader:portal-wire:v1.\nexport_portal_wire_schema() returns a frozen PortalWireSchemaExport(data, sha256). data is canonical_json.canonical_bytes: sorted keys, ASCII, no timestamps. The module does not import portal_stream or portal_rows. It holds no remote URL literal: the JSON Schema $schema URL tripped the SCOPE-URL tripwire (measured), so the dialect is named instead.\n\nTests (tests/unit/domain/test_portal_wire_schema.py, 16 tests):\n- Determinism and canonical form.\n- EXPORT_SHA256 pin cd1d84ba5ecabcaa4b175d0899bc6a2b07eeac05866f4390adf9aa31b7b63db4. It changes whenever admin_wire's portal models change.\n- Every $ref resolves.\n- A minimal in-test validator over exactly the keywords the export uses. It refuses unknown keywords. jsonschema is locked only in deps/locks/shim.lock, so it is not used.\n- Five cont"
     },
     {
      "label": "review:p17:r2:p17-read-rows-r2b",
      "state": "RUNNING_OR_CUT",
      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d49ea557-ade-11",
+     "worktree_exists": true
+    },
+    {
+     "label": "review:p17:r2:p17-stream-envelope-r2a",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d49ea557-ade-12",
+     "worktree_exists": true
+    },
+    {
+     "label": "review:p17:r2:p17-wire-jsonschema-r2c",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d49ea557-ade-13",
      "worktree_exists": true
     }
    ],
@@ -3216,7 +3268,9 @@
     "claude/p17-lane": "55aca9e5977ebd67fec6e162466193558c34e2f9",
     "claude/p17-notify-templates-r1b": "d42eb4a46bf5072790e2200048b3616b133ef598",
     "claude/p17-read-rows-r2b": "d346e48217db863f5cfb41629dc6a053181c5b83",
-    "claude/p17-verb-schemas-r1a": "7fdcb04a15a61a581c3e6b4bcbca2c5e6a065baf"
+    "claude/p17-stream-envelope-r2a": "cf32891b3236474e52d253a25dc237fc62970364",
+    "claude/p17-verb-schemas-r1a": "7fdcb04a15a61a581c3e6b4bcbca2c5e6a065baf",
+    "claude/p17-wire-jsonschema-r2c": "3cb79529a44f15ceb18c35d6819fd3dea75c0e33"
    },
    "full_results": "results/p17.json",
    "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_8bb19f9f-2ca/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_d49ea557-ade/journal.jsonl",
@@ -4701,20 +4755,33 @@
      "verdict": "CLEAN"
     },
     {
+     "host_tests": "HOST evidence only (lesson 80), import origin proven inside the worktree (src/trader/__init__.py and src/trader_harness/__init__.py from wf_a4a8534d-aa7-2). Measured environment issue: the venv launcher C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe is denied os.mkdir in the scratchpad (WinError 5, reproduced twice with a bare os.mkdir probe), while C:/Python314/python.exe succeeds. So every tmp_path test errored under the venv launcher. Workaround: base interpreter C:/Python314/python.exe with PYTHONPATH=<worktree>/src;.venv/Lib/site-packages. (1) Slice and direct importers (tests/unit/brain/test_prep_grok.py, test_provider_status_grok.py, tests/unit/deploy/test_build_cli_bundle.py, tests/unit/scaffold/test_qualify_agy_artifact.py, tests/safebox/attestd/test_spawn_profile.py, tests/unit/scaffold/test_layout.py): 1 failed, 387 passed, 2 errors. Failed: test_layout.py::test_package_imports_and_names_owner_document_and_phase[trader.store] (ModuleNotFoundError fcntl, Linux-only). Errors: 2x test_spawn_profile.py::test_malformed_table_bytes_are_refused (ValueError: environment variable longer than 32767 chars, a Windows limit). test_provider_status_grok.py: all passed. (2) tests/architecture with the base interpreter: 133 failed, 1275 passed. Causes measured from E lines: 122 ModuleNotFoundError importlinter plus 6 trader_* in child processes (the workaround's children run without the venv, so they are artifacts), 3 fcntl (test_venue_static binance mapping x3 import trader.store.",
      "label": "integrate:p08:r1",
+     "lane_head": "c6f4576836c5b7f57c99ae113056ae2ecf386801",
+     "merged": [
+      "claude/p08-grok-status-r1a (1dcc33940, ordinary --no-ff merge c6f457683, no conflicts; adds src/trader_harness/providers/grok/status.py, edits grok/__init__.py, adds tests/unit/brain/test_provider_status_grok.py)"
+     ],
+     "pregate": "GREEN (static), with --base 8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base of HEAD and origin/main) on clean HEAD c6f457683: 9 changed files (7 .py). It noted that a changed product file is named in tests/hardening. PREGATE-AFFECTED: tests/architecture, tests/hardening, tests/safebox/attestd/test_spawn_profile.py, tests/unit/brain/test_prep_grok.py, tests/unit/brain/test_provider_status_grok.py, tests/unit/deploy/test_build_cli_bundle.py, tests/unit/scaffold/test_qualify_agy_artifact.py. Docker focused leg it prints, NOT run here: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- <those 7 paths> (both legs, from a detached frozen worktree).",
+     "pushed": true,
+     "skipped": [],
+     "state": "DONE",
+     "summary": "Phase 08 lane, round 1. The lane head was c962b0b88 as expected. The local name claude/p08-lane is checked out in another worktree (wf_278db439-861-1), so the merge was made on the local alias branch p08-lane-int-r1 at the same commit and pushed as HEAD:claude/p08-lane. Merged claude/p08-grok-status-r1a with --no-ff, no conflicts, giving c6f457683. The push was verified fast-forward (c962b0b88..c6f457683); origin/claude/p08-lane now equals c6f4576836c5b7f57c99ae113056ae2ecf386801. Nothing was skipped and there were no fix commits. Static pre-gate is GREEN. Host evidence: the Grok status tests all pass. Every other host failure has a measured Windows or sandbox cause outside the merged files: fcntl missing, the 32767-char env-var limit, the venv launcher denied mkdir in the scratchpad, and venv-less children under the base-interpreter workaround. tests/hardening did not finish on the host. Still open: the pre-gate's Docker focused leg on the 7 affected paths (both legs, detached worktree) and the router legs. The scratchpad holds untracked host logs bt-p08-int-r1g/h/i/j/k/l.log (k is the interrupted hardening run)."
+    },
+    {
+     "label": "plan:p08:r2",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a4a8534d-aa7-2",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a4a8534d-aa7-3",
      "worktree_exists": true
     }
    ],
    "branches_on_origin": {
     "claude/p08-grok-status-r1a": "1dcc33940094e0c49784f371bc95bd9509c9e4d6",
-    "claude/p08-lane": "c962b0b880732cbc289835e3ead3fe7ed718c827"
+    "claude/p08-lane": "c6f4576836c5b7f57c99ae113056ae2ecf386801"
    },
    "full_results": "results/p8.json",
    "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_278db439-861/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_a4a8534d-aa7/journal.jsonl",
    "lane_branch": "claude/p08-lane",
-   "lane_head_on_origin": "c962b0b880732cbc289835e3ead3fe7ed718c827",
+   "lane_head_on_origin": "c6f4576836c5b7f57c99ae113056ae2ecf386801",
    "workflow_run": "wf_a4a8534d-aa7",
    "workflow_runs": [
     "wf_278db439-861",

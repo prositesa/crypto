@@ -1,3 +1,39 @@
+From 9fd45f0bfcc8be89aa5350b66bc3b3fc8a7845d7 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 19:31:16 +0300
+Subject: [PATCH] feat(p13): BT21d PAPER-twin identity and BT22a Phase 13
+ exit-key evaluator (L0)
+
+- src/trader_domain/paper_twin.py (HO13-05): paper_twin_key rebuilds the LIVE IntentKey
+  through the original constructor with only book LIVE -> PAPER and refuses non-LIVE input;
+  twin_pair gives a frozen TwinPair of both trade_intent_id values and refuses equal ids;
+  count_twin_collisions counts a paper id equal to any live id plus every extra live id that
+  shares one paper id.
+- src/trader_domain/phase13_exit.py (BT22 exit keys): frozen Phase13ExitFacts (None = not
+  measured; bool-for-int, negative and unlabelled > total refused), evaluate_exit returns the
+  eight keys in fixed order with PASS/FAIL/UNKNOWN and reasons, reusing
+  paper_readiness.ReadinessStatus; overall PASS only when every key is PASS; a positive count
+  fails; zero paper rows is UNKNOWN, never a vacuous PASS.
+- Tests pin the twin ids by an independent canonical_json.content_id computation.
+
+Host (Windows, HOST evidence only): tests/unit/domain/test_paper_twin.py +
+test_phase13_exit.py: 72 passed. Mutants all RED: book not swapped 3 failed; PAPER input
+accepted 2; counter ignoring cross-set 1; ignoring shared paper id 1; UNKNOWN as pass
+(overall) 9; UNKNOWN as pass (count None) 5; >=0 for ==0 5; key dropped from verdict 2;
+key fact ignored 3. ruff, ruff format, mypy clean on the four files.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/paper_twin.py        |  95 +++++++++++
+ src/trader_domain/phase13_exit.py      | 213 +++++++++++++++++++++++++
+ tests/unit/domain/test_paper_twin.py   | 151 ++++++++++++++++++
+ tests/unit/domain/test_phase13_exit.py | 189 ++++++++++++++++++++++
+ 4 files changed, 648 insertions(+)
+ create mode 100644 src/trader_domain/paper_twin.py
+ create mode 100644 src/trader_domain/phase13_exit.py
+ create mode 100644 tests/unit/domain/test_paper_twin.py
+ create mode 100644 tests/unit/domain/test_phase13_exit.py
+
 diff --git a/src/trader_domain/paper_twin.py b/src/trader_domain/paper_twin.py
 new file mode 100644
 index 000000000..c6c78f0c9
@@ -670,9 +706,12 @@ index 000000000..2fe23ae45
 +    )
 +    with pytest.raises(ValueError, match="reason does not belong"):
 +        Phase13ExitVerdict(items=unknown_as_pass, overall=PASS)
-diff --git a/tmpm15qqhe0 b/tmpm15qqhe0
+-- 
+2.56.0.windows.3
+
+diff --git a/tmp4_bju85d b/tmp4_bju85d
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpotnu2v18 b/tmpotnu2v18
+diff --git a/tmpt8roia_n b/tmpt8roia_n
 new file mode 100644
 index 000000000..e69de29bb

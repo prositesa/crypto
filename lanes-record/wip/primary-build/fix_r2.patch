@@ -1,17 +1,48 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
-diff --git a/src/trader/store/repos/paper_risk.py b/src/trader/store/repos/paper_risk.py
-index 1ea9fbde8..693ca118c 100644
---- a/src/trader/store/repos/paper_risk.py
-+++ b/src/trader/store/repos/paper_risk.py
-@@ -1092,7 +1092,7 @@ def _reservation_discharge(
-         return "H1_TERMINAL_IN_PUBLICATION", cumulative
-     if effect.kind is not EffectKind.RELEASE_RESERVATION:
-         return "PAPER_PRIMARY_EFFECT_KIND_UNSUPPORTED"
--    if not released or cumulative != 0 or effect.quantity is not None:
-+    if not released or effect.quantity is not None:
-         return "PAPER_PRIMARY_EFFECT_RELEASE_RESERVATION_NOT_COMMITTED"
-     return "H1_TERMINAL_IN_PUBLICATION", cumulative
- 
+From d838e68d2d20deb3f8c6f948b30187b76b93663c Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 19:32:14 +0300
+Subject: [PATCH] test: correct PRIMARY completion hostile oracles and add
+ discharge-guard controls
+
+Review round 1 fixes (store level only; no product source changed, paper_risk.py
+sha256 e4413f7c... unchanged).
+
+Receiver hostile rows, oracles corrected to the first refusal of the real
+producers (read from source, golden rule 5):
+- audit-payload and in-place: read_events (events.py:75-77) refuses a row whose
+  audit payload differs with OUTBOX_AUDIT_BINDING_CHANGED inside _event, before
+  check_primary_effect_completion. Both surfaces now assert that code. The
+  in-place forge now asserts that refusal instead of reading the row. The
+  audit_payload join is equivalent on the DB path (lesson 46); its live
+  control stays in the pure DATA replay test.
+- owner/risk-record: audit_log.risk_record_hash is UNIQUE (0002_paper.sql), and
+  risk._head returns the forged value, so the write's earlier check_complete
+  raises PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY. The enumerator still reaches
+  AUDIT_OWNER_CHANGED. The case now carries per-surface codes and uses a fresh
+  hash asserted absent. Forging the current head, as the reviewer suggested,
+  would violate UNIQUE.
+- Trigger DDL: WriterAuthorizer's deny list has no trigger DDL
+  (authorizer.py), the same pattern as test_financial_restart.py.
+- Module docstring: the synthetic stand-in part is NOT positive acceptance. A
+  no-patch real-Writer positive is an open requirement (HOLD).
+
+Store test: four new tests that change one fact at a time through the
+original _primary_effect_discharge / _reservation_discharge, with facts made
+by the original H1 producer (confirm_terminal).
+
+Measured: a host DIAGNOSTIC, UNQUALIFIED, using an out-of-tree fcntl/grp/pwd/
+os-flag import shim. Store test 26 passed. The seven mutants M1-M7, each
+applied alone and the bytes restored with sha256 checked, each turned exactly
+its intended test RED (1 failed, 3 passed). The receiver test is UNRUN on the
+host: its initial_inputs fixture fails at setup with a Windows PermissionError
+during snapshot cleanup. Linux x86 legs, router legs: UNRUN.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ ...st_native_paper_primary_effect_receiver.py | 125 +++++++---
+ .../test_paper_primary_effect_completion.py   | 217 +++++++++++++++++-
+ 2 files changed, 313 insertions(+), 29 deletions(-)
+
 diff --git a/tests/unit/service/test_native_paper_primary_effect_receiver.py b/tests/unit/service/test_native_paper_primary_effect_receiver.py
 index 59b846366..1fc0c9975 100644
 --- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
@@ -482,9 +513,6 @@ index 68e3d27c8..7e22b25ea 100644
  def test_reservation_effect_needs_its_own_applied_step(
      model: _Model, monkeypatch: pytest.MonkeyPatch
  ) -> None:
-diff --git a/tmp2nwzxkoy b/tmp2nwzxkoy
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/tmpevk4jtfp b/tmpevk4jtfp
-new file mode 100644
-index 000000000..e69de29bb
+-- 
+2.56.0.windows.3
+

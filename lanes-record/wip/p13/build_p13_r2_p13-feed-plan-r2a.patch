@@ -1,4 +1,37 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
+From 45046c28c1ff79c019b8bede253af25603ebccef Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 19:32:41 +0300
+Subject: [PATCH] P13 BT17b: L0 paper feed subscription plan kernel
+
+New pure L0 module src/trader_domain/paper_feed_plan.py: from the frozensets of
+symbols with a paper working order / paper position and an explicit max_symbols
+(paper.feed.max_symbols, plan 50, key unregistered so no default; debt in the
+docstring) it returns a frozen FeedPlan (sorted unique symbols, ordered
+(symbol, PaperFeedStream) pairs, PaperFeedStream = {DEPTH_100MS, AGG_TRADE}) or a
+FeedPlanRefusal listing every needed symbol when over the cap (nothing dropped).
+plan_diff gives subscribe/unsubscribe pairs; chunk_control_params splits into
+frames of at most stream_seam.MAX_PARAMS_PER_FRAME (50). PER_CONNECTION_STREAM_CAP
+900 restates stream_names.MAX_STREAMS_PER_CONNECTION (pinned by equality in the
+test); max_symbols in 1..450 so no plan crosses 900; bool refused. Symbols checked
+by the domain Symbol type and the restated stream-name rule \w+ (test pins both).
+Kinds only, no wire names (aggTrade naming D19/H-8 not landed).
+
+Host (Windows, HOST evidence only): tests/unit/domain/test_paper_feed_plan.py
+61 passed in 28.74s; ruff check/format and mypy clean on both files.
+Mutants (each run against the test file, all RED): M1 no dedup 4 failed;
+M2 no sort 7; M3 cap >= 4; M4 silent truncate 2; M5 chunk 51 4; M6 cap 1024 4;
+M7 unsubscribe dropped 3; M8 bool accepted 1; M9 stream symbol rule dropped 3;
+M10 aggTrade dropped 12; M11 ceiling check removed 1; M12 subscribe includes
+held 4. Source restored and verified clean after the mutation run.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/paper_feed_plan.py      | 228 ++++++++++++++++
+ tests/unit/domain/test_paper_feed_plan.py | 302 ++++++++++++++++++++++
+ 2 files changed, 530 insertions(+)
+ create mode 100644 src/trader_domain/paper_feed_plan.py
+ create mode 100644 tests/unit/domain/test_paper_feed_plan.py
+
 diff --git a/src/trader_domain/paper_feed_plan.py b/src/trader_domain/paper_feed_plan.py
 new file mode 100644
 index 000000000..4ab6aa977
@@ -541,9 +574,12 @@ index 000000000..af3090036
 +def test_chunking_refuses_what_is_not_a_tuple_of_pairs(pairs: object) -> None:
 +    with pytest.raises(ValueError, match=r"chunk_control_params|symbol"):
 +        chunk_control_params(pairs)  # type: ignore[arg-type]
-diff --git a/tmp52394dgn b/tmp52394dgn
+-- 
+2.56.0.windows.3
+
+diff --git a/tmp8rjj288o b/tmp8rjj288o
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpr7mulmo3 b/tmpr7mulmo3
+diff --git a/tmpkm0jly4j b/tmpkm0jly4j
 new file mode 100644
 index 000000000..e69de29bb

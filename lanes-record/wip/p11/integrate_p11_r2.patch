@@ -1,0 +1,4487 @@
+From 57122368c2c485386ee33c291bac953e00a23ecb Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 18:33:09 +0300
+Subject: [PATCH 1/7] feat(p11): worst-intrabar mark path and SYNTHETIC X-M4
+ cascade through PositionManager (OP18 prerequisite)
+
+Adds src/trader_domain/manage_campaign.py (pure L0): worst_intrabar_path turns one closed 1m
+kline plus its markPriceKlines bar into 4 exchange-time events inside the bar, adverse extreme
+first (long: open, low, high, close; short: open, high, low, close), and liquidation_path_events
+reports every observation where PM-1 fails on the mark path (LP < S < mark for a long, mirrored
+for a short).
+
+tests/unit/position/test_campaign_paths.py: path goldens long/short with a best-order mutant
+(RED); check goldens long/short with a side-blind mutant (RED); a SYNTHETIC X-M4 cascade driven
+through the real PositionManager.handle with the in-memory journal/risk/execution doubles:
+zero LIQUIDATION_PATH events, two LIQUIDATION_BUFFER stop restores (98.20, 98.60), then a
+LIQUIDATION_BUFFER CLOSE, no exit blocked; a manager variant that skips PM-1 turns it RED
+(first breach stop 98.00 vs LP 98.10).
+
+Host evidence only, not OP18 acceptance: no SimExchange, no faults beyond the doubles, no
+real-kill harness, no archive data.
+Host (Windows, import origin in this worktree): test_campaign_paths.py + test_manager_scenarios.py
+37 passed in 11.93s; ruff check/format and mypy clean on both files.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/manage_campaign.py       | 209 ++++++++++
+ tests/unit/position/test_campaign_paths.py | 429 +++++++++++++++++++++
+ 2 files changed, 638 insertions(+)
+ create mode 100644 src/trader_domain/manage_campaign.py
+ create mode 100644 tests/unit/position/test_campaign_paths.py
+
+diff --git a/src/trader_domain/manage_campaign.py b/src/trader_domain/manage_campaign.py
+new file mode 100644
+index 000000000..9d1368bc8
+--- /dev/null
++++ b/src/trader_domain/manage_campaign.py
+@@ -0,0 +1,209 @@
++"""OP18 campaign mark paths (L0): the worst intrabar order of one closed 1m bar and the PM-1
++check of a mark path.
++
++Owner document: the Phase 10-11 plan of 2026-10-15 (.cache/p10-design/PLAN.md), task OP18,
++    Behaviour: "1m klines and markPriceKlines become 4 events per bar, in the worst intrabar order
++    for the held side"; "X-M4 replays a real cascade from the router tape once one is recorded;
++    SYNTHETIC until then"; the assertion "no LIQUIDATION_PATH on the mark path". The invariant
++    checked is OP15's PM-1 (``manage_eval``: the stop lies beyond the liquidation price), read on
++    the mark path as ``LP < S < mark`` for a long and ``mark < S < LP`` for a short.
++Filled in: Phase 11 (AR-P-11), a host-level prerequisite of OP18 only. Not here, by the slice's
++    scope: SimExchange and its faults, the crash-day and real-kill campaigns, archive or tape data
++    and OP18 acceptance.
++
++The worst order (derived from the plan, pinned by the goldens of
++``tests/unit/position/test_campaign_paths.py``): a closed bar says only that the open came first
++and the close last; the order of its high and its low is unknown. The worst order for the held
++side assumes the ADVERSE extreme first: for a long ``open, low, high, close`` (the low reaches the
++stop and the liquidation price before any favourable move can tighten the stop or lift the MFE),
++for a short ``open, high, low, close``. The opposite order (``open, high, low, close`` for a long)
++is the BEST order and is never used. This is the same convention as ``brain_targets._worst`` (the
++low of a long, the high of a short is the worst price of a bar).
++
++Event times are the exchange's (milliseconds of the bar, never the host's): the open at
++``open_time_ms``, the two extremes at one third and two thirds of the bar, the close at
++``close_time_ms``; all four lie inside the bar and strictly increase.
++
++Pure: no I/O, no clock read, no float; prices are compared exactly as ``Decimal``.
++"""
++
++from collections.abc import Iterable
++from dataclasses import dataclass
++from decimal import Decimal
++from enum import StrEnum
++from types import MappingProxyType
++from typing import Final
++
++from trader_domain.candles import Candle, CandleKind, Timeframe
++from trader_domain.exchange_models import PositionDirection
++
++LIQUIDATION_PATH: Final = "LIQUIDATION_PATH"
++"""The OP18 label of one mark-path event at which PM-1 does not hold."""
++
++
++class PathLeg(StrEnum):
++    """Which price of the bar an event carries."""
++
++    OPEN = "OPEN"
++    HIGH = "HIGH"
++    LOW = "LOW"
++    CLOSE = "CLOSE"
++
++
++_WORST_ORDER: Final = MappingProxyType(
++    {
++        PositionDirection.LONG: (PathLeg.OPEN, PathLeg.LOW, PathLeg.HIGH, PathLeg.CLOSE),
++        PositionDirection.SHORT: (PathLeg.OPEN, PathLeg.HIGH, PathLeg.LOW, PathLeg.CLOSE),
++    }
++)
++"""The adverse extreme first: the low for a long, the high for a short."""
++
++
++class PathBreach(StrEnum):
++    """Which half of ``LP < S < mark`` (long; mirrored for a short) failed."""
++
++    STOP_NOT_BEYOND_LIQUIDATION = "STOP_NOT_BEYOND_LIQUIDATION"
++    """The stop is at or on the wrong side of the liquidation price."""
++    MARK_THROUGH_STOP = "MARK_THROUGH_STOP"
++    """The mark is at or past the stop while the position is still held."""
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class MarkPathEvent:
++    """One intrabar event: its exchange time, its leg, the trade price and the mark price."""
++
++    at_ms: int
++    leg: PathLeg
++    price: Decimal
++    mark: Decimal
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class PathObservation:
++    """What held at one mark event: its exchange time, the mark, the stop in force on the
++    exchange and the position's liquidation price."""
++
++    at_ms: int
++    mark: Decimal
++    stop: Decimal
++    liquidation_price: Decimal
++
++    def __post_init__(self) -> None:
++        """An integer time and positive finite Decimal prices."""
++        if type(self.at_ms) is not int or self.at_ms < 0:
++            raise ValueError("the observation time is a non-negative integer of milliseconds")
++        for name in ("mark", "stop", "liquidation_price"):
++            _price(getattr(self, name), name)
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class LiquidationPathEvent:
++    """One LIQUIDATION_PATH report: the observation's index and values, and the breach."""
++
++    index: int
++    at_ms: int
++    mark: Decimal
++    stop: Decimal
++    liquidation_price: Decimal
++    breach: PathBreach
++    label: str = LIQUIDATION_PATH
++
++
++def _price(value: object, name: str) -> Decimal:
++    if type(value) is not Decimal or not value.is_finite() or value <= 0:
++        raise ValueError(f"{name} is a positive finite Decimal")
++    return value
++
++
++def _side_sign(side: PositionDirection) -> int:
++    if side is PositionDirection.LONG:
++        return 1
++    if side is PositionDirection.SHORT:
++        return -1
++    raise ValueError("a side is LONG or SHORT")
++
++
++def _bar_check(bar: Candle, kind: CandleKind, name: str) -> None:
++    if type(bar) is not Candle:
++        raise TypeError(f"the {name} is a Candle")
++    if bar.kind is not kind:
++        raise ValueError(f"the {name} is a {kind.value} bar")
++    if bar.timeframe is not Timeframe.M1:
++        raise ValueError(f"the {name} is a 1m bar")
++    if not bar.closed:
++        raise ValueError(f"the {name} is a closed bar")
++
++
++def worst_intrabar_path(
++    side: PositionDirection, kline: Candle, mark_kline: Candle
++) -> tuple[MarkPathEvent, ...]:
++    """The 4 events of one closed 1m bar in the worst intrabar order for ``side``.
++
++    ``kline`` is the trade bar (klines) and ``mark_kline`` the mark-price bar (markPriceKlines) of
++    the same symbol and minute; each event carries both prices of its leg.
++
++    Raises:
++        ValueError: a side other than LONG or SHORT, a bar that is not a closed 1m bar of its
++            kind, or two bars of different symbols or minutes.
++    """
++    _side_sign(side)
++    _bar_check(kline, CandleKind.TRADE, "kline")
++    _bar_check(mark_kline, CandleKind.MARK, "mark kline")
++    if kline.symbol != mark_kline.symbol or kline.open_time_ms != mark_kline.open_time_ms:
++        raise ValueError("the kline and the mark kline describe the same symbol and minute")
++    start = kline.open_time_ms
++    length = kline.timeframe.milliseconds
++    times = (start, start + length // 3, start + 2 * length // 3, kline.close_time_ms)
++    return tuple(
++        MarkPathEvent(
++            at_ms=at_ms,
++            leg=leg,
++            price=_leg_price(kline, leg),
++            mark=_leg_price(mark_kline, leg),
++        )
++        for at_ms, leg in zip(times, _WORST_ORDER[side], strict=True)
++    )
++
++
++def _leg_price(bar: Candle, leg: PathLeg) -> Decimal:
++    if leg is PathLeg.OPEN:
++        return bar.open
++    if leg is PathLeg.HIGH:
++        return bar.high
++    if leg is PathLeg.LOW:
++        return bar.low
++    return bar.close
++
++
++def liquidation_path_events(
++    side: PositionDirection, observations: Iterable[PathObservation]
++) -> tuple[LiquidationPathEvent, ...]:
++    """Every observation at which PM-1 fails on the mark path: ``LP < S < mark`` for a long,
++    ``mark < S < LP`` for a short, both strict. The stop half is reported first when both fail.
++
++    Raises:
++        ValueError: a side other than LONG or SHORT.
++        TypeError: an observation that is not a ``PathObservation``.
++    """
++    sign = _side_sign(side)
++    events: list[LiquidationPathEvent] = []
++    for index, seen in enumerate(observations):
++        if type(seen) is not PathObservation:
++            raise TypeError("an observation is a PathObservation")
++        breach: PathBreach | None = None
++        if sign * (seen.stop - seen.liquidation_price) <= 0:
++            breach = PathBreach.STOP_NOT_BEYOND_LIQUIDATION
++        elif sign * (seen.mark - seen.stop) <= 0:
++            breach = PathBreach.MARK_THROUGH_STOP
++        if breach is not None:
++            events.append(
++                LiquidationPathEvent(
++                    index=index,
++                    at_ms=seen.at_ms,
++                    mark=seen.mark,
++                    stop=seen.stop,
++                    liquidation_price=seen.liquidation_price,
++                    breach=breach,
++                )
++            )
++    return tuple(events)
+diff --git a/tests/unit/position/test_campaign_paths.py b/tests/unit/position/test_campaign_paths.py
+new file mode 100644
+index 000000000..08aa3d7b2
+--- /dev/null
++++ b/tests/unit/position/test_campaign_paths.py
+@@ -0,0 +1,429 @@
++"""OP18 prerequisite: the worst-intrabar mark path and a SYNTHETIC X-M4 cascade.
++
++The goldens pin ``worst_intrabar_path`` (4 events per closed 1m bar, adverse extreme first) and
++``liquidation_path_events`` (PM-1 on the mark path: ``LP < S < mark`` for a long, mirrored for a
++short). The SYNTHETIC X-M4 cascade drives a falling mark with a rising liquidation price through
++the real ``PositionManager.handle`` with the in-memory journal, risk and execution doubles of
++``test_manager_runtime``; the execution double's acknowledgements are completed by explicit
++``ExecutionProgress`` reports. Every golden is a plain function so its mutant test runs the SAME
++body against one mutant and shows it turns RED.
++
++This is HOST evidence of a prerequisite only: no SimExchange, no fault injection beyond the
++doubles, no real-kill harness, no archive or tape data, and not OP18 acceptance. All numbers are
++SYNTHETIC; X-M4 stays SYNTHETIC until a real cascade is recorded on the router tape (PLAN OP18).
++"""
++
++import asyncio
++from dataclasses import dataclass, replace
++from decimal import Decimal
++
++import pytest
++
++from tests.unit.position.support import FILL_NS, HOUR_NS, make_facts
++from tests.unit.position.test_manager_runtime import _runtime, _trade
++from tests.unit.risk.support import TRADE_ID
++from trader.positions import manager as manager_module
++from trader.positions.manager import (
++    DispatchState,
++    EventKind,
++    ExecutionAvailability,
++    ExecutionProgress,
++    ManagementEvent,
++)
++from trader_domain import manage_campaign
++from trader_domain.candles import Candle, CandleKind, CandleSource, Timeframe
++from trader_domain.clock import NS_PER_MS
++from trader_domain.exchange_models import PositionDirection
++from trader_domain.manage_campaign import (
++    LIQUIDATION_PATH,
++    LiquidationPathEvent,
++    MarkPathEvent,
++    PathBreach,
++    PathLeg,
++    PathObservation,
++    liquidation_path_events,
++    worst_intrabar_path,
++)
++from trader_domain.manage_eval import decide_manage
++from trader_domain.manage_vocab import (
++    ExitProfile,
++    LiquidationFacts,
++    ManageAction,
++    ManageDecision,
++    ManageFacts,
++    ManageFilters,
++    ManageReason,
++    ManageState,
++)
++
++D = Decimal
++LONG = PositionDirection.LONG
++SHORT = PositionDirection.SHORT
++MINUTE_MS = 60_000
++SYMBOL = "BTCUSDT"
++BAR0_MS = -(-(FILL_NS + HOUR_NS) // NS_PER_MS // MINUTE_MS) * MINUTE_MS
++"""The first minute boundary at or after the runtime doubles' clock (fill + 1 h)."""
++
++
++def _bar(kind: CandleKind, open_ms: int, o: str, h: str, low: str, c: str) -> Candle:
++    return Candle(
++        symbol=SYMBOL,
++        timeframe=Timeframe.M1,
++        kind=kind,
++        source=CandleSource.REST,
++        open_time_ms=open_ms,
++        close_time_ms=open_ms + MINUTE_MS - 1,
++        open=D(o),
++        high=D(h),
++        low=D(low),
++        close=D(c),
++        volume=D(0) if kind is CandleKind.MARK else D(5),
++        quote_volume=D(0) if kind is CandleKind.MARK else D(500),
++        trades=0 if kind is CandleKind.MARK else 7,
++        taker_buy_volume=D(0) if kind is CandleKind.MARK else D(2),
++        taker_buy_quote_volume=D(0) if kind is CandleKind.MARK else D(200),
++        closed=True,
++    )
++
++
++def _pair(open_ms: int, o: str, h: str, low: str, c: str) -> tuple[Candle, Candle]:
++    """The trade bar 0.05 above the mark bar of the same minute."""
++    shift = D("0.05")
++    trade = [str(D(value) + shift) for value in (o, h, low, c)]
++    return (
++        _bar(CandleKind.TRADE, open_ms, *trade),
++        _bar(CandleKind.MARK, open_ms, o, h, low, c),
++    )
++
++
++# ---------------------------------------------------------------------------------------------
++# (1) Worst intrabar order: goldens and the best-order mutant
++# ---------------------------------------------------------------------------------------------
++
++
++def _events(*rows: tuple[int, PathLeg, str, str]) -> tuple[MarkPathEvent, ...]:
++    return tuple(
++        MarkPathEvent(at_ms=BAR0_MS + at, leg=leg, price=D(price), mark=D(mark))
++        for at, leg, price, mark in rows
++    )
++
++
++def golden_long_path() -> None:
++    """A long meets the low before the high: open, low, high, close, inside the bar."""
++    kline, mark = _pair(BAR0_MS, "100", "101", "99", "100.5")
++    assert worst_intrabar_path(LONG, kline, mark) == _events(
++        (0, PathLeg.OPEN, "100.05", "100"),
++        (20_000, PathLeg.LOW, "99.05", "99"),
++        (40_000, PathLeg.HIGH, "101.05", "101"),
++        (59_999, PathLeg.CLOSE, "100.55", "100.5"),
++    )
++
++
++def golden_short_path() -> None:
++    """A short meets the high before the low: open, high, low, close, inside the bar."""
++    kline, mark = _pair(BAR0_MS, "100", "101", "99", "100.5")
++    assert worst_intrabar_path(SHORT, kline, mark) == _events(
++        (0, PathLeg.OPEN, "100.05", "100"),
++        (20_000, PathLeg.HIGH, "101.05", "101"),
++        (40_000, PathLeg.LOW, "99.05", "99"),
++        (59_999, PathLeg.CLOSE, "100.55", "100.5"),
++    )
++
++
++PATH_GOLDENS = (golden_long_path, golden_short_path)
++
++
++@pytest.mark.parametrize("golden", PATH_GOLDENS)
++def test_worst_intrabar_path_goldens(golden: object) -> None:
++    assert callable(golden)
++    golden()
++
++
++@pytest.mark.parametrize("side", [LONG, SHORT])
++def test_adverse_extreme_comes_first_inside_the_bar(side: PositionDirection) -> None:
++    kline, mark = _pair(BAR0_MS, "100", "101", "99", "100.5")
++    path = worst_intrabar_path(side, kline, mark)
++    marks = [event.mark for event in path]
++    adverse = marks.index(min(marks) if side is LONG else max(marks))
++    favourable = marks.index(max(marks) if side is LONG else min(marks))
++    assert adverse < favourable
++    times = [event.at_ms for event in path]
++    assert times == sorted(set(times))
++    assert kline.open_time_ms == times[0]
++    assert times[-1] == kline.close_time_ms
++
++
++@pytest.mark.parametrize("golden", PATH_GOLDENS)
++def test_mutant_best_order_turns_the_path_goldens_red(
++    golden: object, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """The best order (favourable extreme first) is the mutant the goldens must kill."""
++    assert callable(golden)
++    best = {
++        LONG: (PathLeg.OPEN, PathLeg.HIGH, PathLeg.LOW, PathLeg.CLOSE),
++        SHORT: (PathLeg.OPEN, PathLeg.LOW, PathLeg.HIGH, PathLeg.CLOSE),
++    }
++    monkeypatch.setattr(manage_campaign, "_WORST_ORDER", best)
++    with pytest.raises(AssertionError):
++        golden()
++
++
++def test_path_refuses_what_is_not_one_closed_1m_trade_and_mark_pair() -> None:
++    kline, mark = _pair(BAR0_MS, "100", "101", "99", "100.5")
++    with pytest.raises(ValueError, match="LONG or SHORT"):
++        worst_intrabar_path(PositionDirection.FLAT, kline, mark)
++    with pytest.raises(ValueError, match="kline is a TRADE bar"):
++        worst_intrabar_path(LONG, mark, mark)
++    with pytest.raises(ValueError, match="mark kline is a MARK bar"):
++        worst_intrabar_path(LONG, kline, kline)
++    with pytest.raises(ValueError, match="closed bar"):
++        worst_intrabar_path(LONG, kline, replace(mark, closed=False))
++    later = _pair(BAR0_MS + MINUTE_MS, "100", "101", "99", "100.5")[1]
++    with pytest.raises(ValueError, match="same symbol and minute"):
++        worst_intrabar_path(LONG, kline, later)
++    with pytest.raises(ValueError, match="same symbol and minute"):
++        worst_intrabar_path(LONG, kline, replace(mark, symbol="ETHUSDT"))
++    five = replace(mark, timeframe=Timeframe.M5, open_time_ms=0, close_time_ms=5 * MINUTE_MS - 1)
++    with pytest.raises(ValueError, match="1m bar"):
++        worst_intrabar_path(LONG, kline, five)
++
++
++# ---------------------------------------------------------------------------------------------
++# (2) PM-1 on the mark path: goldens and the side-blind mutant
++# ---------------------------------------------------------------------------------------------
++
++
++def _seen(at: int, mark: str, stop: str, lp: str) -> PathObservation:
++    return PathObservation(at_ms=at, mark=D(mark), stop=D(stop), liquidation_price=D(lp))
++
++
++def _report(index: int, seen: PathObservation, breach: PathBreach) -> LiquidationPathEvent:
++    return LiquidationPathEvent(
++        index=index,
++        at_ms=seen.at_ms,
++        mark=seen.mark,
++        stop=seen.stop,
++        liquidation_price=seen.liquidation_price,
++        breach=breach,
++    )
++
++
++def golden_long_check() -> None:
++    """Long: LP < S < mark, strict; the stop breach wins when both fail."""
++    rows = (
++        _seen(0, "99", "98", "95"),
++        _seen(1, "99", "98", "98"),
++        _seen(2, "98", "98", "95"),
++        _seen(3, "97", "98", "95"),
++        _seen(4, "97", "98", "99"),
++    )
++    assert liquidation_path_events(LONG, rows) == (
++        _report(1, rows[1], PathBreach.STOP_NOT_BEYOND_LIQUIDATION),
++        _report(2, rows[2], PathBreach.MARK_THROUGH_STOP),
++        _report(3, rows[3], PathBreach.MARK_THROUGH_STOP),
++        _report(4, rows[4], PathBreach.STOP_NOT_BEYOND_LIQUIDATION),
++    )
++
++
++def golden_short_check() -> None:
++    """Short: mark < S < LP, strict (the long's healthy row is a short's double breach)."""
++    rows = (
++        _seen(0, "101", "102", "105"),
++        _seen(1, "101", "105", "105"),
++        _seen(2, "102", "102", "105"),
++        _seen(3, "103", "102", "105"),
++        _seen(4, "99", "98", "95"),
++    )
++    assert liquidation_path_events(SHORT, rows) == (
++        _report(1, rows[1], PathBreach.STOP_NOT_BEYOND_LIQUIDATION),
++        _report(2, rows[2], PathBreach.MARK_THROUGH_STOP),
++        _report(3, rows[3], PathBreach.MARK_THROUGH_STOP),
++        _report(4, rows[4], PathBreach.STOP_NOT_BEYOND_LIQUIDATION),
++    )
++
++
++CHECK_GOLDENS = (golden_long_check, golden_short_check)
++
++
++@pytest.mark.parametrize("golden", CHECK_GOLDENS)
++def test_liquidation_path_check_goldens(golden: object) -> None:
++    assert callable(golden)
++    golden()
++    assert all(event.label == LIQUIDATION_PATH for event in liquidation_path_events(LONG, ()))
++
++
++def test_mutant_side_blind_check_turns_the_short_golden_red(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.setattr(manage_campaign, "_side_sign", lambda _side: 1)
++    golden_long_check()
++    with pytest.raises(AssertionError):
++        golden_short_check()
++
++
++def test_check_refuses_a_flat_side_and_a_foreign_observation() -> None:
++    with pytest.raises(ValueError, match="LONG or SHORT"):
++        liquidation_path_events(PositionDirection.FLAT, ())
++    with pytest.raises(TypeError, match="PathObservation"):
++        liquidation_path_events(LONG, [object()])  # type: ignore[list-item]
++    with pytest.raises(ValueError, match="positive finite Decimal"):
++        _seen(0, "0", "98", "95")
++
++
++# ---------------------------------------------------------------------------------------------
++# (3) SYNTHETIC X-M4 cascade through PositionManager.handle
++# ---------------------------------------------------------------------------------------------
++
++BUFFER = D("0.50")
++"""The PM-1 buffer of the SYNTHETIC cascade (a price distance, as LiquidationFacts carries it)."""
++SYNTHETIC_X_M4 = (
++    # mark open, high, low, close; the liquidation price in force during the bar
++    (("99.80", "99.90", "99.40", "99.50"), "95.00"),
++    (("99.50", "99.60", "99.00", "99.20"), "97.70"),
++    (("99.20", "99.30", "98.80", "98.90"), "98.10"),
++    (("98.90", "98.95", "97.60", "97.70"), "98.50"),
++    (("97.70", "97.80", "96.00", "96.20"), "98.50"),
++    (("96.20", "96.30", "94.00", "94.10"), "98.50"),
++)
++"""SYNTHETIC: a falling mark and a liquidation price lifted bar by bar (by less than the buffer)
++for the support long (entry 100.00, stop 98.00, 10 units). Not a recorded X-M4 tape."""
++
++
++@dataclass(frozen=True, slots=True)
++class CascadeRun:
++    observations: tuple[PathObservation, ...]
++    exits_decided: tuple[ManageReason, ...]
++    exits_blocked: int
++    stops_sent: tuple[tuple[ManageReason, Decimal], ...]
++    closed: bool
++
++
++async def _synthetic_x_m4_cascade() -> CascadeRun:
++    """Drive SYNTHETIC_X_M4 bar by bar, 4 worst-order mark events per bar, through the real
++    ``PositionManager.handle``. The stop in force when each mark arrives is observed BEFORE the
++    manager reacts; every acknowledged request is then completed by the execution report the
++    exchange would give (a confirmed stop; a full fill of an exit)."""
++    manager, clock, risk, execution, _journal = _runtime()
++    await manager.open(_trade())
++    observations: list[PathObservation] = []
++    exits: list[ManageReason] = []
++    stops: list[tuple[ManageReason, Decimal]] = []
++    blocked = 0
++    sequence = 0
++    for minute, (prices, lp) in enumerate(SYNTHETIC_X_M4):
++        kline, mark_kline = _pair(BAR0_MS + minute * MINUTE_MS, *prices)
++        for event in worst_intrabar_path(LONG, kline, mark_kline):
++            record = manager.snapshot(TRADE_ID)
++            if record.closed:
++                break
++            observations.append(
++                PathObservation(
++                    at_ms=event.at_ms,
++                    mark=event.mark,
++                    stop=record.state.stop,
++                    liquidation_price=D(lp),
++                )
++            )
++            clock.now = event.at_ms * NS_PER_MS
++            sent_before = len(execution.calls)
++            risk_before = len(risk.calls)
++            result = await manager.handle(
++                ManagementEvent(
++                    trade_ref=TRADE_ID,
++                    sequence=sequence,
++                    event_ref=f"xm4:{sequence}",
++                    kind=EventKind.MARK,
++                    expected_state_ver=record.state.state_ver,
++                    facts=make_facts(
++                        now_ns=clock.now,
++                        mark=event.mark,
++                        liquidation=LiquidationFacts(price=D(lp), buffer=BUFFER),
++                    ),
++                    availability=ExecutionAvailability.ACTIVE,
++                )
++            )
++            sequence += 1
++            assert len(risk.calls) - risk_before == len(execution.calls) - sent_before
++            sent = execution.calls[sent_before:]
++            decided = result.decision.steps if result.decision is not None else ()
++            for step in decided:
++                if step.action in {ManageAction.CLOSE, ManageAction.REDUCE}:
++                    exits.append(step.reason)
++                    if not any(c.step == step for c in sent):
++                        blocked += 1
++            for command in sorted(sent, key=lambda c: c.step.action is ManageAction.TIGHTEN_STOP):
++                if manager.snapshot(TRADE_ID).closed:
++                    break
++                step = command.step
++                if step.action is ManageAction.TIGHTEN_STOP:
++                    assert step.stop is not None
++                    stops.append((step.reason, step.stop))
++                    report = ExecutionProgress(
++                        intent_id=command.intent.intent_id,
++                        sequence=1,
++                        state=DispatchState.COMPLETED,
++                        confirmed_stop=step.stop,
++                    )
++                else:
++                    assert step.quantity is not None
++                    report = ExecutionProgress(
++                        intent_id=command.intent.intent_id,
++                        sequence=1,
++                        state=DispatchState.COMPLETED,
++                        cumulative_filled=step.quantity,
++                    )
++                await manager.progress(TRADE_ID, report)
++    return CascadeRun(
++        observations=tuple(observations),
++        exits_decided=tuple(exits),
++        exits_blocked=blocked,
++        stops_sent=tuple(stops),
++        closed=manager.snapshot(TRADE_ID).closed,
++    )
++
++
++def golden_synthetic_x_m4_cascade() -> CascadeRun:
++    """SYNTHETIC X-M4: no LIQUIDATION_PATH on the mark path, the stop restored beyond the rising
++    liquidation price twice, then a reduce-only CLOSE when no admissible stop is left; no
++    exit decided was blocked, and the trade is flat before the mark reaches the liquidation
++    price."""
++    run = asyncio.run(_synthetic_x_m4_cascade())
++    assert liquidation_path_events(LONG, run.observations) == ()
++    assert run.stops_sent == (
++        (ManageReason.LIQUIDATION_BUFFER, D("98.20")),
++        (ManageReason.LIQUIDATION_BUFFER, D("98.60")),
++    )
++    assert run.exits_decided == (ManageReason.LIQUIDATION_BUFFER,)
++    assert run.exits_blocked == 0
++    assert run.closed
++    # Bars 1 to 3 (12 events) and the open of bar 4, where the CLOSE fills.
++    assert len(run.observations) == 13
++    return run
++
++
++def test_synthetic_x_m4_cascade_has_no_liquidation_path_and_never_blocks_an_exit() -> None:
++    golden_synthetic_x_m4_cascade()
++
++
++def test_mutant_manager_without_liquidation_rule_turns_the_synthetic_x_m4_cascade_red(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """The manager variant that never sees the liquidation facts (PM-1 skipped) keeps the stop
++    at 98.00 while the liquidation price rises past it: the SAME cascade reports
++    LIQUIDATION_PATH events, so its golden turns RED."""
++
++    def without_pm1(
++        profile: ExitProfile, state: ManageState, facts: ManageFacts, filters: ManageFilters
++    ) -> ManageDecision:
++        return decide_manage(profile, state, replace(facts, liquidation=None), filters)
++
++    monkeypatch.setattr(manager_module, "decide_manage", without_pm1)
++    run = asyncio.run(_synthetic_x_m4_cascade())
++    reported = liquidation_path_events(LONG, run.observations)
++    assert reported
++    assert reported[0].breach is PathBreach.STOP_NOT_BEYOND_LIQUIDATION
++    assert reported[0].stop == D("98.00")
++    assert reported[0].liquidation_price == D("98.10")
++    assert run.stops_sent == ()
++    with pytest.raises(AssertionError):
++        golden_synthetic_x_m4_cascade()
+-- 
+2.56.0.windows.3
+
+
+From 7ea5d066306fd4bef71b0d6dee4bdaa3c61487b3 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 18:37:36 +0300
+Subject: [PATCH 2/7] OP17: ReviewV1 L0 parser and validator mapped to
+ ReviewDirective
+
+Add src/trader_domain/manage_review.py, a pure L0 module in the style of
+arming.arming_sheet_of (refusals are values, a record never raises):
+- review_v1_of / review_v1_of_bytes parse ReviewV1 per plan 6.10 strictly:
+  unknown fields (horizon included), JSON numbers where decimal strings belong,
+  off-list reduce_fraction, ADD or any other action, reasons outside M23,
+  fields that do not fit the action and duplicate trade_refs are refused.
+- validate_review checks a parsed reply against an explicit ReviewPackIndex:
+  another pack_ref is STALE_PACK (M10-42), an unknown trade UNKNOWN_TRADE, a
+  TIGHTEN_STOP not strictly tighter than the captured stop for the side
+  WIDENING (M10-41); valid positions become manage_vocab.ReviewDirective
+  values with the pack's state_ver.
+- SET_TRAIL is refused as CODE_ONLY: the conservative reading pending the
+  brain lead's agreement (manage_vocab ReviewDirective docstring), not a
+  decision. One faulty position refuses the whole reply (no answer = HOLD).
+
+tests/unit/position/test_review_v1.py: refusal corpus (29 cases) and valid
+corpus (6 cases: HOLD, REDUCE, CLOSE, TIGHTEN_STOP long/short, bytes), one
+in-test mutant per control that turns it RED (each mutant's actual outcome
+was probed), and an end-to-end check that a validated directive reaches
+manage_eval.manage_merge unchanged (APPLIED, stop 100.80) while a widening
+never reaches it, with its own mutant.
+
+Host (Windows, HOST evidence only): tests/unit/position/test_review_v1.py
+test_manage_vocab.py test_manage_eval.py test_review_due.py: 245 passed in
+25.03s; ruff check/format and mypy clean on both files.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/manage_review.py    | 602 ++++++++++++++++++++++++++
+ tests/unit/position/test_review_v1.py | 562 ++++++++++++++++++++++++
+ 2 files changed, 1164 insertions(+)
+ create mode 100644 src/trader_domain/manage_review.py
+ create mode 100644 tests/unit/position/test_review_v1.py
+
+diff --git a/src/trader_domain/manage_review.py b/src/trader_domain/manage_review.py
+new file mode 100644
+index 000000000..8d9e34193
+--- /dev/null
++++ b/src/trader_domain/manage_review.py
+@@ -0,0 +1,602 @@
++"""The ReviewV1 reply of a brain position review: its strict parser and its validator against the
++MANAGE pack the review was asked about, mapped to ``ReviewDirective`` values (L0).
++
++"What may this review reply say about the open trades of the pack it answers?" A brain review
++(plan task OP17, role POSITION_MANAGER) answers with one ReviewV1 document; this module reads it
++and checks it against an explicit index of the pack, and only what passes reaches
++``manage_eval.manage_merge`` (PM-8). Refusals are VALUES, as in ``arming.arming_sheet_of``: a
++record never raises, whatever it holds.
++
++* ``review_v1_of`` (plan 6.10) reads ``{schema "review.v1", pack_ref, positions[]}``; each
++  position is ``{trade_ref, action, reduce_fraction, stop_price, trail_callback_pct, reason,
++  data_used}``. It refuses an unknown field (a ``horizon`` included: "there is no ADD, no widening
++  and no horizon field: by schema"), a missing one, a JSON number where a decimal STRING belongs,
++  a ``reduce_fraction`` off ``"0" | "0.25" | "0.5" | "0.75"``, an action outside HOLD, REDUCE,
++  CLOSE, TIGHTEN_STOP and SET_TRAIL (ADD included), a reason outside the M§23 enum, a field that
++  does not fit the action (a REDUCE of ``"0"``, a stop on anything but TIGHTEN_STOP, a callback on
++  anything but SET_TRAIL) and a duplicate ``trade_ref``. ``review_v1_of_bytes`` first parses the
++  bytes with ``canonical_json.loads_strict`` (a fraction or exponent number is refused there).
++* ``validate_review`` checks a parsed reply against a ``ReviewPackIndex`` (the pack's
++  ``pack_ref`` and, per trade, the captured ``state_ver``, side and stop in force):
++
++  1. a reply for another pack is refused whole as STALE_PACK (M10-42);
++  2. a ``trade_ref`` the pack does not hold is UNKNOWN_TRADE;
++  3. a TIGHTEN_STOP whose stop is not STRICTLY tighter than the captured stop for the side (above
++     it for a LONG, below it for a SHORT) is WIDENING (M10-41): it never reaches the merge;
++  4. SET_TRAIL is CODE_ONLY (see the readings below);
++  5. otherwise each position becomes a ``ReviewAnswer``: its ``ReviewDirective`` carries the
++     pack's ``state_ver`` (the merge refuses it as STALE when the trade has moved since), HOLD
++     becomes the directive with no action, REDUCE keeps its fraction (above zero).
++
++  A reply with any fault is refused WHOLE: no answer means HOLD for every trade of the pack and
++  the code exits keep running (OP17), so a refusal never blocks or weakens a code exit.
++
++Readings (conservative, NOT decisions; the brain lead confirms or changes them):
++
++* SET_TRAIL is refused as CODE_ONLY: the one exchange trailing order is the code's
++  (``ManageAction.ADD_TRAIL`` is code-only and ``manage_merge`` refuses it as
++  ``ReviewOutcome.CODE_ONLY``; ``ReviewDirective`` says whether OP17 refuses or maps SET_TRAIL is
++  agreed with the brain lead, open). Were the refusal removed, SET_TRAIL would map to ADD_TRAIL,
++  which the merge refuses too.
++* One faulty position refuses the whole reply (as one faulty entry refuses a whole arming sheet).
++* A REDUCE or CLOSE whose reason is not THESIS_INVALIDATED passes this validator: P4 AMENDMENT 6
++  is ``manage_merge``'s check (``ReviewOutcome.NOT_INVALIDATED``) and is not duplicated here.
++* ``data_used`` holds at most ``MAX_DATA_USED`` printable references (engineering bound); they are
++  kept with the parsed position and never change a directive.
++
++Owner document: the Phase 10-11 plan of 2026-10-15 (``.cache/p10-design/PLAN.md``) section 6.10
++    (ReviewV1), task OP15 rule PM-8 (``manage_merge``: "a review never widens, extends H or adds
++    (by the ReviewV1 schema and the validator)"), task OP17 (the validator corpus) and mutations
++    M10-41 (a loosening accepted) and M10-42 (a review from an old pack applied); master-prompt
++    M§22 and M§23 (``manage_vocab.ExitCategory``).
++Filled in: Phase 11 (AR-P-11), task OP17, the L0 validator. The brain call, the MANAGE pack and
++    the ReviewSink (``trader.agent.brain``) are not part of this module.
++
++Pure L0: no I/O, no clock, no randomness, no float.
++"""
++
++import re
++from collections.abc import Callable, Mapping, Sequence
++from dataclasses import dataclass
++from decimal import Decimal
++from enum import StrEnum
++from types import MappingProxyType
++from typing import Final
++
++from trader_domain.canonical_json import (
++    CONTENT_ID_CHARS,
++    CROCKFORD_ALPHABET,
++    CanonicalJsonError,
++    loads_strict,
++)
++from trader_domain.exchange_models import PositionDirection
++from trader_domain.manage_vocab import ExitCategory, ManageAction, ReviewDirective
++
++SCHEMA: Final = "review.v1"
++"""Plan 6.10: the ``schema`` value of a ReviewV1 reply."""
++NONE_TEXT: Final = "NONE"
++"""Plan 6.10: ``stop_price`` and ``trail_callback_pct`` of an action that sets neither."""
++REDUCE_FRACTION_TEXTS: Final = ("0", "0.25", "0.5", "0.75")
++"""Plan 6.10: ``reduce_fraction`` is one of these four decimal strings ("0" unless REDUCE)."""
++TRAIL_CALLBACK_MIN: Final = Decimal("0.1")
++TRAIL_CALLBACK_MAX: Final = Decimal(10)
++"""Plan 6.10: ``trail_callback_pct`` is "NONE" or a decimal in 0.1..10 (inclusive)."""
++MAX_REVIEW_POSITIONS: Final = 64
++"""Engineering bound, no document id: the most positions one reply lists."""
++MAX_DATA_USED: Final = 32
++"""Engineering bound, no document id: the most data references one position lists."""
++MAX_REF_CHARS: Final = 128
++"""Engineering bound, no document id: the longest pack or data reference kept."""
++MAX_DECIMAL_CHARS: Final = 40
++"""Engineering bound, no document id: the longest decimal string read."""
++
++REVIEW_KEYS: Final = ("schema", "pack_ref", "positions")
++POSITION_KEYS: Final = (
++    "trade_ref",
++    "action",
++    "reduce_fraction",
++    "stop_price",
++    "trail_callback_pct",
++    "reason",
++    "data_used",
++)
++
++_TRADE_REF: Final = re.compile(f"trd_[{CROCKFORD_ALPHABET}]{{{CONTENT_ID_CHARS}}}")
++"""GLOSSARY 2.13: a trade is ``trd_`` + 26 Crockford characters (never ``NEW`` in a review)."""
++_REF: Final = re.compile(r"[!-~]+")
++_PLAIN_DECIMAL: Final = re.compile(r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?")
++"""A plain non-negative decimal string: no sign, exponent, white space or leading zero."""
++
++
++class ReviewV1Action(StrEnum):
++    """Plan 6.10: what a review may ask for one trade. There is no ADD and no widening member."""
++
++    HOLD = "HOLD"
++    REDUCE = "REDUCE"
++    CLOSE = "CLOSE"
++    TIGHTEN_STOP = "TIGHTEN_STOP"
++    SET_TRAIL = "SET_TRAIL"
++
++
++CODE_ONLY_ACTIONS: Final = frozenset({ReviewV1Action.SET_TRAIL})
++"""The conservative reading (pending the brain lead): the trailing order is the code's."""
++
++MANAGE_ACTION_OF: Final = MappingProxyType(
++    {
++        ReviewV1Action.HOLD: None,
++        ReviewV1Action.REDUCE: ManageAction.REDUCE,
++        ReviewV1Action.CLOSE: ManageAction.CLOSE,
++        ReviewV1Action.TIGHTEN_STOP: ManageAction.TIGHTEN_STOP,
++        ReviewV1Action.SET_TRAIL: ManageAction.ADD_TRAIL,
++    }
++)
++"""The ``ReviewDirective`` action of each ReviewV1 action (HOLD has none). SET_TRAIL never gets
++here while it is CODE_ONLY; if it did, the merge would refuse ADD_TRAIL as CODE_ONLY too."""
++
++
++class ReviewFaultCode(StrEnum):
++    """Why a ReviewV1 reply is refused."""
++
++    NOT_JSON = "NOT_JSON"
++    UNKNOWN_FIELD = "UNKNOWN_FIELD"
++    MISSING_FIELD = "MISSING_FIELD"
++    WRONG_TYPE = "WRONG_TYPE"
++    OUTSIDE_ENUM = "OUTSIDE_ENUM"
++    SCHEMA = "SCHEMA"
++    PACK_REF = "PACK_REF"
++    TRADE_REF = "TRADE_REF"
++    REDUCE_FRACTION = "REDUCE_FRACTION"
++    STOP_PRICE = "STOP_PRICE"
++    TRAIL_CALLBACK = "TRAIL_CALLBACK"
++    DATA_USED = "DATA_USED"
++    TOO_MANY_POSITIONS = "TOO_MANY_POSITIONS"
++    DUPLICATE_TRADE = "DUPLICATE_TRADE"
++    STALE_PACK = "STALE_PACK"
++    """The reply answers another pack (M10-42)."""
++    UNKNOWN_TRADE = "UNKNOWN_TRADE"
++    WIDENING = "WIDENING"
++    """A TIGHTEN_STOP at or looser than the captured stop (M10-41)."""
++    CODE_ONLY = "CODE_ONLY"
++
++
++@dataclass(frozen=True, slots=True)
++class ReviewFault:
++    """One refusal of a reply and the path it concerns (``positions[1].stop_price``)."""
++
++    code: ReviewFaultCode
++    where: str
++
++
++@dataclass(frozen=True, slots=True)
++class ReviewRefusal:
++    """A reply that is refused whole, with every fault found."""
++
++    faults: tuple[ReviewFault, ...]
++
++    @property
++    def codes(self) -> frozenset[ReviewFaultCode]:
++        """The fault codes, for a quick membership test."""
++        return frozenset(fault.code for fault in self.faults)
++
++
++def _is_trade_ref(text: str) -> bool:
++    return _TRADE_REF.fullmatch(text) is not None
++
++
++def _is_ref(text: str) -> bool:
++    return len(text) <= MAX_REF_CHARS and _REF.fullmatch(text) is not None
++
++
++def _holds_text(value: object, holds: Callable[[str], bool]) -> bool:
++    """True when ``value`` is a string for which ``holds`` is true."""
++    return isinstance(value, str) and holds(value)
++
++
++def _decimal_text(text: str) -> Decimal | None:
++    """The value of a plain decimal string; ``None`` for anything else."""
++    if len(text) > MAX_DECIMAL_CHARS or _PLAIN_DECIMAL.fullmatch(text) is None:
++        return None
++    return Decimal(text)
++
++
++def _text_of(value: object) -> str | None:
++    """The text a field holds; ``None`` for anything that is not a string (a JSON number too)."""
++    return value if isinstance(value, str) else None
++
++
++def _action_of(text: str) -> ReviewV1Action | None:
++    try:
++        return ReviewV1Action(text)
++    except ValueError:
++        return None
++
++
++def _reason_of(text: str) -> ExitCategory | None:
++    try:
++        return ExitCategory(text)
++    except ValueError:
++        return None
++
++
++def _callback_ok(value: Decimal) -> bool:
++    return TRAIL_CALLBACK_MIN <= value <= TRAIL_CALLBACK_MAX
++
++
++@dataclass(frozen=True, slots=True)
++class ReviewV1Position:
++    """One parsed position of a reply: ``None`` stands for "NONE" (and for a "0" fraction).
++
++    Raises:
++        ValueError: a field that does not fit the action, or a value outside plan 6.10.
++    """
++
++    trade_ref: str
++    action: ReviewV1Action
++    reduce_fraction: Decimal | None
++    stop_price: Decimal | None
++    trail_callback_pct: Decimal | None
++    reason: ExitCategory
++    data_used: tuple[str, ...]
++
++    def __post_init__(self) -> None:
++        fraction = self.reduce_fraction
++        data_used: object = self.data_used
++        checks = (
++            _holds_text(self.trade_ref, _is_trade_ref),
++            isinstance(self.action, ReviewV1Action),
++            isinstance(self.reason, ExitCategory),
++            (fraction is not None) == (self.action is ReviewV1Action.REDUCE),
++            fraction is None or fraction in {Decimal(t) for t in REDUCE_FRACTION_TEXTS[1:]},
++            (self.stop_price is not None) == (self.action is ReviewV1Action.TIGHTEN_STOP),
++            self.stop_price is None or self.stop_price > 0,
++            (self.trail_callback_pct is not None) == (self.action is ReviewV1Action.SET_TRAIL),
++            self.trail_callback_pct is None or _callback_ok(self.trail_callback_pct),
++            isinstance(data_used, tuple)
++            and len(data_used) <= MAX_DATA_USED
++            and all(_holds_text(ref, _is_ref) for ref in data_used),
++        )
++        if not all(checks):
++            raise ValueError("a ReviewV1 position is outside plan 6.10")
++
++
++@dataclass(frozen=True, slots=True)
++class ReviewV1:
++    """One parsed reply (plan 6.10).
++
++    Raises:
++        ValueError: a malformed pack reference, too many positions or a repeated trade.
++    """
++
++    pack_ref: str
++    positions: tuple[ReviewV1Position, ...]
++
++    def __post_init__(self) -> None:
++        positions: object = self.positions
++        trades = [position.trade_ref for position in self.positions]
++        checks = (
++            _holds_text(self.pack_ref, _is_ref),
++            isinstance(positions, tuple)
++            and len(positions) <= MAX_REVIEW_POSITIONS
++            and all(isinstance(p, ReviewV1Position) for p in positions),
++            len(set(trades)) == len(trades),
++        )
++        if not all(checks):
++            raise ValueError("a ReviewV1 reply is outside plan 6.10")
++
++
++class _Fields:
++    """Reads the fields of one record and collects its faults."""
++
++    def __init__(self, record: Mapping[str, object], where: str) -> None:
++        self.record = record
++        self.where = where
++        self.faults: list[ReviewFault] = []
++
++    def at(self, key: str) -> str:
++        return f"{self.where}.{key}" if self.where else key
++
++    def fault(self, code: ReviewFaultCode, key: str) -> None:
++        self.faults.append(ReviewFault(code, self.at(key)))
++
++    def keys(self, expected: Sequence[str]) -> bool:
++        present = set(self.record)
++        for key in sorted(present - set(expected)):
++            self.fault(ReviewFaultCode.UNKNOWN_FIELD, key)
++        for key in expected:
++            if key not in present:
++                self.fault(ReviewFaultCode.MISSING_FIELD, key)
++        return not self.faults
++
++    def text(self, key: str) -> str | None:
++        """The text at ``key``; ``None`` (with a WRONG_TYPE fault) when it is not a string."""
++        value = _text_of(self.record[key])
++        if value is None:
++            self.fault(ReviewFaultCode.WRONG_TYPE, key)
++        return value
++
++    def checked(self, key: str, holds: Callable[[str], bool], code: ReviewFaultCode) -> str:
++        """The text at ``key``, with ``code`` recorded when it fails ``holds`` (the empty string
++        included: it is checked like any other value)."""
++        value = self.text(key)
++        if value is None:
++            return ""
++        if not holds(value):
++            self.fault(code, key)
++        return value
++
++
++def _mapping(value: object) -> Mapping[str, object] | None:
++    if isinstance(value, Mapping) and all(isinstance(key, str) for key in value):
++        return value
++    return None
++
++
++def _fraction_of(fields: _Fields, action: ReviewV1Action | None) -> Decimal | None:
++    text = fields.text("reduce_fraction")
++    if text is None:
++        return None
++    if text not in REDUCE_FRACTION_TEXTS:
++        fields.fault(ReviewFaultCode.REDUCE_FRACTION, "reduce_fraction")
++        return None
++    value = Decimal(text)
++    if action is not None and (value > 0) != (action is ReviewV1Action.REDUCE):
++        fields.fault(ReviewFaultCode.REDUCE_FRACTION, "reduce_fraction")
++    return value if value > 0 else None
++
++
++def _optional_decimal(
++    fields: _Fields,
++    key: str,
++    *,
++    wanted: bool,
++    holds: Callable[[Decimal], bool],
++    code: ReviewFaultCode,
++) -> Decimal | None:
++    """A decimal string when ``wanted`` (the action sets it), "NONE" otherwise."""
++    text = fields.text(key)
++    if text is None:
++        return None
++    if text == NONE_TEXT:
++        if wanted:
++            fields.fault(code, key)
++        return None
++    value = _decimal_text(text)
++    if value is None or not holds(value) or not wanted:
++        fields.fault(code, key)
++        return None
++    return value
++
++
++def _data_used_of(fields: _Fields) -> tuple[str, ...]:
++    value = fields.record["data_used"]
++    if not isinstance(value, list | tuple):
++        fields.fault(ReviewFaultCode.WRONG_TYPE, "data_used")
++        return ()
++    refs = tuple(item for item in value if isinstance(item, str) and _is_ref(item))
++    if len(value) > MAX_DATA_USED or len(refs) != len(value):
++        fields.fault(ReviewFaultCode.DATA_USED, "data_used")
++    return refs
++
++
++def _position_of(record: object, where: str) -> ReviewV1Position | list[ReviewFault]:
++    mapping = _mapping(record)
++    if mapping is None:
++        return [ReviewFault(ReviewFaultCode.WRONG_TYPE, where)]
++    fields = _Fields(mapping, where)
++    if not fields.keys(POSITION_KEYS):
++        return fields.faults
++    trade_ref = fields.checked("trade_ref", _is_trade_ref, ReviewFaultCode.TRADE_REF)
++    action_text = fields.text("action")
++    action = None if action_text is None else _action_of(action_text)
++    if action_text is not None and action is None:
++        fields.fault(ReviewFaultCode.OUTSIDE_ENUM, "action")
++    reason_text = fields.text("reason")
++    reason = None if reason_text is None else _reason_of(reason_text)
++    if reason_text is not None and reason is None:
++        fields.fault(ReviewFaultCode.OUTSIDE_ENUM, "reason")
++    fraction = _fraction_of(fields, action)
++    stop = _optional_decimal(
++        fields,
++        "stop_price",
++        wanted=action is ReviewV1Action.TIGHTEN_STOP,
++        holds=lambda value: value > 0,
++        code=ReviewFaultCode.STOP_PRICE,
++    )
++    callback = _optional_decimal(
++        fields,
++        "trail_callback_pct",
++        wanted=action is ReviewV1Action.SET_TRAIL,
++        holds=_callback_ok,
++        code=ReviewFaultCode.TRAIL_CALLBACK,
++    )
++    data_used = _data_used_of(fields)
++    if fields.faults or action is None or reason is None:
++        return fields.faults
++    return ReviewV1Position(
++        trade_ref=trade_ref,
++        action=action,
++        reduce_fraction=fraction,
++        stop_price=stop,
++        trail_callback_pct=callback,
++        reason=reason,
++        data_used=data_used,
++    )
++
++
++def _duplicate_faults(positions: Sequence[ReviewV1Position]) -> list[ReviewFault]:
++    faults: list[ReviewFault] = []
++    seen: set[str] = set()
++    for index, position in enumerate(positions):
++        if position.trade_ref in seen:
++            faults.append(
++                ReviewFault(ReviewFaultCode.DUPLICATE_TRADE, f"positions[{index}].trade_ref")
++            )
++        seen.add(position.trade_ref)
++    return faults
++
++
++def review_v1_of(record: object) -> ReviewV1 | ReviewRefusal:
++    """The reply a record describes, or every fault found (plan 6.10's refusal corpus)."""
++    mapping = _mapping(record)
++    if mapping is None:
++        return ReviewRefusal((ReviewFault(ReviewFaultCode.WRONG_TYPE, "review"),))
++    fields = _Fields(mapping, "")
++    if not fields.keys(REVIEW_KEYS):
++        return ReviewRefusal(tuple(fields.faults))
++    fields.checked("schema", lambda text: text == SCHEMA, ReviewFaultCode.SCHEMA)
++    pack_ref = fields.checked("pack_ref", _is_ref, ReviewFaultCode.PACK_REF)
++    rows = mapping["positions"]
++    positions: list[ReviewV1Position] = []
++    faults = fields.faults
++    if not isinstance(rows, list | tuple):
++        faults.append(ReviewFault(ReviewFaultCode.WRONG_TYPE, "positions"))
++    else:
++        if len(rows) > MAX_REVIEW_POSITIONS:
++            faults.append(ReviewFault(ReviewFaultCode.TOO_MANY_POSITIONS, "positions"))
++        for index, row in enumerate(rows):
++            parsed = _position_of(row, f"positions[{index}]")
++            if isinstance(parsed, list):
++                faults += parsed
++            else:
++                positions.append(parsed)
++    faults += _duplicate_faults(positions)
++    if faults:
++        return ReviewRefusal(tuple(faults))
++    return ReviewV1(pack_ref=pack_ref, positions=tuple(positions))
++
++
++def review_v1_of_bytes(data: bytes) -> ReviewV1 | ReviewRefusal:
++    """``review_v1_of`` of the strict JSON ``data`` (``canonical_json.loads_strict``)."""
++    try:
++        record = loads_strict(data)
++    except CanonicalJsonError:
++        return ReviewRefusal((ReviewFault(ReviewFaultCode.NOT_JSON, "review"),))
++    return review_v1_of(record)
++
++
++# ---------------------------------------------------------------------------------------------
++# Validation against the pack
++# ---------------------------------------------------------------------------------------------
++
++
++@dataclass(frozen=True, slots=True)
++class PackedPosition:
++    """What the pack captured of one open trade: its ``state_ver``, side and stop in force.
++
++    Raises:
++        ValueError: a version below zero, a side that is not LONG or SHORT, a stop not above zero.
++    """
++
++    state_ver: int
++    side: PositionDirection
++    stop: Decimal
++
++    def __post_init__(self) -> None:
++        version: object = self.state_ver
++        stop: object = self.stop
++        checks = (
++            type(version) is int and self.state_ver >= 0,
++            self.side in {PositionDirection.LONG, PositionDirection.SHORT},
++            isinstance(stop, Decimal) and self.stop.is_finite() and self.stop > 0,
++        )
++        if not all(checks):
++            raise ValueError("a packed position is outside the MANAGE pack")
++
++
++@dataclass(frozen=True, slots=True)
++class ReviewPackIndex:
++    """The pack a review answers: its ``pack_ref`` and its trades by ``trade_ref``.
++
++    Raises:
++        ValueError: a malformed pack reference or trade reference, or a row that is not a
++            ``PackedPosition``.
++    """
++
++    pack_ref: str
++    positions: Mapping[str, PackedPosition]
++
++    def __post_init__(self) -> None:
++        rows = dict(self.positions)
++        checks = (
++            _holds_text(self.pack_ref, _is_ref),
++            all(_holds_text(ref, _is_trade_ref) for ref in rows),
++            all(isinstance(row, PackedPosition) for row in rows.values()),
++        )
++        if not all(checks):
++            raise ValueError("a review pack index is outside the MANAGE pack")
++        object.__setattr__(self, "positions", MappingProxyType(rows))
++
++
++@dataclass(frozen=True, slots=True)
++class ReviewAnswer:
++    """One validated answer: the trade and the directive ``manage_merge`` receives for it."""
++
++    trade_ref: str
++    directive: ReviewDirective
++
++
++@dataclass(frozen=True, slots=True)
++class ValidatedReview:
++    """A reply that passed the validator: the pack it answers and one answer per position."""
++
++    pack_ref: str
++    answers: tuple[ReviewAnswer, ...]
++
++
++def _same_pack(reply: ReviewV1, index: ReviewPackIndex) -> bool:
++    return reply.pack_ref == index.pack_ref
++
++
++def _packed_of(index: ReviewPackIndex, trade_ref: str) -> PackedPosition | None:
++    return index.positions.get(trade_ref)
++
++
++def _tightens(side: PositionDirection, stop: Decimal, captured: Decimal) -> bool:
++    """True when ``stop`` is strictly tighter than ``captured`` for ``side`` (M10-41)."""
++    if side is PositionDirection.LONG:
++        return stop > captured
++    return stop < captured
++
++
++def _directive_of(position: ReviewV1Position, packed: PackedPosition) -> ReviewDirective:
++    return ReviewDirective(
++        action=MANAGE_ACTION_OF[position.action],
++        category=position.reason,
++        state_ver=packed.state_ver,
++        stop=position.stop_price,
++        reduce_fraction=position.reduce_fraction,
++    )
++
++
++def validate_review(reply: ReviewV1, index: ReviewPackIndex) -> ValidatedReview | ReviewRefusal:
++    """The directives of ``reply`` for the trades of ``index``, or why the reply is refused."""
++    if not _same_pack(reply, index):
++        return ReviewRefusal((ReviewFault(ReviewFaultCode.STALE_PACK, "pack_ref"),))
++    faults: list[ReviewFault] = []
++    answers: list[ReviewAnswer] = []
++    for number, position in enumerate(reply.positions):
++        where = f"positions[{number}]"
++        packed = _packed_of(index, position.trade_ref)
++        if packed is None:
++            faults.append(ReviewFault(ReviewFaultCode.UNKNOWN_TRADE, f"{where}.trade_ref"))
++            continue
++        if position.action in CODE_ONLY_ACTIONS:
++            faults.append(ReviewFault(ReviewFaultCode.CODE_ONLY, f"{where}.action"))
++            continue
++        if position.stop_price is not None and not _tightens(
++            packed.side, position.stop_price, packed.stop
++        ):
++            faults.append(ReviewFault(ReviewFaultCode.WIDENING, f"{where}.stop_price"))
++            continue
++        answers.append(ReviewAnswer(position.trade_ref, _directive_of(position, packed)))
++    if faults:
++        return ReviewRefusal(tuple(faults))
++    return ValidatedReview(pack_ref=reply.pack_ref, answers=tuple(answers))
++
++
++def review_answers_of(record: object, index: ReviewPackIndex) -> ValidatedReview | ReviewRefusal:
++    """``validate_review`` of ``review_v1_of(record)``: the parse refusal when it does not parse."""
++    reply = review_v1_of(record)
++    if isinstance(reply, ReviewRefusal):
++        return reply
++    return validate_review(reply, index)
+diff --git a/tests/unit/position/test_review_v1.py b/tests/unit/position/test_review_v1.py
+new file mode 100644
+index 000000000..03b52f0d8
+--- /dev/null
++++ b/tests/unit/position/test_review_v1.py
+@@ -0,0 +1,562 @@
++"""OP17: the ReviewV1 parser and validator (``trader_domain.manage_review``), its corpus and the
++mutants that turn each of its controls RED (plan 6.10, PM-8, M10-41 and M10-42).
++
++Every control runs the real parser and validator on a concrete record and compares the actual
++result. Each control is a plain function so its mutant test runs the SAME body against one
++in-test mutant of the subject and expects it to fail. All values are SYNTHETIC; nothing here is a
++real brain reply, a native run or phase acceptance.
++"""
++
++import json
++from collections.abc import Callable
++from dataclasses import dataclass
++from decimal import Decimal
++from types import MappingProxyType
++from typing import Any
++
++import pytest
++
++from tests.unit.position.support import make_facts, make_filters, make_profile, make_state
++from trader.plans.review import ReviewedPosition
++from trader_domain import manage_review as mr
++from trader_domain.exchange_models import PositionDirection
++from trader_domain.manage_eval import decide_manage, manage_merge
++from trader_domain.manage_review import (
++    MANAGE_ACTION_OF,
++    PackedPosition,
++    ReviewAnswer,
++    ReviewFaultCode,
++    ReviewPackIndex,
++    ReviewRefusal,
++    ReviewV1Action,
++    ValidatedReview,
++    review_answers_of,
++    review_v1_of_bytes,
++)
++from trader_domain.manage_vocab import (
++    ExitCategory,
++    ManageAction,
++    ManageReason,
++    ReviewDirective,
++    ReviewOutcome,
++)
++
++D = Decimal
++PACK = "pck_review_0001"
++LONG_TRADE = "trd_01JA0000000000000000000001"
++SHORT_TRADE = "trd_01JA0000000000000000000002"
++STRANGER = "trd_01JA0000000000000000000009"
++LONG_VER = 3
++SHORT_VER = 5
++INDEX = ReviewPackIndex(
++    PACK,
++    {
++        LONG_TRADE: PackedPosition(LONG_VER, PositionDirection.LONG, D("98.00")),
++        SHORT_TRADE: PackedPosition(SHORT_VER, PositionDirection.SHORT, D("102.00")),
++    },
++)
++
++Record = dict[str, Any]
++Mutant = Callable[[pytest.MonkeyPatch], None]
++
++
++def _position(**changes: object) -> Record:
++    base: Record = {
++        "trade_ref": LONG_TRADE,
++        "action": "HOLD",
++        "reduce_fraction": "0",
++        "stop_price": "NONE",
++        "trail_callback_pct": "NONE",
++        "reason": "THESIS_INVALIDATED",
++        "data_used": ["mkt_01", "fund_02"],
++    }
++    base.update(changes)
++    return base
++
++
++def _without(record: Record, key: str) -> Record:
++    return {k: v for k, v in record.items() if k != key}
++
++
++def _reply(*positions: Record, **changes: object) -> Record:
++    base: Record = {"schema": "review.v1", "pack_ref": PACK, "positions": list(positions)}
++    base.update(changes)
++    return base
++
++
++def _answers(record: object) -> ValidatedReview | ReviewRefusal:
++    """The subject: parse (bytes through loads_strict) and validate against ``INDEX``. The
++    contract is that a record never raises: a raise is reported as a failed control."""
++    try:
++        if isinstance(record, bytes):
++            parsed = review_v1_of_bytes(record)
++            if isinstance(parsed, ReviewRefusal):
++                return parsed
++            return mr.validate_review(parsed, INDEX)
++        return review_answers_of(record, INDEX)
++    except Exception as exc:
++        raise AssertionError(f"a record raised {type(exc).__name__}: {exc}") from exc
++
++
++# ---------------------------------------------------------------------------------------------
++# The corpus
++# ---------------------------------------------------------------------------------------------
++
++
++@dataclass(frozen=True, slots=True)
++class Refused:
++    record: object
++    code: ReviewFaultCode
++    where: str
++
++
++@dataclass(frozen=True, slots=True)
++class Accepted:
++    record: object
++    answers: tuple[ReviewAnswer, ...]
++
++
++def _directive(
++    action: ManageAction | None,
++    *,
++    ver: int = LONG_VER,
++    stop: str | None = None,
++    fraction: str | None = None,
++    category: ExitCategory = ExitCategory.THESIS_INVALIDATED,
++) -> ReviewDirective:
++    return ReviewDirective(
++        action=action,
++        category=category,
++        state_ver=ver,
++        stop=None if stop is None else D(stop),
++        reduce_fraction=None if fraction is None else D(fraction),
++    )
++
++
++_MANY = [_position(trade_ref=f"trd_{index:026d}") for index in range(mr.MAX_REVIEW_POSITIONS + 1)]
++
++REFUSED: dict[str, Refused] = {
++    "unknown_field_horizon": Refused(
++        _reply(_position(horizon="240")), ReviewFaultCode.UNKNOWN_FIELD, "positions[0].horizon"
++    ),
++    "unknown_top_field": Refused(
++        _reply(_position(), note="free text"), ReviewFaultCode.UNKNOWN_FIELD, "note"
++    ),
++    "missing_field": Refused(
++        _reply(_without(_position(), "reason")),
++        ReviewFaultCode.MISSING_FIELD,
++        "positions[0].reason",
++    ),
++    "json_number_fraction": Refused(
++        _reply(_position(reduce_fraction=0)),
++        ReviewFaultCode.WRONG_TYPE,
++        "positions[0].reduce_fraction",
++    ),
++    "json_number_stop": Refused(
++        _reply(_position(action="TIGHTEN_STOP", stop_price=99)),
++        ReviewFaultCode.WRONG_TYPE,
++        "positions[0].stop_price",
++    ),
++    "json_fraction_bytes": Refused(
++        json.dumps(_reply(_position())).replace('"0"', "0.25").encode("utf-8"),
++        ReviewFaultCode.NOT_JSON,
++        "review",
++    ),
++    "off_list_fraction": Refused(
++        _reply(_position(action="REDUCE", reduce_fraction="0.6")),
++        ReviewFaultCode.REDUCE_FRACTION,
++        "positions[0].reduce_fraction",
++    ),
++    "reduce_of_zero": Refused(
++        _reply(_position(action="REDUCE", reduce_fraction="0")),
++        ReviewFaultCode.REDUCE_FRACTION,
++        "positions[0].reduce_fraction",
++    ),
++    "fraction_on_hold": Refused(
++        _reply(_position(reduce_fraction="0.5")),
++        ReviewFaultCode.REDUCE_FRACTION,
++        "positions[0].reduce_fraction",
++    ),
++    "action_add": Refused(
++        _reply(_position(action="ADD")), ReviewFaultCode.OUTSIDE_ENUM, "positions[0].action"
++    ),
++    "action_widen": Refused(
++        _reply(_position(action="WIDEN_STOP")),
++        ReviewFaultCode.OUTSIDE_ENUM,
++        "positions[0].action",
++    ),
++    "reason_outside_m23": Refused(
++        _reply(_position(reason="ORDINARY_DIP")),
++        ReviewFaultCode.OUTSIDE_ENUM,
++        "positions[0].reason",
++    ),
++    "stop_on_hold": Refused(
++        _reply(_position(stop_price="99.00")),
++        ReviewFaultCode.STOP_PRICE,
++        "positions[0].stop_price",
++    ),
++    "tighten_without_stop": Refused(
++        _reply(_position(action="TIGHTEN_STOP")),
++        ReviewFaultCode.STOP_PRICE,
++        "positions[0].stop_price",
++    ),
++    "stop_with_exponent": Refused(
++        _reply(_position(action="TIGHTEN_STOP", stop_price="9.9E1")),
++        ReviewFaultCode.STOP_PRICE,
++        "positions[0].stop_price",
++    ),
++    "callback_out_of_range": Refused(
++        _reply(_position(action="SET_TRAIL", trail_callback_pct="10.5")),
++        ReviewFaultCode.TRAIL_CALLBACK,
++        "positions[0].trail_callback_pct",
++    ),
++    "callback_on_hold": Refused(
++        _reply(_position(trail_callback_pct="1.0")),
++        ReviewFaultCode.TRAIL_CALLBACK,
++        "positions[0].trail_callback_pct",
++    ),
++    "wrong_schema": Refused(
++        _reply(_position(), schema="review.v2"), ReviewFaultCode.SCHEMA, "schema"
++    ),
++    "new_trade_ref": Refused(
++        _reply(_position(trade_ref="NEW")), ReviewFaultCode.TRADE_REF, "positions[0].trade_ref"
++    ),
++    "duplicate_trade_ref": Refused(
++        _reply(_position(), _position(action="CLOSE")),
++        ReviewFaultCode.DUPLICATE_TRADE,
++        "positions[1].trade_ref",
++    ),
++    "data_used_not_text": Refused(
++        _reply(_position(data_used=["mkt_01", 7])),
++        ReviewFaultCode.DATA_USED,
++        "positions[0].data_used",
++    ),
++    "too_many_positions": Refused(_reply(*_MANY), ReviewFaultCode.TOO_MANY_POSITIONS, "positions"),
++    "not_a_mapping": Refused(["review.v1"], ReviewFaultCode.WRONG_TYPE, "review"),
++    "stale_pack": Refused(
++        _reply(_position(action="CLOSE"), pack_ref="pck_review_0000"),
++        ReviewFaultCode.STALE_PACK,
++        "pack_ref",
++    ),
++    "unknown_trade": Refused(
++        _reply(_position(trade_ref=STRANGER)),
++        ReviewFaultCode.UNKNOWN_TRADE,
++        "positions[0].trade_ref",
++    ),
++    "widening_long": Refused(
++        _reply(_position(action="TIGHTEN_STOP", stop_price="97.90")),
++        ReviewFaultCode.WIDENING,
++        "positions[0].stop_price",
++    ),
++    "equal_stop_long": Refused(
++        _reply(_position(action="TIGHTEN_STOP", stop_price="98.00")),
++        ReviewFaultCode.WIDENING,
++        "positions[0].stop_price",
++    ),
++    "widening_short": Refused(
++        _reply(_position(trade_ref=SHORT_TRADE, action="TIGHTEN_STOP", stop_price="102.50")),
++        ReviewFaultCode.WIDENING,
++        "positions[0].stop_price",
++    ),
++    "set_trail_code_only": Refused(
++        _reply(_position(action="SET_TRAIL", trail_callback_pct="1.5")),
++        ReviewFaultCode.CODE_ONLY,
++        "positions[0].action",
++    ),
++}
++
++ACCEPTED: dict[str, Accepted] = {
++    "hold": Accepted(_reply(_position()), (ReviewAnswer(LONG_TRADE, _directive(None)),)),
++    "reduce_half": Accepted(
++        _reply(_position(action="REDUCE", reduce_fraction="0.5")),
++        (ReviewAnswer(LONG_TRADE, _directive(ManageAction.REDUCE, fraction="0.5")),),
++    ),
++    "close": Accepted(
++        _reply(_position(action="CLOSE", reason="REGIME_CHANGE")),
++        (
++            ReviewAnswer(
++                LONG_TRADE,
++                _directive(ManageAction.CLOSE, category=ExitCategory.REGIME_CHANGE),
++            ),
++        ),
++    ),
++    "tighten_long": Accepted(
++        _reply(_position(action="TIGHTEN_STOP", stop_price="99.50")),
++        (ReviewAnswer(LONG_TRADE, _directive(ManageAction.TIGHTEN_STOP, stop="99.50")),),
++    ),
++    "tighten_short_and_hold_long": Accepted(
++        _reply(
++            _position(trade_ref=SHORT_TRADE, action="TIGHTEN_STOP", stop_price="101.00"),
++            _position(),
++        ),
++        (
++            ReviewAnswer(
++                SHORT_TRADE,
++                _directive(ManageAction.TIGHTEN_STOP, ver=SHORT_VER, stop="101.00"),
++            ),
++            ReviewAnswer(LONG_TRADE, _directive(None)),
++        ),
++    ),
++    "bytes_reply": Accepted(
++        json.dumps(_reply(_position(action="CLOSE"))).encode("utf-8"),
++        (ReviewAnswer(LONG_TRADE, _directive(ManageAction.CLOSE)),),
++    ),
++}
++
++
++def check_refused(name: str) -> None:
++    """The control: the reply is refused, with the expected code at the expected path."""
++    case = REFUSED[name]
++    result = _answers(case.record)
++    assert isinstance(result, ReviewRefusal), (name, result)
++    assert (case.code, case.where) in {(f.code, f.where) for f in result.faults}, (
++        name,
++        result.faults,
++    )
++
++
++def check_accepted(name: str) -> None:
++    """The control: the reply is accepted with exactly the expected directives."""
++    case = ACCEPTED[name]
++    result = _answers(case.record)
++    assert isinstance(result, ValidatedReview), (name, result)
++    assert result.pack_ref == PACK
++    assert result.answers == case.answers, name
++
++
++@pytest.mark.parametrize("name", sorted(REFUSED))
++def test_the_refusal_corpus(name: str) -> None:
++    check_refused(name)
++
++
++@pytest.mark.parametrize("name", sorted(ACCEPTED))
++def test_the_valid_corpus(name: str) -> None:
++    check_accepted(name)
++
++
++# ---------------------------------------------------------------------------------------------
++# One mutant per control
++# ---------------------------------------------------------------------------------------------
++
++
++def _set(name: str, value: object) -> Mutant:
++    def apply(monkeypatch: pytest.MonkeyPatch) -> None:
++        monkeypatch.setattr(mr, name, value)
++
++    return apply
++
++
++def _consistency_ignored(monkeypatch: pytest.MonkeyPatch) -> None:
++    """A parser that reads a fraction, stop or callback without checking it fits the action."""
++    fraction_of = mr._fraction_of
++    optional = mr._optional_decimal
++
++    def loose_fraction(fields: Any, _action: object) -> Decimal | None:
++        return fraction_of(fields, None)
++
++    def loose_optional(fields: Any, key: str, **kwargs: Any) -> Decimal | None:
++        kwargs["wanted"] = fields.record[key] != mr.NONE_TEXT
++        return optional(fields, key, **kwargs)
++
++    monkeypatch.setattr(mr, "_fraction_of", loose_fraction)
++    monkeypatch.setattr(mr, "_optional_decimal", loose_optional)
++
++
++def _remapped(**changes: ManageAction | None) -> Mutant:
++    mapping = dict(MANAGE_ACTION_OF)
++    mapping.update({ReviewV1Action(key): value for key, value in changes.items()})
++    return _set("MANAGE_ACTION_OF", MappingProxyType(mapping))
++
++
++def _fake_loads(data: bytes) -> object:
++    return json.loads(data.decode("utf-8"), parse_float=Decimal)
++
++
++REFUSAL_MUTANTS: dict[str, Mutant] = {
++    "unknown_field_horizon": _set("POSITION_KEYS", (*mr.POSITION_KEYS, "horizon")),
++    "unknown_top_field": _set("REVIEW_KEYS", (*mr.REVIEW_KEYS, "note")),
++    "missing_field": _set("POSITION_KEYS", tuple(k for k in mr.POSITION_KEYS if k != "reason")),
++    "json_number_fraction": _set("_text_of", str),
++    "json_number_stop": _set("_text_of", str),
++    "json_fraction_bytes": _set("loads_strict", _fake_loads),
++    "off_list_fraction": _set("REDUCE_FRACTION_TEXTS", (*mr.REDUCE_FRACTION_TEXTS, "0.6")),
++    "reduce_of_zero": _consistency_ignored,
++    "fraction_on_hold": _consistency_ignored,
++    "action_add": _set("_action_of", lambda _text: ReviewV1Action.HOLD),
++    "action_widen": _set("_action_of", lambda _text: ReviewV1Action.HOLD),
++    "reason_outside_m23": _set("_reason_of", lambda _text: ExitCategory.THESIS_INVALIDATED),
++    "stop_on_hold": _consistency_ignored,
++    "tighten_without_stop": _consistency_ignored,
++    "stop_with_exponent": _set("_decimal_text", Decimal),
++    "callback_out_of_range": _set("_callback_ok", lambda _value: True),
++    "callback_on_hold": _consistency_ignored,
++    "wrong_schema": _set("SCHEMA", "review.v2"),
++    "new_trade_ref": _set("_is_trade_ref", lambda _text: True),
++    "duplicate_trade_ref": _set("_duplicate_faults", lambda _positions: []),
++    "data_used_not_text": _set("_data_used_of", lambda _fields: ()),
++    "too_many_positions": _set("MAX_REVIEW_POSITIONS", 10_000),
++    "not_a_mapping": _set("_mapping", lambda _value: {}),
++    "stale_pack": _set("_same_pack", lambda _reply, _index: True),
++    "unknown_trade": _set(
++        "_packed_of",
++        lambda _index, _ref: PackedPosition(0, PositionDirection.LONG, D("1")),
++    ),
++    "widening_long": _set("_tightens", lambda _side, _stop, _captured: True),
++    "equal_stop_long": _set("_tightens", lambda _side, stop, captured: stop >= captured),
++    "widening_short": _set("_tightens", lambda _side, stop, captured: stop > captured),
++    "set_trail_code_only": _set("CODE_ONLY_ACTIONS", frozenset()),
++}
++
++ACCEPTED_MUTANTS: dict[str, Mutant] = {
++    "hold": _remapped(HOLD=ManageAction.CLOSE),
++    "reduce_half": _set("REDUCE_FRACTION_TEXTS", ("0", "0.25", "0.75")),
++    "close": _remapped(CLOSE=None),
++    "tighten_long": _set("_tightens", lambda _side, stop, captured: stop < captured),
++    "tighten_short_and_hold_long": _set("_tightens", lambda _side, stop, captured: stop > captured),
++    "bytes_reply": _set("SCHEMA", "review.v0"),
++}
++
++
++def test_every_control_has_its_mutant() -> None:
++    assert set(REFUSAL_MUTANTS) == set(REFUSED)
++    assert set(ACCEPTED_MUTANTS) == set(ACCEPTED)
++
++
++@pytest.mark.parametrize("name", sorted(REFUSED))
++def test_each_refusal_mutant_turns_its_control_red(
++    name: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    REFUSAL_MUTANTS[name](monkeypatch)
++    with pytest.raises(AssertionError):
++        check_refused(name)
++
++
++@pytest.mark.parametrize("name", sorted(ACCEPTED))
++def test_each_acceptance_mutant_turns_its_control_red(
++    name: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    ACCEPTED_MUTANTS[name](monkeypatch)
++    with pytest.raises(AssertionError):
++        check_accepted(name)
++
++
++# ---------------------------------------------------------------------------------------------
++# Values and shapes
++# ---------------------------------------------------------------------------------------------
++
++
++def test_a_faulty_position_refuses_the_whole_reply() -> None:
++    result = _answers(_reply(_position(trade_ref=SHORT_TRADE), _position(action="ADD")))
++    assert isinstance(result, ReviewRefusal)
++    assert result.codes == {ReviewFaultCode.OUTSIDE_ENUM}
++
++
++def test_a_set_trail_maps_to_the_code_only_trail_were_it_not_refused() -> None:
++    assert MANAGE_ACTION_OF[ReviewV1Action.SET_TRAIL] is ManageAction.ADD_TRAIL
++    assert set(MANAGE_ACTION_OF) == set(ReviewV1Action)
++    assert ManageAction.ADD_TRAIL not in {
++        MANAGE_ACTION_OF[a] for a in set(ReviewV1Action) - mr.CODE_ONLY_ACTIONS
++    }
++
++
++def test_odd_values_never_raise() -> None:
++    records: tuple[object, ...] = (
++        None,
++        b"",
++        b"\xef\xbb\xbf{}",
++        {},
++        {"schema": None, "pack_ref": "", "positions": None},
++        {"schema": "review.v1", "pack_ref": PACK, "positions": [None, "x", []]},
++        _reply(_position(trade_ref="", action="", reason="", data_used=None)),
++        _reply(_position(stop_price="", trail_callback_pct="", reduce_fraction="")),
++    )
++    for record in records:
++        result = _answers(record)
++        assert isinstance(result, ReviewRefusal), record
++
++
++def test_the_pack_index_refuses_malformed_rows() -> None:
++    with pytest.raises(ValueError, match="pack index"):
++        ReviewPackIndex("", {})
++    with pytest.raises(ValueError, match="pack index"):
++        ReviewPackIndex(PACK, {"NEW": INDEX.positions[LONG_TRADE]})
++    with pytest.raises(ValueError, match="packed position"):
++        PackedPosition(0, PositionDirection.FLAT, D("1"))
++    with pytest.raises(ValueError, match="packed position"):
++        PackedPosition(-1, PositionDirection.LONG, D("1"))
++
++
++def test_each_answer_is_a_review_envelope_position() -> None:
++    result = _answers(ACCEPTED["tighten_short_and_hold_long"].record)
++    assert isinstance(result, ValidatedReview)
++    for answer in result.answers:
++        envelope = ReviewedPosition(
++            trade_ref=answer.trade_ref,
++            state_ver=answer.directive.state_ver,
++            directive=answer.directive,
++        )
++        assert envelope.directive == answer.directive
++
++
++# ---------------------------------------------------------------------------------------------
++# End to end: the validator in front of manage_merge
++# ---------------------------------------------------------------------------------------------
++
++
++def _deliver(record: object, merge: Callable[..., Any]) -> object:
++    """Validate a reply for the standard long trade and merge each answer with the code."""
++    profile = make_profile()
++    state = make_state(profile)
++    facts = make_facts(mark=D("102.50"))
++    filters = make_filters()
++    index = ReviewPackIndex(
++        PACK, {LONG_TRADE: PackedPosition(state.state_ver, profile.side, state.stop)}
++    )
++    validated = review_answers_of(record, index)
++    if isinstance(validated, ReviewRefusal):
++        return validated
++    code = decide_manage(profile, state, facts, filters)
++    return [
++        merge(code, answer.directive, profile=profile, state=state, facts=facts, filters=filters)
++        for answer in validated.answers
++    ]
++
++
++def check_end_to_end() -> None:
++    """A validated tightening reaches manage_merge unchanged and is applied; a widening is
++    refused by the validator and never reaches the merge."""
++    calls: list[ReviewDirective] = []
++
++    def spy(code: Any, review: ReviewDirective, **kwargs: Any) -> Any:
++        calls.append(review)
++        return manage_merge(code, review, **kwargs)
++
++    tight = _position(action="TIGHTEN_STOP", stop_price="100.805")
++    merged = _deliver(_reply(tight), spy)
++    assert isinstance(merged, list)
++    assert len(merged) == 1
++    expected = _directive(ManageAction.TIGHTEN_STOP, ver=0, stop="100.805")
++    assert calls == [expected]
++    assert merged == _deliver(_reply(tight), manage_merge)
++    assert merged[0].review is ReviewOutcome.APPLIED
++    assert [(s.action, s.reason, s.stop) for s in merged[0].steps] == [
++        (ManageAction.TIGHTEN_STOP, ManageReason.REVIEW_TIGHTEN, D("100.80"))
++    ]
++    calls.clear()
++    widening = _deliver(_reply(_position(action="TIGHTEN_STOP", stop_price="97.90")), spy)
++    assert isinstance(widening, ReviewRefusal)
++    assert widening.codes == {ReviewFaultCode.WIDENING}
++    assert calls == []
++
++
++def test_a_validated_directive_reaches_the_merge_and_a_widening_never_does() -> None:
++    check_end_to_end()
++
++
++def test_mutant_accepted_widening_reaches_the_merge_and_turns_the_check_red(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """M10-41 at the boundary: a validator that lets a loosening through reaches the merge."""
++    monkeypatch.setattr(mr, "_tightens", lambda _side, _stop, _captured: True)
++    with pytest.raises(AssertionError):
++        check_end_to_end()
+-- 
+2.56.0.windows.3
+
+
+From 22f0aced424e95ac9bdb7313e1de112fcd43b4e4 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 18:40:04 +0300
+Subject: [PATCH 3/7] p11 OP15/OP16: ExitProfile fixed at entry from DecisionV1
+ and manage params
+
+Add trader_domain.manage_entry.entry_exit_profile: builds the ExitProfile
+from a DecisionV1 (stop, take-profits with fraction_pct, horizon.max_hold_min)
+and the ACTUAL first fill (price, quantity, side), with the policies from the
+manage_params builders (break_even_spec, trail_spec, time_stop_spec,
+funding_policy, session_policy) and the fixed manage.cluster.auto_reduce
+flag; optional expiry_close_ns and TradFi session flag.
+
+Take-profits are TpKind.LEVEL at the decision's prices. Reading of
+manage_vocab: a LEVEL value is an absolute price (ExitProfile._reach),
+an R_MULTIPLE value is a multiple of d_stop; the decision states absolute
+prices, so LEVEL keeps them exactly. Slice quantities stay with tp_ladder.
+
+Refusals are EntryRefusal values: NOT_AN_ENTRY, SIDE_NOT_TRADING,
+SIDE_MISMATCH, PRICE_MISSING, STOP_WRONG_SIDE (at or through the fill),
+TOO_MANY_TAKE_PROFITS, FRACTIONS_ABOVE_ONE, TP_WRONG_SIDE, TP_NOT_ORDERED,
+HOLD_NOT_POSITIVE. Wrong types raise TypeError.
+
+Measured: decide_manage at the fill instant on start_state emits only
+ADD_TRAIL (the one exchange trailing order, activation not reached), as
+_protection_rules does when exchange_trail_placed is false; with the trail
+placed, or exchange_trail false, it is HOLD (no step). The test pins both.
+
+Host (Windows, HOST evidence only): tests/unit/position/test_entry_profile.py
+test_manage_params.py test_manage_eval.py: 174 passed. Ten module mutants
+each turn the new tests RED (after adding the equal-TP ordering case).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/manage_entry.py         | 231 ++++++++++++++
+ tests/unit/position/test_entry_profile.py | 356 ++++++++++++++++++++++
+ 2 files changed, 587 insertions(+)
+ create mode 100644 src/trader_domain/manage_entry.py
+ create mode 100644 tests/unit/position/test_entry_profile.py
+
+diff --git a/src/trader_domain/manage_entry.py b/src/trader_domain/manage_entry.py
+new file mode 100644
+index 000000000..7b66919a0
+--- /dev/null
++++ b/src/trader_domain/manage_entry.py
+@@ -0,0 +1,231 @@
++"""The exit profile FIXED AT ENTRY, built from the brain's decision and the actual first fill (L0).
++
++Owner document: the Phase 10-11 plan of 2026-10-15 (.cache/p10-design/PLAN.md): task OP15
++    ("ExitProfile per trade, fixed at entry": the stop, the TP ladder of at most 3 with fractions
++    summing to at most 1, the trailing and break-even rules, the hard and soft time stops, the
++    funding and cluster policies), PM-4 (time stops, quarterlies closed by their expiry, TradFi
++    sessions) and PM-5 (partial exits), and the OP16 key table (the ``manage.*`` values, bound in
++    ``trader_domain.manage_params``).
++Filled in: Phase 11 (AR-P-11), tasks OP15/OP16.
++
++What is fixed here:
++
++* The profile's entry price, quantity and side are the ACTUAL first fill's, never the decision's
++  planned entry price: R is ``|P_fill - S_0|`` with the decision's stop ``S_0``.
++* Take-profits are ``TpKind.LEVEL`` targets at the decision's own prices. Reading of
++  ``manage_vocab.ExitProfile``/``TpTarget``: a LEVEL target's ``value`` is an absolute price
++  (``ExitProfile._reach`` measures it from the entry on the profit side), an R_MULTIPLE target's
++  ``value`` is a multiple of ``d_stop`` from the entry. The decision states absolute prices, so
++  LEVEL keeps them exactly; an R multiple would have to be derived by an inexact division from
++  the fill and would move the decision's target with every slippage. The quantity of each slice
++  and the level offset of PM-5 stay with ``manage_eval.tp_ladder``/``tp_price``.
++* ``fraction_pct`` becomes the share ``fraction_pct / 100`` of the entry quantity.
++* The hard time stop ``H`` is the decision's ``horizon.max_hold_min``; a dated contract's
++  ``expiry_close_ns`` and the TradFi session policy are the caller's facts about the instrument.
++* The break-even, trailing, time-stop, funding and session values come only through the checked
++  ``manage_params`` builders; the cluster policy is the fixed OP16 flag
++  ``manage.cluster.auto_reduce`` (HUMAN, Q7), which has no builder.
++
++Refusals are explicit values (``EntryRefusal``), never a repair: a decision that is not an entry,
++a side that is not LONG or SHORT or does not match the decision, a missing price, a stop on the
++wrong side of the fill or through it, more than three take-profits, fractions summing above one, a
++take-profit on the wrong side of the fill or out of order, a hold that is not above zero. A value of
++the wrong type raises ``TypeError``; a malformed number ``ValueError``. No I/O, no clock, no float.
++"""
++
++from collections.abc import Sequence
++from decimal import Decimal
++from enum import StrEnum
++from itertools import pairwise
++from typing import Final
++
++from trader_domain.brain_outputs import (
++    PERCENT,
++    DecisionAction,
++    DecisionV1,
++    price_value,
++)
++from trader_domain.clock import NS_PER_S
++from trader_domain.exchange_models import PositionDirection
++from trader_domain.learn_adapt import ParamValue
++from trader_domain.manage_params import (
++    KEY_CLUSTER_AUTO_REDUCE,
++    MANAGE_FIXED_FLAGS,
++    break_even_spec,
++    funding_policy,
++    session_policy,
++    time_stop_spec,
++    trail_spec,
++)
++from trader_domain.manage_vocab import (
++    ClusterPolicy,
++    ExitProfile,
++    TpKind,
++    TpTarget,
++)
++from trader_domain.risk_intent import MAX_TAKE_PROFITS
++
++NS_PER_MIN: Final = 60 * NS_PER_S
++
++_SIDE_OF: Final = {
++    DecisionAction.ENTER_LONG: PositionDirection.LONG,
++    DecisionAction.ENTER_SHORT: PositionDirection.SHORT,
++}
++
++
++class EntryRefusal(StrEnum):
++    """Why no exit profile is built at entry (checked in this order; the first one wins)."""
++
++    NOT_AN_ENTRY = "NOT_AN_ENTRY"
++    """The decision is NO_TRADE: it carries no plan."""
++    SIDE_NOT_TRADING = "SIDE_NOT_TRADING"
++    """The fill side is not LONG or SHORT."""
++    SIDE_MISMATCH = "SIDE_MISMATCH"
++    """The fill side is not the decision's (ENTER_LONG is LONG, ENTER_SHORT is SHORT)."""
++    PRICE_MISSING = "PRICE_MISSING"
++    """The stop or a take-profit has no price."""
++    STOP_WRONG_SIDE = "STOP_WRONG_SIDE"
++    """The stop is at the fill or beyond it on the profit side (the fill went through it)."""
++    TOO_MANY_TAKE_PROFITS = "TOO_MANY_TAKE_PROFITS"
++    """More than three take-profits."""
++    FRACTIONS_ABOVE_ONE = "FRACTIONS_ABOVE_ONE"
++    """The take-profit fractions sum above one (100 percent)."""
++    TP_WRONG_SIDE = "TP_WRONG_SIDE"
++    """A take-profit at the fill or on its loss side."""
++    TP_NOT_ORDERED = "TP_NOT_ORDERED"
++    """A take-profit not further from the fill than the one before."""
++    HOLD_NOT_POSITIVE = "HOLD_NOT_POSITIVE"
++    """The decision's longest hold is not above zero."""
++
++
++def _fill_number(value: object, what: str) -> Decimal:
++    if not isinstance(value, Decimal):
++        raise TypeError(f"{what} is a Decimal")
++    if not value.is_finite() or value <= 0:
++        raise ValueError(f"{what} is a finite Decimal above zero")
++    return value
++
++
++def _check_inputs(
++    decision: object,
++    fill_side: object,
++    expiry_close_ns: object,
++    tradfi_session: object,
++    exchange_trail: object,
++) -> None:
++    if not isinstance(decision, DecisionV1):
++        raise TypeError("the decision is a DecisionV1")
++    if not isinstance(fill_side, PositionDirection):
++        raise TypeError("the fill side is a PositionDirection")
++    if expiry_close_ns is not None and (
++        not isinstance(expiry_close_ns, int) or isinstance(expiry_close_ns, bool)
++    ):
++        raise TypeError("the expiry close is an int of nanoseconds or None")
++    if not isinstance(tradfi_session, bool) or not isinstance(exchange_trail, bool):
++        raise TypeError("tradfi_session and exchange_trail are bools")
++
++
++def _ladder_refusal(
++    sign: int, fill: Decimal, stop: Decimal, targets: Sequence[Decimal | None], pct_sum: int
++) -> EntryRefusal | None:
++    """The first refusal of the stop and the ladder against the actual fill, or None."""
++    if sign * (fill - stop) <= 0:
++        return EntryRefusal.STOP_WRONG_SIDE
++    if len(targets) > MAX_TAKE_PROFITS:
++        return EntryRefusal.TOO_MANY_TAKE_PROFITS
++    if pct_sum > PERCENT:
++        return EntryRefusal.FRACTIONS_ABOVE_ONE
++    reaches = [sign * (target - fill) for target in targets if target is not None]
++    if any(reach <= 0 for reach in reaches):
++        return EntryRefusal.TP_WRONG_SIDE
++    if any(first >= second for first, second in pairwise(reaches)):
++        return EntryRefusal.TP_NOT_ORDERED
++    return None
++
++
++def _side_refusal(decision: DecisionV1, fill_side: PositionDirection) -> EntryRefusal | None:
++    """NO_TRADE, a side that is not LONG or SHORT, or not the decision's side; or None."""
++    side = _SIDE_OF.get(decision.action)
++    if side is None:
++        return EntryRefusal.NOT_AN_ENTRY
++    if fill_side not in {PositionDirection.LONG, PositionDirection.SHORT}:
++        return EntryRefusal.SIDE_NOT_TRADING
++    if fill_side is not side:
++        return EntryRefusal.SIDE_MISMATCH
++    return None
++
++
++def _decision_refusal(
++    decision: DecisionV1, fill_side: PositionDirection, fill: Decimal
++) -> EntryRefusal | None:
++    """The first refusal of the decision against the actual fill, or None."""
++    side_refusal = _side_refusal(decision, fill_side)
++    if side_refusal is not None:
++        return side_refusal
++    side = _SIDE_OF[decision.action]
++    stop = price_value(decision.stop.price)
++    targets = [price_value(item.price) for item in decision.take_profits]
++    if stop is None or any(target is None for target in targets):
++        return EntryRefusal.PRICE_MISSING
++    pct_sum = sum(item.fraction_pct for item in decision.take_profits)
++    sign = 1 if side is PositionDirection.LONG else -1
++    refusal = _ladder_refusal(sign, fill, stop, targets, pct_sum)
++    if refusal is not None:
++        return refusal
++    if decision.horizon.max_hold_min <= 0:
++        return EntryRefusal.HOLD_NOT_POSITIVE
++    return None
++
++
++def entry_exit_profile(  # noqa: PLR0913 - the plan's inputs of a profile fixed at entry
++    decision: DecisionV1,
++    *,
++    fill_price: Decimal,
++    fill_quantity: Decimal,
++    fill_side: PositionDirection,
++    values: Sequence[ParamValue],
++    expiry_close_ns: int | None = None,
++    tradfi_session: bool = False,
++    exchange_trail: bool = True,
++) -> ExitProfile | EntryRefusal:
++    """OP15: the ExitProfile fixed at entry from ``decision`` and the ACTUAL first fill
++    (``fill_price``, ``fill_quantity``, ``fill_side``), with the policies built from the
++    management ``values`` (``manage_params.checked_values`` checks them), or the refusal.
++
++    Raises:
++        TypeError: a value of the wrong type.
++        ValueError: a fill price or quantity not above zero, or management values the
++            ``manage_params`` builders refuse.
++    """
++    _check_inputs(decision, fill_side, expiry_close_ns, tradfi_session, exchange_trail)
++    fill = _fill_number(fill_price, "the fill price")
++    quantity = _fill_number(fill_quantity, "the fill quantity")
++    break_even = break_even_spec(values)
++    trail = trail_spec(values, exchange_trail=exchange_trail)
++    funding = funding_policy(values)
++    refusal = _decision_refusal(decision, fill_side, fill)
++    if refusal is not None:
++        return refusal
++    side = _SIDE_OF[decision.action]
++    return ExitProfile(
++        side=side,
++        entry_price=fill,
++        stop=Decimal(decision.stop.price),
++        quantity=quantity,
++        take_profits=tuple(
++            TpTarget(
++                kind=TpKind.LEVEL,
++                value=Decimal(item.price),
++                fraction=Decimal(item.fraction_pct) / PERCENT,
++            )
++            for item in decision.take_profits
++        ),
++        break_even=break_even,
++        trail=trail,
++        time_stop=time_stop_spec(
++            hard_hold_ns=decision.horizon.max_hold_min * NS_PER_MIN, expiry_close_ns=expiry_close_ns
++        ),
++        funding=funding,
++        cluster=ClusterPolicy(auto_reduce=MANAGE_FIXED_FLAGS[KEY_CLUSTER_AUTO_REDUCE]),
++        session=session_policy() if tradfi_session else None,
++    )
+diff --git a/tests/unit/position/test_entry_profile.py b/tests/unit/position/test_entry_profile.py
+new file mode 100644
+index 000000000..683fe6b7f
+--- /dev/null
++++ b/tests/unit/position/test_entry_profile.py
+@@ -0,0 +1,356 @@
++"""The exit profile fixed at entry (Phase 10-11 plan OP15 "ExitProfile per trade, fixed at entry",
++PM-4, PM-5 and the OP16 keys): ``manage_entry.entry_exit_profile`` built from a parsed
++``brain.decision.v1`` and the ACTUAL first fill.
++
++* goldens for a long and a short, field by field, with the fill (not the planned entry) as P_e;
++* every refusal is a value, each beside a healthy control one step away (its mutant);
++* the policy defaults equal the position tests' ``make_profile()`` where they overlap;
++* ``decide_manage`` on the built profile at the fill instant HOLDs (no step), and the same
++  profile past its hard time stop does not.
++
++The decisions are the brain tests' parsed answers (BTCUSDT, SYNTHETIC numbers). A refusal that a
++validated DecisionV1 cannot carry is reached with ``model_copy(update=...)``, which skips the
++model's own validator exactly as a decision that bypassed it would.
++"""
++
++from dataclasses import replace
++from decimal import Decimal
++
++import pytest
++
++from tests.unit.brain.discussion_builders import ruling
++from tests.unit.position.support import FILL_NS, make_facts, make_filters, make_profile
++from trader_domain.brain_outputs import DecisionV1, Horizon, Stop, TakeProfit
++from trader_domain.exchange_models import PositionDirection
++from trader_domain.learn_adapt import ParamValue
++from trader_domain.manage_entry import NS_PER_MIN, EntryRefusal, entry_exit_profile
++from trader_domain.manage_eval import decide_manage, start_state, tp_ladder, trail_placed
++from trader_domain.manage_params import (
++    KEY_BE_R,
++    KEY_FUNDING_TAU_S,
++    KEY_TRAIL_ACTIVATE_R,
++    KEY_TRAIL_M,
++    default_values,
++    session_policy,
++)
++from trader_domain.manage_vocab import (
++    BreakEvenSpec,
++    ClusterPolicy,
++    ExitProfile,
++    FundingPolicy,
++    ManageAction,
++    TimeStopSpec,
++    TpKind,
++    TpTarget,
++    TrailSpec,
++)
++
++LONG_FILL = Decimal("66950.5")
++"""Inside the long's zone 66800..67000 and not its planned price 66900."""
++SHORT_FILL = Decimal("67150.25")
++"""Inside the short's zone 67000..67200 and not its planned price 67100."""
++QUANTITY = Decimal("0.500")
++
++
++def build(
++    decision: DecisionV1,
++    *,
++    price: Decimal = LONG_FILL,
++    side: PositionDirection = PositionDirection.LONG,
++    values: tuple[ParamValue, ...] | None = None,
++    expiry_close_ns: int | None = None,
++    tradfi_session: bool = False,
++    exchange_trail: bool = True,
++) -> ExitProfile | EntryRefusal:
++    """The subject with the default management values."""
++    return entry_exit_profile(
++        decision,
++        fill_price=price,
++        fill_quantity=QUANTITY,
++        fill_side=side,
++        values=default_values() if values is None else values,
++        expiry_close_ns=expiry_close_ns,
++        tradfi_session=tradfi_session,
++        exchange_trail=exchange_trail,
++    )
++
++
++def long_decision(**update: object) -> DecisionV1:
++    """The parsed ENTER_LONG (stop 66000, TPs 68000 x60 and 69000 x40, hold 240 min)."""
++    return ruling("ENTER_LONG").model_copy(update=update)
++
++
++def short_decision(**update: object) -> DecisionV1:
++    """The parsed ENTER_SHORT (stop 68000, TPs 66000 x60 and 65000 x40, hold 240 min)."""
++    return ruling("ENTER_SHORT").model_copy(update=update)
++
++
++def profile_of(result: ExitProfile | EntryRefusal) -> ExitProfile:
++    assert isinstance(result, ExitProfile), result
++    return result
++
++
++def with_value(key: str, value: str) -> tuple[ParamValue, ...]:
++    return tuple(
++        ParamValue(name=item.name, value=Decimal(value)) if item.name == key else item
++        for item in default_values()
++    )
++
++
++def tps(*rows: tuple[str, int]) -> tuple[TakeProfit, ...]:
++    return tuple(TakeProfit(price=price, fraction_pct=pct) for price, pct in rows)
++
++
++# --- goldens --------------------------------------------------------------------------------
++
++
++def _expected(
++    side: PositionDirection, entry: Decimal, stop: str, levels: tuple[str, str]
++) -> ExitProfile:
++    return ExitProfile(
++        side=side,
++        entry_price=entry,
++        stop=Decimal(stop),
++        quantity=QUANTITY,
++        take_profits=(
++            TpTarget(kind=TpKind.LEVEL, value=Decimal(levels[0]), fraction=Decimal("0.6")),
++            TpTarget(kind=TpKind.LEVEL, value=Decimal(levels[1]), fraction=Decimal("0.4")),
++        ),
++        break_even=BreakEvenSpec(trigger_r=Decimal("1.0")),
++        trail=TrailSpec(start_r=Decimal("1.5"), atr_multiple=Decimal(3), exchange_trail=True),
++        time_stop=TimeStopSpec(
++            hard_hold_ns=240 * 60 * 1_000_000_000,
++            soft_fraction=Decimal("0.5"),
++            soft_mfe_r=Decimal("0.5"),
++            expiry_close_ns=None,
++        ),
++        funding=FundingPolicy(
++            lead_s=600, close_fraction=Decimal("0.10"), hard_fraction=Decimal("0.25")
++        ),
++        cluster=ClusterPolicy(auto_reduce=False),
++        session=None,
++    )
++
++
++def test_long_golden_uses_the_actual_fill() -> None:
++    decision = long_decision()
++    profile = profile_of(build(decision))
++    assert profile == _expected(PositionDirection.LONG, LONG_FILL, "66000", ("68000", "69000"))
++    assert profile.entry_price != Decimal(decision.entry.price)
++
++
++def test_short_golden_uses_the_actual_fill() -> None:
++    decision = short_decision()
++    profile = profile_of(build(decision, price=SHORT_FILL, side=PositionDirection.SHORT))
++    assert profile == _expected(PositionDirection.SHORT, SHORT_FILL, "68000", ("66000", "65000"))
++    assert profile.entry_price != Decimal(decision.entry.price)
++
++
++def test_the_golden_turns_red_on_a_planned_entry_price() -> None:
++    """Mutant of the golden: the planned price instead of the fill gives another profile."""
++    planned = profile_of(build(long_decision(), price=Decimal(66900)))
++    assert planned != _expected(PositionDirection.LONG, LONG_FILL, "66000", ("68000", "69000"))
++
++
++def test_the_ladder_quantities_stay_with_tp_ladder() -> None:
++    profile = profile_of(build(long_decision()))
++    slices = tp_ladder(profile, make_filters(), atr=Decimal("1.5"), quantity=QUANTITY, filled=0)
++    assert [item.quantity for item in slices] == [Decimal("0.3"), Decimal("0.2")]
++    assert [item.through for item in slices] == [1, 2]
++    assert all(
++        item.price < target.value for item, target in zip(slices, profile.take_profits, strict=True)
++    )
++
++
++# --- refusals, each beside its healthy mutant -------------------------------------------------
++
++
++def test_a_no_trade_decision_is_not_an_entry() -> None:
++    assert build(ruling("NO_TRADE")) is EntryRefusal.NOT_AN_ENTRY
++    assert isinstance(build(ruling("ENTER_LONG")), ExitProfile)
++
++
++def test_a_non_trading_side_is_refused() -> None:
++    assert build(long_decision(), side=PositionDirection.FLAT) is EntryRefusal.SIDE_NOT_TRADING
++    assert isinstance(build(long_decision(), side=PositionDirection.LONG), ExitProfile)
++
++
++def test_a_side_other_than_the_decisions_is_refused() -> None:
++    assert build(long_decision(), side=PositionDirection.SHORT) is EntryRefusal.SIDE_MISMATCH
++    short = short_decision()
++    assert build(short, price=SHORT_FILL, side=PositionDirection.LONG) is EntryRefusal.SIDE_MISMATCH
++
++
++def test_a_missing_stop_price_is_refused() -> None:
++    missing = long_decision(
++        stop=Stop(price="", working_type=ruling("ENTER_LONG").stop.working_type)
++    )
++    assert build(missing) is EntryRefusal.PRICE_MISSING
++
++
++@pytest.mark.parametrize("fill", ["66000", "65999.99", "65000"])
++def test_a_long_stop_at_or_through_the_fill_is_refused(fill: str) -> None:
++    assert build(long_decision(), price=Decimal(fill)) is EntryRefusal.STOP_WRONG_SIDE
++    assert isinstance(build(long_decision(), price=Decimal("66000.01")), ExitProfile)
++
++
++@pytest.mark.parametrize("fill", ["68000", "68000.01", "69500"])
++def test_a_short_stop_at_or_through_the_fill_is_refused(fill: str) -> None:
++    decision = short_decision()
++    refused = build(decision, price=Decimal(fill), side=PositionDirection.SHORT)
++    assert refused is EntryRefusal.STOP_WRONG_SIDE
++    healthy = build(decision, price=Decimal("67999.99"), side=PositionDirection.SHORT)
++    assert isinstance(healthy, ExitProfile)
++
++
++def test_more_than_three_take_profits_are_refused() -> None:
++    four = tps(("68000", 25), ("68500", 25), ("69000", 25), ("69500", 25))
++    assert build(long_decision(take_profits=four)) is EntryRefusal.TOO_MANY_TAKE_PROFITS
++    three = tps(("68000", 34), ("68500", 33), ("69000", 33))
++    assert len(profile_of(build(long_decision(take_profits=three))).take_profits) == 3
++
++
++def test_fractions_above_one_are_refused() -> None:
++    over = tps(("68000", 60), ("69000", 41))
++    assert build(long_decision(take_profits=over)) is EntryRefusal.FRACTIONS_ABOVE_ONE
++    exact = tps(("68000", 60), ("69000", 40))
++    assert isinstance(build(long_decision(take_profits=exact)), ExitProfile)
++
++
++@pytest.mark.parametrize("fill", ["68000", "68500"])
++def test_a_long_take_profit_at_or_behind_the_fill_is_refused(fill: str) -> None:
++    """A fill that reached the first target leaves it on the wrong side."""
++    assert build(long_decision(), price=Decimal(fill)) is EntryRefusal.TP_WRONG_SIDE
++    assert isinstance(build(long_decision(), price=Decimal("67999.99")), ExitProfile)
++
++
++def test_a_short_take_profit_at_or_above_the_fill_is_refused() -> None:
++    decision = short_decision()
++    refused = build(decision, price=Decimal(66000), side=PositionDirection.SHORT)
++    assert refused is EntryRefusal.TP_WRONG_SIDE
++    healthy = build(decision, price=Decimal("66000.01"), side=PositionDirection.SHORT)
++    assert isinstance(healthy, ExitProfile)
++
++
++def test_a_take_profit_below_the_fill_of_a_long_is_refused() -> None:
++    wrong = tps(("66500", 60), ("69000", 40))
++    assert build(long_decision(take_profits=wrong)) is EntryRefusal.TP_WRONG_SIDE
++
++
++def test_an_unordered_ladder_is_refused() -> None:
++    swapped = tps(("69000", 60), ("68000", 40))
++    assert build(long_decision(take_profits=swapped)) is EntryRefusal.TP_NOT_ORDERED
++    repeated = tps(("68000", 60), ("68000", 40))
++    assert build(long_decision(take_profits=repeated)) is EntryRefusal.TP_NOT_ORDERED
++    ordered = tps(("68000", 60), ("69000", 40))
++    assert isinstance(build(long_decision(take_profits=ordered)), ExitProfile)
++
++
++@pytest.mark.parametrize("minutes", [0, -15])
++def test_a_hold_not_above_zero_is_refused(minutes: int) -> None:
++    timeframe = ruling("ENTER_LONG").horizon.timeframe
++    zero = Horizon.model_construct(timeframe=timeframe, max_hold_min=minutes)
++    assert build(long_decision(horizon=zero)) is EntryRefusal.HOLD_NOT_POSITIVE
++    one = Horizon.model_construct(timeframe=timeframe, max_hold_min=1)
++    assert profile_of(build(long_decision(horizon=one))).time_stop.hard_hold_ns == NS_PER_MIN
++
++
++# --- malformed inputs raise -------------------------------------------------------------------
++
++
++def test_malformed_inputs_raise() -> None:
++    with pytest.raises(TypeError, match="DecisionV1"):
++        entry_exit_profile(
++            object(),  # type: ignore[arg-type]
++            fill_price=LONG_FILL,
++            fill_quantity=QUANTITY,
++            fill_side=PositionDirection.LONG,
++            values=default_values(),
++        )
++    with pytest.raises(TypeError, match="fill price"):
++        build(long_decision(), price=66950.5)  # type: ignore[arg-type]
++    with pytest.raises(ValueError, match="fill price"):
++        build(long_decision(), price=Decimal(0))
++    with pytest.raises(ValueError, match="ParamSpec grid or bounds"):
++        build(long_decision(), values=with_value(KEY_BE_R, "2.5"))
++    with pytest.raises(TypeError, match="fill side"):
++        build(long_decision(), side="LONG")  # type: ignore[arg-type]
++    with pytest.raises(TypeError, match="expiry close"):
++        build(long_decision(), expiry_close_ns=True)
++
++
++# --- the management values and the overlap with make_profile ------------------------------------
++
++
++def test_the_defaults_equal_make_profile_where_they_overlap() -> None:
++    built = profile_of(build(long_decision()))
++    standard = make_profile()
++    assert built.break_even == standard.break_even
++    assert built.trail == standard.trail
++    assert built.funding == standard.funding
++    assert built.cluster == standard.cluster
++    assert built.session is standard.session is None
++    assert replace(built.time_stop, hard_hold_ns=standard.time_stop.hard_hold_ns) == (
++        standard.time_stop
++    )
++
++
++@pytest.mark.parametrize(
++    ("key", "value", "field"),
++    [
++        (KEY_BE_R, "1.5", "break_even"),
++        (KEY_TRAIL_ACTIVATE_R, "2.0", "trail"),
++        (KEY_TRAIL_M, "2.5", "trail"),
++        (KEY_FUNDING_TAU_S, "900", "funding"),
++    ],
++)
++def test_each_tunable_reaches_the_profile(key: str, value: str, field: str) -> None:
++    default = profile_of(build(long_decision()))
++    changed = profile_of(build(long_decision(), values=with_value(key, value)))
++    assert getattr(changed, field) != getattr(default, field)
++
++
++def test_expiry_and_tradfi_session_are_carried() -> None:
++    expiry = FILL_NS + 3600 * 1_000_000_000
++    profile = profile_of(build(long_decision(), expiry_close_ns=expiry, tradfi_session=True))
++    assert profile.time_stop.expiry_close_ns == expiry
++    assert profile.session == session_policy()
++
++
++# --- decide_manage at the fill instant ----------------------------------------------------------
++
++
++@pytest.mark.parametrize(
++    ("decision", "price", "side"),
++    [
++        (ruling("ENTER_LONG"), LONG_FILL, PositionDirection.LONG),
++        (ruling("ENTER_SHORT"), SHORT_FILL, PositionDirection.SHORT),
++    ],
++)
++def test_decide_manage_holds_at_the_fill_instant(
++    decision: DecisionV1, price: Decimal, side: PositionDirection
++) -> None:
++    """Measured reading of ``manage_eval._protection_rules``: until the one exchange trailing
++    order is placed, the code's only step is ADD_TRAIL with its activation at the trailing start
++    (not reached at the fill); no stop move and no exit. Once it is placed, or with
++    ``exchange_trail`` false, the fill instant is HOLD. Past the hard time stop it is not."""
++    filters = make_filters()
++    at_fill = make_facts(now_ns=FILL_NS, mark=price)
++    profile = profile_of(build(decision, price=price, side=side))
++    state = start_state(profile, fill_ns=FILL_NS)
++    first = decide_manage(profile, state, at_fill, filters)
++    assert [step.action for step in first.steps] == [ManageAction.ADD_TRAIL]
++    assert first.steps[0].activate_price is not None
++    assert first.stop_after == profile.stop
++    placed = trail_placed(state)
++    held = decide_manage(profile, placed, at_fill, filters)
++    assert held.steps == ()
++    assert held.stop_after == profile.stop
++    assert held.cover_quantity == QUANTITY
++    no_trail = profile_of(build(decision, price=price, side=side, exchange_trail=False))
++    assert (
++        decide_manage(no_trail, start_state(no_trail, fill_ns=FILL_NS), at_fill, filters).steps
++        == ()
++    )
++    late = make_facts(now_ns=placed.hard_deadline_ns, mark=price)
++    assert decide_manage(profile, placed, late, filters).steps != ()
+-- 
+2.56.0.windows.3
+
+
+From 4f3f7665196f5f5c2a9fb3f676e42eeec11bb279 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 18:44:35 +0300
+Subject: [PATCH 4/7] OP15/OP16: ManageFacts assembler bound to P4, with the
+ M10-43 funding recompute
+
+Add src/trader_domain/manage_facts.py (L0): assemble_facts builds one
+ManageFacts from an explicit MarketObservation, PM-1 liquidation facts of
+MarginInputs through manage_liquidation.liquidation_reading (Phase 4
+liquidation_price, ISOLATED) and PM-7 cluster fields through
+manage_cluster.bind_cluster(...).manage_facts. Fail closed: a reading
+without a price (NONE / IMMEDIATE / CALC_FAILURE) or a ClusterUnknown
+gives a typed FactsUnknown naming every reason, never a ManageFacts with
+liquidation=None standing in; a cash position is said with NoMargin.CASH;
+side and bracket-table instrument must match the position.
+funding_recomputed applies liquidation_after_funding with the measured
+wallet delta before assembly and returns the settled inputs.
+
+Tests: test_facts_assembly.py (goldens per input path and per unknown
+reason, mutants: dropped cluster binding, dropped liquidation, fail-open
+assembly, skipped recompute; an assembled FUNDING event through the real
+PositionManager.handle tightens to 98.03 / closes at 98.30, RED without
+the recompute) and test_position_properties_bound.py (PP-1 after funding
+against Phase 4 liquidation_price called directly on the settled wallet;
+known case RED under the M10-43 mutant).
+
+Host (Windows, HOST evidence only): position slice 168 passed in 43.78s;
+PP-1 bound at thorough 10000 passing (beyond 45.6%, inside+closed 32.2%,
+restored 18.2%, NONE 3.1%, IMMEDIATE 0.5%, CALC_FAILURE 0.5%).
+test_position_properties.py at dev: 9 passed in 14.83s wall, call sum
+8.88s, above the 3 s budget (pre-existing file, unchanged).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/manage_facts.py             | 329 +++++++++
+ tests/unit/position/test_facts_assembly.py    | 651 ++++++++++++++++++
+ .../test_position_properties_bound.py         | 260 +++++++
+ 3 files changed, 1240 insertions(+)
+ create mode 100644 src/trader_domain/manage_facts.py
+ create mode 100644 tests/unit/position/test_facts_assembly.py
+ create mode 100644 tests/unit/position/test_position_properties_bound.py
+
+diff --git a/src/trader_domain/manage_facts.py b/src/trader_domain/manage_facts.py
+new file mode 100644
+index 000000000..737f058b2
+--- /dev/null
++++ b/src/trader_domain/manage_facts.py
+@@ -0,0 +1,329 @@
++"""Position management (L0): one ``ManageFacts`` of one open position, assembled from an explicit
++market observation and the two Phase 4 bindings (PM-1 liquidation, PM-7 cluster), and the
++recompute of the liquidation facts after a funding settlement (mutation M10-43).
++
++Owner document: the Phase 10-11 plan of 2026-10-15 (.cache/p10-design/PLAN.md), task OP15 (PM-1
++    "P4's liquidation function is injected; no second product formula", PM-6, PM-7 "on
++    POSITION_UPDATED and at each 1h close, read P4 BookMetrics", mutation M10-43 "no liquidation
++    recompute after funding") and task OP16 "Events consumed" (the funding countdown, BTC state,
++    POSITION_*, fills); the funding note F18 of that plan's verification section (STILL
++    UNVERIFIED: whether a venue debits funding from the isolated wallet is measured, never
++    assumed).
++Filled in: Phase 11 (AR-P-11), task OP15: the assembler the bindings ``manage_liquidation`` and
++    ``manage_cluster`` leave to their caller.
++
++What is assembled, and from what (nothing is computed again here):
++
++* the market fields (``now_ns``, ``mark``, ``atr``, ``spread``, ``cost_rt``, ``bar_closed``, the
++  invalidation readings, the funding facts, the session close, the BTC shock, ``entry_working``)
++  are the caller's ``MarketObservation``, copied unchanged;
++* the liquidation facts are ``manage_liquidation.liquidation_reading`` of the position's
++  ``MarginInputs`` (Phase 4's ``risk_money.liquidation_price``, ISOLATED);
++* the three cluster fields are ``manage_cluster.bind_cluster(...).manage_facts`` of the P4
++  ``BookMetrics`` and ``RiskLimitSet`` of ``BookInputs``.
++
++Fail closed (each only withholds facts, none adds an action):
++
++* An ISOLATED futures position whose reading has no price (NONE, IMMEDIATE, CALC_FAILURE), or
++  whose cluster binding is a ``ClusterUnknown``, gives a ``FactsUnknown`` naming every reason, and
++  NO ``ManageFacts``: ``liquidation=None`` never stands in for a liquidation that is not known.
++  The reading travels with the result, so the caller of an IMMEDIATE reading sees it
++  (``FactsUnknown.immediate``) and acts on it itself (``manage_liquidation`` docstring).
++* A position without a venue liquidation is said explicitly (``NoMargin.CASH``); ``None`` is no
++  margin argument.
++* The margin inputs, the side and the instrument must name one position: a side that is not the
++  margin's, or a bracket table of another symbol or segment, raises.
++
++The recompute after funding (M10-43): ``funding_recomputed`` applies
++``manage_liquidation.liquidation_after_funding`` with the MEASURED change of the isolated wallet
++(negative when the position paid; zero when the venue took the funding from elsewhere) and
++assembles from that fresh reading; it returns the settled margin inputs, which are the ones in
++force for every later evaluation. The reading of before the settlement is never reused.
++
++No I/O, no clock read, no float.
++"""
++
++from collections.abc import Mapping
++from dataclasses import dataclass
++from decimal import Decimal
++from enum import StrEnum
++from types import MappingProxyType
++from typing import Final
++
++from trader_domain.exchange_models import PositionDirection
++from trader_domain.manage_cluster import (
++    ClusterBinding,
++    ClusterUnknown,
++    ClusterUnknownReason,
++    bind_cluster,
++)
++from trader_domain.manage_liquidation import (
++    LiquidationReading,
++    MarginInputs,
++    liquidation_after_funding,
++    liquidation_reading,
++    with_liquidation,
++)
++from trader_domain.manage_vocab import (
++    ContinuousFundingFacts,
++    FundingFacts,
++    InvalidationReading,
++    ManageFacts,
++)
++from trader_domain.risk_book import BookMetrics
++from trader_domain.risk_limits import RiskLimitSet
++from trader_domain.risk_money import LiquidationStatus
++from trader_domain.venues import InstrumentKey
++
++
++class NoMargin(StrEnum):
++    """A position that has no venue liquidation price, said explicitly (never ``None``)."""
++
++    CASH = "CASH"
++    """A spot/cash holding without borrowed funds: nothing liquidates it."""
++
++
++class FactsUnknownReason(StrEnum):
++    """Why no ``ManageFacts`` can be assembled for a position, in report order."""
++
++    LIQUIDATION_NONE = "LIQUIDATION_NONE"
++    """Phase 4 found no price at which the isolated position is liquidated (``NONE``)."""
++    LIQUIDATION_IMMEDIATE = "LIQUIDATION_IMMEDIATE"
++    """Phase 4 found the position under maintenance at every price (``IMMEDIATE``)."""
++    LIQUIDATION_CALC_FAILURE = "LIQUIDATION_CALC_FAILURE"
++    """Phase 4 could not estimate the price (``CALC_FAILURE``)."""
++    CLUSTER_BOOK_UNAVAILABLE = "CLUSTER_BOOK_UNAVAILABLE"
++    """``ClusterUnknownReason.BOOK_UNAVAILABLE``: no P4 book."""
++    CLUSTER_POSITION_NOT_IN_BOOK = "CLUSTER_POSITION_NOT_IN_BOOK"
++    """``ClusterUnknownReason.POSITION_NOT_IN_BOOK``."""
++    CLUSTER_NOT_IN_BOOK = "CLUSTER_NOT_IN_BOOK"
++    """``ClusterUnknownReason.CLUSTER_NOT_IN_BOOK``."""
++
++
++LIQUIDATION_REASON: Final = MappingProxyType(
++    {
++        LiquidationStatus.NONE: FactsUnknownReason.LIQUIDATION_NONE,
++        LiquidationStatus.IMMEDIATE: FactsUnknownReason.LIQUIDATION_IMMEDIATE,
++        LiquidationStatus.CALC_FAILURE: FactsUnknownReason.LIQUIDATION_CALC_FAILURE,
++    }
++)
++"""The reason of each Phase 4 status that carries no price (PRICE has none: it gives facts)."""
++
++CLUSTER_REASON: Final = MappingProxyType(
++    {
++        ClusterUnknownReason.BOOK_UNAVAILABLE: FactsUnknownReason.CLUSTER_BOOK_UNAVAILABLE,
++        ClusterUnknownReason.POSITION_NOT_IN_BOOK: FactsUnknownReason.CLUSTER_POSITION_NOT_IN_BOOK,
++        ClusterUnknownReason.CLUSTER_NOT_IN_BOOK: FactsUnknownReason.CLUSTER_NOT_IN_BOOK,
++    }
++)
++"""The reason of each ``ClusterUnknownReason``, one to one."""
++
++_ORDER: Final = tuple(FactsUnknownReason)
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class MarketObservation:
++    """The market fields of one evaluation, observed by the caller on the exchange-corrected
++    clock; each is the ``ManageFacts`` field of the same name and is checked there."""
++
++    now_ns: int
++    mark: Decimal
++    atr: Decimal
++    spread: Decimal
++    cost_rt: Decimal
++    bar_closed: bool
++    invalidation: tuple[InvalidationReading, ...]
++    funding: FundingFacts | ContinuousFundingFacts | None
++    session_close_ns: int | None
++    session_close_weekend: bool
++    btc_shock_down: bool
++    entry_working: bool
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class BookInputs:
++    """What PM-7 reads: the P4 ``metrics`` of the scope (``None``: the book could not be formed),
++    the P4 ``limits``, the remaining R of the cluster's open positions by
++    ``manage_cluster.member_key`` and ``manage.cluster.auto_reduce``."""
++
++    metrics: BookMetrics | None
++    limits: RiskLimitSet
++    remaining_r: Mapping[str, Decimal]
++    auto_reduce: bool
++
++    def __post_init__(self) -> None:
++        """Native types; the remaining R copied into a read-only mapping."""
++        metrics: object = self.metrics
++        if metrics is not None and not isinstance(metrics, BookMetrics):
++            raise TypeError("the book metrics are P4 BookMetrics or None")
++        limits: object = self.limits
++        if not isinstance(limits, RiskLimitSet):
++            raise TypeError("the limits are a P4 RiskLimitSet")
++        remaining: object = self.remaining_r
++        if not isinstance(remaining, Mapping):
++            raise TypeError("the remaining R is a mapping by member key")
++        if not isinstance(self.auto_reduce, bool):
++            raise TypeError("auto_reduce is a bool")
++        object.__setattr__(self, "remaining_r", MappingProxyType(dict(self.remaining_r)))
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class FactsUnknown:
++    """The explicit no-fact result: no ``ManageFacts`` exists for the position.
++
++    ``reasons`` names every missing input, in ``FactsUnknownReason`` order, at least one;
++    ``liquidation`` is the reading made (``None`` for a ``NoMargin`` position) and ``cluster`` the
++    cluster result (a ``ClusterUnknown`` or the binding that was read)."""
++
++    reasons: tuple[FactsUnknownReason, ...]
++    liquidation: LiquidationReading | None
++    cluster: ClusterBinding | ClusterUnknown
++
++    def __post_init__(self) -> None:
++        """At least one known reason, each once, in order."""
++        reasons: object = self.reasons
++        if not isinstance(reasons, tuple) or not reasons:
++            raise ValueError("an unknown result names at least one reason")
++        for reason in self.reasons:
++            if not isinstance(reason, FactsUnknownReason):
++                raise TypeError("a reason is a FactsUnknownReason")
++        if list(self.reasons) != sorted(set(self.reasons), key=_ORDER.index):
++            raise ValueError("the reasons are unique and in FactsUnknownReason order")
++
++    @property
++    def immediate(self) -> bool:
++        """True when Phase 4 found the position under maintenance at every price: the caller acts
++        on this itself (no PM-1 facts exist for it)."""
++        return self.liquidation is not None and self.liquidation.immediate
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class FundingAssembly:
++    """What a funding settlement leaves: the margin ``inputs`` in force after it and the facts (or
++    the unknown) assembled from the fresh reading of those inputs."""
++
++    inputs: MarginInputs
++    facts: ManageFacts | FactsUnknown
++
++
++def _check_position(
++    instrument: InstrumentKey, side: PositionDirection, margin: MarginInputs | NoMargin
++) -> None:
++    if not isinstance(instrument, InstrumentKey):
++        raise TypeError("a position is named by an InstrumentKey")
++    if side not in (PositionDirection.LONG, PositionDirection.SHORT):
++        raise ValueError("a position is LONG or SHORT")
++    if isinstance(margin, NoMargin):
++        return
++    if not isinstance(margin, MarginInputs):
++        raise TypeError("the margin is MarginInputs or an explicit NoMargin")
++    if margin.side is not side:
++        raise ValueError("the margin inputs belong to the other side")
++    if margin.table.symbol != instrument.symbol or margin.table.venue is not instrument.segment:
++        raise ValueError("the bracket table belongs to another instrument")
++
++
++def _base(observation: MarketObservation) -> ManageFacts:
++    """The observation as facts, with no cluster and no liquidation yet (never returned)."""
++    if not isinstance(observation, MarketObservation):
++        raise TypeError("the observation is a MarketObservation")
++    return ManageFacts(
++        now_ns=observation.now_ns,
++        mark=observation.mark,
++        atr=observation.atr,
++        spread=observation.spread,
++        cost_rt=observation.cost_rt,
++        bar_closed=observation.bar_closed,
++        invalidation=observation.invalidation,
++        funding=observation.funding,
++        session_close_ns=observation.session_close_ns,
++        session_close_weekend=observation.session_close_weekend,
++        btc_shock_down=observation.btc_shock_down,
++        cluster_longs=0,
++        cluster_cap_drift=False,
++        cluster_reduce=None,
++        liquidation=None,
++        entry_working=observation.entry_working,
++    )
++
++
++def _assemble(
++    observation: MarketObservation,
++    *,
++    instrument: InstrumentKey,
++    side: PositionDirection,
++    reading: LiquidationReading | None,
++    book: BookInputs,
++) -> ManageFacts | FactsUnknown:
++    """The facts of ``reading`` (``None``: a ``NoMargin`` position) and the cluster binding of
++    ``book``, or the unknown naming what is missing."""
++    if not isinstance(book, BookInputs):
++        raise TypeError("the book inputs are BookInputs")
++    base = _base(observation)
++    cluster = bind_cluster(
++        book.metrics,
++        book.limits,
++        instrument=instrument,
++        side=side,
++        remaining_r=book.remaining_r,
++        auto_reduce=book.auto_reduce,
++    )
++    no_price = reading is not None and reading.facts is None
++    if no_price or isinstance(cluster, ClusterUnknown):
++        reasons: list[FactsUnknownReason] = []
++        if reading is not None and reading.facts is None:
++            reasons.append(LIQUIDATION_REASON[reading.estimate.status])
++        if isinstance(cluster, ClusterUnknown):
++            reasons.append(CLUSTER_REASON[cluster.reason])
++        return FactsUnknown(reasons=tuple(reasons), liquidation=reading, cluster=cluster)
++    facts = cluster.manage_facts(base)
++    return facts if reading is None else with_liquidation(facts, reading)
++
++
++def assemble_facts(
++    observation: MarketObservation,
++    *,
++    instrument: InstrumentKey,
++    side: PositionDirection,
++    margin: MarginInputs | NoMargin,
++    book: BookInputs,
++) -> ManageFacts | FactsUnknown:
++    """One evaluation's facts of the open position ``instrument`` / ``side``: the observation,
++    PM-1's liquidation facts of ``margin`` (Phase 4's price) and PM-7's cluster facts of ``book``;
++    a ``FactsUnknown`` when either binding has no facts.
++
++    Raises:
++        TypeError: an argument of the wrong type (``None`` as the margin included).
++        ValueError: the margin inputs name another side or instrument; a field ``ManageFacts`` or
++            Phase 4 refuses.
++    """
++    _check_position(instrument, side, margin)
++    reading = None if isinstance(margin, NoMargin) else liquidation_reading(margin)
++    return _assemble(observation, instrument=instrument, side=side, reading=reading, book=book)
++
++
++def funding_recomputed(
++    observation: MarketObservation,
++    *,
++    instrument: InstrumentKey,
++    side: PositionDirection,
++    margin: MarginInputs,
++    wallet_delta: Decimal,
++    book: BookInputs,
++) -> FundingAssembly:
++    """M10-43: the facts after a funding settlement moved the isolated wallet by the measured
++    ``wallet_delta``, assembled from the liquidation facts Phase 4 computes again from the settled
++    wallet, with the settled margin inputs the caller keeps from now on.
++
++    Raises:
++        TypeError: as ``assemble_facts``; a ``NoMargin`` position has no isolated wallet to settle.
++        ValueError: as ``assemble_facts``; ``wallet_delta`` not a finite Decimal.
++    """
++    if not isinstance(margin, MarginInputs):
++        raise TypeError("a funding settlement moves the isolated wallet of MarginInputs")
++    _check_position(instrument, side, margin)
++    settled = liquidation_after_funding(margin, wallet_delta=wallet_delta)
++    facts = _assemble(
++        observation, instrument=instrument, side=side, reading=settled.reading, book=book
++    )
++    return FundingAssembly(inputs=settled.inputs, facts=facts)
+diff --git a/tests/unit/position/test_facts_assembly.py b/tests/unit/position/test_facts_assembly.py
+new file mode 100644
+index 000000000..281baf4e4
+--- /dev/null
++++ b/tests/unit/position/test_facts_assembly.py
+@@ -0,0 +1,651 @@
++"""OP15/OP16: one ``ManageFacts`` assembled from an explicit observation and the two P4 bindings
++(``manage_facts``), and the recompute of the liquidation facts after funding (M10-43).
++
++The position is the long of ``support`` (entry 100.00, stop 98.00, 10 units, tick 0.01) on
++``BTCUSDT`` (USD-M), or its mirror short (stop 102.00), with the margin inputs of
++``test_liquidation_binding`` (its SYNTHETIC one-tier-then-two USD-M table, B = 3, so the buffer is
++6.00) and a real P4 book of ``test_cluster_binding`` (cluster cap 100 USD; the five crypto coins
++are one cluster). The book's own isolated wallets are those of its builders, independent of the
++margin inputs (both SYNTHETIC: each binding reads only its own input). Expected prices are those
++written out by hand in ``test_liquidation_binding``:
++
++* long, wallet 100: 90.91; wallet 89 (a payment of 11): 92.03, 5.97 beyond the stop, restored to
++  98.03 at the mark 100.00 and closed at the mark 98.30 (98.03 is inside the gap floor there);
++* short, wallet 100: 108.91.
++
++Controls, each with the mutant that turns it RED (lesson 81): the funding golden without the
++recompute (M10-43), the long golden with the cluster binding dropped and with the liquidation
++facts dropped, the unknown goldens on a fail-open assembler that lets ``liquidation=None`` (or the
++placeholder cluster fields) stand in for missing data, and the end-to-end FUNDING event through
++the real ``PositionManager.handle`` without the recompute.
++"""
++
++import asyncio
++from collections.abc import Callable
++from dataclasses import fields, replace
++from decimal import Decimal
++from typing import Any, Final
++
++import pytest
++
++from tests.unit.position.support import (
++    ENTRY,
++    FILL_NS,
++    HOUR_NS,
++    QUANTITY,
++    STOP,
++    funding,
++    make_facts,
++    make_filters,
++    make_profile,
++    make_short,
++    make_state,
++    reading,
++)
++from tests.unit.position.test_cluster_binding import Leg, book_of, ranks
++from tests.unit.position.test_liquidation_binding import BUFFER, SHORT_STOP, TABLE
++from tests.unit.position.test_liquidation_binding import _inputs as margin_of
++from tests.unit.position.test_manager_runtime import _runtime, _trade
++from tests.unit.risk.book_support import LIMITS
++from tests.unit.risk.support import TRADE_ID
++from trader.positions.manager import EventKind, ExecutionAvailability, ManagementEvent
++from trader_domain import manage_facts
++from trader_domain.exchange_models import PositionDirection
++from trader_domain.manage_cluster import (
++    ClusterBinding,
++    ClusterUnknown,
++    ClusterUnknownReason,
++    bind_cluster,
++    member_key,
++)
++from trader_domain.manage_eval import decide_manage
++from trader_domain.manage_facts import (
++    CLUSTER_REASON,
++    LIQUIDATION_REASON,
++    BookInputs,
++    FactsUnknown,
++    FactsUnknownReason,
++    FundingAssembly,
++    MarketObservation,
++    NoMargin,
++    assemble_facts,
++    funding_recomputed,
++)
++from trader_domain.manage_liquidation import (
++    FundingRecompute,
++    MarginInputs,
++    after_funding,
++    liquidation_reading,
++    with_liquidation,
++)
++from trader_domain.manage_vocab import (
++    EvidenceKind,
++    ExitProfile,
++    LiquidationFacts,
++    ManageAction,
++    ManageFacts,
++    ManageReason,
++    Truth,
++)
++from trader_domain.risk_book import BookMetrics
++from trader_domain.risk_money import LiquidationStatus
++from trader_domain.venues import InstrumentKey
++
++D = Decimal
++LONG = PositionDirection.LONG
++SHORT = PositionDirection.SHORT
++NOW: Final = FILL_NS + HOUR_NS
++BTC_LONG: Final = Leg("BTC", QUANTITY, stop=STOP)
++"""The position in the book: risk 10 x 2.00 = 20 USD."""
++BTC_SHORT: Final = Leg("BTC", QUANTITY, side=SHORT, stop=SHORT_STOP)
++ETH_AT_1R: Final = Leg("ETH", D("2.000"), mark=D("105.00"))
++"""A second long of the cluster: risk 2 x 10.00 = 20 USD."""
++INSTRUMENT: Final = BTC_LONG.instrument
++FAR_FUNDING: Final = funding("0.0001", at_ns=NOW + 3 * HOUR_NS, following_ns=NOW + 11 * HOUR_NS)
++"""A funding time far outside the PM-6 lead window: funding itself closes nothing here."""
++
++Assemble = Callable[..., ManageFacts | FactsUnknown]
++
++
++def observation(**changes: Any) -> MarketObservation:
++    """The quiet evaluation of ``support.make_facts``: mark 100, ATR 1.5, spread 1 bp, cost 12
++    bps, no funding, no session, no shock, no working entry."""
++    base = MarketObservation(
++        now_ns=NOW,
++        mark=ENTRY,
++        atr=D("1.5"),
++        spread=D("0.0001"),
++        cost_rt=D("0.0012"),
++        bar_closed=True,
++        invalidation=(),
++        funding=None,
++        session_close_ns=None,
++        session_close_weekend=False,
++        btc_shock_down=False,
++        entry_working=False,
++    )
++    return replace(base, **changes)
++
++
++def book(
++    metrics: BookMetrics | None, legs: tuple[Leg, ...] = (), *, auto_reduce: bool = False
++) -> BookInputs:
++    return BookInputs(
++        metrics=metrics, limits=LIMITS, remaining_r=ranks(legs), auto_reduce=auto_reduce
++    )
++
++
++def book_with(*legs: Leg, auto_reduce: bool = False) -> BookInputs:
++    return book(book_of(legs), legs, auto_reduce=auto_reduce)
++
++
++def assemble(
++    *,
++    side: PositionDirection = LONG,
++    margin: MarginInputs | NoMargin | None = None,
++    inputs: BookInputs | None = None,
++    seen: MarketObservation | None = None,
++    subject: Assemble = assemble_facts,
++) -> ManageFacts | FactsUnknown:
++    """``subject`` for the standard position of ``side`` (wallet 100, the book holding it)."""
++    leg = BTC_LONG if side is LONG else BTC_SHORT
++    return subject(
++        seen or observation(),
++        instrument=INSTRUMENT,
++        side=side,
++        margin=margin_of(side) if margin is None else margin,
++        book=book_with(leg) if inputs is None else inputs,
++    )
++
++
++def _facts(result: ManageFacts | FactsUnknown) -> ManageFacts:
++    assert isinstance(result, ManageFacts), result
++    return result
++
++
++def _unknown(result: ManageFacts | FactsUnknown) -> FactsUnknown:
++    assert isinstance(result, FactsUnknown), result
++    return result
++
++
++def _profile(side: PositionDirection) -> ExitProfile:
++    return make_profile() if side is LONG else make_short()
++
++
++# --- goldens: every field from its own input -----------------------------------------------------
++
++
++def _golden_long_with_two_cluster_longs() -> None:
++    facts = _facts(assemble(inputs=book_with(BTC_LONG, ETH_AT_1R)))
++    assert facts == make_facts(
++        cluster_longs=2,
++        cluster_cap_drift=False,
++        cluster_reduce=None,
++        liquidation=LiquidationFacts(price=D("90.91"), buffer=BUFFER),
++    )
++
++
++def test_the_long_carries_phase_4s_price_and_the_books_cluster_facts() -> None:
++    _golden_long_with_two_cluster_longs()
++
++
++def test_mutant_dropped_cluster_binding_turns_the_long_golden_red(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.setattr(ClusterBinding, "manage_facts", lambda _self, base: base)
++    with pytest.raises(AssertionError):
++        _golden_long_with_two_cluster_longs()
++
++
++def test_mutant_dropped_liquidation_facts_turns_the_long_golden_red(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.setattr(manage_facts, "with_liquidation", lambda facts, _reading: facts)
++    with pytest.raises(AssertionError):
++        _golden_long_with_two_cluster_longs()
++
++
++def test_the_short_carries_its_own_price_and_no_cluster_long() -> None:
++    facts = _facts(assemble(side=SHORT))
++    assert facts == make_facts(
++        cluster_longs=0, liquidation=LiquidationFacts(price=D("108.91"), buffer=BUFFER)
++    )
++
++
++def test_every_market_field_is_the_observations() -> None:
++    """Each observed field reaches the facts unchanged (each value differs from the default)."""
++    seen = observation(
++        now_ns=NOW + 7,
++        mark=D("101.23"),
++        atr=D("2.5"),
++        spread=D("0.0003"),
++        cost_rt=D("0.002"),
++        bar_closed=False,
++        invalidation=(reading(Truth.TRUE, EvidenceKind.SAMPLE),),
++        funding=FAR_FUNDING,
++        session_close_ns=NOW + HOUR_NS,
++        session_close_weekend=True,
++        btc_shock_down=True,
++        entry_working=True,
++    )
++    facts = _facts(assemble(seen=seen))
++    for field in fields(MarketObservation):
++        assert getattr(facts, field.name) == getattr(seen, field.name), field.name
++
++
++def test_a_cap_drift_with_auto_reduce_gives_this_positions_share() -> None:
++    """BTC 20 + ETH 80 + SOL 10 = 110 USD against the cap 100: an excess of 10. BTC's remaining
++    R per unit of contribution (-0.5 / 20) is the worst, so it takes the whole excess: 10 / 20."""
++    legs = (
++        replace(BTC_LONG, remaining_r=D("-0.5")),
++        Leg("ETH", D("8.000"), mark=D("105.00"), remaining_r=D("0.4")),
++        Leg("SOL", D("2.000"), remaining_r=D("0.2")),
++    )
++    inputs = book_with(*legs, auto_reduce=True)
++    facts = _facts(assemble(inputs=inputs))
++    assert (facts.cluster_longs, facts.cluster_cap_drift, facts.cluster_reduce) == (
++        3,
++        True,
++        D("0.5"),
++    )
++    binding = bind_cluster(
++        inputs.metrics,
++        LIMITS,
++        instrument=INSTRUMENT,
++        side=LONG,
++        remaining_r=ranks(legs),
++        auto_reduce=True,
++    )
++    assert isinstance(binding, ClusterBinding)
++    assert facts == with_liquidation(
++        binding.manage_facts(make_facts()), liquidation_reading(margin_of())
++    )
++    without = _facts(assemble(inputs=book_with(*legs)))
++    assert (without.cluster_cap_drift, without.cluster_reduce) == (True, None)
++
++
++def test_a_position_without_margin_is_said_explicitly_and_has_no_liquidation() -> None:
++    facts = _facts(assemble(margin=NoMargin.CASH, inputs=book_with(BTC_LONG, ETH_AT_1R)))
++    assert facts == make_facts(cluster_longs=2, liquidation=None)
++
++
++# --- unknowns: no facts stand in for missing data ----------------------------------------------
++
++ONE_TIER: Final = TABLE.model_copy(update={"tiers": TABLE.tiers[:1]})
++
++UNKNOWN_ROWS: Final = [
++    # a wallet of the whole notional: a 1x long is never liquidated
++    (LONG, {"wallet": "1000"}, None, (FactsUnknownReason.LIQUIDATION_NONE,)),
++    # a short whose wallet has lost the whole notional: under maintenance at every price
++    (SHORT, {"wallet": "-1000"}, None, (FactsUnknownReason.LIQUIDATION_IMMEDIATE,)),
++    # 600 units are 60 000, at the cap of a one-tier table: no tier
++    (
++        LONG,
++        {"wallet": "6000", "quantity": D("600.000"), "table": ONE_TIER},
++        None,
++        (FactsUnknownReason.LIQUIDATION_CALC_FAILURE,),
++    ),
++    (LONG, {}, "no book", (FactsUnknownReason.CLUSTER_BOOK_UNAVAILABLE,)),
++    (LONG, {}, "no position", (FactsUnknownReason.CLUSTER_POSITION_NOT_IN_BOOK,)),
++    (LONG, {}, "no cluster", (FactsUnknownReason.CLUSTER_NOT_IN_BOOK,)),
++    (
++        LONG,
++        {"wallet": "1000"},
++        "no book",
++        (FactsUnknownReason.LIQUIDATION_NONE, FactsUnknownReason.CLUSTER_BOOK_UNAVAILABLE),
++    ),
++]
++
++
++def _book_case(case: str | None, side: PositionDirection) -> BookInputs:
++    leg = BTC_LONG if side is LONG else BTC_SHORT
++    if case is None:
++        return book_with(leg)
++    if case == "no book":
++        return book(None, (leg,))
++    if case == "no position":
++        return book_with(ETH_AT_1R)
++    assert case == "no cluster"
++    metrics = book_of((leg,))
++    return book(replace(metrics, clusters={"XAU": D(1)}), (leg,))
++
++
++def _golden_unknown(
++    subject: Assemble,
++    side: PositionDirection,
++    margin: dict[str, Any],
++    case: str | None,
++    reasons: tuple[FactsUnknownReason, ...],
++) -> None:
++    inputs = margin_of(side, **margin)
++    result = _unknown(
++        assemble(side=side, margin=inputs, inputs=_book_case(case, side), subject=subject)
++    )
++    assert result.reasons == reasons
++    assert result.liquidation == liquidation_reading(inputs)
++    assert result.immediate is (FactsUnknownReason.LIQUIDATION_IMMEDIATE in reasons)
++    if any(reason in CLUSTER_REASON.values() for reason in reasons):
++        assert isinstance(result.cluster, ClusterUnknown)
++    else:
++        assert isinstance(result.cluster, ClusterBinding)
++
++
++def _fail_open(
++    seen: MarketObservation,
++    *,
++    instrument: InstrumentKey,
++    side: PositionDirection,
++    margin: MarginInputs | NoMargin,
++    book: BookInputs,
++) -> ManageFacts | FactsUnknown:
++    """The mutant: a missing reading or cluster leaves the placeholder fields (``liquidation``
++    None, no cluster long) standing in for what is not known."""
++    facts = make_facts(**{field.name: getattr(seen, field.name) for field in fields(seen)})
++    facts = replace(facts, cluster_longs=0)
++    cluster = bind_cluster(
++        book.metrics,
++        book.limits,
++        instrument=instrument,
++        side=side,
++        remaining_r=book.remaining_r,
++        auto_reduce=book.auto_reduce,
++    )
++    if isinstance(cluster, ClusterBinding):
++        facts = cluster.manage_facts(facts)
++    if isinstance(margin, MarginInputs):
++        facts = with_liquidation(facts, liquidation_reading(margin))
++    return facts
++
++
++@pytest.mark.parametrize(("side", "margin", "case", "reasons"), UNKNOWN_ROWS)
++def test_what_is_not_known_is_an_explicit_unknown(
++    side: PositionDirection,
++    margin: dict[str, Any],
++    case: str | None,
++    reasons: tuple[FactsUnknownReason, ...],
++) -> None:
++    _golden_unknown(assemble_facts, side, margin, case, reasons)
++
++
++@pytest.mark.parametrize(("side", "margin", "case", "reasons"), UNKNOWN_ROWS)
++def test_mutant_fail_open_assembly_turns_the_unknown_goldens_red(
++    side: PositionDirection,
++    margin: dict[str, Any],
++    case: str | None,
++    reasons: tuple[FactsUnknownReason, ...],
++) -> None:
++    with pytest.raises(AssertionError):
++        _golden_unknown(_fail_open, side, margin, case, reasons)
++
++
++def test_the_reason_tables_cover_every_status_and_cluster_reason_once() -> None:
++    assert set(LIQUIDATION_REASON) == set(LiquidationStatus) - {LiquidationStatus.PRICE}
++    assert set(CLUSTER_REASON) == set(ClusterUnknownReason)
++    values = [*LIQUIDATION_REASON.values(), *CLUSTER_REASON.values()]
++    assert sorted(values) == sorted(FactsUnknownReason)
++
++
++def test_an_unknown_without_a_cluster_problem_still_carries_the_binding() -> None:
++    result = _unknown(assemble(margin=margin_of(wallet="1000")))
++    assert isinstance(result.cluster, ClusterBinding)
++    assert result.cluster.cluster_longs == 1
++    no_margin = _unknown(assemble(margin=NoMargin.CASH, inputs=book(None, (BTC_LONG,))))
++    assert no_margin.reasons == (FactsUnknownReason.CLUSTER_BOOK_UNAVAILABLE,)
++    assert no_margin.liquidation is None
++    assert not no_margin.immediate
++
++
++# --- the recompute after funding (M10-43) ------------------------------------------------------
++
++
++def _stale(inputs: MarginInputs, *, wallet_delta: Decimal) -> FundingRecompute:
++    """The M10-43 mutant: the wallet is settled but the reading of before the settlement stays."""
++    return FundingRecompute(
++        inputs=after_funding(inputs, wallet_delta=wallet_delta),
++        reading=liquidation_reading(inputs),
++    )
++
++
++FUNDING_ROWS: Final = [
++    (LONG, "100.00", ManageAction.TIGHTEN_STOP, D("98.03")),
++    (LONG, "98.30", ManageAction.CLOSE, D("10.000")),
++]
++
++
++def _golden_funding(mark: str, action: ManageAction, level: Decimal) -> None:
++    """Before the payment PM-1 holds; after a payment of 11 the assembled facts carry 92.03 and
++    the decision at ``mark`` is ``action`` at ``level``."""
++    profile = make_profile()
++    seen = observation(mark=D(mark), funding=FAR_FUNDING)
++    before = _facts(assemble(seen=seen))
++    assert decide_manage(profile, make_state(profile), before, make_filters()).is_hold
++    settled = funding_recomputed(
++        seen,
++        instrument=INSTRUMENT,
++        side=LONG,
++        margin=margin_of(),
++        wallet_delta=D(-11),
++        book=book_with(BTC_LONG),
++    )
++    assert settled.inputs == margin_of(wallet="89")
++    facts = _facts(settled.facts)
++    assert facts.liquidation == LiquidationFacts(price=D("92.03"), buffer=BUFFER)
++    assert facts == replace(before, liquidation=facts.liquidation)
++    decision = decide_manage(profile, make_state(profile), facts, make_filters())
++    assert len(decision.steps) == 1, decision.steps
++    step = decision.steps[0]
++    assert (step.action, step.reason) == (action, ManageReason.LIQUIDATION_BUFFER)
++    assert (step.stop if step.stop is not None else step.quantity) == level
++
++
++@pytest.mark.parametrize(("side", "mark", "action", "level"), FUNDING_ROWS)
++def test_a_funding_payment_recomputes_the_facts_and_tightens_or_closes(
++    side: PositionDirection, mark: str, action: ManageAction, level: Decimal
++) -> None:
++    del side
++    _golden_funding(mark, action, level)
++
++
++@pytest.mark.parametrize(("side", "mark", "action", "level"), FUNDING_ROWS)
++def test_mutant_m10_43_skipped_recompute_turns_the_funding_golden_red(
++    monkeypatch: pytest.MonkeyPatch,
++    side: PositionDirection,
++    mark: str,
++    action: ManageAction,
++    level: Decimal,
++) -> None:
++    del side
++    monkeypatch.setattr(manage_facts, "liquidation_after_funding", _stale)
++    with pytest.raises(AssertionError):
++        _golden_funding(mark, action, level)
++
++
++def test_a_zero_settlement_assembles_what_assembly_does_and_keeps_the_inputs() -> None:
++    settled = funding_recomputed(
++        observation(),
++        instrument=INSTRUMENT,
++        side=LONG,
++        margin=margin_of(),
++        wallet_delta=D(0),
++        book=book_with(BTC_LONG),
++    )
++    assert settled == FundingAssembly(inputs=margin_of(), facts=assemble())
++
++
++def test_a_settlement_into_no_price_is_an_unknown_with_the_settled_inputs() -> None:
++    """A long whose wallet reaches the whole notional after a funding credit is never liquidated:
++    the result is the unknown, and the settled wallet is still the one in force."""
++    settled = funding_recomputed(
++        observation(),
++        instrument=INSTRUMENT,
++        side=LONG,
++        margin=margin_of(),
++        wallet_delta=D(900),
++        book=book_with(BTC_LONG),
++    )
++    assert settled.inputs.isolated_wallet == D(1000)
++    assert _unknown(settled.facts).reasons == (FactsUnknownReason.LIQUIDATION_NONE,)
++
++
++# --- end to end: a FUNDING event through the real PositionManager.handle ----------------------
++
++
++def _funding_event(facts: ManageFacts) -> ManagementEvent:
++    return ManagementEvent(
++        trade_ref=TRADE_ID,
++        sequence=0,
++        event_ref="funding:0",
++        kind=EventKind.FUNDING,
++        expected_state_ver=0,
++        facts=facts,
++        availability=ExecutionAvailability.ACTIVE,
++    )
++
++
++def _golden_manager_funding(mark: str, action: ManageAction, level: Decimal) -> None:
++    """The assembled FUNDING event, handed to the real manager with the in-memory journal, risk
++    and execution doubles of ``test_manager_runtime``, dispatches exactly ``action``; the same
++    event before the payment dispatches nothing."""
++
++    async def scenario() -> None:
++        seen = observation(mark=D(mark), funding=FAR_FUNDING)
++        manager, _, risk, execution, journal = _runtime()
++        await manager.open(_trade())
++        held = await manager.handle(_funding_event(_facts(assemble(seen=seen))))
++        assert held.decision is not None
++        assert held.decision.steps == ()
++        assert not execution.calls
++        assert not risk.calls
++
++        manager, _, _, execution, journal = _runtime()
++        await manager.open(_trade())
++        settled = funding_recomputed(
++            seen,
++            instrument=INSTRUMENT,
++            side=LONG,
++            margin=margin_of(),
++            wallet_delta=D(-11),
++            book=book_with(BTC_LONG),
++        )
++        record = await manager.handle(_funding_event(_facts(settled.facts)))
++        assert journal.rows[TRADE_ID] == record
++        assert record.decision is not None
++        assert [(s.action, s.reason) for s in record.decision.steps] == [
++            (action, ManageReason.LIQUIDATION_BUFFER)
++        ]
++        assert len(execution.calls) == 1
++        sent = execution.calls[0].step
++        assert (sent.action, sent.reason) == (action, ManageReason.LIQUIDATION_BUFFER)
++        assert (sent.stop if sent.stop is not None else sent.quantity) == level
++
++    asyncio.run(scenario())
++
++
++@pytest.mark.parametrize(("side", "mark", "action", "level"), FUNDING_ROWS)
++def test_an_assembled_funding_event_tightens_or_closes_through_the_manager(
++    side: PositionDirection, mark: str, action: ManageAction, level: Decimal
++) -> None:
++    del side
++    _golden_manager_funding(mark, action, level)
++
++
++@pytest.mark.parametrize(("side", "mark", "action", "level"), FUNDING_ROWS)
++def test_mutant_m10_43_skipped_recompute_turns_the_manager_golden_red(
++    monkeypatch: pytest.MonkeyPatch,
++    side: PositionDirection,
++    mark: str,
++    action: ManageAction,
++    level: Decimal,
++) -> None:
++    del side
++    monkeypatch.setattr(manage_facts, "liquidation_after_funding", _stale)
++    with pytest.raises(AssertionError):
++        _golden_manager_funding(mark, action, level)
++
++
++# --- refusals ----------------------------------------------------------------------------------
++
++
++def test_the_margin_the_side_and_the_instrument_name_one_position() -> None:
++    assert isinstance(assemble(), ManageFacts)  # the valid request, before each single change
++    with pytest.raises(ValueError, match="the margin inputs belong to the other side"):
++        assemble(side=LONG, margin=margin_of(SHORT))
++    other = TABLE.model_copy(update={"symbol": "ETHUSDT"})
++    with pytest.raises(ValueError, match="the bracket table belongs to another instrument"):
++        assemble(margin=margin_of(table=other))
++    with pytest.raises(TypeError, match="MarginInputs or an explicit NoMargin"):
++        assemble_facts(
++            observation(),
++            instrument=INSTRUMENT,
++            side=LONG,
++            margin=None,  # type: ignore[arg-type]
++            book=book_with(BTC_LONG),
++        )
++    with pytest.raises(ValueError, match="a position is LONG or SHORT"):
++        assemble_facts(
++            observation(),
++            instrument=INSTRUMENT,
++            side=PositionDirection.FLAT,
++            margin=NoMargin.CASH,
++            book=book_with(BTC_LONG),
++        )
++    with pytest.raises(TypeError, match="InstrumentKey"):
++        assemble_facts(
++            observation(),
++            instrument=INSTRUMENT.text,  # type: ignore[arg-type]
++            side=LONG,
++            margin=margin_of(),
++            book=book_with(BTC_LONG),
++        )
++    with pytest.raises(TypeError, match="the book inputs are BookInputs"):
++        assemble(inputs=book_with(BTC_LONG).metrics)  # type: ignore[arg-type]
++
++
++def test_a_funding_settlement_needs_an_isolated_wallet_and_a_finite_change() -> None:
++    valid: dict[str, Any] = {
++        "instrument": INSTRUMENT,
++        "side": LONG,
++        "margin": margin_of(),
++        "wallet_delta": D(-1),
++        "book": book_with(BTC_LONG),
++    }
++    assert isinstance(funding_recomputed(observation(), **valid), FundingAssembly)
++    with pytest.raises(TypeError, match="moves the isolated wallet of MarginInputs"):
++        funding_recomputed(observation(), **(valid | {"margin": NoMargin.CASH}))
++    with pytest.raises(ValueError, match="the wallet change must be a finite Decimal"):
++        funding_recomputed(observation(), **(valid | {"wallet_delta": D("NaN")}))
++
++
++def test_book_inputs_and_unknowns_are_checked() -> None:
++    inputs = book_with(BTC_LONG)
++    assert inputs.remaining_r == {member_key(INSTRUMENT, LONG): D(0)}
++    with pytest.raises(TypeError):
++        inputs.remaining_r[member_key(INSTRUMENT, LONG)] = D(1)  # type: ignore[index]
++    with pytest.raises(TypeError, match="auto_reduce is a bool"):
++        replace(inputs, auto_reduce=1)  # type: ignore[arg-type]
++    with pytest.raises(TypeError, match="P4 RiskLimitSet"):
++        replace(inputs, limits=None)  # type: ignore[arg-type]
++    with pytest.raises(TypeError, match="P4 BookMetrics or None"):
++        replace(inputs, metrics={})  # type: ignore[arg-type]
++    with pytest.raises(TypeError, match="a mapping by member key"):
++        replace(inputs, remaining_r=())  # type: ignore[arg-type]
++    binding = ClusterUnknown(ClusterUnknownReason.BOOK_UNAVAILABLE)
++    with pytest.raises(ValueError, match="at least one reason"):
++        FactsUnknown(reasons=(), liquidation=None, cluster=binding)
++    with pytest.raises(ValueError, match="unique and in FactsUnknownReason order"):
++        FactsUnknown(
++            reasons=(
++                FactsUnknownReason.CLUSTER_BOOK_UNAVAILABLE,
++                FactsUnknownReason.LIQUIDATION_NONE,
++            ),
++            liquidation=None,
++            cluster=binding,
++        )
++    with pytest.raises(TypeError, match="a FactsUnknownReason"):
++        FactsUnknown(
++            reasons=("LIQUIDATION_NONE",),  # type: ignore[arg-type]
++            liquidation=None,
++            cluster=binding,
++        )
++    with pytest.raises(ValueError, match="the mark must be above zero"):
++        assemble(seen=observation(mark=D(0)))
+diff --git a/tests/unit/position/test_position_properties_bound.py b/tests/unit/position/test_position_properties_bound.py
+new file mode 100644
+index 000000000..74eccc7ac
+--- /dev/null
++++ b/tests/unit/position/test_position_properties_bound.py
+@@ -0,0 +1,260 @@
++"""PROPERTY FILE 3, bound part: PP-1 "after funding" with Phase 4's real liquidation function.
++
++PP-1 (plan OP15: "the stop never lies beyond liquidation with the buffer, after entry, partials,
++funding and bracket changes") is checked here on the facts ``manage_facts.funding_recomputed``
++assembles, against a truth computed independently by this test: Phase 4's
++``risk_money.liquidation_price`` called directly on the settled wallet (wallet + the measured
++change). After any funding settlement of an isolated position:
++
++* a price exists exactly when the assembler gives facts, and those facts carry that price and the
++  B stop distances of the entry stop; otherwise the result is the unknown with the status's
++  reason, and the settled margin inputs are the ones in force either way;
++* the stop in force after the decision lies beyond the TRUE liquidation price by the buffer, or
++  the decision closes and no admissible restore exists (the oracle's restore, gap floor and
++  admissibility, as in ``test_position_properties``).
++
++Inputs are built by construction (nothing is filtered): a long or short of 1 to 1,000 units on
++the SYNTHETIC two-tier USD-M table of ``test_liquidation_binding`` (a notional beyond its last cap
++is Phase 4's CALC_FAILURE), any wallet from 1/1000 to 1.1 of the notional, a payment of up to 1.2
++of it or a credit of up to 0.3 (a short that pays its whole notional is IMMEDIATE), B in
++{1.5, 2, 3}, and a mark strictly on the profit side of both the entry stop and the true
++liquidation price. The book of the cluster
++binding is one real P4 book holding the position's side (its facts are not the subject here).
++The control: the same check on a known case is RED with the M10-43 mutant (no recompute).
++"""
++
++from dataclasses import dataclass
++from decimal import Decimal
++from fractions import Fraction
++from typing import Final
++
++import pytest
++from hypothesis import currently_in_test_context, event, given
++from hypothesis import strategies as st
++
++from tests.unit.position import oracle
++from tests.unit.position.support import (
++    FILL_NS,
++    HOUR_NS,
++    TICK,
++    make_filters,
++    make_profile,
++    make_state,
++)
++from tests.unit.position.test_cluster_binding import Leg, book_of, ranks
++from tests.unit.position.test_liquidation_binding import TABLE
++from tests.unit.risk.book_support import LIMITS
++from trader_domain import manage_facts
++from trader_domain.exchange_models import PositionDirection
++from trader_domain.manage_eval import decide_manage, stop_beyond_liquidation
++from trader_domain.manage_facts import (
++    BookInputs,
++    FactsUnknown,
++    FactsUnknownReason,
++    MarketObservation,
++    funding_recomputed,
++)
++from trader_domain.manage_liquidation import (
++    FundingRecompute,
++    MarginInputs,
++    after_funding,
++    liquidation_reading,
++)
++from trader_domain.manage_vocab import LiquidationFacts, ManageAction, ManageFacts
++from trader_domain.risk_money import LiquidationEstimate, LiquidationStatus, liquidation_price
++from trader_domain.venues import MarginModel
++
++D = Decimal
++LONG = PositionDirection.LONG
++SHORT = PositionDirection.SHORT
++STEP: Final = D("0.001")
++RATIOS: Final = (D("1.5"), D(2), D(3))
++BOOKS: Final = {
++    side: BookInputs(
++        metrics=book_of((leg,)), limits=LIMITS, remaining_r=ranks((leg,)), auto_reduce=False
++    )
++    for side, leg in (
++        (LONG, Leg("BTC", D("10.000"), stop=D("98.00"))),
++        (SHORT, Leg("BTC", D("10.000"), side=SHORT, stop=D("102.00"))),
++    )
++}
++INSTRUMENT: Final = Leg("BTC", D(1)).instrument
++STATUS_REASON: Final = {
++    LiquidationStatus.NONE: FactsUnknownReason.LIQUIDATION_NONE,
++    LiquidationStatus.IMMEDIATE: FactsUnknownReason.LIQUIDATION_IMMEDIATE,
++    LiquidationStatus.CALC_FAILURE: FactsUnknownReason.LIQUIDATION_CALC_FAILURE,
++}
++"""Written out here (not read from the module) so a remapped reason is RED."""
++
++
++@dataclass(frozen=True, slots=True)
++class Case:
++    """One settlement: the margin inputs before it, the measured wallet change and the mark."""
++
++    margin: MarginInputs
++    delta: Decimal
++    mark: Decimal
++
++
++def _price(ticks: int) -> Decimal:
++    return D(ticks) * TICK
++
++
++def true_estimate(margin: MarginInputs, delta: Decimal) -> LiquidationEstimate:
++    """Phase 4's function on the settled wallet, called by the test itself."""
++    return liquidation_price(
++        margin.table,
++        model=margin.model,
++        side=margin.side,
++        quantity=margin.quantity,
++        entry_price=margin.entry_price,
++        wallet=margin.isolated_wallet + delta,
++        contract_size=None,
++        contract_value=None,
++        tick=margin.tick,
++        cross=None,
++        venue_terms=None,
++    )
++
++
++@st.composite
++def cases(draw: st.DrawFn) -> Case:
++    long = draw(st.booleans())
++    sign = 1 if long else -1
++    entry_ticks = draw(st.integers(5_000, 40_000))
++    risk_ticks = draw(st.integers(10, entry_ticks // 20))
++    stop_ticks = entry_ticks - sign * risk_ticks
++    quantity = D(draw(st.integers(1_000, 1_000_000))) * STEP
++    notional = quantity * _price(entry_ticks)
++    wallet = notional * D(draw(st.integers(1, 1_100))) / 1_000
++    delta = notional * D(draw(st.integers(-1_200, 300))) / 1_000
++    margin = MarginInputs(
++        table=TABLE,
++        model=MarginModel.BINANCE_USDM,
++        side=LONG if long else SHORT,
++        quantity=quantity,
++        entry_price=_price(entry_ticks),
++        isolated_wallet=wallet,
++        contract_size=None,
++        contract_value=None,
++        tick=TICK,
++        venue_terms=None,
++        entry_stop=_price(stop_ticks),
++        buffer_ratio=draw(st.sampled_from(RATIOS)),
++    )
++    # the mark: strictly on the profit side of the entry stop and of the true liquidation price
++    base = stop_ticks
++    truth = true_estimate(margin, delta).price
++    if truth is not None:
++        lp_ticks = int(truth / TICK)
++        base = max(base, lp_ticks) if long else min(base, lp_ticks)
++    reach = 8 * risk_ticks if long else min(8 * risk_ticks, base - 1)
++    mark_ticks = base + sign * draw(st.integers(1, reach))
++    return Case(margin=margin, delta=delta, mark=_price(mark_ticks))
++
++
++def _label(name: str) -> None:
++    """A Hypothesis statistics label of the branch taken (shown with --hypothesis-show-statistics),
++    so the run proves every branch is reached; nothing outside a Hypothesis test."""
++    if currently_in_test_context():
++        event(name)
++
++
++def _observation(mark: Decimal) -> MarketObservation:
++    return MarketObservation(
++        now_ns=FILL_NS + HOUR_NS,
++        mark=mark,
++        atr=D("1.5"),
++        spread=D("0.0001"),
++        cost_rt=D("0.0012"),
++        bar_closed=True,
++        invalidation=(),
++        funding=None,
++        session_close_ns=None,
++        session_close_weekend=False,
++        btc_shock_down=False,
++        entry_working=False,
++    )
++
++
++def check_pp1_after_funding(case: Case) -> None:
++    margin = case.margin
++    assembly = funding_recomputed(
++        _observation(case.mark),
++        instrument=INSTRUMENT,
++        side=margin.side,
++        margin=margin,
++        wallet_delta=case.delta,
++        book=BOOKS[margin.side],
++    )
++    assert assembly.inputs.isolated_wallet == margin.isolated_wallet + case.delta
++    truth = true_estimate(margin, case.delta)
++    if truth.price is None:
++        assert isinstance(assembly.facts, FactsUnknown)
++        assert assembly.facts.reasons == (STATUS_REASON[truth.status],)
++        _label(f"unknown {truth.status.value}")
++        return
++    facts = assembly.facts
++    assert isinstance(facts, ManageFacts), facts
++    distance = abs(margin.entry_price - margin.entry_stop)
++    buffer = margin.buffer_ratio * distance
++    assert facts.liquidation == LiquidationFacts(price=truth.price, buffer=buffer)
++    profile = make_profile(
++        side=margin.side,
++        entry_price=margin.entry_price,
++        stop=margin.entry_stop,
++        quantity=margin.quantity,
++    )
++    decision = decide_manage(profile, make_state(profile), facts, make_filters())
++    long = margin.side is LONG
++    if stop_beyond_liquidation(margin.side, decision.stop_after, truth.price, buffer):
++        _label("beyond, restored" if decision.stop_after != margin.entry_stop else "beyond")
++        return
++    _label("inside, closed")
++    assert ManageAction.CLOSE in decision.action_set()
++    restore = oracle.restore(Fraction(truth.price), Fraction(buffer), Fraction(TICK), long=long)
++    mark = Fraction(case.mark)
++    floor = oracle.gap_floor(mark, Fraction(facts.atr), Fraction(facts.spread))
++    assert restore <= 0 or not oracle.admissible(restore, mark, floor, long=long)
++
++
++@given(cases())
++def test_pp1_after_funding_the_stop_keeps_the_buffer_of_the_true_liquidation(case: Case) -> None:
++    check_pp1_after_funding(case)
++
++
++KNOWN: Final = Case(
++    margin=MarginInputs(
++        table=TABLE,
++        model=MarginModel.BINANCE_USDM,
++        side=LONG,
++        quantity=D("10.000"),
++        entry_price=D("100.00"),
++        isolated_wallet=D(100),
++        contract_size=None,
++        contract_value=None,
++        tick=TICK,
++        venue_terms=None,
++        entry_stop=D("98.00"),
++        buffer_ratio=D(3),
++    ),
++    delta=D(-11),
++    mark=D("100.00"),
++)
++"""The long of ``test_liquidation_binding``: 90.91 before, 92.03 after a payment of 11."""
++
++
++def _stale(inputs: MarginInputs, *, wallet_delta: Decimal) -> FundingRecompute:
++    return FundingRecompute(
++        inputs=after_funding(inputs, wallet_delta=wallet_delta),
++        reading=liquidation_reading(inputs),
++    )
++
++
++def test_the_known_case_holds_and_the_m10_43_mutant_turns_it_red(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    check_pp1_after_funding(KNOWN)
++    monkeypatch.setattr(manage_facts, "liquidation_after_funding", _stale)
++    with pytest.raises(AssertionError):
++        check_pp1_after_funding(KNOWN)
+-- 
+2.56.0.windows.3
+
+
+From 1487cb8ab84d414ecd96653d483846fdb796b3c0 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 19:03:54 +0300
+Subject: [PATCH 5/7] manage_facts: refuse every margin but MarginInputs
+ (remove the NoMargin fail-open)
+
+Measured cause (review MAJOR): _check_position returned early for NoMargin.CASH without
+reading instrument.segment, and _assemble then returned cluster.manage_facts(base) with
+liquidation=None. Every ContractVenue member (USD_M, COIN_M, BYBIT_LINEAR, OKX_SWAP,
+KRAKEN_PF; contract_family.py:110-114) is a futures/perpetual segment, so no position an
+InstrumentKey names is without a venue liquidation. The old golden
+test_a_position_without_margin_is_said_explicitly_and_has_no_liquidation produced
+ManageFacts(liquidation=None) for BTCUSDT USD-M. That is the fail-open the slice forbids.
+
+Change:
+- NoMargin removed. assemble_facts and funding_recomputed accept only MarginInputs; any other
+  margin (None, "CASH", a bare wallet) raises TypeError. _assemble always gets a reading, and
+  FactsUnknown.liquidation is a required LiquidationReading (type checked). FactsUnknown is
+  now the only result without liquidation facts.
+- Tests: the CASH golden is replaced by a refusal control that starts from the valid request
+  (3 non-MarginInputs margins). Its mutant _cash_open, the removed NoMargin path, turns it RED
+  (DID NOT RAISE). A derivatives-segment pin on ContractVenue has a SPOT mutant. The
+  no-book unknown now carries the real reading. FactsUnknown refuses liquidation=None, with
+  the valid unknown checked first.
+
+Host (Windows, import origin inside the worktree): test_facts_assembly,
+test_position_properties_bound, test_liquidation_binding, test_cluster_binding,
+test_manager_runtime: 166 passed in 52.03s; test_position_properties: 9 passed in 12.51s.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/manage_facts.py          |  69 ++++++------
+ tests/unit/position/test_facts_assembly.py | 125 +++++++++++++++++----
+ 2 files changed, 142 insertions(+), 52 deletions(-)
+
+diff --git a/src/trader_domain/manage_facts.py b/src/trader_domain/manage_facts.py
+index 737f058b2..7ebc59121 100644
+--- a/src/trader_domain/manage_facts.py
++++ b/src/trader_domain/manage_facts.py
+@@ -29,8 +29,11 @@ Fail closed (each only withholds facts, none adds an action):
+   NO ``ManageFacts``: ``liquidation=None`` never stands in for a liquidation that is not known.
+   The reading travels with the result, so the caller of an IMMEDIATE reading sees it
+   (``FactsUnknown.immediate``) and acts on it itself (``manage_liquidation`` docstring).
+-* A position without a venue liquidation is said explicitly (``NoMargin.CASH``); ``None`` is no
+-  margin argument.
++* Every position is a derivatives position with a venue liquidation: each ``ContractVenue``
++  segment an ``InstrumentKey`` can name (USD-M, COIN-M, Bybit linear, OKX swap, Kraken PF) is a
++  futures or perpetual segment. Its margin is ``MarginInputs``, always; nothing else (``None``, a
++  "cash" marker) is accepted, so no caller lacking the margin inputs gets facts without
++  liquidation. The ``FactsUnknown`` above is the only result that has no liquidation facts.
+ * The margin inputs, the side and the instrument must name one position: a side that is not the
+   margin's, or a bracket table of another symbol or segment, raises.
+ 
+@@ -76,13 +79,6 @@ from trader_domain.risk_money import LiquidationStatus
+ from trader_domain.venues import InstrumentKey
+ 
+ 
+-class NoMargin(StrEnum):
+-    """A position that has no venue liquidation price, said explicitly (never ``None``)."""
+-
+-    CASH = "CASH"
+-    """A spot/cash holding without borrowed funds: nothing liquidates it."""
+-
+-
+ class FactsUnknownReason(StrEnum):
+     """Why no ``ManageFacts`` can be assembled for a position, in report order."""
+ 
+@@ -172,15 +168,15 @@ class FactsUnknown:
+     """The explicit no-fact result: no ``ManageFacts`` exists for the position.
+ 
+     ``reasons`` names every missing input, in ``FactsUnknownReason`` order, at least one;
+-    ``liquidation`` is the reading made (``None`` for a ``NoMargin`` position) and ``cluster`` the
+-    cluster result (a ``ClusterUnknown`` or the binding that was read)."""
++    ``liquidation`` is the Phase 4 reading made (always one: every position has margin inputs)
++    and ``cluster`` the cluster result (a ``ClusterUnknown`` or the binding that was read)."""
+ 
+     reasons: tuple[FactsUnknownReason, ...]
+-    liquidation: LiquidationReading | None
++    liquidation: LiquidationReading
+     cluster: ClusterBinding | ClusterUnknown
+ 
+     def __post_init__(self) -> None:
+-        """At least one known reason, each once, in order."""
++        """At least one known reason, each once, in order; the reading that was made."""
+         reasons: object = self.reasons
+         if not isinstance(reasons, tuple) or not reasons:
+             raise ValueError("an unknown result names at least one reason")
+@@ -189,12 +185,15 @@ class FactsUnknown:
+                 raise TypeError("a reason is a FactsUnknownReason")
+         if list(self.reasons) != sorted(set(self.reasons), key=_ORDER.index):
+             raise ValueError("the reasons are unique and in FactsUnknownReason order")
++        liquidation: object = self.liquidation
++        if not isinstance(liquidation, LiquidationReading):
++            raise TypeError("an unknown result carries the LiquidationReading that was made")
+ 
+     @property
+     def immediate(self) -> bool:
+         """True when Phase 4 found the position under maintenance at every price: the caller acts
+         on this itself (no PM-1 facts exist for it)."""
+-        return self.liquidation is not None and self.liquidation.immediate
++        return self.liquidation.immediate
+ 
+ 
+ @dataclass(frozen=True, slots=True, kw_only=True)
+@@ -207,16 +206,18 @@ class FundingAssembly:
+ 
+ 
+ def _check_position(
+-    instrument: InstrumentKey, side: PositionDirection, margin: MarginInputs | NoMargin
++    instrument: InstrumentKey, side: PositionDirection, margin: MarginInputs
+ ) -> None:
+     if not isinstance(instrument, InstrumentKey):
+         raise TypeError("a position is named by an InstrumentKey")
+     if side not in (PositionDirection.LONG, PositionDirection.SHORT):
+         raise ValueError("a position is LONG or SHORT")
+-    if isinstance(margin, NoMargin):
+-        return
+-    if not isinstance(margin, MarginInputs):
+-        raise TypeError("the margin is MarginInputs or an explicit NoMargin")
++    margin_object: object = margin
++    if not isinstance(margin_object, MarginInputs):
++        raise TypeError(
++            "every position is a derivatives position with a venue liquidation: its margin is"
++            " MarginInputs"
++        )
+     if margin.side is not side:
+         raise ValueError("the margin inputs belong to the other side")
+     if margin.table.symbol != instrument.symbol or margin.table.venue is not instrument.segment:
+@@ -252,11 +253,11 @@ def _assemble(
+     *,
+     instrument: InstrumentKey,
+     side: PositionDirection,
+-    reading: LiquidationReading | None,
++    reading: LiquidationReading,
+     book: BookInputs,
+ ) -> ManageFacts | FactsUnknown:
+-    """The facts of ``reading`` (``None``: a ``NoMargin`` position) and the cluster binding of
+-    ``book``, or the unknown naming what is missing."""
++    """The facts of ``reading`` and the cluster binding of ``book``, or the unknown naming what
++    is missing."""
+     if not isinstance(book, BookInputs):
+         raise TypeError("the book inputs are BookInputs")
+     base = _base(observation)
+@@ -268,16 +269,14 @@ def _assemble(
+         remaining_r=book.remaining_r,
+         auto_reduce=book.auto_reduce,
+     )
+-    no_price = reading is not None and reading.facts is None
+-    if no_price or isinstance(cluster, ClusterUnknown):
++    if reading.facts is None or isinstance(cluster, ClusterUnknown):
+         reasons: list[FactsUnknownReason] = []
+-        if reading is not None and reading.facts is None:
++        if reading.facts is None:
+             reasons.append(LIQUIDATION_REASON[reading.estimate.status])
+         if isinstance(cluster, ClusterUnknown):
+             reasons.append(CLUSTER_REASON[cluster.reason])
+         return FactsUnknown(reasons=tuple(reasons), liquidation=reading, cluster=cluster)
+-    facts = cluster.manage_facts(base)
+-    return facts if reading is None else with_liquidation(facts, reading)
++    return with_liquidation(cluster.manage_facts(base), reading)
+ 
+ 
+ def assemble_facts(
+@@ -285,7 +284,7 @@ def assemble_facts(
+     *,
+     instrument: InstrumentKey,
+     side: PositionDirection,
+-    margin: MarginInputs | NoMargin,
++    margin: MarginInputs,
+     book: BookInputs,
+ ) -> ManageFacts | FactsUnknown:
+     """One evaluation's facts of the open position ``instrument`` / ``side``: the observation,
+@@ -293,13 +292,19 @@ def assemble_facts(
+     a ``FactsUnknown`` when either binding has no facts.
+ 
+     Raises:
+-        TypeError: an argument of the wrong type (``None`` as the margin included).
++        TypeError: an argument of the wrong type (a margin that is not ``MarginInputs``, ``None``
++            included: no position is without a venue liquidation).
+         ValueError: the margin inputs name another side or instrument; a field ``ManageFacts`` or
+             Phase 4 refuses.
+     """
+     _check_position(instrument, side, margin)
+-    reading = None if isinstance(margin, NoMargin) else liquidation_reading(margin)
+-    return _assemble(observation, instrument=instrument, side=side, reading=reading, book=book)
++    return _assemble(
++        observation,
++        instrument=instrument,
++        side=side,
++        reading=liquidation_reading(margin),
++        book=book,
++    )
+ 
+ 
+ def funding_recomputed(
+@@ -316,7 +321,7 @@ def funding_recomputed(
+     wallet, with the settled margin inputs the caller keeps from now on.
+ 
+     Raises:
+-        TypeError: as ``assemble_facts``; a ``NoMargin`` position has no isolated wallet to settle.
++        TypeError: as ``assemble_facts``.
+         ValueError: as ``assemble_facts``; ``wallet_delta`` not a finite Decimal.
+     """
+     if not isinstance(margin, MarginInputs):
+diff --git a/tests/unit/position/test_facts_assembly.py b/tests/unit/position/test_facts_assembly.py
+index 281baf4e4..68ba38fec 100644
+--- a/tests/unit/position/test_facts_assembly.py
++++ b/tests/unit/position/test_facts_assembly.py
+@@ -16,7 +16,9 @@ written out by hand in ``test_liquidation_binding``:
+ Controls, each with the mutant that turns it RED (lesson 81): the funding golden without the
+ recompute (M10-43), the long golden with the cluster binding dropped and with the liquidation
+ facts dropped, the unknown goldens on a fail-open assembler that lets ``liquidation=None`` (or the
+-placeholder cluster fields) stand in for missing data, and the end-to-end FUNDING event through
++placeholder cluster fields) stand in for missing data, the margin refusal on an assembler that
++gives facts without liquidation to a margin that is not ``MarginInputs`` (the removed "cash" path:
++every ``ContractVenue`` segment is a derivatives segment), and the end-to-end FUNDING event through
+ the real ``PositionManager.handle`` without the recompute.
+ """
+ 
+@@ -50,6 +52,7 @@ from tests.unit.risk.book_support import LIMITS
+ from tests.unit.risk.support import TRADE_ID
+ from trader.positions.manager import EventKind, ExecutionAvailability, ManagementEvent
+ from trader_domain import manage_facts
++from trader_domain.contract_family import ContractVenue
+ from trader_domain.exchange_models import PositionDirection
+ from trader_domain.manage_cluster import (
+     ClusterBinding,
+@@ -67,7 +70,6 @@ from trader_domain.manage_facts import (
+     FactsUnknownReason,
+     FundingAssembly,
+     MarketObservation,
+-    NoMargin,
+     assemble_facts,
+     funding_recomputed,
+ )
+@@ -142,7 +144,7 @@ def book_with(*legs: Leg, auto_reduce: bool = False) -> BookInputs:
+ def assemble(
+     *,
+     side: PositionDirection = LONG,
+-    margin: MarginInputs | NoMargin | None = None,
++    margin: MarginInputs | None = None,
+     inputs: BookInputs | None = None,
+     seen: MarketObservation | None = None,
+     subject: Assemble = assemble_facts,
+@@ -264,9 +266,86 @@ def test_a_cap_drift_with_auto_reduce_gives_this_positions_share() -> None:
+     assert (without.cluster_cap_drift, without.cluster_reduce) == (True, None)
+ 
+ 
+-def test_a_position_without_margin_is_said_explicitly_and_has_no_liquidation() -> None:
+-    facts = _facts(assemble(margin=NoMargin.CASH, inputs=book_with(BTC_LONG, ETH_AT_1R)))
+-    assert facts == make_facts(cluster_longs=2, liquidation=None)
++# --- every position has a venue liquidation: no margin other than MarginInputs ----------------
++
++DERIVATIVES_SEGMENTS: Final = frozenset(
++    {"USD_M", "COIN_M", "BYBIT_LINEAR", "OKX_SWAP", "KRAKEN_PF"}
++)
++"""The futures/perpetual listing segments (contract_family.ContractVenue): each has a venue
++liquidation, so no position named by an ``InstrumentKey`` is without one."""
++
++NOT_MARGIN: Final = [None, "CASH", D(100)]
++"""Margins that are not ``MarginInputs``: nothing, the removed cash marker's value, a bare wallet."""
++
++
++def _only_derivatives(segments: frozenset[str]) -> None:
++    assert segments == DERIVATIVES_SEGMENTS
++
++
++def test_every_segment_an_instrument_can_name_is_a_derivatives_segment() -> None:
++    _only_derivatives(frozenset(segment.value for segment in ContractVenue))
++    assert INSTRUMENT.segment is ContractVenue.USD_M
++    assert not hasattr(manage_facts, "NoMargin")
++
++
++def test_mutant_a_spot_segment_turns_the_derivatives_pin_red() -> None:
++    with pytest.raises(AssertionError):
++        _only_derivatives(frozenset(segment.value for segment in ContractVenue) | {"SPOT"})
++
++
++def _cash_open(
++    seen: MarketObservation,
++    *,
++    instrument: InstrumentKey,
++    side: PositionDirection,
++    margin: object,
++    book: BookInputs,
++) -> ManageFacts | FactsUnknown:
++    """The mutant: the removed ``NoMargin`` path, where a margin that is not ``MarginInputs``
++    gives the cluster facts with ``liquidation=None`` for a futures position."""
++    if isinstance(margin, MarginInputs):
++        return assemble_facts(seen, instrument=instrument, side=side, margin=margin, book=book)
++    cluster = bind_cluster(
++        book.metrics,
++        book.limits,
++        instrument=instrument,
++        side=side,
++        remaining_r=book.remaining_r,
++        auto_reduce=book.auto_reduce,
++    )
++    assert isinstance(cluster, ClusterBinding)
++    return cluster.manage_facts(manage_facts._base(seen))  # noqa: SLF001
++
++
++def _golden_margin_refusal(subject: Assemble, margin: object) -> None:
++    valid = subject(
++        observation(),
++        instrument=INSTRUMENT,
++        side=LONG,
++        margin=margin_of(),
++        book=book_with(BTC_LONG, ETH_AT_1R),
++    )
++    assert isinstance(valid, ManageFacts)  # the valid request, before the single change
++    assert valid.liquidation is not None
++    with pytest.raises(TypeError, match="its margin is MarginInputs"):
++        subject(
++            observation(),
++            instrument=INSTRUMENT,
++            side=LONG,
++            margin=margin,
++            book=book_with(BTC_LONG, ETH_AT_1R),
++        )
++
++
++@pytest.mark.parametrize("margin", NOT_MARGIN)
++def test_a_futures_position_without_margin_inputs_is_refused(margin: object) -> None:
++    _golden_margin_refusal(assemble_facts, margin)
++
++
++@pytest.mark.parametrize("margin", NOT_MARGIN)
++def test_mutant_facts_without_liquidation_turn_the_margin_refusal_red(margin: object) -> None:
++    with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
++        _golden_margin_refusal(_cash_open, margin)
+ 
+ 
+ # --- unknowns: no facts stand in for missing data ----------------------------------------------
+@@ -335,7 +414,7 @@ def _fail_open(
+     *,
+     instrument: InstrumentKey,
+     side: PositionDirection,
+-    margin: MarginInputs | NoMargin,
++    margin: MarginInputs,
+     book: BookInputs,
+ ) -> ManageFacts | FactsUnknown:
+     """The mutant: a missing reading or cluster leaves the placeholder fields (``liquidation``
+@@ -352,9 +431,7 @@ def _fail_open(
+     )
+     if isinstance(cluster, ClusterBinding):
+         facts = cluster.manage_facts(facts)
+-    if isinstance(margin, MarginInputs):
+-        facts = with_liquidation(facts, liquidation_reading(margin))
+-    return facts
++    return with_liquidation(facts, liquidation_reading(margin))
+ 
+ 
+ @pytest.mark.parametrize(("side", "margin", "case", "reasons"), UNKNOWN_ROWS)
+@@ -389,10 +466,11 @@ def test_an_unknown_without_a_cluster_problem_still_carries_the_binding() -> Non
+     result = _unknown(assemble(margin=margin_of(wallet="1000")))
+     assert isinstance(result.cluster, ClusterBinding)
+     assert result.cluster.cluster_longs == 1
+-    no_margin = _unknown(assemble(margin=NoMargin.CASH, inputs=book(None, (BTC_LONG,))))
+-    assert no_margin.reasons == (FactsUnknownReason.CLUSTER_BOOK_UNAVAILABLE,)
+-    assert no_margin.liquidation is None
+-    assert not no_margin.immediate
++    no_book = _unknown(assemble(inputs=book(None, (BTC_LONG,))))
++    assert no_book.reasons == (FactsUnknownReason.CLUSTER_BOOK_UNAVAILABLE,)
++    assert no_book.liquidation == liquidation_reading(margin_of())
++    assert no_book.liquidation.facts is not None  # the reading was made; only the book is missing
++    assert not no_book.immediate
+ 
+ 
+ # --- the recompute after funding (M10-43) ------------------------------------------------------
+@@ -573,7 +651,7 @@ def test_the_margin_the_side_and_the_instrument_name_one_position() -> None:
+     other = TABLE.model_copy(update={"symbol": "ETHUSDT"})
+     with pytest.raises(ValueError, match="the bracket table belongs to another instrument"):
+         assemble(margin=margin_of(table=other))
+-    with pytest.raises(TypeError, match="MarginInputs or an explicit NoMargin"):
++    with pytest.raises(TypeError, match="its margin is MarginInputs"):
+         assemble_facts(
+             observation(),
+             instrument=INSTRUMENT,
+@@ -586,7 +664,7 @@ def test_the_margin_the_side_and_the_instrument_name_one_position() -> None:
+             observation(),
+             instrument=INSTRUMENT,
+             side=PositionDirection.FLAT,
+-            margin=NoMargin.CASH,
++            margin=margin_of(),
+             book=book_with(BTC_LONG),
+         )
+     with pytest.raises(TypeError, match="InstrumentKey"):
+@@ -611,7 +689,7 @@ def test_a_funding_settlement_needs_an_isolated_wallet_and_a_finite_change() ->
+     }
+     assert isinstance(funding_recomputed(observation(), **valid), FundingAssembly)
+     with pytest.raises(TypeError, match="moves the isolated wallet of MarginInputs"):
+-        funding_recomputed(observation(), **(valid | {"margin": NoMargin.CASH}))
++        funding_recomputed(observation(), **(valid | {"margin": None}))
+     with pytest.raises(ValueError, match="the wallet change must be a finite Decimal"):
+         funding_recomputed(observation(), **(valid | {"wallet_delta": D("NaN")}))
+ 
+@@ -630,21 +708,28 @@ def test_book_inputs_and_unknowns_are_checked() -> None:
+     with pytest.raises(TypeError, match="a mapping by member key"):
+         replace(inputs, remaining_r=())  # type: ignore[arg-type]
+     binding = ClusterUnknown(ClusterUnknownReason.BOOK_UNAVAILABLE)
++    made = liquidation_reading(margin_of())
++    valid = FactsUnknown(
++        reasons=(FactsUnknownReason.CLUSTER_BOOK_UNAVAILABLE,), liquidation=made, cluster=binding
++    )
++    assert valid.liquidation is made  # the valid unknown, before each single change
++    with pytest.raises(TypeError, match="carries the LiquidationReading that was made"):
++        replace(valid, liquidation=None)
+     with pytest.raises(ValueError, match="at least one reason"):
+-        FactsUnknown(reasons=(), liquidation=None, cluster=binding)
++        FactsUnknown(reasons=(), liquidation=made, cluster=binding)
+     with pytest.raises(ValueError, match="unique and in FactsUnknownReason order"):
+         FactsUnknown(
+             reasons=(
+                 FactsUnknownReason.CLUSTER_BOOK_UNAVAILABLE,
+                 FactsUnknownReason.LIQUIDATION_NONE,
+             ),
+-            liquidation=None,
++            liquidation=made,
+             cluster=binding,
+         )
+     with pytest.raises(TypeError, match="a FactsUnknownReason"):
+         FactsUnknown(
+             reasons=("LIQUIDATION_NONE",),  # type: ignore[arg-type]
+-            liquidation=None,
++            liquidation=made,
+             cluster=binding,
+         )
+     with pytest.raises(ValueError, match="the mark must be above zero"):
+-- 
+2.56.0.windows.3
+
+
+From 4f80e225e8cf53a7280a4b50b69cb7117d5a7794 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 19:04:17 +0300
+Subject: [PATCH 6/7] OP17: refuse a plain str side in PackedPosition;
+ _tightens matches each side exactly
+
+Measured cause on 7ea5d0663: PositionDirection is a StrEnum, so the membership
+check `self.side in {LONG, SHORT}` accepted PackedPosition(0, 'LONG', 98), and
+_tightens('LONG', 90, 98) returned True through its SHORT default, turning a
+long's widening TIGHTEN_STOP 90 into a ValidatedReview (M10-41 inverted at the
+validator boundary).
+
+Fix: _is_open_side requires the exact LONG or SHORT member (identity), and
+_tightens branches on LONG and SHORT explicitly and is never tighter for any
+other side. New controls: a str side is refused (mutant restoring the `in`
+check turns it RED); _tightens per side incl. str/FLAT (mutant restoring the
+SHORT default turns it RED).
+
+Host (Windows, HOST evidence only): test_review_v1, test_manage_vocab,
+test_manage_eval, test_review_due: 249 passed; ruff, format, mypy clean.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/manage_review.py    | 19 ++++++++--
+ tests/unit/position/test_review_v1.py | 53 ++++++++++++++++++++++++++-
+ 2 files changed, 68 insertions(+), 4 deletions(-)
+
+diff --git a/src/trader_domain/manage_review.py b/src/trader_domain/manage_review.py
+index 8d9e34193..b36a36054 100644
+--- a/src/trader_domain/manage_review.py
++++ b/src/trader_domain/manage_review.py
+@@ -479,6 +479,13 @@ def review_v1_of_bytes(data: bytes) -> ReviewV1 | ReviewRefusal:
+ # ---------------------------------------------------------------------------------------------
+ 
+ 
++def _is_open_side(side: object) -> bool:
++    """True only for the exact LONG or SHORT member: ``PositionDirection`` is a StrEnum, so a
++    membership test would let the plain string ``"LONG"`` through and ``_tightens`` would then
++    read it as neither side."""
++    return side is PositionDirection.LONG or side is PositionDirection.SHORT
++
++
+ @dataclass(frozen=True, slots=True)
+ class PackedPosition:
+     """What the pack captured of one open trade: its ``state_ver``, side and stop in force.
+@@ -496,7 +503,7 @@ class PackedPosition:
+         stop: object = self.stop
+         checks = (
+             type(version) is int and self.state_ver >= 0,
+-            self.side in {PositionDirection.LONG, PositionDirection.SHORT},
++            _is_open_side(self.side),
+             isinstance(stop, Decimal) and self.stop.is_finite() and self.stop > 0,
+         )
+         if not all(checks):
+@@ -552,10 +559,16 @@ def _packed_of(index: ReviewPackIndex, trade_ref: str) -> PackedPosition | None:
+ 
+ 
+ def _tightens(side: PositionDirection, stop: Decimal, captured: Decimal) -> bool:
+-    """True when ``stop`` is strictly tighter than ``captured`` for ``side`` (M10-41)."""
++    """True when ``stop`` is strictly tighter than ``captured`` for ``side`` (M10-41).
++
++    Each side is matched by its exact member; anything else is never tighter, so it is refused
++    as widening rather than read as SHORT.
++    """
+     if side is PositionDirection.LONG:
+         return stop > captured
+-    return stop < captured
++    if side is PositionDirection.SHORT:
++        return stop < captured
++    return False
+ 
+ 
+ def _directive_of(position: ReviewV1Position, packed: PackedPosition) -> ReviewDirective:
+diff --git a/tests/unit/position/test_review_v1.py b/tests/unit/position/test_review_v1.py
+index 03b52f0d8..8091503b9 100644
+--- a/tests/unit/position/test_review_v1.py
++++ b/tests/unit/position/test_review_v1.py
+@@ -12,7 +12,7 @@ from collections.abc import Callable
+ from dataclasses import dataclass
+ from decimal import Decimal
+ from types import MappingProxyType
+-from typing import Any
++from typing import Any, cast
+ 
+ import pytest
+ 
+@@ -486,6 +486,57 @@ def test_the_pack_index_refuses_malformed_rows() -> None:
+         PackedPosition(-1, PositionDirection.LONG, D("1"))
+ 
+ 
++def check_plain_string_side_refused() -> None:
++    """A plain str side equals the StrEnum member but is not it: the pack refuses it."""
++    for side in ("LONG", "SHORT"):
++        with pytest.raises(ValueError, match="packed position"):
++            PackedPosition(0, cast("PositionDirection", side), D("98"))
++    assert PackedPosition(0, PositionDirection.LONG, D("98")).side is PositionDirection.LONG
++
++
++def check_tightens_never_defaults_to_short() -> None:
++    """M10-41 per side, by the exact member; a str side is never tighter (never read as SHORT)."""
++    assert mr._tightens(PositionDirection.LONG, D("99"), D("98")) is True
++    assert mr._tightens(PositionDirection.LONG, D("90"), D("98")) is False
++    assert mr._tightens(PositionDirection.SHORT, D("101"), D("102")) is True
++    assert mr._tightens(PositionDirection.SHORT, D("110"), D("102")) is False
++    assert mr._tightens(cast("PositionDirection", "LONG"), D("90"), D("98")) is False
++    assert mr._tightens(PositionDirection.FLAT, D("90"), D("98")) is False
++
++
++def test_a_plain_string_side_is_refused() -> None:
++    check_plain_string_side_refused()
++
++
++def test_mutant_membership_side_check_turns_the_str_side_control_red(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """The pre-fix ``in`` membership test accepts the str ``"LONG"``."""
++    open_sides = {PositionDirection.LONG, PositionDirection.SHORT}
++    monkeypatch.setattr(mr, "_is_open_side", lambda side: side in open_sides)
++    with pytest.raises(pytest.fail.Exception):
++        check_plain_string_side_refused()
++
++
++def test_tightens_matches_each_side_exactly() -> None:
++    check_tightens_never_defaults_to_short()
++
++
++def test_mutant_short_default_turns_the_tightens_control_red(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """The pre-fix body read every non-LONG side, a str side included, as SHORT."""
++
++    def short_default(side: PositionDirection, stop: Decimal, captured: Decimal) -> bool:
++        if side is PositionDirection.LONG:
++            return stop > captured
++        return stop < captured
++
++    monkeypatch.setattr(mr, "_tightens", short_default)
++    with pytest.raises(AssertionError):
++        check_tightens_never_defaults_to_short()
++
++
+ def test_each_answer_is_a_review_envelope_position() -> None:
+     result = _answers(ACCEPTED["tighten_short_and_hold_long"].record)
+     assert isinstance(result, ValidatedReview)
+-- 
+2.56.0.windows.3
+
+
+From a95e552dead04da0ed07b78b5cce6c0da46b56fd Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 19:08:53 +0300
+Subject: [PATCH 7/7] test_facts_assembly: LF line endings, drop unused noqa,
+ type-ignore the deliberate None (pregate RED fix)
+
+Measured cause: the Windows write_text of the patch script wrote CRLF (ruff format diff); ruff RUF100 unused noqa SLF001; mypy arg-type on replace(liquidation=None); E501 on one docstring. Host: 175 passed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ tests/unit/position/test_facts_assembly.py | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/tests/unit/position/test_facts_assembly.py b/tests/unit/position/test_facts_assembly.py
+index 68ba38fec..15944fbef 100644
+--- a/tests/unit/position/test_facts_assembly.py
++++ b/tests/unit/position/test_facts_assembly.py
+@@ -275,7 +275,7 @@ DERIVATIVES_SEGMENTS: Final = frozenset(
+ liquidation, so no position named by an ``InstrumentKey`` is without one."""
+ 
+ NOT_MARGIN: Final = [None, "CASH", D(100)]
+-"""Margins that are not ``MarginInputs``: nothing, the removed cash marker's value, a bare wallet."""
++"""Margins that are not ``MarginInputs``: nothing, the removed cash marker, a bare wallet."""
+ 
+ 
+ def _only_derivatives(segments: frozenset[str]) -> None:
+@@ -314,7 +314,7 @@ def _cash_open(
+         auto_reduce=book.auto_reduce,
+     )
+     assert isinstance(cluster, ClusterBinding)
+-    return cluster.manage_facts(manage_facts._base(seen))  # noqa: SLF001
++    return cluster.manage_facts(manage_facts._base(seen))
+ 
+ 
+ def _golden_margin_refusal(subject: Assemble, margin: object) -> None:
+@@ -714,7 +714,7 @@ def test_book_inputs_and_unknowns_are_checked() -> None:
+     )
+     assert valid.liquidation is made  # the valid unknown, before each single change
+     with pytest.raises(TypeError, match="carries the LiquidationReading that was made"):
+-        replace(valid, liquidation=None)
++        replace(valid, liquidation=None)  # type: ignore[arg-type]
+     with pytest.raises(ValueError, match="at least one reason"):
+         FactsUnknown(reasons=(), liquidation=made, cluster=binding)
+     with pytest.raises(ValueError, match="unique and in FactsUnknownReason order"):
+-- 
+2.56.0.windows.3
+
+diff --git a/tmpd__5ddnj b/tmpd__5ddnj
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmphrh0x3oq b/tmphrh0x3oq
+new file mode 100644
+index 000000000..e69de29bb

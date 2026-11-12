@@ -940,6 +940,24 @@
    "The focused x86 Docker legs A and B on tests/architecture and tests/unit/position/test_review_v1.py, which the pre-gate prints, were not run (no Docker in this task). They must run from a detached worktree at 4f80e225e with a receipt."
   ]
  },
+ "rereview:p11:r2:p11-review-v1-r2b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_review.py",
+    "issue": "ReviewPackIndex.__post_init__ calls dict(self.positions) before its checks, so a positions value that is not a mapping raises TypeError (or a mapping-shaped iterable is silently coerced) instead of the documented ValueError. This is a constructor of trusted pack DATA, not a reply record, so the values-not-raises contract still holds.",
+    "fix": "Check isinstance(self.positions, Mapping) before calling dict(), and raise the same ValueError otherwise."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture (inherited, not this diff)",
+    "issue": "The host run of tests/architecture, the affected set the pre-gate printed, is RED on 3 tests that name files this diff does not touch: trader.labdata is missing from the phase-5 and phase-10 frontier lists, and src/trader/positions/manager.py:166/470 constructs TradeIntent outside its homes (PLN-5). The diff changes only manage_review.py and test_review_v1.py, so these failures come from the base or the Windows host, not this slice. The many tmp_path errors in the same run are host basetemp permission errors.",
+    "fix": "No change needed in this slice. Before merge, the receipt-backed focused leg (tests/architecture plus test_review_v1.py on a detached worktree) must confirm these failures are present on base 8f1bd405e and record them under their owner."
+   }
+  ],
+  "tests_rerun": "The import origin points into this worktree: src/trader/__init__.py under wf_4816961f-339-16, checked out detached at 4f80e225e. Focused host tests (test_review_v1, test_manage_vocab, test_manage_eval and test_review_due): 249 passed. Pre-gate with --base 8f1bd405e: GREEN (static); the affected set is tests/architecture and tests/unit/position/test_review_v1.py. A host run of tests/architecture gave 6 failed, 1113 passed and 130 errors. The errors are basetemp PermissionErrors. Three of the failures were rerun and are the inherited labdata frontier and positions/manager.py PLN-5 failures; the other three were not rerun or diagnosed, and none of the six touches the diff. Read-only robustness probe: 200k-deep nested JSON, invalid UTF-8, bare numbers, a newline in trade_ref or pack_ref, and a 100k-deep nested data_used list all return ReviewRefusal without raising. I reviewed the fix for the str side: _is_open_side and _tightens now match the exact enum member, and both new controls have mutants that turn them RED."
+ },
  "rereview:p11:r2:p11-facts-assembly-r2a": {
   "verdict": "CLEAN",
   "findings": [

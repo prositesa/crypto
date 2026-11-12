@@ -4,6 +4,11 @@ Each control runs its subject on concrete inputs; a mutation test beside it rewr
 source once (exact single match), executes it in a fresh namespace and shows the same control RED.
 The controls take a module namespace, so the original module and every mutant build their own
 requests and evidence records; outcomes are compared by their enum value.
+
+Every fixture is valid DATA for its constructor. The few that no producer emits are labelled
+synthetic gate-isolation fixtures where they are defined: each isolates one rule so that its
+mutant shows RED, and a producer-shaped control (the pages ``BinanceMarketClient.fetch_klines``
+and ``fetch_mark_price_klines`` return) covers the same path beside it.
 """
 
 import ast
@@ -31,6 +36,7 @@ from trader_domain.resume_gap import (
     GapKlineRequest,
     GapReadStatus,
     GapSeries,
+    PlanGapInput,
     gap_coverage,
     gap_invalidation,
     gap_kline_requests,
@@ -46,6 +52,7 @@ from trader_domain.resume_model import (
     UrgentReminder,
     next_urgent_reminder,
 )
+from trader_domain.venues import InstrumentKey
 
 type Namespace = Mapping[str, Any]
 
@@ -59,6 +66,15 @@ _LAST = 900_000
 _END = 940_000
 _OPENS = tuple(range(_FIRST, _LAST + _MIN, _MIN))
 _SYMBOL = "BTCUSDT"
+_KEY = InstrumentKey(ContractVenue.USD_M, _SYMBOL)
+_ETH = InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
+_COIN = InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP")
+# Synthetic: a COIN-M instrument named like the USD-M one, so only the venue tells them apart.
+_COIN_SAME = InstrumentKey(ContractVenue.COIN_M, _SYMBOL)
+_BYBIT = InstrumentKey(ContractVenue.BYBIT_LINEAR, _SYMBOL)
+_OKX = InstrumentKey(ContractVenue.OKX_SWAP, "BTC-USDT-SWAP")
+_KRAKEN = InstrumentKey(ContractVenue.KRAKEN_PF, "PF_XBTUSD")
+_KINDS = ("LAST_PRICE", "MARK_PRICE")
 _PLAN_A = "pln_" + "A" * 26
 _PLAN_B = "pln_" + "B" * 26
 _ARM_A = "arm_" + "0" * 26
@@ -86,10 +102,23 @@ def _outage(duration_ms: int) -> OutageWindow:
     return OutageWindow(start_ms=10_000_000, end_ms=10_000_000 + duration_ms)
 
 
-def _pair(ns: Namespace, symbol: str = _SYMBOL) -> tuple[Any, Any]:
-    """The LAST_PRICE and MARK_PRICE requests of one symbol over ``_WINDOW``, built by ``ns``."""
-    last, mark = ns["gap_kline_requests"](_WINDOW, (symbol,)).requests
+def _pair(ns: Namespace, key: InstrumentKey = _KEY) -> tuple[Any, Any]:
+    """The LAST_PRICE and MARK_PRICE requests of ``key`` over ``_WINDOW``, built by ``ns``."""
+    last, mark = ns["gap_kline_requests"](_WINDOW, (key,)).requests
     return last, mark
+
+
+def _plan(ns: Namespace, evidence: Any, key: InstrumentKey = _KEY) -> Any:
+    """The ``PlanGapInput`` of a plan on ``key`` with ``evidence``, built by ``ns``."""
+    return ns["PlanGapInput"](instrument=key, evidence=evidence)
+
+
+def _forged_key(segment: object, symbol: object) -> InstrumentKey:
+    """An InstrumentKey whose fields are set around its validating constructor."""
+    key = object.__new__(InstrumentKey)
+    object.__setattr__(key, "segment", segment)
+    object.__setattr__(key, "symbol", symbol)
+    return key
 
 
 def _kline(open_ms: int, *, close_ms: int | None = None) -> KlineBar:
@@ -112,7 +141,7 @@ def _kline(open_ms: int, *, close_ms: int | None = None) -> KlineBar:
 def _kline_page(request: Any, opens: tuple[int, ...], **changes: Any) -> KlinePage:
     """A closed LAST_PRICE page answering ``request`` exactly, except for ``changes``."""
     fields: dict[str, Any] = {
-        "venue": ContractVenue.USD_M,
+        "venue": request.venue,
         "symbol": request.symbol,
         "interval": request.interval,
         "bars": tuple(_kline(moment) for moment in opens),
@@ -138,7 +167,7 @@ def _mark_bar(open_ms: int, length: int = _MIN) -> MarkPriceBar:
 def _mark_page(request: Any, opens: tuple[int, ...], **changes: Any) -> MarkPriceKlinePage:
     """A MARK_PRICE page answering ``request`` exactly, read long after the gap closed."""
     fields: dict[str, Any] = {
-        "venue": ContractVenue.USD_M,
+        "venue": request.venue,
         "symbol": request.symbol,
         "interval": request.interval,
         "bars": tuple(_mark_bar(moment) for moment in opens),
@@ -150,6 +179,36 @@ def _mark_page(request: Any, opens: tuple[int, ...], **changes: Any) -> MarkPric
         "uncertainty_ms": 1,
     }
     return MarkPriceKlinePage(**(fields | changes))
+
+
+_NOT_CLOSED_CUT_MS = _WINDOW.end_ms + 500
+"""An exchange clock cut half a second after this process start: inside the last gap bar."""
+_LIVE_UNCERTAINTY_MS = 147
+"""The half-width of the exchange clock estimate measured LIVE (``candles.is_bar_closed``)."""
+
+
+def _producer_klines_not_ready(request: Any) -> KlinePage:
+    """The LAST_PRICE page ``BinanceMarketClient.fetch_klines`` returns before the gap closed.
+
+    The request's endTime lies in the last gap bar, so the answer ends in that forming bar; the
+    producer drops it (``forming_dropped=True``): the last gap bar is absent, every other present.
+    """
+    return _kline_page(request, request.span.opens[:-1], forming_dropped=True)
+
+
+def _producer_mark_not_ready(request: Any) -> MarkPriceKlinePage:
+    """The MARK_PRICE page ``fetch_mark_price_klines`` returns before the gap closed.
+
+    At the cut ``_NOT_CLOSED_CUT_MS`` the forming last gap bar is not closed: the producer cuts it,
+    sets ``forming_dropped`` and keeps its original clock cut in the page.
+    """
+    return _mark_page(
+        request,
+        request.span.opens[:-1],
+        forming_dropped=True,
+        exchange_now_ms=_NOT_CLOSED_CUT_MS,
+        uncertainty_ms=_LIVE_UNCERTAINTY_MS,
+    )
 
 
 # ---------------------------------------------------------------------------------------------
@@ -206,9 +265,10 @@ def test_gap_seconds_refuses_a_non_window() -> None:
 
 
 def test_one_last_price_and_one_mark_request_per_plan_symbol() -> None:
-    read = gap_kline_requests(_WINDOW, ("ETHUSDT", "BTCUSDT", "ETHUSDT"))
+    read = gap_kline_requests(_WINDOW, (_ETH, _KEY, _ETH))
     expected = tuple(
         GapKlineRequest(
+            venue=ContractVenue.USD_M,
             symbol=symbol,
             kind=kind,
             interval="1m",
@@ -221,7 +281,8 @@ def test_one_last_price_and_one_mark_request_per_plan_symbol() -> None:
     )
     assert read.status is GapReadStatus.READ
     assert read.requests == expected
-    assert read.symbols == ("BTCUSDT", "ETHUSDT")
+    assert read.instruments == (_KEY, _ETH)
+    assert read.other_venues == ()
     assert read.gap_s == 300
     assert read.span == gap_span(_WINDOW)
     empty = gap_kline_requests(_WINDOW, ())
@@ -251,16 +312,18 @@ def _window_of_bars(bars: int) -> OutageWindow:
     return OutageWindow(start_ms=start, end_ms=start + duration, precision_s=precision_s)
 
 
-_SYMBOLS = tuple(f"S{index:02d}USDT" for index in range(GAP_MAX_SYMBOLS + 1))
-_READ_CASES: tuple[tuple[str, OutageWindow, tuple[str, ...], str], ...] = (
-    ("1000 bars", _window_of_bars(1000), (_SYMBOL,), "READ"),
-    ("1001 bars", _window_of_bars(1001), (_SYMBOL,), "OVER_BUDGET"),
-    ("1500 bars", _window_of_bars(1500), (_SYMBOL,), "OVER_BUDGET"),
-    ("1501 bars", _window_of_bars(1501), (_SYMBOL,), "TOO_LONG"),
-    ("40 symbols", _WINDOW, _SYMBOLS[:GAP_MAX_SYMBOLS], "READ"),
-    ("41 symbols", _WINDOW, _SYMBOLS, "OVER_BUDGET"),
-    ("900 s", _outage(900_000), (_SYMBOL,), "READ"),
-    ("900.001 s", _outage(900_001), (_SYMBOL,), "NOT_NEEDED"),
+_KEYS = tuple(
+    InstrumentKey(ContractVenue.USD_M, f"S{index:02d}USDT") for index in range(GAP_MAX_SYMBOLS + 1)
+)
+_READ_CASES: tuple[tuple[str, OutageWindow, tuple[InstrumentKey, ...], str], ...] = (
+    ("1000 bars", _window_of_bars(1000), (_KEY,), "READ"),
+    ("1001 bars", _window_of_bars(1001), (_KEY,), "OVER_BUDGET"),
+    ("1500 bars", _window_of_bars(1500), (_KEY,), "OVER_BUDGET"),
+    ("1501 bars", _window_of_bars(1501), (_KEY,), "TOO_LONG"),
+    ("40 symbols", _WINDOW, _KEYS[:GAP_MAX_SYMBOLS], "READ"),
+    ("41 symbols", _WINDOW, _KEYS, "OVER_BUDGET"),
+    ("900 s", _outage(900_000), (_KEY,), "READ"),
+    ("900.001 s", _outage(900_001), (_KEY,), "NOT_NEEDED"),
     ("no symbol", _WINDOW, (), "NOT_NEEDED"),
 )
 
@@ -268,16 +331,16 @@ _READ_CASES: tuple[tuple[str, OutageWindow, tuple[str, ...], str], ...] = (
 def _check_read_bounds(ns: Namespace) -> list[str]:
     """Each status as expected; READ holds two full requests per symbol, any other none at all."""
     faults: list[str] = []
-    for label, window, symbols, expected in _READ_CASES:
+    for label, window, keys, expected in _READ_CASES:
         try:
-            read = ns["gap_kline_requests"](window, symbols)
+            read = ns["gap_kline_requests"](window, keys)
         except ValueError as exc:
             faults.append(f"{label}: ValueError {exc}")
             continue
         if read.status != expected:
             faults.append(f"{label}: {read.status} instead of {expected}")
         bars = gap_span(window).bars
-        wanted = 2 * len(set(symbols)) if expected == "READ" else 0
+        wanted = 2 * len(set(keys)) if expected == "READ" else 0
         if len(read.requests) != wanted or any(row.limit != bars for row in read.requests):
             faults.append(f"{label}: {len(read.requests)} requests, never a truncated read")
     return faults
@@ -298,9 +361,10 @@ def test_the_read_fixtures_measure_what_they_claim() -> None:
 
 def test_the_read_stays_within_its_bars_and_its_request_budget() -> None:
     assert _check_read_bounds(_ORIGINAL) == []
-    over = gap_kline_requests(_WINDOW, _SYMBOLS)
-    assert (over.status, over.requests, over.symbols) == (GapReadStatus.OVER_BUDGET, (), _SYMBOLS)
-    late = gap_kline_requests(_outage(900_001), (_SYMBOL,))
+    over = gap_kline_requests(_WINDOW, _KEYS)
+    assert (over.status, over.requests, over.instruments) == (GapReadStatus.OVER_BUDGET, (), _KEYS)
+    assert over.other_venues == ()
+    late = gap_kline_requests(_outage(900_001), (_KEY,))
     assert (late.status, late.gap_s, late.requests) == (GapReadStatus.NOT_NEEDED, 901, ())
 
 
@@ -331,7 +395,18 @@ def test_read_bound_control_is_red_on_each_mutant(old: str, new: str, fault: str
     assert fault in faults
 
 
-@pytest.mark.parametrize("symbols", ["BTCUSDT", ("BTC USDT",), ("",), (1,), ("X" * 65,)])
+@pytest.mark.parametrize(
+    "symbols",
+    [
+        "BTCUSDT",
+        ("BTC USDT",),
+        ("",),
+        (1,),
+        ("X" * 65,),
+        ("BTCUSDT",),
+        ((ContractVenue.USD_M, "BTCUSDT"),),
+    ],
+)
 def test_bad_symbols_are_refused(symbols: object) -> None:
     with pytest.raises((TypeError, ValueError)):
         gap_kline_requests(_WINDOW, symbols)  # type: ignore[arg-type]
@@ -339,7 +414,115 @@ def test_bad_symbols_are_refused(symbols: object) -> None:
 
 def test_a_window_that_is_not_an_outage_window_is_refused() -> None:
     with pytest.raises(TypeError):
-        gap_kline_requests((630_000, 930_000), ("BTCUSDT",))  # type: ignore[arg-type]
+        gap_kline_requests((630_000, 930_000), (_KEY,))  # type: ignore[arg-type]
+
+
+# ---------------------------------------------------------------------------------------------
+# The venue: S13 reads Binance only, and every plan instrument is a closed (venue, symbol) row
+# ---------------------------------------------------------------------------------------------
+
+
+def _check_venue_read(ns: Namespace) -> list[str]:
+    """Only the Binance rows are read and counted, in (venue, symbol) order; the others never."""
+    read_gap = ns["gap_kline_requests"]
+    try:
+        mixed = read_gap(_WINDOW, (_KRAKEN, _KEY, _OKX, _COIN, _BYBIT))
+        full = read_gap(_WINDOW, (*_KEYS[:GAP_MAX_SYMBOLS], _BYBIT))
+        alone = read_gap(_WINDOW, (_BYBIT,))
+    except (TypeError, ValueError) as exc:
+        return [f"refused: {exc}"]
+    faults: list[str] = []
+    rows = (mixed.status, mixed.instruments, mixed.other_venues)
+    if rows != ("READ", (_COIN, _KEY), (_BYBIT, _KRAKEN, _OKX)):
+        faults.append(f"read {mixed.status} {mixed.instruments} besides {mixed.other_venues}")
+    asked = tuple((row.venue, row.symbol, row.kind) for row in mixed.requests)
+    wanted = tuple((key.segment, key.symbol, kind) for key in (_COIN, _KEY) for kind in _KINDS)
+    if asked != wanted:
+        faults.append(f"requests {asked}")
+    if (full.status, len(full.requests)) != ("READ", 2 * GAP_MAX_SYMBOLS):
+        faults.append(f"40 Binance rows and a Bybit row: {full.status}")
+    if (alone.status, alone.requests, alone.other_venues) != ("NOT_NEEDED", (), (_BYBIT,)):
+        faults.append(f"a Bybit row alone: {alone.status} with {len(alone.requests)} requests")
+    return faults
+
+
+def test_only_the_binance_rows_are_read_and_counted() -> None:
+    assert _check_venue_read(_ORIGINAL) == []
+
+
+_BINANCE_FILTER = ("return instrument.segment in BINANCE_SEGMENTS", "return True")
+_REQUEST_VENUE_GUARD = ("        require_binance_segment(self.venue)\n", "")
+
+
+def test_venue_read_control_is_red_when_every_row_is_read() -> None:
+    """Alone, the request's own guard refuses the first foreign row; with it gone, it is read."""
+    faults = _check_venue_read(_mutant_edits("resume_gap.py", (_BINANCE_FILTER,)))
+    assert faults == [
+        (
+            "refused: the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: "
+            "this path serves the Binance segments only"
+        )
+    ]
+    both = _check_venue_read(
+        _mutant_edits("resume_gap.py", (_BINANCE_FILTER, _REQUEST_VENUE_GUARD))
+    )
+    assert "40 Binance rows and a Bybit row: OVER_BUDGET" in both
+    assert "a Bybit row alone: READ with 2 requests" in both
+
+
+def test_venue_read_control_is_red_when_another_venue_is_counted() -> None:
+    mutant = _mutant(
+        "resume_gap.py",
+        "status = _read_status(gap_s, span, len(binance))",
+        "status = _read_status(gap_s, span, len(unique))",
+    )
+    assert _check_venue_read(mutant) == [
+        "40 Binance rows and a Bybit row: OVER_BUDGET",
+        "a Bybit row alone: READ with 0 requests",
+    ]
+
+
+_FORGED_ROWS: tuple[tuple[str, Any, str], ...] = (
+    ("a text segment", _forged_key("USD_M", _SYMBOL), "InstrumentKey"),
+    ("a spaced symbol", _forged_key(ContractVenue.USD_M, "BTC USDT"), "symbol"),
+    ("a bare (venue, symbol) tuple", (ContractVenue.USD_M, _SYMBOL), "InstrumentKey"),
+)
+
+
+def _check_plan_rows(ns: Namespace) -> list[str]:
+    """A plan's instrument is a native InstrumentKey; a forged or bare row is refused."""
+    faults: list[str] = []
+    for label, key, fragment in _FORGED_ROWS:
+        try:
+            actions = ns["restart_actions"](_WINDOW, {_PLAN_A: _plan(ns, None, key)}, ())
+        except (TypeError, ValueError) as exc:
+            if fragment not in str(exc):
+                faults.append(f"{label}: refused for another reason: {exc}")
+            continue
+        faults.append(f"{label}: read as {dict(actions.plans)[_PLAN_A]}")
+    return faults
+
+
+def test_a_plan_instrument_must_be_a_native_instrument_key() -> None:
+    assert _check_plan_rows(_ORIGINAL) == []
+    for _, row, _ in _FORGED_ROWS:
+        with pytest.raises((TypeError, ValueError)):
+            gap_kline_requests(_WINDOW, (row,))
+
+
+@pytest.mark.parametrize(
+    ("old", "fault"),
+    [
+        (
+            " or type(value.segment) is not ContractVenue",
+            "a text segment: read as INVALIDATED_IN_GAP",
+        ),
+        ("    _symbol(value.symbol)\n", "a spaced symbol: read as INVALIDATED_IN_GAP"),
+    ],
+    ids=["segment-type", "symbol"],
+)
+def test_plan_row_control_is_red_on_each_mutant(old: str, fault: str) -> None:
+    assert _check_plan_rows(_mutant("resume_gap.py", old, "")) == [fault]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -356,6 +539,9 @@ _BAD_REQUESTS: tuple[tuple[str, dict[str, Any], str], ...] = (
     ("limit", {"limit": 5}, "bar count"),
     ("bool limit", {"limit": True}, "limit"),
     ("too long", {"end_ms": _FIRST + 1500 * _MIN, "limit": 1501}, "at most 1500"),
+    ("venue of another exchange", {"venue": ContractVenue.BYBIT_LINEAR}, "not to Binance"),
+    ("venue text", {"venue": "USD_M"}, "listing segment"),
+    ("over weight", {"end_ms": _FIRST + 1000 * _MIN, "limit": 1001}, "10 weight"),
 )
 
 
@@ -375,18 +561,45 @@ def _check_request_refusals(ns: Namespace) -> list[str]:
 
 def test_a_request_that_disagrees_with_itself_is_refused() -> None:
     assert _check_request_refusals(_ORIGINAL) == []
+    base = _pair(_ORIGINAL)[0]
+    # The largest request within 10 weight for both series, and the other Binance segment.
+    widest = dataclasses.replace(base, end_ms=_FIRST + 999 * _MIN, limit=1000)
+    assert (widest.limit, kline_weight(widest.limit) * len(GapKlineKind)) == (1000, 10)
+    assert dataclasses.replace(base, venue=ContractVenue.COIN_M).venue is ContractVenue.COIN_M
+
+
+_WEIGHT_CHECK = (
+    "        if _symbol_weight(self.limit) > GAP_MAX_WEIGHT_PER_SYMBOL:\n"
+    '            raise ValueError("the two series of this gap would cost above 10 weight'
+    ' per symbol")\n'
+)
 
 
 @pytest.mark.parametrize(
     ("old", "fault"),
     [
         ("self.limit != self.span.bars or ", "limit: accepted"),
-        (" or self.limit > GAP_MAX_BARS", "too long: accepted"),
+        # The weight check (at most 1000 bars) also refuses a 1501-bar request, through
+        # kline_weight's own bound: without the 1500 bound alone the control is RED on the
+        # refusal's reason; the combined mutant below shows the request accepted.
+        (
+            " or self.limit > GAP_MAX_BARS",
+            "too long: refused for another reason: limit must be an int from 1 to 1500",
+        ),
+        (_WEIGHT_CHECK, "over weight: accepted"),
+        (_REQUEST_VENUE_GUARD[0], "venue of another exchange: accepted"),
     ],
-    ids=["limit-count", "limit-bound"],
+    ids=["limit-count", "limit-bound", "weight", "venue"],
 )
 def test_request_control_is_red_without_its_limit_guards(old: str, fault: str) -> None:
     assert fault in _check_request_refusals(_mutant("resume_gap.py", old, ""))
+
+
+def test_request_control_shows_a_1501_bar_request_accepted_without_both_bounds() -> None:
+    edits = ((" or self.limit > GAP_MAX_BARS", ""), (_WEIGHT_CHECK, ""))
+    faults = _check_request_refusals(_mutant_edits("resume_gap.py", edits))
+    assert "too long: accepted" in faults
+    assert "over weight: accepted" in faults
 
 
 # ---------------------------------------------------------------------------------------------
@@ -467,6 +680,14 @@ def test_minute_shape_control_is_red_without_the_shape_check() -> None:
 
 
 def _check_readiness(ns: Namespace) -> list[str]:
+    """NOT_READY before the gap closed, COVERED after.
+
+    The two "forming bar held back" rows are the producer-shaped pages. The row "mark page cut
+    1 ms before the gap closed" is a synthetic gate-isolation fixture: the last gap bar absent and
+    ``forming_dropped=False`` at a cut before that bar closed. At that cut the producer receives
+    the forming bar, cuts it and sets ``forming_dropped``; the row isolates the clock-cut rule
+    from the forming flag so that its mutant shows RED.
+    """
     faults: list[str] = []
     coverage = ns["gap_coverage"]
     last, mark = _pair(ns)
@@ -474,7 +695,13 @@ def _check_readiness(ns: Namespace) -> list[str]:
         (
             "klines page with the forming bar held back",
             last,
-            _kline_page(last, _OPENS[:-1], forming_dropped=True),
+            _producer_klines_not_ready(last),
+            "NOT_READY",
+        ),
+        (
+            "mark page with the forming bar held back",
+            mark,
+            _producer_mark_not_ready(mark),
             "NOT_READY",
         ),
         (
@@ -505,17 +732,22 @@ def test_a_page_read_before_the_gap_closed_is_not_ready_never_missing() -> None:
     assert _check_readiness(_ORIGINAL) == []
 
 
+_FORMING_RULE = ("    if page.forming_dropped:\n        return False\n", "")
+_CLOCK_CUT_RULE = (
+    "return is_bar_closed(span.all_closed_exch_ms",
+    "return True or is_bar_closed(span.all_closed_exch_ms",
+)
+
+
 @pytest.mark.parametrize(
     ("old", "new", "fault"),
     [
         (
-            "    if page.forming_dropped:\n        return False\n",
-            "",
+            *_FORMING_RULE,
             "klines page with the forming bar held back: MISSING instead of NOT_READY",
         ),
         (
-            "return is_bar_closed(span.all_closed_exch_ms",
-            "return True or is_bar_closed(span.all_closed_exch_ms",
+            *_CLOCK_CUT_RULE,
             "mark page cut 1 ms before the gap closed: MISSING instead of NOT_READY",
         ),
         (
@@ -528,6 +760,16 @@ def test_a_page_read_before_the_gap_closed_is_not_ready_never_missing() -> None:
 )
 def test_readiness_control_is_red_on_each_mutant(old: str, new: str, fault: str) -> None:
     assert fault in _check_readiness(_mutant("resume_gap.py", old, new))
+
+
+def test_the_producer_mark_page_is_held_by_both_readiness_rules() -> None:
+    """The producer's mark page is NOT_READY by its forming flag and by its clock cut alike."""
+    label = "mark page with the forming bar held back"
+    for edits in ((_FORMING_RULE,), (_CLOCK_CUT_RULE,)):
+        faults = _check_readiness(_mutant_edits("resume_gap.py", edits))
+        assert not any(row.startswith(label) for row in faults)
+    both = _check_readiness(_mutant_edits("resume_gap.py", (_FORMING_RULE, _CLOCK_CUT_RULE)))
+    assert f"{label}: MISSING instead of NOT_READY" in both
 
 
 def _check_forming_flag(ns: Namespace) -> list[str]:
@@ -560,6 +802,9 @@ def _check_binding(ns: Namespace) -> list[str]:
     last, mark = _pair(ns)
     hourly = _mark_page(mark, (0,), interval="1h", bars=(_mark_bar(0, 60 * _MIN),))
     cases = (
+        ("venue", last, _kline_page(last, _OPENS, venue=ContractVenue.COIN_M)),
+        ("venue", last, _kline_page(last, _OPENS, venue=ContractVenue.BYBIT_LINEAR)),
+        ("venue", mark, _mark_page(mark, _OPENS, venue=ContractVenue.COIN_M)),
         ("symbol", last, _kline_page(last, _OPENS, symbol="ETHUSDT")),
         ("interval", last, _kline_page(last, _OPENS, interval="3m")),
         ("interval", mark, hourly),
@@ -588,6 +833,10 @@ def test_a_page_is_bound_to_its_request() -> None:
     ("old", "fault"),
     [
         (
+            '        ("venue", page.venue, request.venue),\n',
+            "venue: a foreign page was read as",
+        ),
+        (
             '        ("symbol", page.symbol, request.symbol),\n',
             "symbol: a foreign page was read as",
         ),
@@ -611,11 +860,41 @@ def test_a_page_is_bound_to_its_request() -> None:
             "series: a foreign page was read as",
         ),
     ],
-    ids=["symbol", "interval", "end_ms", "requested_limit", "series"],
+    ids=["venue", "symbol", "interval", "end_ms", "requested_limit", "series"],
 )
 def test_binding_control_is_red_without_each_field_check(old: str, fault: str) -> None:
     faults = _check_binding(_mutant("resume_gap.py", old, ""))
     assert any(row.startswith(fault) for row in faults)
+
+
+def _forged_request(ns: Namespace, venue: object) -> Any:
+    """The LAST_PRICE request of ``_KEY`` with ``venue`` set around its constructor's guard."""
+    base = _pair(ns)[0]
+    request = object.__new__(ns["GapKlineRequest"])
+    for item in dataclasses.fields(base):
+        object.__setattr__(request, item.name, getattr(base, item.name))
+    object.__setattr__(request, "venue", venue)
+    return request
+
+
+def _check_page_venue_guard(ns: Namespace) -> list[str]:
+    """A request of another venue is refused when bound, even with a page of that same venue."""
+    request = _forged_request(ns, ContractVenue.BYBIT_LINEAR)
+    page = _kline_page(request, _OPENS)
+    try:
+        result = ns["gap_coverage"](request, page)
+    except ValueError as exc:
+        return [] if "not to Binance" in str(exc) else [f"refused for another reason: {exc}"]
+    return [f"a Bybit request and its page were read as {result}"]
+
+
+def test_a_request_of_another_venue_is_refused_when_its_page_is_bound() -> None:
+    assert _check_page_venue_guard(_ORIGINAL) == []
+
+
+def test_page_venue_guard_control_is_red_without_the_guard() -> None:
+    mutant = _mutant("resume_gap.py", "    require_binance_segment(request.venue)\n", "")
+    assert _check_page_venue_guard(mutant) == ["a Bybit request and its page were read as COVERED"]
 
 
 def test_coverage_input_types_are_refused() -> None:
@@ -674,9 +953,15 @@ _SHAPES: dict[str, str] = {
 def _shaped_page(request: Any, shape: str) -> Any:
     """A page answering ``request`` whose own coverage is ``_SHAPES[shape]``.
 
-    COVERED: every gap bar, closed. FORMING: every gap bar, read with a forming row held back.
-    NO_LAST_BAR: the last gap bar absent. TWO_MINUTE (last price only): every gap bar open
-    present, the last bar two minutes long.
+    COVERED: every gap bar, closed. NO_LAST_BAR: the last gap bar absent. TWO_MINUTE (last price
+    only): every gap bar open present, the last bar two minutes long.
+
+    FORMING is a synthetic gate-isolation fixture, valid DATA that no producer emits: every gap
+    bar present and yet ``forming_dropped=True``. With the endTime inside the last gap bar, a row
+    held back means that bar is absent, so its result is None and the None rule alone already
+    gives UNKNOWN; FORMING keeps every result decidable so that the coverage gate alone is shown
+    RED. The producer-shaped NOT_READY pages are ``_producer_klines_not_ready`` and
+    ``_producer_mark_not_ready`` (``_check_producer_not_ready``).
     """
     if shape == "COVERED":
         return _full_page(request)
@@ -765,6 +1050,8 @@ _INVALIDATION_TABLE: tuple[
         _with(5, value=None),
         InvalidationState.UNKNOWN,
     ),
+    # The two "not ready" rows use FORMING, a synthetic gate-isolation fixture (_shaped_page);
+    # the producer-shaped NOT_READY pages are checked by _check_producer_not_ready below.
     ("last price not ready", "FORMING", _F, "COVERED", _F, InvalidationState.UNKNOWN),
     ("mark price not ready", "COVERED", _F, "FORMING", _F, InvalidationState.UNKNOWN),
 )
@@ -788,20 +1075,25 @@ def test_invalidation_truth_table() -> None:
     assert _check_invalidation(_ORIGINAL) == []
 
 
+_UNDECIDED_RULE = (" or any(value is None for value in results)", "")
+_COVERAGE_RULE = (
+    "coverage is GapCoverage.COVERED for coverage",
+    "coverage is not GapCoverage.MISSING for coverage",
+)
+
+
 @pytest.mark.parametrize(
     ("old", "new", "faults"),
     [
         (
-            " or any(value is None for value in results)",
-            "",
+            *_UNDECIDED_RULE,
             [
                 "last price undecided bar: NOT_CROSSED instead of UNKNOWN",
                 "mark price undecided bar: NOT_CROSSED instead of UNKNOWN",
             ],
         ),
         (
-            "coverage is GapCoverage.COVERED for coverage",
-            "coverage is not GapCoverage.MISSING for coverage",
+            *_COVERAGE_RULE,
             [
                 "last price not ready: NOT_CROSSED instead of UNKNOWN",
                 "mark price not ready: NOT_CROSSED instead of UNKNOWN",
@@ -837,11 +1129,66 @@ def test_invalidation_control_is_red_on_each_mutant(old: str, new: str, faults: 
     assert _check_invalidation(_mutant("resume_gap.py", old, new)) == faults
 
 
+_PRODUCER_VALUES = _with(len(_OPENS) - 1, value=None)
+"""Every gap bar decided False except the last, absent from a producer's NOT_READY page: None."""
+
+
+def _producer_series(
+    ns: Namespace, request: Any, values: tuple[bool | None, ...] = _PRODUCER_VALUES
+) -> Any:
+    """A GapSeries of ``request`` over the producer's NOT_READY page of its series, by ``ns``."""
+    if request.kind == "MARK_PRICE":
+        page: Any = _producer_mark_not_ready(request)
+    else:
+        page = _producer_klines_not_ready(request)
+    crossed = tuple(zip(request.span.opens, values, strict=True))
+    return ns["GapSeries"](request=request, page=page, crossed=crossed)
+
+
+def _check_producer_not_ready(ns: Namespace) -> list[str]:
+    """A producer-shaped NOT_READY page, None on its absent last bar, is UNKNOWN."""
+    faults: list[str] = []
+    last, mark = _pair(ns)
+    good_last = _series(ns, last, "COVERED", _F)
+    good_mark = _series(ns, mark, "COVERED", _F)
+    cases = (
+        ("klines page before the gap closed", _producer_series(ns, last), good_mark),
+        ("mark page before the gap closed", good_last, _producer_series(ns, mark)),
+    )
+    for label, last_series, mark_series in cases:
+        result = ns["gap_invalidation"](last_price=last_series, mark_price=mark_series)
+        if result != "UNKNOWN":
+            faults.append(f"{label}: {result} instead of UNKNOWN")
+    return faults
+
+
+def test_a_producer_shaped_not_ready_page_is_unknown() -> None:
+    last, mark = _pair(_ORIGINAL)
+    for request in (last, mark):
+        series = _producer_series(_ORIGINAL, request)
+        assert series.coverage is GapCoverage.NOT_READY
+        assert series.page.forming_dropped is True
+        assert tuple(bar.open_time_ms for bar in series.page.bars) == _OPENS[:-1]
+    assert _check_producer_not_ready(_ORIGINAL) == []
+
+
+def test_the_producer_not_ready_page_is_held_by_the_none_and_the_coverage_rules() -> None:
+    """Either rule alone keeps the producer's NOT_READY page UNKNOWN; without both it reloads."""
+    for edits in ((_UNDECIDED_RULE,), (_COVERAGE_RULE,)):
+        assert _check_producer_not_ready(_mutant_edits("resume_gap.py", edits)) == []
+    both = _mutant_edits("resume_gap.py", (_UNDECIDED_RULE, _COVERAGE_RULE))
+    assert _check_producer_not_ready(both) == [
+        "klines page before the gap closed: NOT_CROSSED instead of UNKNOWN",
+        "mark page before the gap closed: NOT_CROSSED instead of UNKNOWN",
+    ]
+
+
 def _check_bar_results(ns: Namespace) -> list[str]:
     """A missing, extra or reordered result, or a foreign series, is a ValueError naming it."""
     faults: list[str] = []
     last, mark = _pair(ns)
-    other_mark = _pair(ns, "ETHUSDT")[1]
+    other_mark = _pair(ns, _ETH)[1]
+    coin_mark = _pair(ns, _COIN_SAME)[1]
     pairs = tuple(zip(_OPENS, _F, strict=True))
     good_last = _series(ns, last, "COVERED", _F)
     good_mark = _series(ns, mark, "COVERED", _F)
@@ -872,6 +1219,12 @@ def _check_bar_results(ns: Namespace) -> list[str]:
             _series(ns, other_mark, "COVERED", _F),
             "same symbol",
         ),
+        (
+            "another venue's mark series",
+            good_last,
+            _series(ns, coin_mark, "COVERED", _F),
+            "same venue",
+        ),
     )
     for label, last_series, mark_series, fragment in cases:
         try:
@@ -900,6 +1253,10 @@ _KIND_CHECK = (
     "    if series.request.kind is not kind:\n"
     '        raise ValueError(f"the {kind} series must carry a {kind} request")\n'
 )
+_SAME_VENUE_CHECK = (
+    "    if last.venue != mark.venue:\n"
+    '        raise ValueError("both series must be of the same venue")\n'
+)
 _SAME_GAP_CHECK = (
     "    if (last.symbol, last.start_ms, last.end_ms) != "
     "(mark.symbol, mark.start_ms, mark.end_ms):\n"
@@ -919,8 +1276,9 @@ _LENGTH_ONLY_FAULT = (
         (_ORDER_CHECK, "reversed last-price results: read as NOT_CROSSED"),
         (_KIND_CHECK, "two last-price series: read as NOT_CROSSED"),
         (_SAME_GAP_CHECK, "another symbol's mark series: read as NOT_CROSSED"),
+        (_SAME_VENUE_CHECK, "another venue's mark series: read as NOT_CROSSED"),
     ],
-    ids=["length-only", "length-and-order", "order", "series-kind", "same-symbol"],
+    ids=["length-only", "length-and-order", "order", "series-kind", "same-symbol", "same-venue"],
 )
 def test_bar_results_control_is_red_on_each_mutant(old: str, fault: str) -> None:
     assert fault in _check_bar_results(_mutant("resume_gap.py", old, ""))
@@ -968,7 +1326,7 @@ def _check_series_label(ns: Namespace) -> list[str]:
         label = build(request=last, page=_shaped_page(last, shape), crossed=crossed).coverage
         if label != _SHAPES[shape]:
             faults.append(f"a {shape} page labelled {label}")
-    foreign = _full_page(_pair(ns, "ETHUSDT")[0])
+    foreign = _full_page(_pair(ns, _ETH)[0])
     try:
         series = build(request=last, page=foreign, crossed=crossed)
     except ValueError as exc:
@@ -1034,10 +1392,15 @@ def _forged(ns: Namespace, request: Any, page: Any) -> Any:
 def _forged_cases(ns: Namespace) -> tuple[tuple[str, Any, str], ...]:
     """(what the COVERED label lies over, that page, the refusal fragment or the outcome)."""
     last, mark = _pair(ns)
-    other = _pair(ns, "ETHUSDT")[0]
+    other = _pair(ns, _ETH)[0]
     return (
         ("no page at all", None, "page must be a KlinePage"),
         ("another symbol's page", _full_page(other), "page's symbol differs"),
+        (
+            "another venue's page",
+            _full_page(last, venue=ContractVenue.COIN_M),
+            "page's venue differs",
+        ),
         ("another gap's page", _full_page(last, end_ms=_END + _MIN), "page's end_ms differs"),
         ("a mark page", _full_page(mark), "page's series differs"),
         ("a page with a two-minute bar", _two_minute_page(last), "UNKNOWN"),
@@ -1079,6 +1442,7 @@ def test_decision_control_is_red_when_the_decision_reads_the_label() -> None:
         f"a COVERED label over {label}" for label in labels
     ]
     assert "a COVERED label over another symbol's page: read as NOT_CROSSED" in faults
+    assert "a COVERED label over another venue's page: read as NOT_CROSSED" in faults
     assert "a COVERED label over a page with a two-minute bar: read as NOT_CROSSED" in faults
 
 
@@ -1164,17 +1528,21 @@ def test_the_page_result_check_keeps_reload_safe_when_coverage_is_weakened() -> 
 
 
 def _evidence(
-    ns: Namespace, window: OutageWindow, last_values: tuple[bool | None, ...] | None = None
+    ns: Namespace,
+    window: OutageWindow,
+    last_values: tuple[bool | None, ...] | None = None,
+    key: InstrumentKey = _KEY,
 ) -> Any:
-    """GapEvidence of ``_SYMBOL`` over ``window``'s gap span, built by ``ns`` over full pages.
+    """GapEvidence of ``key`` over ``window``'s gap span, built by ``ns`` over full pages.
 
     The mark results are all False; the last-price results are ``last_values`` (default: False).
     """
     span = ns["gap_span"](window)
     series: list[Any] = []
-    for kind in ("LAST_PRICE", "MARK_PRICE"):
+    for kind in _KINDS:
         request = ns["GapKlineRequest"](
-            symbol=_SYMBOL,
+            venue=key.segment,
+            symbol=key.symbol,
             kind=ns["GapKlineKind"](kind),
             interval="1m",
             start_ms=span.first_open_ms,
@@ -1190,7 +1558,7 @@ def _evidence(
 
 def test_the_gap_evidence_chains_from_the_read_to_the_reload() -> None:
     """gap_kline_requests, then bound pages, GapSeries, gap_invalidation and restart_actions."""
-    read = gap_kline_requests(_WINDOW, (_SYMBOL,))
+    read = gap_kline_requests(_WINDOW, (_KEY,))
     assert read.status is GapReadStatus.READ
     built = tuple(
         GapSeries(
@@ -1209,7 +1577,11 @@ def test_the_gap_evidence_chains_from_the_read_to_the_reload() -> None:
     assert state is InvalidationState.NOT_CROSSED
     evidence = GapEvidence(last_price=last_series, mark_price=mark_series)
     assert evidence == _evidence(_ORIGINAL, _WINDOW)
-    actions = restart_actions(_WINDOW, {_PLAN_A: evidence, _PLAN_B: None}, ())
+    plans = {
+        _PLAN_A: PlanGapInput(instrument=_KEY, evidence=evidence),
+        _PLAN_B: PlanGapInput(instrument=_KEY, evidence=None),
+    }
+    actions = restart_actions(_WINDOW, plans, ())
     assert actions.plans == (
         (_PLAN_A, PlanGapDecision.RELOADABLE),
         (_PLAN_B, PlanGapDecision.INVALIDATED_IN_GAP),
@@ -1230,7 +1602,7 @@ def _check_reload_evidence(ns: Namespace) -> list[str]:
     )
     for label, window, evidence, fragment in cases:
         try:
-            actions = ns["restart_actions"](window, {_PLAN_A: evidence}, ())
+            actions = ns["restart_actions"](window, {_PLAN_A: _plan(ns, evidence)}, ())
         except (TypeError, ValueError) as exc:
             if fragment not in str(exc):
                 faults.append(f"{label}: refused for another reason: {exc}")
@@ -1271,11 +1643,265 @@ def test_reload_evidence_control_is_red_on_each_mutant(old: str, new: str, fault
     assert _check_reload_evidence(_mutant("resume_gap.py", old, new)) == [fault]
 
 
+_PLAN_BINDING_CASES: tuple[tuple[str, InstrumentKey, str], ...] = (
+    ("a plan on another symbol", _ETH, "plan's venue and symbol"),
+    ("a COIN-M plan named like the evidence", _COIN_SAME, "plan's venue and symbol"),
+    ("a Bybit plan named like the evidence", _BYBIT, "not to Binance"),
+)
+
+
+def _check_plan_binding(ns: Namespace) -> list[str]:
+    """A plan reloads only on evidence of its own venue and symbol; another venue is never read."""
+    faults: list[str] = []
+    evidence = _evidence(ns, _WINDOW)
+    own = ns["restart_actions"](_WINDOW, {_PLAN_A: _plan(ns, evidence)}, ())
+    if own.plans != ((_PLAN_A, "RELOADABLE"),):
+        faults.append(f"the plan's own evidence: {own.plans}")
+    unread = ns["restart_actions"](_WINDOW, {_PLAN_A: _plan(ns, None, _BYBIT)}, ())
+    if unread.plans != ((_PLAN_A, "INVALIDATED_IN_GAP"),):
+        faults.append(f"an unread Bybit plan: {unread.plans}")
+    for label, key, fragment in _PLAN_BINDING_CASES:
+        try:
+            actions = ns["restart_actions"](_WINDOW, {_PLAN_A: _plan(ns, evidence, key)}, ())
+        except ValueError as exc:
+            if fragment not in str(exc):
+                faults.append(f"{label}: refused for another reason: {exc}")
+            continue
+        faults.append(f"{label}: read as {dict(actions.plans)[_PLAN_A]}")
+    return faults
+
+
+def test_a_plan_reloads_only_on_evidence_of_its_own_venue_and_symbol() -> None:
+    assert _check_plan_binding(_ORIGINAL) == []
+
+
+_PLAN_BINDING_CHECK = (
+    (
+        "    if any((series.request.venue, series.request.symbol) != plan_row"
+        " for series in pair):\n"
+        '        raise ValueError("the gap evidence must be of the plan\'s venue and symbol")\n'
+    ),
+    "",
+)
+_PLAN_VENUE_GUARD = ("    require_binance_segment(instrument.segment)\n", "")
+
+
+@pytest.mark.parametrize(
+    ("edits", "faults"),
+    [
+        (
+            (_PLAN_BINDING_CHECK,),
+            [
+                "a plan on another symbol: read as RELOADABLE",
+                "a COIN-M plan named like the evidence: read as RELOADABLE",
+            ],
+        ),
+        (
+            # The binding check also refuses the Bybit plan, for its venue: RED on the reason.
+            (_PLAN_VENUE_GUARD,),
+            [
+                (
+                    "a Bybit plan named like the evidence: refused for another reason: "
+                    "the gap evidence must be of the plan's venue and symbol"
+                )
+            ],
+        ),
+        (
+            (_PLAN_BINDING_CHECK, _PLAN_VENUE_GUARD),
+            [
+                "a plan on another symbol: read as RELOADABLE",
+                "a COIN-M plan named like the evidence: read as RELOADABLE",
+                "a Bybit plan named like the evidence: read as RELOADABLE",
+            ],
+        ),
+    ],
+    ids=["binding", "venue-guard", "both"],
+)
+def test_plan_binding_control_is_red_on_each_mutant(
+    edits: tuple[tuple[str, str], ...], faults: list[str]
+) -> None:
+    assert _check_plan_binding(_mutant_edits("resume_gap.py", edits)) == faults
+
+
+def _check_decision_not_ready(ns: Namespace) -> list[str]:
+    """Evidence read before the gap closed is refused at the decision, never INVALIDATED_IN_GAP."""
+    faults: list[str] = []
+    last, mark = _pair(ns)
+    good_last = _series(ns, last, "COVERED", _F)
+    good_mark = _series(ns, mark, "COVERED", _F)
+    crossing = _with(2, value=True, base=_PRODUCER_VALUES)
+    cases = (
+        ("the producer's klines page before the gap closed", _producer_series(ns, last), good_mark),
+        ("the producer's mark page before the gap closed", good_last, _producer_series(ns, mark)),
+        ("a crossing seen before the gap closed", _producer_series(ns, last, crossing), good_mark),
+    )
+    for label, last_series, mark_series in cases:
+        evidence = ns["GapEvidence"](last_price=last_series, mark_price=mark_series)
+        try:
+            actions = ns["restart_actions"](_WINDOW, {_PLAN_A: _plan(ns, evidence)}, ())
+        except ValueError as exc:
+            if "all_closed_exch_ms" not in str(exc):
+                faults.append(f"{label}: refused for another reason: {exc}")
+            continue
+        faults.append(f"{label}: read as {dict(actions.plans)[_PLAN_A]}")
+    return faults
+
+
+def test_evidence_read_before_the_gap_closed_is_refused_at_the_decision() -> None:
+    assert _check_decision_not_ready(_ORIGINAL) == []
+    # None (the gap not read) stays UNKNOWN, so INVALIDATED_IN_GAP, and is never refused.
+    unread = restart_actions(_WINDOW, {_PLAN_A: PlanGapInput(instrument=_KEY, evidence=None)}, ())
+    assert unread.plans == ((_PLAN_A, PlanGapDecision.INVALIDATED_IN_GAP),)
+
+
+_NOT_READY_REFUSAL = (
+    "    if any(gap_coverage(series.request, series.page) is GapCoverage.NOT_READY"
+    " for series in pair):\n"
+    "        raise ValueError(\n"
+    '            "the gap evidence was read before every gap bar closed: "\n'
+    '            "wait for GapSpan.all_closed_exch_ms and read it again"\n'
+    "        )\n"
+)
+
+
+def test_not_ready_control_is_red_when_the_decision_reads_early_evidence() -> None:
+    faults = _check_decision_not_ready(_mutant("resume_gap.py", _NOT_READY_REFUSAL, ""))
+    assert faults == [
+        "the producer's klines page before the gap closed: read as INVALIDATED_IN_GAP",
+        "the producer's mark page before the gap closed: read as INVALIDATED_IN_GAP",
+        "a crossing seen before the gap closed: read as INVALIDATED_IN_GAP",
+    ]
+
+
+def _budget_plans(
+    ns: Namespace, keys: tuple[InstrumentKey, ...], unread: tuple[InstrumentKey, ...]
+) -> dict[str, Any]:
+    """One plan per key, ids in key order: COVERED evidence for ``keys``, None for ``unread``."""
+    rows = [(key, _evidence(ns, _WINDOW, key=key)) for key in keys] + [
+        (key, None) for key in unread
+    ]
+    return {
+        f"pln_{index:026d}": _plan(ns, evidence, key) for index, (key, evidence) in enumerate(rows)
+    }
+
+
+_BUDGET_CASES: tuple[tuple[str, tuple[InstrumentKey, ...], tuple[InstrumentKey, ...], str], ...] = (
+    ("40 instruments", _KEYS[:GAP_MAX_SYMBOLS], (), "RELOADABLE"),
+    ("41 instruments", _KEYS, (), "INVALIDATED_IN_GAP"),
+    ("41 plans on 40 instruments", (*_KEYS[:GAP_MAX_SYMBOLS], _KEYS[0]), (), "RELOADABLE"),
+    (
+        "40 instruments and an unread plan",
+        _KEYS[:GAP_MAX_SYMBOLS],
+        _KEYS[GAP_MAX_SYMBOLS:],
+        "RELOADABLE",
+    ),
+)
+
+
+def _check_decision_budget(ns: Namespace) -> list[str]:
+    """Evidence of over 40 distinct instruments leaves every plan UNKNOWN; None never counts."""
+    faults: list[str] = []
+    for label, keys, unread, expected in _BUDGET_CASES:
+        actions = ns["restart_actions"](_WINDOW, _budget_plans(ns, keys, unread), ())
+        got = [row for _, row in actions.plans]
+        if got != [expected] * len(keys) + ["INVALIDATED_IN_GAP"] * len(unread):
+            seen = "/".join(sorted({str(row) for row in got}))
+            faults.append(f"{label}: {seen}")
+    return faults
+
+
+def test_the_decision_applies_the_symbol_budget_to_the_evidence() -> None:
+    assert _check_decision_budget(_ORIGINAL) == []
+
+
+_STATUS_RULE = (
+    "    if status is not GapReadStatus.READ:\n        return InvalidationState.UNKNOWN\n",
+    "",
+)
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "faults"),
+    [
+        (*_STATUS_RULE, ["41 instruments: RELOADABLE"]),
+        (
+            "{instrument for instrument, evidence in rows.values() if evidence is not None}",
+            "[instrument for instrument, evidence in rows.values() if evidence is not None]",
+            ["41 plans on 40 instruments: INVALIDATED_IN_GAP"],
+        ),
+        (
+            " if evidence is not None}",
+            "}",
+            ["40 instruments and an unread plan: INVALIDATED_IN_GAP"],
+        ),
+        ("symbols > GAP_MAX_SYMBOLS or ", "", ["41 instruments: RELOADABLE"]),
+    ],
+    ids=["status-ignored", "plans-counted", "unread-counted", "symbol-cap"],
+)
+def test_decision_budget_control_is_red_on_each_mutant(
+    old: str, new: str, faults: list[str]
+) -> None:
+    assert _check_decision_budget(_mutant("resume_gap.py", old, new)) == faults
+
+
+_HEAVY_WINDOW = _window_of_bars(1001)
+
+
+def _forged_evidence(ns: Namespace, window: OutageWindow) -> Any:
+    """COVERED all-False evidence of ``_KEY`` over ``window``'s gap, its requests forged.
+
+    The requests are set around their constructor, which refuses a gap above 10 weight per
+    symbol: a forged fixture, so only the decision's own budget stands between it and RELOADABLE.
+    """
+    span = gap_span(window)
+    series: list[Any] = []
+    for kind in _KINDS:
+        request = object.__new__(ns["GapKlineRequest"])
+        fields: dict[str, Any] = {
+            "venue": ContractVenue.USD_M,
+            "symbol": _SYMBOL,
+            "kind": ns["GapKlineKind"](kind),
+            "interval": "1m",
+            "start_ms": span.first_open_ms,
+            "end_ms": span.end_ms,
+            "limit": span.bars,
+        }
+        for name, value in fields.items():
+            object.__setattr__(request, name, value)
+        series.append(_series(ns, request, "COVERED", (False,) * span.bars))
+    return ns["GapEvidence"](last_price=series[0], mark_price=series[1])
+
+
+def _check_decision_weight(ns: Namespace) -> list[str]:
+    """Evidence of a gap above the weight budget is UNKNOWN at the decision, whatever its pages."""
+    evidence = _forged_evidence(ns, _HEAVY_WINDOW)
+    actions = ns["restart_actions"](_HEAVY_WINDOW, {_PLAN_A: _plan(ns, evidence)}, ())
+    decision = dict(actions.plans)[_PLAN_A]
+    return [] if decision == "INVALIDATED_IN_GAP" else [f"a 1001-bar gap read as {decision}"]
+
+
+def test_evidence_above_the_weight_budget_is_unknown_at_the_decision() -> None:
+    evidence = _forged_evidence(_ORIGINAL, _HEAVY_WINDOW)
+    # The fixture measures what it claims: the constructor refuses its request, and its series
+    # alone are NOT_CROSSED, so only the decision's budget keeps the plan from reloading.
+    with pytest.raises(ValueError, match="10 weight"):
+        dataclasses.replace(evidence.last_price.request)
+    state = gap_invalidation(last_price=evidence.last_price, mark_price=evidence.mark_price)
+    assert state is InvalidationState.NOT_CROSSED
+    assert _check_decision_weight(_ORIGINAL) == []
+
+
+def test_decision_weight_control_is_red_when_the_decision_ignores_the_budget() -> None:
+    mutant = _mutant("resume_gap.py", *_STATUS_RULE)
+    assert _check_decision_weight(mutant) == ["a 1001-bar gap read as RELOADABLE"]
+
+
 def _check_plan_boundary(ns: Namespace) -> list[str]:
     faults: list[str] = []
     actions = ns["restart_actions"]
     at_window = _outage(900_000)
-    at = actions(at_window, {_PLAN_B: _evidence(ns, at_window), _PLAN_A: None}, ())
+    at_plans = {_PLAN_B: _plan(ns, _evidence(ns, at_window)), _PLAN_A: _plan(ns, None)}
+    at = actions(at_window, at_plans, ())
     if at.gap_s != 900 or at.all_plans_invalidated:
         faults.append("900 s must not invalidate all plans")
     if dict(at.plans) != {
@@ -1285,7 +1911,8 @@ def _check_plan_boundary(ns: Namespace) -> list[str]:
         faults.append(f"900 s: {at.plans}")
     for duration in (900_001, 900_900):
         window = _outage(duration)
-        above = actions(window, {_PLAN_B: _evidence(ns, window), _PLAN_A: None}, ())
+        plans = {_PLAN_B: _plan(ns, _evidence(ns, window)), _PLAN_A: _plan(ns, None)}
+        above = actions(window, plans, ())
         if not above.all_plans_invalidated:
             faults.append(f"{duration} ms must invalidate all plans")
         if {row for _, row in above.plans} != {PlanGapDecision.INVALIDATED_IN_GAP}:
@@ -1295,14 +1922,18 @@ def _check_plan_boundary(ns: Namespace) -> list[str]:
 
 def test_a_gap_above_900_s_invalidates_every_plan() -> None:
     assert _check_plan_boundary(_ORIGINAL) == []
-    plans = {_PLAN_B: _evidence(_ORIGINAL, _WINDOW), _PLAN_A: None}
+    plans = {
+        _PLAN_B: PlanGapInput(instrument=_KEY, evidence=_evidence(_ORIGINAL, _WINDOW)),
+        _PLAN_A: PlanGapInput(instrument=_KEY, evidence=None),
+    }
     assert restart_actions(_WINDOW, plans, ()).plans == (
         (_PLAN_A, PlanGapDecision.INVALIDATED_IN_GAP),
         (_PLAN_B, PlanGapDecision.RELOADABLE),
     )
     assert restart_actions(_WINDOW, plans, ()).gap_s == 300
     crossed_evidence = _evidence(_ORIGINAL, _WINDOW, _with(2, value=True))
-    crossed = restart_actions(_WINDOW, {_PLAN_A: crossed_evidence}, ())
+    crossed_plans = {_PLAN_A: PlanGapInput(instrument=_KEY, evidence=crossed_evidence)}
+    crossed = restart_actions(_WINDOW, crossed_plans, ())
     assert crossed.plans == ((_PLAN_A, PlanGapDecision.INVALIDATED_IN_GAP),)
 
 
@@ -1368,6 +1999,8 @@ def test_restart_controls_are_red_when_the_gap_is_floored() -> None:
         (_WINDOW, {_PLAN_A: "NOT_CROSSED"}, ()),
         (_WINDOW, {_PLAN_A: InvalidationState.NOT_CROSSED}, ()),
         (_WINDOW, [(_PLAN_A, InvalidationState.NOT_CROSSED)], ()),
+        (_WINDOW, {_PLAN_A: None}, ()),
+        (_WINDOW, {_PLAN_A: (_KEY, None)}, ()),
         (_WINDOW, {}, (_ARM_A, _ARM_A)),
         (_WINDOW, {}, ("arm_bad",)),
         (_WINDOW, {}, _ARM_A),

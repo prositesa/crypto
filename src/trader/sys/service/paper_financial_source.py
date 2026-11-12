@@ -1503,7 +1503,11 @@ class NativePaperFinancialSource:
         economic: _EconomicBinding | None = _protection_operation("select_economic")(
             self, saved=saved
         )
-        if economic is None or venue is not economic.venue:
+        if economic is None:
+            # No economic binding exists at all (genesis/bootstrap install): the original
+            # pre-union contract installs without an operation clock.
+            return None
+        if venue is not economic.venue:
             raise NativePaperFinancialUnavailableError(
                 "PAPER_ECONOMIC_ORIGINAL_INSTALL_VENUE_REQUIRED"
             )

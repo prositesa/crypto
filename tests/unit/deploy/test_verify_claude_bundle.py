@@ -14,6 +14,7 @@ import io
 import json
 import struct
 import tarfile
+import types
 import zlib
 from collections.abc import Callable
 from pathlib import Path
@@ -198,8 +199,8 @@ def test_built_bundle_verifies_and_report_matches_the_builder(built: Built) -> N
         "version": built.report["version"],
         "bundle_bytes": built.report["bundle_bytes"],
         "bundle_sha256": built.report["bundle_sha256"],
-        "tar_bytes": len(gzip.decompress(built.bundle)),
-        "tar_sha256": hashlib.sha256(gzip.decompress(built.bundle)).hexdigest(),
+        "tar_bytes": built.report["tar_bytes"],
+        "tar_sha256": built.report["tar_sha256"],
         "artifact_bytes": len(built.content),
         "artifact_sha256": digest,
         "source_manifest_sha256": built.vendor_sha256,
@@ -216,6 +217,15 @@ def test_built_bundle_verifies_and_report_matches_the_builder(built: Built) -> N
         assert report[flag] is built.report[flag] is False
     assert report["bundle_bytes"] == len(built.bundle)
     assert report["bundle_sha256"] == hashlib.sha256(built.bundle).hexdigest()
+    archive = gzip.decompress(built.bundle)
+    assert report["tar_bytes"] == len(archive)
+    assert report["tar_sha256"] == hashlib.sha256(archive).hexdigest()
+    # Every builder report field is reproduced by the verifier, not only a subset.
+    builder_only = {"status"}
+    assert set(built.report) - builder_only <= set(report)
+    for key, value in built.report.items():
+        if key not in builder_only:
+            assert report[key] == value, key
     # The plan is DATA only: nothing was created, extracted or rewritten.
     assert sorted(path.name for path in built.root.iterdir()) == before
     assert built.path.read_bytes() == built.bundle
@@ -240,6 +250,64 @@ def test_install_plan_matches_the_brain_install_path_and_tree_rows(built: Built)
         ["brain.cli.tree.v1", rows], ensure_ascii=True, separators=(",", ":")
     ).encode("ascii")
     assert hashlib.sha256(canonical).hexdigest() == report["candidate_installed_tree_sha256"]
+    # The logical tree inventory carries the same installed file mode as the plan.
+    entries = _unpack(gzip.decompress(built.bundle))
+    inventory = json.loads(entries[1][1])["tree_inventory"]
+    assert [(row["path"], row["mode"]) for row in inventory] == [
+        (row["path"], row["mode"]) for row in plan["rows"] if row["kind"] == "file"
+    ]
+
+
+def _tar_identity_mismatches(report: dict[str, object], bundle: Path) -> list[str]:
+    """Fields where a builder report disagrees with the verifier's encoder-free identity."""
+    verified = verifier.verify_bundle(bundle)
+    return [key for key in ("tar_bytes", "tar_sha256") if report.get(key) != verified[key]]
+
+
+@pytest.mark.parametrize(
+    "level",
+    [
+        pytest.param(None, id="as-built"),
+        pytest.param(0, id="stored"),
+        pytest.param(1, id="level-1"),
+    ],
+)
+def test_builder_tar_identity_equals_the_verifier_identity(built: Built, level: int | None) -> None:
+    path = built.path
+    if level is not None:
+        path = _write(built, _reencoded(gzip.decompress(built.bundle), level=level))
+    assert _tar_identity_mismatches(built.report, path) == []
+    assert (
+        verifier.verify_bundle(path)["bundle_sha256"]
+        == hashlib.sha256(path.read_bytes()).hexdigest()
+    )
+
+
+def test_builder_hashing_the_gzip_bytes_breaks_the_tar_identity(
+    built: Built, tmp_path: Path
+) -> None:
+    # Lesson 81 mutant of the producer: the builder hashes the gzip file instead of the tar.
+    source = Path(builder.__file__).read_text(encoding="utf-8")
+    original = '"tar_sha256": hashlib.sha256(archive).hexdigest(),'
+    assert source.count(original) == 1
+    mutant = types.ModuleType("mutant_build_claude_bundle")
+    exec(  # noqa: S102 - the repository's own builder source with one literal mutation.
+        compile(
+            source.replace(original, '"tar_sha256": hashlib.sha256(bundle).hexdigest(),'),
+            builder.__file__,
+            "exec",
+        ),
+        mutant.__dict__,
+    )
+    # The fixture's synthetic pin, exactly as the real builder holds it in this test.
+    mutant.__dict__.update(
+        APPROVED_BYTES=builder.APPROVED_BYTES, APPROVED_SHA256=builder.APPROVED_SHA256
+    )
+    output = tmp_path / "mutant.tar.gz"
+    report = mutant.build_bundle(built.root / "vendor.json", built.root / "claude", output)
+    assert output.read_bytes() == built.bundle
+    assert _tar_identity_mismatches(report, output) == ["tar_sha256"]
+    assert _tar_identity_mismatches(built.report, output) == []
 
 
 def test_two_builds_verify_to_one_report(built: Built) -> None:
@@ -472,6 +540,15 @@ def _float_mode(data: dict[str, object]) -> bytes:
     return _canonical(data)
 
 
+def _old_file_mode(data: dict[str, object]) -> bytes:
+    # The round-1 logical inventory recorded bin/claude as 0755: no longer canonical.
+    inventory = json.loads(json.dumps(data["tree_inventory"]))
+    assert inventory[0]["mode"] == "0555"
+    inventory[0]["mode"] = "0755"
+    data["tree_inventory"] = inventory
+    return _canonical(data)
+
+
 def _indented(data: dict[str, object]) -> bytes:
     return json.dumps(data, sort_keys=True, indent=2).encode("ascii") + b"\n"
 
@@ -545,6 +622,7 @@ ZERO_DIGEST = "0" * 64
         pytest.param(_edited("tree_inventory", []), "MANIFEST_MISMATCH", id="inventory"),
         pytest.param(_edited("qualification", "QUALIFIED"), "MANIFEST_MISMATCH", id="claim"),
         pytest.param(_float_mode, "MANIFEST_MISMATCH", id="float-mode"),
+        pytest.param(_old_file_mode, "MANIFEST_MISMATCH", id="round1-file-mode-0755"),
     ],
 )
 def test_manifest_mutation_is_refused_with_its_own_code(

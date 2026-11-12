@@ -7,6 +7,17 @@ Installation, ownership, activation, runtime compatibility and tree-pin publicat
 separate IMAGE/Root acceptance obligations. No signature verification is claimed here.
 The candidate installed-tree digest separately matches IMAGE brain.cli.tree.v1 for an
 installation containing only bin/0755 and bin/claude0555; it is not a measured installation.
+
+The logical trader.cli-tree.v1 inventory lists every installed FILE with the mode it has
+after installation (bin/claude 0555). That is the only executable file mode IMAGE
+brain_root_policy.tree_sha256 admits (files 0444/0555 only, nothing writable), and the same
+mode as the candidate installed row; a 0755 file would be refused by that consumer.
+
+Identity: ``tar_sha256`` is the SHA256 of the uncompressed USTAR serialisation and is the
+encoder-independent identity of the bundle; ``bundle_sha256`` identifies only this gzip
+file. The same tar deflates to different bytes under different zlib builds (measured on
+the same synthetic input: 101014 bytes under zlib-ng, 100989 under classic zlib), so only
+the tar digest can be compared across hosts.
 """
 
 import argparse
@@ -38,6 +49,8 @@ MAX_MANIFEST_BYTES: Final = 64 * 1024
 ELF_HEADER_BYTES: Final = 64
 ELF_MACHINE_AARCH64: Final = 183
 ELF_EXECUTABLE_TYPES: Final = frozenset({2, 3})
+# Installed mode of bin/claude: read-only executable, as IMAGE tree_sha256 admits it.
+INSTALLED_FILE_MODE: Final = 0o555
 
 
 class QualificationError(ValueError):
@@ -145,11 +158,18 @@ def _manifest(raw: bytes, content: bytes) -> dict[str, object]:
     if len(content) != APPROVED_BYTES or digest != APPROVED_SHA256:
         raise QualificationError("ARTIFACT_PIN")
     _elf(content)
-    inventory = [{"path": "bin/claude", "bytes": len(content), "mode": "0755", "sha256": digest}]
+    inventory = [
+        {
+            "path": "bin/claude",
+            "bytes": len(content),
+            "mode": f"{INSTALLED_FILE_MODE:04o}",
+            "sha256": digest,
+        }
+    ]
     tree = hashlib.sha256(_canonical({"format": TREE_FORMAT, "files": inventory})).hexdigest()
     installed_inventory = [
         ["bin", "dir", 0o755, 0, None],
-        ["bin/claude", "file", 0o555, len(content), digest],
+        ["bin/claude", "file", INSTALLED_FILE_MODE, len(content), digest],
     ]
     installed_tree = hashlib.sha256(
         json.dumps(
@@ -182,12 +202,10 @@ def _manifest(raw: bytes, content: bytes) -> dict[str, object]:
     }
 
 
-def _bundle_bytes(manifest: dict[str, object], content: bytes) -> bytes:
+def _tar_bytes(manifest: dict[str, object], content: bytes) -> bytes:
+    """Return the canonical uncompressed USTAR serialisation; the bundle identity."""
     output = io.BytesIO()
-    with (
-        gzip.GzipFile(fileobj=output, mode="wb", filename="", mtime=0) as zipped,
-        tarfile.open(fileobj=zipped, mode="w", format=tarfile.USTAR_FORMAT) as archive,
-    ):
+    with tarfile.open(fileobj=output, mode="w", format=tarfile.USTAR_FORMAT) as archive:
         for name, payload in sorted(
             ((ARTIFACT_MEMBER, content), (MANIFEST_MEMBER, _canonical(manifest)))
         ):
@@ -204,13 +222,26 @@ def _bundle_bytes(manifest: dict[str, object], content: bytes) -> bytes:
     return output.getvalue()
 
 
+def _gzip(archive: bytes) -> bytes:
+    """One gzip member with the fixed header: no name, MTIME 0, level 9 (XFL 2), OS 255."""
+    output = io.BytesIO()
+    with gzip.GzipFile(fileobj=output, mode="wb", filename="", mtime=0) as zipped:
+        zipped.write(archive)
+    return output.getvalue()
+
+
+def _bundle_bytes(manifest: dict[str, object], content: bytes) -> bytes:
+    return _gzip(_tar_bytes(manifest, content))
+
+
 def build_bundle(manifest: Path, artifact: Path, output: Path) -> dict[str, object]:
     """Validate fixed snapshots, then exclusively create one deterministic bundle."""
     raw = _snapshot(manifest, MAX_MANIFEST_BYTES)
     _vendor_manifest(raw)
     content = _snapshot(artifact, APPROVED_BYTES)
     qualified = _manifest(raw, content)
-    bundle = _bundle_bytes(qualified, content)
+    archive = _tar_bytes(qualified, content)
+    bundle = _gzip(archive)
     # Exclusive creation preserves any existing file, symlink or directory. An interrupted
     # write stays as an incomplete artifact for inspection, never a success or overwrite.
     with output.open("xb") as stream:
@@ -224,6 +255,8 @@ def build_bundle(manifest: Path, artifact: Path, output: Path) -> dict[str, obje
         "version": APPROVED_VERSION,
         "bundle_bytes": len(bundle),
         "bundle_sha256": hashlib.sha256(bundle).hexdigest(),
+        "tar_bytes": len(archive),
+        "tar_sha256": hashlib.sha256(archive).hexdigest(),
         "tree_sha256": qualified["tree_sha256"],
         "installed_tree_format": INSTALLED_TREE_FORMAT,
         "candidate_installed_tree_sha256": qualified["candidate_installed_tree_sha256"],

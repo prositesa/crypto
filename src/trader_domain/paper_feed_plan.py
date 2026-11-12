@@ -11,7 +11,9 @@ Owner document: the Phase 12/13 design (.cache/p12-design/PLAN.md), task BT17 "P
     working order or position (HO13-03); key ``paper.feed.max_symbols`` 50; "Must NOT exceed the
     stream limits of Phase 3".
 Filled in: Phase 13 (BT17, slice b: the subscription plan kernel only; round 4 made every control
-    frame route-pure and made applying a diff safe against the per-connection stream cap).
+    frame route-pure and made applying a diff safe against the per-connection stream cap; round 5
+    made one plan change all-or-nothing across the route connections, bounded the union of the
+    stream hosts and refused a pair twice in one frame).
 
 Each kind rides its OWN route connection, so the two kinds of one symbol never share a connection
 or a control frame:
@@ -40,17 +42,25 @@ What is here:
   unchanged symbol set gives an empty diff. The diff holds BOTH kinds: it is applied per route
   connection by ``connection_frames``, never chunked as it is.
 * ``chunk_control_params``: the pairs of ONE kind split into control frames of at most
-  ``MAX_PARAMS_PER_FRAME`` (50, the stream seam bound) each; a tuple that mixes kinds is refused.
+  ``MAX_PARAMS_PER_FRAME`` (50, the stream seam bound) each; a tuple that mixes kinds or holds a
+  pair twice is refused.
 * ``connection_frames`` and ``FeedControlFrame``: the frames that move ONE route connection from
   the previous plan to the new one: every UNSUBSCRIBE frame first, then every SUBSCRIBE frame,
   against an explicit count of the streams that connection already holds, refused when any step of
   applying them would carry more than ``PER_CONNECTION_STREAM_CAP``.
+* ``plan_change_frames``: the frames of EVERY route connection of one stream host for one plan
+  change, or a refusal. One plan change applies to both route connections or to neither
+  (HO13-03: depth@100ms AND aggTrade for every symbol), so the shell sends no frame unless this
+  function returned.
+* ``host_feed_plans``: one plan per stream host, with ``max_symbols`` bounding the UNION of the
+  paper symbols of every host.
 
 Stream accounting is per kind, per connection: a plan puts ONE stream per symbol on the route
 connection of each kind, so a plan of N symbols holds N streams on its PUBLIC connection and N on
 its MARKET connection. The same connections also carry other streams (the market hub's own book,
-depth, mark price and kline streams); the caller counts them, with the paper streams it already
-holds, in the ``held_streams`` budget of ``connection_frames``.
+depth, mark price and kline streams, and always the canary of the connection); the caller counts
+them, with the paper streams it already holds, in the ``held_streams`` budget of
+``connection_frames``.
 
 What is NOT here, stated plainly (BT17 is NOT complete with this module):
 
@@ -59,16 +69,20 @@ What is NOT here, stated plainly (BT17 is NOT complete with this module):
   never stream names. The shell that maps each kind to its venue name, holds the subscriptions on a
   connection and sends the frames is a later task.
 * The stream host of a symbol. The kernel knows no listing: a USD-M symbol (fstream) and a COIN-M
-  symbol (dstream) ride different connections. The shell builds one plan per stream host
-  (``trader_domain.market_models.stream_host_for``) and applies ``connection_frames`` to each
-  (host, route) connection with that connection's own ``held_streams``.
+  symbol (dstream, or fstream per the key ``stream.coinm_host``) ride different connections. The
+  shell reads the host of every needed symbol (``trader_domain.market_models.stream_host_for``)
+  and passes it to ``host_feed_plans``, which checks the union against ``max_symbols`` before it
+  builds one plan per host; then it calls ``plan_change_frames`` for every host, with each (host,
+  route) connection's own ``held_streams``, before it sends any frame of any host.
 * A stream the market hub holds too. The same name held by the hub and by paper is one stream on
   the connection: counting it twice in ``held_streams`` is conservative, but unsubscribing it when
   paper closes the symbol would silence the hub. Sharing a stream (reference counting) is the
   shell's job.
 * Debt: the registry key ``paper.feed.max_symbols`` (plan value 50) is not registered, so this
   module has NO default; the caller passes ``max_symbols`` explicitly. When the key is registered
-  the shell reads it from Settings and passes it here unchanged.
+  the shell reads it from Settings and passes it here unchanged. Decision (round 5): the key bounds
+  the UNION of the paper symbols across the stream hosts, never each host on its own. It is one
+  key, so this is the conservative reading: USD-M and COIN-M at 50 each would hold 100.
 
 Symbols are checked twice: by the domain ``Symbol`` rule (``exchange_models``: upper case, at most
 ``SYMBOL_MAX_LENGTH``, printable, no whitespace) AND by the stream-name symbol rule of the Binance
@@ -80,7 +94,7 @@ docstring.
 """
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
@@ -89,6 +103,7 @@ from typing import Final
 from pydantic import TypeAdapter, ValidationError
 
 from trader_domain.exchange_models import Symbol
+from trader_domain.market_models import StreamHost
 from trader_domain.stream_seam import MAX_PARAMS_PER_FRAME, ControlMethod, StreamRoute
 
 PER_CONNECTION_STREAM_CAP: Final = 900
@@ -124,11 +139,15 @@ def _most_kinds_on_one_route() -> int:
 
 
 MAX_SYMBOLS_CEILING: Final = PER_CONNECTION_STREAM_CAP // _most_kinds_on_one_route()
-"""The largest ``max_symbols`` accepted (900). Per kind, per connection: a plan puts one stream per
-symbol on the route connection of each kind, so at this ceiling a plan holds 900 depth streams on
-its PUBLIC connection and 900 aggTrade streams on its MARKET connection, and no plan alone can cross
-the per-connection cap. Whether a connection can take the plan NEXT TO the streams it already holds
-is decided by ``connection_frames`` against its ``held_streams``."""
+"""The largest ``max_symbols`` accepted (900): a bound on the PLAN alone. Per kind, per connection:
+a plan puts one stream per symbol on the route connection of each kind, so a ceiling plan holds 900
+depth streams for its PUBLIC connection and 900 aggTrade streams for its MARKET connection, and no
+plan alone can cross the per-connection cap. A ceiling plan never fits a LIVE connection: every
+live (host, route) connection carries its canary (``trader.adapters.binance.stream_names.CANARIES``,
+one stream per connection; only the test reads it, because L0 must not import the adapter), so its
+``held_streams`` is at least 1 and ``connection_frames`` refuses the growth to 900 more. Whether a
+connection can take a plan NEXT TO the streams it already holds is decided by ``connection_frames``
+against its ``held_streams``."""
 
 _STREAM_SYMBOL: Final = re.compile(r"\w+")
 """The stream-name symbol rule of ``trader.adapters.binance.stream_names`` (``_SYMBOL``)."""
@@ -139,6 +158,9 @@ _PAIR_LEN: Final = 2
 
 _FRAME_METHODS: Final = frozenset({ControlMethod.UNSUBSCRIBE, ControlMethod.SUBSCRIBE})
 """The control methods a paper feed frame may carry (never LIST_SUBSCRIPTIONS or PING)."""
+
+_MAPPING_TYPES: Final = (dict, MappingProxyType)
+"""The exact types a mapping input may have: a dict, or a read-only view of one."""
 
 FeedPair = tuple[str, PaperFeedStream]
 """One subscription of a plan: a symbol and one stream kind."""
@@ -181,13 +203,20 @@ def _require_pair(what: str, pair: object) -> None:
 
 
 def _require_one_kind(what: str, pairs: object) -> None:
-    """A ValueError unless ``pairs`` is a tuple of exact pairs that all carry ONE kind (or none)."""
+    """A ValueError unless ``pairs`` is a tuple of exact, distinct pairs of ONE kind (or none).
+
+    A pair twice is refused, as ``stream_names.plan_frames`` ("a stream name appears twice") and the
+    stream seam's frame check refuse a name twice: the server holds that stream once, while a count
+    by pairs would count it twice.
+    """
     if type(pairs) is not tuple:
         raise ValueError(f"{what}: a tuple of pairs is required")
     for pair in pairs:
         _require_pair(what, pair)
     if len({pair[1] for pair in pairs}) > 1:
         raise ValueError(f"{what}: one frame carries one stream kind (each kind has its own route)")
+    if len(set(pairs)) != len(pairs):
+        raise ValueError(f"{what}: a pair appears twice")
 
 
 def _require_stream(stream: object) -> None:
@@ -204,6 +233,33 @@ def _checked_held_type(held_streams: object) -> int:
     if type(held_streams) is not int:
         raise ValueError("held_streams: an int is required (a bool is refused)")
     return held_streams
+
+
+def _checked_held_per_stream(
+    held_streams: Mapping[PaperFeedStream, int],
+) -> dict[PaperFeedStream, int]:
+    """A copy of ``held_streams`` if it maps every ``PaperFeedStream`` member once, else ValueError.
+
+    Only the keys are checked here; every count is checked by ``connection_frames``.
+    """
+    if type(held_streams) not in _MAPPING_TYPES:
+        raise ValueError("held_streams: a dict of every PaperFeedStream to its count is required")
+    copy = dict(held_streams)
+    if len(copy) != len(_STREAM_ORDER) or any(type(key) is not PaperFeedStream for key in copy):
+        raise ValueError("held_streams: every PaperFeedStream member once, and nothing else")
+    return copy
+
+
+def _checked_host_of(
+    host_of: Mapping[str, StreamHost], symbols: tuple[str, ...]
+) -> dict[str, StreamHost]:
+    """A copy of ``host_of`` if it maps exactly ``symbols`` to ``StreamHost`` members."""
+    if type(host_of) not in _MAPPING_TYPES:
+        raise ValueError("host_of: a dict of every needed symbol to its StreamHost is required")
+    copy = dict(host_of)
+    if set(copy) != set(symbols) or any(type(host) is not StreamHost for host in copy.values()):
+        raise ValueError("host_of: every needed symbol, and only those, to a StreamHost member")
+    return copy
 
 
 def _pairs_of(symbols: Iterable[str]) -> tuple[FeedPair, ...]:
@@ -274,6 +330,37 @@ def build_feed_plan(
     return FeedPlan(symbols=symbols, pairs=_pairs_of(symbols))
 
 
+def host_feed_plans(
+    order_symbols: frozenset[str],
+    position_symbols: frozenset[str],
+    host_of: Mapping[str, StreamHost],
+    max_symbols: int,
+) -> Mapping[StreamHost, FeedPlan] | FeedPlanRefusal:
+    """One plan per stream host, with ``max_symbols`` bounding the UNION of every host's symbols.
+
+    ``max_symbols`` is the one key ``paper.feed.max_symbols``, read conservatively: it bounds every
+    paper symbol together, USD-M and COIN-M, never each stream host on its own. The union is checked
+    first (``build_feed_plan``): over the cap the refusal lists every needed symbol and no host plan
+    is built. Under it, ``host_of`` (the stream host of every needed symbol, from
+    ``market_models.stream_host_for`` in the shell) splits the union: every ``StreamHost`` gets its
+    plan, ``EMPTY_PLAN`` when it serves no paper symbol, in the order of ``StreamHost``. The shell
+    then calls ``plan_change_frames`` per host.
+
+    Refused with a ValueError: every refusal of ``build_feed_plan``, and a ``host_of`` that is not a
+    dict (or a read-only view of one) whose keys are exactly the needed symbols and whose values are
+    ``StreamHost`` members, over the cap as well as under it.
+    """
+    whole = build_feed_plan(order_symbols, position_symbols, max_symbols)
+    hosts = _checked_host_of(host_of, whole.symbols)
+    if type(whole) is FeedPlanRefusal:
+        return whole
+    plans: dict[StreamHost, FeedPlan] = {}
+    for host in StreamHost:
+        symbols = tuple(symbol for symbol in whole.symbols if hosts[symbol] is host)
+        plans[host] = FeedPlan(symbols=symbols, pairs=_pairs_of(symbols))
+    return MappingProxyType(plans)
+
+
 @dataclass(frozen=True, slots=True)
 class FeedPlanDiff:
     """What moves one plan to another: pairs to subscribe and to unsubscribe, each in plan order.
@@ -311,10 +398,10 @@ def plan_diff(previous: FeedPlan, new: FeedPlan) -> FeedPlanDiff:
 def chunk_control_params(pairs: tuple[FeedPair, ...]) -> tuple[tuple[FeedPair, ...], ...]:
     """``pairs`` of ONE kind split, in order, into frames of at most ``MAX_PARAMS_PER_FRAME`` (50).
 
-    Refused with a ValueError: what is not a tuple of exact ``(symbol, PaperFeedStream)`` pairs, and
-    a tuple that MIXES kinds (each kind rides its own route connection; a frame holding both would
-    put one of them on the wrong route, where it is acknowledged and silent). No pairs give no frame
-    (an empty SUBSCRIBE is refused by the server and drops the connection).
+    Refused with a ValueError: what is not a tuple of exact ``(symbol, PaperFeedStream)`` pairs, a
+    tuple that MIXES kinds (each kind rides its own route connection; a frame holding both would
+    put one of them on the wrong route, where it is acknowledged and silent), and a pair twice. No
+    pairs give no frame (an empty SUBSCRIBE is refused by the server and drops the connection).
     """
     _require_one_kind("chunk_control_params", pairs)
     return tuple(
@@ -325,7 +412,9 @@ def chunk_control_params(pairs: tuple[FeedPair, ...]) -> tuple[tuple[FeedPair, .
 
 @dataclass(frozen=True, slots=True)
 class FeedControlFrame:
-    """One frame for one route connection: a SUBSCRIBE or UNSUBSCRIBE of 1 to 50 pairs of ONE kind.
+    """One frame for one route connection: a SUBSCRIBE or UNSUBSCRIBE of 1 to 50 distinct pairs.
+
+    Every pair carries the same ONE kind.
 
     ``stream`` is that kind and ``route`` the route connection the frame is sent on.
     """
@@ -360,7 +449,9 @@ def connection_frames(
 
     The order is the contract: every UNSUBSCRIBE frame first, then every SUBSCRIBE frame, and the
     shell sends a frame only after the one before it is acknowledged. Only the pairs of ``stream``
-    are here; the other kind rides its own route connection and gets its own call.
+    are here; the other kind rides its own route connection and gets its own call. This judges ONE
+    connection: the shell never sends what it returns directly, it calls ``plan_change_frames``,
+    which calls this for every kind and returns only when every call succeeded.
 
     ``held_streams`` is the explicit budget input: every stream that route connection holds NOW,
     the streams of ``previous`` of this kind included, and every other stream on it (the market
@@ -371,8 +462,9 @@ def connection_frames(
     Refused with a ValueError: ``stream`` not a ``PaperFeedStream`` member; ``held_streams`` not an
     int (a bool is refused) or outside ``len(previous.symbols)..PER_CONNECTION_STREAM_CAP`` (the
     connection holds at least the streams of the previous plan); values that are not ``FeedPlan``;
-    a final count above the cap (then NO frame is sent and the caller keeps its previous plan). An
-    unchanged plan gives no frame.
+    a final count above the cap (then no route connection gets a frame, through
+    ``plan_change_frames``, and the caller keeps its previous plan). An unchanged plan gives no
+    frame.
     """
     _require_stream(stream)
     held = _checked_held_type(held_streams)
@@ -397,3 +489,35 @@ def connection_frames(
         for chunk in chunk_control_params(subscribe)
     )
     return tuple(frames)
+
+
+def plan_change_frames(
+    previous: FeedPlan,
+    new: FeedPlan,
+    held_streams: Mapping[PaperFeedStream, int],
+) -> Mapping[PaperFeedStream, tuple[FeedControlFrame, ...]]:
+    """The frames of EVERY route connection of one stream host for one plan change, or a refusal.
+
+    One plan change applies to both route connections or to neither: HO13-03 needs depth@100ms AND
+    aggTrade for every symbol, so a symbol must never get one kind without the other.
+    ``held_streams`` maps every ``PaperFeedStream`` member, once, to the ``held_streams`` budget of
+    the route connection that kind rides on this stream host (``ROUTE_OF_STREAM``: its canary, the
+    market hub's streams and the paper streams of ``previous`` of that kind). ``connection_frames``
+    is called for every kind, in plan order, and the frames come back grouped per kind, in plan
+    order, only when EVERY call succeeded; the first refusal raises its ValueError and nothing is
+    returned.
+
+    The shell sends no frame unless this function returned. With several stream hosts it calls this
+    for every host (each with that host's plans, from ``host_feed_plans``) before it sends any frame
+    of any host.
+
+    Refused with a ValueError: ``held_streams`` not a dict (or a read-only view of one) holding
+    every ``PaperFeedStream`` member exactly once and nothing else; and every refusal of
+    ``connection_frames`` for any kind (a count that is not an int, a bool included, or is out of
+    its range; values that are not ``FeedPlan``; a connection that would cross the cap).
+    """
+    held = _checked_held_per_stream(held_streams)
+    frames = {
+        stream: connection_frames(previous, new, stream, held[stream]) for stream in _STREAM_ORDER
+    }
+    return MappingProxyType(frames)

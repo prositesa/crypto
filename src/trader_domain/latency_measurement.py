@@ -252,16 +252,23 @@ def stream_lag_ns(received_utc_ns: int, estimate: OffsetEstimate, event_ms: int)
     receipt plus the offset is the exchange time of receipt and the lag is that minus ``E``:
     ``received_utc_ns + offset_ns - event_ms * NS_PER_MS``. This is the exact-integer form of
     ``market_quality.corrected_lag_ms`` (the same value in nanoseconds). It can be negative by up
-    to the estimate's uncertainty; that is kept, never clamped.
+    to the estimate's uncertainty; that is kept, never clamped. The plan's latency table (PLAN
+    4.4) writes L_see as ``rt - E - clock offset`` with the offset taken as host minus exchange; the
+    real ``OffsetEstimate.offset_ns`` is exchange minus host, as in ``corrected_lag_ms``, so here it
+    is added: the same quantity with the opposite sign convention.
 
     Returns None (the caller counts UNKNOWN) unless ``estimate.usable_for_signing`` and its
     ``offset_ns`` is not None: without a usable offset the host clock alone proves nothing.
 
     Raises:
-        ValueError: ``received_utc_ns`` or ``event_ms`` is not an exact int, or is not positive.
+        ValueError: ``received_utc_ns`` or ``event_ms`` is not an exact int, or is not positive;
+            ``estimate`` is not exactly an ``OffsetEstimate`` (a subclass or a look-alike is
+            refused, never read).
     """
     _require_positive("received_utc_ns", received_utc_ns)
     _require_positive("event_ms", event_ms)
+    if type(estimate) is not OffsetEstimate:
+        raise ValueError("stream_lag_ns takes an OffsetEstimate")
     offset_ns = estimate.offset_ns
     if not estimate.usable_for_signing or offset_ns is None:
         return None
@@ -294,10 +301,11 @@ class ComponentSummary:
     """One component's distribution over a window, in integer nanoseconds.
 
     ``n`` counts the kept samples; ``refused`` invalid observations (a probe status other than
-    200, a frame with an impossible time); ``unknown`` frames received without a usable clock
-    offset; ``outside`` observations whose exchange time is not in the window; ``dropped`` valid
-    in-window samples that arrived after the bound was reached. With ``dropped`` above zero the
-    percentiles describe only the first ``n`` samples offered.
+    200, a frame with an impossible time or an estimate that is not an ``OffsetEstimate``);
+    ``outside`` valid observations whose exchange time is not in the window; ``unknown`` in-window
+    frames received without a usable clock offset; ``dropped`` valid in-window samples that arrived
+    after the bound was reached. With ``dropped`` above zero the percentiles describe only the
+    first ``n`` samples offered.
 
     Raises:
         ValueError: a count is not a non-negative exact int, the statistics are not all None for
@@ -409,7 +417,11 @@ class LatencyAccumulator:
     frame), so ``window_start_ms`` is inside and ``window_end_ms`` is the first instant of the next
     window. Each component keeps at most ``max_samples`` values; a later valid in-window sample is
     dropped and counted, never silently lost and never displacing a kept one. Every offered
-    observation ends in exactly one counter. Not thread safe.
+    observation ends in exactly one counter, decided in this order: a malformed observation is
+    REFUSED; a valid one whose exchange time is not in the window is OUTSIDE (a frame's ``E`` is
+    known without the clock offset, so a frame of another window is never this window's UNKNOWN);
+    an in-window frame without a usable offset is UNKNOWN; the rest is KEPT, or DROPPED at the
+    bound. Not thread safe.
 
     Raises:
         ValueError: a bound is not a positive exact int or the window is empty or reversed.
@@ -445,10 +457,14 @@ class LatencyAccumulator:
     def _in_window(self, exchange_ms: int) -> bool:
         return self._start_ms <= exchange_ms < self._end_ms
 
-    def _keep(self, bucket: _Bucket, exchange_ms: int, value_ns: int) -> SampleOutcome:
+    def _keep(self, bucket: _Bucket, exchange_ms: int, value_ns: int | None) -> SampleOutcome:
+        """Count one valid observation: OUTSIDE, then UNKNOWN (no value), then KEPT or DROPPED."""
         if not self._in_window(exchange_ms):
             bucket.outside += 1
             return SampleOutcome.OUTSIDE
+        if value_ns is None:
+            bucket.unknown += 1
+            return SampleOutcome.UNKNOWN
         if len(bucket.values) >= self._max_samples:
             bucket.dropped += 1
             return SampleOutcome.DROPPED
@@ -477,10 +493,12 @@ class LatencyAccumulator:
         estimate: OffsetEstimate,
         event_ms: int,
     ) -> SampleOutcome:
-        """Offer one stream frame; its lag is kept when the offset is usable and ``E`` is inside.
+        """Offer one stream frame; its lag is kept when ``E`` is inside and the offset is usable.
 
-        A frame whose times are not positive exact ints is REFUSED and counted; a frame received
-        without a usable clock offset is UNKNOWN and counted, wherever its ``E`` lies.
+        A frame whose times are not positive exact ints, or whose ``estimate`` is not exactly an
+        ``OffsetEstimate``, is REFUSED and counted. Window membership by ``E`` is decided next,
+        BEFORE the offset: a frame of another window is OUTSIDE whether its offset is usable or
+        not. Only an in-window frame received without a usable clock offset is UNKNOWN.
 
         Raises:
             ValueError: ``kind`` is not a ``StreamKind``.
@@ -493,9 +511,6 @@ class LatencyAccumulator:
         except ValueError:
             bucket.refused += 1
             return SampleOutcome.REFUSED
-        if lag_ns is None:
-            bucket.unknown += 1
-            return SampleOutcome.UNKNOWN
         return self._keep(bucket, event_ms, lag_ns)
 
     def summary(self, component: LatencyComponent) -> ComponentSummary:
@@ -528,6 +543,12 @@ class WeeklyLatencyMeasurement:
     MS_PER_WEEK)``; ``probe_interval_ns`` is the interval the probe ran at; ``components`` holds
     exactly one summary per ``LatencyComponent``, in that enum's order. ``measurement_ref`` names
     the record by content: two records with the same numbers have the same reference.
+
+    The counters of each summary belong to THIS week: an observation is judged by its exchange
+    time (a probe's server time, a frame's event time ``E``) before anything else but its own
+    validity, so a frame of another week is in ``outside``, never in this week's ``unknown``, even
+    when it arrived without a usable clock offset; ``unknown`` counts only frames of this week. A
+    malformed observation stays in ``refused`` wherever its time lies.
 
     Raises:
         ValueError: the window is not exactly one week, the interval is not a positive exact

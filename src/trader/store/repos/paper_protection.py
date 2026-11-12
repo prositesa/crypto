@@ -15,7 +15,14 @@ from typing import TYPE_CHECKING
 
 from pydantic import TypeAdapter
 
+from trader.risk.native_paper import (
+    _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION as _ACCESS_TOKEN,
+)
+from trader.risk.native_paper import (
+    _require_native_paper_system_execution as _access_require,
+)
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+from trader.store.connection import _NATIVE_STORE_HEALTH_CONNECTION
 from trader.store.repos.base import RepositoryConflictError, outbox_pending
 from trader.store.repos.paper_risk import (
     PAPER_RISK_EVENT_KIND,
@@ -43,6 +50,8 @@ from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import CancelRequest, OrderRequest, VenueFill
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from trader.store.connection import WriterConnection
     from trader.store.repos.events import OutboxEvent
     from trader.store.repos.paper import PaperRepository
@@ -68,6 +77,28 @@ class NativePaperProtectionCensus:
     checkpoints: tuple[tuple[str, str, bytes], ...]
     pending_primary: tuple[tuple[str, int], ...]
     unresolved_dispatches: tuple[DispatchKey, ...]
+
+
+def system_origin_is_protection(origin_json: str) -> bool:
+    value = loads_strict(origin_json.encode("ascii"))
+    return type(value) is dict and value.get("format") == "trader.native-paper-protection-origin.v1"
+
+
+def read_check(
+    paper: PaperRepository, writer: WriterConnection, deadline_ns: int
+) -> Callable[[], None]:
+    """Restriction over the actual physical Writer clock; never a read-success grant."""
+    paper._verify_native_owner()
+    _NATIVE_STORE_HEALTH_CONNECTION(writer)
+    if type(deadline_ns) is not int or not paper.owner.audit_connection_is_owned(writer):
+        raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_READ_DEADLINE_REQUIRED")
+    clock = paper.owner.clock
+
+    def check() -> None:
+        if paper.owner.clock is not clock or clock.monotonic_ns() >= deadline_ns:
+            raise RepositoryConflictError("PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED")
+
+    return check
 
 
 def read_protection_census(
@@ -115,6 +146,7 @@ def recheck_protection_census(
     )
     covers: dict[str, tuple[str, str, bytes]] = {}
     for row in rows:
+        writer.check_read_budget()
         if len(row) != 1 or type(row[0]) is not str:
             raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_CHECKPOINT_ROW_REQUIRED")
         value = loads_strict(row[0].encode("utf-8"))
@@ -163,15 +195,7 @@ class PaperProtectionOrigin:
 
 def protection_cover_kind(paper: PaperRepository) -> type[object]:
     """Use the already authenticated Source declaration for its original DATA kind."""
-    from trader.risk.native_paper import _NATIVE_PAPER_ECONOMIC_ACCESS  # noqa: PLC0415 -- Fixed original declaration, no supplied Source callback.
-
-    operation, code, namespace = _NATIVE_PAPER_ECONOMIC_ACCESS
-    if (
-        operation.__code__ is not code
-        or operation.__globals__ is not namespace
-        or namespace.get("_native_paper_economic_access") is not operation
-    ):
-        raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_SOURCE_ACCESS_REQUIRED")
+    operation = _access_require(_ACCESS_TOKEN, "_native_paper_economic_access")
     source, methods = operation(paper)
     if source is None:
         raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_SOURCE_REQUIRED")
@@ -246,6 +270,7 @@ def _capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Replay calls 
     plan: str | None = None
     first: int | None = None
     for row in rows:
+        writer.check_read_budget()
         if len(row) != 1 or type(row[0]) is not str:
             raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_EVENT_REQUIRED")
         prior_event = journal._event(writer, row[0])
@@ -430,6 +455,7 @@ def latest_checkpoint(
     previous = None
     result = None
     for row in rows:
+        writer.check_read_budget()
         if len(row) != 1 or type(row[0]) is not str:
             raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_EVENT_REQUIRED")
         event = journal._event(writer, row[0])
@@ -462,18 +488,24 @@ def publish_checkpoint(
     source = paper.financial.source
     check = dict(tuple.__getitem__(ports, 3))["require_protection_checkpoint"]
     payload = check(source, captured, writer)
-    paper._sync(writer, paper._financial_scopes)
-    check_checkpoint(paper, writer, payload)
-    origin = _capture_protection_origin(
-        paper, writer, payload["primary_publication_id"], payload["event_ordinal"]
+    deadline = dict(tuple.__getitem__(ports, 3))["protection_checkpoint_read_deadline"](
+        source, captured, writer
     )
-    previous = latest_checkpoint(paper, writer, origin)
-    if payload["previous_cover_sha256"] != (None if previous is None else previous[0]):
-        raise RepositoryConflictError("PAPER_PROTECTION_CHECKPOINT_CURRENT_PREDECESSOR_CHANGED")
-    before = paper._fingerprint(writer)
+    budget = read_check(paper, writer, deadline)
+    with writer.read_budget(budget):
+        paper._sync(writer, paper._financial_scopes)
+        check_checkpoint(paper, writer, payload)
+        origin = _capture_protection_origin(
+            paper, writer, payload["primary_publication_id"], payload["event_ordinal"]
+        )
+        previous = latest_checkpoint(paper, writer, origin)
+        if payload["previous_cover_sha256"] != (None if previous is None else previous[0]):
+            raise RepositoryConflictError("PAPER_PROTECTION_CHECKPOINT_CURRENT_PREDECESSOR_CHANGED")
+        before = paper._fingerprint(writer)
     with writer.transaction():
-        if check(source, captured, writer) != payload or paper._fingerprint(writer) != before:
-            raise RepositoryConflictError("PAPER_PROTECTION_CHECKPOINT_CAPTURE_CHANGED")
+        with writer.read_budget(budget):
+            if check(source, captured, writer) != payload or paper._fingerprint(writer) != before:
+                raise RepositoryConflictError("PAPER_PROTECTION_CHECKPOINT_CAPTURE_CHANGED")
         context = AuditContext("SYSTEM", "paper.protection.checkpoint", RiskBook.PAPER)
         audit = AuditLog(writer, paper.owner.clock).append_pending(
             PROTECTION_CHECKPOINT_KIND,
@@ -484,7 +516,8 @@ def publish_checkpoint(
             writer, paper.owner.clock, context, PROTECTION_CHECKPOINT_KIND, payload, audit.sequence
         )
     paper._trust = None
-    paper._sync(writer, paper._financial_scopes)
+    with writer.read_budget(budget):
+        paper._sync(writer, paper._financial_scopes)
     # Actual caller joins the original return and a subsequent physical barrier.
     digest = payload["cover_sha256"]
     if type(digest) is not str:

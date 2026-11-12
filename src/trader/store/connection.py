@@ -312,6 +312,9 @@ class WriterConnection:
         self._config_statements: set[str] = set()
         self.audit_prefix_owner: object | None = None
         self._audit_observer: Callable[..., int] | None = None
+        self._read_budget_token: object | None = None
+        self._read_budget_check: Callable[[], None] | None = None
+        self._read_budget_error: BaseException | None = None
         self._health_lock = Lock()
         self._health_integrity: bool | None = None
         self._health_audit: bool | None = None
@@ -427,6 +430,16 @@ class WriterConnection:
             or any(
                 method.__code__ is not code or method.__globals__ is not globals_
                 for method, code, globals_ in _NATIVE_STORE_IO_CODES
+            )
+            or vars(_NATIVE_STORE_READ_BUDGET_WRAPPER).get("__wrapped__")
+            is not _NATIVE_STORE_READ_BUDGET_BODY
+            or any(
+                cell.cell_contents is not original
+                for cell, original in zip(
+                    _NATIVE_STORE_READ_BUDGET_WRAPPER.__closure__ or (),
+                    _NATIVE_STORE_READ_BUDGET_CLOSURE,
+                    strict=True,
+                )
             )
             or vars(_NATIVE_STORE_TRANSACTION_WRAPPER).get("__wrapped__")
             is not _NATIVE_STORE_TRANSACTION_BODY
@@ -623,21 +636,104 @@ class WriterConnection:
         """Problems of the database file itself: a second name (hard link), a replaced file."""
         return self._lock.database_problems()
 
+    def check_read_budget(self) -> None:
+        """Check the current physical read/decoder lease, without granting any access."""
+        if self._read_budget_error is not None:
+            raise self._read_budget_error
+        check = self._read_budget_check
+        if check is not None:
+            try:
+                check()
+            except BaseException as error:
+                self._read_budget_error = error
+                raise
+
+    def _restore_read_budget(self, token: object, conn: sqlite3.Connection) -> None:
+        if self._read_budget_token is not token:
+            return
+        # Restore these before an enclosing transaction may roll back. Installing
+        # the authorizer also invalidates cached statements from the prior policy.
+        try:
+            conn.set_progress_handler(None, 0)
+            conn.set_authorizer(self._audit_observer)
+        finally:
+            self._read_budget_token = None
+            self._read_budget_check = None
+            self._read_budget_error = None
+
+    @contextmanager
+    def read_budget(self, check: Callable[[], None]) -> Iterator[None]:
+        """Bound complete reads on THIS Writer, optionally within its existing FULL.
+
+        No transaction is opened. Every SQL operation is restricted to reads;
+        entering/changing/ending a transaction or savepoint inside is forbidden.
+        SQL progress and decoder checkpoints share the caller's real deadline.
+        """
+        conn = self._connection()
+        if self._read_budget_token is not None or not self.audit_observer_owned:
+            raise StoreError(
+                StoreRefusal.TRANSACTION_STATE, "WRITER_READ_BUDGET_OWNERSHIP_REQUIRED"
+            )
+        check()
+        token = object()
+        observer = self._audit_observer
+        if observer is None:
+            raise StoreError(StoreRefusal.TRANSACTION_STATE, "WRITER_READ_BUDGET_OBSERVER_REQUIRED")
+
+        def authorize(
+            action: int,
+            arg1: str | None,
+            arg2: str | None,
+            database: str | None,
+            source: str | None,
+        ) -> int:
+            if action in (sqlite3.SQLITE_TRANSACTION, sqlite3.SQLITE_SAVEPOINT):
+                return sqlite3.SQLITE_DENY
+            if read_only_authorizer(action, arg1, arg2, database, source) != sqlite3.SQLITE_OK:
+                return sqlite3.SQLITE_DENY
+            return observer(action, arg1, arg2, database, source)
+
+        def progress() -> int:
+            try:
+                self.check_read_budget()
+            except BaseException:  # noqa: BLE001 -- Original exception retained and re-raised outside SQLite.
+                return 1
+            return 0
+
+        self._read_budget_token = token
+        self._read_budget_check = check
+        try:
+            conn.set_authorizer(authorize)
+            conn.set_progress_handler(progress, 1000)
+            yield
+            self.check_read_budget()
+        except sqlite3.Error:
+            if self._read_budget_error is not None:
+                raise self._read_budget_error from None
+            raise
+        finally:
+            self._restore_read_budget(token, conn)
+
     def query(self, sql: str, params: Params = ()) -> list[Row]:
         """Run a read statement on the writer connection and return all rows.
 
         Raises:
             StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
         """
+        self.check_read_budget()
         try:
             with self._config_execution(sql), _writer_refusals(sql):
                 cursor = self._connection().execute(sql, params)
             try:
-                return [tuple(row) for row in cursor.fetchall()]
+                rows = [tuple(row) for row in cursor.fetchall()]
+                self.check_read_budget()
+                return rows
             finally:
                 cursor.close()
         except sqlite3.Error as error:
             _NATIVE_STORE_HEALTH_ERROR(self, error)
+            if self._read_budget_error is not None:
+                raise self._read_budget_error from None
             raise
 
     def execute(self, sql: str, params: Params = ()) -> WriteResult:
@@ -671,12 +767,16 @@ class WriterConnection:
             raise
 
     @contextmanager
-    def transaction(self) -> Iterator[None]:
+    def transaction(self) -> Iterator[None]:  # noqa: C901, PLR0912 -- Preserve original health/rollback structure with an explicit leaked read-lease refusal.
         """``BEGIN IMMEDIATE`` ... ``COMMIT``; any exception rolls back and propagates.
 
         Nesting is refused: one atomic unit per call (AR-DB-01 "one transaction").
         """
         conn = self._connection()
+        if self._read_budget_token is not None:
+            raise StoreError(
+                StoreRefusal.TRANSACTION_STATE, "WRITER_READ_BUDGET_TRANSACTION_REFUSED"
+            )
         if self._in_transaction or _in_transaction(conn):
             raise StoreError(StoreRefusal.TRANSACTION_STATE, "a transaction is already open")
         try:
@@ -688,12 +788,19 @@ class WriterConnection:
         self._health_audit_pending = False
         try:
             yield
+            current_budget: object | None = object.__getattribute__(self, "_read_budget_token")
+            if current_budget is not None:
+                self._restore_read_budget(current_budget, conn)
+                raise StoreError(StoreRefusal.TRANSACTION_STATE, "WRITER_READ_BUDGET_NOT_RETIRED")  # noqa: TRY301 -- Original transaction catches and rolls back this leaked-scope refusal.
             conn.execute("COMMIT").close()
             if self._health_audit_pending and type(conn) is sqlite3.Connection:
                 with self._health_lock:
                     if self._health_integrity is not False and not self._health_chain_failed:
                         self._health_audit = True
         except BaseException as error:
+            retained_budget: object | None = object.__getattribute__(self, "_read_budget_token")
+            if retained_budget is not None:
+                self._restore_read_budget(retained_budget, conn)
             if isinstance(error, sqlite3.Error):
                 _NATIVE_STORE_HEALTH_ERROR(self, error)
             if self._health_audit_pending and isinstance(error, (sqlite3.Error, StoreError)):
@@ -917,7 +1024,15 @@ _NATIVE_STORE_HEALTH_CONNECTION = WriterConnection._health_connection  # noqa: S
 _NATIVE_STORE_HEALTH_DEFINITION = (
     tuple(
         (name, vars(WriterConnection).get(name))
-        for name in ("_connection", "transaction", "__getattribute__", "__getattr__")
+        for name in (
+            "_connection",
+            "transaction",
+            "read_budget",
+            "check_read_budget",
+            "_restore_read_budget",
+            "__getattribute__",
+            "__getattr__",
+        )
     ),
     WriterConnection.__mro__,
 )
@@ -928,11 +1043,22 @@ _NATIVE_STORE_TRANSACTION_BODY = cast(
 _NATIVE_STORE_TRANSACTION_CLOSURE = tuple(
     cell.cell_contents for cell in _NATIVE_STORE_TRANSACTION_WRAPPER.__closure__ or ()
 )
+_NATIVE_STORE_READ_BUDGET_WRAPPER = cast("FunctionType", WriterConnection.read_budget)
+_NATIVE_STORE_READ_BUDGET_BODY = cast(
+    "FunctionType", vars(_NATIVE_STORE_READ_BUDGET_WRAPPER)["__wrapped__"]
+)
+_NATIVE_STORE_READ_BUDGET_CLOSURE = tuple(
+    cell.cell_contents for cell in _NATIVE_STORE_READ_BUDGET_WRAPPER.__closure__ or ()
+)
 _NATIVE_STORE_IO_CODES = tuple(
     (method, method.__code__, method.__globals__)
     for method in (
         WriterConnection._connection,  # noqa: SLF001 -- Actual original finite native I/O/health functions, before consumers.
         WriterConnection.query,
+        WriterConnection.read_budget,
+        WriterConnection.check_read_budget,
+        WriterConnection._restore_read_budget,  # noqa: SLF001 -- Original bounded reader cleanup.
+        _NATIVE_STORE_READ_BUDGET_BODY,
         WriterConnection.execute,
         WriterConnection.executemany,
         WriterConnection.transaction,

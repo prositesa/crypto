@@ -444,7 +444,9 @@ async def read_origin(
     try:
         async with owner.repository.admission(RiskBook.PAPER):
             result = await paper.owner.run(
-                lambda writer: method(paper, writer, publication_id, event_ordinal)
+                lambda writer: method(
+                    paper, writer, publication_id, event_ordinal, deadline_ns=deadline_ns
+                )
             )
         if (
             owner.repository._capture_root() is not root
@@ -796,8 +798,13 @@ async def submit_protection(
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_BINDING_CHANGED")
     _handoff, sign = originals["send_window"](record, engine.bounds)
     deadline = min(deadline_ns, sign, stage.deadline_ns)
-    if record.purpose is DispatchPurpose.PROTECT_STOP:
-        deadline = min(deadline, stage.origin.first_fill_mono_ns + stage.origin.facts.protection_deadline_mono_ns - stage.origin.facts.now_mono_ns)
+    if record.key.purpose is DispatchPurpose.PROTECT_STOP:
+        deadline = min(
+            deadline,
+            stage.origin.first_fill_mono_ns
+            + stage.origin.facts.protection_deadline_mono_ns
+            - stage.origin.facts.now_mono_ns,
+        )
     read_deadline = min(deadline, origin.clock.monotonic_ns() + origin.read_wait_ns)
     resources, transferred = AsyncExitStack(), False
     try:
@@ -875,7 +882,9 @@ async def begin_stage(
     del _ORIGINS[id(origin)]
     paper = source_module._paper(source_module._CHECK_SOURCE(binding.source).bound[0])
     method = source_module._economic_store_method(paper, "_read_native_protection_checkpoint")
-    previous = await paper.owner.run(lambda writer: method(paper, writer, origin))
+    previous = await paper.owner.run(
+        lambda writer: method(paper, writer, origin, deadline_ns=deadline_ns)
+    )
     if previous is not None:
         actor = records_module._owned(binding.records)
         engine = records_module._engine(binding.records, actor)
@@ -915,7 +924,9 @@ async def checkpoint_protection(
     source = stage.binding.source
     paper = source_module._paper(source_module._CHECK_SOURCE(source).bound[0])
     read = source_module._economic_store_method(paper, "_read_native_protection_checkpoint")
-    previous = await paper.owner.run(lambda writer: read(paper, writer, stage.origin))
+    previous = await paper.owner.run(
+        lambda writer: read(paper, writer, stage.origin, deadline_ns=stage.deadline_ns)
+    )
     current = owner.repository.machine_snapshot()
     payload = {
         "format": "trader.native-paper-protection-checkpoint.v1",
@@ -971,6 +982,13 @@ def require_protection_checkpoint(
     ):
         raise InvalidCommit("PAPER_PROTECTION_CURRENT_CHECKPOINT_OWNER_CHANGED")
     return dict(captured.payload)
+
+
+def checkpoint_read_deadline(
+    source: NativePaperFinancialSource, captured: object, writer: WriterConnection
+) -> int:
+    require_protection_checkpoint(source, captured, writer)
+    return cast("_Checkpoint", captured).stage.deadline_ns
 
 
 def prepare_request(stage: _ProtectionStage, request: object) -> None:
@@ -1143,7 +1161,9 @@ async def quiesce(source: NativePaperFinancialSource) -> None:
         if stages:
             await asyncio.gather(*(asyncio.shield(task) for task in stages), return_exceptions=True)
         if (
-            binding.stages or binding.economic.operations or binding.economic.issued
+            binding.stages
+            or binding.economic.operations
+            or binding.economic.issued
             or any(owner is binding for _origin, owner, _caller in _ORIGINS.values())
         ):
             raise InvalidCommit("PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT")

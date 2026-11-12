@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.store.opener_scan import (
     find_database_imports,
     find_openers,
@@ -40,7 +41,9 @@ from trader.store import (
     lock_path_for,
 )
 from trader.store import store as store_module
-from trader_domain.clock import ManualClock
+from trader.store.errors import StatementRefusedError, StoreError
+from trader_domain.canonical_json import loads_strict
+from trader_domain.clock import ManualClock, SystemClock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SRC = PROJECT_ROOT / "src"
@@ -612,3 +615,150 @@ def test_the_attest_store_pin_refuses_native_custody_mutants(original: str, chan
     assert len(find_openers(modified)) == 1
     assert not attest_store_has_owned_open(modified)
     assert not is_safe_box_own_database_file(path, modified, 1)
+
+
+@pytest.mark.parametrize(
+    "operation", ["query", "execute", "executemany", "savepoint", "transaction"]
+)
+def test_writer_read_budget_reauthorizes_cached_sql_and_retains_owner(
+    core_settings: DatabaseSettings,
+    operation: str,
+) -> None:
+    clock = SystemClock()
+    settings = core_settings.model_copy(update={"busy_timeout_ms": FUNCTIONAL_JOURNAL_WAIT_MS})
+    with Store(clock) as store:
+        writer = store.open_writer(settings)
+        writer.execute("CREATE TABLE bounded_rows(value INTEGER NOT NULL)")
+        sql = "INSERT INTO bounded_rows VALUES (?) RETURNING value"
+        assert writer.query(sql, (1,)) == [(1,)]  # Prime the actual writable statement cache.
+        before = writer._health_snapshot()
+        with writer.read_budget(lambda: None):
+            assert writer.query("SELECT value FROM bounded_rows") == [(1,)]
+            if operation == "transaction":
+                with (
+                    pytest.raises(StoreError, match="READ_BUDGET_TRANSACTION_REFUSED"),
+                    writer.transaction(),
+                ):
+                    pytest.fail("new transaction inside read budget")
+            elif operation == "savepoint":
+                with pytest.raises(StatementRefusedError):
+                    writer.execute("SAVEPOINT donated")
+            elif operation == "executemany":
+                with pytest.raises(StatementRefusedError):
+                    writer.executemany("INSERT INTO bounded_rows VALUES (?)", [(2,)])
+            else:
+                with pytest.raises(StatementRefusedError):
+                    getattr(writer, operation)(sql, (2,))
+        assert writer.audit_observer_owned
+        assert writer._health_snapshot() == before
+        assert writer.query("SELECT value FROM bounded_rows") == [(1,)]
+        assert writer.query(sql, (3,)) == [(3,)]  # Original authorization restored.
+
+
+def test_writer_read_budget_interrupts_production_size_sql_on_real_clock(
+    core_settings: DatabaseSettings,
+) -> None:
+    clock = SystemClock()
+    settings = core_settings.model_copy(update={"busy_timeout_ms": FUNCTIONAL_JOURNAL_WAIT_MS})
+    with Store(clock) as store:
+        writer = store.open_writer(settings)
+        writer.execute("CREATE TABLE bounded_rows(value INTEGER NOT NULL)")
+        with writer.transaction():
+            writer.execute(
+                "WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n "
+                "WHERE x<100000) INSERT INTO bounded_rows SELECT x FROM n"
+            )
+        assert writer.query("SELECT count(*) FROM bounded_rows") == [(100000,)]
+        before = writer._health_snapshot()
+        original = TimeoutError("physical writer SQL deadline")
+        started = clock.monotonic_ns()
+        deadline = started + 20_000_000
+        calls = 0
+
+        def check() -> None:
+            nonlocal calls
+            calls += 1
+            if clock.monotonic_ns() >= deadline:
+                raise original
+
+        with pytest.raises(TimeoutError) as refused, writer.read_budget(check):
+            writer.query(
+                "SELECT sum(a.value*b.value) FROM bounded_rows a CROSS JOIN bounded_rows b"
+            )
+        assert refused.value is original
+        assert calls > 2  # SQL progress actually consumed the physical budget.
+        assert clock.monotonic_ns() - started < 1_000_000_000
+        assert writer.audit_observer_owned
+        assert writer._health_snapshot() == before  # SQLITE_INTERRUPT is not fabricated corruption.
+        # Decode the same real production-size result with the same physical
+        # budget contract, checking between complete native JSON records.
+        rows = writer.query("SELECT value FROM bounded_rows ORDER BY value")
+        decoder_started = clock.monotonic_ns()
+        decoder_deadline = decoder_started + 20_000_000
+        decoded = 0
+
+        def decoder_check() -> None:
+            if clock.monotonic_ns() >= decoder_deadline:
+                raise original
+
+        with pytest.raises(TimeoutError) as decoder_refused, writer.read_budget(decoder_check):  # noqa: PT012 -- Actual original decoder/checkpoint loop is the subject.
+            for row in rows:
+                writer.check_read_budget()
+                assert loads_strict(('{"value":' + str(row[0]) + "}").encode("ascii")) == {
+                    "value": row[0]
+                }
+                decoded += 1
+        assert decoder_refused.value is original
+        assert 0 < decoded < len(rows)
+        assert clock.monotonic_ns() - decoder_started < 1_000_000_000
+        writer.execute("INSERT INTO bounded_rows VALUES (100001)")
+        assert writer.query("SELECT count(*) FROM bounded_rows") == [(100001,)]
+
+
+def test_writer_read_budget_checks_decoder_and_restores_before_outer_rollback(
+    core_settings: DatabaseSettings,
+) -> None:
+    clock = SystemClock()
+    settings = core_settings.model_copy(update={"busy_timeout_ms": FUNCTIONAL_JOURNAL_WAIT_MS})
+    with Store(clock) as store:
+        writer = store.open_writer(settings)
+        writer.execute("CREATE TABLE bounded_rows(value INTEGER NOT NULL)")
+        original = TimeoutError("physical decoder deadline")
+        expired = False
+
+        def check() -> None:
+            if expired:
+                raise original
+
+        with pytest.raises(TimeoutError) as refused, writer.transaction():  # noqa: PT012 -- Actual outer write must roll back after the nested physical budget expires.
+            writer.execute("INSERT INTO bounded_rows VALUES (1)")
+            with writer.read_budget(check):
+                assert writer.query("SELECT value FROM bounded_rows") == [(1,)]
+                expired = True
+                writer.check_read_budget()  # Real decoder iteration checkpoint.
+        assert refused.value is original
+        assert not writer.transaction_active
+        assert writer.audit_observer_owned
+        assert writer.query("SELECT value FROM bounded_rows") == []
+        writer.execute("INSERT INTO bounded_rows VALUES (2)")
+
+
+def test_writer_read_budget_refuses_leaked_scope_before_full_commit(
+    core_settings: DatabaseSettings,
+) -> None:
+    clock = SystemClock()
+    settings = core_settings.model_copy(update={"busy_timeout_ms": FUNCTIONAL_JOURNAL_WAIT_MS})
+    with Store(clock) as store:
+        writer = store.open_writer(settings)
+        writer.execute("CREATE TABLE bounded_rows(value INTEGER NOT NULL)")
+        budget = writer.read_budget(lambda: None)
+        try:
+            with pytest.raises(StoreError, match="READ_BUDGET_NOT_RETIRED"), writer.transaction():  # noqa: PT012 -- Deliberately retain budget past original transaction exit.
+                writer.execute("INSERT INTO bounded_rows VALUES (1)")
+                budget.__enter__()
+                assert writer.query("SELECT value FROM bounded_rows") == [(1,)]
+        finally:
+            budget.__exit__(None, None, None)
+        assert not writer.transaction_active
+        assert writer.audit_observer_owned
+        assert writer.query("SELECT value FROM bounded_rows") == []

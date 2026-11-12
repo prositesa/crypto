@@ -24,12 +24,17 @@ from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import (
     _JOURNAL_ISSUER_CHECK,
     _JOURNAL_ISSUER_CLASS,
-    _NATIVE_PAPER_ECONOMIC_ACCESS,
     NativePaperRiskRepository,
     NativePaperSystemPhase,
     _journal_issuer_definition,
     _journal_repository_definition,
     native_paper_system_input_type,
+)
+from trader.risk.native_paper import (
+    _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION as _ACCESS_TOKEN,
+)
+from trader.risk.native_paper import (
+    _require_native_paper_system_execution as _access_require,
 )
 from trader.risk.paper_prepared import _runtime_capture, _runtime_storage, _surface
 from trader.risk.paper_protection import complete_protection_actor
@@ -74,6 +79,18 @@ if TYPE_CHECKING:
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.exec_machine import OrderEvidence
     from trader_domain.venue_models import VenueFill
+
+
+_ACCESS_DEFINITION = (
+    _access_require,
+    _access_require.__code__,
+    _access_require.__globals__,
+    _access_require.__closure__,
+    tuple(cell.cell_contents for cell in _access_require.__closure__ or ()),
+    _access_require.__defaults__,
+    _access_require.__kwdefaults__,
+    _ACCESS_TOKEN,
+)
 
 
 _COVER = TypeAdapter(Cover)
@@ -602,14 +619,10 @@ def _source_stage(
 
 
 def _source_method(owner: _ProtectionOwner, name: str) -> tuple[object, FunctionType]:
-    original, code, namespace = _NATIVE_PAPER_ECONOMIC_ACCESS
-    if (
-        type(original) is not FunctionType
-        or original.__code__ is not code
-        or original.__globals__ is not namespace
-        or namespace.get("_native_paper_economic_access") is not original
-    ):
-        raise InvalidCommit("PAPER_PROTECTION_DEFINING_SOURCE_ACCESS_REQUIRED")
+    # The defining actor issuer retains this exact resolver, its Code/closure
+    # and token before any actor is constructed; mutable tuple donation is unused.
+    _NATIVE_PAPER_PROTECTION_ISSUER.check()
+    original = _access_require(_ACCESS_TOKEN, "_native_paper_economic_access")
     source, operations = original(owner.storage.get("_paper"))
     operation = operations.get(name)
     if source is not owner.storage.get("_open_source") or type(operation) is not FunctionType:
@@ -633,7 +646,7 @@ def _corrected_sample(repository: NativePaperRiskRepository) -> int | None:
     return cast("int | None", operation(repository))
 
 
-def _system_request(
+def _system_request(  # noqa: C901, PLR0912 -- Original distinct phase guards plus stop-only first-fill deadline cap.
     actor: NativePaperProtectionRecords,
     record: DispatchRecord,
     phase: NativePaperSystemPhase,
@@ -681,8 +694,16 @@ def _system_request(
             raise InvalidCommit("PAPER_PROTECTION_ACTUAL_OUTCOME_REQUIRED")
     else:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_PHASE_REQUIRED")
-    if phase in (NativePaperSystemPhase.TX1, NativePaperSystemPhase.TX2) and record.purpose is DispatchPurpose.PROTECT_STOP:
-        bound = min(bound, stage.origin.first_fill_mono_ns + stage.origin.facts.protection_deadline_mono_ns - stage.origin.facts.now_mono_ns)
+    if (
+        phase in (NativePaperSystemPhase.TX1, NativePaperSystemPhase.TX2)
+        and record.key.purpose is DispatchPurpose.PROTECT_STOP
+    ):
+        bound = min(
+            bound,
+            stage.origin.first_fill_mono_ns
+            + stage.origin.facts.protection_deadline_mono_ns
+            - stage.origin.facts.now_mono_ns,
+        )
     if now >= bound:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_HORIZON_EXPIRED")
     origin_json = canonical_bytes(

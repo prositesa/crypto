@@ -11,7 +11,7 @@ import sys
 import weakref
 from dataclasses import dataclass
 from types import FunctionType, ModuleType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 from trader.risk.memory_store import InvalidCommit
 from trader_domain.canonical_json import canonical_bytes
@@ -88,6 +88,26 @@ class _ProtectionIssuer:
             or any(namespace.get(name) is not value for name, value in self.dependencies)
         ):
             raise InvalidCommit("PAPER_PROTECTION_DEFINING_ACTOR_CHANGED")
+        # Independently issued actor metadata retains the resolver dependency;
+        # its mutable defining alias or a replaced closure cannot attest itself.
+        resolver, code, scope, closure, cells, defaults, kwdefaults, token = cast(
+            "tuple[Any, ...]", dict(self.dependencies)["_ACCESS_DEFINITION"]
+        )
+        if (
+            type(resolver) is not FunctionType
+            or resolver.__code__ is not code
+            or resolver.__globals__ is not scope
+            or resolver.__closure__ is not closure
+            or resolver.__defaults__ is not defaults
+            or resolver.__kwdefaults__ is not kwdefaults
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), cells, strict=True)
+            )
+            or namespace.get("_access_require") is not resolver
+            or namespace.get("_ACCESS_TOKEN") is not token
+        ):
+            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_SOURCE_RESOLVER_CHANGED")
         for name, operation, code, globals_ in self.operations:
             if (
                 type(operation) is not FunctionType
@@ -161,6 +181,9 @@ def complete_protection_actor() -> _ProtectionIssuer:
             "_STATE_SURFACE",
             "_TASK_SURFACE",
             "_CAPTURE_FIELDS",
+            "_access_require",
+            "_ACCESS_TOKEN",
+            "_ACCESS_DEFINITION",
         )
     )
     issuer = _ProtectionIssuer(

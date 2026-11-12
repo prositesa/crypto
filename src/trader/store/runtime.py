@@ -522,7 +522,7 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
     Callable[[_PaperServiceProviderDeclaration], None],
 ]:
     import sys  # noqa: PLC0415 -- Defining completion after every original Store definition.
-    from types import FunctionType, GetSetDescriptorType, ModuleType  # noqa: PLC0415
+    from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, ModuleType  # noqa: PLC0415
     from typing import Any, cast  # noqa: PLC0415 -- Fixed metadata only, not input validation or a new grant.
 
     declaration_kind = _PaperServiceProviderDeclaration
@@ -730,7 +730,7 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
             (("parts", function_role(parts)), ("construct", function_role(construct))),
         )
 
-    def declare_wiring() -> _PaperServiceProviderDeclaration:
+    def declare_wiring() -> _PaperServiceProviderDeclaration:  # noqa: C901 -- Preserve original fixed completion and add its native DATA holder/slot fence.
         module = sys.modules.get("trader.admin.ctl.market_real_wiring")
         if type(module) is not ModuleType:
             raise ValueError("PAPER_SERVICE_WIRING_DEFINING_MODULE_REQUIRED")
@@ -757,6 +757,52 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
         ):
             raise ValueError("PAPER_SERVICE_ORIGINAL_MARKET_GENERATOR_REQUIRED")
 
+        runtime_module = sys.modules.get("trader.admin.ctl.market_wiring")
+        if type(runtime_module) is not ModuleType:
+            raise ValueError("PAPER_SERVICE_MARKET_RUNTIME_DEFINING_MODULE_REQUIRED")
+        runtime_namespace = vars(runtime_module)
+        runtime_kind = runtime_namespace.get("MarketRuntime")
+        if type(runtime_kind) is not type:
+            raise ValueError("PAPER_SERVICE_ORIGINAL_MARKET_RUNTIME_REQUIRED")
+        runtime_image = class_image(
+            runtime_kind,
+            (
+                "__init__",
+                "__slots__",
+                "hub",
+                "rest",
+                "clock",
+                "waiter",
+                "policy",
+                "exchange_time",
+                "native_source",
+            ),
+        )
+        native_slot = vars(runtime_kind).get("native_source")
+        if (
+            type(native_slot) is not MemberDescriptorType
+            or native_slot.__objclass__ is not runtime_kind
+            or native_slot.__name__ != "native_source"
+        ):
+            raise ValueError("PAPER_SERVICE_ORIGINAL_NATIVE_SOURCE_SLOT_REQUIRED")
+
+        def native_source(declaration: _PaperServiceProviderDeclaration, owner: object) -> object:
+            canonical(declaration)
+            if (
+                sys.modules.get("trader.admin.ctl.market_wiring") is not runtime_module
+                or runtime_namespace.get("MarketRuntime") is not runtime_kind
+                or type(owner) is not runtime_kind
+            ):
+                raise ValueError("PAPER_SERVICE_ORIGINAL_MARKET_RUNTIME_REQUIRED")
+            current_image(runtime_image)  # Original holder/slot before any descriptor execution.
+            try:
+                source = native_slot.__get__(owner, runtime_kind)
+            except AttributeError as error:
+                raise ValueError("PAPER_SERVICE_NATIVE_SOURCE_SLOT_UNINITIALIZED") from error
+            if source is None:
+                raise ValueError("PAPER_SERVICE_ACTUAL_NATIVE_SOURCE_REQUIRED")
+            return source
+
         def fields(declaration: _PaperServiceProviderDeclaration, owner: object) -> object:
             canonical(declaration)
             if type(owner) is not owner_kind:
@@ -775,7 +821,11 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
             "_PAPER_SERVICE_WIRING_ORIGINALS",
             image,
             (function_role(original), function_role(generator)),
-            (("fields", function_role(fields)), ("market", function_role(market))),
+            (
+                ("fields", function_role(fields)),
+                ("market", function_role(market)),
+                ("native_source", function_role(native_source)),
+            ),
         )
 
     def declare_service_bridge() -> _PaperServiceProviderDeclaration:

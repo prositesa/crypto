@@ -480,8 +480,9 @@ def _walk(seed: int, length: int, *, faults: bool) -> list[Candle]:
     (below every reach, at least 1.5 x 4), and BASE (reach at most 24) and MINOR (18) confirm each
     turn within the first 6 bars of the next leg: one pivot per leg turn once the opening has
     resolved (by the end of the second full leg after the ATR forms at bar 13), so a clean run of
-    200 bars (at least 16 legs of at most 12 bars) holds more than the 7 pivots a SOT needs. With ``faults``, on average: gaps (2 in 300 bars), forming bars and MARK bars (1 in
-    300 each)."""
+    200 bars (at least 16 legs of at most 12 bars) holds more than the 7 pivots a SOT needs.
+    With ``faults``, on average: gaps (2 in 300 bars), forming bars and MARK bars (1 in 300
+    each)."""
     draws: Iterator[int] = _draws(seed + 100)
     level = 10_000
     sign = -1

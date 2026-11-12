@@ -1,3 +1,42 @@
+From 22917060d018c7122901199cf7e18b44968e3a11 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 23:13:27 +0300
+Subject: [PATCH] P19 FN25 S12/S14/C9: pure resume outcome composition (L0)
+
+Add src/trader_domain/resume_outcome.py: compose_resume_outcome combines the
+S12 OutageRecord (or the explicit RESTART_UNKNOWN marker), the C1
+ResumeDecision, the C9 UPDATE_HOLD ReleaseProgress (path read through
+release_model.resume_path, never restated), now and the last urgent e-mail
+time into one closed ResumeOutcome: WAIT gives UPDATE_HOLD with no urgent
+intent; HUMAN (STUCK_SAFE or a recorded HUMAN-only stop) gives
+WAITING_FOR_YOU with UPDATE_HOLD_HUMAN and never LIVE_RESUMED (HX3);
+PREDICATE or no hold follows the decision. Notify intents are closed
+NotifyIntent rows built through notify_model.delivery_key and
+sanitize_fields(include_amounts=...), urgency read through rule_for:
+RECOVERY_DONE once per outage (key and fields from the record only),
+AUTOMATIC_RESUME on LIVE_RESUMED, and on WAITING_FOR_YOU one
+RECOVERY_FAILED plus one HUMAN_STOP per pending kind, gated by
+resume_model.next_urgent_reminder (a clock going back is refused). The
+outcome type refuses an unsafe LIVE_RESUMED by itself. No existing module
+is edited; the resume.py runtime stays BLOCKED (not FN25 acceptance).
+
+Tests (tests/unit/domain/test_resume_outcome.py): truth table over hold
+path x decision x outage; mutants (HUMAN as PREDICATE, WAIT as PREDICATE,
+a blocked decision resumed, each alone and with the outcome guard removed;
+reminder due ignored; last e-mail ignored; recovered_ms check removed;
+clock refusals removed; include_amounts ignored; wider time bound; purity
+and restatement). Host result: ruff check, ruff format --check and
+mypy --strict clean on both files; no test run on this Windows host
+(UNRUN-PENDING-LINUX).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/resume_outcome.py      |  422 +++++++++
+ tests/unit/domain/test_resume_outcome.py | 1098 ++++++++++++++++++++++
+ 2 files changed, 1520 insertions(+)
+ create mode 100644 src/trader_domain/resume_outcome.py
+ create mode 100644 tests/unit/domain/test_resume_outcome.py
+
 diff --git a/src/trader_domain/resume_outcome.py b/src/trader_domain/resume_outcome.py
 new file mode 100644
 index 000000000..2cf7b9c03
@@ -428,10 +467,10 @@ index 000000000..2cf7b9c03
 +    )
 diff --git a/tests/unit/domain/test_resume_outcome.py b/tests/unit/domain/test_resume_outcome.py
 new file mode 100644
-index 000000000..f5e7c2f4b
+index 000000000..69062d8aa
 --- /dev/null
 +++ b/tests/unit/domain/test_resume_outcome.py
-@@ -0,0 +1,1081 @@
+@@ -0,0 +1,1098 @@
 +"""FN25 S12/S14 and C9 resume outcome composition; pure contracts, no runtime restart.
 +
 +Each control runs ``compose_resume_outcome`` (or the closed outcome type) on concrete inputs and
@@ -567,7 +606,9 @@ index 000000000..f5e7c2f4b
 +    )
 +
 +
-+def _gate(progress: ReleaseProgress, *, passed: bool = True, schema: bool = True) -> ReleaseProgress:
++def _gate(
++    progress: ReleaseProgress, *, passed: bool = True, schema: bool = True
++) -> ReleaseProgress:
 +    gate = progress.next_gate
 +    assert gate is not None
 +    return apply_gate(
@@ -655,21 +696,23 @@ index 000000000..f5e7c2f4b
 +# The truth table: hold path x decision x outage
 +# ---------------------------------------------------------------------------------------------
 +
-+_DONE: Final = ((EventKind.RECOVERY_DONE, None),)
-+_RESUMED: Final = ((EventKind.AUTOMATIC_RESUME, None),)
-+_FAILED: Final = (
++type _Events = tuple[tuple[EventKind, str | None], ...]
++
++_DONE: Final[_Events] = ((EventKind.RECOVERY_DONE, None),)
++_RESUMED: Final[_Events] = ((EventKind.AUTOMATIC_RESUME, None),)
++_FAILED: Final[_Events] = (
 +    (EventKind.RECOVERY_FAILED, "CLOCK.KEY"),
 +    (EventKind.HUMAN_STOP, "STOP_LIVE"),
 +    (EventKind.HUMAN_STOP, "LIQUIDATION"),
 +)
-+_HOLD_HUMAN: Final = ((EventKind.HUMAN_STOP, "UPDATE_HOLD_HUMAN"),)
++_HOLD_HUMAN: Final[_Events] = ((EventKind.HUMAN_STOP, "UPDATE_HOLD_HUMAN"),)
 +_HOLDS: Final[dict[str, ReleaseProgress | None]] = {
 +    "none": None,
 +    "WAIT": _ACTIVATING,
 +    "PREDICATE": _ACTIVE,
 +    "HUMAN": _HUMAN_STOPPED,
 +}
-+_TABLE: Final = {
++_TABLE: Final[dict[tuple[str, bool], tuple[str, _Events]]] = {
 +    ("none", True): ("LIVE_RESUMED", _RESUMED),
 +    ("none", False): ("WAITING_FOR_YOU", _FAILED),
 +    ("WAIT", True): ("UPDATE_HOLD", ()),
@@ -734,37 +777,47 @@ index 000000000..f5e7c2f4b
 +)
 +
 +
-+def _both(case: str) -> dict[str, str]:
-+    return {f"{case}/outage": "", f"{case}/unknown": ""}
++def _both(case: str, fault: str) -> dict[str, str]:
++    """The expected fault of one hold/decision case, with an outage record and without one."""
++    return {f"{case}/outage": fault, f"{case}/unknown": fault}
++
++
++_REFUSED_RESUME: Final = f"refused: {_RESUME_GUARD}"
++_REFUSED_WAITING: Final = f"refused: {_WAITING_GUARD}"
 +
 +
 +def test_human_treated_as_predicate_is_red() -> None:
 +    """HX3: HUMAN read as PREDICATE is refused by the outcome guard, and resumes without it."""
 +    single = _check_truth_table(_mutant(_HUMAN_AS_PREDICATE))
-+    assert single == {name: f"refused: {_RESUME_GUARD}" for name in _both("HUMAN/allowed")}
++    assert single == _both("HUMAN/allowed", _REFUSED_RESUME)
 +    both = _check_truth_table(_mutant(_HUMAN_AS_PREDICATE, _NO_RESUME_GUARD))
-+    assert both == {name: "LIVE_RESUMED" for name in _both("HUMAN/allowed")}
++    assert both == _both("HUMAN/allowed", "LIVE_RESUMED")
 +
 +
 +def test_wait_treated_as_predicate_is_red() -> None:
 +    single = _check_truth_table(_mutant(_WAIT_AS_PREDICATE))
 +    assert single == {
-+        **{name: f"refused: {_RESUME_GUARD}" for name in _both("WAIT/allowed")},
-+        **{name: f"refused: {_WAITING_GUARD}" for name in _both("WAIT/blocked")},
++        **_both("WAIT/allowed", _REFUSED_RESUME),
++        **_both("WAIT/blocked", _REFUSED_WAITING),
 +    }
 +    both = _check_truth_table(_mutant(_WAIT_AS_PREDICATE, _NO_RESUME_GUARD))
 +    assert both == {
-+        **{name: "LIVE_RESUMED" for name in _both("WAIT/allowed")},
-+        **{name: f"refused: {_WAITING_GUARD}" for name in _both("WAIT/blocked")},
++        **_both("WAIT/allowed", "LIVE_RESUMED"),
++        **_both("WAIT/blocked", _REFUSED_WAITING),
 +    }
 +
 +
 +def test_a_blocked_decision_resumed_is_red() -> None:
-+    blocked = {**_both("none/blocked"), **_both("PREDICATE/blocked")}
 +    single = _check_truth_table(_mutant(_BLOCKED_RESUMED))
-+    assert single == {name: f"refused: {_RESUME_GUARD}" for name in blocked}
++    assert single == {
++        **_both("none/blocked", _REFUSED_RESUME),
++        **_both("PREDICATE/blocked", _REFUSED_RESUME),
++    }
 +    both = _check_truth_table(_mutant(_BLOCKED_RESUMED, _NO_RESUME_GUARD))
-+    assert both == {name: "LIVE_RESUMED" for name in blocked}
++    assert both == {
++        **_both("none/blocked", "LIVE_RESUMED"),
++        **_both("PREDICATE/blocked", "LIVE_RESUMED"),
++    }
 +
 +
 +@pytest.mark.parametrize("hold", [_HUMAN_STOPPED, _STUCK_SAFE, record_human_stop(_ROLLED_BACK)])
@@ -881,7 +934,7 @@ index 000000000..f5e7c2f4b
 +
 +def test_outcome_guard_control_is_red_without_the_guard() -> None:
 +    faults = _check_resume_guard(_mutant(_NO_RESUME_GUARD))
-+    assert faults == {name: "accepted" for name in ("WAIT", "HUMAN", "blocked", "human-stop")}
++    assert faults == dict.fromkeys(("WAIT", "HUMAN", "blocked", "human-stop"), "accepted")
 +
 +
 +def test_outcome_refuses_inconsistent_waiting_and_hold_rows() -> None:
@@ -913,7 +966,10 @@ index 000000000..f5e7c2f4b
 +            **base,
 +        )
 +    accepted = ResumeOutcome(
-+        state=ResumeState.UPDATE_HOLD, hold_path=ResumePath.WAIT, next_urgent_due_utc_ms=None, **base
++        state=ResumeState.UPDATE_HOLD,
++        hold_path=ResumePath.WAIT,
++        next_urgent_due_utc_ms=None,
++        **base,
 +    )
 +    assert accepted.state is ResumeState.UPDATE_HOLD
 +
@@ -1513,3 +1569,6 @@ index 000000000..f5e7c2f4b
 +    text = _SOURCE.read_text(encoding="utf-8")
 +    assert text.count(old) == 1
 +    assert fault in _impurities(text.replace(old, new))
+-- 
+2.56.0.windows.3
+

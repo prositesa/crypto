@@ -1,0 +1,347 @@
+From ea68ad33970d77a404f049ad8e8723cbe329b6b2 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 23:14:59 +0300
+Subject: [PATCH] fix(p13): r4d round 4: UNCALIBRATED -> CALIBRATED_LIVE on the
+ live rule
+
+Review finding (MAJOR, fill_calibration.next_label/_label_refusal): the r4d
+no-skip rule plus "CALIBRATED_PRELIVE needs pre-live book-walk fills" made
+CALIBRATED_LIVE unreachable for a bucket with no pre-live fills of its
+current cost_model_version. Measured cause, read from the source at 5acbd2e:
+_label_refusal returned LABEL_SKIPPED for every step > 1 before reading the
+counts, and the only one-step path out of UNCALIBRATED read fills.prelive.
+So next_label(UNCAL, LIVE, versions 1/1, ReferenceFills(prelive=0, live=500),
+live=True) refused LABEL_SKIPPED and (UNCAL, PRELIVE) refused TOO_FEW_FILLS:
+500 real fills never lifted the label. P12 AMENDMENT 1 (GO LIVE with no
+paper period; calibration learns from the first real fills) and BT19 line
+1266 (after GO LIVE the reference is the real fill; every change bumps the
+version) mean such buckets are the normal case, so this is implementation
+debt (lesson 66), not an open design item.
+
+Fix: _label_refusal evaluates the same rules for the two-rank step
+UNCALIBRATED -> CALIBRATED_LIVE as for the step from CALIBRATED_PRELIVE
+(min_fills live real-fill reference fills, then GO LIVE, in that order) and
+returns LABEL_SKIPPED only when that live rule is not met. Pre-live fills
+never count toward CALIBRATED_LIVE. The "Open" docstring paragraph is
+replaced by this rule and its sources. CalibrationLabel and CalibRefusal
+members are unchanged.
+
+Tests (UNRUN-PENDING-LINUX, no test run on this Windows host):
+(a) GO LIVE on day one, ReferenceFills(0, 30): UNCAL -> LIVE granted;
+(b) after a version bump past GO LIVE, 30 live fills reach CALIBRATED_LIVE;
+(c) UNCAL -> LIVE with live=False, 29 live fills, or pre-live fills only is
+LABEL_SKIPPED; the old (UNCAL, LIVE, {}, LABEL_SKIPPED) row becomes four
+rows of the new rule;
+(d) mutant "step > 1 and broken is not None" -> "step > 1" (the restored
+unconditional skip) turns control (a) RED while the (c) controls and the
+one-step controls hold (lesson 81). Two more mutants: the live count check
+-> False and the GO LIVE check -> False each turn their (c) control RED
+with the sibling holding; the existing fills.live -> fills.prelive mutant
+now also shows pre-live fills carrying UNCALIBRATED to CALIBRATED_LIVE.
+
+Host result: static pre-gate only (run after this commit).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/fill_calibration.py      |  57 +++++----
+ tests/unit/domain/test_fill_calibration.py | 135 ++++++++++++++++++++-
+ 2 files changed, 166 insertions(+), 26 deletions(-)
+
+diff --git a/src/trader_domain/fill_calibration.py b/src/trader_domain/fill_calibration.py
+index 04a751d17..bedbd043b 100644
+--- a/src/trader_domain/fill_calibration.py
++++ b/src/trader_domain/fill_calibration.py
+@@ -12,7 +12,10 @@ Filled in: Phase 13 (AR-P-13), task BT19a: the kernel only. The shell (``FillCal
+     Corrected 2026-11-12 (r4d, the r1b review): ``next_label`` takes the pre-live book-walk and
+     the LIVE real-fill reference counts separately (``ReferenceFills``), so the pre-live samples
+     never carry a bucket to CALIBRATED_LIVE; a lowering is read against the model IN FORCE and
+-    is never below the evidence bound (``decide_cost_change``).
++    is never below the evidence bound (``decide_cost_change``). The same day (r4d round 4): the
++    step UNCALIBRATED -> CALIBRATED_LIVE is granted on the live rule alone, so a bucket with no
++    pre-live fills of its version (GO LIVE on day one, a version bumped after GO LIVE) still
++    calibrates from its first real fills (P12 AMENDMENT 1).
+ 
+ What is deliberately NOT here (recorded debt, never invented):
+ 
+@@ -538,12 +541,15 @@ def _label_refusal(
+     *,
+     live: bool,
+ ) -> CalibRefusal | None:
+-    """The rule a same-version label step breaks, or ``None``."""
++    """The rule a same-version label step breaks, or ``None``.
++
++    The only two-rank step is UNCALIBRATED -> CALIBRATED_LIVE. It reads the same live rule as
++    the step from CALIBRATED_PRELIVE (``min_fills`` LIVE real-fill reference fills and GO LIVE)
++    and is a skip of CALIBRATED_PRELIVE (``LABEL_SKIPPED``) only when that rule is not met.
++    """
+     step = _LABEL_RANK[requested] - _LABEL_RANK[current]
+     if step < 0:
+         return CalibRefusal.LABEL_DOWNGRADE
+-    if step > 1:
+-        return CalibRefusal.LABEL_SKIPPED
+     if step == 0:
+         return None
+     to_live = requested is CalibrationLabel.CALIBRATED_LIVE
+@@ -552,7 +558,10 @@ def _label_refusal(
+         (to_live and fills.live < limit, CalibRefusal.TOO_FEW_LIVE_FILLS),
+         (to_live and not live, CalibRefusal.LABEL_NOT_LIVE),
+     )
+-    return next((reason for broken, reason in rules if broken), None)
++    broken = next((reason for failed, reason in rules if failed), None)
++    if step > 1 and broken is not None:
++        return CalibRefusal.LABEL_SKIPPED
++    return broken
+ 
+ 
+ def next_label(
+@@ -567,22 +576,28 @@ def next_label(
+ ) -> CalibrationLabel:
+     """The label after one transition, or a refusal.
+ 
+-    Under one ``cost_model_version`` the label only stays or moves ONE step up
+-    (UNCALIBRATED, CALIBRATED_PRELIVE, CALIBRATED_LIVE): no step is skipped and none goes down.
+-    ``reference_fills`` holds the two counts of that version. The step to CALIBRATED_PRELIVE
+-    needs ``min_fills`` pre-live book-walk fills (``TOO_FEW_FILLS``); the step to
+-    CALIBRATED_LIVE needs ``min_fills`` LIVE real-fill reference fills (``TOO_FEW_LIVE_FILLS``)
+-    and GO LIVE (``LABEL_NOT_LIVE``), because its reference is the real fill: the pre-live
+-    samples never carry a bucket to CALIBRATED_LIVE. A version bump is the only way down: it
+-    resets the label to UNCALIBRATED and nothing else, because the fills of the old version are
+-    never pooled.
+-
+-    Open (not decided here): no step is skipped, so a bucket reaches CALIBRATED_LIVE only through
+-    ``min_fills`` book-walk fills of its version. P12 AMENDMENT 1 allows GO LIVE before any paper
+-    period, and a version bump after GO LIVE resets the label. Whether the book walk keeps
+-    feeding such a bucket beside live, or the label order changes, is the shell's design item.
+-    Until then such a bucket stays UNCALIBRATED and its gates use the STRESS costs: the fail-safe
+-    side.
++    Under one ``cost_model_version`` the label only stays or moves up
++    (UNCALIBRATED, CALIBRATED_PRELIVE, CALIBRATED_LIVE), never down. ``reference_fills`` holds
++    the two counts of that version. The step to CALIBRATED_PRELIVE needs ``min_fills`` pre-live
++    book-walk fills (``TOO_FEW_FILLS``); the step to CALIBRATED_LIVE needs ``min_fills`` LIVE
++    real-fill reference fills (``TOO_FEW_LIVE_FILLS``) and GO LIVE (``LABEL_NOT_LIVE``), in this
++    order, because its reference is the real fill: the pre-live samples never carry a bucket to
++    CALIBRATED_LIVE. A version bump is the only way down: it resets the label to UNCALIBRATED and
++    nothing else, because the fills of the old version are never pooled.
++
++    CALIBRATED_LIVE reads the same live rule from UNCALIBRATED as from CALIBRATED_PRELIVE: the
++    step UNCALIBRATED -> CALIBRATED_LIVE is granted when ``live`` is True and the version has
++    ``min_fills`` live real-fill reference fills, whatever its pre-live count; the live reference
++    is the stronger evidence, and CALIBRATED_LIVE never rests on the pre-live samples. When that
++    rule is not met the step skips CALIBRATED_PRELIVE and is refused as ``LABEL_SKIPPED``.
++    Sources: P12 AMENDMENT 1 (GO LIVE with no paper period; "Fill-model calibration (section
++    4.4) now learns from the first real fills; until it has enough, reports keep the label
++    UNCALIBRATED") and readme-answers "Live from the first day, learning as we go" (learning
++    runs on live trades from the first one); plan BT19 (after GO LIVE the reference is the real
++    fill against its PAPER twin, and every change bumps ``cost_model_version``). A bucket under
++    GO LIVE with no pre-live fills of its current version (GO LIVE on day one, or a version
++    bumped after GO LIVE) therefore calibrates on its first ``min_fills`` real fills; until then
++    it stays UNCALIBRATED and its gates use the STRESS costs.
+ 
+     Raises:
+         FillCalibrationError: the broken rule, or ``BAD_INPUT``.
+diff --git a/tests/unit/domain/test_fill_calibration.py b/tests/unit/domain/test_fill_calibration.py
+index d4d02a746..2c24916dd 100644
+--- a/tests/unit/domain/test_fill_calibration.py
++++ b/tests/unit/domain/test_fill_calibration.py
+@@ -5,8 +5,10 @@ the mutants that turn each RED are listed in the commit that added this file.
+ The r4d guards (the r1b review) carry their mutants in this file: the step to CALIBRATED_LIVE
+ counts only LIVE real-fill reference fills and the step to CALIBRATED_PRELIVE only pre-live
+ book-walk fills; a lowering is read against the model IN FORCE and never goes below the evidence
+-bound. Each control runs against the real kernel AND against a mutant recompiled from the real
+-source with one expression replaced, which must turn it RED while its sibling controls hold."""
++bound. Round 4 (P12 AMENDMENT 1): UNCALIBRATED -> CALIBRATED_LIVE is granted on the live rule
++alone (GO LIVE and ``min_fills`` live real-fill reference fills) and is a skip otherwise. Each
++control runs against the real kernel AND against a mutant recompiled from the real source with one
++expression replaced, which must turn it RED while its sibling controls hold."""
+ 
+ import ast
+ import inspect
+@@ -469,7 +471,10 @@ def test_label_moves_one_step_up_or_stays() -> None:
+ @pytest.mark.parametrize(
+     ("current", "requested", "kwargs", "reason"),
+     [
+-        (UNCAL, LIVE, {}, CalibRefusal.LABEL_SKIPPED),
++        (UNCAL, LIVE, {"live_fills": 29}, CalibRefusal.LABEL_SKIPPED),
++        (UNCAL, LIVE, {"live": False}, CalibRefusal.LABEL_SKIPPED),
++        (UNCAL, LIVE, {"live_fills": 29, "live": False}, CalibRefusal.LABEL_SKIPPED),
++        (UNCAL, LIVE, {"prelive": 500, "live_fills": 0}, CalibRefusal.LABEL_SKIPPED),
+         (PRELIVE, UNCAL, {}, CalibRefusal.LABEL_DOWNGRADE),
+         (LIVE, PRELIVE, {}, CalibRefusal.LABEL_DOWNGRADE),
+         (LIVE, UNCAL, {}, CalibRefusal.LABEL_DOWNGRADE),
+@@ -534,6 +539,46 @@ def test_live_samples_never_carry_a_bucket_to_calibrated_prelive() -> None:
+     assert label(UNCAL, PRELIVE, prelive=30, live_fills=0) is PRELIVE
+ 
+ 
++# --- UNCALIBRATED -> CALIBRATED_LIVE on the live rule (r4d round 4, P12 AMENDMENT 1) -----------
++
++
++def test_go_live_on_day_one_calibrates_from_the_first_real_fills() -> None:
++    """(a) GO LIVE with no paper period: the version has no pre-live fill, and its first
++    ``min_fills`` real fills carry the bucket from UNCALIBRATED to CALIBRATED_LIVE."""
++    assert label(UNCAL, LIVE, prelive=0, live_fills=30) is LIVE
++    assert label(UNCAL, LIVE, prelive=0, live_fills=500) is LIVE
++    assert label(UNCAL, LIVE, prelive=29, live_fills=30) is LIVE
++    # The live fills still never make the bucket CALIBRATED_PRELIVE.
++    with refused(CalibRefusal.TOO_FEW_FILLS):
++        label(UNCAL, PRELIVE, prelive=0, live_fills=500)
++
++
++def test_a_version_bumped_after_go_live_calibrates_on_its_live_fills() -> None:
++    """(b) A change after GO LIVE (the TIGHTEN raise at 30 fills included) bumps the version and
++    resets the label; the new version has no pre-live fill, because its reference is the real
++    fill, and 30 live fills of it reach CALIBRATED_LIVE again."""
++    assert label(LIVE, UNCAL, versions=(1, 2), prelive=0, live_fills=0) is UNCAL
++    with refused(CalibRefusal.LABEL_SKIPPED):
++        label(UNCAL, LIVE, versions=(2, 2), prelive=0, live_fills=29)
++    assert label(UNCAL, LIVE, versions=(2, 2), prelive=0, live_fills=30) is LIVE
++    assert label(LIVE, LIVE, versions=(2, 2), prelive=0, live_fills=30) is LIVE
++
++
++def test_uncalibrated_to_live_without_the_live_rule_is_still_a_skip() -> None:
++    """(c) Before GO LIVE, or with 29 live fills, the step skips CALIBRATED_PRELIVE; pre-live
++    fills never stand in for the live ones."""
++    with refused(CalibRefusal.LABEL_SKIPPED):
++        label(UNCAL, LIVE, prelive=0, live_fills=30, live=False)
++    with refused(CalibRefusal.LABEL_SKIPPED):
++        label(UNCAL, LIVE, prelive=0, live_fills=29)
++    with refused(CalibRefusal.LABEL_SKIPPED):
++        label(UNCAL, LIVE, prelive=0, live_fills=29, live=False)
++    with refused(CalibRefusal.LABEL_SKIPPED):
++        label(UNCAL, LIVE, prelive=10_000, live_fills=0)
++    with refused(CalibRefusal.LABEL_SKIPPED):
++        label(UNCAL, LIVE, prelive=10_000, live_fills=29)
++
++
+ def test_reference_fills_are_explicit_and_exact() -> None:
+     with pytest.raises(TypeError):
+         ReferenceFills()  # type: ignore[call-arg]
+@@ -688,6 +733,9 @@ def test_markout_is_signed_by_side() -> None:
+ _SOURCE: Final = Path(str(fc.__file__))
+ _MODEL_CHECK: Final = "evidence.model_bps != current"
+ _BOUND_CHECK: Final = "proposed < evidence.cs_upper_bound_bps"
++_SKIP_CHECK: Final = "step > 1 and broken is not None"
++_LIVE_COUNT_CHECK: Final = "fills.live < limit"
++_GO_LIVE_CHECK: Final = "to_live and not live"
+ 
+ 
+ class _Swap(ast.NodeTransformer):
+@@ -765,14 +813,15 @@ def _never_lowers_below_the_bound(decide: Callable[..., CostChange]) -> bool:
+ 
+ 
+ def _labelled(next_label: Callable[..., CalibrationLabel], **fields: Any) -> CalibrationLabel:
+-    """``next_label`` at one version with GO LIVE done; ``fields`` names the step and the counts."""
++    """``next_label`` at one version; ``fields`` names the step and the counts, and GO LIVE is
++    done unless ``golive`` is False."""
+     return next_label(
+         fields["current"],
+         fields["requested"],
+         current_version=1,
+         requested_version=1,
+         reference_fills=ReferenceFills(prelive=fields["prelive"], live=fields["live"]),
+-        live=True,
++        live=fields.get("golive", True),
+         thresholds=LIMITS,
+     )
+ 
+@@ -798,11 +847,48 @@ def _live_cannot_carry_to_prelive(next_label: Callable[..., CalibrationLabel]) -
+     return reason is CalibRefusal.TOO_FEW_FILLS
+ 
+ 
++def _uncalibrated_reaches_live_on_live_fills(next_label: Callable[..., CalibrationLabel]) -> bool:
++    """Control (a): GO LIVE done, no pre-live fill and 30 live fills reach CALIBRATED_LIVE from
++    UNCALIBRATED."""
++    if _refusal_of(next_label, current=UNCAL, requested=LIVE, prelive=0, live=30) is not None:
++        return False
++    return _labelled(next_label, current=UNCAL, requested=LIVE, prelive=0, live=30) is LIVE
++
++
++def _uncalibrated_needs_live_fills(next_label: Callable[..., CalibrationLabel]) -> bool:
++    """Control (c): 29 live fills with GO LIVE done do not reach CALIBRATED_LIVE from
++    UNCALIBRATED."""
++    reason = _refusal_of(next_label, current=UNCAL, requested=LIVE, prelive=0, live=29)
++    return reason is CalibRefusal.LABEL_SKIPPED
++
++
++def _uncalibrated_needs_go_live(next_label: Callable[..., CalibrationLabel]) -> bool:
++    """Control (c): 30 live fills before GO LIVE do not reach CALIBRATED_LIVE from
++    UNCALIBRATED."""
++    reason = _refusal_of(
++        next_label, current=UNCAL, requested=LIVE, prelive=0, live=30, golive=False
++    )
++    return reason is CalibRefusal.LABEL_SKIPPED
++
++
++def _prelive_cannot_carry_uncalibrated_to_live(
++    next_label: Callable[..., CalibrationLabel],
++) -> bool:
++    """Control: 30 pre-live fills and no live fill never reach CALIBRATED_LIVE from
++    UNCALIBRATED."""
++    reason = _refusal_of(next_label, current=UNCAL, requested=LIVE, prelive=30, live=0)
++    return reason is CalibRefusal.LABEL_SKIPPED
++
++
+ def test_the_r4d_controls_hold_on_the_real_kernel() -> None:
+     assert _lowers_only_against_the_model_in_force(fc.decide_cost_change)
+     assert _never_lowers_below_the_bound(fc.decide_cost_change)
+     assert _prelive_cannot_carry_to_live(fc.next_label)
+     assert _live_cannot_carry_to_prelive(fc.next_label)
++    assert _uncalibrated_reaches_live_on_live_fills(fc.next_label)
++    assert _uncalibrated_needs_live_fills(fc.next_label)
++    assert _uncalibrated_needs_go_live(fc.next_label)
++    assert _prelive_cannot_carry_uncalibrated_to_live(fc.next_label)
+ 
+ 
+ def test_the_model_control_turns_red_when_the_model_in_force_is_not_checked() -> None:
+@@ -847,6 +933,9 @@ def test_the_live_count_control_turns_red_when_pre_live_fills_are_counted() -> N
+     mutant = _mutant("next_label", "_label_refusal", ("fills.live", "fills.prelive"))
+     assert not _prelive_cannot_carry_to_live(mutant)
+     assert _labelled(mutant, current=PRELIVE, requested=LIVE, prelive=30, live=0) is LIVE
++    # The same defect on the two-rank step: pre-live fills carry UNCALIBRATED to CALIBRATED_LIVE.
++    assert not _prelive_cannot_carry_uncalibrated_to_live(mutant)
++    assert _labelled(mutant, current=UNCAL, requested=LIVE, prelive=30, live=0) is LIVE
+     # Only the live count is broken: the same mutant still counts the pre-live step correctly.
+     assert _live_cannot_carry_to_prelive(mutant)
+ 
+@@ -857,3 +946,39 @@ def test_the_prelive_count_control_turns_red_when_live_fills_are_counted() -> No
+     assert _labelled(mutant, current=UNCAL, requested=PRELIVE, prelive=0, live=30) is PRELIVE
+     # Only the pre-live count is broken: the same mutant still counts the live step correctly.
+     assert _prelive_cannot_carry_to_live(mutant)
++    assert _prelive_cannot_carry_uncalibrated_to_live(mutant)
++
++
++def test_the_live_rule_control_turns_red_when_the_skip_refusal_is_unconditional() -> None:
++    # (d) The r4d round-3 defect: every UNCALIBRATED -> CALIBRATED_LIVE step is a skip, so 30
++    # real fills of a version with no pre-live fill never lift the label.
++    mutant = _mutant("next_label", "_label_refusal", (_SKIP_CHECK, "step > 1"))
++    assert not _uncalibrated_reaches_live_on_live_fills(mutant)
++    reason = _refusal_of(mutant, current=UNCAL, requested=LIVE, prelive=0, live=30)
++    assert reason is CalibRefusal.LABEL_SKIPPED
++    # Only the live rule of the two-rank step is broken: the (c) refusals and the one-step
++    # rules still hold on the same mutant.
++    assert _uncalibrated_needs_live_fills(mutant)
++    assert _uncalibrated_needs_go_live(mutant)
++    assert _prelive_cannot_carry_uncalibrated_to_live(mutant)
++    assert _prelive_cannot_carry_to_live(mutant)
++    assert _live_cannot_carry_to_prelive(mutant)
++
++
++def test_the_live_fills_control_turns_red_when_the_live_count_is_not_checked() -> None:
++    mutant = _mutant("next_label", "_label_refusal", (_LIVE_COUNT_CHECK, "False"))
++    assert not _uncalibrated_needs_live_fills(mutant)
++    assert _labelled(mutant, current=UNCAL, requested=LIVE, prelive=0, live=29) is LIVE
++    # Only the live count is broken: GO LIVE is still required and the live rule still grants.
++    assert _uncalibrated_needs_go_live(mutant)
++    assert _uncalibrated_reaches_live_on_live_fills(mutant)
++
++
++def test_the_go_live_control_turns_red_when_go_live_is_not_checked() -> None:
++    mutant = _mutant("next_label", "_label_refusal", (_GO_LIVE_CHECK, "False"))
++    assert not _uncalibrated_needs_go_live(mutant)
++    granted = _labelled(mutant, current=UNCAL, requested=LIVE, prelive=0, live=30, golive=False)
++    assert granted is LIVE
++    # Only the GO LIVE check is broken: the live count is still required.
++    assert _uncalibrated_needs_live_fills(mutant)
++    assert _uncalibrated_reaches_live_on_live_fills(mutant)
+-- 
+2.56.0.windows.3
+

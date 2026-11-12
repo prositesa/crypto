@@ -1181,5 +1181,105 @@
    }
   ],
   "tests_rerun": "No test was run (lesson 82, Windows host). The static pre-gate (_wf/claude-85437152/pregate.py --base 5ec1d60eba4402bd225eb609db894159f6012de3) is GREEN on 369c28381afb910179b7439ed804daff9001ed80: 2 changed .py files, PREGATE-AFFECTED tests/architecture and tests/unit/domain/test_portal_candle_reads.py. A static text count confirms all 16 fault anchors occur exactly once in the source (LF line endings in the index and working tree). Reading the tests against the source: each of the 15 checks should pass on the real module and on the unchanged copy, and each of the 17 FAULTS rows should fail its check with an AssertionError; ValueError is converted by _admit where that matters. The 4 required faults are present: cap removed, window never frees, constant weight 1, LRU evicts the most recent key. The diff touches only the 2 owned new files; admin_wire.py and portal_rows.py are untouched; there are no noqa or exec calls. All tests remain UNRUN-PENDING-LINUX."
+ },
+ "review:p17:r3:p17-devices-r3c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_devices.py",
+    "issue": "Line 445 holds the literal \"MZXW6YT00e9\" (11 ASCII chars). It is left over from the \\uXXXX escape restoration the author describes and should have been \"MZXW6YTé\". This 11-character case only repeats a length refusal, so no pair-code case now covers a non-ASCII Latin letter (e acute). The dotless i and long s cases (ı, ſ) and the fullwidth case (Ｂ) were restored correctly.",
+    "fix": "Replace \"MZXW6YT00e9\" with \"MZXW6YTé\" (the file stays pure ASCII)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_devices.py",
+    "issue": "The recorded no-Max-Age choice (docstring lines 48-51) leaves out how it interacts with the rest of the policy. Each time a browser drops the session cookie, the user pairs again and gets a new record. The old record stays ACTIVE for up to 30 days of idle time, and admit_new_device never evicts. After a few restarts on the two allowed clients, the cap of 4 is reached and pairing is refused. The portal's revoke list cannot be reached at that point because it needs a paired device, so only the ssh 'unpair' verb (L12) can recover. The exact Set-Cookie string is mandated, so the behaviour itself is not a defect.",
+    "fix": "Record this interaction next to the Max-Age CHOICE paragraph and raise it in HANDOFF as a plan question for the FN2 owner: either Max-Age = device_max_ms/1000 as an accepted plan amendment, or the adapter retires the replaced record. Keep the exact string until the owner decides."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_devices.py",
+    "issue": "Single use holds per issuance, not per digest. issue_pairing(code_digest(C), t, previous) with previous.consumed=True and the same digest returns an unconsumed state, so the consumed code C is ACCEPTED again. Single use across re-issue therefore depends only on the adapter drawing fresh bytes. The tests re-issue the same DIGEST only over states that are not consumed, so a guard limited to consumed states would not break them.",
+    "fix": "Optional defense in depth: in issue_pairing, refuse (ValueError) a digest equal to previous.code_digest when previous.consumed is True, and add a test showing that re-issuing a consumed code is refused."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_devices.py",
+    "issue": "The docstrings of device_cookie_from_header and the module say it refuses 'a missing, repeated or malformed one' (the device cookie). In fact it refuses the WHOLE header when any unrelated pair breaks the RFC 6265 grammar; the test case '{pair}; bad name=1' -> MALFORMED pins this. Cookies are shared across all ports of 172.31.0.2 (si-design PLAN 4.8), so any non-conforming cookie for that host would refuse every portal request. Strictness is a valid security choice, but it is not the one the docstring describes.",
+    "fix": "State the whole-header strictness and why it was chosen in the docstring, or relax it so only a malformed device-cookie pair (or a malformed name that could hide one) is refused. Keep the existing refusal tests aligned with whichever choice is recorded."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_devices.py",
+    "issue": "test_the_device_cookie_name_differs_from_the_safe_box_cookies reads src/trader_safebox/approve/web.py by path through the AST. The pre-gate import graph does not see that dependency (the pre-gate selected only tests/architecture and this file), so a later rename of DEVICE_COOKIE or PRE_COOKIE in web.py would turn this test RED in another owner's run (lessons 17/74). The check fails closed, which is good. Separately, several parametrize IDs embed the whole header, one of them over 8 KB, with ';', spaces and the token. That makes rerunning a single case by node id awkward in a delta run.",
+    "fix": "Name web.py as a path-read input in the test docstring (and in HANDOFF/the train notes so a web.py change selects this test). Give the header and token parametrizations short explicit ids= (for example the refusal reason plus an index)."
+   }
+  ],
+  "tests_rerun": "None. No pytest ran on this Windows host, by design (lesson 82). I ran only the static pre-gate (C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 5ec1d60eba4402bd225eb609db894159f6012de3) on detached HEAD 097dcf8f47d7c7038e00497b7a389ecad6dc8512. Result: PREGATE GREEN (static), exit 0. Affected set: tests/architecture and tests/unit/domain/test_portal_devices.py, both UNRUN-PENDING-LINUX. I also recomputed the known-answer vectors with the stdlib alone, without importing the module or the tests: b32('fooba')=MZXW6YTB, the canary bytes give ZZZZZZZZ, 0xFF*5 gives 77777777, 0xA5*32 gives paWl*10+paU, 0xFF*32 gives '_'*42+'8', '...paV=' decodes to the same bytes, and the dotless i and long s upper-case to I and S. All match. Reading every test against the source, they should pass on Linux: each of the 15 mutant anchors appears exactly once in the source, each of the 13 controls runs the real subject on concrete inputs, and each one turns RED under its mutant."
+ },
+ "review:p17:r3:p17-markets-r3d": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/portal_markets.py",
+    "issue": "The eligibility chips have no UNKNOWN state, so an unknown input shows as no chip, which reads as eligible. The Phase 4 risk engine refuses every one of these cases.\n- CallerChipFacts (lines 257-264) tells callers to pass False until the owners (P10 scan.top, FN6) deliver the facts. Below the volume floor, reduce-only, locked for you and managed by the brain therefore render as 'not restricted' when nobody knows.\n- session_closed (301-322) returns False when there is no source, when the schedule is ambiguous, when the state is foreign or has ended, and when SessionType.UNKNOWN. risk_evaluate.Evaluation.sessions (risk_evaluate.py:1539-1574) adds RiskCode.SESSION_CLOSED fail-closed for a missing or stale schedule and for any segment other than PRE/REGULAR/AFTER/OVERNIGHT.\n- listing_cooldown (325-339) returns False for onboard_ms None. Risk refuses that case as LIQUIDITY_UNKNOWN (risk_evaluate.py:1612).\n- delivery_chip (286-298) returns False for a delivery family with delivery_ms None. Risk refuses that case as DELIVERY_TOO_CLOSE (risk_evaluate.py:1486-1492).\n- The docstring justifies this with Phase 3 D18 ('a session annotates, it never blocks'), but Phase 4 eligibility does block.\nThis conflicts with plan law 6 (a missing value is shown as missing with its reason, never a guess) and with FN5 'Before OP4 data exists: — with its reason'. The kernel's contract makes 'unknown' indistinguishable from 'clear'.",
+    "fix": "Give each chip a closed tri-state: HOLDS, CLEAR or UNKNOWN with a closed reason.\n- Make the CallerChipFacts fields `bool | None`, where None means the owner has not delivered the fact.\n- Return the unknown chips separately from the held ones.\n- Map the missing or ambiguous session source, SessionType.UNKNOWN, a missing onboard_ms and a delivery family without delivery_ms to UNKNOWN.\n- Drop the 'caller passes False' instruction.\n- Add tests for each unknown path, plus a lesson-81 control whose mutant collapses UNKNOWN into CLEAR."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/portal_markets.py",
+    "issue": "DELIVERY_CHIP_MS is hard-coded to 48 h (line 51), but the rule the chip explains is the configurable risk limit risk.limits.min_time_to_delivery_s (keys.py:1714-1721, default 172_800; RiskLimits.min_time_to_delivery_s, direction _HIGHER).\n- The risk engine enforces it at risk_evaluate.py:1486-1492: an entry is admitted only when delivery - now > limit.\n- The module treats the sibling limit new_listing_cooldown_hours as a caller argument (cooldown_ms), yet hard-codes this one.\n- If the user tightens the limit, for example to 72 h, risk refuses DELIVERY_TOO_CLOSE between 72 h and 48 h while the portal shows no chip.\n- No test pins 48 h to the registered default. Lesson 10 requires a copy of a registered setting to be read from Settings or pinned to the registered default with an equality test.\n- With the default the boundary does agree: the chip shows at delivery - now == 48 h, the same instant risk starts refusing.",
+    "fix": "Preferred: take the window in ms from the caller, as listing_cooldown does (the current min_time_to_delivery_s x 1000), keeping 48 h only as the plan default for the label.\nMinimum: add an equality test pinning DELIVERY_CHIP_MS == RISK_MIN_TIME_TO_DELIVERY_S default x 1000, and document that a changed limit must reach the chip."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_markets.py",
+    "issue": "group_book does exact Fraction work on every level of the view (_group_side, lines 502-513) and only then slices to 20 buckets (553-558).\n- A BookView can list up to MAX_LEVELS_PER_SIDE = 5000 levels; a typical 1000-level snapshot view is the input the Trade page will pass.\n- A host micro-benchmark of the same per-level arithmetic took ~77 ms for one 5000-level side; a 1000-level side is about 15 ms. This is x86 and a diagnostic only. The arm64 router is slower, and FN5 acceptance includes an arm64 timing check.\n- The tests use at most 25 levels, so this read path is never exercised at production size (AGENTS test-authoring lesson 3).",
+    "fix": "Levels are best first and bucket indexes are monotonic, so iteration can stop:\n- at the first level that would open bucket count+1 (that fact alone is enough for complete_* = False);\n- at the first bucket that fails the frontier test.\nAdd a 1000- and 5000-level test against a real LocalOrderBook view, with a budget measured on Linux and arm64."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_markets.py",
+    "issue": "When step is above a bid price, floor(price/step) is 0 (line 510), so GroupedBook lists a bid level at price 0 on a complete side. Neither group_book nor GroupedBook.__post_init__ refuses a zero or negative grouped price.",
+    "fix": "Refuse, with a closed reason, a step that would put a listed bid into bucket 0. At minimum, make GroupedBook refuse non-positive bucket prices. Add a test."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_markets.py",
+    "issue": "Some input checks are missing (lines 466-475 and 533-543):\n- group_book validates flags, order and positivity of a hand-built view but not view.state; a DESYNC or EMPTY BookView is grouped as if usable.\n- GroupedBook.__post_init__ does not check the type of reason or step, or the content of the levels; GroupedBook(reason='CROSSED_VIEW', ...) with a plain str is accepted.",
+    "fix": "Refuse a view whose state is not SEEDED or SYNCED (the order_book _USABLE_STATES contract). In GroupedBook, type-check reason (BookReason or None), step (a positive finite Decimal) and every level, with tests."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_markets.py",
+    "issue": "Two lesson-81 controls are killed by the module's own invariant rather than by the check's oracle.\n- The '21 levels returned' and 'asks grouped by floor' mutants make GroupedBook.__post_init__ raise inside group_book; _grouped (lines 245-251) converts that to AssertionError.\n- The length assertion of check_at_most_twenty_levels and the ask golden of check_grouping_goldens are therefore never shown to bite on their own.\n- If the invariant were later weakened, nothing proves those assertions would catch the fault (lesson 46: a mutant must be shown to be caught by the control itself).",
+    "fix": "For each of these two faults, add a variant that also removes the matching GroupedBook invariant (the length or crossed-top check). Show the check's own assertions turning RED on it, and keep the existing single mutants."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_markets.py",
+    "issue": "check_spread_exact (lines 300-304) hard-codes Context(prec=80) as its oracle instead of using portal_view.CALCULATION_PRECISION, which the module uses. A change of that constant would break the control for the wrong reason. A non-terminating spread is also returned with 80 significant digits per row, which is a display payload concern for the Markets list.",
+    "fix": "Build the oracle precision from CALCULATION_PRECISION. Consider documenting, or bounding, the precision of the spread figure that is sent to the browser."
+   }
+  ],
+  "tests_rerun": "No tests run on this Windows host (lesson 82); status UNRUN-PENDING-LINUX. The static pre-gate (_wf/claude-85437152/pregate.py, base 5ec1d60eb, HEAD 9a3f1dc15) is GREEN; affected set: tests/architecture, tests/unit/domain/test_portal_markets.py. Tests were reviewed by reading them against the real source; every mutant anchor is unique and every listed fault would turn its control RED. The arm64 cost noted for group_book comes from an x86 host micro-benchmark of the same Fraction arithmetic and is a diagnostic only."
+ },
+ "fix:p17:r3:p17-candle-reads-r3a": {
+  "branch": "claude/p17-candle-reads-r3a",
+  "head_sha": "b3c765dcf172bc808688cd915b793f11c93158d0",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/portal_candle_reads.py",
+   "tests/unit/domain/test_portal_candle_reads.py"
+  ],
+  "host_tests": "UNRUN-PENDING-LINUX for every test in tests/unit/domain/test_portal_candle_reads.py (new and changed) and tests/architecture. Nothing was run with pytest on Windows. The only host checks were static: ruff check and ruff format on both files (clean), and a text-only AST scan of the test file that found every fault anchor exactly once in the module source (18 anchors, 0 bad). The scan imported nothing and ran no product code.",
+  "pregate": "GREEN (static) on clean committed HEAD b3c765dcf with --base 5ec1d60eba4402bd225eb609db894159f6012de3 (merge-base 5ec1d60eb, 2 changed .py files). It printed PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_portal_candle_reads.py\"]. The focused leg it printed has NOT been run (no Docker). Run it from a dedicated detached worktree: C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_portal_candle_reads.py, then leg B and the router legs.",
+  "summary": "The MAJOR finding is confirmed and fixed in one commit, b3c765dcf, pushed fast-forward from 369c28381.\n\nCause, read from the source at 369c28381: PageCache and insert() accepted a CandlePageKey with before_ms None. plan_candle_read() called lookup() for every key the store did not cover. So the newest page, once inserted after a FETCH, was answered SERVE_CACHE with its forming bars until the LRU evicted it. The same happened to a page whose before_ms falls inside a forming bar. The existing tests only cached keys with before_ms 0, 1 and n, so no control reached this case.\n\nFix (the reviewer's \"better\" option) in src/trader_domain/portal_candle_reads.py:\n- The handler now supplies page_closed, the same pattern as store_covers. It is True only when every bar the page can hold is closed by candles.is_bar_closed on the exchange clock.\n- A new _page_closed() refuses a page_closed that is not a bool. It also refuses page_closed True when before_ms is null, because the newest page is never closed. The refusal is a ValueError on every path, including when store_covers is True.\n- PageCache refuses a key whose before_ms is null.\n- insert(cache, key, *, page_closed) now requires page_closed. For a page that is not closed it returns the cache unchanged and None.\n- plan_candle_read(..., page_closed=...) consults the cache only for a closed page. An open page is fetched or RATE_CAPPED on every read.\n- The module docstring states the rule, and the ServeCache/Fetch docstrings name page_closed.\n\nLesson-81 controls in tests/unit/domain/test_portal_candle_reads.py:\n- check_newest_page_never_cached is the requested control: a newest-page key is never served from the cache. Its faults are NEWEST_IN_CACHE (the PageCache guard dropped), NEWEST_COUNTS_CLOSED (the _page_closed newest guard dropped), and both together.\n- check_open_page_never_cached uses a key with before_ms 90_000, inside a forming 1m bar. Its faults are INSERTS_OPEN_PAGE (insert caches an open page) and SERVES_OPEN_PAGE (the plan asks the cache for an open page).\n- check_open_page_refetched follows the handler's own flow: read, insert with page_closed False, read again. Its fault is the two combined.\n- test_overlapping_cache_guards_each_hold_alone (lesson 46) shows each single fault alone still refetches.\n- Every existing insert and plan_candle_read call now passes page_closed explicitly.\n- test_every_check_has_a_fault still covers every entry in CHECKS.\n\nNo forbidden or shared file was touched. The local branch name claude/p17-candle-reads-r3a is checked out in another worktree (wf_852eb7f1-085-8), which I did not touch. I pointed my own worktree branch at origin/claude/p17-candle-reads-r3a and pushed with HEAD:refs/heads/claude/p17-candle-reads-r3a (no force).",
+  "blockers": [
+   "Every test is UNRUN-PENDING-LINUX. The coordinator still has to run the focused Linux Docker legs A and B and the router legs on tests/architecture and tests/unit/domain/test_portal_candle_reads.py at b3c765dcf.",
+   "The later FN1 market.candles handler, outside this slice, must compute page_closed with candles.is_bar_closed on the exchange clock and pass it to both plan_candle_read and insert. The insert() and plan_candle_read() signatures now require it."
+  ]
  }
 }

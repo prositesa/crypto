@@ -1,0 +1,237 @@
+{
+ "plan:p10:r1": {
+  "lane_head": "33799a53ba6636bad900e4d73dc936ae088bd053",
+  "phase_area": "Phase 10 own area: src/trader_domain/{plan_vocab,arming,plan_eval,scan_vocab,scan_features,scan_rank,btc_state,surge,regime_v1}.py (and later rule_specs/plan_records/plan_ports), src/trader/plans/**, src/trader/intel/** (not yet existing), tests/unit/trigger/**, tests/unit/scanner/**, tests/unit/plans/**, tests/unit/rules/**, tests/architecture/rules/plans_static.py + tests/architecture/test_plans_static.py (on no open branch). NOT in this lane's reach now: manage_vocab.py/manage_eval.py/tests/unit/position (open on codex/p11-position-management), src/trader_domain/risk_*.py and src/trader/risk/inputs.py (six codex/p5-* branches), src/trader/config/keys.py, tests/architecture/rules/scope.py (12 open branches), src/trader/marketdata/supervisor.py, scripts/linux_gate.py, brain_outputs.py/brain_pack.py (Phase 9 files; on no open branch but need agreement with the p9 lane).",
+  "status_summary": "ROUND 1 SETUP DONE: origin/claude/p10-lane did not exist; created and pushed from the saved branch origin/claude/p10-op2 33799a53b (PR45, OP2a, 9 commits/19 files of unmerged phase work). No other write. CAVEAT (measured): that base is b11b12252 (2026-10-29) and is 4013 commits behind origin/main (8e709fbb4 at fetch); PR45 conflicts with main in risk_evaluate.py, risk_replay.py, tests/unit/risk/test_inputs.py (seed) so the lane cannot be brought to main without editing files leased to codex/p5-* branches. For round-1 work this is harmless: `git diff --stat b11b12252 origin/main` over plan_vocab/plan_eval/arming/scan_*/btc_state/surge/regime_v1/manage_*, tests/unit/{trigger,scanner,position}, src/trader/plans, plans_static.py, brain_outputs.py, brain_pack.py is EMPTY (the P10 L0 area is byte-identical on lane and main), so slices built on the lane apply to main unchanged. Baseline HOST evidence on the lane tree (import origin proven inside the worktree): tests/unit/trigger + tests/unit/scanner + tests/architecture/test_plans_static.py = 792 passed in 71 s (Windows host only).\n\nSeed verified against source on the lane head: plan_vocab.py:378 B2_SEMANTICS and :690 UNPINNED_REF_KINDS still present; plan_eval.py:1155 `seen_ms > self.now` filter, :311 btc_state_max_age_ms=70_000 with no upper bound, :155 RETENTION_MS 18_000_000, no covered_until_ms anywhere; fraction_eval.py:811 `if e > t`; regime_v1.py:265 FORMULA_TAG regime_v1.labels.2; test_plan_vocab.py:88 KIND_TABLE_SHA256 53a73559.... So none of the lead readings LR-1..LR-10 (.cache/p10-design/PLAN.md lines 2588-2986) is in code. codex/p10-opportunity 5fea14068 is an ancestor of main (nothing to continue there).\n\nPhase state: ON MAIN = OP0 guardrails (PR23/24) and the L0 kernels OPE-6/OPE-7/OPE-15 (06583bd66). ON LANE ONLY = OP2a (PR45). NOT STARTED = OP1, OP3-OP5, OP8-OP18, H1-H5, V. Everything from OP3 on is runtime that depends on Phase 5/6, LE2-LE6, Phase 9 brain B16/B17 or leased files. What is buildable now is only the L0 amendment work (OP6-R, OP7-R, S5 token producer).\n\nWhy only 2 slices this round: OP6-R cannot be split into disjoint parallel halves. The oracle is one file (tests/unit/trigger/oracles/fraction_eval.py holds both validator and evaluator), and test_plan_vocab.py:116-140 and :225 compare the product tables with oracle.KINDS/REF_LISTS, so a vocabulary-only slice would be RED without the oracle edits owned by the evaluator slice. OP6-R part 2 and the S5 producer share files with slices A and B, so they wait for round 2.\n\nPROCESS NOTE for the orchestrator (builders may not edit HANDOFF): PLAN LR-10 item 1(a) says OP6-R/OP7-R count as OP6-C/OP7-C (after LE2) until the lead records their adoption on the HANDOFF board. The Phase 10 row (docs/HANDOFF.md:1758 on main) says 'RESUMED ... close Phase 10 completely' under PARALLEL-PHASES-7-20-20261112 but does not name OP6-R/OP7-R; record 'OP6-R and OP7-R adopted' there before these slices are counted. Also: slice branches inherit the pre-2026-11 tree, so the pre-gate must be run with --base 33799a53b.",
+  "remaining": [
+   {
+    "task": "OP6-R part 1: close the fail-open trigger paths (LR-10 3b, 4d, 5a-c, 6a-b, 7, 8a-b) in plan_eval/plan_vocab and the trigger oracle",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "none (slice A this round); adoption line on HANDOFF is the orchestrator's (LR-10 1a)"
+   },
+   {
+    "task": "OP7-R: LR-8(a) regime lock publishes primary UNKNOWN with conservative groups in active; FORMULA_TAG regime_v1.labels.3 + pin test (LR-10 8c)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "none (slice B this round)"
+   },
+   {
+    "task": "OP6-R part 2: LR-1 (B2 VOLUME_RATIO migration restored, FaultCode.B2_SEMANTICS removed, docstrings brain_outputs.py:143/382 and brain_pack.py:17), LR-2 (C6 refs pinned, S5 refused until its producer, KIND_TABLE re-pin with changed kinds exactly {C6,S5,V6}), LR-3/LR-5 (cross side does not age; first_memory drops 'fresh'; reverses test_r1_a_stale_side_at_activation_is_no_known_false), LR-6 (S11 a market condition), LR-7 4(a) exact FRACTION/BPS factor 10,000, LR-10 9(c)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "round 2: same files as slice A (plan_eval.py, plan_vocab.py, fraction_eval.py, trigger tests); brain_outputs.py/brain_pack.py are Phase 9 files, agree with the p9 lane before the docstring edit"
+   },
+   {
+    "task": "S5 DONCHIAN_BREAK L0 token function (UP/DOWN/INSIDE per closed bar, close-based, 20 = regime_v1.DONCHIAN_BARS; LR-2 and LR-10 2(d) tests 1-3), then S5 admissible with refs {UP,DOWN} and tf required in plan_vocab/plan_eval",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "round 2: lives beside DONCHIAN_BARS in regime_v1.py (slice B's file) and its admission edits plan_vocab/plan_eval (slice A's files); ParamSpec/ADOPT parts stay with OP7-C"
+   },
+   {
+    "task": "OP2: finish PR45 (merge lane with current main, resolve 3 conflicts) and OP2b keys",
+    "state": "BLOCKED",
+    "blocked_by": "risk_inputs.py, risk_replay.py, risk_verify.py, src/trader/risk/inputs.py are changed on open codex/p5-native-contract-price, -paper-clock, -paper-funding, -paper-plans, -store-health (open_branch_files.txt); conflicts in risk_evaluate.py, risk_replay.py, tests/unit/risk/test_inputs.py; OP2b needs src/trader/config/keys.py (11 open branches)"
+   },
+   {
+    "task": "OP1: universe/authority corrections and class-H key namespaces scan.*, hot.*, warm.*, plans.*, arming.*, fast.*, manage.*, tape.*, oi.*",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/config/keys.py and registry/defaults are leased on Codex Phase 5 open branches (shared/forbidden file)"
+   },
+   {
+    "task": "OP3: Phase 5 amendments (intake origin PLAN, PLAN_EXPIRED, E14 reference, manual lock, exit reasons, outbox events)",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 5 E19 not closed; OP2 not merged; Root-owned Phase 5 execution files"
+   },
+   {
+    "task": "OP4: stream side (ALL_TICKERS, ALL_LIQUIDATIONS, AGG_TRADE, PARTIAL_DEPTH/DepthFact.exact, warm/hot tiers, WatchControl, LR-5 continuity gaps)",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/marketdata/supervisor.py on 6 codex/p5-* branches; market_source is Root-owned; tests/architecture/rules/scope.py on 12 open branches; PR43 (claude/preserve-lanes-20261023) unsettled"
+   },
+   {
+    "task": "OP5: REST polls (OI, ratio/basis), TapeWriter, TapeView",
+    "state": "BLOCKED",
+    "blocked_by": "OP4; Phase 4 R3; Phase 5 E11 rate governor"
+   },
+   {
+    "task": "OP6-C: ParamSpec bindings (btc_state_max_age_ms hi 70,000, kappa, k_f), intent_of_plan with OP2 fields, hot V1/V2, trigger goldens in ARM64_SPOT_TESTS",
+    "state": "BLOCKED",
+    "blocked_by": "LE2 not on main (PR44 claude/le1-le2 draft); OP2 unmerged; OP4 for hot forms; ARM64_SPOT_TESTS lives in scripts/linux_gate.py (forbidden)"
+   },
+   {
+    "task": "OP7-C: ParamSpec bindings, ADOPT cards, NIS-C09, GLOSSARY rgm_, scanner goldens on arm64",
+    "state": "BLOCKED",
+    "blocked_by": "LE2 (PR44); OP4 for NIS-C09; scripts/linux_gate.py for arm64 list; router run not allowed for lanes"
+   },
+   {
+    "task": "OP8: scout service (keyless process, three venues, scout.sock)",
+    "state": "BLOCKED",
+    "blocked_by": "OP4, OP7-C, Phase 6 L9 supervisor; scope.py SCOPE-NET rows (shared file)"
+   },
+   {
+    "task": "OP9: core intel (hot lane, RegimeKeeper, BtcWatch S1/S2 publication, C6 publication, OppEngine, BrainCandidates)",
+    "state": "BLOCKED",
+    "blocked_by": "OP7-C, OP8, Phase 4 R11, Phase 9 brain B16"
+   },
+   {
+    "task": "OP10: brain hookup (DecisionV1 plan block, ArmingV1, ReviewV1, arming cycle)",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 9 B17, OP6-C, OP9, LE3; plan-block form is an open decision with the Phase 9 owner (LR-9)"
+   },
+   {
+    "task": "OP11: ArmingBook, PlanBook, TriggerEngine, plans_wiring, plan_records/plan_ports, NO_PRODUCER check",
+    "state": "BLOCKED",
+    "blocked_by": "OP3, OP6-C, OP9, OP10, Phase 5 E11-E13, LE5; store migration and sys/service wiring are Root-owned Phase 5/6 runtime"
+   },
+   {
+    "task": "OP12: RuleBook and code lineages v1 (rule_specs.py, rules.py, cards.py)",
+    "state": "BLOCKED",
+    "blocked_by": "OP11; LE2, LE5, LE6 (ParamSpec, AdaptView, rule states) not on main"
+   },
+   {
+    "task": "OP13: FastLane, prepared entries, spare write connection, perf step, router probe",
+    "state": "BLOCKED",
+    "blocked_by": "OP12; Phase 5 E14/E17; perf subcommand in scripts/linux_gate.py (forbidden); router M0 native run (not allowed until Root releases capacity)"
+   },
+   {
+    "task": "OP14 + V10 exit: MissedLedger, PathLabeller, views; user runs ctl scan/plans/bench and approves",
+    "state": "BLOCKED",
+    "blocked_by": "OP11-OP13, LE4 CfLedger; Phases 5 and 6 accepted; user act"
+   },
+   {
+    "task": "OP15-C binding part of position management",
+    "state": "BLOCKED",
+    "blocked_by": "manage_eval.py/manage_vocab.py changed on open codex/p11-position-management; Phase 4 R4; OP6-C"
+   },
+   {
+    "task": "OP16 ExitEngine, OP17 brain reviews, OP18 Phase 11 campaigns and exit",
+    "state": "BLOCKED",
+    "blocked_by": "OP15, OP11, Phase 5 E12/E19, OP10"
+   },
+   {
+    "task": "OP-H1..H5 hardening and OP-V verifier",
+    "state": "BLOCKED",
+    "blocked_by": "OP18"
+   },
+   {
+    "task": "COMPONENT-PHASE-EXIT obligations for Phase 10 (TA-Lib indicators, Hummingbot TWAP/maker reference, other allocated projects)",
+    "state": "BLOCKED",
+    "blocked_by": "needs a pinned dependency under pyproject/deps hash locks (forbidden to lanes) and a network download; an explicit feature contract first"
+   }
+  ],
+  "slices": [
+   {
+    "title": "P10 OP6-R part 1: close the trigger paths that fail open (product and oracle changed independently)",
+    "goal": "Base: origin/claude/p10-lane 33799a53b (pre-gate --base 33799a53b). Put the lead readings that close today's fail-open L0 trigger paths into plan_eval/plan_vocab and, INDEPENDENTLY, into the oracle fraction_eval.py. (1) LR-10 3(b): TriggerParams.__post_init__ raises ValueError when btc_state_max_age_ms > 70_000 (named constant). (2) LR-7 item 1 as corrected by LR-10 7: the C5 calendar carries covered_until_ms (int | None on PlanContext; mirrored in the oracle and bridge World); C5 IS 0 and IS 1 read UNKNOWN when covered_until_ms is None or now >= covered_until_ms; an empty calendar with future coverage IS outside. (3) LR-10 5(a)-(c) lower-bound RULE in every block: GE x TRUE when b >= x else UNKNOWN; LE x FALSE when b > x else UNKNOWN. V6 is always a lower bound; V5 is a lower bound unless published exact: FactUpdate gains an exactness flag whose default makes an unflagged V5 a lower bound (fail closed). In plan_vocab V6 ops become {GE} (LE -> OP_NOT_FOR_KIND) and V6 in INVALIDATION -> KIND_NOT_IN_BLOCK; the oracle validator mirrors it. (4) LR-10 6(a): delete the unreachable filters plan_eval.py:1155 `seen_ms > self.now` and fraction_eval.py:811 `if e > t`; record P14 as an equivalent mutant with its reason. (5) LR-10 6(b): an observation at or before activated_at_ms updates the side and never counts as a cross; add the probe as a named golden (product and oracle). (6) Test-only pins: LR-10 8(a) BTC_SHOCK IS 1/0 in ARM, ALL, INVALIDATION gives exactly {REF_REQUIRED}; 8(b) test_a_late_evaluation_inside_the_hour_of_margin_still_finds_its_4h_reference; 4(d) a 300 s RETURN on an illiquid stream whose reference trade is 20 min before t-300 s reads TRUE or FALSE, never UNKNOWN. (7) Re-pin KIND_TABLE_SHA256; keep the previous table (digest 53a73559ba3e42158fbdfad2a9080ac2211cbda2625ef6ca2f172112b0b3a31a) as test data and assert the changed kinds are exactly {LIQ_FLOW/V6} in this slice (C6 and S5 join in part 2). Tests to add: 70_001 refusal; C5: windows () with covered_until_ms=now+1h -> IS 0 TRUE, ==now -> both UNKNOWN, None -> both UNKNOWN, INVALIDATION C5 IS 1 past coverage -> SUSPEND, update the event-window test (test_plan_eval_inputs.py:453) and golden g06e (test_plan_eval_goldens.py:435) with coverage; the probe plan with INVALIDATION V6 GE 1,000,000 refused at admission; V6 LE refused; non-exact V5 INVALIDATION LE x suspends when b <= x and lives when b > x; exact V5 reads as a level; the pre-activation probe (activation T0+1s; trade T0+0.5s at 2000; tick T0+1.5s; trade T0+0.9s at 2011 arriving next; trade T0+2s at 2012; CROSS_UP 2010 never FIREs). Run each LR-10 mutation on a scratch copy outside the worktree and report the table (lesson 81/L46): upper bound dropped; lower-bound GE FALSE trusted; lower-bound LE TRUE trusted; V6 admitted in INVALIDATION; > instead of >= at covered_until_ms; only IS 0 goes UNKNOWN; no coverage read as outside; a pre-activation observation counted as a cross; RETENTION_MS 18,000,000 -> 14,400,000; S1 ref optional; age added to the window reference. OUT OF SCOPE (round 2): LR-1, LR-2 C6/S5, LR-3/LR-5 fresh and cross aging, LR-6, LR-7 4(a), ParamSpec, hot forms, ARM64_SPOT_TESTS, brain docstrings. Baseline on the lane: tests/unit/trigger + scanner + test_plans_static = 792 passed (host).",
+    "plan_reference": ".cache/p10-design/PLAN.md 'AMENDMENT 2026-10-29': LR-7 items 1 and 4 (lines 2718-2740) as corrected by 'LR-10 CORRECTIONS AFTER REVIEW' items 3(b), 4(d), 5(a)-(c), 6(a)-(b), 7, 8(a)-(b) (lines 2832-2986) and the IMPLEMENTATION MAP ADDITIONS row OP6-R; section 6.6 THE VOCABULARY (lines 1090-1225); .cache/claude-85437152/p7-p10/P10-1-readings/op-order.md step 1a",
+    "branch_name": "claude/p10-op6r-failopen-r1a",
+    "owned_files": [
+     "src/trader_domain/plan_eval.py",
+     "src/trader_domain/plan_vocab.py",
+     "tests/unit/trigger/oracles/fraction_eval.py",
+     "tests/unit/trigger/support/bridge.py",
+     "tests/unit/trigger/support/plans.py",
+     "tests/unit/trigger/support/streams.py",
+     "tests/unit/trigger/support/events.py",
+     "tests/unit/trigger/support/goldens.py",
+     "tests/unit/trigger/test_plan_vocab.py",
+     "tests/unit/trigger/test_plan_eval_inputs.py",
+     "tests/unit/trigger/test_plan_eval_goldens.py",
+     "tests/unit/trigger/test_trigger_properties.py"
+    ],
+    "new_files": [
+     "tests/unit/trigger/data/kind_table_lane_e.json"
+    ],
+    "host_test_paths": [
+     "tests/unit/trigger",
+     "tests/architecture/test_plans_static.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/plan_eval.py: TriggerParams (289-356), PlanContext (414), FactUpdate (536), RETENTION_MS (155), _Pass.advance (1143, filter 1155), _Pass.first_memory (1173), _Pass.event_window (1272), evaluate/run_plans (~1524-1591)",
+     "src/trader_domain/plan_vocab.py: FaultCode REF_REQUIRED/OP_NOT_FOR_KIND/KIND_NOT_IN_BLOCK (339/341/355), KindRule and KIND_RULES DEPTH/LIQ_FLOW rows, block check (857), op check (865), validate_predicate, validate_plan",
+     "tests/unit/trigger/oracles/fraction_eval.py: validate_predicate (348), KSPEC/REF_LISTS tables, _fact, EVENT_WINDOW branch, _cross_at_activation, _cross_now (filter 811)",
+     "tests/unit/trigger/support/bridge.py: World (event_windows), context_for, product_run/oracle_run (255-285), unit map (82-87)",
+     "tests/unit/trigger/test_plan_vocab.py: KIND_TABLE_SHA256 (88), _kind_table, digest test (~128), oracle table comparisons (116-140, 225)",
+     "tests/unit/trigger/test_plan_eval_inputs.py: event-window test (453), parametrized token table (509-530), test_parameters_refuse_what_their_ranges_forbid (~750)",
+     "tests/unit/trigger/test_plan_eval_goldens.py: g06e (435)",
+     "tests/architecture/rules/plans_static.py: L0_PLAN_FILES (31), TRADE_INTENT_HOMES, ENUM_PINS, float rules (read-only; do not edit)"
+    ]
+   },
+   {
+    "title": "P10 OP7-R: regime lock publishes UNKNOWN primary; FORMULA_TAG regime_v1.labels.3 pinned",
+    "goal": "Base: origin/claude/p10-lane 33799a53b (pre-gate --base 33799a53b). Implement LR-8(a) and LR-10 8(c) in the merged Lane E regime classifier, changing the product (regime_v1.py) and the reference Machine (tests/unit/scanner/oracles/regime_reference.py) independently. During a flip-budget lock RegimeReading.primary is UNKNOWN with reason REGIME_UNSTABLE; the conservative groups keep their hysteresis inside the state as built and are reported in RegimeReading.active (information only), so the unlock resumes from the true state. Measure first what the code does today (regime_v1.py:1035-1090 lock handling, :1064-1067 reason, test_regime_v1.py:172-180 asserts locked.active == frozenset(), :283 test_a_lock_resets_the_market_groups_and_keeps_a_running_stress_episode) and change only what differs from the decision; state the measured before/after in the commit. FORMULA_TAG becomes regime_v1.labels.3 (regime_v1.py:265; a new classifier_version, stored states never relabelled; update the docstring at :69). Tests: test_a_lock_resets_the_market_groups_and_keeps_a_running_stress_episode asserts primary UNKNOWN with STRESS in active; SP-7 in test_scanner_properties.py and the reference Machine follow; add test_the_formula_tag_and_default_classifier_are_pinned (FORMULA_TAG == 'regime_v1.labels.3' and classifier_version(RegimeParams()) == the new rgm_ id computed by the real function; today rgm_K8CV2F1AVTWD1WGDGFZZNNCYNB). If the regime golden JSONs change, regenerate them only through the existing reference (oracles/goldens.py) and move their sha256 pins in test_scanner_goldens.py:29-30 in the same commit (lesson 33/6); if they do not change, prove it. Mutations to run on a scratch copy outside the worktree and report: 'a conservative primary during a lock' and 'FORMULA_TAG not bumped' must each turn a named test RED. Do NOT touch docs/GLOSSARY.md (rgm_ row is OP7-C), scan_features/btc_state/surge/scan_rank, plan_vocab/plan_eval (slice A), or build the S5 Donchian producer (round 2). Baseline on the lane: tests/unit/scanner is inside the 792 passed host run.",
+    "plan_reference": ".cache/p10-design/PLAN.md 'AMENDMENT 2026-10-29': LR-8 (a) (lines 2761-2776), LR-10 item 8(c) (in lines 2832-2986), IMPLEMENTATION MAP rows OP7-R; OP7 task text (lines 1226-1331, regime v1 and the flip budget at ~1281)",
+    "branch_name": "claude/p10-op7r-regime-lock-r1b",
+    "owned_files": [
+     "src/trader_domain/regime_v1.py",
+     "tests/unit/scanner/test_regime_v1.py",
+     "tests/unit/scanner/test_scanner_properties.py",
+     "tests/unit/scanner/oracles/regime_reference.py",
+     "tests/unit/scanner/oracles/goldens.py",
+     "tests/unit/scanner/test_scanner_goldens.py",
+     "tests/unit/scanner/data/regime_fx4_expected.json",
+     "tests/unit/scanner/data/regime_fx6_expected.json",
+     "tests/unit/scanner/data/README.md"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/scanner",
+     "tests/architecture/test_plans_static.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/regime_v1.py: module docstring lock rule (40-70), RegimeReason.REGIME_UNSTABLE (257), FORMULA_TAG (265), classifier_version and its payload (~358), RegimeReading (primary, active, reason), lock/step logic (1035-1090), CONSERVATIVE_GROUPS, FLIP_GROUPS",
+     "tests/unit/scanner/oracles/regime_reference.py: Machine lock handling (319-360), KEPT_WHEN_LOCKED, ORDER",
+     "tests/unit/scanner/test_regime_v1.py: lock tests (160-180, 283-320)",
+     "tests/unit/scanner/test_scanner_properties.py: SP-7",
+     "tests/unit/scanner/test_scanner_goldens.py: sha pins (29-30) and tests/unit/scanner/oracles/goldens.py regime_fx4/regime_fx6 producers",
+     "tests/architecture/rules/plans_static.py: L0 rules for regime_v1 (read-only)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false,
+  "done": [
+   "Created and pushed origin/claude/p10-lane at 33799a53ba6636bad900e4d73dc936ae088bd053 (from origin/claude/p10-op2, PR45 OP2a)",
+   "Verified the seed against source on the lane head (line-level checks in plan_vocab.py, plan_eval.py, fraction_eval.py, regime_v1.py, test_plan_vocab.py)",
+   "Measured: P10 L0 area byte-identical between lane base b11b12252 and origin/main (empty git diff --stat)",
+   "Host baseline on the lane tree: tests/unit/trigger + tests/unit/scanner + tests/architecture/test_plans_static.py = 792 passed in 71 s (Windows host evidence only)",
+   "Checked open_branch_files.txt: no open branch touches the slice files; manage_*, risk_*, scope.py, keys.py are leased elsewhere"
+  ]
+ },
+ "build:p10:r1:p10-op6r-failopen-r1a": {
+  "branch": "claude/p10-op6r-failopen-r1a",
+  "head_sha": "91d9485660c45a26712229a7fd88202778184c89",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/plan_eval.py",
+   "src/trader_domain/plan_vocab.py",
+   "tests/unit/trigger/oracles/fraction_eval.py",
+   "tests/unit/trigger/support/bridge.py",
+   "tests/unit/trigger/support/events.py",
+   "tests/unit/trigger/test_plan_eval_goldens.py",
+   "tests/unit/trigger/test_plan_eval_inputs.py",
+   "tests/unit/trigger/test_plan_vocab.py",
+   "tests/unit/trigger/data/kind_table_lane_e.json"
+  ],
+  "host_tests": "HOST evidence only (Windows, venv python, import origin printed inside the worktree: ...\\wf_250cf52a-41b-2\\src\\trader\\__init__.py).\n1) tests/unit/trigger tests/unit/scanner tests/architecture/test_plans_static.py: \"854 passed in 190.69s\" (lane baseline 792; +62 new).\n2) tests/unit/risk/test_op2_fast_budget.py (named by the pre-gate's affected set): \"93 passed in 20.65s\".\n3) tests/architecture (whole): \"3 failed, 1232 passed in 3653.24s (1:00:53)\". The 3 failures, each with its measured message, none in a file that references plan_eval/plan_vocab/unit/trigger (grep exit 1):\n - test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST]: ModuleNotFoundError: No module named 'fcntl' (src/trader/store/writer_lock.py:68; Windows host).\n - test_import_contracts.py::test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror: assert b'import trader.store\\r\\n' == b'import trader.store\\n' (CRLF on the Windows host).\n - test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter: the cold '-I' subprocess returned 1 with 'decision: REJECTED / codes: RISK.LIQUIDITY_UNKNOWN'. NOT verified against the lane base on this host (I may not use another worktree), so these three are reported as RED on host, not as proven pre-existing.\nDeviation, measured cause: the venv interpreter gets 'PermissionError: [WinError 5] Access is denied' creating anything under the session scratchpad (C:/Python314/python.exe can; the venv exe cannot), so with --basetemp in the scratchpad the 120 tmp_path tests of tests/architecture ended as setup ERRORs (first run: \"1 failed, 1826 passed, 120 errors\" over trigger+scanner+architecture). Run 3 therefore used --basetemp=<worktree>/.cache/bt-p10-r1a-arch (git-ignored; deleted afterwards; tree clean, explicit-path commit). Runs 1 and 2 used the scratchpad basetemp as required.",
+  "pregate": "PREGATE GREEN (static) on the clean committed tree 91d948566, --base 33799a53ba6636bad900e4d73dc936ae088bd053 (9 changed files, 8 .py). PREGATE-AFFECTED: tests/architecture, tests/unit/risk/test_op2_fast_budget.py, tests/unit/trigger/support, tests/unit/trigger/test_arming.py, test_plan_eval_goldens.py, test_plan_eval_inputs.py, test_plan_vocab.py, test_trigger_properties.py. Docker focused leg it prints, NOT run (no Docker in this task): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/risk/test_op2_fast_budget.py tests/unit/trigger/support tests/unit/trigger/test_arming.py tests/unit/trigger/test_plan_eval_goldens.py tests/unit/trigger/test_plan_eval_inputs.py tests/unit/trigger/test_plan_vocab.py tests/unit/trigger/test_trigger_properties.py (and leg B likewise).",
+  "summary": "OP6-R part 1 implemented on claude/p10-op6r-failopen-r1a (one commit 91d948566 on 33799a53b, pushed; no PR; claude/p10-lane untouched). Product and oracle were changed independently.\n\nProduct (src/trader_domain/plan_eval.py, plan_vocab.py):\n(1) LR-10 3(b): MAX_BTC_STATE_AGE_MS = 70_000; TriggerParams.__post_init__ raises ValueError above it.\n(2) LR-7 1 / LR-10 7: PlanContext.covered_until_ms (int | None, last field, default None, validated). _Pass.event_window returns UNKNOWN for IS 1 and IS 0 when it is None or now >= it; an empty calendar with future coverage IS outside.\n(3) LR-10 5(a)-(c): FactUpdate.exact (bool, default False = lower bound, validated). _compare_bound: GE x TRUE when b >= x else UNKNOWN; LE x FALSE when b > x else UNKNOWN; V6 always, V5 unless exact. plan_vocab: V6 ops {GE} (LE -> OP_NOT_FOR_KIND), V6 blocks ARM/ALL/ANY (INVALIDATION -> KIND_NOT_IN_BLOCK).\n(4) LR-10 6(a): filter `seen_ms > self.now` deleted (and the oracle's `if e > t`).\n(5) LR-10 6(b): an observation with E <= activated_at_ms sets the side and never counts as a cross.\nOracle (tests/unit/trigger/oracles/fraction_eval.py): Evaluator(covered_until=), Event.exact, _from_lower_bound, LIQ_FLOW GE-only in validate_predicate and refused in an INVALIDATION in validate_plan, pre-activation rule. Bridge: World.covered_until_ms -> PlanContext and Evaluator; FactUpdate gets event.exact; Stream.fact(exact=).\n\nTests added/updated: 70_001 refusal (and 7_200_000; 70_000 and 69_999 accepted); C5: windows () with coverage now+1h -> IS 0 TRUE / IS 1 FALSE, coverage == now -> both UNKNOWN, None -> both UNKNOWN, INVALIDATION C5 IS 1 past coverage -> SUSPEND (both evaluators), event-window test and golden g06e carry coverage; probe plan INVALIDATION V6 GE 1,000,000 refused at admission (product [(KIND_NOT_IN_BLOCK, 'invalidation[0]')], oracle too); V6 LE refused; non-exact V5 INVALIDATION LE x suspends at b <= x and lives at b > x, exact V5 reads as a level (both evaluators, 10 cases); pre-activation probe as a named golden (test_golden_pre_activation_probe_..., [] then a real later cross FIREs) plus its CROSS_DOWN mirror; 8(a) S1 IS 1/0 without ref in ARM, ALL, INVALIDATION gives exactly {REF_REQUIRED}; 8(b) test_a_late_evaluation_inside_the_hour_of_margin_still_finds_its_4h_reference; 4(d) 300 s RETURN with a reference 20 min older reads TRUE/FALSE in product and oracle. KIND_TABLE_SHA256 re-pinned 53a73559... -> d37197969522347c8f06b93209ef84a34d4f6e10ba93b236d030cf467eddbe29; the lane E table is kept as tests/unit/trigger/data/kind_table_lane_e.json (its digest asserted = 53a73559...) and the changed kinds are asserted to be exactly {LIQ_FLOW}, columns ops and blocks only. goldens.json unchanged (byte-for-byte test green).\n\nMUTATION TABLE (each mutant applied to a scratch copy outside the worktree at .../scratchpad/p10r1a/mut{A,B,C}; run: tests/unit/trigger -k \"not test_trigger_properties and not hash_seeds\"; unmutated = 437 passed):\n- upper bound dropped: KILLED, 1 failed (test_parameters_refuse_what_their_ranges_forbid)\n- lower-bound GE FALSE trusted: KILLED, 4 failed (depth reader GE-399999, liq_flow reader x2, V5 INVALIDATION GE-399999 non-exact)\n- lower-bound LE TRUE trusted: KILLED, 9 failed\n- V6 admitted in INVALIDATION: KILLED, 4 failed (probe plan, v6 rule test, both table pins)\n- > instead of >= at covered_until_ms: KILLED, 3 failed\n- only IS 0 goes UNKNOWN: KILLED, 3 failed\n- no coverage read as outside: KILLED, 3 failed\n- a pre-activation observation counted as a cross: KILLED, 2 failed (the golden probe and its mirror)\n- RETENTION_MS 18,000,000 -> 14,400,000: KILLED, 1 failed (the 4h-reference test)\n- S1 ref optional: KILLED, 8 failed (6 new S1 pins + both table pins)\n- age added to the window reference: KILLED, 2 failed (the new illiquid-stream test and test_r6_an_arm_cross_during_a_suspension_never_opens_the_window_later)\n- extra: V6 LE admitted: KILLED, 4 failed; unflagged V5 read as exact: KILLED, 13 failed\n- P14 (filter seen_ms > self.now restored): SURVIVES, 437 passed = EQUIVALENT. Reason: run_plans ingests an event and evaluates every concerned plan at it, and a late observation never enters the in-order log, so no logged observation is newer than the evaluated event (recorded in the commit message and in _Pass.advance's docstring; the mutation table file under .cache is outside my allowed paths).\n\nNotes for the lane: (a) commit trailer is 'Co-Authored-By: Claude Fable 5.2' as this session's attribution instruction requires, not the 'Opus 5.5' of the computed task text. (b) tests/unit/trigger/data/README.md does not yet describe kind_table_lane_e.json (README is not in this slice's owned files). (c) test_plans.py, streams.py, goldens.py, test_trigger_properties.py needed no change. (d) World/PlanContext now default to NO coverage, so any future C5 fixture must state covered_until_ms.",
+  "blockers": [
+   "Host environment: the venv interpreter (C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe) is denied writes under the session scratchpad/Temp (PermissionError WinError 5; C:/Python314/python.exe is not), so --basetemp in the scratchpad turns every tmp_path test into a setup ERROR. The whole tests/architecture run used a git-ignored basetemp inside the worktree's own .cache instead (removed afterwards).",
+   "tests/architecture on the Windows host: 3 failed, 1232 passed. Measured messages: fcntl missing on Windows (test_venue_static), CRLF vs LF (test_import_contracts native fixture), cold-interpreter risk check returned RISK.LIQUIDITY_UNKNOWN (test_ctl_risk_scope). None of the three test files references this slice's modules, but I could not run them on the lane base 33799a53b (no second worktree allowed), so they are not proven pre-existing; the Linux focused legs must settle them.",
+   "Docker focused legs (A and B) printed by the pre-gate were not run (forbidden in this task); the Windows pass is HOST evidence only."
+  ]
+ },
+ "build:p10:r1:p10-op7r-regime-lock-r1b": {
+  "branch": "claude/p10-op7r-regime-lock-r1b",
+  "head_sha": "ac3272c0f860c41370c976009fbf935f9a22363b",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/regime_v1.py",
+   "tests/unit/scanner/oracles/regime_reference.py",
+   "tests/unit/scanner/test_regime_v1.py",
+   "tests/unit/scanner/test_scanner_properties.py"
+  ],
+  "host_tests": "Windows host only (HOST evidence, lesson 80); import origin proven inside the worktree. tests/unit/scanner: \"265 passed in 75.31s\" (lane baseline measured first: \"264 passed in 51.96s\"). tests/architecture/test_plans_static.py: \"142 passed in 43.13s\". tests/architecture + tests/unit/scanner in one run: \"2 failed, 1498 passed in 3809.60s (1:03:29)\". The 2 failures are Windows-host limits on files this slice does not touch: tests/architecture/test_import_contracts.py::test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror (assert b'import trader.store\\r\\n' == b'import trader.store\\n', CRLF checkout bytes) and tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST] (ModuleNotFoundError: No module named 'fcntl'). I did not rerun those two on the base commit; the attribution rests on their error text and on their inputs being unchanged. ruff check, ruff format --check and mypy are clean on the changed files. Deviation: that full run used --basetemp inside the worktree under the git-ignored .pytest_cache (removed afterwards, tree clean before commit), because the venv interpreter gets PermissionError creating anything in the scratchpad in this sandbox; with the scratchpad basetemp the same architecture run gave \"2 failed, 1113 passed, 120 errors\", the one error inspected being a tmp_path setup PermissionError.",
+  "pregate": "PREGATE GREEN (static) on clean committed HEAD ac3272c0f with --base 33799a53ba6636bad900e4d73dc936ae088bd053 (4 changed files, 4 .py). PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/scanner\"]. Focused Docker leg it prints, NOT run (no Docker in this task): from a dedicated detached worktree, C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/scanner",
+  "summary": "OP7-R is implemented per LR-8 (a) and LR-10 8 (c), committed and pushed as one commit on the lane head 33799a53b; no PR opened and claude/p10-lane untouched.\n\nMeasured before: during a flip-budget lock step_regime published RegimeReading.primary as the first active conservative group (STRESS, EVENT or THIN) with reason REGIME_UNSTABLE, and UNKNOWN only when none was active. regime_v1._primary used one rule for both the lock and missing 1h indicators. FORMULA_TAG was regime_v1.labels.2 and classifier_version(RegimeParams()) was rgm_K8CV2F1AVTWD1WGDGFZZNNCYNB.\n\nAfter:\n- **Product (regime_v1.py):** _primary returns UNKNOWN whenever the reason is REGIME_UNSTABLE. The lock/step logic, the hysteresis of the conservative groups inside the state, RegimeState.primary/active and the missing-indicators rule are unchanged. The active conservative groups still show in RegimeReading.active, so the unlock resumes from the true state.\n- **Version:** FORMULA_TAG is regime_v1.labels.3, so classifier_version(RegimeParams()) is rgm_91M37YDM007NG9XYRJEZA1T83A (computed by the real function). Module docstrings are updated.\n- **Reference Machine (regime_reference.py), changed independently:** primary() returns UNKNOWN for the whole lock, and a new running() returns the active groups.\n- **Tests:**\n  - test_a_lock_resets_the_market_groups_and_keeps_a_running_stress_episode asserts primary UNKNOWN with STRESS in reading.active at the lock and on a later locked step, and the state's own primary STRESS.\n  - SP-7 asserts primary UNKNOWN and REGIME_UNSTABLE on every locked step, and reading.active == Machine.running().\n  - test_the_formula_tag_and_default_classifier_are_pinned is new.\n\nGoldens did not change, and this is proven: regime_fx4 and regime_fx6 contain no LOCK transition, and regenerating both through oracles/goldens.expected_document with the changed reference gives bytes identical to the tracked JSON files (decision hashes a39cee92... and 805051c4... unchanged). So no JSON, no sha pin in test_scanner_goldens.py, and neither goldens.py nor data/README.md was edited.\n\nMutations, run on a scratch copy outside the worktree over test_regime_v1, test_scanner_properties and test_scanner_goldens (control 52 passed before and after):\n- **A conservative primary during a lock (product):** RED in test_a_lock_resets_the_market_groups_and_keeps_a_running_stress_episode and test_sp7_regime_hysteresis_and_flip_budget_equal_the_reference (2 failed, 50 passed).\n- **FORMULA_TAG not bumped:** RED in test_the_formula_tag_and_default_classifier_are_pinned (1 failed, 51 passed).\n- **Same primary mutant in the reference Machine only:** RED in SP-7 (1 failed).\n- **Same mutant in product and reference together:** RED in the lock test and SP-7 (2 failed).\n\nThe mutation runs used C:/Python314/python.exe with the venv site-packages on PYTHONPATH, because the venv interpreter cannot write the scratchpad here.\n\nNot touched: docs/GLOSSARY.md, scan_features/btc_state/surge/scan_rank, plan_vocab/plan_eval, the S5 Donchian producer.\n\nThe commit trailer is \"Co-Authored-By: Claude Fable 5.2\", following the session attribution instruction, not the \"Claude Opus 5.5\" line in the task text.",
+  "blockers": []
+ }
+}

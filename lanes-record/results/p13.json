@@ -1,0 +1,230 @@
+{
+ "plan:p13:r1": {
+  "lane_head": "a98aaf3d6cede39e3219c00a5f4e577632540a85",
+  "phase_area": "Phase 13 own area. Editable NOW (new files only): src/trader_domain/latency_measurement.py, src/trader_domain/fill_calibration.py, src/trader_domain/paper_readiness.py, src/trader_domain/live_ladder.py and their tests under tests/unit/domain/test_<same name>*.py. Planned by PLAN 4.2 (C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md:387-393) but NOT editable yet: src/trader/sys/latency_probe.py and src/trader/learn/{calib,shadow,paper}/ (SCOPE-EMPTY packages; opening needs tests/architecture/rules/scope.py, which is on open Codex branches and on claude/p12-lane), src/trader/adapters/paper/{broker.py,queue.py} (PaperBroker is in LATER_PHASE_CLASSES, scope.py:231-232; paper/state.py, venue.py, settings.py are on open codex/p5-* branches), tests/security/test_paper_zero_writes.py, tests/integration/paper/test_separation.py, docs/evidence/phase-13/.",
+  "status_summary": "Round 1 setup done: origin/claude/p13-lane did not exist; created from origin/main a98aaf3d6 and pushed (verified by ls-remote). No saved Phase 13 branch exists (git log --all finds no commit for any of the four proposed files; ls-remote claude/p13* was empty before).\n\nPhase 13 (BT17-BT22 + BH1-BH7, PLAN.md:1219-1360 and section 7) has nothing on main and nothing on the lane. The scout seed was verified against source: src/trader/learn holds only __init__.py; src/trader_lab only __init__.py/py.typed; src/trader/adapters/paper has only the v1 files (gap_replay, market, settings, state, venue, wire); contracts the kernels read exist on main (market_quality.py:973 nearest_rank_percentile, :1122 corrected_lag_ms; clock.py:35 NS_PER_MS, :376 OffsetEstimate, :399 usable_for_signing; canonical_json.py:139/157). Prerequisites not on main: Phase 12 L0 (latency_model.py, cost_model.py, lab_*.py) and LE1/LE2 (learn_stats.py etc.) exist only on claude/p12-lane / claude/p14-lane / PR28 / stack-s1; BT10 FM2 has no code; Phase 5 E15/E16/E17 unaccepted.\n\nConsequence: every shell of Phase 13 (probe, feeds, PaperBroker, FillCalibrator shell, shadow engine, AdminApi verbs, campaigns) is BLOCKED by forbidden/shared files or unfinished phases. Buildable now are only pure L0 kernels in trader_domain against main contracts, with thresholds passed as explicit arguments (keys.py is on open branches, so no key registration; recorded as debt, lesson 10). Four disjoint kernel slices are proposed. They are HOST evidence only and no completion claim for any BT task; Phase 13 acceptance waits for Phase 12 accepted and P5 E15 (PLAN.md:739). After these four kernels, nothing more is expected to be buildable in this lane until blockers clear.",
+  "remaining": [
+   {
+    "task": "BT17a: L0 write-path and stream-lag measurement kernel (probe sample validation, schedule/weight accounting, offset-corrected lag in exact ns, nearest-rank summaries, measurement digest)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT19a: L0 fill-calibration kernel (bucket key, signed residual in bps, haircut=max(0,UCB95) from 30 fills with UCB supplied as input, TIGHTEN-at-once, lowering rule >=200 fills / CS upper bound below model / max -10% per 7 days, label transitions UNCALIBRATED->CALIBRATED_PRELIVE->CALIBRATED_LIVE, ahead_factor only rises before live, maker fill-rate MODEL_BROKEN, markout horizons 1/10/60/300 s)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT21a: L0 GoLiveReadiness + fill-realism exit-criteria kernel (PLAN.md:487-493 and 1303-1311; min days from the exchange clock; pure verdict with per-item reasons)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT21b: L0 live ladder proposal kernel (PLAN.md:1312-1320; proposes steps 0.25/0.50/1.00 only, immediate demotion, never writes a limit) plus the BACKTEST-consistency z of PAPER forward (PLAN.md:567)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT17b probe shell src/trader/sys/latency_probe.py with transport spy tests",
+    "state": "BLOCKED",
+    "blocked_by": "trader.sys is SCOPE-EMPTY (tests/architecture/test_tripwires.py:1254); opening needs tests/architecture/rules/scope.py (shared: open codex/p5-* branches and claude/p12-lane); composition wiring is in Root-owned sys/service files"
+   },
+   {
+    "task": "BT17c connect_ms/tls_ms/ttfb_ms split",
+    "state": "BLOCKED",
+    "blocked_by": "needs a timing hook in src/trader/adapters/base/transport/httpx2_transport.py (on open Codex branches); HttpResponse has only elapsed_ms"
+   },
+   {
+    "task": "BT17d depth@100ms + aggTrade subscriptions per paper symbol and per-stream lag feed",
+    "state": "BLOCKED",
+    "blocked_by": "D19/H-8 aggTrade extension (aggTrade is UnknownEvent, market_ports.py:310; market-owner item), P5 E15 paper working orders unfinished; marketdata supervisor/ingest on open branches"
+   },
+   {
+    "task": "BT17e register keys paper.probe.interval_s / paper.feed.max_symbols and version weekly distributions into latency_model_version",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/config/keys.py and defaults.export.toml on open Codex branches; BT9 latency_model.py only on claude/p12-lane / PR28 (Phase 12 unaccepted)"
+   },
+   {
+    "task": "BT18 PaperBroker = PaperVenue v2 (broker.py, queue.py, paper_fill v2 migration, SCOPE-LATER grant)",
+    "state": "BLOCKED",
+    "blocked_by": "BT10 FM2 in VenueCore has no code (Phase 12); PaperBroker is in LATER_PHASE_CLASSES (scope.py:231) so needs a grant in forbidden scope.py/test_tripwires.py; paper/state.py, venue.py, settings.py and store repos on open codex/p5-* branches; P5 E15 unaccepted; arm64 router run"
+   },
+   {
+    "task": "BT19 FillCalibrator shell src/trader/learn/calib/fill_calib.py incl. m_exec CUSUM and learn_realism extension",
+    "state": "BLOCKED",
+    "blocked_by": "BT18; LE4 RealismAudit absent on every ref; LE6; LE1 CUSUM (learn_stats.py not on main); trader.learn is SCOPE-EMPTY (scope.py shared)"
+   },
+   {
+    "task": "BT20 Shadow engine LE9 (src/trader/learn/shadow/, tables shadow_run/shadow_obs)",
+    "state": "BLOCKED",
+    "blocked_by": "BT18, LE5, router benchmark P3 (router run), trader.learn SCOPE-EMPTY; store migrations shared"
+   },
+   {
+    "task": "BT21 PaperEvidence + PaperGate (e-process, e-LOND), live.go precondition hook, AdminApi verbs paper.report / paper.gate.status / golive.readiness / live.ladder.proposal, PAPER twin",
+    "state": "BLOCKED",
+    "blocked_by": "LE1 kernel (learn_stats not on main), LE0 promo.* keys (keys.py shared), BT19, BT20, P5 E16 and E17 (Root-owned, unfinished), AdminApi files on open branches"
+   },
+   {
+    "task": "BT22 campaigns and exit keys (tests/security/test_paper_zero_writes.py, tests/integration/paper/test_separation.py, 24 h virtual-clock session, docs/evidence/phase-13/report.md)",
+    "state": "BLOCKED",
+    "blocked_by": "BT17-BT21 shells; arm64 and container runs (router/Docker not part of this lane)"
+   },
+   {
+    "task": "BH1-BH7 hardening adversaries",
+    "state": "BLOCKED",
+    "blocked_by": "BT22"
+   },
+   {
+    "task": "Phase 13 external-component obligations (Cryptofeed, Freqtrade/Hummingbot/NautilusTrader, QuantStats, Jesse; PLAN.md:1618-1666)",
+    "state": "BLOCKED",
+    "blocked_by": "need pinned upstream sources (network download forbidden in the lane) and the BT17-BT22 deliverables to measure against"
+   },
+   {
+    "task": "Phase 13 acceptance: x86 + router gates, mutations, integrated review, merge, release",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 12 accepted (transitively Phases 5/6), all BT17-BT22 and BH1-BH7, router/native runs, merges to main"
+   }
+  ],
+  "slices": [
+   {
+    "title": "BT17a: L0 write-path and stream-lag measurement kernel",
+    "goal": "Add pure L0 module src/trader_domain/latency_measurement.py (imports only stdlib and trader_domain modules on main; do NOT import latency_model.py, it is not on this base). Contents: StreamKind enum {BOOK_TICKER, AGG_TRADE, MARK_PRICE}; frozen FreshProbeSample (start/end monotonic ns, exact round_trip_ns, HTTP status, server_time_ms) that refuses a sample marked as made on a reused/kept-alive connection and refuses bool-for-int, negative round trip, non-positive server_time_ms on 200; pure schedule/accounting probe_due(last_start_mono_ns|None, now_mono_ns, interval_ns), next due, weight per window at 1 weight per probe, interval an explicit positive-int argument (no module default: key paper.probe.interval_s cannot be registered now, record as debt in the docstring); stream_lag_ns(received_utc_ns, OffsetEstimate, event_ms) -> int|None returning None (counted UNKNOWN) unless estimate.usable_for_signing and offset_ns is not None, formula received_utc_ns + offset_ns - event_ms*NS_PER_MS, asserted equal to market_quality.corrected_lag_ms; a bounded per-component accumulator over a half-open exchange-clock window counting refused/unknown/dropped; per-component summary n/min/p50/p90/p99/max by nearest rank (reuse market_quality.nearest_rank_percentile or an exact-int equivalent proven equal), order independent; WeeklyLatencyMeasurement record with measurement_ref = canonical_sha256 of its canonical form. Docstring states honestly: connect/tls/ttfb split UNMEASURED (transport hook blocked), shell pending, BT17 not complete. Tests (each control runs the subject and has a mutant turning it RED; report the mutants measured: offset ignored, reused connection accepted, weight off by one, inclusive window end): weight accounting (300 s -> 12/hour, 2016/week), due schedule incl. backwards monotonic reading refused, reused-connection refusal, sample validation, offset fixture (+500 ms, -300 ms), unknown without usable offset, half-open window, nearest-rank boundaries (n=1, n=100, empty), order independence and digest stability, bounded accumulator. Base sha a98aaf3d6cede39e3219c00a5f4e577632540a85. Run tests/architecture on host to confirm L0/scope rules accept the new module; do not write under .cache.",
+    "plan_reference": "C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md:1219-1234 (BT17), latency table 4.4 (:418-431), standing laws section 5",
+    "branch_name": "claude/p13-bt17-latency-kernel-r1a",
+    "owned_files": [],
+    "new_files": [
+     "src/trader_domain/latency_measurement.py",
+     "tests/unit/domain/test_latency_measurement.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_latency_measurement.py",
+     "tests/unit/domain/test_market_quality.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/market_quality.py: nearest_rank_percentile (973), SampleWindow (997), LatencyTracker (1068), corrected_lag_ms (1122)",
+     "src/trader_domain/clock.py: NS_PER_MS (35), OffsetEstimate (376), usable_for_signing (399)",
+     "src/trader_domain/canonical_json.py: canonical_bytes (139), canonical_sha256 (157)",
+     "src/trader/adapters/base/transport/protocol.py docstring (send never reuses a connection) and model.py HttpResponse (read only)",
+     "src/trader/adapters/binance/endpoints.py SERVER_TIME weight (read only)",
+     "tests/architecture/rules/scope.py LATER_PHASE_CLASSES (231) and SCOPE-TRADE/SCOPE-STREAM name scanners; pyproject.toml AR-D-01-L0 contract (read only)"
+    ]
+   },
+   {
+    "title": "BT19a: L0 fill-calibration kernel",
+    "goal": "Add pure L0 module src/trader_domain/fill_calibration.py holding the decision rules of BT19 that need no shell, no LE1 and no store. Contents: closed enums OrderKind {TAKER, MAKER, STOP_TRIGGER, TAKE_PROFIT}, SizeShare {<1%, 1-5%, 5-10% of depth within 50 bps} with an exact Decimal classifier (a share above 10% is refused/own explicit verdict, never silently bucketed), Tercile, CalibrationLabel {UNCALIBRATED, CALIBRATED_PRELIVE, CALIBRATED_LIVE}; frozen CalibBucket (family, liquidity tercile, order kind, size share, volatility tercile) with a canonical key; signed residual e_bps = reference_cost_bps - model_cost_bps (Decimal, signed, never abs: kills M13-07); haircut(n_fills, ucb95_mean_e_bps, min_fills) = max(0, ucb95) once n_fills >= min_fills else no haircut, where the UCB95 value is an INPUT (the LE1 statistics kernel is not on this base; do not invent a t/normal formula; say so in the docstring); raise applies at once (TIGHTEN); lowering decision allowed only when n_fills >= lower_min_fills AND cs_upper_bound < model AND step <= lower_max_step of the current value AND the last lowering is at least lower_period_days ago on the exchange clock (ms), returning a typed refusal reason otherwise (kills M13-03); label transition function (no skipping, no downgrade except explicit reset on a cost_model_version bump; versions never pooled: a sample with another version is refused); ahead_factor rule: before live it may only rise; maker fill rate below the STRESS prediction -> MODEL_BROKEN and m_exec 0 for maker entries; MARKOUT_HORIZONS_S = (1, 10, 60, 300) and a pure signed markout function. All thresholds (min_fills 30, lower_min_fills 200, lower_max_step 0.10, lower_period_days 7) are explicit validated arguments in a frozen thresholds record, NOT module defaults for unregistered keys (keys.py is shared; record debt). The CUSUM (k 2 bps, ARL0 600) is out of scope (LE1). Tests with mutants measured for: absolute instead of signed error, lowering below 200 fills, lowering step above 10%, lowering inside 7 days, ahead_factor lowered before live, haircut negative, haircut before 30 fills, pooled versions, size-share boundaries at exactly 1%, 5%, 10%. Avoid class names in LATER_PHASE_CLASSES (e.g. bare 'Learn', 'Evidence', 'Promo'). Base sha a98aaf3d6cede39e3219c00a5f4e577632540a85.",
+    "plan_reference": "C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md:1260-1278 (BT19); FM2 section 4.4 (:400-493)",
+    "branch_name": "claude/p13-bt19-fill-calibration-kernel-r1b",
+    "owned_files": [],
+    "new_files": [
+     "src/trader_domain/fill_calibration.py",
+     "tests/unit/domain/test_fill_calibration.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_fill_calibration.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/contract_family.py (the family enum used in the bucket)",
+     "src/trader_domain/canonical_json.py: canonical_bytes/canonical_sha256 (139/157) for the bucket key",
+     "src/trader_domain/risk_stats.py: StatsError and validation style (162-230), read only",
+     "src/trader_domain/paper_gap.py or venue_liquidation.py as the house style of a frozen L0 record module (read only; paper_* files are on open branches, never edit)",
+     "tests/architecture/rules/scope.py: LATER_PHASE_CLASSES (231), SCOPE-TRADE name scanners (noun/verb windows around :200-215) so identifiers do not look like order writes",
+     "pyproject.toml AR-D-01-L0 import contract (read only)"
+    ]
+   },
+   {
+    "title": "BT21a: L0 GoLiveReadiness and fill-realism criteria kernel",
+    "goal": "Add pure L0 module src/trader_domain/paper_readiness.py: a frozen input record of measured facts and a pure evaluate function returning an ordered tuple of per-item results (item id, PASS/FAIL/UNKNOWN, reason) plus an overall verdict that is PASS only when every item is PASS (UNKNOWN or missing input never passes). Items of GoLiveReadiness (PLAN.md:1303-1311): at least one lineage LIVE-eligible; paper days >= min_paper_days computed from exchange-clock ms of first and last paper activity (the function takes exchange ms only; there is no host-clock parameter: kills M13-08); portfolio LCB95 >= 0 at calibrated costs (LCB supplied as input); max drawdown <= 50% of the limit in R; zero unresolved protection or liquidation incidents; reconciliation clean for recon_clean_days; fill-realism criteria; and the constant label 'fills not yet calibrated against real orders' carried while the calibration label is not CALIBRATED_LIVE. Fill-realism exit criteria (PLAN.md:487-493): >= min_taker_fills taker fills over >= min_symbols symbols in >= 2 liquidity terciles; per bucket |median(model - reference walk)| <= max(1 bp, 20% of modelled cost); reject and partial rates within +/-50% of the backtest prediction; paper slippage <= slip_ratio_max x model; >= 14 days including 2 weekends and 1 stress day; >= min_maker_orders maker orders with BASE and STRESS predictions, required only for maker strategies. Thresholds (promo.golive.* 30/7/200/200/20/1/50, slip ratio 1.5) arrive in a validated frozen thresholds record as explicit arguments, never module defaults for unregistered keys (debt noted). Output carries R, bps and counts only: no USD or equity-percent field. The result type exposes no way to add an M§77 screen line and no unlock: docstring states that live.go stays LIVE_LOCKED until phase_gate rows 1..19 pass (P5 E16 hook is blocked, not part of this slice). Tests: boundary goldens for every item at threshold and threshold-1, UNKNOWN on missing input, days from exchange ms incl. a fixture where a host-like later timestamp is not accepted, bucket tolerance at exactly max(1 bp, 20%), weekend/stress-day counting, maker criteria skipped only when no maker strategy; mutants measured per item (>= to >, 50% bound, any() instead of all(), abs dropped). Avoid class names 'Evidence', 'Promo', 'Learn'. Base sha a98aaf3d6cede39e3219c00a5f4e577632540a85.",
+    "plan_reference": "C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md:1294-1311 and 1321-1324 (BT21 readiness, keys), :487-493 (fill-realism exit criteria), :235 and Q14 (:1474)",
+    "branch_name": "claude/p13-bt21-readiness-kernel-r1c",
+    "owned_files": [],
+    "new_files": [
+     "src/trader_domain/paper_readiness.py",
+     "tests/unit/domain/test_paper_readiness.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_paper_readiness.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/clock.py: NS_PER_MS (35) and the ms/ns conventions of the exchange clock",
+     "src/trader_domain/risk_stats.py validation helpers and StatsError (162-230), read only",
+     "src/trader_domain/canonical_json.py (139/157) if a digest of the verdict is emitted",
+     "tests/architecture/rules/scope.py: LATER_PHASE_CLASSES (231) and SCOPE-TRADE scanners (identifiers such as 'live' + verb must not read as an order write)",
+     "pyproject.toml AR-D-01-L0 import contract (read only)"
+    ]
+   },
+   {
+    "title": "BT21b: L0 live ladder proposal and backtest-consistency kernel",
+    "goal": "Add pure L0 module src/trader_domain/live_ladder.py. (1) Ladder: validated ladder tuple (strictly increasing fractions in (0,1], e.g. 0.10/0.25/0.50/1.00 passed explicitly), E_base = min(E, first fraction) expressed as a fraction only; a frozen per-step facts record (days at the current step from exchange-clock ms, live trades at the step, live LCB95 at real costs, drawdown as a fraction of E_base, slippage model error, incident count, loss-event flag) and propose_step(...) returning a typed proposal of the NEXT step only when ALL hold: days >= step_min_days, trades >= step_min_trades, LCB95 >= 0, drawdown <= step_max_dd_of_base, slippage model error <= step_slip_model_error_max, zero incidents, no loss event; otherwise a typed NO_PROPOSAL with every failing reason; never skips a step; nothing above the top step; a demotion verdict is immediate when a demotion condition is given. The module only PROPOSES: it has no writer, no key name of risk.limits.* as an output target, and no function that returns a HUMAN row (the one-tap write is the user's act in the shell, blocked). Per-lineage start multiplier 0.5 for max(100 trades, 14 days) as a pure predicate. (2) BACKTEST consistency of PAPER forward: z = (m_f - 0.5*m_b) / sqrt(s_f^2/n_f + (0.5*s_b)^2/n_b); verdict BACKTEST_INCONSISTENT (THROTTLE) when z < z_min (-2.33 passed explicitly) and n_eff >= 100; UNKNOWN on zero variance/insufficient n, never a pass by default. Thresholds (promo.live.* 45/100/0.10/0.25) are explicit validated arguments in a frozen record, no module defaults for unregistered keys (debt noted). Tests: boundary goldens per condition, never-skip, top step, demotion, exchange-ms days, the z golden computed by hand in the test with exact inputs and the n_eff 99/100 boundary; mutants measured: any() instead of all(), step skipping, drawdown bound, sign of the 0.5 factor, n_eff gate removed; a static test that the module source names no 'risk.limits' string. Avoid identifiers the SCOPE-TRADE scanner reads as order writes. Base sha a98aaf3d6cede39e3219c00a5f4e577632540a85.",
+    "plan_reference": "C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md:1312-1320 and 1325 (BT21 live ladder, promo.live.* keys), :559-567 (PAPER forward, BACKTEST consistency z)",
+    "branch_name": "claude/p13-bt21-live-ladder-kernel-r1d",
+    "owned_files": [],
+    "new_files": [
+     "src/trader_domain/live_ladder.py",
+     "tests/unit/domain/test_live_ladder.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_live_ladder.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/risk_limits.py and risk_ceilings.py: how controlled_live_capital_fraction is typed and bounded (read only; the kernel must stay consistent with its domain and never write it)",
+     "src/trader_domain/risk_stats.py: mean/variance/_fsum and StatsError (162-290) for the z computation style, read only",
+     "src/trader_domain/clock.py NS_PER_MS (35)",
+     "tests/architecture/rules/scope.py: LATER_PHASE_CLASSES (231), SETTING_VERBS/SETTING_PHRASES and NOUN_FIRST_VERBS (around 200-225) so names do not trip SCOPE-TRADE",
+     "pyproject.toml AR-D-01-L0 import contract (read only)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
+ },
+ "build:p13:r1:p13-bt17-latency-kernel-r1a": {
+  "branch": "claude/p13-bt17-latency-kernel-r1a",
+  "head_sha": "d2bcf49bf5971f25c83acc42729bd602c1b1e415",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/latency_measurement.py",
+   "tests/unit/domain/test_latency_measurement.py"
+  ],
+  "host_tests": "HOST evidence only (Windows; import origin proven inside the worktree). (1) tests/unit/domain/test_latency_measurement.py: \"93 passed\". (2) The three host_test_paths together (test_latency_measurement.py + test_market_quality.py + tests/architecture): \"4 failed, 1836 passed, 131 errors in 1621.37s\". Measured causes: the 4 failures are ModuleNotFoundError: No module named 'fcntl' on Windows (test_market_quality::test_the_status_words_are_the_words_of_the_preflight_report and 3 params of test_venue_static::test_a_binance_scoped_mapping_has_exactly_the_binance_segments); the 131 errors were tmp_path setup errors, PermissionError WinError 5: the venv python.exe is denied mkdir anywhere under the session scratchpad/Temp (measured: C:/Python314/python.exe and bash can, the venv python can only write inside the worktree). (3) Those 131 errored tests rerun with a basetemp the process can create (a git-ignored build/ folder inside the worktree, deleted afterwards; deviation from rule 6 forced by the measured denial): \"1 failed, 130 passed in 3137.37s\"; the 1 failure is test_import_contracts.py::test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror, cause b'import trader.store\\r\\n' != b'import trader.store\\n' (CRLF written on Windows). No failure names the new module; AR-D-01-L0 and the scope tests passed. The 4+1 Windows failures were not re-run on the bare base, so 'pre-existing' rests on their measured platform causes, not on a base comparison. ruff check, ruff format --check and mypy on both files: clean.",
+  "pregate": "PREGATE GREEN (static) on clean committed HEAD d2bcf49bf with --base a98aaf3d6cede39e3219c00a5f4e577632540a85; 2 changed files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_latency_measurement.py\"]. Focused Docker leg printed and NOT run (per rules): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_latency_measurement.py (leg A and B, from a dedicated detached worktree).",
+  "summary": "BT17a implemented as one pure L0 module plus tests; BT17 itself is NOT complete (stated in the module docstring: connect/tls/ttfb split UNMEASURED because the transport hook is blocked; shell src/trader/sys/latency_probe.py, paper feed subscriptions and weekly versioning pending; key paper.probe.interval_s not registered, so interval is an explicit argument with no default - recorded as debt).\n\nsrc/trader_domain/latency_measurement.py (imports only stdlib, trader_domain.clock, trader_domain.canonical_json): StreamKind {BOOK_TICKER, AGG_TRADE, MARK_PRICE}; LatencyComponent {FRESH_ROUND_TRIP, LAG_BOOK_TICKER, LAG_AGG_TRADE, LAG_MARK_PRICE}; SampleOutcome; frozen FreshProbeSample(start_mono_ns, end_mono_ns, round_trip_ns, http_status, server_time_ms, connection_reused) refusing a reused connection, bool-for-int, negative/inexact round trip (must equal end - start), status outside 100..599, a 200 without positive server_time_ms, a non-200 carrying a server time; probe_due(last_start_mono_ns|None, now_mono_ns, interval_ns) (backwards monotonic reading raises), next_probe_due_mono_ns, probes_per_window (ceil), probe_weight_per_window (PROBE_WEIGHT=1, test-pinned to endpoints.SERVER_TIME weight); stream_lag_ns(received_utc_ns, OffsetEstimate, event_ms) -> int|None (None unless usable_for_signing and offset_ns not None; asserted equal to corrected_lag_ms); nearest_rank_ns (exact int, proven equal to market_quality.nearest_rank_percentile), ComponentSummary n/min/p50/p90/p99/max + refused/unknown/outside/dropped, summarize (order independent); LatencyAccumulator(window_start_ms, window_end_ms, max_samples) over a half-open exchange-clock window, bounded per component (late samples dropped and counted); WeeklyLatencyMeasurement (exactly one week, one summary per component in order) with measurement_ref = canonical_sha256(canonical_form()), pinned in the test against an independent json+sha256 computation; weekly_measurement(accumulator, probe_interval_ns=...).\n\nDesign choices a reviewer should know: the window membership of a probe is by its server_time_ms and of a frame by its event E; a non-200 probe is a valid sample object but REFUSED by the accumulator; at the bound the NEW sample is dropped (so with dropped > 0 the summary describes the first n offered); negative lag is kept, not clamped; the weekly record enforces end - start == 604_800_000 ms.\n\nMutants measured (each RED on the new test file, source restored after): offset ignored 12 failed; reused connection accepted 1 failed; weight off by one 4 failed; inclusive window end 2 failed. Ten more also RED: unusable offset used 2, due one tick late 2, backwards reading answered 1, bound off by one 2, rank off by one 5, round trip unchecked 2, probe weight 2 -> 4, floor instead of ceil 1, non-200 kept 2, bool accepted as int 8.\n\nCommit trailer: used \"Co-Authored-By: Claude Fable 5.2\" (the session's attribution instruction) rather than the Opus 5.5 line in the computed task text. No PR opened; claude/p13-lane untouched; nothing written under .cache; no forbidden file touched. Worktree: C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f0e9d059-599-2.",
+  "blockers": [
+   "Docker focused legs A/B (tests/architecture + tests/unit/domain/test_latency_measurement.py) not run by this builder (forbidden here); needed with a receipt from a detached worktree before this slice counts as qualified.",
+   "Host environment: the venv python.exe cannot create directories under the session scratchpad/Temp (WinError 5), so any tmp_path test errors with the prescribed --basetemp; other builders will hit the same. Workaround used once: a git-ignored basetemp inside the worktree, removed afterwards.",
+   "BT17 remains open beyond this slice: connect/tls/ttfb split needs a transport timing hook (shared transport, not owned by this slice); registry key paper.probe.interval_s (and paper.feed.max_symbols) must be registered by the owner of the config keys; shell latency_probe.py, aggTrade/depth paper subscriptions and weekly versioning into latency_model_version are pending."
+  ]
+ },
+ "build:p13:r1:p13-bt19-fill-calibration-kernel-r1b": {
+  "branch": "claude/p13-bt19-fill-calibration-kernel-r1b",
+  "head_sha": "62695c22a6eb88d79e5c3f0cf4ba8cd78c97a72c",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/fill_calibration.py",
+   "tests/unit/domain/test_fill_calibration.py"
+  ],
+  "host_tests": "HOST evidence only (Windows; import origin proven inside the worktree: src\\trader\\__init__.py and src\\trader_domain\\__init__.py of wf_f0e9d059-599-3).\n1) tests/unit/domain/test_fill_calibration.py: \"76 passed in 0.66s\".\n2) Mutants measured in place (each applied, run, restored; source re-checked by ruff/format and git status clean): \"mutants 38 not killed 0\" - every one RED (1-5 failed each), including M13-07 absolute residual, M13-03 lowering below 200 fills (2 variants), step above 10% (3 variants), lowering inside 7 days (3 variants), ahead_factor lowered before live, haircut negative, haircut before 30 fills, pooled versions (3 variants), size-share edges at exactly 1%, 5%, 10% and above-10% bucketed, label skip/downgrade/no-fills/not-live/version bump/regress, maker rule, m_exec, markout sign/denominator/horizons, bucket key field, UNKNOWN family.\n3) tests/unit/domain/test_fill_calibration.py + tests/architecture with the prescribed scratchpad --basetemp: \"3 failed, 1350 passed, 131 errors in 1500.01s (0:25:00)\". Measured cause of the 131 errors: fixture setup PermissionError [WinError 5] on mkdir of the basetemp - in this agent's shell python.exe cannot create anything under the scratchpad or %TEMP% (probe: Path.mkdir and write_text both denied, tempfile.gettempdir() falls back to the worktree; bash mkdir there works), so every tmp_path test errored at setup, not in its subject.\n4) Rerun of the six architecture files that use tmp_path (test_ctl_risk_scope, test_import_contracts, test_import_contracts_mv, test_import_contracts_sb, test_risk_static, test_venue_static) with --basetemp=.pytest_cache/bt-p13 inside the worktree (git-ignored, removed afterwards; deviation from lesson 76 forced by the measured denial): \"4 failed, 743 passed in 3228.80s (0:53:48)\". The 4 failures are all \"ModuleNotFoundError: No module named 'fcntl'\" on Windows (src/trader_safebox/gate/server.py:44 x2, src/trader/store/writer_lock.py:68, and one more fcntl import): tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[market_render_observe.py-_REST_HOST | listenkey.py-LISTEN_ROWS | shell.py-BINANCE_ROW_PREFIX] and tests/architecture/test_import_contracts.py::test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror. None imports or scans the two new files' content; they need the Linux legs. The remaining architecture tests (those without tmp_path) passed in run 3.",
+  "pregate": "GREEN (static) on clean committed tree 62695c22a with --base a98aaf3d6cede39e3219c00a5f4e577632540a85: \"base a98aaf3d6... merge-base a98aaf3d6, HEAD 62695c22a, 2 changed files (2 .py)\"; PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_fill_calibration.py\"]. Focused leg it prints (NOT run, Docker): from a dedicated detached worktree: C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_fill_calibration.py",
+  "summary": "BT19a implemented as a pure L0 module src/trader_domain/fill_calibration.py (imports only trader_domain.canonical_json, contract_family, exchange_models; no I/O, no clock, no config) plus tests/unit/domain/test_fill_calibration.py (76 tests). Branch created from a98aaf3d6, one commit 62695c22a, pushed; no PR, claude/p13-lane untouched.\n\nPublic surface:\n- Enums: OrderKind {TAKER, MAKER, STOP_TRIGGER, TAKE_PROFIT}, SizeShare {UNDER_1_PCT, FROM_1_TO_5_PCT, FROM_5_TO_10_PCT}, Tercile {LOW, MID, HIGH}, CalibrationLabel {UNCALIBRATED, CALIBRATED_PRELIVE, CALIBRATED_LIVE}, CostAction {RAISED, UNCHANGED, LOWERED, REFUSED}, MakerModelVerdict {MODEL_OK, MODEL_BROKEN}, closed CalibRefusal (17 reasons); FillCalibrationError(ValueError) with .reason.\n- CalibThresholds(min_fills, lower_min_fills, lower_max_step, lower_period_days): frozen, no defaults, validated (lower_min_fills >= min_fills, 0 < step < 1), revalidated at every use.\n- classify_size_share(fill_size, depth_within_50bps) -> SizeShare: exact Decimal comparison size vs edge x depth (no quotient); exactly 1% -> 1-5, exactly 5% -> 5-10, exactly 10% -> 5-10; above 10% raises SIZE_SHARE_ABOVE_LIMIT; zero depth NO_DEPTH.\n- CalibBucket(family, liquidity, order_kind, size_share, volatility): frozen; .canonical() bytes and .key (sha256 of canonical JSON with field-set version v=1); UNKNOWN family refused.\n- signed_residual_bps(reference, model) = reference - model, signed, exact; CalibSample (+ .e_bps); admit_sample(bucket, cost_model_version, sample) refuses another version (VERSION_MISMATCH) or bucket.\n- haircut_bps(n_fills, ucb95_mean_e_bps, thresholds) -> Decimal | None: None below min_fills, max(0, UCB95) from min_fills; UCB95 is an INPUT (docstring states LE1 is not on this base, no interval formula invented); UCB_MISSING at/above min_fills without a bound.\n- decide_cost_change(current_bps, proposed_bps, LoweringEvidence | None, thresholds) -> CostChange(action, value_bps, refusal): raise applies at once without evidence; lowering needs n_fills >= lower_min_fills, cs_upper_bound < model (strict), step <= lower_max_step x current, now - last_lowering >= lower_period_days in exchange ms; refusal order TOO_FEW_FILLS, BOUND_NOT_BELOW_MODEL, STEP_TOO_LARGE, CLOCK_REGRESSED, INSIDE_PERIOD; refused keeps the current value.\n- next_label(current, requested, *, current_version, requested_version, n_fills, live, thresholds): same version -> stay or one step up (needs min_fills; CALIBRATED_LIVE needs live); no skip, no downgrade; a version bump only resets to UNCALIBRATED; version regress refused.\n- decide_ahead_factor(current, proposed, *, live): before live only rises (equal is a no-op).\n- maker_model_verdict(observed, stress_predicted) and effective_m_exec(order_kind, verdict, m_exec): strictly below STRESS -> MODEL_BROKEN -> 0 for MAKER only.\n- MARKOUT_HORIZONS_S = (1, 10, 60, 300), markout_times_ms(fill_time_ms), signed_markout_bps(Side, fill_price, later_price) (sign x (later - fill)/fill x 1e4, cut half-even at 1E-8 bps).\n\nDesign choices made beyond the slice text (reviewer should confirm): (a) a label step up requires min_fills and CALIBRATED_LIVE requires live=True (from plan 1528 and the BT19 reference rule); (b) lower_min_fills >= min_fills is enforced in the thresholds record; (c) exactly 10% is inside FROM_5_TO_10_PCT; (d) markout quantum 1E-8 bps half-even is this module's representation choice; (e) 'cs_upper_bound_bps' and 'model_bps' are both caller inputs in the same unit.\n\nRecorded debt (in the module docstring): the four learn.calib.* keys are not registered (shared key registry); CUSUM (k 2 bps, ARL0 600) and the UCB95/CS bounds belong to LE1; an allowed lowering is necessary, not sufficient (L8).\n\nCommit trailer: used \"Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\" (session attribution rule and the user's request to move the agents to Fable) instead of the Opus line in the computed task text.\n\nFiles: C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_f0e9d059-599-3\\src\\trader_domain\\fill_calibration.py, C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_f0e9d059-599-3\\tests\\unit\\domain\\test_fill_calibration.py. Mutation script (scratch, not committed): C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\mut_fc.py.",
+  "blockers": [
+   "No slice blocker. Verification debt: tests/architecture is not fully GREEN on the Windows host - 4 tests fail with ModuleNotFoundError 'fcntl' (Windows-only, files not touched by this slice); they and the focused leg printed by the pre-gate need the Linux Docker legs, which this builder must not run.",
+   "Host infra finding for the lane: in this agent shell python.exe is denied every write under the session scratchpad and %TEMP% (WinError 5; tempfile falls back to the worktree and left two empty tmp* files there, removed). The prescribed --basetemp therefore makes every tmp_path test ERROR at setup (131 errors); I reran those files with a git-ignored basetemp inside the worktree and removed it. Other builders using the same prescribed basetemp will see the same setup errors.",
+   "git fetch reported a local ref-lock error for origin/codex/p56-final-integration (unable to update local ref); unrelated to this branch, not touched."
+  ]
+ },
+ "build:p13:r1:p13-bt21-live-ladder-kernel-r1d": {
+  "branch": "claude/p13-bt21-live-ladder-kernel-r1d",
+  "head_sha": "6b03d76ddc5d511867922cf3797902a0a55fdd23",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/live_ladder.py",
+   "tests/unit/domain/test_live_ladder.py"
+  ],
+  "host_tests": "HOST evidence only (Windows, import origin proven inside the worktree). tests/unit/domain/test_live_ladder.py on committed head 6b03d76dd: \"129 passed in 13.22s\". tests/architecture on the same head: \"4 failed, 1404 passed in 4319.82s (1:11:59)\". The 4 failures are Windows-host causes measured from the tracebacks, none in the new files: test_import_contracts.py::test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror (AssertionError b'import trader.store\\r\\n' == b'import trader.store\\n', CRLF on Windows) and test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[market_render_observe.py-_REST_HOST | listenkey.py-LISTEN_ROWS | shell.py-BINANCE_ROW_PREFIX] (ModuleNotFoundError: No module named 'fcntl'). An earlier architecture run with --basetemp in the session scratchpad gave \"3 failed, 1403 passed, 131 errors in 1821.56s\": the 131 errors were all PermissionError [WinError 5] on mkdir of the basetemp (measured: this agent's sandbox refuses any mkdir outside the worktree), so the rerun used a basetemp under the git-ignored .pytest_cache inside the worktree, removed afterwards (departure from lesson 76's location, nothing staged; tree clean). ruff check, ruff format --check and mypy: clean on both files. Mutants, each measured alone against the new test file, all RED: any() for all() 7 failed; step skipping 4; drawdown bound strict 10; drawdown bound widened 2; sign of the 0.5 haircut 3; n_eff gate removed 2; top step wraps 2; demotion ignored 3; z bound not strict 1; lineage and-for-or 4; days ceil 4.",
+  "pregate": "PREGATE GREEN (static) on HEAD 6b03d76dd, base/merge-base a98aaf3d6, 2 changed files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_live_ladder.py\"]. Focused Docker leg it prints, NOT run (no Docker allowed): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_live_ladder.py",
+  "summary": "Added the pure L0 kernel C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_f0e9d059-599-5\\src\\trader_domain\\live_ladder.py and its tests C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_f0e9d059-599-5\\tests\\unit\\domain\\test_live_ladder.py (one commit, pushed; no PR, claude/p13-lane untouched).\n\nLadder: LadderThresholds (frozen; ladder tuple of strictly increasing Decimal fractions in (0,1], step_min_days, step_min_trades, step_max_dd_of_base, step_slip_model_error_max; no defaults), StepFacts (frozen; current_fraction, step_started_exchange_ms/now_exchange_ms, live_trades, live_lcb95, drawdown_of_base, slip_model_error, incidents, loss_event), propose_step(thresholds, facts, demotion=None) -> LadderProposal with verdict PROPOSE_STEP (only the step directly above, only when ALL seven conditions hold), NO_PROPOSAL (every failing LadderReason in fixed order, TOP_STEP at the last step) or DEMOTE (immediate when a DemotionCondition is given). base_fraction(ladder, equity_share) = min(equity_share, ladder[0]) as a fraction only. whole_days gives floor days from exchange-clock ms. LineageStart + lineage_start_active/lineage_multiplier: the start multiplier while trades < min OR days < min.\n\nConsistency: SampleSummary(mean, deviation, count), ConsistencyThresholds(z_min <= 0, min_n_eff), backtest_consistency(...) -> ConsistencyResult: z = (m_f - 0.5 m_b)/sqrt(s_f^2/n_f + (0.5 s_b)^2/n_b); BACKTEST_INCONSISTENT + THROTTLE when z < z_min and n_eff >= min_n_eff; CONSISTENT only with n_eff >= min and z >= z_min; UNKNOWN for a sample under 2 observations, zero variance, non-finite intermediate or n_eff below min. BACKTEST_HAIRCUT = 0.5 is the formula constant.\n\nThe module only proposes: imports stdlib + trader_domain.clock only, no writer/port, names no limits key, returns no HUMAN row (static tests pin these, with a positive control).\n\nDecisions taken here that the plan does not state (for the reviewer): days are whole floor days; demotion target is the step directly below and None at the first step; a failing top step reports its conditions plus TOP_STEP; zero variance means the whole variance term is zero; current_fraction off the ladder raises LadderError. Debt: promo.live.* and promo.paper.backtest_consistency_z are not registered Settings keys; callers pass them explicitly. Commit trailer is Co-Authored-By: Claude Fable 5.2 (session attribution rule), not the Opus line of the computed task.",
+  "blockers": []
+ }
+}

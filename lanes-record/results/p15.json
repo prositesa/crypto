@@ -1,0 +1,259 @@
+{
+ "plan:p15:r1": {
+  "lane_head": "8e709fbb4537e9b49193ec1258cde959422e87a1",
+  "phase_area": "New LE12 L0 modules only: src/trader_domain/lab_retune*.py and tests/unit/domain/test_lab_retune*.py (trader_domain is already a code package). src/trader_lab/** (retune.py, validation.py) and tests/unit/lab/** are the phase's eventual area but are closed for now: trader_lab is not in CODE_PACKAGES (tests/architecture/test_tripwires.py:103-137) and SCOPE-EMPTY refuses any module there; opening it needs edits to tests/architecture/rules/scope.py and test_tripwires.py, which appear on other owners' open branches (25 hits in open_branch_files.txt).",
+  "status_summary": "Lane branch claude/p15-lane created this round from origin/main 8e709fbb4 and pushed (no saved P15 branch exists; `git ls-remote origin 'claude/p15*'` was empty before). origin/main differs from the scout's base b2f16c74d only under docs/.\n\nScout seed verified against source:\n- Nothing of LE12 is on main: src/trader_lab holds only __init__.py and py.typed; no lab_retune / lab_stats / lab_splits / learn_* in src/trader_domain on main.\n- LE12's prerequisites are all unmerged: BT7 kernel (lab_stats.py, lab_splits.py) on PR28 codex/p11-position-management (DRAFT/FROZEN, HANDOFF board row line 1748), LE1/LE2 on PR44 claude/le1-le2; BT8 TrialLedger, BT11-BT15 and LE10 are not built.\n- Plan LE12 (.cache/learning-design/PLAN.md:1380-1415; config rows 746-747) confirmed: Sunday 01:00 UTC weekly schedule with 100 trades / 30 days / THROTTLE, +/-1 grid on at most 4 parameters (81 candidates), plateau on neighbour mean, param_stability >= 0.6, 2x cost stress, paired LCB > 0, DSR >= 0.95, PBO <= 0.20, one trial per evaluated candidate, ORDERED proposals, no activation.\n- Contracts needed exist on main: trader_domain/canonical_json.py content_id:176, canonical_sha256:157; trader_domain/clock.py NS_PER_S:36, SECONDS_PER_DAY:37, utc_datetime_from_ns:41. LATER_PHASE_CLASSES (tests/architecture/rules/scope.py:229) is an exact-name set including \"Evidence\", \"Scheduler\", \"Learn\", \"LabCtl\", \"Promo\": new classes must not use those exact names.\n\nOnly the pure L0 RetuneStudy decision logic is buildable now; it takes BT7/BT13 statistics as typed DATA (Decimal | None) and re-implements none of DSR/PBO/CPCV/bootstrap (P12 C7/C8, H-7). It is split into three independent modules with disjoint files, each with its own frozen policy pinned to plan defaults by an equality test (lesson 10). A thin RetuneStudy facade composing the three is the next round's work. No phase acceptance is possible: Phase 12 and LE10 are not accepted. Nothing was host-tested this round (planning only).",
+  "remaining": [
+   {
+    "task": "LE12a-grid: RetuneAxis, +/-1 grid (1-4 axes, at most 81 candidates, deterministic ids/order, status quo once, out-of-bounds dropped), radius-1 neighbours, plateau scores from neighbour mean",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LE12a-schedule: retune_due predicate over UTC ns (Sunday 01:00 UTC slot, >=100 new trades or >=30 days, THROTTLE at once, already-run slot not due)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LE12a-gate: admission conjunction (stability 0.6, cost multiple 2.0, paired LCB > 0, DSR family 0.95 / global 0.50, PBO 0.20), one trial outcome per candidate incl. failures, proposals ordered by plateau score then id",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "RetuneStudy facade composing grid + schedule + gate into one L0 entry point (lab_retune.py) with end-to-end tests",
+    "state": "BLOCKED",
+    "blocked_by": "The three round-1 slices must be merged into claude/p15-lane first (next round; no external blocker)"
+   },
+   {
+    "task": "LE12b: compute J (10th percentile of per-path mean R_net) from CPCV paths (N=10,k=2) and wire BT7 dsr/deflation_report, pbo_cscv and bootstrap LCB into the study",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 12 BT7 (lab_stats.py/lab_splits.py on PR28 codex/p11-position-management, DRAFT/FROZEN) not merged; BT7 needs LE1/LE2 (PR44) merged"
+   },
+   {
+    "task": "Trial ledger: hash-chained trial_ledger, every candidate a trial, N never decreases",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 12 BT8 owns TrialLedger, its store repo and migration (P12 C7); BT8 needs P5 E4 and LE0"
+   },
+   {
+    "task": "trader_lab re-tune orchestration (retune.py: 3 workers nice 19, RLIMIT_AS 1 GiB, 15m/1h screening, 1m finalists, no DB writes)",
+    "state": "BLOCKED",
+    "blocked_by": "trader_lab closed by SCOPE-EMPTY; opening needs tests/architecture/rules/scope.py and test_tripwires.py edits (shared files on other owners' open branches); also BT12 BacktestRunner"
+   },
+   {
+    "task": "Leakage canaries (staleness, shuffled labels, time reversal) and planted-edge replay on real klines",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 12 BT11 replay loop / look-ahead guards and BT12 runner not built"
+   },
+   {
+    "task": "Lab benchmarks (ratia-08), CONCENTRATED flag (BUC-05), crash replays",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 12 BT13 (needs BT7 and BT12)"
+   },
+   {
+    "task": "Hand ordered proposals to LE10 S0 PROPOSED (ProposalQueue/ChangeGate, BT15 replay-screen API)",
+    "state": "BLOCKED",
+    "blocked_by": "LE10 (Phase 14, not started) and BT15"
+   },
+   {
+    "task": "Knowledge-card and TRIAGE (T162) candidates as pre-registered MAJOR hypotheses",
+    "state": "BLOCKED",
+    "blocked_by": "LE11 and BT8 registration"
+   },
+   {
+    "task": "Register class-H Settings keys lab.retune.* (7/100/365/10/2/12/81) and lab.slip.stress_multiple 2.0",
+    "state": "BLOCKED",
+    "blocked_by": "LE0 and the config owner (shared config files); until then the policies pin plan defaults with equality tests"
+   },
+   {
+    "task": "Component phase-exit obligations for P15 (VectorBT, skfolio, Optuna/Jesse, TA-Lib, Freqtrade, NautilusTrader, etc.)",
+    "state": "BLOCKED",
+    "blocked_by": "License dispositions and the lab runtime (BT8/BT12/BT13); stays OPEN/BLOCKING"
+   },
+   {
+    "task": "Phase acceptance: full x86 gate, router arm64 legs, mutations, integrated review, merge to main",
+    "state": "BLOCKED",
+    "blocked_by": "All items above; Phase 12 and LE10 accepted; router/native runs and merges are outside this lane (Root)"
+   }
+  ],
+  "slices": [
+   {
+    "title": "LE12 re-tune candidate grid, neighbours and plateau scores (L0)",
+    "goal": "Create src/trader_domain/lab_retune_grid.py, a pure L0 module (stdlib decimal/fractions/dataclasses/itertools plus trader_domain.canonical_json only; no float, math, random, time, no import of lab_stats/lab_splits/learn_* or of the other lab_retune_* modules).\n(a) RetuneGridPolicy frozen DATA: max_params 4, max_candidates 81, radius 1; equality-pinned to the plan in a test.\n(b) RetuneAxis(name, current, step, lower, upper as Decimal) with validation: step > 0, lower <= current <= upper, unique names, 1..4 axes (5 refused).\n(c) retune_grid(axes): 3^k candidates of current-step/current/current+step per axis, out-of-bounds values dropped, status quo present exactly once and flagged, candidate ids from canonical_json.content_id over the sorted (name, value) pairs, same ids and order whatever the input axis order.\n(d) grid_neighbours(): radius-1 neighbours (one axis, one step), symmetric; clipped grids omit missing neighbours.\n(e) plateau_scores(grid, j_by_id: Mapping[str, Decimal | None]): neighbour mean of supplied J values as exact Decimal/Fraction-derived values; a missing J gives None for the affected score (no default). Record the open-vs-closed neighbourhood choice (whether the candidate's own J is in the mean) in the module docstring as a 'decision the plan leaves open', in the style of src/trader_domain/risk_stats.py.\nTests (tests/unit/domain/test_lab_retune_grid.py): 1/2/3/4 axes give 3/9/27/81; refusals; bounds dropping; status quo once; permutation invariance of ids and order; 3x3 neighbour counts centre 4 / edge 3 / corner 2 and symmetry; hand-computed 3x3 plateau oracle; isolated peak (1.0 among -1) ranks below a flat 0.5 plateau; missing J -> None. Each control runs the subject on concrete input (lesson 81). Class names must not equal any entry of LATER_PHASE_CLASSES (tests/architecture/rules/scope.py:229). Run the new test file plus tests/architecture and tests/unit/scaffold/test_layout.py on the host, then the pre-gate with --base 8e709fbb4537e9b49193ec1258cde959422e87a1.",
+    "plan_reference": ".cache/learning-design/PLAN.md LE12 lines 1380-1415 (Candidates; plateau selection on the neighbour mean), line 508 (priority plateau score then id), 746 (lab.retune.max_candidates 81); docs/LEARNING_RESEARCH.md (lab.stability.radius = 1 grid step); .cache/p12-design/PLAN.md C7/C8 lines 179-189",
+    "branch_name": "claude/p15-retune-grid-r1a",
+    "owned_files": [
+     "src/trader_domain/lab_retune_grid.py",
+     "tests/unit/domain/test_lab_retune_grid.py"
+    ],
+    "new_files": [
+     "src/trader_domain/lab_retune_grid.py",
+     "tests/unit/domain/test_lab_retune_grid.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_lab_retune_grid.py",
+     "tests/architecture",
+     "tests/unit/scaffold/test_layout.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/canonical_json.py: content_id (line 176), canonical_sha256 (157) and the value types they accept",
+     "src/trader_domain/risk_stats.py module docstring (style: decisions the plan leaves open, Decimal-only, no default numbers)",
+     "tests/architecture/rules/scope.py: LATER_PHASE_CLASSES (229) and SCOPE-TRADE naming rules",
+     "tests/architecture/test_tripwires.py: no-float-in-money-field, no import-time side effect / mutable global, no noqa in src",
+     "an existing tests/unit/domain test module for local test conventions",
+     "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md lines 1380-1415"
+    ]
+   },
+   {
+    "title": "LE12 re-tune schedule predicate (L0)",
+    "goal": "Create src/trader_domain/lab_retune_schedule.py, a pure L0 module over UTC nanosecond integers with no clock read (stdlib plus trader_domain.clock only; no import of the other lab_retune_* modules).\n(a) RetuneSchedulePolicy frozen DATA: interval_days 7, min_new_trades 100, quiet_days 30, slot weekday Sunday, slot hour 01:00 UTC; validated domains; equality-pinned to the plan values (lab.retune.interval_days 7, .min_new_trades 100) in a test.\n(b) latest_slot_ns(at_ns, policy): the most recent Sunday 01:00:00 UTC slot start at or before at_ns, computed with integer arithmetic / clock.utc_datetime_from_ns.\n(c) retune_due(at_ns, last_run_ns | None, new_trades, throttle, policy) -> a small frozen result (due: bool, reason code enum such as THROTTLE / TRADES / QUIET_DAYS / NOT_SLOT / SLOT_ALREADY_RUN / NOT_ENOUGH): THROTTLE is due at once at any instant; otherwise due only when the latest slot has not been run (last_run_ns < slot start or None) AND (new_trades >= min_new_trades OR at least quiet_days since last_run_ns; define and document the never-run case explicitly as a 'decision the plan leaves open'). Refuse at_ns < last_run_ns, negative trades, bool-as-int, negative ns.\nTests (tests/unit/domain/test_lab_retune_schedule.py): THROTTLE due at any time; Sunday 01:00 UTC with 100 trades due; 99 trades and 29 days not due; 30 days and 0 trades due; a slot already run not due until the next Sunday 01:00; boundary one ns before the slot; week rollover; refusals; policy equality pin. Use fixed literal ns instants built from known UTC dates (no real clock, no sleeps). Each boundary control shows the adjacent failing value. Run the new test file plus tests/architecture and tests/unit/scaffold/test_layout.py on the host, then the pre-gate with --base 8e709fbb4537e9b49193ec1258cde959422e87a1.",
+    "plan_reference": ".cache/learning-design/PLAN.md LE12 line 'Schedule' (1380-1415: weekly per lineage, Sunday 01:00 UTC, at least 100 new trades or 30 days, or at once on a THROTTLE); config row line 746 (lab.retune.interval_days 7, .min_new_trades 100)",
+    "branch_name": "claude/p15-retune-schedule-r1b",
+    "owned_files": [
+     "src/trader_domain/lab_retune_schedule.py",
+     "tests/unit/domain/test_lab_retune_schedule.py"
+    ],
+    "new_files": [
+     "src/trader_domain/lab_retune_schedule.py",
+     "tests/unit/domain/test_lab_retune_schedule.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_lab_retune_schedule.py",
+     "tests/architecture",
+     "tests/unit/scaffold/test_layout.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/clock.py: NS_PER_S (36), SECONDS_PER_DAY (37), utc_datetime_from_ns (41) and its accepted range/refusals",
+     "tests/unit/domain/test_clock.py (how ns instants are built in tests)",
+     "tests/architecture/rules/scope.py: LATER_PHASE_CLASSES (229; 'Scheduler' is reserved, do not name a class exactly that)",
+     "tests/architecture/test_tripwires.py: import-time side effect / mutable global / noqa rules",
+     "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md lines 1380-1415 and 746"
+    ]
+   },
+   {
+    "title": "LE12 re-tune admission gate, trial outcomes and ordered proposals (L0)",
+    "goal": "Create src/trader_domain/lab_retune_gate.py, a pure L0 module (stdlib decimal/dataclasses/enum only; no import of lab_stats/lab_splits/learn_* or of the other lab_retune_* modules; candidates are identified by opaque string ids and before/after Decimal values supplied as DATA).\n(a) RetuneGatePolicy frozen DATA pinned by an equality test: param_stability_min 0.6, dsr_family_min 0.95, dsr_global_min 0.50, pbo_max 0.20, stress_multiple 2.0, min_pbo_candidates per P12 section 4.5 if stated there (read it; otherwise omit and say so).\n(b) CandidateNumbers (candidate_id, is_status_quo, changes as tuple of (name, before, after) Decimal, j, plateau_score, param_stability, paired_lcb, dsr_family, dsr_global, cost_multiple; all statistics Decimal | None following the BT7 None convention) and StudyNumbers (pbo: Decimal | None, candidate_count). Avoid the exact class name 'Evidence' (reserved).\n(c) evaluate_study(candidates, study, policy) returns exactly one trial outcome per supplied candidate (ADMITTED / REJECTED / INSUFFICIENT with a sorted tuple of reason-code enums; failures included; duplicate ids refused) and ORDERED proposals: admitted non-status-quo candidates sorted by plateau score descending then candidate_id, carrying exact before/after values. Rules: param_stability >= 0.6; paired LCB strictly > 0; DSR family >= 0.95 and global >= 0.50; PBO <= 0.20 (study-level: failing or missing PBO admits nobody); any missing number or cost_multiple != 2.0 gives INSUFFICIENT and never a default; the status quo gets an outcome but never a proposal. The output is DATA only: it carries no authority and activates nothing (state this in the docstring).\nTests (tests/unit/domain/test_lab_retune_gate.py): boundaries with the adjacent failing value for each (0.6 / 0.5999, 0.95 / 0.9499, 0.50 / 0.4999, PBO 0.20 / 0.2001, LCB 0 fails and smallest positive passes, cost multiple 1.0 -> INSUFFICIENT); one outcome per candidate including rejected; each missing field -> INSUFFICIENT with zero proposals from that candidate; ordering by plateau then id with ties; status quo excluded; exact Decimal before/after; duplicate ids refused; policy equality pin. Every control runs evaluate_study on concrete input (lesson 81). Run the new test file plus tests/architecture and tests/unit/scaffold/test_layout.py on the host, then the pre-gate with --base 8e709fbb4537e9b49193ec1258cde959422e87a1.",
+    "plan_reference": ".cache/learning-design/PLAN.md LE12 lines 1380-1415 (Objective and selection, DSR >= 0.95, PBO <= 0.20, every evaluated candidate is a trial, ORDERED proposals, never activates), 508 (plateau score then id), 514 (S0 PROPOSED fields), 747 (lab.slip.stress_multiple 2.0); .cache/p12-design/PLAN.md section 4.5 lines 494-571 (DSR family/global, PBO), C7/C8 179-189, BT13 1108-1142 (param_stability 0.6)",
+    "branch_name": "claude/p15-retune-gate-r1c",
+    "owned_files": [
+     "src/trader_domain/lab_retune_gate.py",
+     "tests/unit/domain/test_lab_retune_gate.py"
+    ],
+    "new_files": [
+     "src/trader_domain/lab_retune_gate.py",
+     "tests/unit/domain/test_lab_retune_gate.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_lab_retune_gate.py",
+     "tests/architecture",
+     "tests/unit/scaffold/test_layout.py"
+    ],
+    "contracts_to_read_first": [
+     "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md lines 1380-1415, 508, 514, 605-620, 746-747",
+     "C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md lines 179-189, 494-571, 582, 1108-1142",
+     "read-only via git show: origin/codex/p11-position-management:src/trader_domain/lab_stats.py (dsr, deflation_report/DeflationReport, pbo_cscv/PboEstimate, bootstrap_estimate) to keep input shapes Decimal | None compatible; do not copy or import it",
+     "src/trader_domain/risk_stats.py module docstring (style)",
+     "tests/architecture/rules/scope.py: LATER_PHASE_CLASSES (229; 'Evidence', 'Promo', 'Learn' reserved) and SCOPE-TRADE naming rules",
+     "tests/architecture/test_tripwires.py: no-float-in-money-field, import-time side effect / mutable global, no noqa in src"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
+ },
+ "build:p15:r1:p15-retune-grid-r1a": {
+  "branch": "claude/p15-retune-grid-r1a",
+  "head_sha": "fa3b926ebc4dde6afd754b9e10451443aaee0c01",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/lab_retune_grid.py",
+   "tests/unit/domain/test_lab_retune_grid.py"
+  ],
+  "host_tests": "HOST (Windows) evidence only. Import origin proven inside the worktree (trader and trader_domain from C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_28007745-0d2-2\\src).\n1) New file alone, tests/unit/domain/test_lab_retune_grid.py: \"43 passed\". 13 single mutants of the module each turn it RED (1 to 9 failures each); the unmutated control stays \"43 passed in 4.44s\".\n2) Prescribed command (venv python; new file + tests/architecture + tests/unit/scaffold/test_layout.py): \"5 failed, 1383 passed, 135 errors in 850.78s (0:14:10)\". This run kept only its tail; the causes were measured on a re-run of test_layout.py + test_venue_static.py with the same interpreter (\"5 failed, 230 passed, 5 errors in 143.05s\"): the venv python.exe is denied writes outside the worktree on this host (PermissionError WinError 5 on --basetemp in the scratchpad; tempfile then falls back to the cwd, which leaves tmp* directories that test_section_6_names_every_top_level_directory_and_file_of_the_tree sees), and 4 failures are \"ModuleNotFoundError: No module named 'fcntl'\" (3 in test_venue_static, 1 in test_layout [trader.store]). The 135 errors of the full run were not listed one by one.\n3) Same three paths with C:/Python314/python.exe plus the venv site-packages on PYTHONPATH (scratchpad basetemp writable): \"134 failed, 1389 passed in 1816.83s (0:30:16)\". 122 are \"ModuleNotFoundError: No module named 'importlinter'\" in nested interpreters (a side effect of this workaround interpreter); 4 are fcntl; the other 8 were not classified individually but sit in the same five files re-run in 4). No failure output names lab_retune.\n4) Those five files (test_import_contracts.py, _mv, _sb, test_process_boundaries.py, test_ctl_risk_scope.py) again with the venv python and a temporary basetemp inside the worktree (removed afterwards): \"1 failed, 328 passed in 3223.41s (0:53:43)\". The failure is test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror: b'import trader.store\\r\\n' != b'import trader.store\\n' (CRLF on Windows).\nNo single clean host run of the full prescribed set exists. The 4 fcntl tests and the CRLF test have no host pass in any run.",
+  "pregate": "PREGATE GREEN (static) on HEAD fa3b926eb against base 8e709fbb4537e9b49193ec1258cde959422e87a1, 2 changed files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_lab_retune_grid.py\"]. Focused Docker leg it prints was NOT run (per the task): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_lab_retune_grid.py",
+  "summary": "The re-tune grid slice is committed and pushed as one commit on claude/p15-retune-grid-r1a; the pre-gate is GREEN, but the host run of tests/architecture and test_layout.py is not clean on this Windows machine (details in host_tests). No PR was opened and claude/p15-lane was not touched.\n\nWhat src/trader_domain/lab_retune_grid.py provides (pure L0, Decimal and Fraction only, no float):\n- RetuneGridPolicy: frozen, max_params 4, max_candidates 81, radius 1; RETUNE_GRID_POLICY is the default. Any radius other than 1 is refused.\n- RetuneAxis(name, current, step, lower, upper): refuses non-Decimal or non-finite values, step <= 0, current outside [lower, upper], and an empty name.\n- retune_grid(axes, policy): 3^k candidates; a point outside any bound is dropped whole, never clamped. The status quo appears exactly once and is flagged. Ids are content_id(\"rtc_\", name-sorted [name, value] pairs), so ids and order do not depend on the input axis order. Zero axes, five axes, a repeated name, and more candidates than the policy allows are refused with RetuneGridError.\n- grid_neighbours(grid): read-only map of id to the ids one step away on exactly one axis; symmetric; clipped neighbours are absent.\n- plateau_scores(grid, j_by_id): exact Fraction mean per candidate; None when the candidate's J or any neighbour's J is missing. A float, int or NaN J, or a J for an id outside the grid, is refused.\n\nDecision the plan leaves open, recorded in the module docstring: the neighbourhood is CLOSED (the candidate's own J is in the mean). An open mean would ignore the candidate it ranks and would leave a fully clipped candidate with no score. On the 3x3 test grid an isolated peak (1.0 among -1) scores -3/5, below a flat 0.5 plateau.\n\nTwo additions beyond the slice text: plateau_ranking(scores) (highest score first, then id; unscored candidates are not ranked) and quantize_plateau_score (1E-12, half even, for writing a score into a record only).\n\nReview points:\n- plateau_scores returns Fraction, not Decimal, because a mean over 3 neighbours is not a terminating decimal. Consumers that serialise a score must go through quantize_plateau_score.\n- The commit trailer is \"Co-Authored-By: Claude Fable 5.2\", following the session's attribution instruction, not the \"Opus 5.5\" line in the task text.\n- For Run 4 the basetemp was placed inside the worktree, which departs from lesson 76; it was deleted before the commit and only the two owned files were staged by explicit path.\n\nMutation script (scratch, not committed): C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\mutp15_run.py",
+  "blockers": [
+   "Host environment: C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe is denied writes outside the worktree (measured: os.mkdir in the scratchpad and in %TEMP% gives WinError 5, while C:/Python314/python.exe succeeds). The prescribed --basetemp in the scratchpad therefore cannot give a clean run of tmp_path tests from this agent; the coordinator should fix this or run the Docker leg.",
+   "Not run (forbidden for this agent): the focused Docker leg A the pre-gate prints for tests/architecture + tests/unit/domain/test_lab_retune_grid.py, and any router leg. The 4 fcntl tests and the CRLF test have no host pass and need that Linux leg."
+  ]
+ },
+ "build:p15:r1:p15-retune-schedule-r1b": {
+  "branch": "claude/p15-retune-schedule-r1b",
+  "head_sha": "a3e9adcae48e9ab697280b1589bd1d126741e752",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/lab_retune_schedule.py",
+   "tests/unit/domain/test_lab_retune_schedule.py"
+  ],
+  "host_tests": "Windows host evidence only; import origin proven inside the worktree (trader and trader_domain.lab_retune_schedule both under C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_28007745-0d2-3\\src).\n- tests/unit/domain/test_lab_retune_schedule.py (final committed bytes): \"79 passed in 6.89s\".\n- Combined run of the new test file + tests/architecture + tests/unit/scaffold/test_layout.py: \"5 failed, 1419 passed, 135 errors in 859.09s (0:14:19)\". RED on the host; none of the failures or errors names the new files. That run used the test file before the three ruff-only fixes and the reformat; the architecture and layout paths were not rerun in full on the committed bytes.\n- Failed ids: tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments for [src/trader/admin/ctl/market_render_observe.py-_REST_HOST], [src/trader_safebox/gate/listenkey.py-LISTEN_ROWS] and [src/trader_safebox/guard/shell.py-BINANCE_ROW_PREFIX]; tests/unit/scaffold/test_layout.py::test_package_imports_and_names_owner_document_and_phase[trader.store]; tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree.\n- Focused rerun of those paths with --tb=line (\"5 failed, 230 passed, 7 errors in 181.33s\"): four failures are \"ModuleNotFoundError: No module named 'fcntl'\" (src/trader/store/writer_lock.py:68, src/trader_safebox/gate/server.py:44); the section-6 failure is \"assert ['tmpgydirg58', 'tmpr8xlmw9z'] == []\" (temporary directories in the tree root during the run, gone afterwards; their creator was not identified); the 7 errors are \"PermissionError: [WinError 5] Access is denied\" on the --basetemp directory at fixture setup. The other 128 errors of the full run were not individually read.\n- No run of these paths on the base commit without the new files was made, so \"pre-existing on the base\" is not measured.\n- Mutation check: 18 of 18 single mutants of the module KILLED by the new test file. ruff check, ruff format --check and mypy are clean on both files.",
+  "pregate": "PREGATE GREEN (static) on the clean committed tree a3e9adcae with --base 8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base 8e709fbb4, 2 changed files). PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_lab_retune_schedule.py\"]. Focused leg it prints, NOT run (no Docker): from a dedicated detached worktree, C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_lab_retune_schedule.py",
+  "summary": "The LE12 re-tune schedule predicate is implemented, committed and pushed on claude/p15-retune-schedule-r1b (one commit on the lane head 8e709fbb4). Its own test file passes on the host and the pre-gate is GREEN; the host run of tests/architecture and test_layout.py is RED with causes that do not name the new files.\n\n**What the module does** (src/trader_domain/lab_retune_schedule.py, stdlib plus trader_domain.clock constants only, no clock read):\n- `RetuneSchedulePolicy` is frozen DATA with the plan defaults: interval_days 7, min_new_trades 100, quiet_days 30, slot weekday Sunday (6), slot hour 1. It refuses bool-as-int, non-int and out-of-domain values.\n- `latest_slot_ns(at_ns, policy)` returns the most recent slot start at or before `at_ns`, by integer arithmetic on a grid anchored at the first Sunday 01:00 UTC after the epoch. It refuses negative instants, instants beyond year 9999 and instants before the first slot.\n- `retune_due(*, at_ns, last_run_ns, new_trades, throttle, policy)` returns a frozen `RetuneDue(due, reason, slot_start_ns)`. The reason enum is THROTTLE / TRADES / QUIET_DAYS (due) and NOT_SLOT / SLOT_ALREADY_RUN / NOT_ENOUGH (not due).\n- THROTTLE is due at any instant. Otherwise the latest slot must be unrun (`last_run_ns` is None or earlier than the slot start) and either `new_trades >= min_new_trades` or at least `quiet_days` have passed since `last_run_ns`. TRADES wins when both hold.\n- Refusals hold under a THROTTLE too: `at_ns < last_run_ns`, negative trades, bool-as-int, negative ns, a non-bool throttle, a policy subclass.\n\n**Decisions the plan leaves open**, documented in the module docstring and pinned by tests; these need the plan owner's confirmation:\n1. A never-run lineage (`last_run_ns` None) is due on the trades clause only, because \"30 days\" has no start instant. With fewer than 100 trades it stays NOT_ENOUGH however old it is.\n2. A missed slot stays open until it is run (catch-up), and any run, a THROTTLE run included, uses up the slot it falls in.\n3. `interval_days` must be a whole number of weeks (7 to 364).\n\n**Additions beyond the slice text:**\n- `RetuneDue` carries `slot_start_ns` (None before the first slot of the grid).\n- Upper bounds were added on policy values and on `new_trades` (1,000,000,000,000).\n- The policy pin test compares against literal plan values; there is no Settings key for `lab.retune.*` on this lane to pin against.\n\nThe tests use fixed literal ns instants (2026-01-04T01:00:00Z = 1_767_488_400 s, checked against `utc_datetime_from_ns`), with the adjacent failing value at each boundary. No pull request was opened and claude/p15-lane was not touched.\n\nMutation script, outside the repo: C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\mut_sched_r1b.py",
+  "blockers": []
+ },
+ "build:p15:r1:p15-retune-gate-r1c": {
+  "branch": "claude/p15-retune-gate-r1c",
+  "head_sha": "e6d6904ebcc07470c156fadf897528bd0ae8c944",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/lab_retune_gate.py",
+   "tests/unit/domain/test_lab_retune_gate.py"
+  ],
+  "host_tests": "HOST (Windows) evidence only. Import origin proven inside the worktree (trader and trader_domain.lab_retune_gate both under C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_28007745-0d2-4\\src).\n(1) tests/unit/domain/test_lab_retune_gate.py alone: \"33 passed in 0.14s\".\n(2) Required set (new file + tests/architecture + tests/unit/scaffold/test_layout.py), rule-6 command: run 1 \"5 failed, 1373 passed, 135 errors in 845.79s (0:14:05)\"; run 2 with -rfE on a loaded laptop \"6 failed, 1372 passed, 135 errors in 1277.27s (0:21:17)\". RED stays RED, but no failure is in the new files. Measured causes: all 135 errors are \"PermissionError: [WinError 5] Access is denied\" creating the mandated --basetemp in the session scratchpad (probe: the venv python.exe cannot mkdir in the scratchpad, %TEMP% or ~/.cache from Bash or PowerShell; C:/Python314/python.exe can), in test_import_contracts*.py, test_risk_static, test_ctl_risk_scope, test_venue_static and test_layout fixtures that use tmp_path. Failures: test_venue_static::test_a_binance_scoped_mapping_has_exactly_the_binance_segments x3 and test_layout::test_package_imports_and_names_owner_document_and_phase[trader.store] = \"ModuleNotFoundError: No module named 'fcntl'\" (Windows); test_layout::test_section_6_names_every_top_level_directory_and_file_of_the_tree = \"assert ['tmp1czm64tk', 'tmpc3adqz2z'] == []\" (tempfile fell back to the worktree cwd because TEMP is unwritable for the venv python; the dirs were transient, tree clean afterwards); test_ctl_risk_scope::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter failed only in loaded run 2, passed in run 1 and alone (cause not measured).\n(3) Mutation probe on a scratch copy of the module: 16 single mutants (each threshold comparison, PBO limit, min PBO candidates, cost-multiple equality, ordering sign, id tiebreak, status-quo exclusion, verdict precedence, duplicate-id refusal, paired-LCB status-quo rule, reason sorting, study-level reasons, policy value, MISSING_J, MISSING_PLATEAU_SCORE) -> 16/16 turn the test file RED.\nruff check, ruff format --check and mypy on both files: clean.",
+  "pregate": "PREGATE GREEN (static), rc=0: \"base 8e709fbb4537e9b49193ec1258cde959422e87a1 merge-base 8e709fbb4, HEAD e6d6904eb, 2 changed files (2 .py)\"; PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_lab_retune_gate.py\"]. Focused Docker leg it prints was NOT run (forbidden here), to be run by the lane from a dedicated detached worktree: C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_lab_retune_gate.py",
+  "summary": "Built the LE12 re-tune admission gate as a pure L0 module, C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_28007745-0d2-4\\src\\trader_domain\\lab_retune_gate.py (stdlib decimal/dataclasses/enum/typing only; no lab_stats/lab_splits/learn_*/lab_retune_* import), with tests in tests\\unit\\domain\\test_lab_retune_gate.py. One commit e6d6904eb on claude/p15-retune-gate-r1c (base 8e709fbb4), pushed; no PR opened, claude/p15-lane untouched.\n\nContents:\n- RetuneGatePolicy (frozen, slots) and the constant RETUNE_GATE_POLICY: param_stability_min 0.6, dsr_family_min 0.95, dsr_global_min 0.50, pbo_max 0.20, stress_multiple 2.0, min_pbo_candidates 16. P12 section 4.5 does state \"at least 16 candidates\", so the field is included. Pinned by an equality test against literals.\n- ParamChange(name, before, after), CandidateNumbers (candidate_id, is_status_quo, changes, j, plateau_score, param_stability, paired_lcb, dsr_family, dsr_global, cost_multiple; statistics Decimal | None), StudyNumbers(pbo: Decimal | None, candidate_count), TrialVerdict, GateReason (15 codes), TrialOutcome, RetuneProposal(rank, candidate_id, plateau_score, changes), RetuneGateResult(outcomes, proposals). No class named Evidence/Learn/Promo.\n- evaluate_study(candidates, study, policy): exactly one outcome per supplied candidate in input order, failures included; reasons are a sorted tuple; INSUFFICIENT wins over REJECTED; proposals are the ADMITTED non-status-quo candidates by plateau score descending then candidate_id, ranked from 1, carrying the exact Decimal before/after. Rules as specified: stability >= 0.6, paired LCB strictly > 0, DSR family >= 0.95 and global >= 0.50, PBO <= 0.20 at study level (PBO above the limit rejects everyone; missing PBO or fewer than 16 PBO candidates is INSUFFICIENT for everyone), any missing number or cost_multiple != stress multiple is INSUFFICIENT, never a default. Docstring states the output is DATA only, carries no authority and activates nothing.\n\nDecisions the plans leave open, taken in the module docstring (each tightens or is neutral) and worth the reviewer's eye:\n1. The status quo has no pair, so its paired_lcb is not read; every other rule applies to it. It gets an outcome, never a proposal.\n2. changes is a tuple of ParamChange dataclasses rather than bare 3-tuples.\n3. Malformed input is refused (ValueError/TypeError), not judged: duplicate candidate ids, a second status quo, a non-status-quo candidate with no change, a status quo with changes, a parameter named twice, before == after, non-Decimal or non-finite numbers, policy thresholds outside [0, 1].\n4. j and plateau_score must exist but have no threshold here (plateau selection happens upstream).\n5. The caps of 4 parameters / 81 candidates (lab.retune config) are not judged here, and StudyNumbers.candidate_count is not cross-checked against the number of supplied candidates.\n\nCommit trailer is \"Co-Authored-By: Claude Fable 5.2\" (session attribution and the user's request to move the agents to Fable), not the Opus 5.5 line in the computed task.",
+  "blockers": [
+   "Host environment, not this slice: the venv python.exe (C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe) is denied writes to the session scratchpad, %TEMP% and ~/.cache (WinError 5), so every tmp_path test errors with the mandated --basetemp (135 errors) and tempfile falls back to the worktree cwd (test_section_6 failure). tests/architecture therefore cannot go GREEN on this host with the rule-6 command; the printed Docker focused leg (tests/architecture + the new test file, leg A) is still to be run by the lane owner.",
+   "No code blocker. The x86 focused leg and router legs were not run (forbidden to this builder)."
+  ]
+ },
+ "review:p15:r1:p15-retune-gate-r1c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/lab_retune_gate.py",
+    "issue": "The study-level PBO rule cannot represent the NO_EDGE outcome of the real PBO producer, so a NO_EDGE study can be admitted. P12 section 4.5 (the same bullet list the author took min_pbo_candidates 16 from) says 'NO_EDGE if CASH is the in-sample best in at least 50% of combinations'. The real contract (origin/codex/p11-position-management:src/trader_domain/lab_stats.py, PboEstimate) always carries a Decimal `probability` plus `status` in ESTIMATE / NO_EDGE / INSUFFICIENT_CANDIDATES; it is never None. StudyNumbers has only (pbo, candidate_count), so the natural bridge StudyNumbers(pbo=est.probability, candidate_count=est.candidate_count) admits a NO_EDGE study whose probability is <= 0.20. The module docstring does not mention NO_EDGE or tell the caller how to map it, and mapping it to pbo=None would mislabel the ledger outcome as INSUFFICIENT/MISSING_PBO instead of a failure.",
+    "fix": "Make the study-level input carry the PBO status as DATA (for example a closed enum field on StudyNumbers: ESTIMATE / NO_EDGE, no default) and add a failing reason (e.g. PBO_NO_EDGE -> REJECTED for every candidate, the status quo included). Add a test: NO_EDGE with pbo 0.10 and 16 candidates admits nobody and yields zero proposals, plus its mutant. If the owner decides the mapping belongs to the caller instead, state the exact required mapping in the docstring and say so in HANDOFF for the bridge slice; do not leave it silent."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_gate.py",
+    "issue": "Proposal ordering uses `-entry[0]` on a Decimal. Unary minus rounds to the ambient decimal context (28 digits by default), so two plateau scores that differ only beyond the context precision compare equal after negation and fall back to id order. Measured: scores 0.1234567890123456789012345678901 (id a) and ...8909 (id b) give ['a', 'b'] although b has the higher score. The module claims 'every comparison is exact Decimal' and reads no context.",
+    "fix": "Do not negate: sort by candidate_id ascending, then stable-sort by plateau_score with reverse=True (or use functools.cmp_to_key with exact comparisons). Add a test with scores longer than 28 significant digits."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_gate.py",
+    "issue": "Statistics outside their domain are judged instead of refused, unlike NaN/Infinity: a negative pbo (e.g. -1) passes the PBO rule, and dsr_family / dsr_global / param_stability / pbo above 1 are accepted as passing. The policy thresholds are range-checked to [0, 1] but the inputs they are compared with are not.",
+    "fix": "Refuse (ValueError) pbo, dsr_family, dsr_global and param_stability outside [0, 1] at construction, with a test per field; or state in the docstring that range validation is the producer's duty."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_lab_retune_gate.py",
+    "issue": "Reviewer mutation sweep (34 single mutants on a scratch copy, baseline 33 passed): all 29 behavioural mutants (thresholds, PBO, cost multiple, status quo, ordering, rank, verdict precedence, duplicates, exact changes) turn the file RED, but 5 input-refusal mutants survive: the `type(row) is not CandidateNumbers` check in evaluate_study, `min_pbo_candidates < 1`, `is_status_quo` must be bool, the outer-white-space check of _text, and `changes must be a tuple`.",
+    "fix": "Add one refusal assertion for each of the five (e.g. evaluate_study([object()], ...), replace(_POLICY, min_pbo_candidates=0), _cand(is_status_quo=1), _cand(candidate_id=' a'), _cand(changes=[_CHANGE]))."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_gate.py",
+    "issue": "StudyNumbers.candidate_count is trusted and never compared with the candidates supplied (the author lists this as open decision 5), and its meaning relative to the always-included CASH column is not stated. The real producer's PboEstimate.candidate_count excludes CASH. Also worth recording for the bridge owner: with the LE12 grid (+/-1 step on 1 or 2 parameters = 3 or 9 candidates) the 16-candidate floor makes every such study INSUFFICIENT; that is the plan's rule, not a defect here, but it should be visible in HANDOFF.",
+    "fix": "Document in the StudyNumbers docstring that candidate_count is the number of strategy candidates in the CSCV matrix excluding CASH (PboEstimate.candidate_count), and note the small-grid consequence in HANDOFF when the slice is integrated."
+   }
+  ],
+  "tests_rerun": "Head e6d6904ebcc07470c156fadf897528bd0ae8c944, detached, worktree clean before and after; diff = 2 new files only (src/trader_domain/lab_retune_gate.py, tests/unit/domain/test_lab_retune_gate.py). Import-origin proof: trader and trader_domain.lab_retune_gate both resolve into C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_28007745-0d2-6\\src. Host pytest (Windows, HOST evidence only) on tests/unit/domain/test_lab_retune_gate.py + tests/architecture + tests/unit/scaffold/test_layout.py: 5 failed, 1373 passed, 135 errors in 18m46s on a heavily loaded laptop; the new file's 33 tests all pass (also 33 passed alone on the scratch copy). The failures/errors match the author's commit message and none is in this change: errors are PermissionError WinError 5 on --basetemp (the venv python.exe cannot write to the session scratchpad; measured: C:/Python314/python.exe can, the venv python cannot, and its tempfile falls back to the worktree root), failures are ModuleNotFoundError fcntl (Windows: test_venue_static x3-4, test_layout[trader.store]) and test_section_6 seeing transient tmp* directories that tempfile created in the worktree root. Pre-gate (pregate.py --base 8e709fbb4): PREGATE GREEN (static), affected set tests/architecture + the new test file. Mutation sweep by the reviewer: 29/34 killed, 5 input-validation survivors (see finding). No Docker, router or network used; nothing committed or pushed; stray tmp* directories I caused in the worktree were removed."
+ },
+ "fix:p15:r1:p15-retune-gate-r1c": {
+  "branch": "claude/p15-retune-gate-r1c",
+  "head_sha": "e6d6904ebcc07470c156fadf897528bd0ae8c944",
+  "pushed": false,
+  "files_changed": [
+   "src/trader_domain/lab_retune_gate.py",
+   "tests/unit/domain/test_lab_retune_gate.py"
+  ],
+  "host_tests": "UNFINISHED. Import origin proven inside worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_e6b42096-5d4-3\\src\\trader\\__init__.py). ruff check + ruff format + mypy on both changed files: GREEN (All checks passed; mypy no issues in 2 files). Gate test file alone, run against an unmutated scratch copy of the edited module: 36 passed. Mutants, each run from its own scratch copy of the module: NOEDGE (reasons.add(GateReason.PBO_NO_EDGE) -> pass) failed 1 and passed 35, failing test_a_no_edge_study_admits_nobody_whatever_its_probability. INSUF (pbo_status INSUFFICIENT_CANDIDATES clause -> False) failed 1 and passed 35, failing test_a_producer_insufficient_candidates_status_is_insufficient_even_with_sixteen. The full host run (tests/unit/domain/test_lab_retune_gate.py tests/architecture tests/unit/scaffold/test_layout.py, basetemp scratchpad/bt-p15-gate-fix1) was still running in background task bu5urate4 when output was forced. It has no summary line yet, so it has no result.",
+  "pregate": "NOT RUN: the fix is not committed yet (the pre-gate needs a clean committed tree). Run it after the commit: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 8e709fbb4537e9b49193ec1258cde959422e87a1",
+  "summary": "The MAJOR finding is correct and was measured. The PboEstimate.status of origin/codex/p11-position-management:src/trader_domain/lab_stats.py is ESTIMATE/NO_EDGE/INSUFFICIENT_CANDIDATES. NO_EDGE is set when cash_selection_share >= cash_dominance_max, whatever the probability. The old StudyNumbers(pbo, candidate_count) had no way to carry that status, so a NO_EDGE study with probability 0.10 was admitted. Fix, uncommitted in worktree C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_e6b42096-5d4-3:\n- New closed enum PboStatus mirrors the producer's three values one to one. StudyNumbers has a new required field pbo_status, with no default; a non-PboStatus value raises TypeError.\n- New reason GateReason.PBO_NO_EDGE is of the failure kind: it makes the verdict REJECTED for every candidate, the status quo included.\n- Producer status INSUFFICIENT_CANDIDATES adds PBO_TOO_FEW_CANDIDATES (INSUFFICIENT) even when candidate_count >= 16.\n- The docstring now states the bridge mapping: copy the producer's probability, status and candidate_count unchanged; never drop NO_EDGE or map it to a missing PBO. It also cites P12 section 4.5's NO_EDGE rule.\n- Existing tests pass PboStatus.ESTIMATE explicitly.\n- Three new tests: NO_EDGE with pbo 0.10 and 16 candidates gives three REJECTED (PBO_NO_EDGE) outcomes and zero proposals, with a same-rows ESTIMATE control giving proposals a, b; INSUFFICIENT_CANDIDATES with 16 candidates is INSUFFICIENT; a str status or a missing status is refused.\n- Each new rule has a measured mutant that turns its test RED.\nNot done because output was forced: the commit, the full host-run result, the pre-gate and the push. The local branch is named fix-p15-retune-gate-r1c and tracks origin/claude/p15-retune-gate-r1c, because that branch name is checked out in worktree wf_28007745-0d2-4; push with: git push origin fix-p15-retune-gate-r1c:claude/p15-retune-gate-r1c. Two empty stray files, tmpefcxjxgu and tmpq5hheyig, appeared in the worktree root at 16:03 during the background host run. They must not be committed: stage only the two explicit paths.",
+  "blockers": [
+   "Work is uncommitted and unpushed: the remote head is still e6d6904eb. Remaining steps: wait for background host run bu5urate4 to finish, commit only the two explicit paths, run the pre-gate with --base 8e709fbb4537e9b49193ec1258cde959422e87a1, then git push origin fix-p15-retune-gate-r1c:claude/p15-retune-gate-r1c (fast-forward).",
+   "The branch name claude/p15-retune-gate-r1c is checked out in another worktree (wf_28007745-0d2-4), so this worktree uses the local alias fix-p15-retune-gate-r1c."
+  ]
+ }
+}

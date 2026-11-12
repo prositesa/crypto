@@ -1,0 +1,448 @@
+{
+ "plan:p11:r1": {
+  "lane_head": "a578b26f43f85c1ea1e686e65c249309f73fe967",
+  "phase_area": "src/trader_domain/manage_vocab.py, src/trader_domain/manage_eval.py and new src/trader_domain/manage_*.py L0 modules; src/trader/positions/** (PositionManager); src/trader/plans/review.py and (future) src/trader/plans/exits.py; tests/unit/position/**; (future) tests/unit/plans/test_exits.py, tests/integration/plans/test_exit_engine_sim.py, tests/integration/campaigns/test_crash_days.py, test_kill_points_plans.py, test_power_cut_day.py. NOT in the area (shared/forbidden, import only): pyproject.toml, tests/architecture/** (incl. rules/plans_static.py shared with the Phase 10 lane), src/trader/config/keys.py (11 hits in open_branch_files.txt), src/trader_domain/learn_adapt.py and learn_records.py (claude/le1-le2), src/trader_domain/risk_*.py (P4), trader.agent.brain, P5 runtime.",
+  "status_summary": "ROUND 1 SETUP DONE: origin/claude/p11-lane did not exist; created and pushed (ordinary push, new branch) at a578b26f43f85c1ea1e686e65c249309f73fe967 = head of the saved branch origin/codex/p11-position-management (PR28), which still holds unmerged Phase 11 work. Nothing else was changed; my worktree is back on its own branch, clean.\n\nMEASURED on the lane head (detached checkout in my worktree, import origin proven inside the worktree): tests/unit/position = 267 passed in 9.83 s (HOST evidence only, Windows).\n\nWHAT THE LANE HEAD HOLDS FOR PHASE 11 (verified in source):\n- OP15 L0: src/trader_domain/manage_vocab.py + manage_eval.py (PM-1..PM-9, decide_manage, manage_merge) incl. continuous-hourly PM-6 (continuous_funding_close_due manage_eval.py:487, FundingModel manage_vocab.py:628, ContinuousFundingFacts :636). Still unbound per the module docstring (manage_eval.py:12-16): P4 liquidation function / M10-43 recompute after funding (PM-1 reads LiquidationFacts values, manage_vocab.py:691), LE2 ParamSpecs, P4 BookMetrics for PM-7/PP-9. Tests name mutants M10-29..34, 37..42, 44 (tests/unit/position/test_manage_eval.py:10-14, test_manage_vocab.py:5-7); M10-43 has no test.\n- OP16-like runtime: src/trader/positions/manager.py (PositionManager, 907 lines, Protocol ports ManagementJournal/ManagementExecutionPort/RiskGate; stand-down on EMERGENCY/FROZEN/QUARANTINED/UNPROTECTED, state_ver refusal, manual refusal, stop-move interval, wind-down) + tests/unit/position/test_manager_runtime.py (38 test functions). trader.positions IS registered on the lane base (tests/architecture/rules/scope.py:743 PHASE_11_PACKAGES = {\"trader.positions\"}, contracts.py:190), so no forbidden edit is needed to work on it here. The plan's home src/trader/plans/exits.py with the real ExecEngine/SimExchange does not exist.\n- OP17 queue: src/trader/plans/review.py (ReviewDue, 724 lines) + tests/unit/position/test_review_due.py (20 test functions). No ReviewV1 wire schema / MANAGE pack / brain hookup exists anywhere in src (grep ReviewV1: only plans/review.py and manage_*).\n- LE ParamSpec is present on the lane base (src/trader_domain/learn_adapt.py:44), so OP15 ParamSpecs can be declared here by import (learn_adapt.py itself is on claude/le1-le2: not editable).\n- OP18 campaigns, OP-H1..H5, OP-V: nothing built.\n\nINTEGRATION DEBT (honest): the lane base is 4378 commits behind origin/main (8e709fbb4; merge-base 282b758e1). A trial merge (git merge-tree) of origin/main into the lane head conflicts in docs/HANDOFF.md, pyproject.toml, tests/architecture/test_import_contracts.py and tests/architecture/test_tripwires.py: all forbidden/shared files, so bringing the lane onto current main is NOT lane work and needs the coordinator/Root (blocker for any merge to main). The lane base also carries PR28's Phase 12 (lab) and LE1/LE2 content; this lane must not edit those. All results on this lane are host results against the 2026-10-27 base, not against current main.\n\nNo Phase 11 item is phase-accepted: no mutation runs, arm64/router legs, full gates, integrated review, merge or release.",
+  "remaining": [
+   {
+    "task": "OP15 PM-1 P4 liquidation binding + M10-43 recompute after funding (LiquidationFacts produced from P4 risk_money.liquidation_price, src/trader_domain/risk_money.py:764, and the P4 buffer law; no second formula; PLAN.md OP15 PM-1 and mutation M10-43)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP15 ParamSpecs for the manage.* tunables (PLAN.md OP15 'Parameters are ParamSpecs' + OP16 keys table) as an L0 module importing learn_adapt.ParamSpec (learn_adapt.py:44)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP15 PM-7 / PP-9 binding to P4 BookMetrics (src/trader_domain/risk_book.py:1102): cluster facts, ClusterMember list and the metamorphic PP-9 property",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP16 scenario goldens and mutants at the PositionManager port level (funding window 1h/4h/8h, TradFi pre-close and delivery-day close, BTC-shock break-even, cluster drift = review + break-even only, invalidation fires once for the full quantity, KS-01 inverse, AI_NONE, stale state_ver, additional trail keeps the fixed stop)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP17 ReviewDue queue completion on host: quota properties (never above manage.review.max_per_day, FAST reviews first), wake goldens for every ReviewWake, LATE answer ignored, AI_NONE = HOLD + alert at first missed cycle; decouple test_review_due.py from test_manager_runtime helpers (later round; files src/trader/plans/review.py, tests/unit/position/test_review_due.py)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP18 L0 piece: 1m kline + markPriceKline -> 4 events per bar in the worst intrabar order for the held side, with a SYNTHETIC crash-day replay through PositionManager fake ports (later round; new files only)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP15 isolated-funding drift golden settled from the Binance documentation (does funding come out of isolated margin)",
+    "state": "BLOCKED",
+    "blocked_by": "needs a documentation source: network download is not allowed in this lane; unless an already saved source is found under the plans/evidence, it stays a decision/doc input (slice r1a parameterizes it and reports)"
+   },
+   {
+    "task": "Register manage.* keys in Settings (manage.be_r ... manage.btc_shock_be, manage.review.*)",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/config/keys.py is a shared file changed on other owners' open branches (11 entries in open_branch_files.txt)"
+   },
+   {
+    "task": "Register new manage_* L0 modules in the PLN static guards (L0_PLAN_FILES, tests/architecture/rules/plans_static.py:30-46)",
+    "state": "BLOCKED",
+    "blocked_by": "tests/architecture/** is shared (Phase 10 lane and Codex P5 branches); needs the coordinator"
+   },
+   {
+    "task": "OP15 mutation acceptance M10-29..M10-44 as a real mutation run, property file 3 <= 3 s at dev, arm64",
+    "state": "BLOCKED",
+    "blocked_by": "router/native arm64 legs and the mutation gate are not part of this lane; M10-43 additionally needs slice r1a"
+   },
+   {
+    "task": "OP16 ExitEngine proper: src/trader/plans/exits.py, manage_action repos, wiring, goldens on SimExchange through the real ExecEngine, replace-gap campaign, PHASE_11_GRANTS SCOPE-LATER row",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 10 OP11 (ArmingBook/PlanBook/TriggerEngine not on the lane or main), Phase 5 E12 protection and HO11-01..03 (Root-owned P5 runtime), and tests/architecture/rules/scope.py (shared)"
+   },
+   {
+    "task": "OP17 real MANAGE pack, ReviewV1 call, ReviewSink in trader.agent.brain, validator corpus against the real schema",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 10 OP10 brain hookup and HB-02 (ReviewV1 schema owned by the brain lead; none exists in src); PR28 recorded the real producer REFUSED/OPEN: no wire schema may be invented"
+   },
+   {
+    "task": "OP18 campaigns: crash days X-M1..X-M4 on SimExchange with faults, kill points TP-D/E/F, power-cut day, TrainingExample fields, Trading Center views, thorough 10,000-example run",
+    "state": "BLOCKED",
+    "blocked_by": "OP16 ExitEngine and OP17; Phase 5 E19 real-kill harness; FX-4 fixtures from lane P0-5; learn_records.py is on claude/le1-le2 (LE2 owner); arm64 + container runs"
+   },
+   {
+    "task": "OP-H1..OP-H5 hardening round and OP-V verifier with user approval",
+    "state": "BLOCKED",
+    "blocked_by": "OP18 and Phase 10 closure (OP-14, V10); OP-V needs the user's router commands and approval"
+   },
+   {
+    "task": "COMPONENT-PHASE-EXIT obligations for Phase 11 (Hummingbot TWAP / maker-taker-cancel-reprice reference)",
+    "state": "BLOCKED",
+    "blocked_by": "pinned upstream source and license need a network download with permission; plan admission; OP16"
+   },
+   {
+    "task": "Bring the lane onto current main (4378 commits behind; conflicts in pyproject.toml, tests/architecture/test_import_contracts.py, tests/architecture/test_tripwires.py, docs/HANDOFF.md)",
+    "state": "BLOCKED",
+    "blocked_by": "all conflicting files are forbidden/shared; coordinator/Root integration"
+   },
+   {
+    "task": "Phase 11 acceptance: x86 whole gate, router A/B, integrated review, verified merge, release",
+    "state": "BLOCKED",
+    "blocked_by": "full closure of Phases 5/6 and Phase 10; router capacity; FINAL TRAIN rules"
+   }
+  ],
+  "slices": [
+   {
+    "title": "OP15 PM-1 bound to P4's liquidation function, with the M10-43 recompute after funding",
+    "goal": "Add a NEW L0 module src/trader_domain/manage_liquidation.py that produces manage_vocab.LiquidationFacts (price, buffer) for an open isolated position by CALLING the existing P4 function risk_money.liquidation_price (src/trader_domain/risk_money.py:764, returns LiquidationEstimate; CALC_FAILURE must map to an explicit refusal/None, never an invented price) and the existing P4 buffer law (read it first: risk_cash.py margin_buffer_ok / LIQ_BUFFER_MULT near :811-910 and risk_ceilings.py:359-386 buffer_beyond_stop; use the one P4 actually applies to futures stops, cite it). No second liquidation formula anywhere. Add the recompute after funding: a function that takes the position's margin inputs after a funding settlement (the changed isolated wallet) and returns fresh LiquidationFacts, so decide_manage's PM-1 (_liquidation_rule, manage_eval.py:843) is re-evaluated on the new price. Do NOT edit manage_eval.py or manage_vocab.py (other slices import them); if PM-1 itself needs a change, stop and report. Whether funding is debited from isolated margin is NOT settled (needs Binance documentation, no download allowed): keep the wallet delta an explicit caller-supplied input, search .cache plans/evidence read-only for an already saved answer, and report it as open if none. Tests in a NEW file tests/unit/position/test_liquidation_binding.py: goldens against the Fraction oracle in tests/unit/position/oracle.py (:147 liquidation restore; reuse support.py builders), long and short, the exact-buffer boundary, CALC_FAILURE, a funding payment that moves LP past the stop buffer so PM-1 tightens or CLOSES, and a mutant control for M10-43 (a variant that skips the recompute must turn the test RED; lesson 81/46: each control runs its subject on a concrete input). Read every constructor/validator (BracketTable, MarginModel, VenueMarginTerms, LiquidationEstimate, ManageFacts) from source before writing fixtures. Base sha a578b26f43f85c1ea1e686e65c249309f73fe967; commit, pre-gate, push only the named branch.",
+    "plan_reference": ".cache/p10-design/PLAN.md OP15: PM-1 ('P4's liquidation function is injected; no second product formula'), Tests (isolated-funding drift golden), mutation M10-43, 'Must NOT: compute liquidation with a second product formula'; manage_eval.py:12-16 (not bound yet)",
+    "branch_name": "claude/p11-liq-binding-r1a",
+    "owned_files": [],
+    "new_files": [
+     "src/trader_domain/manage_liquidation.py",
+     "tests/unit/position/test_liquidation_binding.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/position/test_liquidation_binding.py",
+     "tests/unit/position",
+     "tests/architecture/test_plans_static.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/risk_money.py:764 liquidation_price and LiquidationEstimate/LiquidationStatus",
+     "src/trader_domain/risk_cash.py:811-910 buffer law",
+     "src/trader_domain/risk_ceilings.py:359-386",
+     "src/trader_domain/manage_vocab.py:691 LiquidationFacts, :705 ManageFacts",
+     "src/trader_domain/manage_eval.py:291-320, :843 _liquidation_rule",
+     "tests/unit/position/oracle.py",
+     "tests/unit/position/support.py"
+    ]
+   },
+   {
+    "title": "OP15 ParamSpecs for the manage.* tunables",
+    "goal": "Add a NEW L0 module src/trader_domain/manage_params.py declaring one learn_adapt.ParamSpec (src/trader_domain/learn_adapt.py:44: name, lo, hi, grid_step, default, direction_when_raised, frequency_proxy; read Ref, LearningRawDecimal, Direction and the validator first; MIXED is refused) for every NUMERIC tunable of the OP16 keys table: manage.be_r 1.0 (range 0.5..2.0, LOOSEN when raised per PM-2), manage.trail.activate_r 1.5 (1.0..3.0), manage.trail.m 3 (2..4), manage.trail.min_step_atr 0.25, manage.trail.min_interval_s 60, manage.time.soft_rho 0.5, manage.time.soft_mu 0.5, manage.funding.tau_s 600 (300..1800), manage.funding.phi_hard 0.25, manage.funding.phi 0.10, manage.tradfi.pre_close_s 900. Booleans (weekend_hold, cluster.auto_reduce HUMAN/Q7, btc_shock_be) are not ParamSpecs: list them as fixed non-tunable flags with their defaults. Ranges and directions must be READ from the validators in manage_vocab.py (BreakEvenSpec :437, TrailSpec :449, TimeStopSpec :470, FundingPolicy :489, SessionPolicy :518) and the plan text; where the plan gives no range or direction, do not guess: use the validator's own domain and say so, or leave the spec out and report it. Add pure builders that turn a validated set of ParamValues into the existing frozen policy values (BreakEvenSpec, TrailSpec, TimeStopSpec, FundingPolicy, SessionPolicy) and refuse a value off its spec grid. Do NOT edit learn_adapt.py, manage_vocab.py, manage_eval.py or src/trader/config/keys.py (Settings registration is blocked on a shared file: report it). Tests in a NEW file tests/unit/position/test_manage_params.py: every default equals the plan table and builds the same policy object as the manage_vocab defaults used in tests/unit/position/support.py; lo/hi equal the vocab validators' accepted bounds (boundary accept + just-outside refuse through the real validator); an off-grid or out-of-range value is refused; the key list is pinned exactly; each control has a mutant that turns it RED. Base sha a578b26f43f85c1ea1e686e65c249309f73fe967.",
+    "plan_reference": ".cache/p10-design/PLAN.md OP15 'Behaviour. Parameters are ParamSpecs' and the OP16 'Keys (class H; tunables are ParamSpecs)' table; manage_eval.py:15 (LE2 ParamSpecs not bound)",
+    "branch_name": "claude/p11-manage-params-r1b",
+    "owned_files": [],
+    "new_files": [
+     "src/trader_domain/manage_params.py",
+     "tests/unit/position/test_manage_params.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/position/test_manage_params.py",
+     "tests/unit/position/test_manage_vocab.py",
+     "tests/unit/learn/test_adapt.py",
+     "tests/architecture/test_plans_static.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/learn_adapt.py:1-80 (ParamSpec, ParamValue, Direction, LabModel)",
+     "src/trader_domain/manage_vocab.py:437-530 policy dataclasses and validators",
+     "tests/unit/position/support.py",
+     "tests/unit/learn/test_adapt.py (how ParamSpec fixtures are built)"
+    ]
+   },
+   {
+    "title": "OP15 PM-7 and PP-9 bound to P4 BookMetrics",
+    "goal": "Add a NEW L0 module src/trader_domain/manage_cluster.py that derives the PM-7 inputs from the real P4 values instead of hand-given numbers: from risk_book.BookMetrics (src/trader_domain/risk_book.py:1102: clusters Mapping[str, Decimal], exposures, instruments, equity) and the P4 cluster limit (read where P4 defines the cluster cap and how BookMetrics is built: its builder and Exposure/InstrumentUse in risk_book.py, the limits in risk_limits/risk_ceilings) compute for one position: cluster_longs (open longs of its cluster, itself included), cluster_cap_drift (the cluster sum above its cap with no new entry), the tuple of manage_vocab.ClusterMember (:847; key, remaining_r, contribution > 0) and, only with auto_reduce, the share fed to the existing manage_eval.cluster_reduce_plan (:593), giving ManageFacts.cluster_reduce. Never re-implement a P4 metric or limit: call/import the P4 functions; a missing or unknown cluster yields an explicit no-fact result, never zero exposure. Do NOT edit manage_eval.py, manage_vocab.py or any risk_*.py; if the P4 values lack something PM-7 needs, stop and report exactly what. Tests in a NEW file tests/unit/position/test_cluster_binding.py: goldens (two longs in one cluster with BTC SHOCK_DOWN -> the long at >= +1R gets break-even via decide_manage with the derived facts, the other unchanged; cap drift -> review request + break-even only; auto_reduce false -> no REDUCE; auto_reduce true -> worst remaining R per unit of contribution first, until under the cap), and property PP-9 with hypothesis (follow the profile/deadline conventions of tests/unit/position/test_position_properties.py): after any decide_manage action built from the derived facts every P4 limit read from BookMetrics still holds, metamorphic under added correlated exposure (more exposure never produces a risk-increasing action). Every control gets a mutant that turns it RED. Build BookMetrics through its real constructor/builder with fixtures qualified against the real validators. Base sha a578b26f43f85c1ea1e686e65c249309f73fe967.",
+    "plan_reference": ".cache/p10-design/PLAN.md OP15 PM-7 (read P4 BookMetrics on POSITION_UPDATED and each 1h close; cluster drift; manage.cluster.auto_reduce default false, Q7) and property PP-9; manage_eval.py:16 (P4 BookMetrics not bound)",
+    "branch_name": "claude/p11-cluster-binding-r1c",
+    "owned_files": [],
+    "new_files": [
+     "src/trader_domain/manage_cluster.py",
+     "tests/unit/position/test_cluster_binding.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/position/test_cluster_binding.py",
+     "tests/unit/position",
+     "tests/architecture/test_plans_static.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/risk_book.py:1102 BookMetrics and its builder, Exposure, InstrumentUse, CoinUse",
+     "P4 cluster cap definition in src/trader_domain/risk_*.py",
+     "src/trader_domain/manage_vocab.py:507 ClusterPolicy, :705 ManageFacts, :847 ClusterMember",
+     "src/trader_domain/manage_eval.py:593 cluster_reduce_plan, :894 _cluster_rules",
+     "tests/unit/position/test_position_properties.py",
+     "tests/unit/position/support.py"
+    ]
+   },
+   {
+    "title": "OP16 exit-scenario goldens and mutants through PositionManager's ports",
+    "goal": "Cover the OP16 test list that the saved runtime does not yet prove, at the level buildable now: PositionManager (src/trader/positions/manager.py) driven through its real Protocol ports with the in-memory journal/execution/risk fakes already defined in tests/unit/position/test_manager_runtime.py (import them; do not edit that file). NEW file tests/unit/position/test_manager_scenarios.py with one golden per item, each asserting the journalled ManagementRecord and the exact ManagementRequest sent (action, reduce-only, state_ver, quantity, stop): (1) funding window over 1h, 4h and 8h intervals (discrete FundingFacts: CLOSE at F >= phi_hard x R_usd inside [T_f - tau_f, T_f), HOLD outside, receiving side never closes); (2) TradFi pre-close before a session close preceding NO_TRADING, weekend_hold false/true, and the delivery-day close at the expiry deadline; (3) BTC SHOCK_DOWN with >= 2 cluster longs: break-even only for the long at >= +1R, never a widening; (4) cluster drift gives a review request and break-even only, no REDUCE with auto_reduce false; (5) a DATA invalidation fires once and closes the FULL remaining quantity, a repeat event does not resubmit; (6) KS-01 inverse: a refusing/trip RiskGate answer for entries never blocks a REDUCE or CLOSE (check what the manager does with a non-ALLOW answer for a reduce-only intent, manager.py _submit :702 and _checked_answer :172; if a reduction CAN be blocked, that is a product defect: measure it, fix it in manager.py with a causal test, and report); (7) AI_NONE: with no review ever delivered, code exits (time stop, funding, invalidation) still dispatch; (8) a stale expected_state_ver is refused with no dispatch; (9) the additional exchange trailing order never replaces the fixed stop (both ids live, stop_after names the fixed stop); (10) Guard-owned availability (EMERGENCY/FROZEN/QUARANTINED/UNPROTECTED): no dispatch. Skip any item test_manager_runtime.py already proves with the same oracle (read its 38 tests first; no repeated checks) and say which. For each new golden show one mutant of the subject that turns it RED (OP16 mutation list: trail replaces the fixed stop; a loosening accepted; time stop on the host clock; funding sign inverted; acts during a Guard emergency; a review directive applied without merge), run as an in-test monkeypatch/probe, not by editing product code. No production clocks: use the manual ExchangeClock fake; async waits by Event or asyncio.sleep(0.001), never a spin. You may edit src/trader/positions/manager.py ONLY to fix a defect a new golden measures (state the measured cause). The SimExchange/real ExecEngine version of these goldens and the replace-gap campaign stay blocked (P5/OP11): do not fake them. Base sha a578b26f43f85c1ea1e686e65c249309f73fe967.",
+    "plan_reference": ".cache/p10-design/PLAN.md OP16 'Tests' and 'Mutations' lists and 'Must NOT: ADD; widen; touch manual positions; act while Guard owns the symbol'",
+    "branch_name": "claude/p11-exit-scenarios-r1d",
+    "owned_files": [
+     "src/trader/positions/manager.py"
+    ],
+    "new_files": [
+     "tests/unit/position/test_manager_scenarios.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/position/test_manager_scenarios.py",
+     "tests/unit/position/test_manager_runtime.py",
+     "tests/architecture/test_import_contracts.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/positions/manager.py (EventKind :70, ExecutionAvailability :85, ManagedTrade :211, ManagementEvent :256, ManagementRequest :291, ExecutionProgress :325, PositionManager :501-907)",
+     "tests/unit/position/test_manager_runtime.py (fakes and all 38 existing tests)",
+     "src/trader_domain/manage_eval.py funding_close_due :527, session_close_due :471, _cluster_rules :894, _invalidation_rule :864",
+     "src/trader_domain/risk_ports.py GateAnswer/RiskGate, risk_verdict.py VerdictDecision",
+     "tests/unit/position/support.py"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false,
+  "done": [
+   "Created and pushed origin/claude/p11-lane at a578b26f43f85c1ea1e686e65c249309f73fe967 (head of the saved PR28 branch origin/codex/p11-position-management; new branch, no force)",
+   "Measured the lane baseline on host: tests/unit/position 267 passed in 9.83 s with trader imported from inside the worktree",
+   "Verified the scout seed against source: OP15 L0 incl. continuous PM-6, PositionManager, ReviewDue and the trader.positions registration are all present on the lane head; LE ParamSpec is importable there (learn_adapt.py:44)",
+   "Measured the integration debt: lane is 4378 commits behind origin/main 8e709fbb4; trial merge conflicts only in docs/HANDOFF.md, pyproject.toml, tests/architecture/test_import_contracts.py, tests/architecture/test_tripwires.py",
+   "Confirmed the four round-1 slice file sets are disjoint, absent from other owners' open branches (open_branch_files.txt lists the Phase 11 files only under codex/p11-position-management) and that no claude/p11-*-r1* branch exists on origin"
+  ]
+ },
+ "build:p11:r1:p11-liq-binding-r1a": {
+  "branch": "claude/p11-liq-binding-r1a",
+  "head_sha": "0b5acc57b240c86a874273dca8dd3cc062a9ade9",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/manage_liquidation.py",
+   "tests/unit/position/test_liquidation_binding.py"
+  ],
+  "host_tests": "Windows host only (HOST evidence, lesson 80); import origin proven inside the worktree. tests/unit/position/test_liquidation_binding.py: \"37 passed in 6.06s\". tests/unit/position + tests/architecture/test_plans_static.py: \"1 failed, 445 passed in 74.74s\"; the one failure is tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures, PLN-5 \"TradeIntent constructed outside its exact homes\" at src/trader/positions/manager.py:166 and :470. That file belongs to the lane base a578b26f4 and is not in this commit's diff (the diff is the two new files only). I did not run that test on a pristine base checkout, so \"inherited\" rests on the finding naming only manager.py.",
+  "pregate": "PREGATE GREEN (static) on clean HEAD 0b5acc57b with --base a578b26f43f85c1ea1e686e65c249309f73fe967 (2 changed .py files). PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/position/test_liquidation_binding.py\"]. Focused Docker leg it prints was NOT run (no Docker in this task): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/position/test_liquidation_binding.py. That leg will hit the inherited PLN-5 failure in tests/architecture until manager.py is fixed on the lane.",
+  "summary": "PM-1's liquidation facts are now bound to P4's function in a new L0 module, src/trader_domain/manage_liquidation.py, with the recompute after funding; manage_eval.py and manage_vocab.py are untouched. Committed and pushed; no PR opened.\n\n- **Price:** `liquidation_reading(MarginInputs)` calls `risk_money.liquidation_price` with `cross=None` (isolated only) and passes its price through unchanged. NONE, IMMEDIATE and CALC_FAILURE give `facts=None`, with the P4 estimate kept in the reading; no price is ever invented.\n- **Buffer:** `liquidation_buffer` returns B x |P_e - S_0| as an exact Decimal, using the stop fixed at entry. This is P4's futures rule, \"B stop distances beyond the stop\": `risk_ceilings.fence_leverage` (`buffer_beyond_stop`) and the first term of `risk_sizing.liquidation_requirement`, the same B as `risk_cash.margin_buffer_ok`. The caller passes P4's B, which is max(`risk.limits.min_liq_buffer_ratio`, guard ceiling `LIQ_BUFFER_MULT`); the module requires B > 1, matching `BufferRatio`.\n- **Recompute after funding (M10-43):** `liquidation_after_funding(inputs, wallet_delta=...)` recomputes the facts from the changed isolated wallet, and `with_liquidation(facts, reading)` puts them into `ManageFacts` for the next `decide_manage`. The wallet delta is a caller-supplied measured input; zero is valid.\n\nTests (tests/unit/position/test_liquidation_binding.py, 37 cases):\n- Hand goldens, long and short, checked against a Fraction oracle local to the test file (I did not edit oracle.py); restore levels checked against `oracle.restore`.\n- A tier-2 price, and the exact-buffer boundary (holds at exactly 6.00, tightens one tick inside).\n- PM-1 with this buffer agrees with `margin_buffer_ok` across a price grid; a buffer without B disagrees.\n- A recorder replacing the P4 function shows the facts are exactly its answer.\n- Funding payments that move the liquidation price inside the buffer produce TIGHTEN_STOP (98.03 long, 101.92 short) or CLOSE.\n- The M10-43 control: the same check run on a variant that skips the recompute raises AssertionError.\n\nAll numbers are synthetic. ruff, ruff format and mypy are clean on both files.",
+  "blockers": [
+   "Inherited RED on the lane base, not from this slice: tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures fails with PLN-5 at src/trader/positions/manager.py:166 and :470 (TradeIntent constructed outside its exact homes). The file is outside this slice; its owner must fix it or add the home in tests/architecture/rules/plans_static.py. The focused tests/architecture leg stays RED until then.",
+   "OPEN, no saved answer: whether a venue debits funding from the isolated margin. .cache/p10-design/PLAN.md (correction F18, lines 2533-2538) says STILL UNVERIFIED and keeps the conservative case; line 2429 stays open until P5 reads positionRisk isolatedWallet just before and after a funding time. The module therefore takes wallet_delta from the caller and derives nothing from a rate.",
+   "PM-1 gap, reported rather than changed (manage_eval.py was off-limits): decide_manage has no input for an IMMEDIATE estimate (under maintenance at every price). The reading gives facts=None and exposes LiquidationReading.immediate, so PM-1 only holds with LIQUIDATION_UNKNOWN. The wiring slice (OP16 / manager) must act on that status itself, or PM-1 needs an owner-approved change. NONE (never liquidated) also shows as LIQUIDATION_UNKNOWN, which is harmless but imprecise.",
+   "Follow-up needing a shared edit I did not make: src/trader_domain/manage_liquidation.py is not in L0_PLAN_FILES (tests/architecture/rules/plans_static.py), so the PLN L0 rules do not scan it yet.",
+   "Not wired: no runtime caller builds MarginInputs yet (bracket table, isolated wallet, B from limits and guard ceiling, the funding-settlement trigger). That belongs to the manager/OP16 slice. Venue rows (Bybit, OKX, Kraken) use the same wallet argument, but only BINANCE_USDM has goldens here."
+  ]
+ },
+ "build:p11:r1:p11-manage-params-r1b": {
+  "branch": "claude/p11-manage-params-r1b",
+  "head_sha": "bf805af05",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/manage_params.py",
+   "tests/unit/position/test_manage_params.py"
+  ],
+  "host_tests": "HOST (Windows) evidence only; import origin proven inside the worktree. tests/unit/position/test_manage_params.py alone: \"37 passed in 5.27s\". The four named paths together (test_manage_params.py, test_manage_vocab.py, tests/unit/learn/test_adapt.py, tests/architecture/test_plans_static.py): \"1 failed, 261 passed in 75.46s (0:01:15)\". The failure is tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures: \"src/trader/positions/manager.py:166 [PLN-5] TradeIntent constructed outside its exact homes\" and the same at :470. Both findings are in src/trader/positions/manager.py, which this branch does not change (diff against the base is only the two new files); I did not rerun that test on the bare base. ruff check, ruff format and mypy on the two new files: clean.",
+  "pregate": "PREGATE GREEN (static) on clean committed HEAD bf805af05, --base a578b26f43f85c1ea1e686e65c249309f73fe967, 2 changed files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/position/test_manage_params.py\"]. Focused Docker leg it printed, NOT run (no Docker in this task): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/position/test_manage_params.py. That leg will hit the PLN-5 RED in tests/architecture described under host_tests.",
+  "summary": "The slice is only partly as specified: 5 of the 11 numeric tunables have a ParamSpec; the other 6 are fixed at their plan defaults because neither the plan nor a manage_vocab validator gives them a closed range.\n\nNew L0 module src/trader_domain/manage_params.py puts each of the fourteen OP16 manage.* keys in exactly one of three closed tables:\n\n- MANAGE_PARAM_SPECS (5 ParamSpecs, sorted by name; default; lo..hi; grid step; direction when raised):\n  - manage.be_r: 1.0; 1.0..2.0; step 0.1; LOOSEN\n  - manage.funding.tau_s: 600; 300..1800; step 60; TIGHTEN\n  - manage.time.soft_rho: 0.5; 0.05..1; step 0.05; LOOSEN\n  - manage.trail.activate_r: 1.5; 1.5..3.0; step 0.1; LOOSEN\n  - manage.trail.m: 3; 2..4; step 0.5; LOOSEN\n- MANAGE_FIXED_NUMBERS (6, no ParamSpec): trail.min_step_atr 0.25, trail.min_interval_s 60, time.soft_mu 0.5, funding.phi_hard 0.25, funding.phi 0.10, tradfi.pre_close_s 900.\n- MANAGE_FIXED_FLAGS (3): tradfi.weekend_hold false, cluster.auto_reduce false (HUMAN/Q7), btc_shock_be true.\n\nWhere the spec fields come from (also recorded per key in MANAGE_SPEC_SOURCES):\n\n- Ranges are read from the manage_vocab constants. For be_r and trail.activate_r the validator follows P4 AMENDMENT 6, so they are 1.0..2.0 and 1.5..3.0, not the plan's 0.5..2.0 and 1.0..3.0 that the slice text quotes. soft_rho has no plan range; I used the validator's domain (0, 1] on its grid.\n- Direction is plan text only for be_r. The other four are derived from the manage_eval formulas and pinned by tests that run those formulas at lo and hi.\n- grid_step has no source text anywhere; the five steps are my engineering choice.\n- frequency_proxy is false for all five, on the reasoning that management keys do not change entry frequency.\n\nBuilders: checked_values, default_values, break_even_spec, trail_spec, time_stop_spec (hard_hold_ns and expiry_close_ns stay per-trade arguments), funding_policy, and session_policy (takes no values because both its keys are fixed). They refuse a value off its grid or out of range, and a key set that is not exactly the five declared keys in sorted order.\n\ntests/unit/position/test_manage_params.py (37 tests): each control is a function run on the real table and on mutants that must report a problem. Covered: the pinned key list and its three-way split, defaults against the plan table, defaults building the same policies as tests/unit/position/support.py make_profile(), lo/hi against the real validators (boundary accepted, just outside refused), measured directions with each one flipped, and off-grid, out-of-range, missing, extra, repeated and misordered values.\n\nThe commit trailer is \"Co-Authored-By: Claude Fable 5.2\", per the session's attribution instruction, not the Opus 5.5 line in the task text. No PR was opened, claude/p11-lane was not touched, and learn_adapt.py, manage_vocab.py, manage_eval.py and keys.py were not edited.",
+  "blockers": [
+   "Six numeric OP16 keys have NO ParamSpec (trail.min_step_atr, trail.min_interval_s, time.soft_mu, funding.phi_hard, funding.phi, tradfi.pre_close_s). The plan gives no range and the validators have no upper bound (soft_mu >= 0, 0 < phi <= phi_hard, pre_close_s >= 0). The two trail limits have no policy field at all: manage_eval.TRAIL_STEP_ATR_SHARE is a constant and the interval is the manager's stop_interval_ns argument. The rules designer must state ranges, and for the trail limits a policy field is needed, before they can become tunable.",
+   "Four directions are not plan text and need the rules designer's confirmation: trail.activate_r LOOSEN, trail.m LOOSEN, time.soft_rho LOOSEN, funding.tau_s TIGHTEN. They are derived from the manage_eval formulas and test-pinned.",
+   "All five grid steps (0.1, 60, 0.05, 0.1, 0.5) and frequency_proxy=false are my declarations with no source text; they need confirmation.",
+   "Settings registration of the manage.* keys in src/trader/config/keys.py is not done: it is a shared file and was out of scope by instruction.",
+   "The new module is not in L0_PLAN_FILES in tests/architecture/rules/plans_static.py, so the PLN L0 scans do not cover it. Adding it means editing a shared architecture rules file plus its pins; I left that for the lane owner.",
+   "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures is RED on host: PLN-5 at src/trader/positions/manager.py:166 and :470, a file this slice does not touch. The printed focused leg includes tests/architecture and will show the same RED until the manager.py owner fixes it or TRADE_INTENT_HOMES is amended.",
+   "src/trader_domain/manage_vocab.py and learn_adapt.py, which this module imports but does not edit, are changed on the open branch codex/p11-position-management (learn_adapt.py also on claude/le1-le2). If those branches move the vocab bounds or ParamSpec, this module's tests will show it at merge."
+  ]
+ },
+ "build:p11:r1:p11-cluster-binding-r1c": {
+  "branch": "claude/p11-cluster-binding-r1c",
+  "head_sha": "6f89a643e7a9e758c827e3da3b37c5320ce3d569",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/manage_cluster.py",
+   "tests/unit/position/test_cluster_binding.py"
+  ],
+  "host_tests": "Windows HOST evidence only (import origin proven inside the worktree: ...\\wf_56aceace-d02-4\\src\\trader\\__init__.py).\n1) tests/unit/position/test_cluster_binding.py: \"21 passed in 23.06s\".\n2) tests/unit/position + tests/architecture/test_plans_static.py: \"1 failed, 429 passed in 186.93s (0:03:06)\". The failure is tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures: \"[PLN-5] TradeIntent constructed outside its exact homes\" at src/trader/positions/manager.py:166 and :470. That file belongs to the lane base a578b26f4 and is not touched by this commit (diff vs base = only the two new files).\n3) Extra, not requested: whole tests/architecture on the host: \"6 failed, 1113 passed, 130 errors in 702.53s\". None of the output names manage_cluster (grep count 0). The failures name trader.labdata, trader.positions, archive_paths.py VEN-1 and market_render_observe.py; the errors are host-only (ModuleNotFoundError fcntl, WinError 5 on the pytest basetemp). I did not compare these against the base.\nMutation probe of manage_cluster.py (scratchpad script, not committed): 20 single mutants, 20 killed by the new test file (the first run left \"zero-risk row is a member\" alive; I added test_a_position_without_risk_is_a_long_but_no_member and it is now killed).",
+  "pregate": "PREGATE GREEN (static) on clean committed HEAD 6f89a643e with --base a578b26f43f85c1ea1e686e65c249309f73fe967. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/position/test_cluster_binding.py\"]. Docker focused leg it prints, NOT run (no Docker in this task): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/position/test_cluster_binding.py\nTwo earlier RED runs, both caused by my own mutation script rewriting the working copy of manage_cluster.py with CRLF (the committed blob was always LF): \"ruff format --check: 1 file would be reformatted\", then \"tree not clean: M src/trader_domain/manage_cluster.py\" (stale index stat after converting back to LF; content sha256 equal to HEAD). Fixed by restoring LF and refreshing the index; no source change.",
+  "summary": "The slice is built and pushed: `bind_cluster` in the new `src/trader_domain/manage_cluster.py` derives the three PM-7 fields of `ManageFacts` from real P4 values. The new test file passes on the host (21 passed) and the pre-gate is GREEN. The requested host paths still show 1 failure, in `test_plans_static.py`, pointing at `src/trader/positions/manager.py`, which is on the lane base and untouched here. `manage_eval.py`, `manage_vocab.py` and every `risk_*.py` are unchanged.\n\n**What `bind_cluster` reads**\n- **Cluster:** the `cluster` of the position's POSITION rows in `BookMetrics.exposures`.\n- **Use:** `BookMetrics.clusters[cluster]`, the P4 sum over every row of the cluster.\n- **Cap:** `RiskLimitSet.max_cluster_risk_fraction x BookMetrics.equity`. P4 has no function that returns this without a candidate, so the module repeats that one product; a test pins use and cap against the real `cap_headroom` LIMIT_CORRELATION row.\n- **Drift:** use strictly above the cap; a cluster exactly at its cap has not drifted.\n- **Longs:** open LONG positions of the cluster, this one included. Working entries, reservations and collateral count in the use but are not longs or members.\n- **Members:** positions of either side with risk above zero; contribution is the P4 risk of their rows.\n- **Reduction share:** from the existing `cluster_reduce_plan` on the excess, so it is `None` without `auto_reduce`.\n\n**Decisions I took that the slice did not spell out**\n- Remaining R is not in `BookMetrics`, so the caller passes it per member key. If a member's remaining R is missing, the whole reduction is withheld and the member is named in `unranked`; the drift still gives review and break-even.\n- Member keys are `<SEGMENT>:<SYMBOL>:<SIDE>`, so the two sides of a hedge-mode instrument are two positions.\n- `metrics=None` is accepted for the case where P4 could not form the book (for example a coin of no cluster). That, a position the scope does not hold, and a cluster without a sum each return an explicit `ClusterUnknown` with a reason; it has no way to become `ManageFacts`.\n\n**Tests**\n- Goldens run on real P4 books (`RiskInputs` -> `book_exposures` -> `book_metrics`, registry limits, cap 100 USD). They cover every case the slice named, plus exactly-at-cap, a working entry, a zero-risk position and the unknown cases.\n- PP-9 (hypothesis, repo profile conventions) has two properties:\n  - After the decisions are applied and P4 recomputes the book, no cap row of `cap_headroom` uses more than before, and with `auto_reduce` every cluster is within its cap.\n  - One more correlated long never loosens a decision: no entry, a stop at least as tight, a cover at most as large.\n- The signed net cap is asserted by its two sides rather than `|net|`: closing one leg of a hedge can raise `|net|` by P4's own definition.\n\nThe commit trailer is \"Claude Fable 5.2\", following the session attribution and the relayed user request, not the \"Opus 5.5\" in the task text.",
+  "blockers": [
+   "The requested host path tests/architecture/test_plans_static.py is RED on the lane base, not from this slice: test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures reports PLN-5 at src/trader/positions/manager.py:166 and :470. Fixing it is outside this slice (manager.py or the shared tests/architecture/rules/plans_static.py homes).",
+   "src/trader_domain/manage_cluster.py is not listed in L0_PLAN_FILES of tests/architecture/rules/plans_static.py (shared file, forbidden to edit here), so the PLN L0 guards scoped to that list do not cover the new module until the lane owner adds it.",
+   "P4 has no candidate-free function for the cluster cap; the module repeats the one product max_cluster_risk_fraction x equity from cap_headroom. If the rule 'never re-implement a P4 limit' must hold literally, a small public helper in risk_book.py is needed (a risk_*.py edit, forbidden in this slice).",
+   "The Docker focused leg printed by the pre-gate (tests/architecture + tests/unit/position/test_cluster_binding.py, leg A with receipt) and the router legs were not run; all evidence is Windows HOST only."
+  ]
+ },
+ "build:p11:r1:p11-exit-scenarios-r1d": {
+  "branch": "claude/p11-exit-scenarios-r1d",
+  "head_sha": "81f59e34073b57580c86859fea9eac0ca504df3a",
+  "pushed": true,
+  "files_changed": [
+   "tests/unit/position/test_manager_scenarios.py"
+  ],
+  "host_tests": "HOST (Windows) evidence only. Import origin proven inside the worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_56aceace-d02-5\\src\\trader\\__init__.py).\n(a) tests/unit/position/test_manager_scenarios.py alone: \"24 passed in 8.41s\".\n(b) The three required paths together (test_manager_scenarios.py, test_manager_runtime.py, tests/architecture/test_import_contracts.py): \"3 failed, 319 passed in 2944.57s (0:49:04)\".\nThe 3 failures are all in tests/architecture/test_import_contracts.py and are the SAME 3 on the base tree a578b26f4 with my file removed (\"3 failed in 23.26s\"): test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service (AssertionError: trader.labdata), test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier (AssertionError: trader.labdata), test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror (b'import trader.store\\r\\n' == b'import trader.store\\n', a CRLF comparison on Windows).\nDeviation from rule 6, with its measured cause: the venv python gets \"PermissionError [WinError 5] Access is denied\" on any mkdir/file create under the scratchpad and %TEMP% (C:/Python314/python.exe can write there, but the architecture tests need the venv's lint-imports and fail with FileNotFoundError under the base interpreter: 99 failed). So run (b) used --basetemp=.cache/bt-p11-r1d-8 inside the worktree (git-ignored by .gitignore:9, deleted afterwards, never staged). ruff check, ruff format and mypy on the new file: clean.",
+  "pregate": "GREEN (static) on clean committed HEAD 81f59e340, base a578b26f43f85c1ea1e686e65c249309f73fe967, 1 changed file. PREGATE-AFFECTED [\"tests/unit/position/test_manager_scenarios.py\"]. Focused leg it prints, NOT run (no Docker): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/unit/position/test_manager_scenarios.py",
+  "summary": "New file tests/unit/position/test_manager_scenarios.py: 12 goldens driven through PositionManager's real ports with the fakes imported from test_manager_runtime.py (not edited) and the manual exchange clock, plus 12 in-test mutants (monkeypatch only). Each golden asserts the journalled ManagementRecord and the exact ManagementRequest; I probed every mutant and each turns its golden RED at a meaningful assertion. src/trader/positions/manager.py is unchanged.\n\nGoldens and their mutants:\n1. Funding window over 1h/4h/8h: CLOSE at F >= phi_hard x R_usd at both window edges, HOLD just outside, HOLD below phi, receiving side never closes, and the phi rule closes only for 4h/8h. Mutant: funding sign inverted.\n2. TradFi pre-close (lead, weekend_hold false/true, no session) and delivery-day close at the expiry deadline, with a no-expiry control. Mutant: evaluation time on a host clock 10h ahead (both goldens).\n3. BTC SHOCK_DOWN with >= 2 longs: break-even 100.27 only at +1R; nothing with 1 long, below 1R or no shock; no move when the confirmed stop (101.50) is already above break-even. Mutant: a loosening accepted. The short-side case is not covered (no short fixture built).\n4. Cluster drift: PORTFOLIO_RISK review request, AUTO_REDUCE_OFF note, break-even only, no REDUCE. Mutant: automatic reduction forced on.\n5. DATA invalidation after a partial fill closes the full remaining 7 at state_ver 1, once; repeats and a post-close event do not resubmit. Mutant: pending close forgotten.\n6. KS-01 inverse: a trip-engaged gate double (using the real risk_evaluate.classify_effect) refuses the entry with RISK.KILL_SWITCH_ACTIVE while CLOSE and REDUCE dispatch. Mutant: reductions classed risk-increasing (manager raises \"bind this reducing intent\", nothing dispatched).\n   KS-01 finding, no defect: classify_effect classes CLOSE/REDUCE as RISK_REDUCING by action alone, and the real gate rejects a reduction only with RISK.REDUCE_ONLY_REQUIRED (no valid position). A trip therefore cannot block a reduction. _submit journals that one refusal as terminal without dispatch, and the next event prepares a fresh close with a new intent id; a second golden pins this. Mutant: refused close kept in flight.\n7. AI_NONE: soft time stop (with a one-nanosecond-earlier HOLD control), funding and invalidation all dispatch with review NONE and no review ever delivered. Mutant: exit waits for a review.\n9. Trail placed first: the decision's stop_after and the trail request both name the fixed stop 98, confirmation leaves the stop at 98, a later break-even is a separate id and the trail is not re-placed. Mutant: trail confirmation replaces the fixed stop.\n10. Recovery path only: a proven NOT_SENT request is not retried while availability is EMERGENCY, and is retried once with the same id after Guard hands back. Mutant: acts during a Guard emergency.\nExtra (Must NOT widen): a review's widening to 97 is refused by the merge (NOT_TIGHTER), no dispatch. Mutant: review applied without merge.\n\nSkipped as already proven with the same oracle in test_manager_runtime.py: item 8, stale expected_state_ver refused with no dispatch (test_only_shorter_deadline_and_event_current_version_are_accepted); item 10's event path, Guard-owned availability has no dispatch (test_guard_owned_symbol_has_no_manager_dispatch, test_protection_failure_stands_down_for_guard_even_if_event_says_active).\n\nNot done, as instructed: SimExchange/real ExecEngine versions and the replace-gap campaign (blocked on P5/OP11). The commit trailer is Co-Authored-By: Claude Fable 5.2, per the session's attribution instruction, not the Opus 5.5 line in the task text. No pull request opened; claude/p11-lane untouched.",
+  "blockers": [
+   "Inherited, not from this slice: 3 tests in tests/architecture/test_import_contracts.py fail on the lane base a578b26f4 on this Windows host (two name trader.labdata as missing from the Phase 5 and Phase 10 frontier contracts; one is a CRLF byte comparison). The file is outside this slice's owned files, so I did not touch it. The two trader.labdata failures look like a real lane-base gap for whoever owns the labdata contracts; the CRLF one may be Windows-only and needs the Linux leg to confirm.",
+   "Environment: the venv python cannot create files or directories under the session scratchpad or %TEMP% (WinError 5), so rule 6's --basetemp path fails for any test using tmp_path; I used a git-ignored basetemp inside the worktree and deleted it. The laptop was heavily loaded (the architecture file took 49 minutes).",
+   "The pre-gate's focused Docker leg A for tests/unit/position/test_manager_scenarios.py has not been run (no Docker allowed here); Linux and arm64 evidence for this file is still owed."
+  ]
+ },
+ "review:p11:r1:p11-liq-binding-r1a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/rules/plans_static.py (L0_PLAN_FILES) / src/trader_domain/manage_liquidation.py",
+    "issue": "The new L0 module is not in the L0_PLAN_FILES census (manage_vocab and manage_eval are), so the PLN-1/2/3 guards (forbidden imports, host clock, float) do not apply to it; its docstring claim 'No I/O, no clock, no float' is unenforced. I ran scan_plans_static on the current source under an L0 label: zero findings today. The slice was not allowed to edit this shared file, and the author summary does not mention the gap.",
+    "fix": "The lane coordinator adds \"manage_liquidation\" to L0_PLAN_FILES (and to the 'retained' set in test_actual_present_l0_sources_are_part_of_the_declared_scan) in the integration commit, with the shared-infrastructure HANDOFF notice."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/test_plans_static.py",
+    "issue": "One of the slice's named host test paths is RED at this head: 1 failed, 445 passed. test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures reports PLN-5 'TradeIntent constructed outside its exact homes' at src/trader/positions/manager.py:166 and :470. That file and tests/architecture are untouched by this diff (git diff base..HEAD on them is empty), so the RED is inherited from base a578b26f4, not caused by this slice. The author summary reports only ruff/format/mypy and does not mention it.",
+    "fix": "The owner of src/trader/positions/manager.py repairs or registers the PLN-5 home on its own branch; this slice's merge record must state the inherited RED rather than a GREEN architecture leg."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_liquidation.py:165-169, 238-241; tests/unit/position/test_liquidation_binding.py:311-326",
+    "issue": "An IMMEDIATE estimate (under maintenance at every price) is turned by with_liquidation into liquidation=None, and decide_manage then HOLDS with LIQUIDATION_UNKNOWN; the test pins that hold. Only the docstring and the .immediate property tell the caller to act. NONE (never liquidated) also gets the 'unknown' note. Practically hard to reach on the isolated Binance rows (needs wallet <= -notional), but it is a PM-1 input gap that the task asked to be reported, and the summary does not list it as open.",
+    "fix": "Record it as an open item for the PM-1 / OP16 owner (decide_manage has no input for IMMEDIATE); optionally make with_liquidation refuse an IMMEDIATE reading so a caller cannot silently turn it into a hold."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_liquidation.py:110-133",
+    "issue": "MarginInputs uses one entry_price for both P4's liquidation call (the position's average entry) and the buffer distance d_stop, and nothing ties entry_price/entry_stop to ExitProfile.entry_price/stop, which manage_eval.risk_distance uses for R. If the venue average entry differs from the profile entry, the buffer is no longer B x R. Every test uses the same ENTRY for both.",
+    "fix": "Add a constructor from ExitProfile (or a check in with_liquidation's caller contract) so d_stop is the profile's |P_e - S_0|, and add one test where the position entry differs from the profile entry."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_liquidation.py:206-215, 87-106",
+    "issue": "after_funding and liquidation_buffer document only ValueError, but the Inexact-trapping context raises decimal.Inexact (an ArithmeticError) for finite Decimals with extreme exponents. Measured: after_funding(wallet 100, wallet_delta=Decimal('1E-400')) raises decimal.Inexact. No test covers it.",
+    "fix": "Bound the digits/exponent of the wallet and the delta (as P4 does) or convert the trap into the documented ValueError, with a refusal test."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_liquidation_binding.py:408-421",
+    "issue": "The M10-43 control uses a bare pytest.raises(AssertionError), so it would also pass if the helper failed at a different assertion (for example the 'before holds' precondition). I confirmed by a real product mutant (reading computed from the pre-settlement inputs) that the positive tests go RED (5 failed), so the mutation is killed; the control is only loosely bound to its cause.",
+    "fix": "Assert the cause: match the stale facts (LiquidationFacts price 90.91 / 108.91) in the AssertionError, or assert directly that the stale variant's reading equals the pre-settlement reading and its decision is a hold."
+   }
+  ],
+  "tests_rerun": "Head 0b5acc57b240c86a874273dca8dd3cc062a9ade9 (as expected); diff is exactly the 2 new files; worktree clean after review. Import origin proven: trader and trader_domain.manage_liquidation both load from the review worktree. pytest tests/unit/position/test_liquidation_binding.py tests/unit/position tests/architecture/test_plans_static.py: 1 failed, 445 passed; the failure is test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures (PLN-5 in src/trader/positions/manager.py:166,470, a file not in this diff: inherited from base). The 37 new tests pass. Pre-gate with --base a578b26f4: PREGATE GREEN (static), affected set tests/architecture + the new test file. Product mutants run by me against the new test file (file restored after): stale reading after funding (M10-43) KILLED 5; buffer without B KILLED 16; wallet delta subtracted KILLED 5; delta ignored KILLED 5; stale facts kept when no price KILLED 3; ratio <= changed to < KILLED 1; abs() distance KILLED 1; wallet unchecked KILLED 1; reading price check removed KILLED 1; immediate property widened KILLED 2; buffer check removed from MarginInputs KILLED 6. Contracts checked from source: risk_money.liquidation_price signature and statuses, risk_cash.margin_buffer_ok (B+1 stop distances from entry), risk_ceilings.fence_leverage, risk_sizing.liquidation_requirement, risk_limits.BufferRatio (>1), risk_evaluate B = max(limit, LIQ_BUFFER_MULT), manage_eval._liquidation_rule / stop_beyond_liquidation, manage_vocab.LiquidationFacts; the buffer B x |P_e - S_0| is equivalent to margin_buffer_ok at the entry price. Plan .cache/p10-design/PLAN.md OP15 and lines 2429, 2530-2537 confirm the funding-from-isolated-margin question stays open and the conservative case is kept. No Docker, router or network used."
+ },
+ "review:p11:r1:p11-manage-params-r1b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/manage_params.py",
+    "issue": "The invented grid steps were not checked against the real LE2 consumer. learn_adapt.py:559-560 refuses a parameter change when delta > one grid step OR delta > |old|/5. Measured on the real MANAGE_PARAM_SPECS: for manage.trail.m (step 0.5) the point 2.0 has step 0.5 > 0.4, and for manage.time.soft_rho (step 0.05) the points 0.05, 0.10, 0.15, 0.20 have step > 20 percent. Consequences: trail.m = 2.0 (the declared lo) and soft_rho = 0.20 are reachable by a TIGHTEN step (2.5 -> 2.0, 0.25 -> 0.20) but no change can ever leave them, and soft_rho 0.05..0.15 (including the declared lo) is unreachable through LE2. So lo of two of the five specs is not a usable bound, and the test file never runs the real LE2 change path on these specs (lesson 5/20: read the actual consumer). grid_step is also the one field the author admits has no source text.",
+    "fix": "Qualify each spec against the real apply path: add a control that, for every grid point of every spec, checks grid_step <= |point|/5 (or runs the real parameter-change function of learn_adapt on a RuleVersion built from default_values()) and shows a mutant RED. Then either choose steps/bounds that satisfy it (e.g. trail.m step 0.25 gives 0.25 <= 0.4 at 2.0; soft_rho needs lo >= 5 x step, e.g. lo 0.25 with step 0.05) or leave those specs out and report that the rules designer must state the grid. Do not keep a declared lo that LE2 can never reach or leave."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_params.py",
+    "issue": "OP16 says the tunables are ParamSpecs, but 6 of the 11 numeric keys (trail.min_step_atr, trail.min_interval_s, time.soft_mu, funding.phi_hard, funding.phi, tradfi.pre_close_s) are fixed constants. The slice text allowed leaving them out when no range exists and the author reported it, so this is not a defect of the commit, but OP15 'parameters are ParamSpecs' is only 5/11 bound. soft_rho's lo = 0.05 is likewise a consequence of the invented step, not of a source range (validator domain is the open (0, 1]).",
+    "fix": "Record the open decision (ranges, steps and directions for the six keys and for soft_rho's lower bound) in HANDOFF/plan as a rules-designer item; do not count OP15 ParamSpec binding as complete."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_params.py",
+    "issue": "MANAGE_FIXED_NUMBERS['manage.trail.min_interval_s'] = 60 and MANAGE_FIXED_FLAGS['manage.btc_shock_be'] = True are tied to no consumer: PositionManager takes stop_interval_ns as a free argument (src/trader/positions/manager.py:515) and manage_eval.py:901 applies the BTC shock rule unconditionally. Only a table-vs-table test pins them; the module is imported by nothing but its own test. Also _whole() in funding_policy is unreachable (the tau_s grid is whole multiples of 60; my mutant replacing it with int(...)//2*2 survived all 37 tests, equivalent on the grid).",
+    "fix": "State in the module docstring that these two values are declarations not yet consumed, and bind them (interval -> stop_interval_ns, flag -> evaluator) in the slice that wires Settings; drop or directly test the _whole refusal (e.g. unit test of _whole with 600.5)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_manage_params.py",
+    "issue": "Direction controls measure each spec only at lo and hi in one scenario each (endpoints, one fixture); monotonicity between is argued from the formula, not tested. grid_step values are pinned only indirectly (off-grid parametrize cases), which is why a step mutant fails just one test. Acceptable, but thin for the field with no source.",
+    "fix": "Pin the five grid steps explicitly in one assertion and, optionally, check the protection measure is monotone over every grid point rather than the two ends."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/test_plans_static.py",
+    "issue": "Requested rerun: 1 failed, 261 passed. The failure is test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures, PLN-5 'TradeIntent constructed outside its exact homes' at src/trader/positions/manager.py:166 and :470. That file is not in this diff (diff is exactly the two new files), so the RED is inherited from base a578b26f4, as the commit message says; it is not caused by this slice but the lane cannot merge GREEN over it.",
+    "fix": "The owner of src/trader/positions/manager.py must fix or register the PLN-5 home on the base lane before this slice's focused leg (tests/architecture is in its pre-gate affected set) can be GREEN."
+   }
+  ],
+  "tests_rerun": "Worktree C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_56aceace-d02-7 at bf805af05 (detached, clean before and after; nothing committed or pushed). Import-origin proof: trader and trader_domain.manage_params both resolve inside the worktree. Requested pytest set (HOST Windows only): 1 failed, 261 passed in 95s; the failure is test_plans_static::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures (PLN-5 at src/trader/positions/manager.py:166, :470, a file outside this diff, inherited from base). tests/unit/position/test_manage_params.py alone: 37 passed. Pre-gate (--base a578b26f4): first run RED 'tree not clean' only because my own concurrent pytest had transient tmp dirs in the worktree; rerun alone: PREGATE GREEN (static), affected set [tests/architecture, tests/unit/position/test_manage_params.py]. ruff check, ruff format --check and mypy on the two files: clean. Source mutants of manage_params.py run through a PYTHONPATH overlay copy (origin printed as the overlay): 13 of 14 turned the test file RED (grid check removed 16 failed; set-instead-of-ordered keys 1; start_r constant 3; phi swapped 2; soft_mu 0: 2; tau step 30: 1; m step 0.25: 1; btc flag: 1; weekend_hold: 1; tau direction flipped: 1; model_validate removed: 1; rho step 0.1: 4; source table: 1); the 14th (lead_s int()//2*2 instead of _whole) survived as an equivalent mutant on the grid. Scope: diff a578b26f4..HEAD is exactly the two new files; learn_adapt.py, manage_vocab.py, manage_eval.py and keys.py untouched. No Docker, router, network or secrets used."
+ },
+ "fix:p11:r1:p11-manage-params-r1b": {
+  "branch": "claude/p11-manage-params-r1b",
+  "head_sha": "75c6f0b406a872d3aee6b18e4fe9b0f8b3d7020b",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/manage_params.py",
+   "tests/unit/position/test_manage_params.py"
+  ],
+  "host_tests": "Windows host only (HOST evidence, lesson 80); import origin proven inside the worktree. tests/unit/position/test_manage_params.py: 38 passed. The four slice paths together (test_manage_params.py, test_manage_vocab.py, tests/unit/learn/test_adapt.py, tests/architecture/test_plans_static.py), run before a final lint-only edit (zip -> itertools.pairwise in the new control): 262 passed, 1 failed. After that edit only test_manage_params.py (38 passed) and the failing node were rerun; the other three paths were not rerun on the final head. The failure is tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures: PLN-5 'TradeIntent constructed outside its exact homes' at src/trader/positions/manager.py:166 and :470. This branch does not change that file (branch diff against base a578b26f4 is only the two slice files), so it comes from the base; I did not run the test on the base itself. ruff check, ruff format --check and mypy are clean on both files.",
+  "pregate": "PREGATE GREEN (static) on clean committed head 75c6f0b40, base a578b26f43f85c1ea1e686e65c249309f73fe967, 2 changed .py files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/position/test_manage_params.py\"]. Focused Docker leg printed and NOT run: C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/position/test_manage_params.py",
+  "summary": "The MAJOR finding is correct and fixed; pushed fast-forward bf805af05 -> 75c6f0b40.\n\nMeasured cause: learn_adapt._param_version (reached through apply_change) refuses a change when delta > one grid step OR delta > |old|/5. A new control that runs the real apply_change reproduces the finding on the round-1 specs:\n- manage.trail.m at step 0.5: LE2 refuses 2 -> 2.5, so 2.0 could be reached but never left.\n- manage.time.soft_rho at 0.05..1 step 0.05: LE2 refuses 0.05<->0.1, 0.1<->0.15, 0.15<->0.2 and 0.2 -> 0.25.\n\nWhat changed:\n- **manage.trail.m** now steps by 0.25. That is the largest exact decimal step that is at most lo/5 = 0.4 and keeps 2, 3 and 4 on the grid.\n- **manage.time.soft_rho** is no longer a ParamSpec. Its validator domain (0, 1] is open at zero and the plan gives no range, so any lo would only follow from an invented step. It moves to MANAGE_FIXED_NUMBERS at the OP16 default 0.5 and is not tunable through LE2 until the rules designer states a range and grid. I chose this over the reviewer's other option (lo 0.25, step 0.05) because that lo has no source text.\n- **time_stop_spec** takes no values now; its signature is (*, hard_hold_ns, expiry_close_ns).\n- **MAX_STEP_SHARE_OF_LO = 5** is added and documented; the unused SpecSource.VALIDATOR is removed.\n- **New control** test_the_real_le2_change_path_reaches_and_leaves_every_grid_point: for every neighbouring pair of grid points of every spec, in both directions, it builds a RuleVersion carrying the management values and runs the real learn_adapt.apply_change. It also checks grid_step * 5 <= lo. Mutants that turn it RED: the old trail.m step, the old soft_rho spec, and an oversized step on be_r, funding.tau_s and trail.activate_r. Its LE2 fixtures are local to the test file because tests/unit/learn/test_adapt.py changes on other open branches.\n\nThe other three specs already satisfied the rule and are unchanged: be_r 0.1 <= 0.2, funding.tau_s 60 <= 60, trail.activate_r 0.1 <= 0.3.\n\nWork was done on a detached HEAD and pushed as HEAD:refs/heads/claude/p11-manage-params-r1b, because the local branch name is held by worktree wf_56aceace-d02-3. The commit trailer is Co-Authored-By: Claude Fable 5.2, following the session attribution rule and the user's request to move the agents to Fable, not the Opus 5.5 line in the computed task.",
+  "blockers": [
+   "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures is RED on host: PLN-5 at src/trader/positions/manager.py:166 and :470. The file is not changed by this branch and is outside this slice; its owner must fix it, and it will also be RED in the focused leg's tests/architecture.",
+   "manage.time.soft_rho is left out of the ParamSpecs: the rules designer must state its range and grid (LE2 needs grid_step <= lo/5) before it can be tunable.",
+   "Settings registration of the manage.* keys in src/trader/config/keys.py remains blocked on a shared file (unchanged from round 1).",
+   "The Docker focused leg printed by the pre-gate was not run (no Docker in this task)."
+  ]
+ },
+ "review:p11:r1:p11-exit-scenarios-r1d": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_manager_scenarios.py",
+    "issue": "Golden (6) KS-01 inverse: the 'trip' outcome is decided by the test's own _TripGate double, which approves reductions by construction; the real engine under an engaged kill switch is never run. Its mutant patches risk_evaluate.classify_effect (consumed by the double and by _exit_request), not PositionManager. What the golden really proves is that the manager's CLOSE/REDUCE intents are classed RISK_REDUCING by the real classifier and are dispatched on APPROVED. I verified the author's 'no defect' claim in source: risk_evaluate.evaluate (:992-997) rejects a reducing intent only with REDUCE_ONLY_REQUIRED and reads no trip state. The docstring is honest about this, so it is not a fake control, but it is weaker than the title suggests.",
+    "fix": "When the SimExchange/real-engine version is unblocked, drive this golden through risk_evaluate.evaluate (or the real RiskEngine) with a held position and an engaged trip, and add a manager-side mutant (for example _submit treating any reason code as a refusal). Until then, name the test for what it proves."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_manager_scenarios.py",
+    "issue": "Funding golden does not pin the phi_hard threshold itself. The only sub-phi_hard HOLD on the 1h interval uses rate 0.002 (F=2, phi_hard x R=5); a mutant lowering phi_hard to anything above 0.10 survives, and rate 0.005 would also close through the phi rule on 4h/8h.",
+    "fix": "Add a 1h-interval case just under phi_hard (for example rate 0.0049, F=4.9) asserting HOLD inside the window."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_manager_scenarios.py",
+    "issue": "Item (3) says break-even only for the long; no short-side case goes through the manager (author disclosed). The direction check in manage_eval._cluster_rules ('long = profile.side is LONG') is not exercised by this file; a mutant dropping it survives here.",
+    "fix": "Add a short ManagedTrade fixture (entry 100, stop 102, mark 98, shock, 2 longs) asserting no step, or cite the domain test in test_manage_eval.py that kills that mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_manager_scenarios.py",
+    "issue": "Review-widening mutant goes RED at 'decision.review is NOT_TIGHTER' (line 1053), a label the mutant itself writes as APPLIED; the no-dispatch assertions (_held, state.stop == 98) are never reached under the mutant, so they are not shown to bite. The other 11 mutants fail at meaningful dispatch/step/state assertions (probed with pytest.raises disabled).",
+    "fix": "Assert _held(record, runtime) and stop_after before the review-outcome label, or leave the label unchanged in the mutant so the RED comes from the dispatched 97 stop."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_manager_scenarios.py",
+    "issue": "Guard recovery golden (10) covers only EMERGENCY reached through PROTECTION_MISSING; FROZEN/QUARANTINED/UNPROTECTED on the recover() path are not parametrized. Product gate is a single 'availability is ACTIVE' check (manager.py:854), so the risk is low.",
+    "fix": "Parametrize the owned state over the four Guard availabilities delivered by the event."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_manager_scenarios.py",
+    "issue": "All mutant tests use a bare pytest.raises(AssertionError), which would also accept an AssertionError raised inside a fake (_Risk/_Execution carry their own asserts) or inside the mutant body (the unmerged mutant asserts profile.stop == 98). Today each one fails at the intended golden line, but the tests do not pin that.",
+    "fix": "Use match= on a distinctive assertion message, or inspect excinfo.traceback to require the failing frame to be the golden's scenario."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/test_import_contracts.py",
+    "issue": "Not caused by this diff (it adds one test file and touches nothing under src or pyproject): on this Windows host the required run gives 2 failed (trader.labdata missing from the phase 5 and phase 10 frontier contracts) and 99 setup errors (PermissionError WinError 5 on the basetemp). The author's commit message already records the two failures as inherited.",
+    "fix": "None in this slice; the owner of the labdata contract rows fixes them on main. Qualify the architecture leg on the Linux gate."
+   }
+  ],
+  "tests_rerun": "HEAD 81f59e34073b57580c86859fea9eac0ca504df3a, diff vs a578b26f = one new file (tests/unit/position/test_manager_scenarios.py, 1095 lines); manager.py unchanged; worktree clean. Import origin proven: trader.__file__ is inside the review worktree. tests/unit/position/test_manager_scenarios.py + test_manager_runtime.py: 82 passed (24 new: 12 goldens, 12 mutants). With tests/architecture/test_import_contracts.py added: 221 passed, 2 failed, 99 errors, all in the architecture file and unrelated to the diff (labdata frontier rows; WinError 5 on basetemp). Pre-gate (pregate.py --base a578b26f): PREGATE GREEN (static), affected set = the new file only. Mutant probe (pytest.raises disabled by a scratch script, no source edit): all 12 mutants go RED, 11 at AssertionErrors on dispatch count / steps / state inside the golden bodies, 1 at the manager's ValueError 'must bind this reducing intent'. No production clock, no busy spin, no asyncio.run inside an async scope. No Docker, router or network used; nothing committed or pushed."
+ },
+ "rereview:p11:r1:p11-manage-params-r1b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/test_plans_static.py",
+    "issue": "One of the lane's host test paths is RED on this head: test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures reports PLN-5 'TradeIntent constructed outside its exact homes' at src/trader/positions/manager.py:166 and :470. Both lines are already in base a578b26f4 and the slice does not touch that file, so the RED is inherited, not caused by this slice. The full tests/architecture run on the Windows host also shows 5 failed and 130 errors (trader.labdata and trader.positions package frontiers, VEN-1 in archive_paths.py, missing fcntl, basetemp PermissionError); none of them names manage_params.",
+    "fix": "No change in this slice. The owner of src/trader/positions/manager.py (or of the PLN-5 home list) repairs it on its own branch; the lane must not report this host path as GREEN, and the architecture leg needs its Linux run before merge."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_params.py",
+    "issue": "Only 4 of the 11 numeric OP16 keys are ParamSpecs. The other 7 (trail.min_step_atr, trail.min_interval_s, time.soft_rho, time.soft_mu, funding.phi_hard, funding.phi, tradfi.pre_close_s) sit in MANAGE_FIXED_NUMBERS, while the plan says 'tunables are ParamSpecs' and C-1 says every tunable value has one. The slice allowed leaving a spec out when the plan gives no range, and the module documents it, so this is a reported plan gap, not a defect. Also be_r and trail.activate_r use the validator ranges narrowed by P4 AMENDMENT 6 (1.0..2.0, 1.5..3.0) instead of the plan's 0.5..2.0 and 1.0..3.0, which is correct against the real contract.",
+    "fix": "Record in HANDOFF / the phase evidence that the 7 keys need a range and grid from the rules designer before OP15 C-1 can be called complete; also record the still-blocked Settings registration in src/trader/config/keys.py."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_params.py",
+    "issue": "grid_step values (0.1, 60, 0.1, 0.25) have no source text; the module says so. They are constrained only by the grid and the LE2 reachability rule (grid_step*5 <= lo), which the new control checks through the real apply_change. The directions of funding.tau_s, trail.activate_r and trail.m are derived from the evaluator, not stated by the plan.",
+    "fix": "Have the rules designer confirm the steps and the three derived directions in the integrated review; no code change needed now."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_params.py",
+    "issue": "checked_values uses ParamValue.model_validate, so a plain dict {'name': 'manage.be_r', 'value': Decimal(1)} is accepted as a value (measured). The test test_a_value_that_is_not_a_param_value_is_refused only covers a dict with a string value, so its name overstates what is refused. Also MANAGE_FIXED_NUMBERS['manage.trail.min_interval_s'] (60) is pinned to the plan table only; nothing ties it to the manager's stop_interval_ns.",
+    "fix": "Either refuse non-ParamValue inputs with an isinstance check and add the Decimal-valued dict case, or rename the test to what it proves. Bind min_interval_s to its consumer when the manager wiring slice lands."
+   }
+  ],
+  "tests_rerun": "Head 75c6f0b406a872d3aee6b18e4fe9b0f8b3d7020b, detached, tree clean after the runs; diff vs a578b26f4 is exactly the 2 new files. Import-origin proof: trader and trader_domain load from C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_56aceace-d02-10\\src. Requested 4 paths: 262 passed, 1 failed (tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures, PLN-5 at src/trader/positions/manager.py:166 and :470, lines present in base, file not in the diff). test_manage_params.py, test_manage_vocab.py and learn/test_adapt.py all passed. Pre-gate: PREGATE GREEN (static), affected set tests/architecture + tests/unit/position/test_manage_params.py. Full tests/architecture on the Windows host (the one PLN-5 test deselected): 1113 passed, 5 failed, 130 errors; inspected failures concern trader.labdata/trader.positions frontiers, VEN-1 archive_paths.py, missing fcntl and a basetemp PermissionError, and none mentions manage_params (grep count 0). Probe of the builders: NaN/Infinity/-0 refused, 1E+0 and 1.10 accepted as on-grid, a Decimal-valued dict accepted. No Docker, router or network used; nothing committed or pushed."
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "plan:p14:r1": {
+  "lane_head": "14a33ea0139ff8b4a16111559030986333b86222",
+  "phase_area": "Buildable now: src/trader_domain/learn_gate.py (new, L0 pure; PLAN 4.2 line 361) and new test files under tests/unit/learn/ (not the existing PR44 files that are also on codex/p11-position-management, e.g. support/worlds.py, test_seq.py, test_stats.py). Phase-owned but currently closed: src/trader/learn/adapt/**, src/trader/learn/memory/** (SCOPE-EMPTY in tests/architecture/rules/scope.py lines 1343-1358 refuses any module there until LE4's grant; scope.py is shared/forbidden), tables adapt_proposal/adapt_eval/pattern/memory_record/lesson/hypothesis/report (Store migrations, shared).",
+  "status_summary": "Round 1 setup done: origin/claude/p14-lane did not exist; created and pushed it at 14a33ea0139ff8b4a16111559030986333b86222 = origin/claude/le1-le2 (PR44, LE1/LE2 kernel, 22 files, 11 commits ahead of merge-base 449b605f0, still unmerged; origin/main a98aaf3d6 has only the placeholder src/trader/learn/__init__.py). No other change made. The seed's p14 entry was verified against source: (1) no LE10/LE11 code exists anywhere (0 hits for learn_gate or src/trader/learn/ in open_branch_files.txt); (2) the kernel contracts the slice needs exist on the lane head (learn_seq.EbEProcess.update/crossed/confidence_sequence, ELondBudget.next_level/next_threshold/advance, learn_stats.bounds/n_eff/design_effect/hac_factor/quantize, learn_adapt.ParamSpec.contains/EvidenceSnapshot/CellKey, learn_records.AutopsyPolicy); (3) tests/unit/learn/test_learn_static.py lines 1-4 already expect LE10's learn_gate to join the learn_*.py scan; (4) PLAN.md LE10 lines 1303-1344, 5.5-5.7 lines 486-590, keys lines 737-744, laws lines 760-812 match the seed. Honest status: Phase 14 is ~0% built. Only the pure L0 file learn_gate.py is buildable now; PLAN names it as ONE file, so under the one-writer-per-file rule only ONE slice can run this round (parts 2 and 3 are sequenced after it, same file / depend on its API). Everything in core (ProposalQueue, ChangeGate, ProbationMonitor, RollbackGuard, all of LE11) is blocked by the SCOPE-EMPTY grant (forbidden scope.py), LE4/LE5 (Phase 5 E17/E19, B17), LE9 (Phase 13), the Phase 12 backtester (PR28 frozen) and Phase 9 brain episodes. Nothing here is phase acceptance: no gate, router run, review or merge is part of this lane.",
+  "done": [
+   "Created and pushed origin/claude/p14-lane at 14a33ea0139ff8b4a16111559030986333b86222 (from origin/claude/le1-le2, PR44 LE1/LE2 kernel; no new commits)",
+   "Verified the seed scout's p14 entry against PLAN.md, ROADMAP rows 448-449, HANDOFF board row 'Phases 11-16 position and research runtime' (line 1756) and the lane head source"
+  ],
+  "remaining": [
+   {
+    "task": "LE10 L0 part 1: src/trader_domain/learn_gate.py with GatePolicy, PairedEpisode, paired_x, next_variants (+/-1 grid, step cap), robustness (PLAN 5.6, six checks), evaluate_study for S1 SHADOW (PLAN 5.5) + tests/unit/learn/test_learn_gate.py",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "none (slice r1a this round); acceptance later waits on PR44 merge and Phase 12/13 suppliers"
+   },
+   {
+    "task": "LE10 L0 part 2: S2 PAPER evaluator (>=50 paired trades, n_eff>=40, 2 days, one-sided 95% CS lower bound of d >= -0.05R with mean d>0, slippage <=1.5x model, frequency within +/-50%) and rollback_triggers pure decisions RB1/RB2/RB4/RB5/RB9/RB10 (PLAN 5.7), in the same learn_gate.py",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "sequenced after slice r1a: same file src/trader_domain/learn_gate.py (one writer per file); next round"
+   },
+   {
+    "task": "LE10 gate-scale Monte Carlo CC1/CC2/MT1/IND1 over evaluate_study (new test file using existing support/worlds.py primitives uniform/gaussian/clustered without editing it) and RB acceptance probabilities (P(rollback|worse 0.15R)>=0.95, P(false|better 0.10R)<=0.10)",
+    "state": "BLOCKED",
+    "blocked_by": "needs the learn_gate.py API of parts 1 and 2 on the lane (round 2/3); a paired-world generator inside tests/unit/learn/support/worlds.py is a shared file (also on codex/p11-position-management)"
+   },
+   {
+    "task": "LE10 extension of tests/unit/learn/test_learn_properties_adapt.py (PLAN 8: exactly three property files)",
+    "state": "BLOCKED",
+    "blocked_by": "LE6 creates that file; LE6 needs LE5 (Phase 5 E17)"
+   },
+   {
+    "task": "LE10 core src/trader/learn/adapt/ (ProposalQueue, ChangeGate, ProbationMonitor, RollbackGuard), tables adapt_proposal/adapt_eval, S0 replay-screen call into the Phase 12 backtester, cooldowns/global caps, quarantine by vector hash, RB3 crash mid-rollback, RB6/RB7/RB8",
+    "state": "BLOCKED",
+    "blocked_by": "SCOPE-EMPTY grant in tests/architecture/rules/scope.py (forbidden shared file; LE4 adds it); LE4 (needs P5 E19 + B17), LE5 AdaptBook/AdaptActivator (P5 E17), LE9 ShadowLedger (Phase 13), Phase 12 backtester (PR28 codex/p11-position-management frozen), Store migrations, P5 E19 kill infrastructure"
+   },
+   {
+    "task": "LE11 src/trader/learn/memory/ (autopsy_ai.py outcome-blind TRADE_REVIEWER passes, MemoryBook, PatternScanner V0-V5 with BH 0.10, ReportBuilder daily/weekly, lesson ladder), tables pattern/memory_record/lesson/hypothesis/report, brain pack sections (B2 amendment)",
+    "state": "BLOCKED",
+    "blocked_by": "LE4 and LE10 core (ROADMAP line 449); SCOPE-EMPTY grant (scope.py forbidden); Phase 9 brain TRADE_REVIEWER/RESEARCH_ANALYST episodes (PR31 codex/p9-ensemble open); brain_pack.py and Store migrations are shared files; PLAN places no LE11 code in L0, so a pure L0 split would be a plan departure needing a decision"
+   },
+   {
+    "task": "Phase 14 external-component obligations (DuckDB exports/QuantStats summaries, APScheduler only for a measured gap, Jesse point-in-time reference, TradingAgents/HKUDS lineage reference)",
+    "state": "BLOCKED",
+    "blocked_by": "measured outputs of LE4/LE9/LE10 core; HKUDS license verification (ROADMAP line 778); no network downloads in this lane"
+   },
+   {
+    "task": "Phase 14 acceptance: x86 gate and router legs, thorough exit, LE10 mutations (LM05/07/08/18/19/23 and named ones), integrated review, merges, phase-exit component checklist",
+    "state": "BLOCKED",
+    "blocked_by": "Phases 5/6 closed, PR44 merged, Phases 12 and 13 accepted, Docker/router runs and merges (not part of this lane)"
+   }
+  ],
+  "slices": [
+   {
+    "title": "LE10 learn_gate.py part 1: paired statistic, +/-1 grid variants, robustness checks, S1 SHADOW study verdict",
+    "goal": "Base: origin/claude/p14-lane 14a33ea0139ff8b4a16111559030986333b86222. Create the pure L0 module src/trader_domain/learn_gate.py (PLAN 4.2 line 361; LE10 Files lines 1307-1313) and its test file. Contents: (a) GatePolicy(LabModel): caller-owned required thresholds, no defaults, following learn_records.AutopsyPolicy: fdr_alpha, lambda_cap, clip_R, s1 min_obs/min_symbols/min_regimes/min_per_regime/min_days, step_rel_max, grid_steps, concentration_symbol/day, trim, max excluded share (0.30 as policy value), stress multiple as provenance, plus a policy hash. (b) PairedEpisode(LabModel): episode_ref, exchange at_ns, Symbol, RegimeBucket or 'UNKNOWN', cluster_id, r_variant, r_champion (0 when a side did not trade), optional exclusion reason (closed enum). (c) paired_x: d = clip(r_variant - r_champion, +/-clip_R), x = (d+clip_R)/(2 clip_R) in [0,1]. (d) next_variants(spec: ParamSpec, current): deterministic +/-1 grid values inside [lo,hi], each satisfying exactly the cap enforced by learn_adapt (delta <= grid step and <= |old|/5); off-grid current refused. (e) robustness: the six PLAN 5.6 checks as explicit per-check results (mean d>0 after trimming top 5% by |d|; symbol share <=20% and UTC-day share <=25% of sum max(d,0); half-window sign agreement; plateau from caller-supplied neighbour CS centres >=0; long/recent sign agreement; exclusions <=30%); a None/missing input never passes. (f) evaluate_study for S1: canonical order (at_ns, episode_ref); duplicate or unpaired episodes refused; excluded episodes never feed the e-process but are counted by reason; EbEProcess over x at the registration-time e-LOND level alpha_j from an ELondBudget (read next_level/next_threshold only, never advance); discovery = crossed(alpha=alpha_j); n_eff from learn_stats (n_eff/design_effect/hac_factor) >= min_obs; >=5 symbols; >=2 known regime buckets (UNKNOWN never counts) with >=20 each; >=3 UTC days (derived from at_ns by integer arithmetic, no datetime); variant's own LCB90 >= 0 via learn_stats.bounds; robustness all pass. Returns a frozen verdict with a closed StrEnum of refusal reasons defined in learn_gate.py (do NOT edit learn_vocab.py or any other existing file) and EvidenceSnapshot-compatible numbers (n, n_eff, log_e, alpha_j, j, CS bounds, sorted exclusion counts, window). No float/math/random/uuid/time/datetime (test_learn_static LRN-1/LRN-2 scans learn_*.py); Decimal under LEARN_CTX; class names must avoid Learn/LabCtl/Promo and trade verbs (scope.py LATER_PHASE_CLASSES line 234, SCOPE-TRADE). Deferred to round 2: S2, rollback_triggers, CC1/CC2/MT1/IND1. Tests (Fraction/Decimal oracles, never product helpers; every control has a mutant that turns it RED): next_variants goldens (interior, at lo, at hi, small |current| where the 20% cap removes a step, off-grid refused); paired_x clip and exact mapping; each of the six robustness checks failing alone with the others healthy, None never passes; evaluate_study: strong literal positive stream passes at j=1 (threshold 20 at alpha 0.10); each floor fails alone (4 symbols, one regime, a regime with 19, UNKNOWN not counted, 2 UTC days, n_eff below min_obs, own LCB90<0); duplicate episode_ref and unpaired refused; exclusions do not move the e-process; shuffled input gives the identical verdict. Do not create test_learn_properties_adapt.py (LE6 owns it). Host run: tests/unit/learn and tests/architecture; then pre-gate with --base 14a33ea0139ff8b4a16111559030986333b86222.",
+    "plan_reference": ".cache/learning-design/PLAN.md section 10 LE10 (lines 1303-1344), 5.5 (486-547), 5.6 (549-566), section 7 keys (737-744), section 8 laws (760-812), 4.2 placement (line 361); .cache/ROADMAP.md line 448 (LE-10)",
+    "branch_name": "claude/p14-learn-gate-s1-r1a",
+    "owned_files": [
+     "src/trader_domain/learn_gate.py",
+     "tests/unit/learn/test_learn_gate.py"
+    ],
+    "new_files": [
+     "src/trader_domain/learn_gate.py",
+     "tests/unit/learn/test_learn_gate.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/learn/test_learn_gate.py",
+     "tests/unit/learn/test_learn_static.py",
+     "tests/unit/learn",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/learn_seq.py: EbEProcess (line 176: update, confidence_sequence, crossed(alpha=), e_value, snapshot) and ELondBudget (line 329: next_level, next_threshold, advance)",
+     "src/trader_domain/learn_stats.py: LEARN_CTX, native_decimal, quantize, Z90, Bounds/bounds (381-386), design_effect (246), hac_factor (269), n_eff (302), conservative_mean (462)",
+     "src/trader_domain/learn_adapt.py: ParamSpec.contains (44-63), ParamValue, the param-version step cap (grid step and |old|/5), CellKey (129, RegimeBucket | 'UNKNOWN'), EvidenceSnapshot (285), apply_change (782)",
+     "src/trader_domain/learn_records.py: AutopsyPolicy (313) as the caller-owned policy pattern; ExactRatio; the Decimal field aliases",
+     "src/trader_domain/lab_vocab.py: LabModel, Ref, Nanoseconds",
+     "src/trader_domain/brain_pack.py: RegimeBucket; src/trader_domain/exchange_models.py: Symbol",
+     "tests/unit/learn/test_learn_static.py: findings() rules LRN-1/LRN-2 and the scanned-module list test",
+     "tests/unit/learn/support/kernel.py and test_seq.py (Fraction-oracle style, test_log_e_exactly_at_ln_one_over_alpha_crosses, e-LOND threshold table)",
+     "tests/architecture/rules/scope.py: LATER_PHASE_CLASSES (line 234) and SCOPE-TRADE naming rule"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
+ },
+ "build:p14:r1:p14-learn-gate-s1-r1a": {
+  "branch": "claude/p14-learn-gate-s1-r1a",
+  "head_sha": "353bacbb85e7f3dc8d02f716cfb2fa4869ccaee7",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/learn_gate.py",
+   "tests/unit/learn/test_learn_gate.py"
+  ],
+  "host_tests": "HOST evidence only (Windows; import origin proven inside the worktree: C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_b0f54b57-31f-2\\src\\trader\\__init__.py).\n- tests/unit/learn/test_learn_gate.py + tests/unit/learn/test_learn_static.py: \"148 passed in 19.30s\"\n- tests/unit/learn: \"542 passed in 105.98s (0:01:45)\"\n- tests/unit/learn + tests/architecture (run twice, same counts): \"1 failed, 1656 passed, 120 errors in 593.27s (0:09:53)\". Measured causes, none in tests/unit/learn: all 120 errors are \"PermissionError: [WinError 5] Access is denied\" on the pytest --basetemp directory at tmp_path setup (test_import_contracts.py 89, test_import_contracts_mv.py 15, test_import_contracts_sb.py 11, test_ctl_risk_scope.py 2, test_risk_static.py 2, test_venue_static.py 1); the 1 failure is tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST] with \"ModuleNotFoundError: No module named 'fcntl'\" (src/trader/store/writer_lock.py:68). Both are Windows host limits; I did not rerun them on the base commit to compare, so \"not caused by this slice\" rests on the causes, not on a base run.\n- ruff check, ruff format --check and mypy on both files: clean.\n- Host mutation probe: 52 exact-text mutants of learn_gate.py, all killed by test_learn_gate.py (2 survived the first pass; each got a control and was re-probed killed); file hash restored after the probe.",
+  "pregate": "PREGATE GREEN (static) on HEAD 353bacbb8, base 14a33ea0139ff8b4a16111559030986333b86222, 2 changed files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/learn/test_learn_gate.py\"]. Docker focused leg it prints, NOT run (to be run from a dedicated detached worktree): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/learn/test_learn_gate.py",
+  "summary": "Created the pure L0 module src/trader_domain/learn_gate.py and tests/unit/learn/test_learn_gate.py (125 tests); no existing file was edited, no pull request opened, claude/p14-lane untouched.\n\nWhat the module holds:\n- GatePolicy: caller-owned required thresholds with no defaults, plus policy_hash. Field names: fdr_alpha, lambda_cap, clip_r (lower case for lint), s1_min_obs/_symbols/_regimes/_per_regime/_days, step_rel_max, grid_steps, concentration_symbol/_day, trim, max_excluded_share, stress_multiple (provenance only).\n- PairedEpisode: episode_ref, at_ns, symbol, regime_bucket (RegimeBucket or \"UNKNOWN\"), cluster_id, r_variant, r_champion, exclusion (closed ExclusionReason: INTEGRITY_NOT_CLEAN, DATA_QUALITY, LIQUIDITY_FLOOR, YOUNG_LISTING, OWN_IMPACT).\n- paired_d / paired_x: d = clip(r_variant - r_champion, +/-clip_r), x = (d+clip_r)/(2 clip_r).\n- next_variants(spec, current, *, policy): ascending +/-1 grid neighbours inside [lo, hi] that satisfy learn_adapt's cap (delta <= grid step and <= |old|/5); the policy can only tighten it; off-grid current is refused.\n- robustness(...) -> RobustnessReport: per-check results with the measured value; None/missing never passes.\n- evaluate_study(episodes, *, policy, budget, overlap_lags, neighbour_centres, long_mean, recent_mean) -> frozen StudyVerdict (stage S1) with the closed GateRefusal enum (NO_DISCOVERY, N_EFF_BELOW_FLOOR, SYMBOLS_BELOW_FLOOR, REGIMES_BELOW_FLOOR, DAYS_BELOW_FLOOR, OWN_LCB_BELOW_ZERO, ROBUSTNESS_FAILED) and EvidenceSnapshot-compatible numbers. Canonical (at_ns, episode_ref) order; duplicate or unpaired slots raise ValueError; exclusions are counted by reason and never feed the e-process; the ELondBudget is only read (next_level / next_threshold).\n\nDesign choices the reviewer should confirm (the plan does not fix them):\n- The report has 7 rows for the six PLAN 5.6 checks: concentration is split into SYMBOL_CONCENTRATION and DAY_CONCENTRATION.\n- Trim removes floor(trim x n) slots by |d|; on equal |d| the gains are removed first.\n- Half-window and long/recent checks pass on the same strict sign (both positive or both negative), as the plan words it; zero never agrees.\n- The change-point exception of the long/recent check is not implemented, so the check is stricter than the plan until round 2.\n- Plateau needs exactly two non-None neighbour centres >= 0, so a new value at a grid bound (one neighbour only) cannot pass yet.\n- \"Unpaired\" is modelled as r_variant or r_champion being None on an included slot; an excluded slot may lack a side.\n- overlap_lags (Newey-West lag) is an evaluate_study argument, not a policy field; None leaves n_eff and the own LCB90 unknown, which fails both floors. One cluster also leaves n_eff unknown.\n- The variant's own LCB90 uses its R clipped to +/-clip_r, sample variance over n-1, standard error at n_eff, Z90.\n- cs_lower/cs_upper are reported in R (d scale), not on the x scale; an empty running intersection is reported as measured, so such a verdict would not fit EvidenceSnapshot's ordered-bounds check.\n- The PUMP cell (PLAN 5.6) has no exclusion reason; a budget whose alpha differs from policy.fdr_alpha, or whose next level is 0, raises ValueError.\n\nDeferred to round 2 as the slice says: S2, rollback_triggers, CC1/CC2/MT1/IND1; test_learn_properties_adapt.py was not created.\n\nThe healthy 120-slot test stream measures log E = 9.9919 against ln 20 = 2.9957 at j=1 (alpha_j 0.05, threshold 20).",
+  "blockers": []
+ }
+}

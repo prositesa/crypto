@@ -1,0 +1,336 @@
+{
+ "plan:p16:r1": {
+  "lane_head": "8e709fbb4537e9b49193ec1258cde959422e87a1",
+  "phase_area": "New files only, all owned by this lane: src/trader_domain/promo_*.py (pure L0 kernels; AR-D-01 pyproject.toml:355-361 forbids importing any project package) and tests/unit/promo/** (new test package). Later, once unblocked: src/trader/learn/promote/** (PromotionDesk) and tests for it. NOT editable now: src/trader/learn/** (SCOPE-EMPTY tripwire until tests/architecture/rules/scope.py opens Phase 16; scope.py and test_tripwires.py are on open Codex p5 branches), src/trader/config/keys.py, config/settings/defaults.export.toml, tests/architecture/**, pyproject.toml.",
+  "status_summary": "Round 1 setup done: origin/claude/p16-lane did not exist (git ls-remote showed no claude/p16* or *promo* head); I created it from origin/main 8e709fbb4537e9b49193ec1258cde959422e87a1 and pushed it (plain new-branch push, verified by ls-remote). No saved Phase 16 branch exists; base = origin/main as instructed.\n\nSeed verified against source (main moved b2f16c74d -> 8e709fbb4 with docs-only changes: docs/HANDOFF.md, docs/spec/readme-answers.md): NOTHING of LE13 is implemented. src/trader/learn/__init__.py is still the docstring-only placeholder naming Phase 16 (AR-P-16, Promo). Class name \"Promo\" is reserved in LATER_PHASE_CLASSES (tests/architecture/rules/scope.py:229-243, SCOPE-LATER finding at :1439). promo.* is only a registry namespace rule, class H / AiReach.NEVER (src/trader/config/registry.py:265-272); no promo.* key is registered. Plan: .cache/learning-design/PLAN.md 5.9 (lines 605-637), LE13 task (1417-1436), keys (748-749), C20 (240-247), fail-closed line 800; LE13 depends on LE12 (PLAN.md:833, ROADMAP.md:451). docs/LEARNING_RESEARCH.md LR-24 (:200), LR-25 (:222), LR-44 (:276), LR-47 (:256), LR-32 register (:295-309), tests LR-T01/T04/T05 (:411-415).\n\nHonest position: Phase 16 cannot be accepted or closed now. Its runtime (PromotionDesk, Store rows, events, key registration, LIVE replacement) is blocked by LE12/LE10/LE4 chain, Phase 5/6, files on open Codex branches and user acts. What IS buildable now is the pure decision core as new L0 modules in trader_domain with host tests, taking every upstream quantity (drawdown, e-values, paired LCB, DSR/PBO, incident facts) as typed inputs instead of importing unmerged producers (learn_seq.py on PR44 claude/le1-le2 14a33ea01 = claude/p14-lane; lab_stats.py on PR28 a578b26f4 = claude/p11-lane/p12-lane). Four disjoint slices are proposed for this round; a fifth pure kernel (LAB->PAPER absolute gate) stays BUILDABLE_NOW for round 2. All results will be HOST evidence only (Windows); no Docker/router legs, no merge to main.",
+  "done": [
+   "Lane branch origin/claude/p16-lane created at 8e709fbb4537e9b49193ec1258cde959422e87a1 (= origin/main) and pushed",
+   "Groundwork already on main (not LE13 work): promo.* NamespaceRule class H / AI NEVER (src/trader/config/registry.py:265-272); Promo reserved in LATER_PHASE_CLASSES (tests/architecture/rules/scope.py:234); src/trader/learn/__init__.py docstring placeholder; diagnostic kernels src/trader_domain/brain_paired_eval.py and brain_calibration_eval.py"
+  ],
+  "remaining": [
+   {
+    "task": "LE13a: L0 promotion verdict kernel (M§37 vetoes drawdown/CVaR95/cost drag/stability/regime robustness at 10% relative, CVaR from net R, paired primary LCB, e-BH over challengers with max_concurrent cap, fail-closed SYS.POLICY_INCOMPLETE, LR-25 evidence admissibility, rows-after-demotion only, LR-47 loss-event hold, promo.require_user_approval -> AWAIT_APPROVAL). PLAN.md:620-627, 1417-1436, 800",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LE13b: L0 LR-32 loosen-direction register and policy-change classification (TIGHTEN/NEUTRAL/LOOSEN/MIXED, unknown key = LOOSEN), LR-44 demotion pin (horizon t_demote + max(cooldown, dwell), per-key tighter-of merge with override list). LEARNING_RESEARCH.md:276-309, kernel part of LR-T01 and LR-T05 (:411, :415)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LE13d (kernel part): deterministic demotion decision table (CUSUM OFF, RB4, protection failure -> OFF; execution incident in 30 days, role quorum lost 72 h, data-quality failure 12 h -> THROTTLE; strictest action wins) plus retirement counter (3 demotions in 90 days) and re-promotion cooldown, with trigger facts as typed inputs. PLAN.md:629-637",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LE13c (kernel part): stage ladder next-rung-only (stage skip impossible; C20: rungs per M§53, SHADOW = parallel PAPER), PAPER forward-gate floors (>=100 trades, 14 days, 2 regimes, e-value >= 1/alpha with the e-value as an input), LIVE PROBATION at m 0.5 for max(100 trades, 14 days) then ACTIVE, GO LIVE flag required for any first LIVE use. PLAN.md:620-626, 240-247",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LAB->PAPER absolute gate kernel: threshold evaluation over supplied metrics (>=200 trades/365 days/3 regimes, OOS expectancy LCB >= 0 at 2x costs, walk-forward share >= 0.6 and degradation >= 0.5, parameter stability >= 0.6, MC p95 drawdown <= 0.30, matched-random p <= 0.05, DSR >= 0.95, PBO <= 0.20, zero leakage flags, ratia-08 benchmarks, not CONCENTRATED, no LIQUIDATION_PATH on the 3 dates), fail-closed on any missing metric. PLAN.md:607-618. Kept for round 2 (5th file set: src/trader_domain/promo_lab_gate.py + tests/unit/promo/test_promo_lab_gate.py)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Composition kernel joining the four round-1 kernels into one replayable evaluation record (pins used, overridden keys, criterion rows) and property/mutation-style host controls LM24, hypothetical-rows, loss-hold-removed",
+    "state": "BLOCKED",
+    "blocked_by": "round-1 slices a-d must land on claude/p16-lane first (same lane, next round)"
+   },
+   {
+    "task": "Real producers for the kernel inputs: e-process on clipped R (EbEProcess), CUSUM state, RB4, lab DSR/PBO/CPCV/max_drawdown",
+    "state": "BLOCKED",
+    "blocked_by": "PR44 claude/le1-le2 14a33ea01 (src/trader_domain/learn_seq.py, held until Phases 5/6 close) and PR28 codex/p11-position-management a578b26f4 (src/trader_domain/lab_stats.py, DRAFT/FROZEN); LE6/LE10/LE12 of Phases 13-15 unfinished"
+   },
+   {
+    "task": "promo.* key registration with 5.9 / LR 8.3 defaults, promo.require_user_approval, consistency rules, regenerate config/settings/defaults.export.toml; LE0 groundwork (HUMAN_ONLY_PREFIXES, learn.*)",
+    "state": "BLOCKED",
+    "blocked_by": "shared files: src/trader/config/keys.py (open_branch_files.txt lines 84, 658: codex/p5-native-contract-price, codex/p5-store-health and other open Codex p5 branches) and defaults.export.toml; LE0 not delivered"
+   },
+   {
+    "task": "PromotionDesk in src/trader/learn/promote/desk.py: injected settings read, audit row first, Store rows (PromotionRecord, StageRecord, demotion pin), STAGE_PROMOTED/STAGE_DEMOTED events, notifications",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/learn is SCOPE-EMPTY until tests/architecture/rules/scope.py and test_tripwires.py open Phase 16 (both on open Codex p5 branches, open_branch_files.txt lines 250, 256); Store migrations and Phase 5 runtime (E19) unfinished; LE4/LE12 unfinished"
+   },
+   {
+    "task": "Automatic champion replacement in LIVE after GO LIVE with portal notice; CONTROLLED LIVE share and LIVE probation in the real book",
+    "state": "BLOCKED",
+    "blocked_by": "user act GO LIVE (M§77); Phase 5/6 runtime closure; Phase 17 portal/notify"
+   },
+   {
+    "task": "COMPONENT-PHASE-EXIT obligations for Phase 16 (VectorBT, skfolio, QuantStats reporting consumption; ROADMAP.md:732-766)",
+    "state": "BLOCKED",
+    "blocked_by": "LE12 lab outputs (Phase 15); any package acquisition is a network download and a deps/ change (forbidden in this lane)"
+   },
+   {
+    "task": "LE13 acceptance: registered mutations (LM24 etc.), x86 whole gate, router A/B legs, integrated review, merge to main, release",
+    "state": "BLOCKED",
+    "blocked_by": "Docker/router runs and merges are outside this lane (PARALLEL-PHASES-7-20-20261112); router capacity is Root's until Phases 5/6 close; all LE13 parts above"
+   },
+   {
+    "task": "Hardening round LH1-LH6 and verifier LE-VL2 (PLAN.md:1446ff; ROADMAP.md:452-457)",
+    "state": "BLOCKED",
+    "blocked_by": "LE13 complete and the learning simulator of earlier LE tasks"
+   }
+  ],
+  "slices": [
+   {
+    "title": "LE13a: L0 Champion/Challenger verdict kernel",
+    "goal": "Add pure L0 module src/trader_domain/promo_gate.py (Decimal under a module-local Context with ROUND_HALF_EVEN, as brain_paired_eval.py:145 does; no float/math/random/uuid/time, no I/O, no mutable globals, no noqa, no project import). Contents: (1) PromoPolicy built by policy_from_values(Mapping) over a closed tuple of exactly the keys consumed: promo.gate.vs_champion.noworse_metrics (margin, 0.10), promo.gate.vs_champion.min_improvement (0), promo.tail_q (0.05), promo.max_concurrent_challengers (3), promo.ci_level (0.95; e-BH alpha = 1 - ci_level, stated as a reading in the docstring), promo.require_user_approval (false); any missing or wrongly typed key -> refusal code SYS.POLICY_INCOMPLETE, nothing promoted. Register NO keys. (2) cvar_r(net_r, q): mean of the worst ceil(q*n) outcomes as a positive loss magnitude; refuse empty input and q outside (0,1). (3) NicheMetrics: drawdown, cvar, cost_drag, stability, regime_robustness; Sharpe/return carried for report only, never gated; drawdown is an input. (4) champion_vetoes: one criterion row per M§37 metric, sign-safe: lower-is-better passes iff x_ch <= x_champ + margin*|x_champ|; higher-is-better passes iff x_ch >= x_champ - margin*|x_champ|; no champion -> vetoes and paired primary not applied. (5) paired primary passes iff paired LCB (input) > min_improvement when a champion exists (LR-24 b). (6) e_bh(e_values, alpha, cap) -> frozenset of ids, Wang-Ramdas: k* = max{k: e_(k) >= K/(alpha*k)}, deterministic tie order (-e, id); refuse K > cap, negative e, alpha outside (0,1). (7) promotion_verdict(...) -> verdict + code + criterion rows: inadmissible evidence flags (HYPOTHETICAL, LEAKY_REPLAY, QUALITY_FLAGGED; LR-25) -> REJECT; evidence rows older than the last demotion -> REJECT; failed veto/primary/e-BH -> HOLD naming failed rows; loss event active while the move raises allocation -> HOLD with loss_event_inactive failed (LR-47); require_user_approval turns PROMOTE into AWAIT_APPROVAL. No class named Promo or any LATER_PHASE_CLASSES name; avoid trade verb near order/position/trade/intent nouns (scope.py:189-207). Tests (tests/unit/promo/test_promo_gate.py): M§37 golden (Sharpe up, return up, drawdown far up -> no promotion); CC3 (+0.05R mean but 3% gap losses of -6R -> CVaR veto, not promoted); each missing key -> SYS.POLICY_INCOMPLETE; approval switch; boundary at exactly the margin for every metric and direction incl. negative regime_robustness; e-BH Fraction oracle for K=3 at alpha 0.05 (thresholds 60/30/20), cap, negative e, ties; hypothetical rows and pre-demotion rows refused; loss hold; AST static check that the module imports no float/math/random/uuid/time and no project package. Every control runs the subject on concrete input (lesson 81). Base sha 8e709fbb4537e9b49193ec1258cde959422e87a1; pre-gate with --base that sha; also run tests/architecture host-side to prove tripwires stay green.",
+    "plan_reference": ".cache/learning-design/PLAN.md 5.9 lines 605-627, LE13 lines 1417-1436, section 8 laws 760-812 (line 800), keys 748-749, C2 133-141; docs/LEARNING_RESEARCH.md LR-24 :200, LR-25 :222, 8.3 template :224-243, LR-47 :256; docs/spec/master-prompt.md section 37",
+    "branch_name": "claude/p16-verdict-kernel-r1a",
+    "owned_files": [
+     "src/trader_domain/promo_gate.py",
+     "tests/unit/promo/__init__.py",
+     "tests/unit/promo/test_promo_gate.py"
+    ],
+    "new_files": [
+     "src/trader_domain/promo_gate.py",
+     "tests/unit/promo/__init__.py",
+     "tests/unit/promo/test_promo_gate.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/promo/test_promo_gate.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     ".cache/learning-design/PLAN.md:605-637, 748-749, 760-812, 1417-1436",
+     "docs/LEARNING_RESEARCH.md:188-243, 256",
+     "src/trader_domain/brain_paired_eval.py:145 (_CTX convention) and its StrEnum refusal pattern :273-326",
+     "tests/architecture/rules/scope.py:189-243 (trade verbs/nouns, LATER_PHASE_CLASSES)",
+     "tests/architecture/test_tripwires.py (no import-time side effect, no mutable global, no noqa in src)",
+     "pyproject.toml:355-361 (AR-D-01)"
+    ]
+   },
+   {
+    "title": "LE13b: L0 LR-32 direction register and LR-44 demotion pin",
+    "goal": "Add pure L0 module src/trader_domain/promo_pin.py, self-contained (does NOT import promo_gate.py; own closed key table). (1) Direction register: a closed immutable table giving loosen_direction (RISES or FALLS) for every promo.* key row of LEARNING_RESEARCH.md 8.3/8.5 and the LR-32 register (:295-309), read row by row from the document, including the stated readings for wf_degradation_ratio and promo.tail_q (LR-A9). direction(key, a, b) -> TIGHTEN/NEUTRAL/LOOSEN; equal values NEUTRAL; a key absent from the register is LOOSEN on any change; NOT_REQUIRED waiver is LOOSEN and floor-protected items cannot be waived (LR-25). classify_policy_change(old, new) -> NEUTRAL/TIGHTEN/LOOSEN/MIXED (BOOTSTRAP when old is None). (2) Demotion pin: DemotionPin(policy values in force, demoted_at_ns, horizon_ns = t_demote + max(cooldown, dwell of the stage entered, 0 when no dwell key)), both read from the PINNED policy; effective_values(current, pin, now_ns) -> per key the TIGHTER of current and pinned while now <= horizon, plus the sorted list of overridden keys for the evaluation record; after the horizon the current values apply unchanged. (3) Persistence-count rule: an evaluation adds a count only if at least promo.eval_interval_s separates it from the previous counted one. Integer ns times only, Decimal values, no clocks, no float, no I/O, no project import, no class named Promo. Tests (tests/unit/promo/test_promo_pin.py): LR-T05 properties with a seeded deterministic generator or hypothesis if already used in the repo (direction(a,b) LOOSEN iff direction(b,a) TIGHTEN; equal -> NEUTRAL; mixed -> MIXED; every register key has a row; unknown key LOOSEN; shorter eval_interval is LOOSEN; close evaluations add at most one count); kernel part of LR-T01 (P2 loosens every key, snapshot passes P2 fails P1 -> effective values equal P1 before the horizon with every overridden key listed, equal P2 one second after); horizon uses max(C, D) from the pinned policy not the current one. Each control has a concrete input and a stated mutant. Base sha 8e709fbb4537e9b49193ec1258cde959422e87a1. Do NOT create tests/unit/promo/__init__.py (slice r1a owns it); if pytest needs it for collection under the repo's import mode, report that instead of adding it.",
+    "plan_reference": "docs/LEARNING_RESEARCH.md LR-44 :276-287, LR-29/LR-30 :293, LR-32 register :295-309, LR-T01 :411, LR-T05 :415, 8.3 template :224-243; .cache/learning-design/PLAN.md line 637 (LR-44 kept), C20 lines 240-247",
+    "branch_name": "claude/p16-direction-pin-r1b",
+    "owned_files": [
+     "src/trader_domain/promo_pin.py",
+     "tests/unit/promo/test_promo_pin.py"
+    ],
+    "new_files": [
+     "src/trader_domain/promo_pin.py",
+     "tests/unit/promo/test_promo_pin.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/promo/test_promo_pin.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "docs/LEARNING_RESEARCH.md:224-311, 394-395, 411-417",
+     ".cache/learning-design/PLAN.md:133-141, 240-247, 629-637",
+     "src/trader_domain/brain_paired_eval.py:145 (Decimal context convention)",
+     "tests/architecture/rules/scope.py:189-243",
+     "pyproject.toml:355-361 (AR-D-01)",
+     "how other tests/unit packages are collected (presence of __init__.py, pyproject pytest import mode) before deciding on package files"
+    ]
+   },
+   {
+    "title": "LE13d kernel: deterministic demotion table, retirement counter, re-promotion cooldown",
+    "goal": "Add pure L0 module src/trader_domain/promo_demote.py, self-contained. (1) Closed StrEnum of demotion triggers exactly as PLAN 5.9: CUSUM_OFF, RB4, PROTECTION_FAILURE, EXECUTION_INCIDENT, ROLE_QUORUM_LOST, DATA_QUALITY_FAILURE; closed action enum NONE < THROTTLE < OFF. (2) demotion_decision(facts, policy) where facts are typed inputs (cusum_off: bool, rb4: bool, protection_failure: bool, execution incident times in ns, role quorum lost-since ns or None plus is_brain_plan_family, data-quality failing-since ns or None, now_ns): CUSUM OFF / RB4 / protection failure -> OFF; an execution incident within 30 days -> THROTTLE; role quorum lost >= 72 h (brain plan families only) -> THROTTLE; data-quality failure >= 12 h -> THROTTLE; strictest action wins; result lists every fired trigger in a fixed order; immediate, no persistence window, never raises risk (a decision can never be less strict than any fired trigger). Windows/durations come from a small frozen policy record with the plan defaults (30 d, 72 h, 12 h) and fail closed with SYS.POLICY_INCOMPLETE when a value is missing; boundaries defined and tested exactly (at 72 h, at 12 h, at 30 days). (3) retirement: retire_due(demotion_times_ns, now_ns, max_demotions=3, window_days=90) true iff at least max_demotions demotions lie in the window; refuse unsorted/duplicate/future times. (4) re-promotion cooldown: repromotion_allowed(now_ns, last_demotion_ns, cooldown_s) and evidence_rows_after(demotion_ns, row_times) helper returning only rows strictly after the demotion. Integer ns only, no clocks, no float, no I/O, no project import, no reserved class names, no trade-verb/noun pairs. Tests (tests/unit/promo/test_promo_demote.py): each trigger alone -> its action; combinations -> strictest; non-brain family ignores quorum; exact boundaries one ns either side; retirement 2 vs 3 in 90 days and 3 spread over 91 days; missing policy value -> SYS.POLICY_INCOMPLETE; monotonicity property (adding a fired trigger never lowers the action). Each control concrete with a stated mutant. Base sha 8e709fbb4537e9b49193ec1258cde959422e87a1. Do NOT create tests/unit/promo/__init__.py (slice r1a owns it).",
+    "plan_reference": ".cache/learning-design/PLAN.md 5.9 Demotion lines 629-637 and LE13 lines 1417-1436; docs/LEARNING_RESEARCH.md LR-27 :274 (immediate, deterministic, cooldown, rows after the demotion), promo.retire.* in the LR-32 register :300-304",
+    "branch_name": "claude/p16-demotion-kernel-r1c",
+    "owned_files": [
+     "src/trader_domain/promo_demote.py",
+     "tests/unit/promo/test_promo_demote.py"
+    ],
+    "new_files": [
+     "src/trader_domain/promo_demote.py",
+     "tests/unit/promo/test_promo_demote.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/promo/test_promo_demote.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     ".cache/learning-design/PLAN.md:605-637, 760-812, 1417-1436",
+     "docs/LEARNING_RESEARCH.md:258-287",
+     "tests/architecture/rules/scope.py:189-243",
+     "tests/architecture/test_tripwires.py (src rules)",
+     "pyproject.toml:355-361 (AR-D-01)"
+    ]
+   },
+   {
+    "title": "LE13c kernel: stage ladder next-rung-only, PAPER forward floors, LIVE probation",
+    "goal": "Add pure L0 module src/trader_domain/promo_ladder.py, self-contained. (1) Closed stage vocabulary mirroring the GL 2.3 rung names of src/trader/config/vocab.py:139-148 (BACKTEST, SIMULATION, OBSERVE, PAPER, SHADOW, CONTROLLED_LIVE, FULL_LIVE) as a module-local StrEnum (trader_domain cannot import trader.config.vocab; add a test that reads vocab.Rung from the test side and asserts the two value tuples are equal so they cannot drift), read with PLAN C20 (rungs per M§53, SHADOW = parallel PAPER, CONTROLLED LIVE = the P4 0.10 share) and LR-26 (upward moves go to the next rung only; LAB may enter PAPER directly). next_stage(current) and move_allowed(current, target, go_live_given) -> allowed or a closed refusal code: any upward skip refused (a stage skip is impossible), any move into a real-money rung without the GO LIVE flag refused (M§77; the flag is an INPUT, the kernel grants nothing), downward moves always allowed. (2) PAPER forward-gate floors: forward_gate(trades, days, regimes, e_value, alpha) passes iff trades >= 100, days >= 14, regimes >= 2 and e_value >= 1/alpha (anytime-valid e-process threshold; the e-value is an input Decimal, the producer EbEProcess is on PR44 and is NOT imported); returns criterion rows naming each failed floor; floors are floor-protected (cannot be waived). (3) LIVE PROBATION: probation_state(trades_since_entry, elapsed_ns) -> PROBATION with size multiplier Decimal('0.5') until BOTH 100 trades and 14 days are reached (max(100 trades, 14 days)), then ACTIVE with multiplier 1; refuse negative inputs. Decimal only, integer ns, no float/clock/I/O, no project import, no reserved class names. Tests (tests/unit/promo/test_promo_ladder.py): every (current, target) pair of the ladder enumerated: only next-rung and downward moves allowed; LAB->PAPER direct entry per LR-26; live rung without GO LIVE refused; forward floors at 99/100 trades, 13/14 days, 1/2 regimes, e just below/at 1/alpha; probation at 100 trades but 13 days and at 14 days but 99 trades stays PROBATION at 0.5; enum parity with trader.config.vocab.Rung. Each control concrete with a stated mutant. State in the module docstring the reading taken for the M§53 rung order and cite the lines read; if master-prompt section 53 contradicts GL 2.3 order, STOP and report instead of choosing. Base sha 8e709fbb4537e9b49193ec1258cde959422e87a1. Do NOT create tests/unit/promo/__init__.py (slice r1a owns it).",
+    "plan_reference": ".cache/learning-design/PLAN.md 5.9 lines 620-626 (PAPER forward, LIVE PROBATION, GO LIVE), C20 lines 240-247, LE13 test 'A stage skip is impossible' line ~1433; docs/LEARNING_RESEARCH.md LR-26 :222; docs/spec/master-prompt.md sections 53 and 77",
+    "branch_name": "claude/p16-ladder-probation-r1d",
+    "owned_files": [
+     "src/trader_domain/promo_ladder.py",
+     "tests/unit/promo/test_promo_ladder.py"
+    ],
+    "new_files": [
+     "src/trader_domain/promo_ladder.py",
+     "tests/unit/promo/test_promo_ladder.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/promo/test_promo_ladder.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/config/vocab.py:139-153 (Rung, REAL_MONEY_RUNGS)",
+     ".cache/learning-design/PLAN.md:240-247, 605-627, 1417-1436",
+     "docs/LEARNING_RESEARCH.md:186, 222 (LR-26), 245 (LR-45)",
+     "docs/spec/master-prompt.md sections 53 and 77; docs/spec/RULES-PRECEDENCE.md amendments touching rungs",
+     "tests/architecture/rules/scope.py:189-243",
+     "pyproject.toml:355-361 (AR-D-01)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
+ },
+ "build:p16:r1:p16-verdict-kernel-r1a": {
+  "branch": "claude/p16-verdict-kernel-r1a",
+  "head_sha": "c509529f0a05c2e29de952e6f10dd78fce93eafc",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/promo_gate.py",
+   "tests/unit/promo/__init__.py",
+   "tests/unit/promo/test_promo_gate.py"
+  ],
+  "host_tests": "HOST evidence only (Windows; import origin proven inside the worktree: ...\\wf_7b7dfe27-168-2\\src\\trader\\__init__.py).\n1) tests/unit/promo/test_promo_gate.py alone: \"152 passed in 5.37s\".\n2) tests/unit/promo/test_promo_gate.py + tests/architecture (one run, laptop at 100% CPU from other agents): \"4 failed, 1425 passed, 131 errors in 1473.40s (0:24:33)\" - NOT green on this host. Only the last lines of that run were captured, so of the 131 errors only 10 are identified by name (7 test_import_contracts_sb.py, 2 test_risk_static.py, 1 test_venue_static.py). Measured causes from a rerun with tracebacks: the 2 named errors rerun (test_risk_static, test_venue_static) are \"PermissionError: [WinError 5] Access is denied\" at tmp_path setup on the scratchpad --basetemp directory; the 3 failures in test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[...] are \"ModuleNotFoundError: No module named 'fcntl'\" (Linux-only module imported by src/trader/store/writer_lock.py and src/trader_safebox/gate/server.py). The 4th failure, test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter, was not reproduced: it passed when rerun; its cause in the loaded full run is unmeasured. None of the named failures/errors traces into the new files; the same suite was not run on the base sha, so \"pre-existing\" is not proven by a base run.\n3) Rerun of that ctl test + tests/architecture/test_tripwires.py + tests/architecture/test_plans_static.py (the scope, hygiene, noqa and protected-key tripwires that scan the new module): \"327 passed in 762.06s (0:12:42)\".\n4) Mutation probe (scratch driver, not committed; source hash restored): 23 of 23 single mutants of promo_gate.py killed by the unit file, including LM24 (veto dropped), hypothetical rows admitted, loss hold removed, signed margin, strict/non-strict boundaries, e-BH threshold/step-up/cap/negative, alpha reading, CVaR ceil/tail/sign, approval switch, missing key defaulted.\nruff check, ruff format --check and mypy (strict) clean on the three files.",
+  "pregate": "PREGATE GREEN (static) on clean committed tree c509529f0, --base 8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base 8e709fbb4, 3 changed .py files). PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/promo/test_promo_gate.py\"]. Docker focused leg it prints was NOT run (per task): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/promo/test_promo_gate.py",
+  "summary": "Implemented slice LE13a on claude/p16-verdict-kernel-r1a (one commit c509529f0 on base 8e709fbb4, pushed; no PR, claude/p16-lane untouched).\n\nsrc/trader_domain/promo_gate.py: pure L0, standard library only (collections.abc, dataclasses, decimal, enum, typing), own Decimal Context (prec 34, ROUND_HALF_EVEN, traps InvalidOperation/DivisionByZero/Overflow), no float/math/random/uuid/time, no I/O, no noqa/type-ignore, no key registered.\n- POLICY_KEYS (closed tuple of the six promo.* keys), PromoPolicy, policy_from_values(Mapping): missing, wrongly typed (exact types: Decimal / int / bool) or out-of-domain value -> PromoGateError code GateRefusal.POLICY_INCOMPLETE = \"SYS.POLICY_INCOMPLETE\" with .key; direct PromoPolicy construction is held to the same checks. PromoPolicy.alpha = 1 - promo.ci_level (reading stated in the docstring). No defaults in the module.\n- cvar_r(net_r, q) and tail_cvar(policy, net_r): negated mean of the worst ceil(q*n) outcomes; refuses empty input, q outside (0,1), non-Decimal outcomes.\n- NicheMetrics (drawdown, cvar, cost_drag, stability, regime_robustness gated; sharpe, net_return report-only), champion_vetoes(challenger, champion|None, margin): one CriterionRow per metric, sign-safe bounds, NOT_APPLIED without a champion.\n- paired_primary(paired_lcb, min_improvement, has_champion=): strict >; a missing LCB with a champion fails the row.\n- e_bh(e_values, alpha, cap) -> frozenset[str]: Wang-Ramdas step-up without division, order (-e, id); refuses K > cap (CAP), negative e (NEGATIVE_E), alpha outside (0,1) (ALPHA).\n- promotion_verdict(policy, PromotionCase) -> PromotionVerdict(verdict, code, rows, .failed): REJECT on empty / flagged (HYPOTHETICAL, LEAKY_REPLAY, QUALITY_FLAGGED) / not-strictly-after-last-demotion evidence; HOLD (CRITERIA_FAILED) naming failed rows; HOLD (LOSS_EVENT_ACTIVE) with loss_event_inactive failed when a loss event is active and the move raises allocation; require_user_approval turns PROMOTE into AWAIT_APPROVAL.\n\nDesign choices the reviewer should know: (a) VerdictCode values are kernel-local reasons, not new GLOSSARY PROMO.* codes (GLOSSARY says criterion failures are named rows and new PROMO codes go through the owner document); the only GLOSSARY code named is SYS.POLICY_INCOMPLETE. (b) e-BH always applies; with one challenger it is the absolute test e >= 1/alpha. (c) K > cap and malformed inputs raise PromoGateError from promotion_verdict rather than returning HOLD. (d) An empty evidence set is REJECT (fail closed), an addition beyond the slice text. (e) Out-of-domain policy values (e.g. tail_q 0, negative margin) are also SYS.POLICY_INCOMPLETE. (f) LR 8.1 says Holm; the plan (5.9) says e-BH: the plan was followed as the slice instructs. (g) Class name PromoPolicy is used as the slice specifies; the scope rule matches the exact name \"Promo\" only (tripwires passed).\n\ntests/unit/promo/test_promo_gate.py (152 tests): M37 golden, CC3 (Fraction-checked +0.05R mean, 3 outcomes of -6R in 100, CVaR 4 vs 1), each missing key and 19 wrong-type/out-of-domain values, approval switch, veto boundary at exactly the margin and one step beyond for all 5 metrics x champion values {0.40, -0.50, 0}, negative regime_robustness, paired strict bound, e-BH Fraction oracle (thresholds 60/30/20, 10 cases x all permutations, cap, negative e, ties, alpha), flagged and pre-demotion rows, loss hold matrix, CVaR ceil cases, and an AST static scan with planted-breach controls.\n\nCommit trailer uses \"Co-Authored-By: Claude Fable 5.2\" (session attribution instruction and the user's request to move agents to Fable) instead of the Opus 5.5 line in the computed task.",
+  "blockers": [
+   "tests/architecture is not fully green on this Windows host: 4 failed, 131 errors in the combined run. Measured causes for the ones examined are host-only (WinError 5 on the pytest --basetemp tmp_path directory; missing Linux module fcntl); one failure (test_ctl_risk_scope cold-interpreter test) passed on rerun and its cause under load is unmeasured; 121 of the 131 errors were not individually examined (only the tail of the run was captured). The authoritative check is the Docker focused leg the pre-gate printed (tests/architecture + tests/unit/promo/test_promo_gate.py), which this builder was told not to run.",
+   "git fetch reported a local ref lock error for origin/codex/p56-final-integration (unable to update local ref); unrelated to this branch and left untouched."
+  ]
+ },
+ "build:p16:r1:p16-direction-pin-r1b": {
+  "branch": "claude/p16-direction-pin-r1b",
+  "head_sha": "c81d534dcdd9aa2219b9abb72eeb7f40b5b9b0e9",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/promo_pin.py",
+   "tests/unit/promo/test_promo_pin.py"
+  ],
+  "host_tests": "Windows HOST evidence only. Import origin proven inside the worktree (trader and trader_domain.promo_pin both under C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_7b7dfe27-168-3\\src). (1) tests/unit/promo/test_promo_pin.py alone: \"215 passed in 8.16s\". (2) tests/unit/promo/test_promo_pin.py + tests/architecture: \"4 failed, 1619 passed in 4118.48s (1:08:38)\". The 4 failures are all in tests/architecture, none touches the slice files, and each has a measured Windows-host cause: 3x tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[market_render_observe.py-_REST_HOST | listenkey.py-LISTEN_ROWS | shell.py-BINANCE_ROW_PREFIX] -> \"ModuleNotFoundError: No module named 'fcntl'\" (src/trader_safebox/gate/server.py:44); 1x tests/architecture/test_import_contracts.py::test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror -> \"assert b'import trader.store\\r\\n' == b'import trader.store\\n'\" (CRLF checkout, core.autocrlf=true). Not verified on base whether these 4 are identical there (not rerun, 68 min suite). (3) 14 single mutants of promo_pin.py each turned the test file RED (horizon < for <=, no sign flip for FALLS, min for max, > for >=, MIXED removed, moving persistence reference, unregistered key TIGHTEN, tail_q FALLS, pinned always wins, min_trades waivable, latest pin only, BOOTSTRAP as empty policy, fixed dwell stage, waiver tightens). Environment deviation: the venv python.exe gets \"PermissionError [WinError 5] Access is denied\" on any mkdir under AppData\\Local\\Temp (scratchpad included; the first architecture run with the prescribed --basetemp gave \"3 failed, 1489 passed, 131 errors\", the 131 errors being basetemp mkdir refusals), so the reported architecture run used --basetemp and TEMP/TMP inside the worktree's git-ignored .cache (removed afterwards; nothing staged from it).",
+  "pregate": "RED on c81d534dc (base 8e709fbb4, 2 changed files). Exact RED lines: \"PREGATE RED:\\n - ruff check:\\n  implicit-namespace-package: File `tests\\unit\\promo\\test_promo_pin.py` is part of an implicit namespace package. Add an `__init__.py`.\\n  --> tests\\unit\\promo\\test_promo_pin.py:1:1\\n  Found 1 error.\" Cause: tests/unit/promo/__init__.py belongs to slice r1a and was deliberately not created here (task instruction). pytest itself does not need it (importlib import mode; 215 passed without it). ruff format and mypy --strict on both files are clean; INP001 is the only ruff finding. I did not add a file-level \"# ruff: noqa: INP001\" (the tests/unit/deploy precedent) because it would become an unused suppression (RUF100) once r1a's __init__.py is merged. The pre-gate printed no Docker legs (it stopped at RED), so none are reported; the pre-gate must be re-run on the lane after r1a and r1b are combined.",
+  "summary": "Implemented LE13b as a pure stdlib L0 module src/trader_domain/promo_pin.py (no project import, own closed key table, Decimal values, integer ns, no clock/float/I/O, no class named Promo) plus tests/unit/promo/test_promo_pin.py.\n\nModule: REGISTER (83 keys, MappingProxyType) gives RISES/FALLS/ORDERED for every promo.* key of LEARNING_RESEARCH 8.3, 8.5 and the LR-32 register, with LR-A9 readings (wf_degradation_ratio FALLS, promo.tail_q RISES). direction(key, a, b) -> TIGHTEN/NEUTRAL/LOOSEN (equal NEUTRAL; unregistered key LOOSEN on any change; criterion -> NOT_REQUIRED or removed is LOOSEN; NOT_REQUIRED on a non-waivable key raises WaiverNotPermittedError). policy_directions and classify_policy_change(old, new) -> BOOTSTRAP/NEUTRAL/TIGHTEN/LOOSEN/MIXED. demotion_pin(policy_ref, pinned_values, demoted_at_ns, stage_entered) -> DemotionPin with horizon = t + max(cooldown, dwell of the stage entered or 0), both from the pinned policy. effective_values(current, pin_or_pins, now_ns) -> EffectiveValues(values, overridden_keys sorted, pins_used): tighter-of per key while now <= horizon, current unchanged afterwards; key absent from the pin keeps current, unregistered key keeps pinned; a second demotion inside the horizon joins the first pin until the latest horizon. counts_toward_persistence / counted_evaluations implement the eval_interval rule.\n\nTests: LR-T05 properties with hypothesis (already used in the repo) and the LR-T01 kernel incl. variants a, b, c, d, i, with key tables transcribed independently from the document; each control names its mutant.\n\nDesign readings the reviewer / slice r1a should check (not fixed by the document):\n1. Policy shape is a FLAT mapping key -> Decimal | str. Set-valued keys are one key per member: promo.gate.lab_to_paper.require.<item> and promo.gate.vs_champion.noworse_metrics.<metric> (value = that metric's margin). The five metric names (drawdown, tail_cvar, fee_slippage_drag, stability, regime_robustness) are my spelling of the 8.3 prose list. r1a's promo_gate.py has its own key table and may spell these differently; the two tables need one reconciliation on the lane.\n2. Demotion action values are \"PAPER\" (tight) and \"ONE_RUNG\" (loose), one .action key per trigger (drawdown, expectancy, exec_incidents, protection_failures, aal, dq, slip_error).\n3. LR-25 \"floor-protected items (n, interval)\": read as min_trades, min_days, min_distinct_regimes plus every non-criterion key (ci_level, eval_interval_s, persistence, dwell, cooldown, alloc, demote, retire) refusing NOT_REQUIRED; waivable = gate min_expectancy_lcb_R, max_* criteria, vs_champion.min_improvement, noworse members, require items.\n4. Waived and removed are treated as equally loose (NOT_REQUIRED <-> absent is NEUTRAL); removal of a non-waivable registered key is classed LOOSEN (fail-safe), not an error.\n5. Only lab_to_paper is enumerated for \"lab_to_*\" (the only LAB gate in 8.3); gates and stages are closed sets from 8.3.\n6. Triggers TRADE_COMPLETED / STRATEGY_EVALUATION \"add no count\" is left to the caller (the kernel only applies the interval rule).\n\nCommit trailer uses \"Co-Authored-By: Claude Fable 5.2\" per the session attribution instruction, not the \"Opus 5.5\" line in the computed task text. No PR opened; claude/p16-lane untouched; no forbidden file edited.",
+  "blockers": [
+   "Pre-gate is RED on this branch alone by exactly one ruff finding (INP001: tests/unit/promo/__init__.py missing). That file is owned by slice r1a; it must be merged into the lane together with/before this branch, then the pre-gate re-run on the combined head. pytest collection does not need the file.",
+   "Key-spelling reconciliation with r1a's promo_gate.py is needed on the lane (flat per-member keys for .require items and noworse_metrics, action values PAPER/ONE_RUNG); both modules keep their own tables by design, so nothing enforces agreement yet.",
+   "Host environment: C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe is denied directory creation anywhere under C:/Users/NSDAA/AppData/Local/Temp (measured: PermissionError WinError 5; C:/Python314/python.exe and bash mkdir succeed in the same place). The prescribed --basetemp in the scratchpad therefore fails for every tmp_path test; cause not investigated (no settings changed). Other builders on this laptop will hit the same.",
+   "Linux x86 legs and router legs were not run (forbidden for this role); the Windows result is HOST evidence only. The 4 architecture failures are Windows-host causes (fcntl missing, CRLF) but were not compared against a base run."
+  ]
+ },
+ "build:p16:r1:p16-demotion-kernel-r1c": {
+  "branch": "claude/p16-demotion-kernel-r1c",
+  "head_sha": "9a0a8487b0e1519e0cc351b488211841c067454d",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/promo_demote.py",
+   "tests/unit/promo/test_promo_demote.py"
+  ],
+  "host_tests": "HOST evidence only (Windows). Import origin proven inside the worktree (trader and trader_domain.promo_demote both resolve under wf_7b7dfe27-168-4/src).\n- tests/unit/promo/test_promo_demote.py on the committed head: \"67 passed in 3.69s\".\n- Mutation check (out-of-tree mutant loaded through a scratch plugin, product file untouched): baseline 67 passed; 36 single mutants of promo_demote.py, each turns the file RED: \"survivors: 0 of 36\".\n- tests/unit/promo/test_promo_demote.py + tests/architecture with the mandated command (run before one test-oracle bug of mine was fixed): \"4 failed, 1340 passed, 131 errors in 1360.07s (0:22:40)\". Of the 4 failures, 1 was my own wrong expectation in test_the_policy_windows_are_read_from_the_policy (fixed before commit; file now 67 passed) and 3 are tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[...] with measured cause \"ModuleNotFoundError: No module named 'fcntl'\" (Linux-only modules on Windows, files not touched by this slice). The 131 errors are all \"PermissionError: [WinError 5] Access is denied\" on the --basetemp directory: measured, the venv python.exe in this sandbox cannot write to the scratchpad (C:/Python314/python.exe can), so every tmp_path-using architecture test (import_contracts*, process_boundaries, ctl_risk_scope, 2 risk_static, 1 venue_static) is UNVERIFIED on host, not passed.\n- A workaround run with C:/Python314/python.exe + venv site-packages on PYTHONPATH gave \"133 failed, 1342 passed in 1591.11s\" and is UNQUALIFIED: 122 of the failures are \"ModuleNotFoundError: No module named 'importlinter'\" in the tests' child processes (my interpreter substitution, not the product).\n- Direct import-linter run on the committed tree with the venv python (no cache): \"Analyzed 769 files, 7319 dependencies.\" / \"AR-D-01: trader_domain (L0) imports no other project package KEPT\" / \"Contracts: 32 kept, 0 broken.\"\n- test_tripwires.py (scope law, float, clock, encoding scans over src) was inside the 1340 passed.\n- mypy on both files: \"Success: no issues found in 2 source files\". ruff format --check: clean.",
+  "pregate": "RED on clean committed head 9a0a8487b with --base 8e709fbb4537e9b49193ec1258cde959422e87a1 (2 changed files). Only RED line:\n - ruff check: implicit-namespace-package (INP001): File `tests\\unit\\promo\\test_promo_demote.py` is part of an implicit namespace package. Add an `__init__.py`. Found 1 error.\nCause: tests/unit/promo/__init__.py is owned by slice r1a and this slice is forbidden to create it. `ruff check --ignore INP001` on both files: \"All checks passed!\". The pre-gate stopped at this RED, so it printed no focused Docker legs; none were run.",
+  "summary": "Implemented the LE13d kernel as a self-contained pure L0 module, C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_7b7dfe27-168-4/src/trader_domain/promo_demote.py (stdlib imports only, integer ns, no clock/float/I/O):\n- DemotionTrigger (CUSUM_OFF, RB4, PROTECTION_FAILURE, EXECUTION_INCIDENT, ROLE_QUORUM_LOST, DATA_QUALITY_FAILURE) and DemotionAction (NONE < THROTTLE < OFF) with action_rank/strictest and the fixed TRIGGER_ACTION table.\n- DemotionPolicy (frozen; defaults 30 d / 72 h / 12 h; None or a non-positive/non-int value -> DemoteError code SYS.POLICY_INCOMPLETE; the whole policy is read before any fact), DemotionFacts, DemotionDecision.\n- demotion_decision(facts, policy): strictest action wins, fired triggers listed in enum order. Boundaries chosen on the strict side and tested one ns either side: incident age <= 30 d fires (inclusive), quorum lost >= 72 h fires (brain plan families only), data-quality failing >= 12 h fires. Design choice to flag for review: a fact time AFTER now_ns counts as fired (strict side) rather than raising; malformed fact types (non-bool flag, bool/negative time, non-tuple incidents) raise VALUE_INVALID.\n- retire_due(demotion_times_ns, now_ns, max_demotions=3, window_days=90): counts demotions with age <= window (inclusive); refuses TIMES_UNSORTED, TIMES_DUPLICATE, TIME_IN_FUTURE; None/invalid keys -> SYS.POLICY_INCOMPLETE.\n- repromotion_allowed(now_ns, last_demotion_ns, cooldown_s): allowed from exactly cooldown_s seconds after the demotion; never-demoted (None) is allowed but the key is still required; a future demotion is refused.\n- evidence_rows_after(demotion_ns, row_times_ns): row times strictly after the demotion, input order kept.\nTests: C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_7b7dfe27-168-4/tests/unit/promo/test_promo_demote.py (67 cases): each trigger alone, all 64 combinations (strictest + order + monotonicity, exhaustive rather than hypothesis), non-brain family, exact boundaries, retirement 2 vs 3 in 90 d and 3 over 91 d, policy-incomplete, refusals, cooldown, evidence rows. Each control names its mutant in its docstring, and 36 mutants were actually run (0 survivors). No tests/unit/promo/__init__.py was created. No PR opened; claude/p16-lane untouched.\nCommit trailer note: the commit ends with \"Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\" (the session's attribution setting) rather than the Opus line in the computed task text.",
+  "blockers": [
+   "Pre-gate is RED only on ruff INP001 for tests/unit/promo/test_promo_demote.py because tests/unit/promo/__init__.py belongs to slice r1a and this slice may not create it; it should turn GREEN once r1a's __init__.py is on the same tree (re-run the pre-gate after integrating r1a). Not verified GREEN by me.",
+   "131 tmp_path-using tests under tests/architecture could not run on this host: the venv python.exe gets PermissionError [WinError 5] writing the mandated scratchpad --basetemp in this sandbox. They are UNVERIFIED (import-linter itself, run directly, shows 32 contracts kept, 0 broken). They need a run where the venv python can write its basetemp, or the Linux legs.",
+   "3 tests in tests/architecture/test_venue_static.py fail on Windows with ModuleNotFoundError: fcntl (platform limitation, unrelated files); not addressed by this slice.",
+   "No Docker or router legs were run (forbidden for this role); the result is Windows HOST evidence only."
+  ]
+ },
+ "build:p16:r1:p16-ladder-probation-r1d": {
+  "branch": "claude/p16-ladder-probation-r1d",
+  "head_sha": "8e709fbb4537e9b49193ec1258cde959422e87a1",
+  "pushed": false,
+  "files_changed": [],
+  "host_tests": "NOT RUN (stopped before writing code, per the slice's own STOP condition)",
+  "pregate": "NOT RUN (no commit made; branch exists only locally at the base sha, nothing pushed)",
+  "summary": "STOPPED before implementation, as the slice instructs (\"if master-prompt section 53 contradicts GL 2.3 order, STOP and report instead of choosing\"). I read the contracts and measured a real contradiction on the next-rung relation, which is the core of this kernel.\n\nWhat was read:\n- docs/spec/master-prompt.md:162-163 (M§53): \"BACKTEST, SIMULATION, PAPER, LIVE. Progression: BACKTEST -> SIMULATION -> PAPER -> CONTROLLED LIVE -> FULL LIVE.\" Five rungs; no OBSERVE, no SHADOW.\n- docs/spec/RULES-PRECEDENCE.md:13 (void table): \"Modes OBSERVE and SHADOW (A§21)\" are VOID, replaced by \"M§53: BACKTEST, SIMULATION, PAPER, LIVE (controlled, then full)\".\n- .cache/learning-design/PLAN.md:19: LEARNING_RESEARCH's basis is void: \"AI-owned policy, OBSERVE and SHADOW rungs, and real money from the first run\". PLAN.md:242 (C20): \"rungs follow M§53, and SHADOW means parallel PAPER\". PLAN.md:102: \"shadow trading = the PAPER book beside LIVE\". PLAN 5.9 (620-626) goes from the PAPER forward gate straight to LIVE PROBATION with no SHADOW rung between.\n- src/trader/config/vocab.py:139-148 (Rung, GL 2.3): seven rungs BACKTEST, SIMULATION, OBSERVE, PAPER, SHADOW, CONTROLLED_LIVE, FULL_LIVE. docs/GLOSSARY.md INV-13 (line 360) and LR-26 (LEARNING_RESEARCH.md:222) state the seven-rung path \"LAB may enter PAPER directly; then SHADOW, CONTROLLED_LIVE, FULL_LIVE in order\".\n\nThe contradiction: the slice asks for a 7-stage vocabulary mirroring vocab.Rung with next-rung-only moves. Under GL 2.3, next_stage(PAPER) = SHADOW and PAPER -> CONTROLLED_LIVE is a refused skip; next_stage(SIMULATION) = OBSERVE. Under M§53 (sole spec) plus PLAN C20/line 19, next_stage(PAPER) = CONTROLLED_LIVE and SIMULATION -> PAPER is the next rung; SHADOW is not a rung (it is parallel PAPER) and OBSERVE is void. The relative order of the five shared names agrees, but the next-rung relation (what counts as a \"stage skip\") differs for PAPER and SIMULATION, so move_allowed would give opposite answers for PAPER -> CONTROLLED_LIVE depending on the reading. The enum-parity test with vocab.Rung required by the slice would also pin the kernel to the seven-name tuple that M§53/PLAN line 19 void.\n\nDecision needed from the lane owner (not chosen here), options as I see them:\n A. M§53 ladder: 5 stages (BACKTEST, SIMULATION, PAPER, CONTROLLED_LIVE, FULL_LIVE); the parity test then asserts the kernel's tuple equals vocab.Rung minus {OBSERVE, SHADOW} in the same relative order (drift still caught).\n B. Keep all 7 names for parity with vocab.Rung, but the promotion path traverses only the M§53 rungs (OBSERVE and SHADOW are non-promotion stages: never a target of an upward move), with the docstring citing C20.\n C. GL 2.3 / INV-13 literal seven-rung path (PAPER -> SHADOW -> CONTROLLED_LIVE), which conflicts with RULES-PRECEDENCE:13 and PLAN:19.\nParts (2) forward-gate floors and (3) LIVE probation are unaffected by this question and are ready to implement once the ladder reading is fixed.\n\nState left behind: local branch claude/p16-ladder-probation-r1d created at 8e709fbb4537e9b49193ec1258cde959422e87a1 in worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_7b7dfe27-168-5, clean tree, no commits, nothing pushed, no file touched.",
+  "blockers": [
+   "M§53 vs GL 2.3 ladder contradiction (slice STOP condition met): master-prompt.md:163 gives BACKTEST -> SIMULATION -> PAPER -> CONTROLLED LIVE -> FULL LIVE; RULES-PRECEDENCE.md:13 voids modes OBSERVE and SHADOW; PLAN.md:19 voids OBSERVE and SHADOW rungs and C20 (PLAN.md:242) says rungs follow M§53 with SHADOW = parallel PAPER; but vocab.Rung (vocab.py:139-148), GLOSSARY INV-13 and LR-26 have seven rungs with SHADOW between PAPER and CONTROLLED_LIVE. next_stage(PAPER) and whether PAPER -> CONTROLLED_LIVE is a refused skip differ between the readings. The lane owner must pick the reading (options A/B/C in the summary) before the kernel and its enum-parity test are written.",
+   "No code written, no host tests, no pre-gate, nothing pushed; the slice must be re-dispatched with the chosen ladder reading."
+  ]
+ },
+ "review:p16:r1:p16-demotion-kernel-r1c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/promo_demote.py",
+    "issue": "DemotionAction is a StrEnum, so its native ordering is alphabetical and contradicts the required order NONE < THROTTLE < OFF. Measured on the reviewed head: `max(DemotionAction.THROTTLE, DemotionAction.OFF)` returns THROTTLE, `DemotionAction.THROTTLE > DemotionAction.OFF` is True, `sorted(DemotionAction)` is [NONE, OFF, THROTTLE]. Any consumer (the LE13 desk, an LR-44 'tighter of pinned and current' comparison) that uses max()/</> on actions silently picks THROTTLE over OFF, i.e. the less strict action, which is exactly the 'never raises risk' property this kernel exists to guarantee. The module only stays correct because demotion_decision itself goes through _ACTION_RANK; nothing stops or tests the native operators.",
+    "fix": "Make the native comparison agree with the rank or refuse it: define __lt__/__le__/__gt__/__ge__ on DemotionAction from _ACTION_RANK (or raise TypeError for ordering so only strictest()/action_rank() can be used), and add a control: max(THROTTLE, OFF) is OFF, sorted(DemotionAction) == [NONE, THROTTLE, OFF] (mutant: the overrides removed)."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/promo/test_promo_demote.py",
+    "issue": "The branch is ruff-RED on its own: `ruff check` reports INP001 (implicit namespace package, tests/unit/promo has no __init__.py). The slice was told not to create that file (slice r1a owns it), so this is an integration dependency rather than an author error, but the tools step and the pre-gate cannot be GREEN on this exact head. The pre-gate itself did not finish on this host (no output after more than 45 minutes under load; stopped, UNRUN), so there is no pre-gate GREEN for this head; by hand: ruff format clean, mypy clean on both files, ruff check 1 error (INP001).",
+    "fix": "Integrate only on a carrier that already contains r1a's tests/unit/promo/__init__.py and run ruff plus the pre-gate on that carrier head; do not merge or gate this branch standalone, and do not add a noqa/per-file ignore."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_demote.py",
+    "issue": "For a non-brain family the quorum fact is never validated: `_flag(is_brain_plan_family) and _lasted_at_least(...)` short-circuits, so DemotionFacts(role_quorum_lost_since_ns=-5 or True, is_brain_plan_family=False) is accepted and returns NONE, while the same malformed value with a brain family raises VALUE_INVALID. Every other fact is validated unconditionally.",
+    "fix": "Validate role_quorum_lost_since_ns (None or a non-negative exact int) before the family test, and add a row to test_a_malformed_fact_is_refused with is_brain_plan_family=False."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/promo/test_promo_demote.py",
+    "issue": "Two surviving mutants (run in memory against the 67 tests): removing the now_ns validation in retire_due (`now = now_ns`) and in repromotion_allowed both stay GREEN; no test passes a negative or bool now_ns to either function. The other 14 mutants I tried were killed (future-incident clause, duplicate/unsorted/future refusals, lazy policy default, dq reading the quorum span, cooldown units, strictest keeping the first action, family condition, flag/time validation).",
+    "fix": "Add refusal rows: retire_due((NOW - DAY,), -1) and retire_due((NOW - DAY,), True) -> VALUE_INVALID field now_ns; repromotion_allowed(-1, None, 0) and repromotion_allowed(True, NOW - DAY, 0) -> VALUE_INVALID field now_ns."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_demote.py",
+    "issue": "The kernel has no count threshold for incidents: docs/LEARNING_RESEARCH.md 8.5 registers `promo.demote.exec_incidents.max` (default 1) and `protection_failures.max` (1) as human-owned keys, but DemotionPolicy carries only the three windows, so one incident always fires and a user value other than 1 cannot be honoured by the desk that binds this kernel. Plan 5.9 and the slice text say only 'an execution incident in 30 days', so this matches the slice as written. Also a design choice to confirm: a fact time after now_ns counts as fired in demotion_decision but is refused (TIME_IN_FUTURE) in retire_due and repromotion_allowed; documented, strict-side, acceptable.",
+    "fix": "Either add exec_incident_max (default 1, fail closed when missing, fires when the count inside the window >= max) with boundary tests, or record in the module docstring/HANDOFF that the .max keys are bound by a later slice so the desk does not assume the kernel covers them."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture",
+    "issue": "Host rerun result (import origin proven inside this worktree: trader and trader_domain.promo_demote both load from wf_7b7dfe27-168-6/src): tests/unit/promo/test_promo_demote.py 67 passed; whole command 1341 passed, 3 failed, 131 errors. All failures/errors are host-environmental, not this slice: the 3 failures are `ModuleNotFoundError: No module named 'fcntl'` (Windows) in test_venue_static, and the errors are `PermissionError [WinError 5]` when the venv Python creates tmp_path directories under the scratchpad basetemp (measured separately: os.mkdir from that Python is denied there, the shell is not). The tmp_path-based architecture tests (import contracts, risk/venue static scopes) are therefore UNRUN for this head on this host.",
+    "fix": "Run tests/architecture for the carrier head on the Linux legs (or a host where basetemp is writable) before counting the architecture check as GREEN; no change to the slice."
+   }
+  ],
+  "tests_rerun": "Head 9a0a8487b0e1519e0cc351b488211841c067454d, worktree clean before and after, nothing committed. Import origin: trader -> C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_7b7dfe27-168-6\\src\\trader\\__init__.py. pytest tests/unit/promo/test_promo_demote.py tests/architecture: 1341 passed, 3 failed, 131 errors (failures = no fcntl on Windows; errors = PermissionError creating tmp_path under the scratchpad basetemp; none in the slice's files); unit file alone: 67 passed. In-memory mutants: 14 of 16 killed, 2 survivors (now_ns validation in retire_due and repromotion_allowed). ruff check: 1 error INP001 on the test file (missing tests/unit/promo/__init__.py, owned by r1a); ruff format clean; mypy clean on both files. Pre-gate (pregate.py --base 8e709fbb): started, produced no output in over 45 minutes on the loaded host, stopped = UNRUN, not GREEN. Scope: the diff touches only the two owned files; module imports stdlib only."
+ },
+ "review:p16:r1:p16-verdict-kernel-r1a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/promo/test_promo_gate.py",
+    "issue": "No test covers a candidate that e-BH does NOT select while another challenger IS selected. Measured by mutation: replacing `ok=case.candidate in selected` with `ok=bool(selected)` in promotion_verdict (src/trader_domain/promo_gate.py:501) leaves all 152 tests GREEN, i.e. a mutant that promotes a non-selected challenger on the strength of a neighbour's e-value survives. Every existing E_BH-failed case (ME 19.99 alone; crowd with ME 29.99; ci 0.99) has an EMPTY selection. 18 other mutants (drawdown veto forced true = LM24, abs removed, >= for paired, admissible forced, >= for demotion, loss hold removed, e-BH > instead of >=, ceil->half-even, negate removed, approval switch off, alpha=ci_level, sort order, cap check removed, step-up broken, higher-is-better bound sign, empty-evidence, loss branch, cvar tail order) were all killed.",
+    "fix": "Add a verdict-level case with a non-empty selection that excludes the candidate, e.g. e_values {'other': D(100), ME: D(1), 'third': D(1)} at alpha 0.05 (thresholds 60/30/20): assert e_bh selects {'other'}, promotion_verdict for ME is HOLD with failed == (Criterion.E_BH,), and the same case with candidate='other' is PROMOTE. Re-run the mutant to show it RED (lesson 46/81)."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/promo_gate.py",
+    "issue": "The gate arithmetic silently rounds at prec 34 (the context traps only InvalidOperation/DivisionByZero/Overflow, not Inexact), so decisions are not exact although the docstring says so ('written without a division', 'comparisons of Decimal values are exact'). Measured, fail-open: e_bh({'a': D('59.99999999999999999999999999999999') (34 digits, < 60), 'b': 1, 'c': 1}, D('0.05'), 3) returns {'a'}: e*alpha = 2.9999999999999999999999999999999995 rounds half-even to 3 and passes the K=3 threshold. A 34-digit e-value is the native output of any upstream prec-34 Decimal computation, so the product rounds on ordinary inputs. Same class in champion_vetoes: bound = ref +/- margin*|ref| is rounded (measured: champion drawdown 0.4+4e-38, margin 0.1, challenger 0.44+4.3e-38 is graded FAILED although it is below the exact bound 0.44+4.4e-38; the opposite rounding passes a value above the bound), and PromoPolicy.alpha = 1 - ci_level rounds (ci_level with 40 nines gives alpha 1E-40 only by luck of representability). Magnitude is ~1e-33 relative, but it is a reproducible wrong PROMOTE-side decision against the module's own stated definition, and the Fraction oracles in the tests never reach it.",
+    "fix": "Make the comparisons exact: either compute the products/bounds in a context wide enough to be exact and add Inexact (and Rounded) to the traps so an inexact result becomes a typed refusal instead of a rounded decision, or compare via exact integer ratios (as_integer_ratio) for e*alpha*k >= K and the veto bound. Add tests: the 34-digit e-value just below 60 is not selected; a veto observed value just inside/outside a >34-digit exact bound is graded by the exact bound (or refused)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_gate.py",
+    "issue": "Untyped exceptions leak from the kernel instead of PromoGateError (nothing is promoted, but callers that catch only PromoGateError crash): decimal.Overflow from cvar_r([D('-9E999999')]*2, 0.9) and champion_vetoes with a huge champion value; AttributeError from promotion_verdict when e_values is not a Mapping (a list containing the candidate passes PromotionCase validation); TypeError from PromotionCase(evidence=None) and from a generator evidence (len()); AttributeError/KeyError when the evidence list or e_values dict is mutated after the case is built (frozen dataclass holds caller-owned mutable containers; row types are validated only at construction).",
+    "fix": "Validate e_values is a Mapping and evidence a Sequence in PromotionCase.__post_init__ and freeze them (tuple(evidence), a copied mapping / MappingProxyType); convert decimal.Overflow into GateRefusal.INPUT (or bound the accepted exponent in _is_number)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_gate.py",
+    "issue": "PromoGateError does not survive pickle/copy: pickle.loads(pickle.dumps(PromoGateError(GateRefusal.CAP,'k'))) raises AttributeError ('str' object has no attribute 'value') because BaseException re-calls __init__ with the formatted message. Any later desk code that passes the refusal across a process boundary or copies it will fail with a misleading error.",
+    "fix": "Add __reduce__ returning (PromoGateError, (self.code, self.key)) and a small round-trip test."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_gate.py",
+    "issue": "EvidenceRow.flags accepts any frozenset members (frozenset({'junk'}) is accepted) and PromotionCase accepts an empty candidate id that e_bh later refuses as INPUT. Both fail closed (any non-empty flag set rejects), so behaviour is safe, but the declared type frozenset[EvidenceFlag] is not enforced and the refusal for '' comes late from a different function.",
+    "fix": "Check every flag is an EvidenceFlag and the candidate is a non-empty str in __post_init__, or document the fail-closed reading."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/promo/test_promo_gate.py",
+    "issue": "test_the_e_bh_thresholds_for_three_e_values_at_level_005_are_60_30_20 asserts only Fraction arithmetic of the test's own oracle and never runs the subject (lesson 81: a control runs its subject). The thresholds are exercised against e_bh by the next parametrized test, so coverage is not lost, but this row cannot fail for any product change.",
+    "fix": "Fold the 60/30/20 statement into the parametrized e_bh test (e.g. assert e_bh selects at exactly 60, 30, 20 and not one step below, which the cases already do) or drop the standalone row."
+   }
+  ],
+  "tests_rerun": "HEAD c509529f0a05c2e29de952e6f10dd78fce93eafc (detached, diff vs 8e709fbb4 = exactly the 3 owned files; worktree clean at end, nothing committed). Import-origin proof: trader and trader_domain.promo_gate resolve into C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_7b7dfe27-168-7\\src. Host pytest (tests/unit/promo/test_promo_gate.py + tests/architecture): 1426 passed, 3 failed, 131 errors in 18m34s. The 3 failures are tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[...] and were measured as `ModuleNotFoundError: No module named 'fcntl'` from src/trader/store/writer_lock.py (Windows host, not this slice). Of the 131 errors I re-ran two (test_risk_static scope test, test_venue_static kraken test): both are `PermissionError: [WinError 5]` on the pytest basetemp directory at setup (host temp-dir contention on a heavily loaded laptop), not product failures; the other 129 were not individually inspected. tests/architecture/test_tripwires.py re-run alone: 184 passed. tests/unit/promo/test_promo_gate.py alone: 152 passed. So tests/architecture is NOT proven fully green on this host by my run; nothing observed points at the slice. Pre-gate (pregate.py --base 8e709fbb...): NOT COMPLETED - it ran more than 65 minutes without output while ~17 other pregate processes were running on the laptop; I stopped my own process and removed its two empty temp files, so the pre-gate verdict is UNKNOWN, not GREEN. Substitute static checks run directly on the changed files: ruff check passed, ruff format --check 3 files already formatted, mypy (project config) no issues in 2 files. Mutation probe (19 single mutants injected via a pytest plugin, source file untouched): 18 killed, 1 survived (candidate-in-selected -> bool(selected)). Edge probes of the real module confirmed the rounding and untyped-exception findings. Scripts: C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\rvmut168\\{mutplug.py,run.sh,probe.py,out.txt}. No Docker, router, network or secrets used."
+ }
+}

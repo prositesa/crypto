@@ -498,6 +498,12 @@ def test_empty_parser_result_is_refused() -> None:
     _refused(_rig(parser=lambda _file, _lines: ()), RefusalReason.ROWS_INVALID)
 
 
+@pytest.mark.parametrize("scale", [Decimal(7), Decimal(1000)])
+def test_rows_off_the_target_price_scale_are_a_typed_rows_refusal(scale: Decimal) -> None:
+    spec = _spec().model_copy(update={"price_scale": scale})
+    _refused(_rig(target=ImportTarget(spec=spec, disk_kind=KIND)), RefusalReason.ROWS_INVALID)
+
+
 def test_untyped_target_is_refused() -> None:
     _refused(_rig(target={"spec": _spec(), "disk_kind": KIND}), RefusalReason.TARGET_INVALID)
 

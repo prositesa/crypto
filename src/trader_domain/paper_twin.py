@@ -82,6 +82,12 @@ def count_twin_collisions(pairs: Iterable[TwinPair]) -> int:
     The same pair repeated is the same twin and is not a collision. Every pair is revalidated,
     including one forged outside its constructor.
 
+    What this counter cannot see: it holds only ids, so it cannot check that a PAPER id was
+    derived from its LIVE intent. One well-formed, unique PAPER id that is not the twin of its
+    LIVE id counts 0 here. Derivation correctness belongs to ``twin_pair``: every pair must be
+    built through ``twin_pair(IntentKey)`` from the LIVE intent key, never from stored id
+    strings (a BT22 shell obligation).
+
     Raises:
         TypeError: an element is not a ``TwinPair``.
         ValueError: a pair fails its own validation.

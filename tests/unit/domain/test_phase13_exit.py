@@ -224,9 +224,9 @@ def _item(**changes: object) -> ExitItemResult:
     return ExitItemResult(**fields)
 
 
-def _forged(field: str, value: object) -> ExitItemResult:
-    """A healthy first item with one field changed outside its constructor."""
-    forged = replace(evaluate_exit(_ALL_PASS).items[0])
+def _forged(field: str, value: object, *, index: int = 0) -> ExitItemResult:
+    """A healthy item (the first by default) with one field changed outside its constructor."""
+    forged = replace(evaluate_exit(_ALL_PASS).items[index])
     object.__setattr__(forged, field, value)
     return forged
 
@@ -265,6 +265,13 @@ def check_verdict_revalidates_forged_items() -> None:
     raw_key = _forged("key", "paper_non_get_requests")
     verdict = partial(Phase13ExitVerdict, items=(raw_key, *items[1:]), overall=PASS)
     assert _refused(verdict, "key must be an ExitKey")
+    # A LATER item forged too: the last key, an UNKNOWN reason under PASS. Every status is still
+    # PASS, so a verdict that revalidated only its first item would carry it.
+    last = _forged("reason", ExitReason.NOT_MEASURED, index=-1)
+    assert last.key is ExitKey.VOID_SOAK_ABSENT
+    assert last.status is PASS
+    verdict = partial(Phase13ExitVerdict, items=(*items[:-1], last), overall=PASS)
+    assert _refused(verdict, "reason does not belong")
 
 
 _CHECKS: Final = (
@@ -324,6 +331,13 @@ _MUTANTS: Final = [
         "continue",
         check_verdict_revalidates_forged_items,
         id="verdict-trusts-forged-items",
+    ),
+    pytest.param(
+        Phase13ExitVerdict,
+        "for result in self.items:",
+        "for result in self.items[:1]:",
+        check_verdict_revalidates_forged_items,
+        id="verdict-revalidates-only-its-first-item",
     ),
 ]
 

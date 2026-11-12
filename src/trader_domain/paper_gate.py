@@ -26,7 +26,9 @@ The items, in their fixed order (plan section 4.5 PAPER forward, lines 559-566; 
   ``e_value >= threshold``. A threshold is refused unless ``threshold * alpha >= 2`` exactly: with
   ``gamma_j = 1/(j(j+1))`` and ``D_(j-1) + 1 <= j``, every ``alpha_j <= alpha/2``, so every e-LOND
   threshold is at least ``2/alpha`` (C14 thresholds 40, 120, 240, 400 at alpha 0.05). A
-  threshold given while ``elond`` is false is refused too, never silently ignored.
+  threshold given while ``elond`` is false is refused too, never silently ignored. An e-value
+  above the magnitude bound meets both tests (see "Input Decimals" below); a missing threshold
+  under ``elond`` stays NOT_MEASURED even then.
 * CHAMPION: no champion (``champion_ref`` None) makes the item NOT_REQUIRED. With a champion,
   ``vetoes_hold`` must be true and ``paired_lcb_r`` strictly above 0.
 * SLIPPAGE: ``paper_slippage_bps <= slip_ratio_max * model_slippage_bps``, computed exactly.
@@ -44,8 +46,11 @@ filtered, and so is a lineage ref the evidence does not hold. One lineage at a t
 name their lineage (``PaperGateFacts.lineage_ref``) and facts of another lineage are REFUSED, so
 another lineage's LE1 or LE13 outputs are never judged here. The ``LineageEvidence`` invariants
 (``paper_evidence``: non-empty episodes of at least one trade each, a span that starts and ends
-in the episode hours, paper days of that span, counts of those episodes) are checked again at the
-call boundary, so a record forged after its constructor is refused too.
+in the episode hours, paper days of that span, counts of those episodes) and the
+``PaperEvidence`` invariants (lineages in strictly increasing ref order, a valid
+``excluded_hypothetical``) are checked again at the call boundary, so a record forged after its
+constructor is refused too; every evidence lineage ref is checked as text before the refs are
+compared, so a forged ref is a ``PaperGateError``, never a ``TypeError``.
 
 R, basis points and counts only: no USD and no equity field. No clock is read: there is no "now"
 parameter; the days come from the exchange-clock span of the evidence (M13-08). Every comparison
@@ -63,8 +68,18 @@ are not registered in the settings registry yet; the caller that reads them is a
 Input Decimals: the leading digit of each is at most ``10**DECIMAL_EXPONENT_LIMIT`` (its adjusted
 exponent) and its quantum at least ``10**-DECIMAL_EXPONENT_LIMIT`` (its exponent). The two bound
 its exact rational, so its digit count is bounded too (at most ``2 * DECIMAL_EXPONENT_LIMIT + 1``)
-without a separate digit limit: a large well-formed value, such as an e-value of 1e88 or more in
-the LE1 output form (quantized to 1E-12, learning plan LE1), is judged, not refused.
+without a separate digit limit: a value up to that bound, such as an e-value of 1e88 in the LE1
+output form (quantized to 1E-12, learning plan LE1), is judged exactly, not refused. A value
+above the magnitude bound is refused, with ONE exception: a positive ``e_value`` whose adjusted
+exponent is above ``DECIMAL_EXPONENT_LIMIT`` (a long, strongly positive lineage reaches it) is
+judged as meeting both e-process tests, not refused. Derivation: such an e-value is at least
+``10**(DECIMAL_EXPONENT_LIMIT + 1)``; ``eprocess_alpha`` is positive with an exponent of at least
+``-DECIMAL_EXPONENT_LIMIT``, so it is at least ``10**-DECIMAL_EXPONENT_LIMIT`` and
+``e_value * alpha >= 10 >= 1``; the e-LOND threshold has an adjusted exponent of at most
+``DECIMAL_EXPONENT_LIMIT``, so it is below ``10**(DECIMAL_EXPONENT_LIMIT + 1) <= e_value``. That
+is decided by ``adjusted()`` alone, never by building a ``Fraction`` of the huge value (an
+integer with as many digits as its exponent). A zero above the magnitude bound (``0E+1001``) is
+not large and stays refused; a negative, non-finite or too-small-exponent e-value stays refused.
 
 Caller obligations (stated, not hidden; for the composition owner):
 
@@ -250,6 +265,7 @@ def _decimal(
     optional: bool = True,
     minimum: Decimal | None = None,
     positive: bool = False,
+    judged_above_bound: bool = False,
 ) -> None:
     if value is None:
         if optional:
@@ -258,7 +274,10 @@ def _decimal(
     if type(value) is not Decimal or not value.is_finite():
         raise PaperGateError(f"{name} must be a finite Decimal")
     # The adjusted exponent (O(1)) before the digits are read; there is no separate digit limit.
-    if value.adjusted() > DECIMAL_EXPONENT_LIMIT:
+    # Only a nonzero e-value may be above it: judged, not refused (module docstring). A zero is
+    # not large; a negative e-value is refused by ``minimum`` below.
+    above = value.adjusted() > DECIMAL_EXPONENT_LIMIT
+    if above and (not judged_above_bound or value.is_zero()):
         raise PaperGateError(f"{name} is above the Decimal magnitude bound of the gate")
     exponent = value.as_tuple().exponent
     if not isinstance(exponent, int) or exponent < -DECIMAL_EXPONENT_LIMIT:
@@ -369,7 +388,7 @@ class PaperGateFacts:
         _text(self.lineage_ref, "lineage_ref")
         _decimal(self.n_eff, "n_eff", minimum=_ZERO)
         _count(self.distinct_regimes, "distinct_regimes")
-        _decimal(self.e_value, "e_value", minimum=_ZERO)
+        _decimal(self.e_value, "e_value", minimum=_ZERO, judged_above_bound=True)
         _decimal(self.elond_threshold, "elond_threshold", positive=True)
         if self.champion_ref is None:
             if self.vetoes_hold is not None or self.paired_lcb_r is not None:
@@ -474,13 +493,16 @@ def _e_process(facts: PaperGateFacts, thresholds: PaperGateThresholds) -> _Outco
     e_value, threshold = facts.e_value, facts.elond_threshold
     if e_value is None:
         return _NOT_MEASURED
-    if Fraction(e_value) * Fraction(thresholds.eprocess_alpha) < 1:
+    # Above the magnitude bound (only a positive e-value gets there, PaperGateFacts) both tests
+    # hold; decided by adjusted() alone, never by a Fraction of the huge value (module docstring).
+    above = e_value.adjusted() > DECIMAL_EXPONENT_LIMIT
+    if not above and Fraction(e_value) * Fraction(thresholds.eprocess_alpha) < 1:
         return _NOT_MET
     if not thresholds.elond:
         return _MET
     if threshold is None:
         return _NOT_MEASURED
-    return _judge(met=Fraction(e_value) >= Fraction(threshold))
+    return _judge(met=above or Fraction(e_value) >= Fraction(threshold))
 
 
 def _champion(facts: PaperGateFacts) -> _Outcome:
@@ -533,6 +555,16 @@ def _check_lineage(lineage: LineageEvidence) -> None:
         raise PaperGateError(f"the lineage evidence is malformed: {error}") from error
 
 
+def _check_evidence(evidence: PaperEvidence) -> None:
+    """The ``PaperEvidence`` invariants (lineages in strictly increasing ref order, each once, and
+    a valid ``excluded_hypothetical``), checked again at the call boundary, even for a record
+    changed after its constructor."""
+    try:
+        PaperEvidence.__post_init__(evidence)
+    except ValueError as error:
+        raise PaperGateError(f"the paper evidence is malformed: {error}") from error
+
+
 def _paper_lineage(evidence: object, lineage_ref: object) -> LineageEvidence:
     """The one lineage of PAPER evidence that is judged; another book is refused, not filtered."""
     if type(evidence) is not PaperEvidence:
@@ -548,8 +580,12 @@ def _paper_lineage(evidence: object, lineage_ref: object) -> LineageEvidence:
     ):
         raise PaperGateError("evidence lineages must be a tuple of LineageEvidence")
     refs = [lineage.lineage_ref for lineage in lineages]
+    for ref in refs:
+        # Before the set below: a forged unhashable ref is a PaperGateError, never a TypeError.
+        _text(ref, "evidence lineage_ref")
     if len(set(refs)) != len(refs):
         raise PaperGateError("a lineage appears twice in the evidence")
+    _check_evidence(evidence)
     found = [lineage for lineage in lineages if lineage.lineage_ref == lineage_ref]
     if not found:
         raise PaperGateError(
@@ -581,8 +617,9 @@ def evaluate_paper_gate(
     Raises:
         PaperGateError: evidence of another book, a lineage ref the evidence does not hold,
             facts of another lineage, a record that is not its exact type or is malformed
-            (checked again here, including a record forged outside its constructor), or an
-            e-LOND threshold the key refuses.
+            (the evidence, the judged lineage, the facts and the thresholds are checked again
+            here, including a record forged outside its constructor), or an e-LOND threshold
+            the key refuses.
     """
     if type(facts) is not PaperGateFacts or type(thresholds) is not PaperGateThresholds:
         raise PaperGateError("evaluate_paper_gate takes PaperGateFacts and PaperGateThresholds")

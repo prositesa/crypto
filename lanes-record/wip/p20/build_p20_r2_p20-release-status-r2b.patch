@@ -1215,9 +1215,3 @@ index 000000000..2a54567e3
 +    }
 +    assert not calls & {"open", "print", "exec", "eval", "__import__"}
 +    assert "release_model._" not in _SOURCE.read_text(encoding="utf-8")
-diff --git a/tmp4035cl5z b/tmp4035cl5z
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/tmp5zjk50p7 b/tmp5zjk50p7
-new file mode 100644
-index 000000000..e69de29bb

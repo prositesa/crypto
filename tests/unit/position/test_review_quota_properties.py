@@ -6,7 +6,8 @@ reviews are served first"; the mutation "a FAST entry review not queued at HEAD"
 order ARMING > FAST_REVIEW > DISCUSSION > MANAGE > FORECAST. Hypothesis drives arbitrary
 interleavings of observe, notice, run_once, drain, acknowledge_alert and restarts on the exchange
 clock (UTC day boundaries included), over PAPER and LIVE books, with replies that answer, never
-come, arrive late, are lost, or are refused before any call, and checks:
+come, arrive late, are lost, are refused before any call, or whose preparation fails (in every run
+that carries that reply, so consecutive such runs are a persistent producer defect), and checks:
 
 * P1: the reservations of every UTC day never exceed max_per_day.
 * P2: while a FAST entry awaits its first review in a book without a call in flight, a run with
@@ -29,7 +30,10 @@ come, arrive late, are lost, or are refused before any call, and checks:
   (a run whose intake outbox holds a delivery the intake does not acknowledge stops before it
   reserves, so no unit is spent on a call that is certainly never sent); and a book is reserved
   again only after a new cause: a FAST entry, an event notice, the cadence or the time-stop
-  notice window.
+  notice window. The one cause that may serve twice is a FAST entry's FIRST_FILL wake, which a
+  failed preparation gives back once per entry (``ReviewDue._abandon``): no FIRST_FILL wake is
+  ever journalled beyond that one give-back, so a persistent preparation failure spends at most
+  two units on a FAST entry's FIRST_FILL wake.
 
 The oracle is a model the test keeps from its own operations (opened, closed and noticed
 positions, the clock) and from the reservations journalled in the store; it never asks ReviewDue
@@ -100,16 +104,20 @@ BOOKS = (RiskBook.PAPER, RiskBook.LIVE)
 EVENTS = tuple(w for w in ReviewWake if w not in {ReviewWake.FIRST_FILL, ReviewWake.PERIODIC})
 LOSSES = frozenset({"synthetic provider reply lost", "synthetic intake reply lost"})
 """The OSError texts of the doubles: a lost provider reply and a lost intake acknowledgement."""
+PREPARE_FAILURE = "synthetic pack build failure"
+"""The OSError text of a failed preparation (Reply.FAILS)."""
 
 
 class Reply(StrEnum):
-    """What happens to one call (UNAVAILABLE: prepare refuses, so no call is sent)."""
+    """What happens to one call (UNAVAILABLE: prepare refuses, so no call is sent; FAILS: prepare
+    raises an OSError, not ReviewUnavailableError, so no call is sent either)."""
 
     ANSWER = "ANSWER"
     NONE = "NONE"
     LATE = "LATE"
     LOST = "LOST"
     UNAVAILABLE = "UNAVAILABLE"
+    FAILS = "FAILS"
 
 
 # ---------------------------------------------------------------------------------------------
@@ -204,6 +212,8 @@ class _Entry:
     last_review_ns: int
     awaiting_fast: bool
     noticed: bool = False
+    given_back: bool = False
+    """A failed preparation already gave this FAST entry's FIRST_FILL wake back (once only)."""
 
     def caused(self, at_ns: int) -> bool:
         """A new reason to review since the last reservation that covered this position.
@@ -213,7 +223,9 @@ class _Entry:
         notice that comes within EVENT_DEDUPE_NS (30 min) of the position's last event while the
         position has no wake queued, drops its time-stop wake in the same way, and wakes for the
         time stop only in a run inside the notice window; a notice or a passed window counts here
-        in every case. P3 reads only the exact causes: the FIRST_FILL wake and the cadence.
+        in every case. ``awaiting_fast`` is exact: the FIRST_FILL wake, given back once after a
+        failed preparation (``_Executor._give_back``). P3 reads only the exact causes: the
+        FIRST_FILL wake and the cadence.
         """
         return (
             self.awaiting_fast
@@ -239,7 +251,9 @@ class RunRecord:
     ``cadence_books``: books without a call in flight holding an open position whose review
     cadence is due (an exact cause of ReviewDue's, unlike ``caused_books``);
     ``queued_fast_after``: positions whose FIRST_FILL wake is journalled after the run;
-    ``lost_fast_wakes``: FAST entries still awaiting review whose FIRST_FILL wake is gone.
+    ``lost_fast_wakes``: FAST entries still awaiting review whose FIRST_FILL wake is gone;
+    ``extra_fast_wakes``: journalled FIRST_FILL wakes of positions the model says no longer await
+    their FAST review (a wake given back beyond its one give-back).
     """
 
     at_ns: int
@@ -261,6 +275,7 @@ class RunRecord:
     reservations: tuple[ReviewBatch, ...]
     queued_fast_after: frozenset[Key]
     lost_fast_wakes: frozenset[Key]
+    extra_fast_wakes: frozenset[Key]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -339,6 +354,8 @@ class _ReplyProducer(_Producer):
         assert self._journalled(batch) is None, "the reservation is journalled before prepare"
         if self.reply is Reply.UNAVAILABLE:
             raise ReviewUnavailableError("no actual strict ReviewV1 capability")
+        if self.reply is Reply.FAILS:
+            raise OSError(PREPARE_FAILURE)
         prepared = PreparedReview(
             batch_ref=batch.batch_ref,
             request_ref="request:" + batch.batch_ref,
@@ -526,11 +543,14 @@ class _Executor:
         try:
             await self.queue.run_once(self.producer, self.sink)
         except OSError as error:
-            if str(error) not in LOSSES:
+            failed = reply is Reply.FAILS and str(error) == PREPARE_FAILURE
+            if str(error) not in LOSSES and not failed:
                 raise
         finally:
             self.sink.lose_ack = False
         reservations = self._scan()
+        if reply is Reply.FAILS:
+            self._give_back(reservations, awaiting)
         after = self.store.state
         assert after is not None, "run_once journals its queue state before any call"
         still = frozenset(k for k, e in self.entries.items() if e.awaiting_fast)
@@ -556,8 +576,20 @@ class _Executor:
                 reservations=reservations,
                 queued_fast_after=queued,
                 lost_fast_wakes=still - queued,
+                extra_fast_wakes=queued - still,
             )
         )
+
+    def _give_back(self, reservations: tuple[ReviewBatch, ...], awaiting: frozenset[Key]) -> None:
+        """The model of a failed preparation (Reply.FAILS): every reservation of the run reached
+        prepare (the intake is drained before the reservation), which raised; each FAST entry of
+        its book that awaited its review before the run gets its FIRST_FILL wake back, once per
+        entry."""
+        for batch in reservations:
+            for key in sorted(awaiting):
+                entry = self.entries.get(key)
+                if key[0] is batch.book and entry is not None and not entry.given_back:
+                    entry.awaiting_fast = entry.given_back = True
 
     async def _settle(self) -> None:
         """After the program: wait out calls in flight, roll the UTC day when the quota is
@@ -740,6 +772,10 @@ def check_p4(trace: Trace) -> None:
         f"P4: the reservations {unprepared} consumed quota but were never prepared"
     )
     for run in trace.runs:
+        assert not run.extra_fast_wakes, (
+            f"P4: the FIRST_FILL wakes of {sorted(run.extra_fast_wakes)} were given back again at "
+            f"{run.at_ns}, beyond the one give-back of a failed preparation"
+        )
         for batch in run.reservations:
             assert batch.book in run.caused_books, (
                 f"P4: {batch.book} was reserved again at {run.at_ns} without a new cause"
@@ -767,6 +803,8 @@ _STEPS = st.one_of(
 )
 _OPEN = st.builds(Open, book=st.sampled_from(BOOKS), fast=st.booleans(), lag_ns=_LAGS)
 _HEALTHY = Run(reply=Reply.ANSWER, lose_ack=False)
+_FAILING = Run(reply=Reply.FAILS, lose_ack=False)
+"""A run whose preparation fails; consecutive ones are a persistent producer defect."""
 _OPS: st.SearchStrategy[Op] = st.one_of(
     _OPEN,
     _OPEN,
@@ -777,6 +815,7 @@ _OPS: st.SearchStrategy[Op] = st.one_of(
     st.builds(Run, reply=st.sampled_from(tuple(Reply)), lose_ack=st.booleans()),
     st.just(_HEALTHY),
     st.just(_HEALTHY),
+    st.just(_FAILING),
     st.builds(Drain, lose_ack=st.booleans()),
     st.just(Acknowledge()),
     st.just(Restart()),
@@ -877,6 +916,17 @@ MANAGE_BESIDE_FAST = _program(
 """The cap is spent on LIVE's FAST entry; a PAPER FAST entry and a cadence-due LIVE position then
 meet an exhausted quota in the same run, which chooses PAPER: LIVE's MANAGE cycle needs its own
 alert (REQ-11-12)."""
+RETRY = _program(
+    Open(book=RiskBook.LIVE, fast=True, lag_ns=0),
+    Open(book=RiskBook.PAPER, fast=True, lag_ns=0),
+    _FAILING,
+    _FAILING,
+    _FAILING,
+    cap=24,
+)
+"""A persistent preparation failure at one exchange time: LIVE's FAST batch fails, its FIRST_FILL
+wake is given back once and its retry fails too; the third run reserves PAPER's FAST batch, which
+fails and is retried by the settle run."""
 
 
 def golden_quota(trace: Trace) -> None:
@@ -945,6 +995,31 @@ def golden_stuck_intake(trace: Trace) -> None:
         (RiskBook.LIVE, ReviewPurpose.FAST_REVIEW)
     ]
     assert len(trace.called_refs) == 2
+    assert not trace.unserved_fast
+
+
+def golden_retry(trace: Trace) -> None:
+    """RETRY: LIVE's failing FAST batch is reserved twice (its FIRST_FILL wake given back once),
+    then PAPER's FAST batch; the settle run serves PAPER's given-back FAST entry, and LIVE's
+    FIRST_FILL wake stays cleared after its retry."""
+    fast = ReviewPurpose.FAST_REVIEW
+    reserved = [(b.book, b.purpose) for run in trace.runs for b in run.reservations]
+    assert reserved == [
+        (RiskBook.LIVE, fast),
+        (RiskBook.LIVE, fast),
+        (RiskBook.PAPER, fast),
+        (RiskBook.PAPER, fast),
+    ]
+    assert trace.runs[1].queued_fast_after == frozenset({(RiskBook.PAPER, _trade_ref(1))})
+    assert trace.runs[-1].settle
+    assert len(trace.called_refs) == 1
+    final = trace.history[-1]
+    assert final.reserved_today == len(reserved)
+    assert [(a.book, a.reason) for a in final.alerts] == [
+        (RiskBook.LIVE, "REVIEW_PREPARE_FAILED"),
+        (RiskBook.PAPER, "REVIEW_PREPARE_FAILED"),
+    ]
+    assert final.missed_books == (RiskBook.LIVE,)
     assert not trace.unserved_fast
 
 
@@ -1082,13 +1157,23 @@ MUTANTS: dict[str, _Mutant] = {
         program=MANAGE_BESIDE_FAST,
         red=r"P3: the cadence-due book LIVE missed its cycle at \d+ outside the missed-cycle",
     ),
+    "first_fill_given_back_unbounded": _Mutant(
+        prop="P4",
+        method="_abandon",
+        pattern=r" and not s\.first_fill_given_back",
+        replacement="",
+        program=RETRY,
+        red=r"P4: the FIRST_FILL wakes of \[.+\] were given back again at \d+, beyond the one",
+    ),
 }
 """The property mutants: the cap compared with '>', the FIRST_FILL priority key removed, the hold
 of the units FAST entries behind a call in flight need removed, the day roll not applied, an
 uncertain call re-reserved (put back in the queue) or refunded, the intake outbox drained after
-the reservation (the order before the round-4 fix), and a quota refusal that alerts only the book
-it chose (the round-4 order: another FAST book or a cadence-due MANAGE book refused in the same
-run missed its cycle with no alert)."""
+the reservation (the order before the round-4 fix), a quota refusal that alerts only the book it
+chose (the round-4 order: another FAST book or a cadence-due MANAGE book refused in the same run
+missed its cycle with no alert), and a failed preparation that gives the FIRST_FILL wake back on
+every failure (the round-5 give-back of 3fd5963bb, which let one persistent failure take every
+unit of the day)."""
 HEAD_MUTANTS: dict[str, _Mutant] = {
     "fast_entry_not_queued": _Mutant(
         prop="P2",
@@ -1117,6 +1202,7 @@ GOLDENS: dict[str, tuple[Callable[[Trace], None], Program, str]] = {
     "uncertain": (golden_uncertain, UNCERTAIN, "uncertain_call_re_reserved"),
     "held": (golden_held, HELD, "fast_hold_removed"),
     "stuck_intake": (golden_stuck_intake, STUCK, "intake_drained_after_reservation"),
+    "retry": (golden_retry, RETRY, "first_fill_given_back_unbounded"),
 }
 """Each golden with its program and the property mutant that turns it RED."""
 

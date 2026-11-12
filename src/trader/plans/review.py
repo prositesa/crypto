@@ -219,11 +219,18 @@ class ReviewAlert:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class _Slot:
+    """One open position in the queue.
+
+    ``first_fill_given_back`` records that a failed preparation already gave this position's
+    FIRST_FILL wake back once (``ReviewDue._abandon``); it is never given back again.
+    """
+
     position: ReviewPosition
     last_review_ns: int
     wakes: tuple[ReviewWake, ...] = ()
     last_event_ns: int | None = None
     noticed_deadline_ns: int | None = None
+    first_fill_given_back: bool = False
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -300,7 +307,10 @@ class ReviewDue:
     FAST_REVIEW is served before MANAGE: a MANAGE batch never takes the last daily units
     while FIRST_FILL entries wait behind their own book's call in flight.
     A reservation that is never prepared keeps its unit but is journalled as a missed cycle
-    and gives its FIRST_FILL wakes back before the error is re-raised (``_abandon``).
+    and gives its FIRST_FILL wakes back before the error is re-raised (``_abandon``), at most
+    once per position: a persistent preparation failure spends at most two units on a FAST
+    entry's FIRST_FILL wake (then one per cadence, like any position) and never keeps the FAST
+    entries of the other books from being served.
     """
 
     def __init__(
@@ -679,9 +689,12 @@ class ReviewDue:
 
     @staticmethod
     def _given_back(slot: _Slot) -> _Slot:
-        """``slot`` with its FIRST_FILL wake queued again, the wakes kept in ReviewWake order."""
+        """``slot`` with its FIRST_FILL wake queued again (the wakes kept in ReviewWake order) and
+        its one give-back spent."""
         wakes = {*slot.wakes, ReviewWake.FIRST_FILL}
-        return replace(slot, wakes=tuple(w for w in ReviewWake if w in wakes))
+        return replace(
+            slot, wakes=tuple(w for w in ReviewWake if w in wakes), first_fill_given_back=True
+        )
 
     async def _abandon(self, batch: ReviewBatch, first_fills: frozenset[tuple[str, str]]) -> None:
         """Journal a reservation that was never prepared; the caller then re-raises its error.
@@ -689,17 +702,24 @@ class ReviewDue:
         As on the REVIEW_UNAVAILABLE path the batch leaves pending, so its book is free again,
         keeps its quota unit (a reserved unit is spent) and records the book's first missed cycle
         with its alert (REQ-11-12, REVIEW_PREPARE_FAILED). The FIRST_FILL wake of every FAST entry
-        the reservation took is given back, so the FAST review stays at the HEAD of the queue
-        instead of waiting for the next cadence. No provider call was sent. If this commit fails,
-        its error propagates with the original as its context and the reservation stays pending
-        until its deadline.
+        the reservation took is given back once per position, so the FAST review stays at the
+        HEAD of the queue for one retry instead of waiting for the next cadence. A position whose
+        wake was already given back keeps it cleared: it then waits for its cadence like any
+        position, so a persistent failure (a producer defect, or a result that keeps failing the
+        contract checks of ``_bound``) spends at most two units on a FAST entry's FIRST_FILL wake
+        and cannot keep the FAST entries of the other books from being served. No provider call
+        was sent. If this commit fails, its error propagates with the original as its context and
+        the reservation stays pending until its deadline.
         """
         taken = first_fills & {(batch.book.value, p.trade_ref) for p in batch.positions}
         async with self._lock:
             state, expected, now = self._load()
             state = self._miss(state, batch, "REVIEW_PREPARE_FAILED")
             slots = tuple(
-                self._given_back(s) if self._key(s.position) in taken else s for s in state.slots
+                self._given_back(s)
+                if self._key(s.position) in taken and not s.first_fill_given_back
+                else s
+                for s in state.slots
             )
             pending = tuple(p for p in state.pending if p.batch.batch_ref != batch.batch_ref)
             self._save(replace(state, slots=slots, pending=pending), expected, now)

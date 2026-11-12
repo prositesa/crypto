@@ -13,7 +13,12 @@ For each canary the needle set is, for the value itself and for each decoded for
 * base64 and base64url: the value's own encoding with and without padding, and the fragment
   that is the same whatever precedes and follows it when the value sits at byte offset 0, 1 or
   2 (mod 3) inside a larger encoded buffer;
-* percent-encoding with upper and lower hex digits.
+* percent-encoding with upper and lower hex digits;
+* for text, the body of its JSON string (``JSON_ESCAPED``: ``json.dumps`` with its default
+  ``ensure_ascii``, quotes removed), registered only when it differs from the UTF-8 bytes. A
+  multi-line value such as a PEM block is held in a JSON-lines journal with the two characters
+  backslash and n as line breaks, and non-ASCII text as backslash-u escapes; the UTF-8 needle
+  misses both.
 
 Decoded forms: a value that is itself hex text, base64 or base64url text, or a PEM block also
 registers the bytes it decodes to, with the same encodings.
@@ -27,12 +32,15 @@ true only with no finding, no error and no truncation. An empty tree is clean wi
 Limits, stated plainly: only the listed encodings are known (a compressed, encrypted or split
 value passes); a value that SQLite spreads over overflow pages is cut by page pointers and is
 not found as one run; hex, base64 and percent renderings are searched as ASCII only, not as
-UTF-16; a file that changes during the sweep is read as it was served; the needle set holds
-copies of the canaries in memory, so it is meant for synthetic canaries.
+UTF-16; JSON text written with ``ensure_ascii=False`` or with an escaped solidus is known only
+when those escapes leave the value unchanged; a file that changes during the sweep is read as it
+was served; the needle set holds copies of the canaries in memory, so it is meant for synthetic
+canaries.
 """
 
 import base64
 import binascii
+import json
 import os
 import re
 import stat
@@ -79,6 +87,7 @@ class SweepEncoding(StrEnum):
     BASE64URL_ALIGN2 = "BASE64URL_ALIGN2"
     PERCENT_UPPER = "PERCENT_UPPER"
     PERCENT_LOWER = "PERCENT_LOWER"
+    JSON_ESCAPED = "JSON_ESCAPED"
 
 
 class SweepErrorReason(StrEnum):
@@ -170,6 +179,10 @@ def _aligned(raw: bytes, shift: int) -> bytes:
     return encoded[_ALIGN_LEAD[shift] : len(encoded) - _ALIGN_TAIL[(shift + len(raw)) % 3]]
 
 
+def _json_escaped(raw: bytes) -> bytes:
+    return json.dumps(raw.decode("utf-8"))[1:-1].encode("ascii")
+
+
 def _percent(raw: bytes, digits: bytes) -> bytes:
     out = bytearray()
     for byte in raw:
@@ -200,8 +213,18 @@ _ENCODERS: Final[dict[SweepEncoding, Callable[[bytes], bytes]]] = {
     SweepEncoding.BASE64URL_ALIGN2: lambda raw: _aligned(raw, 2).translate(_URLSAFE),
     SweepEncoding.PERCENT_UPPER: lambda raw: _percent(raw, b"0123456789ABCDEF"),
     SweepEncoding.PERCENT_LOWER: lambda raw: _percent(raw, b"0123456789abcdef"),
+    SweepEncoding.JSON_ESCAPED: _json_escaped,
 }
-_TEXT_ONLY: Final = frozenset({SweepEncoding.UTF8, SweepEncoding.UTF16_LE, SweepEncoding.UTF16_BE})
+_TEXT_ONLY: Final = frozenset(
+    {
+        SweepEncoding.UTF8,
+        SweepEncoding.UTF16_LE,
+        SweepEncoding.UTF16_BE,
+        SweepEncoding.JSON_ESCAPED,
+    }
+)
+# Registered only when their needle differs from the UTF-8 bytes, so one place is one finding.
+_UNLESS_UTF8: Final = frozenset({SweepEncoding.JSON_ESCAPED})
 _BINARY_ONLY: Final = frozenset({SweepEncoding.RAW})
 
 
@@ -289,7 +312,9 @@ class CanaryNeedles:
                     if encoding in excluded:
                         continue
                     needle = encoder(raw)
-                    if len(needle) < MIN_CANARY_BYTES:
+                    if len(needle) < MIN_CANARY_BYTES or (
+                        encoding in _UNLESS_UTF8 and needle == raw
+                    ):
                         continue
                     by_bytes.setdefault(needle, []).append((index, form, encoding))
                     own.add((form, encoding))

@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -80,6 +81,7 @@ BUILDER: Final = "desktop-linux"
 BUILDX_VERSION: Final = "v0.38.1"
 BUILDKIT_VERSION: Final = "v0.34.0"
 VERSION_FIELD_COUNT: Final = 3
+MINIMUM_FREE_BYTES: Final = 5 * 1024**3
 MAX_OUTPUT: Final = 4 * CHUNK
 MAX_ARCHIVE: Final = PARENT_SIZE * 2
 HEAD_RE: Final = re.compile(r"[0-9a-f]{40}")
@@ -354,7 +356,14 @@ def source_identity(expected_head: str) -> dict[str, str]:
     )
     if head != expected_head or dirty:
         raise VariantError("FROZEN_SOURCE_REQUIRED")
-    result = {}
+    tree = _command(("git", "rev-parse", "HEAD^{tree}"), ROOT).decode("ascii").strip()
+    index_name = _command(("git", "rev-parse", "--git-path", "index"), ROOT).decode("utf-8").strip()
+    index = Path(index_name)
+    if not index.is_absolute():
+        index = ROOT / index
+    with held_file(index) as stream:
+        index_digest, _ = _hash(stream)
+    result = {"head": head, "tree": tree, "index_sha256": index_digest}
     for name in (*READER_PINS, RECIPE_PATH, SCRIPT_PATH):
         with held_file(ROOT / name) as stream:
             digest, _ = _hash(stream)
@@ -388,6 +397,14 @@ def build_argv(tag: str) -> tuple[str, ...]:
         tag,
         "context",
     )
+
+
+def require_space(parent: Path) -> int:
+    """Retain the original si9b_build.py 5 GiB precondition before new files."""
+    free = shutil.disk_usage(custody._directory(parent)).free  # noqa: SLF001
+    if free < MINIMUM_FREE_BYTES:
+        raise VariantError("FREE_DISK_BELOW_ORIGINAL_FIVE_GIB")
+    return free
 
 
 def builder_facts(cwd: Path) -> dict[str, str]:
@@ -499,6 +516,7 @@ def build(parent_archive: Path, destination: Path, *, source_head: str) -> dict[
             raise VariantError("PINNED_PARENT_ARCHIVE_REQUIRED")
         parent = strict_base(stream, PARENT_MANIFEST)
         require_parent(parent.config)
+        free_bytes = require_space(destination.absolute().parent)
         measured_builder = builder_facts(destination.absolute().parent)
         owned = OwnedDirectory.create(destination)
         materialize(stream, parent, owned)
@@ -511,6 +529,7 @@ def build(parent_archive: Path, destination: Path, *, source_head: str) -> dict[
         {"source_head": source_head, "source": before, "parent_manifest": PARENT_MANIFEST}
     )
     result["builder"] = measured_builder
+    result["free_bytes_before_materialization"] = free_bytes
     owned.write(
         "VARIANT.json", json.dumps(result, sort_keys=True, indent=2).encode("utf-8") + b"\n"
     )

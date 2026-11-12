@@ -824,3 +824,5 @@ Current-image DATA rebind (2026-11-10): derive the run R8/bytes and exact record
 - SI9 metadata-only image derivatives preserve the original general image and CMD oracle. Refuse inherited ONBUILD before any builder effect; bind the parent archive/config/ordered compressed layers through the original strict readers, then require exactly NONE and one empty history entry with every other runtime field unchanged. Unmeasured Windows OCI context support remains unqualified. New controls import defining helper modules explicitly, not incidental re-exports; preserve static failures before fixing those imports.
 
 - Handoff timestamps use the actual measured UTC time; do not estimate or project the clock while writing progress. A docs-only timestamp correction preserves the frozen source and runtime status.
+
+- A successor image builder carries the original source, platform, fresh-output, input-stability and free-space preconditions explicitly. Retain the original SI9 5 GiB threshold before materialization; output-equivalence checks alone do not replace resource preconditions. A missing inherited guard supersedes the source-only freeze until repaired and requalified.

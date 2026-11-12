@@ -8,9 +8,11 @@ import gzip
 import hashlib
 import io
 import json
+import shutil
 import subprocess
 import tarfile
 from pathlib import Path
+from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -430,6 +432,7 @@ def test_full_synthetic_build_uses_actual_readers_and_child_oracle(
     monkeypatch.setattr(subject, "PARENT_SIZE", len(parent_bytes))
     monkeypatch.setattr(subject, "source_identity", lambda _head: {"synthetic_source": "unchanged"})
     monkeypatch.setattr(subject, "builder_facts", lambda _cwd: {"synthetic_builder": "not actual"})
+    monkeypatch.setattr(subject, "require_space", lambda _cwd: 5 * 1024**3)
     with subject.held_file(child) as stream:
         child_base = subject.strict_base(stream, child_manifest)
     with tarfile.open(child) as archive:
@@ -465,3 +468,16 @@ def test_full_synthetic_build_uses_actual_readers_and_child_oracle(
     assert sum(call[1:3] == ("buildx", "build") for call in calls) == 1
     assert sum(call[1:3] == ("image", "save") for call in calls) == 1
     assert parent.read_bytes() == parent_bytes
+
+
+@pytest.mark.parametrize("free", [5 * 1024**3 - 1, 5 * 1024**3])
+def test_original_five_gib_threshold_is_retained(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, free: int
+) -> None:
+    monkeypatch.setattr(shutil, "disk_usage", lambda _path: SimpleNamespace(free=free))
+    if free < 5 * 1024**3:
+        with pytest.raises(subject.VariantError, match="FREE_DISK_BELOW_ORIGINAL_FIVE_GIB"):
+            subject.require_space(tmp_path)
+    else:
+        assert subject.require_space(tmp_path) == free
+    assert list(tmp_path.iterdir()) == []

@@ -552,5 +552,228 @@
   "host_tests": "HOST evidence only (Windows). Import origin proven inside the worktree (src/trader and src/trader_domain). Slice tests: tests/unit/lab/test_lab_gate.py plus tests/unit/lab/test_import_plan.py gave 153 passed. Combined run of tests/unit/lab and tests/architecture on head 8d87c81bc gave 49 failed, 1636 passed (28 min). The same 49 node ids (sorted lists, diff IDENTICAL) also fail on lane base a578b26f4, so none comes from merging the two slices. Measured causes: 36 are tape_import tests that raise 'OSError: production tape import requires Linux nofollow directory descriptors', plus WinError 1314 symlink privilege and a missing os.mkfifo, all Linux-only. 3 are test_lab_records seal tests: their -I subprocess imports the venv's canonical C:/Users/NSDAA/CRYPTO/src/trader_domain, which has no lab_spec (ModuleNotFoundError measured; lesson 36). The rest are architecture failures already on the lane base: trader.labdata/trader.positions frontier and AR-SB-03 package sets, PLN-5 TradeIntent at src/trader/positions/manager.py:166/470, VEN-1 unlisted branches, a CRLF-vs-LF mirror byte check, and a missing fcntl. Environment note: python.exe cannot create directories under the scratchpad (WinError 5, even with the sandbox off). So the prescribed scratchpad --basetemp fails, and the earlier runs gave 171 setup errors. The counted runs used a git-ignored build/ basetemp inside the worktree, which was removed afterwards.",
   "pregate": "RED (pregate.py --base 282b758e12c1769625e9f5b6a93113936d46dfda on HEAD 8d87c81bc; 68 changed files vs base). The RED lines, quoted exactly: (1) 'tree not clean: ?? tmpxk56bvrn ?? tmpzmw_0h5y'. These were short-lived tempfile directories from my concurrent host pytest run, which fell back to the cwd because %TEMP% cannot be written. They were already gone when checked, and the tree is clean now. (2) 'guard (lesson 6): tests/architecture/test_import_contracts.py:1073 subprocess.run(timeout=...) with captured pipes ...'. (3) the same at tests/architecture/test_import_contracts.py:1152. (4) the same at tests/unit/lab/test_lab_records.py:93. (5) the same at tests/unit/learn/test_seq.py:169. Lines 2-5 are in files the lane base already changes against main; neither slice touches them. Fixing them means editing shared/other-scope test files, which is outside this integrator step, so they are reported as an open lane blocker. Docker legs printed by the pre-gate were not run. The pre-gate was not rerun after the tree became clean, because guards 2-5 keep it RED either way.",
   "summary": "The lane was checked out at a578b26f4 and both slices were merged with --no-ff and no conflicts. claude/p12-lab-gate-r1a adds src/trader_domain/lab_gate.py and tests/unit/lab/test_lab_gate.py. claude/p12-import-plan-r1c adds src/trader/labdata/plan.py and tests/unit/lab/test_import_plan.py. None of the four files is on the open-branch list, and no test outside the slices imports them (grep). The slices' 153 tests pass. Every other failure in tests/unit/lab plus tests/architecture is the same 49 node ids as on the lane base, so there is no combination defect and no fix commit was made. claude/p12-lane was pushed as a fast-forward a578b26f4..8d87c81bc. The pre-gate is RED: lesson-6 subprocess.run(timeout) guards in tests/architecture/test_import_contracts.py:1073,1152, tests/unit/lab/test_lab_records.py:93 and tests/unit/learn/test_seq.py:169, all inherited from the lane base, plus a transient tree-dirty item from my own test temp dirs that is already gone. Remaining for the lane owner: (a) move those four subprocess calls to the bounded run_bounded runner (owner of those files to decide); (b) the host venv's -I imports the canonical checkout, so lab_records isolated-process tests cannot pass on the host; (c) Linux-only tape_import and architecture checks need the Docker/router legs, which were not run. The worktree is C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_fa724d37-ce8-3, and the test logs are in C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\p12-int-head2.txt and C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\p12-int-base.txt."
+ },
+ "plan:p12:r2": {
+  "lane_head": "8d87c81bc64d39c4146c54c4a4eaa5777fc2cbe9",
+  "phase_area": "src/trader_domain/ lab modules only as new files (lab_*.py, fill_model.py; existing replay_events/bar_chunk/data_manifest/cost_model/latency_model/lab_records/lab_spec/lab_stats/lab_splits/lab_rng/lab_vocab are PR28 base content, also on the preserved codex/p11-position-management branch, so they are not edited); src/trader/labdata/ (new modules only; tape_import.py and universe.py are the same PR28 base content and are not edited); tests/unit/lab/ (new test files). src/trader_lab/, src/trader/learn/lab/ and src/trader/simulation/ are closed by the architecture tripwire (tests/architecture/rules/scope.py:749 PHASE_12_PACKAGES = {\"trader.labdata\"}; tests/architecture/test_tripwires.py:1513-1517), and both files are shared and changed on open Codex branches.",
+  "status_summary": "Lane head 8d87c81bc (origin/claude/p12-lane) holds the PR28 base: BT1 vocabulary (replay_events with AvailabilityPolicy and event_order_key, data_manifest, lab_rng, lab_records, lab_spec), BT2 (bar_chunk, archive_paths, parse_archive with tests/unit/binance/test_parse_archive.py), BT3 tape_import, the BT6 read-only universe lookup and coverage_estimate, BT7 lab_stats and lab_splits, and the BT9 L0 cost_model and latency_model. On top of that it has the round-1 merges: BT13 L0 lab_gate (f25c61e24, merged in 32ac87147, review CLEAN) and the BT5 pure DownloadPlan (f068fff09 + a15727e01, merged in 8d87c81bc).\n\nTwo branches are not merged:\n- claude/p12-replay-loop-r1b (54152b307, the BT11 ReplayLoop) is RED on tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty, because trader_lab is a closed package. Opening it needs edits to scope.py and test_tripwires.py, which are shared and on open Codex branches, so it is blocked.\n- claude/p12-lab-static-r1d (844c7af19, 4e4f5a9c9; new files tests/architecture/rules/lab_static.py and tests/architecture/test_lab_static.py, BT0 LAB-1/3/5/6) is not in the lane. Its review status is not recorded in the round-1 data I was given.\n\nNothing in this lane is router-verified, merged to main or accepted as a phase. All results so far are Windows host evidence only (lesson 80).\n\nWhat is still buildable now is pure work outside trader_lab: the BT10 L0 fill_model, the BT5 importer verify/normalise pipeline behind injected ports, the BT9 CostTable builder, the BT6 epoch construction (dead tails) and, later, sync.py and the funding/liquidation kernels. Everything else is waiting on Phase 5 (E4, E10/E15, E11-E14, E17-E19), on Phases 10-11 kernels, on shared architecture files, on the router, or on the user's Q2 Stage 1 approval.",
+  "remaining": [
+   {
+    "task": "BT0 rest: PHASE_12/13_PACKAGES and grants in scope.py, PINNED_PHASE_12/13_RESTRICTED in test_tripwires.py, pyproject contracts AR-D-01-L0-NONUMPY / AR-P-12-LAB-NONET / LAB-EXACT / SIM / AR-P-13-SHADOW with fixtures in contracts.py, docs/ARCHITECTURE.md AR-R-02(e)/AR-P-12/13/AR-S-21/22 rows",
+    "state": "BLOCKED",
+    "blocked_by": "shared/forbidden files: tests/architecture/rules/scope.py, test_tripwires.py and contracts.py are changed on open codex/p5-* branches (open_branch_files.txt); pyproject.toml is forbidden; architecture rules need a HANDOFF notice (PARALLEL WORK LAW 4)"
+   },
+   {
+    "task": "BT0 LAB-1/3/5/6 static rules (claude/p12-lab-static-r1d, 844c7af19 + 4e4f5a9c9): review and merge into claude/p12-lane",
+    "state": "BLOCKED",
+    "blocked_by": "lane integration step, not a build: needs the r1d review verdict, which round 1 did not record here. Its rules have no trader_lab subject until the package is opened"
+   },
+   {
+    "task": "BT4 product tape recorder (labdata/recorder.py, hub wiring, D19 forceOrder, weight governor, retention)",
+    "state": "BLOCKED",
+    "blocked_by": "core must run on the router (LX L11); hub wiring is in the Root-owned composition root; D19 is in trader.marketdata (H-8); kill -9 test is arm64/native; the COIN-M endpoint docs must be read over the network"
+   },
+   {
+    "task": "BT5 importer.py: per-file verify/normalise pipeline with injected fetch/sink/disk ports (require_in_plan, .CHECKSUM sha256, truncation and size cap, chunk + ManifestFile row, republished file gives a new row, cap check before write, pause predicates)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT5 HttpTransport.fetch_to_file in adapters/base/transport, ctl lab.py import plan|fetch|verify, lab_real_wiring.py, SCOPE-URL grants",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/adapters/base/transport/httpx2_transport.py and admin/ctl files are on open codex/p5-* branches; grants need scope.py (shared); a real fetch needs the user's Q2 Stage 1 yes and the router"
+   },
+   {
+    "task": "BT6 epoch construction: InstrumentEpoch from bar data (first volume>0 or onboardDate to deliveryDate or last volume>0; ...SETTLED as separate epochs; dead tail never tradable; SRMUSDT/OMGUSDT fixtures, M12-11)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT6 sync.py: nightly daily-file plan for TRADING pairs (1m trade/mark/index) over plan.build_plan",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT6 rest_backfill.py and MarketClient reads fetch_funding_history / fetch_index_price_klines / fetch_mark_price_klines",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/adapters/binance/market_client.py and market_endpoints.py are changed on open codex/p5-* branches; real REST needs the router/network"
+   },
+   {
+    "task": "BT6/BT8/BT9 store tables (lab_universe_epoch, lab_cost_table, job, backtest_run, trial_ledger, ...) and migration, AR-S-21/22",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E4 (store) unfinished; trader.store repos/migrations are Phase 5 territory; docs/ARCHITECTURE.md rows are shared"
+   },
+   {
+    "task": "BT8 trial ledger, experiments, jobs, bundle ingest, trader_lab __main__/job/bundle/pool, supervisor entry",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E4 and LE0; trader.learn.lab and trader_lab are closed by the scope.py tripwire; the supervisor/deploy change (H-10) is a Root/router act"
+   },
+   {
+    "task": "BT9 labdata/cost_table.py: CostTableRow builder (spread p50/p90, depth band p50/p10 curves, source rank, TERCILE_PRIOR as LIQUIDITY_PROXY, effective-spread estimators incl. Corwin-Schultz and Abdi-Ranaldo cross-check)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT10 L0 fill_model.py: tiers T0/T1/T2, marketable entry, queue Rule A, through_ticks/participation, STOP_MARKET window and T0 S_c, same-bar order, FillAudit fields",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT10 L0 funding/liquidation/delivery kernels (USD-M and COIN-M funding, FUNDING_GAP adverse charge, 15 s STRESS rule, delivery 30-min index mean, DELISTED_CLOSE)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "none outside the lane; sequenced after slice r2a because it shares fill_model.py"
+   },
+   {
+    "task": "BT10 VenueCore H-6 amendments and LabVenue + VenueContractSuite",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader_domain/venue_core.py is on open codex/p5-* branches (P5 E10/E15 owner); lab_venue.py is in trader_lab (closed by the tripwire)"
+   },
+   {
+    "task": "BT11 ReplayLoop (r1b), replay_facts.py, archive_reader.py, leakage canaries",
+    "state": "BLOCKED",
+    "blocked_by": "trader_lab closed: scope.py:749 PHASE_12_PACKAGES = {trader.labdata} and test_tripwires.py:1515 asserts trader_lab is absent; both files are shared and on open Codex branches. The RLIMIT_AS memory test is arm64/native"
+   },
+   {
+    "task": "BT12 BacktestRunner modes R/B and shell equivalence",
+    "state": "BLOCKED",
+    "blocked_by": "P4 complete, P5 E11-E14, Phases 10-11 L0 kernels (H-1/H-2/H-3/H-5); trader_lab closed; SCOPE-TRADE grants need scope.py"
+   },
+   {
+    "task": "BT13 rest: trader_lab validation/montecarlo/benchmarks/crash/report.py and the crash-day selector",
+    "state": "BLOCKED",
+    "blocked_by": "trader_lab closed by the tripwire; needs BT12 for the end-to-end goldens"
+   },
+   {
+    "task": "BT14 SIMULATION rung (trader.simulation)",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E19 and BT12; trader.simulation closed by the scope.py tripwire; arm64"
+   },
+   {
+    "task": "BT15 replay-screen API, AdminApi lab verbs, tool verbs, version pointers",
+    "state": "BLOCKED",
+    "blocked_by": "BT8, BT13, P5 E17 and E18"
+   },
+   {
+    "task": "BT16 acceptance workload, exit keys, phase-12 report, real-data runs",
+    "state": "BLOCKED",
+    "blocked_by": "all of BT0-BT15; the user's Q2 Stage 1 yes for real data; router native seals; M§84 needs Phases 4-11 gates first"
+   },
+   {
+    "task": "Phase 12 acceptance: x86 full gate, router A/B, mutations, integrated review, merge to main",
+    "state": "BLOCKED",
+    "blocked_by": "not part of this lane (router/native runs, merges and user acts are excluded); needs the Phase 5/6 closure first"
+   }
+  ],
+  "slices": [
+   {
+    "title": "BT10 L0 fill_model.py: FM2 tier sources, entries, queue Rule A and stops",
+    "goal": "Add the pure L0 kernel src/trader_domain/fill_model.py of PLAN 4.4. It covers: tier enum T0/T1/T2 and the trigger-kind to screening/gate-tier table; marketable entry at t_m = t_dec + L_dec + L_order (T0 first bar with open_time >= t_m plus half-spread/walk/drift inputs supplied as Decimal; T1 first opposite print in [t_m, t_m+2 s]; never at decision price, never on trades=0, after delist or before onboardDate; LOW_LIQUIDITY above lab.fill.max_participation 0.10 of minute quote volume, costed STRESS); queue Rule A (a print strictly beyond the limit is a FULL fill at the limit, a touch never fills, through_ticks base 1 / stress 2, participation 0.10, GTX crossing gives terminal reject -5022); STOP_MARKET active only after t_fill + L_ack + L_dec + L_order, an already-crossed mark gives reject plus reduce-only MARKET, T0 S_c = S x close/mark_close, BASE min(S_c, open) and STRESS worse of trigger and next open, a gap through the stop fills at the open; same-bar order (funding, liquidation, stop, take-profit, resting entry); BASE and STRESS outcomes with FillAudit fields matching FillAuditRecord in lab_records.py (read it, do not edit it). Policy values (participation, through_ticks, latency components) are explicit arguments: no Settings read, no default policy, no clock, no float or numpy, exact Decimal. Tests use exact goldens, including the BTCUSDT 2020-03-12 stop at 6010 triggering on contract low 6000.00 versus mark low 6019.63 and the immediate-trigger stop reject inside the window, plus STRESS <= BASE properties. Mutants M12-03 (fill at decision price), M12-04 (target before stop), M12-05 (gap fill at trigger), stop active inside the window, mark/contract swap and maker on touch must each turn a test RED. Funding/liquidation/delivery are NOT in this slice.",
+    "plan_reference": ".cache/p12-design/PLAN.md section 4.2 (fill_model.py), 4.4 FM2, BT10 (lines ~1020-1054)",
+    "branch_name": "claude/p12-fill-model-r2a",
+    "owned_files": [
+     "src/trader_domain/fill_model.py",
+     "tests/unit/lab/test_fill_model.py"
+    ],
+    "new_files": [
+     "src/trader_domain/fill_model.py",
+     "tests/unit/lab/test_fill_model.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/lab/test_fill_model.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/lab_records.py (FillAuditRecord, BacktestTradeRecord)",
+     "src/trader_domain/latency_model.py (LatencyBudget, planned_budget, Profile, WritePath)",
+     "src/trader_domain/cost_model.py (CostEstimate, estimate_cost)",
+     "src/trader_domain/replay_events.py (BarClosed, CandleData, AggTradePrint)",
+     "src/trader_domain/lab_vocab.py (LabModel, LabLabel)",
+     "src/trader_domain/exchange_models.py (Side, PositionDirection)",
+     "tests/architecture/rules/contracts.py (L0 trader_domain contracts)"
+    ]
+   },
+   {
+    "title": "BT5 importer.py: verify and normalise pipeline behind injected ports",
+    "goal": "Add src/trader/labdata/importer.py, the per-file import step of BT5, with every effect injected (AR-P-12-LABDATA forbids trader.adapters, http, urllib, sqlite3, subprocess and trader.config). The flow:\n- Accept a file only through plan.require_in_plan(approved_hash, plan, file).\n- Fetch through an injected fetcher Protocol that returns bytes, bounded by the plan size and a max_bytes cap; truncation and oversize are refused.\n- Parse the sibling .CHECKSUM (one sha256 line, MAX_CHECKSUM_BYTES) and verify sha256; a mismatch is refused.\n- Open the zip in memory with the stdlib (first confirm zipfile and hashlib are allowed by the contract and the scope rules), require exactly one member with the expected CSV name, and decode it as explicit UTF-8.\n- Parse through an injected row parser (the BT2 parse_archive is supplied by tests and the composition root) and encode with bar_chunk.\n- Emit a ManifestFile row (source sha256, chunk digest) to an injected sink.\n- Call an injected delete for the zip only after verification.\n- Check the disk budget (total cap plus per-kind sub-caps, supplied as an explicit policy model) BEFORE any sink write.\n- A republished file (new LastModified and sha) gives a new manifest row and keeps the old one.\n- Pause predicates (data-quality alarm, loop-lag p99 > threshold) are injected callables checked before each file, and a pause is a typed outcome, not an exception swallow.\n\nTests use a FakeArchive with in-memory zips built in the test, cover each refusal and the happy path, and must not touch the network. Mutants (skip checksum, accept a stray file, fetch outside the plan, cap check after write, delete before verify) must each go RED.",
+    "plan_reference": ".cache/p12-design/PLAN.md section 4.2 (labdata/importer.py), 4.7 Integrity, BT5 (lines ~872-904)",
+    "branch_name": "claude/p12-importer-r2b",
+    "owned_files": [
+     "src/trader/labdata/importer.py",
+     "tests/unit/lab/test_importer.py"
+    ],
+    "new_files": [
+     "src/trader/labdata/importer.py",
+     "tests/unit/lab/test_importer.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/lab/test_importer.py",
+     "tests/unit/lab/test_import_plan.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/labdata/plan.py (DownloadPlan, PlanFile, ApprovedPlan, require_in_plan, MAX_CHECKSUM_BYTES)",
+     "src/trader_domain/bar_chunk.py (encode/digest API)",
+     "src/trader_domain/data_manifest.py (ManifestFile, DataManifest)",
+     "src/trader/adapters/binance/parse_archive.py and archive_paths.py (parser signature supplied by tests only; never imported from labdata)",
+     "tests/architecture/rules/contracts.py P12_LABDATA_FORBIDDEN (line 238)",
+     "tests/unit/lab/test_import_plan.py (existing fixture style)"
+    ]
+   },
+   {
+    "title": "BT9 labdata/cost_table.py: the CostTable builder",
+    "goal": "Add src/trader/labdata/cost_table.py. It builds trader_domain.cost_model.CostTableRow from supplied recorder/archive observations per (instrument epoch, 15-minute UTC bucket of the day):\n- spread p50 and p90 from bookTicker spread samples, via lab_stats.empirical_quantile or the exact same quantile rule;\n- depth p50 and p10 cumulative curves on the fixed band grid 5/10/25/50/100/200 bps per side, the same grid for both;\n- measurement_end_ns <= as_of_ns <= available_ns, with no row fitted from samples later than as_of (S: no future rows);\n- the source rank of sim-fidelity section 3 (read the CostSource enum; TERCILE_PRIOR must carry LiquiditySource.LIQUIDITY_PROXY and is labelled ESTIMATED);\n- effective-spread estimators: aggTrades buyer-minus-seller prints, and Corwin-Schultz and Abdi-Ranaldo from bars as cross-check only (exact Decimal ln/sqrt under an explicit context, never float or math).\n\nTests carry LIVE-capture goldens as literals with their source cited (tercile spread medians 4.27 / 3.39 / 1.80 bps from .cache/p12-design/sim-fidelity/probe_costs.out.json; tests must not read .cache), and the property STRESS curve <= BASE curve. Mutants (future sample used, p90 and p50 swapped, the tercile prior not labelled proxy, a band dropped) must each go RED. Store rows lab_cost_table are NOT in scope.",
+    "plan_reference": ".cache/p12-design/PLAN.md section 4.2 (labdata/cost_table.py), 4.4, BT9 (lines ~990-1019)",
+    "branch_name": "claude/p12-cost-table-r2c",
+    "owned_files": [
+     "src/trader/labdata/cost_table.py",
+     "tests/unit/lab/test_cost_table.py"
+    ],
+    "new_files": [
+     "src/trader/labdata/cost_table.py",
+     "tests/unit/lab/test_cost_table.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/lab/test_cost_table.py",
+     "tests/unit/lab/test_cost.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/cost_model.py (CostTableRow lines 82-128, DepthPoint, CostSource, BUCKETS_PER_DAY, _curve_valid)",
+     "src/trader_domain/risk_inputs.py (LiquiditySource)",
+     "src/trader_domain/lab_stats.py (empirical_quantile)",
+     "src/trader_domain/data_manifest.py (InstrumentEpoch)",
+     "tests/unit/lab/test_cost.py (existing fixtures)",
+     "tests/architecture/rules/contracts.py P12_LABDATA_FORBIDDEN"
+    ]
+   },
+   {
+    "title": "BT6 epoch construction: InstrumentEpoch from bars with dead tails",
+    "goal": "Add src/trader/labdata/epochs.py, the epoch construction that universe.py's docstring leaves OPEN (universe.py itself is PR28 base content and is not edited). Rules:\n- From supplied per-symbol bar summaries (open_time, volume, trades) plus optional exchangeInfo facts (onboardDate, deliveryDate, status including SETTLING), derive InstrumentEpoch rows per PLAN 4.7.\n- An epoch runs from the first bar with volume > 0 (or onboardDate) to deliveryDate (or the last bar with volume > 0).\n- A ...SETTLED folder is its own separate epoch.\n- Dead bars after the epoch end are never inside an epoch.\n- No exclusion ever comes from a future delist date or today's volume or status.\n- The output feeds a DataManifest that universe.UniverseIndex already accepts (prove it with a round-trip test through UniverseIndex).\n\nRequired tests:\n- SRMUSDT dead-tail fixture (flat 0.2870, volume 0) is never tradable after its last traded bar;\n- OMGUSDT SETTLING fixture with deliveryDate;\n- a planted delisted symbol with a -90% path stays selectable while listed (LA-7);\n- deterministic output independent of input order.\n\nMutants M12-10 (delisted dropped), M12-11 (post-delist bars tradable), epoch end from a future date, and SETTLED merged into the live epoch must each go RED. In the commit, record that the file placement differs from the plan's universe.py (a new sibling module so the base file stays untouched).",
+    "plan_reference": ".cache/p12-design/PLAN.md section 4.7 Survivorship, BT6 (lines ~905-928); src/trader/labdata/universe.py docstring line 5 ('Actual epoch construction/dead-tail proof ... is OPEN')",
+    "branch_name": "claude/p12-epochs-r2d",
+    "owned_files": [
+     "src/trader/labdata/epochs.py",
+     "tests/unit/lab/test_epochs.py"
+    ],
+    "new_files": [
+     "src/trader/labdata/epochs.py",
+     "tests/unit/lab/test_epochs.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/lab/test_epochs.py",
+     "tests/unit/lab/test_universe.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/data_manifest.py (InstrumentEpoch, UniverseRecord, DataManifest validators)",
+     "src/trader/labdata/universe.py (UniverseIndex, _manifest, coverage_estimate)",
+     "src/trader_domain/contract_family.py (ContractFamily, ContractVenue)",
+     "src/trader_domain/venues.py (InstrumentKey)",
+     "src/trader_domain/lab_vocab.py (LabLabel, INT64_MAX)",
+     "tests/unit/lab/test_universe.py and test_data_manifest.py (fixture style)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

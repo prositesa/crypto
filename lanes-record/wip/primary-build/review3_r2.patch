@@ -1,20 +1,19 @@
 # ---- uncommitted tracked changes (git diff HEAD) ----
 diff --git a/src/trader/store/repos/paper_risk.py b/src/trader/store/repos/paper_risk.py
-index 1ea9fbde8..257037fa8 100644
+index 1ea9fbde8..40c42d4f7 100644
 --- a/src/trader/store/repos/paper_risk.py
 +++ b/src/trader/store/repos/paper_risk.py
-@@ -1020,7 +1020,7 @@ def _step_reservation(
+@@ -1016,7 +1016,6 @@ def _step_reservation(
+             and item.binding is not None
+             and item.binding.book is RiskBook.PAPER
+             and item.binding.key == order.key
+-            and item.binding.client_order_id == order.client_id
              and item.binding.trade_ref == item.spec.original.trade_ref
          )
      )
--    if len(matches) != 1 or matches[0].conflicts:
-+    if len(matches) != 1:
-         return None
-     return matches[0]
- 
-diff --git a/tmpizfsw3an b/tmpizfsw3an
+diff --git a/tmp7jg_d4z4 b/tmp7jg_d4z4
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpqdj2zsds b/tmpqdj2zsds
+diff --git a/tmpty6hek3o b/tmpty6hek3o
 new file mode 100644
 index 000000000..e69de29bb

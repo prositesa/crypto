@@ -1,0 +1,2408 @@
+From 7fdcb04a15a61a581c3e6b4bcbca2c5e6a065baf Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 14:30:27 +0300
+Subject: [PATCH 1/3] feat(p17): FN0 request/reply schemas of the
+ plan-determined 4.4 portal verbs
+
+admin_wire gains a separate PortalRequest union (24 verbs), PortalReadReply,
+PortalDoneReply, PortalRefusedReply, the closed PortalRefusalCode (RefusalCode
+values + RATE_CAPPED) and encode/decode_portal_request / _reply, reusing _Wire,
+_Request, _Confirmed, _pack and _decode. AdminRequest, AdminReply, VERB_RULES
+and RefusalCode are unchanged, so decode_request still refuses every portal verb.
+
+settings.set refuses keys outside SETTINGS_SET_NAMESPACES, inside
+FORBIDDEN_SETTINGS_NAMESPACES, and notify.email.to / notify.email.from /
+notify.smtp.* (P17 AMENDMENT 3; require_settings_set_key). The ten verbs whose
+payload the plan does not fix are pinned in PORTAL_DEFERRED_VERBS with their
+owning task (6 orders.manual.* FN6, live.ladder.unfreeze FN4,
+system.release.* FN31, audit.tail FN13); schema'd and deferred sets are
+disjoint and together equal set(PortalVerb). backup.export has a request only:
+its sealed reply stream is FN32's.
+
+Tests: 30 controls, each a function of the module, run on the real module and
+on an executed copy of the real source with one fault (lesson 81); four
+refusals have two overlapping guards and are measured single and combined
+(lesson 46). The H5/h3 anchor lines of admin_wire stay unique.
+
+Host (Windows, HOST evidence only): test_admin_wire_portal_schemas.py
+83 passed. With test_admin_wire_portal.py, service/test_admin_wire.py,
+ctl/test_core_client.py and h3/test_tripwire_mutations.py: 12 failed,
+373 passed, 2 errors; the 12 failures are all tests/unit/ctl/test_core_client.py
+(measured: Path('/run/trader/core.sock').is_absolute() is False on Windows, so
+ctl answers EXIT_USAGE), the 2 errors are tmp_path PermissionError WinError 5
+on the basetemp. tests/hardening/h5 and h3/test_write_paths.py do not collect
+on Windows (ModuleNotFoundError: fcntl) and are left to the Linux legs.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ src/trader_domain/admin_wire.py               |  378 +++++-
+ .../domain/test_admin_wire_portal_schemas.py  | 1027 +++++++++++++++++
+ 2 files changed, 1398 insertions(+), 7 deletions(-)
+ create mode 100644 tests/unit/domain/test_admin_wire_portal_schemas.py
+
+diff --git a/src/trader_domain/admin_wire.py b/src/trader_domain/admin_wire.py
+index c862c5398..8a1906a04 100644
+--- a/src/trader_domain/admin_wire.py
++++ b/src/trader_domain/admin_wire.py
+@@ -12,8 +12,10 @@ risk.resume of HUMAN-only trips to that page; core's AdminApi refuses them with
+ transfers, credentials, configuration other than limits, or any AI path; no verb returns secret
+ material, a signature, signed bytes or a listenKey (AMENDMENT 5 section 8). The MV22 venue.*
+ verbs join this table with MV22. Phase 17 FN0 pins its own verbs at the end of this module
+-(``PORTAL_VERB_SPECS``, P17 PLAN 4.4), among them the portal's settings.set; they are not in
+-``VERB_RULES`` and core.sock serves none of them until its handler task lands.
++(``PORTAL_VERB_SPECS``, P17 PLAN 4.4), among them the portal's settings.set, and the strict
++request and reply schemas of the verbs whose payload the plan fixes (``PortalRequest``,
++``PortalReply`` and their own codecs). They are not in ``VERB_RULES``, ``decode_request``
++refuses every one of them, and core.sock serves none of them until its handler task lands.
+ 
+ Read replies carry ``rows``: each row an ordered tuple of (field, value) pairs whose values are
+ closed scalars (text, integer, boolean or null; decimals travel as text). AdminApi maps the
+@@ -37,10 +39,11 @@ from pydantic import (
+     model_validator,
+ )
+ 
++from trader_domain.candles import Timeframe
+ from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
+ from trader_domain.health_wire import FRAME_HEADER_BYTES, MAX_FRAME_BYTES, WireError, frame_length
+ from trader_domain.risk_codes import RiskCode
+-from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_intent import ReferenceSymbol, RiskBook
+ from trader_domain.risk_state import TripKind
+ from trader_domain.venues import VenueId
+ 
+@@ -429,10 +432,11 @@ def peer_may(verb: AdminVerb, uid: int) -> bool:
+     return rule is not None and uid != TRADER_UID and uid in rule.peers
+ 
+ 
+-# Phase 17 FN0 (P17 PLAN 4.4): declarative permission pins of the portal verbs; no handlers or
+-# payload schemas yet. Complex manual-order payload schemas need their own producer contracts and
+-# are not invented here. These verbs are disjoint from AdminVerb, so rule_of and peer_may refuse
+-# them.
++# Phase 17 FN0 (P17 PLAN 4.4): declarative permission pins of the portal verbs, then (below the
++# pins) the request and reply schemas of the verbs whose payload the plan fixes; no handlers.
++# Complex manual-order payload schemas need their own producer contracts and are not invented
++# here (``PORTAL_DEFERRED_VERBS``). These verbs are disjoint from AdminVerb, so rule_of, peer_may
++# and decode_request refuse them.
+ 
+ 
+ class PortalVerb(StrEnum):
+@@ -606,3 +610,363 @@ def require_settings_namespace(namespace: str) -> str:
+     if type(namespace) is not str or namespace not in SETTINGS_SET_NAMESPACES:
+         raise ValueError("settings namespace is outside the FN0 pin")
+     return namespace
++
++
++# --- Phase 17 FN0: schemas of the portal verbs whose payload the plan fixes ---------------------
++#
++# A separate union with its own codecs: AdminRequest, AdminReply, VERB_RULES and RefusalCode stay
++# the pinned Phase 5 contract. A schema is a wire shape only; the peer, the rate cap, the lease
++# and the tighten/loosen judgement are the handler's (FN1, FN4, FN8, FN12, FN13, FN28, FN32, FN34).
++
++PORTAL_CANDLES_MAX: Final = 1000
++"""market.candles ``limit`` (P17 PLAN FN1: limit <= 1000)."""
++PORTAL_MAX_ROWS: Final = PORTAL_CANDLES_MAX
++"""The row bound of a portal read reply; the frame bound MAX_FRAME_BYTES still applies."""
++FASTPATH_ON_TYPED: Final = "FAST ON"
++"""What the human types to switch the fast path on (P17 PLAN FN8)."""
++SBOX_MAIL_SETTINGS_KEYS: Final = frozenset({"notify.email.to", "notify.email.from"})
++SBOX_MAIL_SETTINGS_NAMESPACES: Final = frozenset({"notify.smtp."})
++"""P17 AMENDMENT 3: the mail identity lives in the safe box, outside the settings.set pin."""
++
++_CandleLimit = Annotated[int, Field(strict=True, ge=1, le=PORTAL_CANDLES_MAX)]
++_EventId = Annotated[
++    str, StringConstraints(strict=True, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
++]
++"""The bounded identity grammar of trader_domain.notify_model (its event_id field)."""
++
++
++def require_settings_set_key(key: str) -> str:
++    """Return ``key`` when settings.set may carry it: a key strictly inside one pinned namespace,
++    in no forbidden namespace and not a safe-box mail identity key; never a namespace itself."""
++    if type(key) is not str or key.endswith(".") or ".." in key:
++        raise ValueError("a complete settings key is required")
++    if any(key.startswith(prefix) for prefix in FORBIDDEN_SETTINGS_NAMESPACES):
++        raise ValueError("settings key is in a forbidden namespace")
++    if not any(key.startswith(prefix) for prefix in SETTINGS_SET_NAMESPACES):
++        raise ValueError("settings key is outside the FN0 pin")
++    if key in SBOX_MAIL_SETTINGS_KEYS or any(
++        key.startswith(prefix) for prefix in SBOX_MAIL_SETTINGS_NAMESPACES
++    ):
++        raise ValueError("settings key belongs to the safe-box mail identity")
++    return key
++
++
++class MarketWatchRequest(_Request):
++    verb: Literal["market.watch"]
++    symbol: ReferenceSymbol
++
++
++class MarketUnwatchRequest(_Request):
++    verb: Literal["market.unwatch"]
++    symbol: ReferenceSymbol
++
++
++class MarketCandlesRequest(_Request):
++    """``before_ms`` null asks for the newest page."""
++
++    verb: Literal["market.candles"]
++    symbol: ReferenceSymbol
++    tf: Timeframe
++    before_ms: _Nat | None
++    limit: _CandleLimit
++
++
++class AccountIncomeRequest(_Request):
++    """The exchange-time window from ``from_ms`` to ``to_ms``."""
++
++    verb: Literal["account.income"]
++    from_ms: _Nat
++    to_ms: _Nat
++
++    @model_validator(mode="after")
++    def window_is_ordered(self) -> Self:
++        if self.from_ms >= self.to_ms:
++            raise ValueError("the income window starts before it ends")
++        return self
++
++
++class AccountEquitySeriesRequest(_Request):
++    verb: Literal["account.equity_series"]
++
++
++class SettingsViewRequest(_Request):
++    verb: Literal["settings.view"]
++
++
++class ArchiveStatusRequest(_Request):
++    verb: Literal["archive.status"]
++
++
++class TapeStatusRequest(_Request):
++    verb: Literal["tape.status"]
++
++
++class SecurityStatusRequest(_Request):
++    verb: Literal["security.status"]
++
++
++class AuditVerifyRequest(_Request):
++    verb: Literal["audit.verify"]
++
++
++class ReleaseStatusRequest(_Request):
++    verb: Literal["release.status"]
++
++
++class GuardStatusRequest(_Request):
++    verb: Literal["guard.status"]
++
++
++class DrillsStatusRequest(_Request):
++    verb: Literal["drills.status"]
++
++
++class WizardStatusRequest(_Request):
++    verb: Literal["wizard.status"]
++
++
++class OutageListRequest(_Request):
++    verb: Literal["outage.list"]
++    limit: _Limit
++
++
++class NotifyListRequest(_Request):
++    verb: Literal["notify.list"]
++    limit: _Limit
++
++
++class NotifyAckRequest(_Request):
++    verb: Literal["notify.ack"]
++    event_id: _EventId
++
++
++class NotifyTestRequest(_Confirmed):
++    verb: Literal["notify.test"]
++
++
++class BackupExportRequest(_Confirmed):
++    """The sealed .tbk1 stream that answers it is FN32's; no reply schema is pinned here."""
++
++    verb: Literal["backup.export"]
++
++
++class LadderFreezeRequest(_Request):
++    """One click: the press itself is the confirmation."""
++
++    verb: Literal["live.ladder.freeze"]
++
++
++class FastpathOffRequest(_Request):
++    """One click: the press itself is the confirmation."""
++
++    verb: Literal["fastpath.off"]
++
++
++class LadderStepDownRequest(_Confirmed):
++    verb: Literal["live.ladder.step_down"]
++
++
++class FastpathOnRequest(_Request):
++    verb: Literal["fastpath.on"]
++    typed: Literal["FAST ON"]
++
++
++class SettingsSetRequest(_Confirmed):
++    """One confirmation always; ``typed`` (null, or the key repeated) is the typed confirmation
++    of a loosening. Whether a change loosens is the handler's judgement (FN13), which refuses a
++    loosening whose ``typed`` is null."""
++
++    verb: Literal["settings.set"]
++    key: _KeyName
++    value: _Text
++    typed: _KeyName | None
++
++    @model_validator(mode="after")
++    def key_is_pinned_and_typed_matches(self) -> Self:
++        require_settings_set_key(self.key)
++        if self.typed is not None and self.typed != self.key:
++            raise ValueError("the typed confirmation repeats the key")
++        return self
++
++
++PortalRequest = (
++    MarketWatchRequest
++    | MarketUnwatchRequest
++    | MarketCandlesRequest
++    | AccountIncomeRequest
++    | AccountEquitySeriesRequest
++    | SettingsViewRequest
++    | ArchiveStatusRequest
++    | TapeStatusRequest
++    | SecurityStatusRequest
++    | AuditVerifyRequest
++    | ReleaseStatusRequest
++    | GuardStatusRequest
++    | DrillsStatusRequest
++    | WizardStatusRequest
++    | OutageListRequest
++    | NotifyListRequest
++    | NotifyAckRequest
++    | NotifyTestRequest
++    | BackupExportRequest
++    | LadderFreezeRequest
++    | FastpathOffRequest
++    | LadderStepDownRequest
++    | FastpathOnRequest
++    | SettingsSetRequest
++)
++
++PORTAL_READ_VERBS: Final = frozenset(
++    {
++        PortalVerb.MARKET_CANDLES,
++        PortalVerb.ACCOUNT_INCOME,
++        PortalVerb.ACCOUNT_EQUITY_SERIES,
++        PortalVerb.SETTINGS_VIEW,
++        PortalVerb.ARCHIVE_STATUS,
++        PortalVerb.TAPE_STATUS,
++        PortalVerb.SECURITY_STATUS,
++        PortalVerb.AUDIT_VERIFY,
++        PortalVerb.RELEASE_STATUS,
++        PortalVerb.GUARD_STATUS,
++        PortalVerb.DRILLS_STATUS,
++        PortalVerb.WIZARD_STATUS,
++        PortalVerb.OUTAGE_LIST,
++        PortalVerb.NOTIFY_LIST,
++    }
++)
++"""Answered by ``PortalReadReply``."""
++PORTAL_DONE_VERBS: Final = frozenset(
++    {
++        PortalVerb.MARKET_WATCH,
++        PortalVerb.MARKET_UNWATCH,
++        PortalVerb.NOTIFY_ACK,
++        PortalVerb.NOTIFY_TEST,
++        PortalVerb.LIVE_LADDER_FREEZE,
++        PortalVerb.LIVE_LADDER_STEP_DOWN,
++        PortalVerb.FASTPATH_OFF,
++        PortalVerb.FASTPATH_ON,
++        PortalVerb.SETTINGS_SET,
++    }
++)
++"""Answered by ``PortalDoneReply``."""
++PORTAL_STREAM_VERBS: Final = frozenset({PortalVerb.BACKUP_EXPORT})
++"""Answered by a sealed stream whose framing its own task owns (FN32)."""
++PORTAL_SCHEMA_VERBS: Final = PORTAL_READ_VERBS | PORTAL_DONE_VERBS | PORTAL_STREAM_VERBS
++"""The verbs ``PortalRequest`` carries."""
++PORTAL_DEFERRED_VERBS: Final = MappingProxyType(
++    {
++        PortalVerb.ORDERS_MANUAL_PREVIEW: "FN6",
++        PortalVerb.ORDERS_MANUAL_SUBMIT: "FN6",
++        PortalVerb.ORDERS_MANUAL_AMEND: "FN6",
++        PortalVerb.ORDERS_MANUAL_CANCEL: "FN6",
++        PortalVerb.ORDERS_MANUAL_CLOSE: "FN6",
++        PortalVerb.ORDERS_MANUAL_PROTECT: "FN6",
++        PortalVerb.LIVE_LADDER_UNFREEZE: "FN4",
++        PortalVerb.SYSTEM_RELEASE_ACTIVATE: "FN31",
++        PortalVerb.SYSTEM_RELEASE_ROLLBACK: "FN31",
++        PortalVerb.AUDIT_TAIL: "FN13",
++    }
++)
++"""Verbs with no schema yet, by the task that owns their payload contract; neither portal codec
++carries them."""
++
++
++class PortalRefusalCode(StrEnum):
++    """Every RefusalCode value plus RATE_CAPPED (FN1: a cap breach never queues unbounded)."""
++
++    BAD_REQUEST = "BAD_REQUEST"
++    PEER_REFUSED = "PEER_REFUSED"
++    UNAVAILABLE = "UNAVAILABLE"
++    LIMIT = "LIMIT"
++    EDIT_ON_SAFE_BOX_PAGE = "EDIT_ON_SAFE_BOX_PAGE"
++    CONDITION_HOLDS = "CONDITION_HOLDS"
++    AUDIT_FAILED = "AUDIT_FAILED"
++    REFUSED = "REFUSED"
++    RATE_CAPPED = "RATE_CAPPED"
++
++
++class PortalReadReply(_Wire):
++    v: Literal[1]
++    request_id: _RequestId
++    verb: Literal[
++        "market.candles",
++        "account.income",
++        "account.equity_series",
++        "settings.view",
++        "archive.status",
++        "tape.status",
++        "security.status",
++        "audit.verify",
++        "release.status",
++        "guard.status",
++        "drills.status",
++        "wizard.status",
++        "outage.list",
++        "notify.list",
++    ]
++    as_of_utc_ns: _Nat
++    rows: Annotated[tuple[Row, ...], Field(max_length=PORTAL_MAX_ROWS)]
++
++    @model_validator(mode="after")
++    def unique_fields(self) -> Self:
++        for row in self.rows:
++            names = [name for name, _ in row]
++            if len(set(names)) != len(names):
++                raise ValueError("duplicate field in a row")
++        return self
++
++
++class PortalDoneReply(_Wire):
++    """A lease, ack, admin, reducing or authority portal verb took effect; ``audit_id`` names its
++    audit row (written before the effect), ``code`` is the RiskCode outcome when one applies."""
++
++    v: Literal[1]
++    request_id: _RequestId
++    verb: Literal["done"]
++    of: PortalVerb
++    audit_id: _Text | None
++    code: RiskCode | None
++
++    @model_validator(mode="after")
++    def of_a_done_verb(self) -> Self:
++        if self.of not in PORTAL_DONE_VERBS:
++            raise ValueError("not a portal verb answered by done")
++        return self
++
++
++class PortalRefusedReply(_Wire):
++    v: Literal[1]
++    request_id: _RequestId | None
++    verb: Literal["refused"]
++    code: PortalRefusalCode
++
++
++PortalReply = PortalReadReply | PortalDoneReply | PortalRefusedReply
++_PORTAL_REQUEST: Final[TypeAdapter[PortalRequest]] = TypeAdapter(
++    Annotated[PortalRequest, Field(discriminator="verb")]
++)
++_PORTAL_REPLY: Final[TypeAdapter[PortalReply]] = TypeAdapter(
++    Annotated[PortalReply, Field(discriminator="verb")]
++)
++
++
++def encode_portal_request(value: PortalRequest) -> bytes:
++    try:
++        return _pack(_PORTAL_REQUEST.validate_python(value, strict=True))
++    except ValidationError:
++        raise WireError("invalid request") from None
++
++
++def decode_portal_request(frame: bytes) -> PortalRequest:
++    return _decode(frame, _PORTAL_REQUEST)
++
++
++def encode_portal_reply(value: PortalReply) -> bytes:
++    try:
++        return _pack(_PORTAL_REPLY.validate_python(value, strict=True))
++    except ValidationError:
++        raise WireError("invalid reply") from None
++
++
++def decode_portal_reply(frame: bytes) -> PortalReply:
++    return _decode(frame, _PORTAL_REPLY)
+diff --git a/tests/unit/domain/test_admin_wire_portal_schemas.py b/tests/unit/domain/test_admin_wire_portal_schemas.py
+new file mode 100644
+index 000000000..2f89263d9
+--- /dev/null
++++ b/tests/unit/domain/test_admin_wire_portal_schemas.py
+@@ -0,0 +1,1027 @@
++"""P17 FN0: the strict schemas of the portal verbs whose payload the plan fixes.
++
++Every control is a function of the module under test: it runs once on the real
++``trader_domain.admin_wire`` and once on an executed copy of the real source with one fault, and
++the faulty copy must turn it RED.
++"""
++
++import json
++import sys
++from collections.abc import Callable, Mapping
++from itertools import count
++from pathlib import Path
++from types import ModuleType
++from typing import Any, get_args
++
++import pytest
++
++from tests.unit.service import test_admin_wire as taw
++from trader_domain import admin_wire, notify_model
++from trader_domain.admin_wire import (
++    PORTAL_VERB_SPECS,
++    AccountUpdate,
++    AdminVerb,
++    DoneReply,
++    PortalConfirmation,
++    PortalVerb,
++    ReadReply,
++    RefusalCode,
++    RefusedReply,
++    encode_reply,
++    encode_request,
++)
++from trader_domain.candles import Timeframe
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.health_wire import FRAME_HEADER_BYTES, WireError
++
++SOURCE_PATH = Path(admin_wire.__file__)
++PROJECT_ROOT = Path(__file__).resolve().parents[3]
++REAL = SOURCE_PATH.read_bytes().decode("utf-8")
++Payload = dict[str, Any]
++Check = Callable[[ModuleType], None]
++Mutant = Callable[..., ModuleType]
++
++
++def frame(payload: Mapping[str, object]) -> bytes:
++    body = canonical_bytes(payload)
++    return len(body).to_bytes(FRAME_HEADER_BYTES, "big") + body
++
++
++def _req(verb: str, **fields: object) -> Payload:
++    return {"v": 1, "request_id": "r1", "verb": verb, **fields}
++
++
++SAMPLES: dict[str, Payload] = {
++    p["verb"]: p
++    for p in (
++        _req("market.watch", symbol="BTCUSDT"),
++        _req("market.unwatch", symbol="BTCUSDT"),
++        _req("market.candles", symbol="ETHUSDT", tf="15m", before_ms=None, limit=1000),
++        _req("account.income", from_ms=0, to_ms=1),
++        _req("account.equity_series"),
++        _req("settings.view"),
++        _req("archive.status"),
++        _req("tape.status"),
++        _req("security.status"),
++        _req("audit.verify"),
++        _req("release.status"),
++        _req("guard.status"),
++        _req("drills.status"),
++        _req("wizard.status"),
++        _req("outage.list", limit=500),
++        _req("notify.list", limit=1),
++        _req("notify.ack", event_id="KEY_AGE:2026-11-12.7"),
++        _req("notify.test", confirmed=True),
++        _req("backup.export", confirmed=True),
++        _req("live.ladder.freeze"),
++        _req("fastpath.off"),
++        _req("live.ladder.step_down", confirmed=True),
++        _req("fastpath.on", typed="FAST ON"),
++        _req("settings.set", key="ui.locale", value="en", confirmed=True, typed=None),
++    )
++}
++EXPECTED_DEFERRED = {
++    "orders.manual.preview": "FN6",
++    "orders.manual.submit": "FN6",
++    "orders.manual.amend": "FN6",
++    "orders.manual.cancel": "FN6",
++    "orders.manual.close": "FN6",
++    "orders.manual.protect": "FN6",
++    "live.ladder.unfreeze": "FN4",
++    "system.release.activate": "FN31",
++    "system.release.rollback": "FN31",
++    "audit.tail": "FN13",
++}
++EXPECTED_READS = {
++    "market.candles",
++    "account.income",
++    "account.equity_series",
++    "settings.view",
++    "archive.status",
++    "tape.status",
++    "security.status",
++    "audit.verify",
++    "release.status",
++    "guard.status",
++    "drills.status",
++    "wizard.status",
++    "outage.list",
++    "notify.list",
++}
++EXPECTED_DONE = {
++    "market.watch",
++    "market.unwatch",
++    "notify.ack",
++    "notify.test",
++    "live.ladder.freeze",
++    "live.ladder.step_down",
++    "fastpath.off",
++    "fastpath.on",
++    "settings.set",
++}
++ADMIN_REQUEST_FRAMES = [encode_request(r) for r in taw.REQUESTS]
++READ_REPLY: Payload = {
++    "v": 1,
++    "request_id": "r1",
++    "verb": "market.candles",
++    "as_of_utc_ns": 5,
++    "rows": [[["open_ms", 60000], ["close", "1.5"], ["closed", True], ["note", None]]],
++}
++DONE_REPLY: Payload = {
++    "v": 1,
++    "request_id": "r2",
++    "verb": "done",
++    "of": "settings.set",
++    "audit_id": "a-1",
++    "code": None,
++}
++REFUSED_REPLY: Payload = {"v": 1, "request_id": None, "verb": "refused", "code": "RATE_CAPPED"}
++
++
++_serial = count()
++
++
++@pytest.fixture
++def mutant(monkeypatch: pytest.MonkeyPatch) -> Mutant:
++    """Build an executed copy of the real admin_wire text with each (old, new) applied once."""
++
++    def build(*changes: tuple[str, str]) -> ModuleType:
++        source = REAL
++        for old, new in changes:
++            assert source.count(old) == 1, f"mutant anchor is not unique: {old!r}"
++            source = source.replace(old, new)
++        name = f"trader_domain.p17_admin_wire_mutant_{next(_serial)}"
++        module = ModuleType(name)
++        module.__file__ = str(SOURCE_PATH)
++        monkeypatch.setitem(sys.modules, name, module)
++        exec(compile(source, str(SOURCE_PATH), "exec"), module.__dict__)  # noqa: S102 - mutant
++        return module
++
++    return build
++
++
++def _accepts(decode: Callable[[bytes], object], data: bytes) -> bool:
++    try:
++        decode(data)
++    except WireError:
++        return False
++    return True
++
++
++def _bites(check: Check, module: ModuleType) -> None:
++    try:
++        check(module)
++    except AssertionError:
++        return
++    raise AssertionError(f"the mutant survived {check.__name__}")
++
++
++# --- the checks: each takes the module under test -----------------------------------------------
++
++
++def check_round_trips(m: ModuleType) -> None:
++    assert sorted(SAMPLES) == sorted(v.value for v in m.PORTAL_SCHEMA_VERBS)
++    for verb, payload in SAMPLES.items():
++        data = frame(payload)
++        assert _accepts(m.decode_portal_request, data), verb
++        value = m.decode_portal_request(data)
++        assert value.verb == verb
++        assert value.model_dump(mode="python") == payload, verb
++        assert m.encode_portal_request(value) == data, verb
++        assert m.decode_portal_request(m.encode_portal_request(value)) == value, verb
++
++
++def check_extra_field_refused(m: ModuleType) -> None:
++    for verb, payload in SAMPLES.items():
++        assert not _accepts(m.decode_portal_request, frame({**payload, "uid": 0})), verb
++
++
++def check_version_refused(m: ModuleType) -> None:
++    for verb, payload in SAMPLES.items():
++        for version in (2, 0, True, "1"):
++            assert not _accepts(m.decode_portal_request, frame({**payload, "v": version})), verb
++        without = {k: v for k, v in payload.items() if k != "v"}
++        assert not _accepts(m.decode_portal_request, frame(without)), verb
++
++
++def check_noncanonical_refused(m: ModuleType) -> None:
++    canonical = frame(SAMPLES["fastpath.off"])
++    assert _accepts(m.decode_portal_request, canonical)
++    for body in (
++        b'{"verb": "fastpath.off", "v": 1, "request_id": "r1"}',
++        b'{"verb":"fastpath.off","v":1,"request_id":"r1"}',
++        b'{"request_id":"r1","v":1,"verb":"fastpath.off"} ',
++    ):
++        assert json.loads(body) == SAMPLES["fastpath.off"]
++        data = len(body).to_bytes(FRAME_HEADER_BYTES, "big") + body
++        assert data != canonical
++        assert not _accepts(m.decode_portal_request, data), body
++    assert not _accepts(m.decode_portal_request, canonical + b" ")
++    assert not _accepts(m.decode_portal_request, canonical[:-1])
++
++
++def check_admin_codec_refuses_portal_requests(m: ModuleType) -> None:
++    for verb, payload in SAMPLES.items():
++        assert not _accepts(m.decode_request, frame(payload)), verb
++    for verb in EXPECTED_DEFERRED:
++        assert not _accepts(m.decode_request, frame(_req(verb))), verb
++
++
++def check_portal_codec_refuses_admin_requests(m: ModuleType) -> None:
++    assert len(ADMIN_REQUEST_FRAMES) == len(AdminVerb)
++    for data in ADMIN_REQUEST_FRAMES:
++        assert not _accepts(m.decode_portal_request, data), data
++
++
++def check_deferred_verbs_have_no_schema(m: ModuleType) -> None:
++    for verb in EXPECTED_DEFERRED:
++        for payload in (_req(verb), _req(verb, confirmed=True), _req(verb, typed=verb)):
++            assert not _accepts(m.decode_portal_request, frame(payload)), verb
++        assert not _accepts(m.decode_portal_reply, frame({**DONE_REPLY, "of": verb})), verb
++        assert not _accepts(m.decode_portal_reply, frame({**READ_REPLY, "verb": verb})), verb
++
++
++def _union_verbs(m: ModuleType) -> list[str]:
++    verbs: list[str] = []
++    for model in get_args(m.PortalRequest):
++        (literal,) = get_args(model.model_fields["verb"].annotation)
++        verbs.append(literal)
++    return verbs
++
++
++def check_verb_sets(m: ModuleType) -> None:
++    union = _union_verbs(m)
++    assert len(union) == len(set(union)) == 24
++    schema = {v.value for v in m.PORTAL_SCHEMA_VERBS}
++    deferred = {v.value: task for v, task in m.PORTAL_DEFERRED_VERBS.items()}
++    assert set(union) == schema == set(SAMPLES)
++    assert deferred == EXPECTED_DEFERRED
++    assert not schema & set(deferred)
++    assert schema | set(deferred) == {v.value for v in m.PortalVerb}
++    assert len(m.PortalVerb) == 34
++    reads = {v.value for v in m.PORTAL_READ_VERBS}
++    done = {v.value for v in m.PORTAL_DONE_VERBS}
++    stream = {v.value for v in m.PORTAL_STREAM_VERBS}
++    assert reads == EXPECTED_READS
++    assert done == EXPECTED_DONE
++    assert stream == {"backup.export"}
++    assert len(reads) + len(done) + len(stream) == len(reads | done | stream) == 24
++    assert set(get_args(m.PortalReadReply.model_fields["verb"].annotation)) == reads
++
++
++_SHAPES = {
++    PortalConfirmation.NONE: (False, False),
++    PortalConfirmation.ONE_CLICK: (False, False),
++    PortalConfirmation.ONE: (True, False),
++    PortalConfirmation.TYPED: (False, True),
++    PortalConfirmation.TIGHTEN_ONE_LOOSEN_TYPED: (True, True),
++}
++
++
++def check_confirmation_coherence(m: ModuleType) -> None:
++    models = {get_args(c.model_fields["verb"].annotation)[0]: c for c in get_args(m.PortalRequest)}
++    assert set(models) == set(SAMPLES)
++    for verb, payload in SAMPLES.items():
++        confirmation = PORTAL_VERB_SPECS[PortalVerb(verb)].confirmation
++        fields = models[verb].model_fields
++        assert ("confirmed" in fields, "typed" in fields) == _SHAPES[confirmation], verb
++        if "confirmed" in fields:
++            for wrong in (False, None, 1, "true"):
++                bad = frame({**payload, "confirmed": wrong})
++                assert not _accepts(m.decode_portal_request, bad), verb
++            missing = {k: v for k, v in payload.items() if k != "confirmed"}
++            assert not _accepts(m.decode_portal_request, frame(missing)), verb
++        else:
++            extra = frame({**payload, "confirmed": True})
++            assert not _accepts(m.decode_portal_request, extra), verb
++
++
++def check_fastpath_on_is_typed(m: ModuleType) -> None:
++    assert m.FASTPATH_ON_TYPED == "FAST ON"
++    base = _req("fastpath.on")
++    assert _accepts(m.decode_portal_request, frame({**base, "typed": "FAST ON"}))
++    assert not _accepts(m.decode_portal_request, frame(base))
++    for typed in ("fast on", "FAST ON ", "FASTON", "", "fastpath.on", None, True):
++        assert not _accepts(m.decode_portal_request, frame({**base, "typed": typed})), typed
++
++
++def _settings(key: object, typed: object = None) -> bytes:
++    return frame(_req("settings.set", key=key, value="1", confirmed=True, typed=typed))
++
++
++SETTINGS_ALLOWED = (
++    "notify.email.enabled",
++    "notify.urgent_repeat_h",
++    "notify.key_age.notice_days",
++    "ui.locale",
++    "bench.rows",
++    "runtime.dash.sse.heartbeat_s",
++    "runtime.dash.stale_ms.mark",
++)
++SETTINGS_FORBIDDEN = (
++    "risk.limits.max_leverage",
++    "learn.rate",
++    "brain.seats",
++    "phase.live_requires",
++    "sec.vault",
++    "exec.manual.max_per_min",
++    "protect.watch.grace_s",
++    "promo.gate",
++)
++SETTINGS_OUTSIDE = (
++    "other.key",
++    "runtime.dash.max_devices",
++    "runtime.dash.allowed_clients",
++    "runtime.dash.sse",
++    "runtime.dash.stale_ms",
++    "notify",
++    "uix.locale",
++    "limits.set",
++)
++SETTINGS_SBOX_MAIL = (
++    "notify.email.to",
++    "notify.email.from",
++    "notify.smtp.host",
++    "notify.smtp.port",
++    "notify.smtp.tls",
++    "notify.smtp.password",
++)
++SETTINGS_INCOMPLETE = ("notify.", "ui.", "runtime.dash.sse.", "ui..locale", "notify.email..to")
++
++
++def check_settings_allowed(m: ModuleType) -> None:
++    for key in SETTINGS_ALLOWED:
++        assert _accepts(m.decode_portal_request, _settings(key)), key
++        assert _accepts(m.decode_portal_request, _settings(key, key)), key
++        assert m.require_settings_set_key(key) == key
++
++
++def _settings_refused(m: ModuleType, keys: tuple[str, ...]) -> None:
++    for key in keys:
++        assert not _accepts(m.decode_portal_request, _settings(key)), key
++        assert not _accepts(m.decode_portal_request, _settings(key, key)), key
++        try:
++            m.require_settings_set_key(key)
++        except ValueError:
++            continue
++        raise AssertionError(f"require_settings_set_key admitted {key}")
++
++
++def check_settings_forbidden_namespaces(m: ModuleType) -> None:
++    assert {k.split(".")[0] for k in SETTINGS_FORBIDDEN} == {
++        n.split(".")[0] for n in m.FORBIDDEN_SETTINGS_NAMESPACES
++    }
++    _settings_refused(m, SETTINGS_FORBIDDEN)
++
++
++def check_settings_outside_the_pin(m: ModuleType) -> None:
++    _settings_refused(m, SETTINGS_OUTSIDE)
++
++
++def check_settings_sbox_mail_identity(m: ModuleType) -> None:
++    _settings_refused(m, SETTINGS_SBOX_MAIL)
++
++
++def check_settings_incomplete_keys(m: ModuleType) -> None:
++    _settings_refused(m, SETTINGS_INCOMPLETE)
++
++
++def check_settings_typed_repeats_the_key(m: ModuleType) -> None:
++    assert _accepts(m.decode_portal_request, _settings("ui.locale", "ui.locale"))
++    for typed in ("ui.theme", "ui.local", "UI.LOCALE", "", True, 1):
++        assert not _accepts(m.decode_portal_request, _settings("ui.locale", typed)), typed
++    without = _req("settings.set", key="ui.locale", value="1", confirmed=True)
++    assert not _accepts(m.decode_portal_request, frame(without))
++
++
++def _candles(**changes: object) -> bytes:
++    return frame({**SAMPLES["market.candles"], **changes})
++
++
++def check_candle_limit_bounds(m: ModuleType) -> None:
++    assert m.PORTAL_CANDLES_MAX == 1000
++    for limit in (1, 1000):
++        assert _accepts(m.decode_portal_request, _candles(limit=limit)), limit
++    for wrong in (0, -1, 1001, True, "10", None):
++        assert not _accepts(m.decode_portal_request, _candles(limit=wrong)), wrong
++
++
++def check_candle_before_ms(m: ModuleType) -> None:
++    for before in (None, 0, 2**63 - 1):
++        assert _accepts(m.decode_portal_request, _candles(before_ms=before)), before
++    for wrong in (-1, 2**63, True, "5"):
++        assert not _accepts(m.decode_portal_request, _candles(before_ms=wrong)), wrong
++
++
++def check_candle_timeframe(m: ModuleType) -> None:
++    for tf in Timeframe:
++        assert _accepts(m.decode_portal_request, _candles(tf=tf.value)), tf
++    for wrong in ("1s", "1M", "2h", "15M", "", None, 15):
++        assert not _accepts(m.decode_portal_request, _candles(tf=wrong)), wrong
++
++
++def check_symbol_is_a_reference_symbol(m: ModuleType) -> None:
++    for verb in ("market.watch", "market.unwatch", "market.candles"):
++        for symbol in ("BTC-USDT", "btcusdt", "BTC USDT", "", None, 5, "X" * 200):
++            bad = frame({**SAMPLES[verb], "symbol": symbol})
++            assert not _accepts(m.decode_portal_request, bad), (verb, symbol)
++
++
++def check_income_window(m: ModuleType) -> None:
++    base = SAMPLES["account.income"]
++    assert _accepts(m.decode_portal_request, frame({**base, "from_ms": 5, "to_ms": 6}))
++    for start, end in ((5, 5), (6, 5), (-1, 5), (0, 2**63), (None, 5), (5, None)):
++        bad = frame({**base, "from_ms": start, "to_ms": end})
++        assert not _accepts(m.decode_portal_request, bad), (start, end)
++
++
++def check_list_limits(m: ModuleType) -> None:
++    for verb in ("outage.list", "notify.list"):
++        for limit in (1, admin_wire.MAX_ROWS):
++            assert _accepts(m.decode_portal_request, frame({**SAMPLES[verb], "limit": limit}))
++        for wrong in (0, admin_wire.MAX_ROWS + 1, True, None):
++            bad = frame({**SAMPLES[verb], "limit": wrong})
++            assert not _accepts(m.decode_portal_request, bad), (verb, wrong)
++
++
++def check_event_id_grammar(m: ModuleType) -> None:
++    base = SAMPLES["notify.ack"]
++    for event_id in ("a", "A1_b.c:d-e", "x" * 128):
++        assert notify_model._IDENTITY.fullmatch(event_id) is not None
++        assert _accepts(m.decode_portal_request, frame({**base, "event_id": event_id}))
++    for wrong in ("", ":a", "a b", "a/b", "x" * 129, "a\n", "حدث", None, 7):
++        assert not isinstance(wrong, str) or notify_model._IDENTITY.fullmatch(wrong) is None
++        bad = frame({**base, "event_id": wrong})
++        assert not _accepts(m.decode_portal_request, bad), wrong
++
++
++def check_refusal_codes(m: ModuleType) -> None:
++    admin = {c.name: c.value for c in m.RefusalCode}
++    assert admin == {c.name: c.value for c in RefusalCode}
++    assert list(admin) == [
++        "BAD_REQUEST",
++        "PEER_REFUSED",
++        "UNAVAILABLE",
++        "LIMIT",
++        "EDIT_ON_SAFE_BOX_PAGE",
++        "CONDITION_HOLDS",
++        "AUDIT_FAILED",
++        "REFUSED",
++    ]
++    portal = {c.name: c.value for c in m.PortalRefusalCode}
++    assert portal == {**admin, "RATE_CAPPED": "RATE_CAPPED"}
++    for code in portal:
++        data = frame({**REFUSED_REPLY, "code": code})
++        assert _accepts(m.decode_portal_reply, data), code
++        assert m.encode_portal_reply(m.decode_portal_reply(data)) == data
++        assert _accepts(m.decode_reply, data) is (code != "RATE_CAPPED"), code
++
++
++def check_refused_reply_holds_closed_codes(m: ModuleType) -> None:
++    for code in ("-2015 Invalid API-key", "rate_capped", "", None, 429):
++        assert not _accepts(m.decode_portal_reply, frame({**REFUSED_REPLY, "code": code})), code
++
++
++def check_replies_round_trip(m: ModuleType) -> None:
++    for payload in (READ_REPLY, DONE_REPLY, REFUSED_REPLY):
++        data = frame(payload)
++        assert _accepts(m.decode_portal_reply, data), payload["verb"]
++        value = m.decode_portal_reply(data)
++        assert m.encode_portal_reply(value) == data
++        assert not _accepts(m.decode_portal_reply, frame({**payload, "uid": 0}))
++        assert not _accepts(m.decode_portal_reply, frame({**payload, "v": 2}))
++    for verb in EXPECTED_READS:
++        assert _accepts(m.decode_portal_reply, frame({**READ_REPLY, "verb": verb})), verb
++    for verb in EXPECTED_DONE:
++        assert _accepts(m.decode_portal_reply, frame({**DONE_REPLY, "of": verb})), verb
++
++
++def check_done_reply_names_a_done_verb(m: ModuleType) -> None:
++    for verb in (*EXPECTED_READS, "backup.export", "live.stop", "done"):
++        assert not _accepts(m.decode_portal_reply, frame({**DONE_REPLY, "of": verb})), verb
++
++
++def check_read_reply_names_a_read_verb(m: ModuleType) -> None:
++    for verb in (*EXPECTED_DONE, "backup.export", "orders.list", "account.update"):
++        assert not _accepts(m.decode_portal_reply, frame({**READ_REPLY, "verb": verb})), verb
++
++
++def check_read_reply_rows(m: ModuleType) -> None:
++    def rows(value: object) -> bytes:
++        return frame({**READ_REPLY, "rows": value})
++
++    assert m.PORTAL_MAX_ROWS == 1000
++    assert _accepts(m.decode_portal_reply, rows([]))
++    assert _accepts(m.decode_portal_reply, rows([[["a", 1]]] * 1000))
++    assert not _accepts(m.decode_portal_reply, rows([[["a", 1]]] * 1001))
++    assert not _accepts(m.decode_portal_reply, rows([[["a", 1], ["a", 2]]]))
++    assert not _accepts(m.decode_portal_reply, rows([[]]))
++    assert not _accepts(m.decode_portal_reply, rows([[["Bad Name", 1]]]))
++    assert not _accepts(m.decode_portal_reply, rows([[["a", {"nested": 1}]]]))
++
++
++def check_reply_codecs_stay_apart(m: ModuleType) -> None:
++    admin_replies = (
++        ReadReply(v=1, request_id="r1", verb="orders.list", as_of_utc_ns=5, rows=()),
++        AccountUpdate(v=1, request_id="r2", verb="account.update", seq=0, as_of_utc_ns=6, rows=()),
++        DoneReply(
++            v=1, request_id="r3", verb="done", of=AdminVerb.LIVE_STOP, audit_id=None, code=None
++        ),
++    )
++    for reply in admin_replies:
++        data = encode_reply(reply)
++        assert _accepts(m.decode_reply, data)
++        assert not _accepts(m.decode_portal_reply, data), reply.verb
++    for payload in (READ_REPLY, DONE_REPLY, REFUSED_REPLY):
++        assert _accepts(m.decode_portal_reply, frame(payload))
++        assert not _accepts(m.decode_reply, frame(payload)), payload["verb"]
++    # A refusal with a Phase 5 code is one shape on core.sock: the same bytes in both codecs.
++    shared = RefusedReply(v=1, request_id="r4", verb="refused", code=RefusalCode.PEER_REFUSED)
++    assert m.encode_portal_reply(m.decode_portal_reply(encode_reply(shared))) == encode_reply(
++        shared
++    )
++
++
++def _hardening_anchors() -> list[str]:
++    rows = json.loads(
++        (PROJECT_ROOT / "tests/hardening/h5/rows/protect.json").read_text(encoding="utf-8")
++    )
++    found: list[str] = []
++
++    def walk(node: object) -> None:
++        if isinstance(node, dict):
++            if node.get("module") == "trader_domain.admin_wire":
++                found.append(node["anchor"])
++            for child in node.values():
++                walk(child)
++        elif isinstance(node, list):
++            for child in node:
++                walk(child)
++
++    walk(rows)
++    # tests/hardening/h3/test_tripwire_mutations.py:_admin_wire_with_live_go
++    found.append('    RECON_RESOLVE = "recon.resolve"\n')
++    found.append(
++        "        AdminVerb.RECON_RESOLVE: VerbRule("
++        "VerbKind.AUTHORITY, _HUMAN, Confirmation.TYPED_REASON),\n"
++    )
++    return list(dict.fromkeys(found))
++
++
++def repeated_anchors(source: str) -> list[str]:
++    return [anchor for anchor in _hardening_anchors() if source.count(anchor) != 1]
++
++
++# --- the real module passes every check ---------------------------------------------------------
++
++CHECKS: tuple[Check, ...] = (
++    check_round_trips,
++    check_extra_field_refused,
++    check_version_refused,
++    check_noncanonical_refused,
++    check_admin_codec_refuses_portal_requests,
++    check_portal_codec_refuses_admin_requests,
++    check_deferred_verbs_have_no_schema,
++    check_verb_sets,
++    check_confirmation_coherence,
++    check_fastpath_on_is_typed,
++    check_settings_allowed,
++    check_settings_forbidden_namespaces,
++    check_settings_outside_the_pin,
++    check_settings_sbox_mail_identity,
++    check_settings_incomplete_keys,
++    check_settings_typed_repeats_the_key,
++    check_candle_limit_bounds,
++    check_candle_before_ms,
++    check_candle_timeframe,
++    check_symbol_is_a_reference_symbol,
++    check_income_window,
++    check_list_limits,
++    check_event_id_grammar,
++    check_refusal_codes,
++    check_refused_reply_holds_closed_codes,
++    check_replies_round_trip,
++    check_done_reply_names_a_done_verb,
++    check_read_reply_names_a_read_verb,
++    check_read_reply_rows,
++    check_reply_codecs_stay_apart,
++)
++
++
++@pytest.mark.parametrize("check", CHECKS, ids=lambda c: c.__name__)
++def test_the_real_module_passes(check: Check) -> None:
++    check(admin_wire)
++
++
++def test_an_unchanged_copy_of_the_source_passes_every_check(mutant: Mutant) -> None:
++    """The positive control of the mutant rig: an executed copy with no fault is GREEN."""
++    copy = mutant()
++    assert copy is not admin_wire
++    for check in CHECKS:
++        check(copy)
++
++
++def test_the_phase_5_contract_is_unchanged() -> None:
++    assert set(get_args(admin_wire.AdminRequest)) == {type(r) for r in taw.REQUESTS}
++    assert len(get_args(admin_wire.AdminRequest)) == len(AdminVerb) == len(admin_wire.VERB_RULES)
++    assert not {v.value for v in AdminVerb} & {v.value for v in PortalVerb}
++    assert get_args(admin_wire.AdminReply) == (ReadReply, AccountUpdate, DoneReply, RefusedReply)
++    assert not set(get_args(admin_wire.PortalRequest)) & set(get_args(admin_wire.AdminRequest))
++    assert not set(get_args(admin_wire.PortalReply)) & set(get_args(admin_wire.AdminReply))
++
++
++def test_the_event_id_grammar_is_the_notify_model_identity() -> None:
++    (constraints,) = [
++        meta for meta in get_args(admin_wire._EventId)[1:] if hasattr(meta, "pattern")
++    ]
++    assert constraints.pattern == f"^{notify_model._IDENTITY.pattern}$"
++    assert "event_id" in notify_model._IDENTITY_FIELDS
++
++
++def test_the_hardening_anchors_stay_unique() -> None:
++    anchors = _hardening_anchors()
++    assert len(anchors) == len(set(anchors)) == 4
++    assert "    code: RefusalCode\n" in anchors
++    assert repeated_anchors(REAL) == []
++    for anchor in anchors:  # the mutant: one more copy of an anchor line
++        assert repeated_anchors(REAL + anchor) == [anchor]
++        assert repeated_anchors(REAL.replace(anchor, "")) == [anchor]
++
++
++# --- one fault per control ----------------------------------------------------------------------
++
++LAX_PACK = (" or _pack(value) != frame", "")
++LAX_CANONICAL = (
++    (
++        "        if canonical_bytes(loads_strict(payload)) != payload:\n"
++        '            raise WireError("noncanonical frame")\n'
++    ),
++    "",
++)
++EXTRA_IGNORED = (
++    'frozen=True, strict=True, extra="forbid"',
++    'frozen=True, strict=True, extra="ignore"',
++)
++ANY_VERSION_FIELD = (
++    "class _Request(_Wire):\n    v: Literal[1]\n",
++    "class _Request(_Wire):\n    v: int\n",
++)
++ANY_VERSION_VALIDATOR = (
++    "        if type(value) is not int or value != 1:\n",
++    "        if False:\n",
++)
++ALLOW_RISK_LIMITS = (
++    '    {"notify.", "ui.", "bench.", "runtime.dash.sse.", "runtime.dash.stale_ms."}\n',
++    (
++        '    {"notify.", "ui.", "bench.", "runtime.dash.sse.", "runtime.dash.stale_ms.",'
++        ' "risk.limits.", "learn.", "brain.", "phase.", "sec.", "exec.", "protect.", "promo."}\n'
++    ),
++)
++NO_FORBIDDEN_GUARD = (
++    (
++        "    if any(key.startswith(prefix) for prefix in FORBIDDEN_SETTINGS_NAMESPACES):\n"
++        '        raise ValueError("settings key is in a forbidden namespace")\n'
++    ),
++    "",
++)
++_PORTAL_ROWS = (
++    "    rows: Annotated[tuple[Row, ...], Field(max_length=PORTAL_MAX_ROWS)]\n\n"
++    '    @model_validator(mode="after")\n'
++    "    def unique_fields(self) -> Self:\n"
++)
++PORTAL_ROWS_NOT_CHECKED = (
++    _PORTAL_ROWS + "        for row in self.rows:\n",
++    _PORTAL_ROWS + "        for row in ():\n",
++)
++
++SINGLE_FAULTS: tuple[tuple[str, Check, tuple[tuple[str, str], ...]], ...] = (
++    ("a schema leaves the union", check_round_trips, (("    | SettingsSetRequest\n", ""),)),
++    (
++        "a field is renamed on the wire",
++        check_round_trips,
++        (("    before_ms: _Nat | None\n", "    before: _Nat | None\n"),),
++    ),
++    ("extra fields pass", check_extra_field_refused, (EXTRA_IGNORED, LAX_PACK)),
++    ("any version passes", check_version_refused, (ANY_VERSION_FIELD, ANY_VERSION_VALIDATOR)),
++    ("noncanonical frames pass", check_noncanonical_refused, (LAX_CANONICAL, LAX_PACK)),
++    (
++        "core.sock decodes a portal verb",
++        check_admin_codec_refuses_portal_requests,
++        (('    verb: Literal["live.stop"]\n', '    verb: Literal["fastpath.off"]\n'),),
++    ),
++    (
++        "the portal codec decodes a Phase 5 verb",
++        check_portal_codec_refuses_admin_requests,
++        (('    verb: Literal["fastpath.off"]\n', '    verb: Literal["live.stop"]\n'),),
++    ),
++    (
++        "a deferred verb gets a done reply",
++        check_deferred_verbs_have_no_schema,
++        (
++            (
++                "        if self.of not in PORTAL_DONE_VERBS:\n",
++                "        if self.of in PORTAL_DONE_VERBS:\n",
++            ),
++        ),
++    ),
++    (
++        "a deferred verb gets an invented request",
++        check_deferred_verbs_have_no_schema,
++        (
++            (
++                '    verb: Literal["live.ladder.step_down"]\n',
++                '    verb: Literal["live.ladder.unfreeze"]\n',
++            ),
++        ),
++    ),
++    (
++        "a deferred verb loses its owner",
++        check_verb_sets,
++        (('        PortalVerb.AUDIT_TAIL: "FN13",\n', ""),),
++    ),
++    (
++        "a deferred verb changes owner",
++        check_verb_sets,
++        (
++            (
++                '        PortalVerb.LIVE_LADDER_UNFREEZE: "FN4",\n',
++                '        PortalVerb.LIVE_LADDER_UNFREEZE: "FN6",\n',
++            ),
++        ),
++    ),
++    (
++        "a read verb is answered by done",
++        check_verb_sets,
++        (
++            (
++                "        PortalVerb.NOTIFY_ACK,\n",
++                "        PortalVerb.NOTIFY_ACK,\n        PortalVerb.NOTIFY_LIST,\n",
++            ),
++        ),
++    ),
++    (
++        "a one-confirmation verb needs none",
++        check_confirmation_coherence,
++        (
++            (
++                "class LadderStepDownRequest(_Confirmed):\n",
++                "class LadderStepDownRequest(_Request):\n",
++            ),
++        ),
++    ),
++    (
++        "a one-click verb asks a confirmation",
++        check_confirmation_coherence,
++        (("class FastpathOffRequest(_Request):\n", "class FastpathOffRequest(_Confirmed):\n"),),
++    ),
++    (
++        "confirmed accepts false",
++        check_confirmation_coherence,
++        (("    confirmed: Literal[True]\n", "    confirmed: bool\n"),),
++    ),
++    (
++        "fastpath.on accepts any text",
++        check_fastpath_on_is_typed,
++        (('    typed: Literal["FAST ON"]\n', "    typed: _Text\n"),),
++    ),
++    (
++        "a pinned namespace is dropped",
++        check_settings_allowed,
++        (
++            (
++                '    {"notify.", "ui.", "bench.", "runtime.dash.sse.", "runtime.dash.stale_ms."}\n',
++                '    {"notify.", "ui.", "runtime.dash.sse.", "runtime.dash.stale_ms."}\n',
++            ),
++        ),
++    ),
++    (
++        "settings.set accepts risk.limits.* and every forbidden namespace",
++        check_settings_forbidden_namespaces,
++        (ALLOW_RISK_LIMITS, NO_FORBIDDEN_GUARD),
++    ),
++    (
++        "settings.set accepts keys outside the pin",
++        check_settings_outside_the_pin,
++        (
++            (
++                "    if not any(key.startswith(prefix) for prefix in SETTINGS_SET_NAMESPACES):\n",
++                "    if False:\n",
++            ),
++        ),
++    ),
++    (
++        "settings.set never checks the key",
++        check_settings_outside_the_pin,
++        (("        require_settings_set_key(self.key)\n", ""),),
++    ),
++    (
++        "settings.set accepts the mail addresses",
++        check_settings_sbox_mail_identity,
++        (("    if key in SBOX_MAIL_SETTINGS_KEYS or any(\n", "    if any(\n"),),
++    ),
++    (
++        "settings.set accepts notify.smtp.*",
++        check_settings_sbox_mail_identity,
++        (
++            (
++                'SBOX_MAIL_SETTINGS_NAMESPACES: Final = frozenset({"notify.smtp."})\n',
++                "SBOX_MAIL_SETTINGS_NAMESPACES: Final[frozenset[str]] = frozenset()\n",
++            ),
++        ),
++    ),
++    (
++        "settings.set accepts a namespace as a key",
++        check_settings_incomplete_keys,
++        (
++            (
++                '    if type(key) is not str or key.endswith(".") or ".." in key:\n',
++                "    if type(key) is not str:\n",
++            ),
++        ),
++    ),
++    (
++        "settings.set accepts another key typed",
++        check_settings_typed_repeats_the_key,
++        (
++            (
++                "        if self.typed is not None and self.typed != self.key:\n",
++                "        if False:\n",
++            ),
++        ),
++    ),
++    (
++        "the candle limit is off by one",
++        check_candle_limit_bounds,
++        (
++            (
++                "Field(strict=True, ge=1, le=PORTAL_CANDLES_MAX)]",
++                "Field(strict=True, ge=1, le=PORTAL_CANDLES_MAX + 1)]",
++            ),
++        ),
++    ),
++    (
++        "the candle limit admits zero",
++        check_candle_limit_bounds,
++        (
++            (
++                "Field(strict=True, ge=1, le=PORTAL_CANDLES_MAX)]",
++                "Field(strict=True, ge=0, le=PORTAL_CANDLES_MAX)]",
++            ),
++        ),
++    ),
++    (
++        "before_ms admits a negative time",
++        check_candle_before_ms,
++        (("    before_ms: _Nat | None\n", "    before_ms: int | None\n"),),
++    ),
++    ("tf admits any text", check_candle_timeframe, (("    tf: Timeframe\n", "    tf: _Text\n"),)),
++    (
++        "a watched symbol is any text",
++        check_symbol_is_a_reference_symbol,
++        (
++            (
++                '    verb: Literal["market.unwatch"]\n    symbol: ReferenceSymbol\n',
++                '    verb: Literal["market.unwatch"]\n    symbol: _Text\n',
++            ),
++        ),
++    ),
++    (
++        "an empty income window passes",
++        check_income_window,
++        (("        if self.from_ms >= self.to_ms:\n", "        if self.from_ms > self.to_ms:\n"),),
++    ),
++    (
++        "a list limit is unbounded",
++        check_list_limits,
++        (
++            (
++                '    verb: Literal["notify.list"]\n    limit: _Limit\n',
++                '    verb: Literal["notify.list"]\n    limit: _Nat\n',
++            ),
++        ),
++    ),
++    (
++        "an event id is free text",
++        check_event_id_grammar,
++        (("    event_id: _EventId\n", "    event_id: _Text\n"),),
++    ),
++    (
++        "RATE_CAPPED is missing",
++        check_refusal_codes,
++        (('    RATE_CAPPED = "RATE_CAPPED"\n', ""),),
++    ),
++    (
++        "RATE_CAPPED joins the Phase 5 codes",
++        check_refusal_codes,
++        (
++            (
++                '    REFUSED = "REFUSED"\n\n\n_Nat',
++                '    REFUSED = "REFUSED"\n    RATE_CAPPED = "RATE_CAPPED"\n\n\n_Nat',
++            ),
++        ),
++    ),
++    (
++        "a portal code is missing",
++        check_refusal_codes,
++        (
++            (
++                '    AUDIT_FAILED = "AUDIT_FAILED"\n    REFUSED = "REFUSED"\n    RATE_CAPPED',
++                '    REFUSED = "REFUSED"\n    RATE_CAPPED',
++            ),
++        ),
++    ),
++    (
++        "a refused reply carries raw text",
++        check_refused_reply_holds_closed_codes,
++        (("    code: PortalRefusalCode\n", "    code: PortalRefusalCode | str\n"),),
++    ),
++    (
++        "a done verb loses its reply",
++        check_replies_round_trip,
++        (("        PortalVerb.FASTPATH_ON,\n", ""),),
++    ),
++    (
++        "a read verb loses its reply",
++        check_replies_round_trip,
++        (('        "wizard.status",\n        "outage.list",\n', '        "outage.list",\n'),),
++    ),
++    (
++        "done names any portal verb",
++        check_done_reply_names_a_done_verb,
++        (
++            (
++                "        if self.of not in PORTAL_DONE_VERBS:\n",
++                "        if self.of not in PortalVerb:\n",
++            ),
++        ),
++    ),
++    (
++        "a read reply names a done verb",
++        check_read_reply_names_a_read_verb,
++        (
++            (
++                '        "wizard.status",\n        "outage.list",\n',
++                '        "wizard.status",\n        "market.watch",\n        "outage.list",\n',
++            ),
++        ),
++    ),
++    (
++        "the read reply is unbounded",
++        check_read_reply_rows,
++        (("Field(max_length=PORTAL_MAX_ROWS)]", "Field(max_length=PORTAL_MAX_ROWS + 1)]"),),
++    ),
++    (
++        "a portal row repeats a field",
++        check_read_reply_rows,
++        (PORTAL_ROWS_NOT_CHECKED,),
++    ),
++    (
++        "the portal done reply names a Phase 5 verb",
++        check_reply_codecs_stay_apart,
++        (
++            ("    of: PortalVerb\n", "    of: PortalVerb | AdminVerb\n"),
++            ("        if self.of not in PORTAL_DONE_VERBS:\n", "        if False:\n"),
++        ),
++    ),
++    (
++        "core.sock decodes RATE_CAPPED",
++        check_reply_codecs_stay_apart,
++        (("    code: RefusalCode\n", '    code: RefusalCode | Literal["RATE_CAPPED"]\n'),),
++    ),
++)
++
++
++@pytest.mark.parametrize(
++    ("check", "changes"),
++    [(check, changes) for _name, check, changes in SINGLE_FAULTS],
++    ids=[name for name, _check, _changes in SINGLE_FAULTS],
++)
++def test_a_fault_turns_its_control_red(
++    mutant: Mutant, check: Check, changes: tuple[tuple[str, str], ...]
++) -> None:
++    check(admin_wire)
++    _bites(check, mutant(*changes))
++
++
++def test_every_check_has_a_fault() -> None:
++    assert {check for _name, check, _changes in SINGLE_FAULTS} == set(CHECKS)
++
++
++@pytest.mark.parametrize(
++    ("check", "first", "second"),
++    [
++        (check_extra_field_refused, EXTRA_IGNORED, LAX_PACK),
++        (check_version_refused, ANY_VERSION_FIELD, ANY_VERSION_VALIDATOR),
++        (check_noncanonical_refused, LAX_CANONICAL, LAX_PACK),
++        (check_settings_forbidden_namespaces, ALLOW_RISK_LIMITS, NO_FORBIDDEN_GUARD),
++    ],
++    ids=["extra", "version", "noncanonical", "forbidden-namespace"],
++)
++def test_overlapping_guards_each_hold_alone(
++    mutant: Mutant, check: Check, first: tuple[str, str], second: tuple[str, str]
++) -> None:
++    """Lesson 46: these refusals have two guards. Removing either one alone is still refused (so
++    neither single mutant can bite); only the combined mutant above admits the fault."""
++    check(mutant(first))
++    check(mutant(second))
++    _bites(check, mutant(first, second))
+-- 
+2.56.0.windows.3
+
+
+From 3ad81b24c7dddacc5330990714ffef8abb7577d6 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 14:45:24 +0300
+Subject: [PATCH 2/3] feat(p17): FN12 L0 Arabic notification template table
+
+New pure L0 module src/trader_domain/notify_templates_ar.py: one fixed Arabic
+template per EventKind, keyed by the EVENT_RULES template id (notify.<event>.ar).
+Each template declares its field lines (a subset of notify_model.SAFE_FIELDS);
+render(event, fields, include_amounts) accepts only the read-only mapping that
+notify_model.sanitize_fields returns, validates it again through sanitize_fields,
+refuses unknown, extra and missing fields and a money field while amounts are
+off, checks symbols by the closed PACK_SYMBOL_PATTERN, prints numbers as ASCII
+FormattedNumber text (signed ones through portal_view.fmt_signed) inside a
+left-to-right isolate, and returns a fixed subject plus body. The subject carries
+no value. No I/O, no SMTP, no keys; notify_model.py is unchanged.
+
+L0 location: a src/trader/notify package needs new import contracts in
+pyproject.toml, which this slice may not edit.
+
+Tests (tests/unit/domain/test_notify_templates_ar.py): table == EventKind ==
+EVENT_RULES ids, every field in SAFE_FIELDS and every SAFE_FIELDS name used,
+amounts off removes every money value and label, unknown/extra/missing refused,
+secret-shaped canary never printed, Arabic fixed text with no Latin or
+placeholder, and one mutant per control (missing row, money leak with amounts
+off, unsanitized field accepted).
+
+Host (Windows, HOST evidence only): tests/unit/domain/test_notify_templates_ar.py
+test_notify_model.py test_portal_view.py test_portal_codes.py: 206 passed in
+19.30s (55 of them new). ruff check, ruff format --check and mypy clean on both
+files.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ src/trader_domain/notify_templates_ar.py      | 391 ++++++++++++++++++
+ tests/unit/domain/test_notify_templates_ar.py | 371 +++++++++++++++++
+ 2 files changed, 762 insertions(+)
+ create mode 100644 src/trader_domain/notify_templates_ar.py
+ create mode 100644 tests/unit/domain/test_notify_templates_ar.py
+
+diff --git a/src/trader_domain/notify_templates_ar.py b/src/trader_domain/notify_templates_ar.py
+new file mode 100644
+index 000000000..f33f3e08e
+--- /dev/null
++++ b/src/trader_domain/notify_templates_ar.py
+@@ -0,0 +1,391 @@
++"""Fixed Arabic notification templates for FN12; pure L0 text, no delivery or runtime I/O.
++
++One template per ``EventKind``, keyed by the ``EVENT_RULES`` template id. A template is fixed
++Arabic text plus a closed list of field lines; a field value is never interpolated as text:
++
++* identity fields pass the ``notify_model`` identity grammar again (through ``sanitize_fields``)
++  and ``symbol`` additionally passes the closed symbol pattern;
++* numbers are printed as ASCII ``FormattedNumber`` text (signed ones through ``fmt_signed``);
++* every value is wrapped in a left-to-right isolate, which is how this plain-text channel
++  honours the ``FormattedNumber.isolate`` boundary the portal applies in markup;
++* the subject is fixed text only, so no value can reach a mail header.
++
++This module sends nothing and holds no address, key or SMTP setting.
++"""
++
++import re
++from collections.abc import Mapping
++from dataclasses import dataclass
++from datetime import UTC, datetime
++from decimal import Decimal
++from types import MappingProxyType
++from typing import Final
++
++from trader_domain.brain_pack import PACK_SYMBOL_PATTERN
++from trader_domain.notify_model import (
++    EVENT_RULES,
++    MONEY_FIELDS,
++    SAFE_FIELDS,
++    EventKind,
++    Urgency,
++    sanitize_fields,
++)
++from trader_domain.portal_view import FormattedNumber, fmt_signed
++
++LRI: Final = "\u2066"
++PDI: Final = "\u2069"
++AMOUNTS_HIDDEN_AR: Final = "المبالغ مخفية حسب إعداد التنبيهات."
++NO_VALUES_AR: Final = "لا يوجد"
++MAX_NUMBER_TEXT: Final = 48
++_MAX_UTC_NS: Final = 253_402_300_799 * 1_000_000_000  # 9999-12-31T23:59:59Z
++_NS_PER_S: Final = 1_000_000_000
++_SYMBOL: Final = re.compile(PACK_SYMBOL_PATTERN)
++_TEMPLATE_ID: Final = re.compile(r"notify\.[a-z0-9_]{1,64}\.ar")
++_SIGNED_PLACES: Final = MappingProxyType({"gross_pnl": 2, "funding": 2, "net_pnl": 2, "roe_r": 2})
++_FORBIDDEN_TEXT: Final = ("\r", "\n", "{", "}", "\u202a", "\u202c", LRI, PDI)
++
++
++def _arabic(value: object, name: str) -> str:
++    if type(value) is not str:
++        raise TypeError(f"{name} must be a string")
++    if not value or value.strip() != value or not value.isprintable():
++        raise ValueError(f"{name} must be non-empty, trimmed and printable")
++    if any(mark in value for mark in _FORBIDDEN_TEXT):
++        raise ValueError(f"{name} must be fixed single-line text without placeholders")
++    if not any("\u0600" <= character <= "\u06ff" for character in value):
++        raise ValueError(f"{name} must contain Arabic letters")
++    if any(character.isascii() and character.isalpha() for character in value):
++        raise ValueError(f"{name} must not contain Latin letters")
++    return value
++
++
++@dataclass(frozen=True, slots=True)
++class FieldLine:
++    """One fixed Arabic label followed by one allow-listed field value."""
++
++    label: str
++    field: str
++    required: bool = True
++
++    def __post_init__(self) -> None:
++        _arabic(self.label, "label")
++        if type(self.field) is not str or self.field not in SAFE_FIELDS:
++            raise ValueError("a template field must be a never-secret allow-listed name")
++        if type(self.required) is not bool:
++            raise TypeError("required must be a native bool")
++
++
++@dataclass(frozen=True, slots=True)
++class NotifyTemplate:
++    template_id: str
++    subject: str
++    headline: str
++    lines: tuple[FieldLine, ...]
++
++    def __post_init__(self) -> None:
++        if type(self.template_id) is not str or _TEMPLATE_ID.fullmatch(self.template_id) is None:
++            raise ValueError("a fixed notification template id is required")
++        _arabic(self.subject, "subject")
++        _arabic(self.headline, "headline")
++        if type(self.lines) is not tuple or any(type(line) is not FieldLine for line in self.lines):
++            raise TypeError("lines must be a tuple of FieldLine")
++        names = [line.field for line in self.lines]
++        if len(set(names)) != len(names):
++            raise ValueError("a template names each field once")
++
++    @property
++    def fields(self) -> frozenset[str]:
++        """Every field name this template may print."""
++        return frozenset(line.field for line in self.lines)
++
++    @property
++    def money_fields(self) -> frozenset[str]:
++        return self.fields & MONEY_FIELDS
++
++
++@dataclass(frozen=True, slots=True)
++class RenderedNotification:
++    template_id: str
++    subject: str
++    body: str
++
++
++def _req(label: str, field: str) -> FieldLine:
++    return FieldLine(label, field, required=True)
++
++
++def _opt(label: str, field: str) -> FieldLine:
++    return FieldLine(label, field, required=False)
++
++
++_EVENT_ID: Final = _req("رقم الحدث", "event_id")
++_TIME: Final = _req("وقت الحدث", "occurred_utc_ns")
++_REASON: Final = _req("رمز السبب", "reason_code")
++_SYMBOL_LINE: Final = _req("الرمز", "symbol")
++_PNL_LINES: Final = (
++    _req("الربح أو الخسارة قبل التكاليف", "gross_pnl"),
++    _req("العمولات", "commission"),
++    _req("التمويل", "funding"),
++    _req("الانزلاق", "slippage"),
++    _req("صافي الربح أو الخسارة", "net_pnl"),
++)
++_POSITION_LINES: Final = (
++    _opt("سعر العلامة", "mark_price"),
++    _opt("سعر وقف الخسارة", "stop_price"),
++    _opt("أسعار جني الربح", "take_profit_prices"),
++    _opt("الكمية", "quantity"),
++    _opt("الهامش الابتدائي", "initial_margin"),
++    _opt("القيمة الاسمية", "notional"),
++    _opt("المخاطرة عند الدخول", "risk_at_entry"),
++)
++_RESULT_LINES: Final = (
++    _req("صافي الربح أو الخسارة", "net_pnl"),
++    _req("العائد بوحدة المخاطرة", "roe_r"),
++)
++_SUMMARY_LINES: Final = (
++    _req("عدد الصفقات", "trade_count"),
++    _req("التنبيهات المفتوحة", "alert_count"),
++    _req("درجة السلّم", "ladder_step"),
++    _req("حالة العقول", "brain_state"),
++)
++
++_URGENCY_AR: Final = MappingProxyType(
++    {
++        Urgency.URGENT: "عاجل",
++        Urgency.IMMEDIATE: "تنبيه",
++        Urgency.KEY_COUNTDOWN: "مفتاح المنصة",
++        Urgency.SUMMARY: "ملخص",
++        Urgency.TEST: "اختبار",
++    }
++)
++
++# event -> (subject without its urgency word, headline, field lines after the event id)
++_ROWS: Final[Mapping[EventKind, tuple[str, str, tuple[FieldLine, ...]]]] = MappingProxyType(
++    {
++        EventKind.HUMAN_STOP: (
++            "إيقاف ينتظر قرارك",
++            "النظام متوقف وينتظر قرارك أنت؛ لن يستأنف من تلقاء نفسه.",
++            (_REASON,),
++        ),
++        EventKind.BRAINS_DOWN: (
++            "كل العقول متوقفة",
++            "كل العقول غير متاحة؛ أوقفت الإدخالات الجديدة والحماية تعمل.",
++            (_req("حالة العقول", "brain_state"), _req("حالة الحماية", "protection_state")),
++        ),
++        EventKind.EXCHANGE_KEY_INVALID: (
++            "مفتاح المنصة غير صالح",
++            "المنصة رفضت مفتاح الحساب؛ راجع المفتاح من البوابة.",
++            (_req("الحالة", "status"),),
++        ),
++        EventKind.RECOVERY_FAILED: (
++            "فشل الاستعادة بعد إعادة التشغيل",
++            "لم تكتمل الاستعادة بعد إعادة التشغيل؛ التداول متوقف حتى تراجعها.",
++            (_req("رقم الانقطاع", "outage_id"), _req("حالة الاستعادة", "recovery_state")),
++        ),
++        EventKind.UNPROTECTED_POSITION: (
++            "صفقة بلا حماية",
++            "توجد صفقة مفتوحة بلا أمر وقف خسارة مؤكد على المنصة.",
++            (
++                _SYMBOL_LINE,
++                _req("حالة الحماية", "protection_state"),
++                _opt("الكمية", "quantity"),
++                _opt("سعر العلامة", "mark_price"),
++                _opt("القيمة الاسمية", "notional"),
++            ),
++        ),
++        EventKind.DISK_LOW: (
++            "مساحة القرص منخفضة",
++            "المساحة الحرة على القرص أقل من الحد الآمن.",
++            (_req("المساحة الحرة بالجيبي بايت", "disk_free_gib"),),
++        ),
++        EventKind.BRAIN_SIGN_IN_REQUIRED: (
++            "عقل يحتاج تسجيل دخول",
++            "أحد العقول يحتاج تسجيل الدخول من جديد من صفحة العقول في البوابة.",
++            (_req("المزوّد", "provider"), _req("حالة العقول", "brain_state")),
++        ),
++        EventKind.LARGE_LOSS: (
++            "خسارة كبيرة",
++            "أغلقت صفقة بخسارة تجاوزت حد التنبيه.",
++            (_SYMBOL_LINE, *_RESULT_LINES, *_POSITION_LINES),
++        ),
++        EventKind.LARGE_PROFIT: (
++            "ربح كبير",
++            "أغلقت صفقة بربح تجاوز حد التنبيه.",
++            (_SYMBOL_LINE, *_RESULT_LINES, *_POSITION_LINES),
++        ),
++        EventKind.EMERGENCY_STOP: (
++            "إيقاف طارئ",
++            "نُفّذ الإيقاف الطارئ.",
++            (_REASON,),
++        ),
++        EventKind.RISK_ALERT: (
++            "تنبيه مخاطر",
++            "سجّل محرك المخاطر تنبيهًا.",
++            (_REASON, _opt("الرمز", "symbol")),
++        ),
++        EventKind.EXCHANGE_ERROR: (
++            "خطأ من المنصة",
++            "أعادت المنصة خطأ يحتاج متابعة.",
++            (_REASON, _opt("الرمز", "symbol")),
++        ),
++        EventKind.PROVIDER_FAILURE: (
++            "تعطل مزوّد ذكاء",
++            "أحد مزوّدي الذكاء لا يستجيب.",
++            (_req("المزوّد", "provider"), _REASON),
++        ),
++        EventKind.LADDER_STEP: (
++            "تغيّر درجة السلّم",
++            "تغيّرت درجة سلّم المخاطرة.",
++            (_req("درجة السلّم", "ladder_step"), _REASON),
++        ),
++        EventKind.AUTOMATIC_RESUME: (
++            "استئناف تلقائي",
++            "استأنف النظام العمل تلقائيًا بعد زوال سبب التوقف.",
++            (_REASON,),
++        ),
++        EventKind.STRATEGY_PROMOTION: (
++            "ترقية استراتيجية",
++            "تغيّرت مرحلة إحدى الاستراتيجيات.",
++            (_req("الاستراتيجية", "strategy_id"), _req("الحالة", "status")),
++        ),
++        EventKind.RECOVERY_DONE: (
++            "اكتملت الاستعادة",
++            "اكتملت الاستعادة بعد الانقطاع؛ سجل الانقطاع متاح في البوابة.",
++            (
++                _req("رقم الانقطاع", "outage_id"),
++                _req("حالة الاستعادة", "recovery_state"),
++                _req("حالة الحماية", "protection_state"),
++            ),
++        ),
++        EventKind.UPDATE_RESULT: (
++            "نتيجة التحديث",
++            "انتهت عملية تحديث البرنامج.",
++            (_req("الإصدار", "release_version"), _req("النتيجة", "update_result")),
++        ),
++        EventKind.KEY_COUNTDOWN: (
++            "اقتراب انتهاء المفتاح",
++            "مفتاح المنصة يقترب من موعد انتهائه المتوقع؛ جدّده قبل الموعد.",
++            (_req("الأيام المتبقية", "days_remaining"),),
++        ),
++        EventKind.TRADE_SUMMARY: (
++            "ملخص الصفقات",
++            "ملخص الصفقات المفتوحة والمغلقة في هذه الفترة.",
++            (
++                _req("عدد الصفقات", "trade_count"),
++                *(_opt(line.label, line.field) for line in _PNL_LINES),
++            ),
++        ),
++        EventKind.DAILY_SUMMARY: (
++            "الملخص اليومي",
++            "ملخص اليوم الماضي.",
++            (*_SUMMARY_LINES, *_PNL_LINES),
++        ),
++        EventKind.WEEKLY_SUMMARY: (
++            "الملخص الأسبوعي",
++            "ملخص الأسبوع الماضي.",
++            (*_SUMMARY_LINES, *_PNL_LINES),
++        ),
++        EventKind.TEST: (
++            "رسالة اختبار",
++            "هذه رسالة اختبار للتأكد من وصول التنبيهات.",
++            (),
++        ),
++    }
++)
++
++
++def _build() -> Mapping[str, NotifyTemplate]:
++    table: dict[str, NotifyTemplate] = {}
++    for event, (subject, headline, lines) in _ROWS.items():
++        rule = EVENT_RULES[event]
++        table[rule.template_id] = NotifyTemplate(
++            template_id=rule.template_id,
++            subject=f"{_URGENCY_AR[rule.urgency]}: {subject}",
++            headline=headline,
++            lines=(_EVENT_ID, *lines, _TIME),
++        )
++    return MappingProxyType(table)
++
++
++TEMPLATES: Final = _build()
++
++
++def template_for(event: EventKind) -> NotifyTemplate:
++    if type(event) is not EventKind:
++        raise TypeError("a native notification EventKind is required")
++    return TEMPLATES[EVENT_RULES[event].template_id]
++
++
++def _isolated(number: FormattedNumber, *, bounded: bool = True) -> str:
++    if type(number) is not FormattedNumber or number.isolate is not True:
++        raise TypeError("an isolated FormattedNumber is required")
++    if bounded and len(number.text) > MAX_NUMBER_TEXT:
++        raise ValueError("a notification number is too long to print")
++    return f"{LRI}{number.text}{PDI}"
++
++
++def _plain(value: Decimal) -> FormattedNumber:
++    return FormattedNumber(text=format(abs(value) if value.is_zero() else value, "f"))
++
++
++def _utc_text(value: int) -> FormattedNumber:
++    if value > _MAX_UTC_NS:
++        raise ValueError("occurred_utc_ns is outside the printable UTC range")
++    moment = datetime.fromtimestamp(value // _NS_PER_S, tz=UTC)
++    return FormattedNumber(text=moment.strftime("%Y-%m-%d %H:%M:%S") + " UTC")
++
++
++def _value_text(name: str, value: object) -> str:
++    """Print one value ``sanitize_fields`` already validated; every branch re-checks its type."""
++    if type(value) is str:
++        if name == "symbol" and _SYMBOL.fullmatch(value) is None:
++            raise ValueError("symbol must match the closed symbol pattern")
++        return _isolated(FormattedNumber(text=value), bounded=False)
++    if type(value) is int:
++        return _isolated(_utc_text(value) if name == "occurred_utc_ns" else _plain(Decimal(value)))
++    if type(value) is tuple:
++        if not value:
++            return NO_VALUES_AR
++        return " ".join(_isolated(_plain(price)) for price in value)
++    if type(value) is not Decimal:
++        raise TypeError(f"{name} has no printable notification type")
++    if name in _SIGNED_PLACES:
++        return _isolated(fmt_signed(value, _SIGNED_PLACES[name]))
++    return _isolated(_plain(value))
++
++
++def _checked_fields(
++    template: NotifyTemplate, fields: Mapping[str, object], *, include_amounts: bool
++) -> Mapping[str, object]:
++    if type(fields) is not MappingProxyType:
++        raise TypeError("only the read-only mapping returned by sanitize_fields is accepted")
++    safe = sanitize_fields(fields, include_amounts=include_amounts)
++    if set(safe) != set(fields):
++        raise ValueError("a money field is present while amounts are off")
++    extra = set(safe) - template.fields
++    if extra:
++        raise ValueError("a field outside this template is refused")
++    for line in template.lines:
++        hidden = line.field in MONEY_FIELDS and not include_amounts
++        if line.required and not hidden and line.field not in safe:
++            raise ValueError(f"{line.field} is required by this template")
++    return safe
++
++
++def render(
++    event: EventKind, fields: Mapping[str, object], *, include_amounts: bool
++) -> RenderedNotification:
++    """Fixed Arabic subject and body for ``event`` from sanitized fields only."""
++    template = template_for(event)
++    safe = _checked_fields(template, fields, include_amounts=include_amounts)
++    body = [template.headline]
++    body.extend(
++        f"{line.label}: {_value_text(line.field, safe[line.field])}"
++        for line in template.lines
++        if line.field in safe
++    )
++    if template.money_fields and not include_amounts:
++        body.append(AMOUNTS_HIDDEN_AR)
++    return RenderedNotification(
++        template_id=template.template_id, subject=template.subject, body="\n".join(body)
++    )
+diff --git a/tests/unit/domain/test_notify_templates_ar.py b/tests/unit/domain/test_notify_templates_ar.py
+new file mode 100644
+index 000000000..055a07ab2
+--- /dev/null
++++ b/tests/unit/domain/test_notify_templates_ar.py
+@@ -0,0 +1,371 @@
++"""The FN12 Arabic template table is complete, fixed and never prints an unsanitized value."""
++
++import re
++from collections.abc import Mapping
++from decimal import Decimal
++from types import MappingProxyType
++
++import pytest
++
++from trader_domain import notify_templates_ar as subject
++from trader_domain.notify_model import (
++    EVENT_RULES,
++    MONEY_FIELDS,
++    SAFE_FIELDS,
++    EventKind,
++    sanitize_fields,
++)
++from trader_domain.notify_templates_ar import (
++    AMOUNTS_HIDDEN_AR,
++    LRI,
++    NO_VALUES_AR,
++    PDI,
++    TEMPLATES,
++    FieldLine,
++    NotifyTemplate,
++    RenderedNotification,
++    render,
++    template_for,
++)
++
++CANARY = "sk-CANARY-9f3a7c1e5b2d4f60"
++_ISOLATE = re.compile(f"{LRI}[^{LRI}{PDI}]*{PDI}")
++_SAMPLES: Mapping[str, object] = MappingProxyType(
++    {
++        "event_id": "evt_7001",
++        "outage_id": "out_42",
++        "strategy_id": "strat.alpha-1",
++        "release_version": "1.4.2",
++        "ladder_step": "L2",
++        "provider": "claude",
++        "status": "REJECTED",
++        "reason_code": "DECAY_OFF",
++        "brain_state": "ALL_DOWN",
++        "recovery_state": "FAILED",
++        "protection_state": "UNPROTECTED",
++        "update_result": "ROLLED_BACK",
++        "symbol": "BTCUSDT",
++        "occurred_utc_ns": 1_794_466_800_000_000_000,
++        "days_remaining": 7,
++        "trade_count": 5,
++        "alert_count": 3,
++        "disk_free_gib": Decimal("9.5"),
++        "gross_pnl": Decimal("-812.34"),
++        "commission": Decimal("11.27"),
++        "funding": Decimal("-3.91"),
++        "slippage": Decimal("6.13"),
++        "net_pnl": Decimal("-833.65"),
++        "roe_r": Decimal("-1.37"),
++        "mark_price": Decimal("64321.75"),
++        "stop_price": Decimal("63888.25"),
++        "take_profit_prices": (Decimal("65111.5"), Decimal("65999.125")),
++        "quantity": Decimal("0.137"),
++        "initial_margin": Decimal("441.86"),
++        "notional": Decimal("8812.07975"),
++        "risk_at_entry": Decimal("59.38"),
++    }
++)
++
++
++def _full(event: EventKind, *, include_amounts: bool) -> Mapping[str, object]:
++    """Every field of the template, through the real sanitizer."""
++    names = template_for(event).fields
++    return sanitize_fields(
++        {name: _SAMPLES[name] for name in sorted(names)}, include_amounts=include_amounts
++    )
++
++
++def _census_problems(table: Mapping[str, NotifyTemplate]) -> list[str]:
++    problems: list[str] = []
++    expected = {rule.template_id for rule in EVENT_RULES.values()}
++    if set(table) != expected:
++        problems.append(f"ids differ: {sorted(set(table) ^ expected)}")
++    if len(table) != len(EventKind):
++        problems.append("row count differs from EventKind")
++    for template_id, template in table.items():
++        if template.template_id != template_id:
++            problems.append(f"{template_id}: key and row id differ")
++        if not template.fields <= SAFE_FIELDS:
++            problems.append(f"{template_id}: field outside SAFE_FIELDS")
++    return problems
++
++
++def _money_values(fields: Mapping[str, object]) -> list[str]:
++    values: list[str] = []
++    for name in sorted(MONEY_FIELDS & set(fields)):
++        value = fields[name]
++        for item in value if isinstance(value, tuple) else (value,):
++            assert isinstance(item, Decimal)
++            values.append(format(abs(item), "f"))
++    return values
++
++
++def _amount_leaks(event: EventKind) -> list[str]:
++    """Money sample values present in the amounts-off message of ``event``."""
++    names = template_for(event).fields
++    raw = {name: _SAMPLES[name] for name in names}
++    shown = render(event, sanitize_fields(raw, include_amounts=False), include_amounts=False)
++    text = shown.subject + "\n" + shown.body
++    return [value for value in _money_values(raw) if value in text]
++
++
++def _outcome(event: object, fields: object, *, include_amounts: bool = True) -> str:
++    try:
++        shown = render(event, fields, include_amounts=include_amounts)  # type: ignore[arg-type]
++    except (TypeError, ValueError) as error:
++        return f"refused:{type(error).__name__}"
++    return "accepted:" + shown.body
++
++
++def test_the_table_is_exactly_one_template_per_event_and_rule_id() -> None:
++    assert _census_problems(TEMPLATES) == []
++    assert len(TEMPLATES) == len(EventKind) == 23
++    assert {template_for(event).template_id for event in EventKind} == set(TEMPLATES)
++    for event in EventKind:
++        assert template_for(event) is TEMPLATES[f"notify.{event.value.lower()}.ar"]
++    with pytest.raises(TypeError):
++        template_for("TEST")  # type: ignore[arg-type]
++
++
++def test_mutant_missing_template_row_turns_the_census_red() -> None:
++    for event in EventKind:
++        mutant = dict(TEMPLATES)
++        del mutant[EVENT_RULES[event].template_id]
++        assert _census_problems(mutant) != []
++    renamed = dict(TEMPLATES)
++    renamed["notify.extra.ar"] = renamed.pop("notify.test.ar")
++    assert _census_problems(renamed) != []
++
++
++def test_every_placeholder_is_a_safe_field_and_every_safe_field_is_used() -> None:
++    used: set[str] = set()
++    for template in TEMPLATES.values():
++        assert template.fields <= SAFE_FIELDS
++        assert template.money_fields == template.fields & MONEY_FIELDS
++        assert template.lines[0].field == "event_id"
++        assert template.lines[-1].field == "occurred_utc_ns"
++        used |= template.fields
++    assert used == SAFE_FIELDS
++    with pytest.raises(ValueError, match="never-secret"):
++        FieldLine("كلمة السر", "smtp_password")
++    with pytest.raises(ValueError, match="never-secret"):
++        FieldLine("رقم الحساب", "account_id")
++
++
++def test_fixed_text_is_arabic_single_line_and_carries_no_placeholder() -> None:
++    for template in TEMPLATES.values():
++        texts = [template.subject, template.headline, *(line.label for line in template.lines)]
++        for text in texts:
++            assert any("\u0600" <= character <= "\u06ff" for character in text)
++            assert not any(character.isascii() and character.isalpha() for character in text)
++            assert not any(mark in text for mark in ("{", "}", "\n", "\r", "%", LRI, PDI))
++    for bad in ("Disk low", "قرص {disk_free_gib}", "سطر\nسطر", "قرص disk", " قرص", ""):
++        with pytest.raises(ValueError, match="must "):
++            FieldLine(bad, "event_id")
++        with pytest.raises(ValueError, match="must "):
++            NotifyTemplate("notify.test.ar", bad, "عنوان", ())
++    with pytest.raises(ValueError, match="template id"):
++        NotifyTemplate("free text", "اختبار", "عنوان", ())
++    with pytest.raises(ValueError, match="once"):
++        NotifyTemplate(
++            "notify.test.ar",
++            "اختبار",
++            "عنوان",
++            (FieldLine("رقم", "event_id"), FieldLine("رقم آخر", "event_id")),
++        )
++
++
++@pytest.mark.parametrize("event", list(EventKind))
++def test_rendered_message_is_arabic_with_every_value_isolated(event: EventKind) -> None:
++    template = template_for(event)
++    shown = render(event, _full(event, include_amounts=True), include_amounts=True)
++    assert type(shown) is RenderedNotification
++    assert shown.template_id == EVENT_RULES[event].template_id
++    assert shown.subject == template.subject
++    assert "\n" not in shown.subject
++    assert LRI not in shown.subject
++    lines = shown.body.split("\n")
++    assert lines[0] == template.headline
++    assert len(lines) == 1 + len(template.lines)
++    for line, row in zip(lines[1:], template.lines, strict=True):
++        label, _, value = line.partition(": ")
++        assert label == row.label
++        if row.field == "take_profit_prices":
++            assert _ISOLATE.sub("", value).strip() == ""
++        else:
++            assert _ISOLATE.fullmatch(value) is not None
++    outside = _ISOLATE.sub("", shown.body)
++    assert not any(character.isascii() and character.isalnum() for character in outside)
++    assert "{" not in shown.body
++    assert "}" not in shown.body
++    assert any("\u0600" <= character <= "\u06ff" for character in shown.body)
++
++
++def test_values_print_exactly_through_the_fixed_number_grammar() -> None:
++    shown = render(
++        EventKind.LARGE_LOSS,
++        _full(EventKind.LARGE_LOSS, include_amounts=True),
++        include_amounts=True,
++    )
++    assert shown.subject == "تنبيه: خسارة كبيرة"
++    assert shown.body.split("\n") == [
++        "أغلقت صفقة بخسارة تجاوزت حد التنبيه.",
++        f"رقم الحدث: {LRI}evt_7001{PDI}",
++        f"الرمز: {LRI}BTCUSDT{PDI}",
++        f"صافي الربح أو الخسارة: {LRI}-833.65{PDI}",
++        f"العائد بوحدة المخاطرة: {LRI}-1.37{PDI}",
++        f"سعر العلامة: {LRI}64321.75{PDI}",
++        f"سعر وقف الخسارة: {LRI}63888.25{PDI}",
++        f"أسعار جني الربح: {LRI}65111.5{PDI} {LRI}65999.125{PDI}",
++        f"الكمية: {LRI}0.137{PDI}",
++        f"الهامش الابتدائي: {LRI}441.86{PDI}",
++        f"القيمة الاسمية: {LRI}8812.07975{PDI}",
++        f"المخاطرة عند الدخول: {LRI}59.38{PDI}",
++        f"وقت الحدث: {LRI}2026-11-12 07:00:00 UTC{PDI}",
++    ]
++    profit = sanitize_fields(
++        {
++            "event_id": "evt_1",
++            "symbol": "ETHUSDT",
++            "net_pnl": Decimal("12.345"),
++            "roe_r": Decimal("-0.001"),
++            "take_profit_prices": (),
++            "quantity": Decimal("-0E-8"),
++            "occurred_utc_ns": 0,
++        },
++        include_amounts=True,
++    )
++    body = render(EventKind.LARGE_PROFIT, profit, include_amounts=True).body.split("\n")
++    assert f"صافي الربح أو الخسارة: {LRI}+12.34{PDI}" in body
++    assert f"العائد بوحدة المخاطرة: {LRI}0.00{PDI}" in body
++    assert f"أسعار جني الربح: {NO_VALUES_AR}" in body
++    assert f"الكمية: {LRI}0.00000000{PDI}" in body
++    assert f"وقت الحدث: {LRI}1970-01-01 00:00:00 UTC{PDI}" in body
++    disk = sanitize_fields(
++        {"event_id": "evt_2", "disk_free_gib": Decimal("9.5"), "occurred_utc_ns": 1},
++        include_amounts=False,
++    )
++    shown = render(EventKind.DISK_LOW, disk, include_amounts=False)
++    assert shown.subject == "عاجل: مساحة القرص منخفضة"
++    assert f"المساحة الحرة بالجيبي بايت: {LRI}9.5{PDI}" in shown.body.split("\n")
++    assert AMOUNTS_HIDDEN_AR not in shown.body
++
++
++@pytest.mark.parametrize("event", list(EventKind))
++def test_amounts_off_removes_every_money_value_and_label(event: EventKind) -> None:
++    template = template_for(event)
++    assert _amount_leaks(event) == []
++    shown = render(event, _full(event, include_amounts=False), include_amounts=False)
++    lines = shown.body.split("\n")
++    money_labels = {line.label for line in template.lines if line.field in MONEY_FIELDS}
++    assert not any(line.partition(": ")[0] in money_labels for line in lines)
++    assert (lines[-1] == AMOUNTS_HIDDEN_AR) is bool(template.money_fields)
++    if template.money_fields:
++        on = render(event, _full(event, include_amounts=True), include_amounts=True)
++        assert all(value in on.body for value in _money_values(_full(event, include_amounts=True)))
++        assert AMOUNTS_HIDDEN_AR not in on.body
++        assert _outcome(event, _full(event, include_amounts=True), include_amounts=False) == (
++            "refused:ValueError"
++        )
++
++
++def test_mutant_money_leaking_with_amounts_off_turns_the_leak_control_red(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    def leaky(fields: Mapping[str, object], *, include_amounts: bool) -> Mapping[str, object]:
++        del include_amounts
++        return sanitize_fields(fields, include_amounts=True)
++
++    assert _amount_leaks(EventKind.DAILY_SUMMARY) == []
++    monkeypatch.setattr(subject, "sanitize_fields", leaky)
++    shown = subject.render(
++        EventKind.DAILY_SUMMARY,
++        _full(EventKind.DAILY_SUMMARY, include_amounts=True),
++        include_amounts=False,
++    )
++    raw = _full(EventKind.DAILY_SUMMARY, include_amounts=True)
++    assert [value for value in _money_values(raw) if value in shown.body] != []
++
++
++def test_unknown_extra_and_missing_fields_are_refused() -> None:
++    event = EventKind.DISK_LOW
++    good = {"event_id": "evt_2", "disk_free_gib": Decimal("9.5"), "occurred_utc_ns": 1}
++    safe = sanitize_fields(good, include_amounts=True)
++    assert _outcome(event, safe).startswith("accepted:")
++    extra = sanitize_fields({**good, "symbol": "BTCUSDT"}, include_amounts=True)
++    assert _outcome(event, extra) == "refused:ValueError"
++    for name in good:
++        missing = sanitize_fields(
++            {key: value for key, value in good.items() if key != name}, include_amounts=True
++        )
++        assert _outcome(event, missing) == "refused:ValueError"
++    unknown = MappingProxyType({**good, "smtp_password": CANARY})
++    assert _outcome(event, unknown) == "refused:ValueError"
++    loss = _full(EventKind.LARGE_LOSS, include_amounts=True)
++    no_result = MappingProxyType({key: value for key, value in loss.items() if key != "net_pnl"})
++    assert _outcome(EventKind.LARGE_LOSS, no_result) == "refused:ValueError"
++    optional = MappingProxyType({key: value for key, value in loss.items() if key != "stop_price"})
++    assert _outcome(EventKind.LARGE_LOSS, optional).startswith("accepted:")
++    assert _outcome("DISK_LOW", safe) == "refused:TypeError"
++    with pytest.raises(TypeError):
++        render(event, safe, include_amounts=1)  # type: ignore[arg-type]
++
++
++def test_only_sanitized_values_are_accepted_and_a_canary_never_appears() -> None:
++    event = EventKind.EXCHANGE_ERROR
++    good = {"event_id": "evt_3", "reason_code": "HTTP_418", "occurred_utc_ns": 5}
++    assert _outcome(event, dict(good)) == "refused:TypeError"
++    hostile: list[Mapping[str, object]] = [
++        {**good, "reason_code": f"free text {CANARY}"},
++        {**good, "reason_code": "{event_id}"},
++        {**good, "reason_code": "a\nSubject: x"},
++        {**good, "reason_code": f"{LRI}x{PDI}"},
++        {**good, "event_id": 7},
++        {**good, "occurred_utc_ns": "5"},
++        {**good, "occurred_utc_ns": True},
++        {**good, "occurred_utc_ns": 253_402_300_800 * 1_000_000_000},
++        {**good, "symbol": "btc/usdt"},
++        {**good, "symbol": "BTC-USDT"},
++        {**good, "api_key": CANARY},
++        {**good, "note": CANARY},
++    ]
++    for fields in hostile:
++        outcome = _outcome(event, MappingProxyType(fields))
++        assert outcome.startswith("refused:"), fields
++        assert CANARY not in outcome
++    money = MappingProxyType(
++        {
++            "event_id": "evt_4",
++            "symbol": "BTCUSDT",
++            "net_pnl": Decimal("NaN"),
++            "roe_r": Decimal(1),
++            "occurred_utc_ns": 5,
++        }
++    )
++    assert _outcome(EventKind.LARGE_PROFIT, money) == "refused:ValueError"
++    huge = MappingProxyType({**money, "net_pnl": Decimal(1), "notional": Decimal("1E+60")})
++    assert _outcome(EventKind.LARGE_PROFIT, huge) == "refused:ValueError"
++    for fields in hostile[-2:]:
++        for candidate in EventKind:
++            assert CANARY not in _outcome(candidate, MappingProxyType(fields))
++
++
++def test_mutant_unsanitized_field_accepted_turns_the_canary_control_red(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    event = EventKind.EXCHANGE_ERROR
++    hostile = MappingProxyType(
++        {"event_id": "evt_3", "reason_code": f"free text {CANARY}", "occurred_utc_ns": 5}
++    )
++    assert _outcome(event, hostile) == "refused:ValueError"
++
++    def trusting(
++        template: NotifyTemplate, fields: Mapping[str, object], *, include_amounts: bool
++    ) -> Mapping[str, object]:
++        del template, include_amounts
++        return fields
++
++    monkeypatch.setattr(subject, "_checked_fields", trusting)
++    outcome = _outcome(event, hostile)
++    assert outcome.startswith("accepted:")
++    assert CANARY in outcome
+-- 
+2.56.0.windows.3
+
+
+From d42eb4a46bf5072790e2200048b3616b133ef598 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 17:36:27 +0300
+Subject: [PATCH 3/3] test(fn12): make the amounts-off leak control able to
+ fail
+
+Measured cause (review finding, probe17): _amount_leaks pre-sanitized the
+mapping with include_amounts=False before render, so render never received a
+money value, and the "money leaking with amounts off" mutant test never ran
+that control; with the leaky sanitize_fields mutant installed it still
+returned [].
+
+Fix: _amounts_off_leaks feeds render the amounts-ON sanitized mapping with
+include_amounts=False and reports every money value and money label printed
+(a refusal is no leak). The mutant test runs that same control for every
+template with money fields: [] on the real subject, non-empty (values and
+labels) under the leaky mutant.
+
+Host (Windows): tests/unit/domain/test_notify_templates_ar.py 55 passed;
+ruff check and format clean.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ tests/unit/domain/test_notify_templates_ar.py | 40 ++++++++++++-------
+ 1 file changed, 25 insertions(+), 15 deletions(-)
+
+diff --git a/tests/unit/domain/test_notify_templates_ar.py b/tests/unit/domain/test_notify_templates_ar.py
+index 055a07ab2..e6334d48b 100644
+--- a/tests/unit/domain/test_notify_templates_ar.py
++++ b/tests/unit/domain/test_notify_templates_ar.py
+@@ -100,13 +100,24 @@ def _money_values(fields: Mapping[str, object]) -> list[str]:
+     return values
+ 
+ 
+-def _amount_leaks(event: EventKind) -> list[str]:
+-    """Money sample values present in the amounts-off message of ``event``."""
+-    names = template_for(event).fields
+-    raw = {name: _SAMPLES[name] for name in names}
+-    shown = render(event, sanitize_fields(raw, include_amounts=False), include_amounts=False)
++def _amounts_off_leaks(event: EventKind) -> list[str]:
++    """Money values and labels the subject prints when handed money with amounts off.
++
++    The control feeds ``render`` the amounts-ON sanitized mapping (every money value present)
++    together with ``include_amounts=False``. A correct subject refuses it or prints none of the
++    money values and labels; whatever it prints is returned as a leak.
++    """
++    template = template_for(event)
++    money_on = _full(event, include_amounts=True)
++    try:
++        shown = render(event, money_on, include_amounts=False)
++    except ValueError:
++        return []
+     text = shown.subject + "\n" + shown.body
+-    return [value for value in _money_values(raw) if value in text]
++    labels = [line.label for line in template.lines if line.field in MONEY_FIELDS]
++    printed = [value for value in _money_values(money_on) if value in text]
++    printed.extend(f"label:{label}" for label in labels if f"{label}: " in text)
++    return printed
+ 
+ 
+ def _outcome(event: object, fields: object, *, include_amounts: bool = True) -> str:
+@@ -254,7 +265,7 @@ def test_values_print_exactly_through_the_fixed_number_grammar() -> None:
+ @pytest.mark.parametrize("event", list(EventKind))
+ def test_amounts_off_removes_every_money_value_and_label(event: EventKind) -> None:
+     template = template_for(event)
+-    assert _amount_leaks(event) == []
++    assert _amounts_off_leaks(event) == []
+     shown = render(event, _full(event, include_amounts=False), include_amounts=False)
+     lines = shown.body.split("\n")
+     money_labels = {line.label for line in template.lines if line.field in MONEY_FIELDS}
+@@ -276,15 +287,14 @@ def test_mutant_money_leaking_with_amounts_off_turns_the_leak_control_red(
+         del include_amounts
+         return sanitize_fields(fields, include_amounts=True)
+ 
+-    assert _amount_leaks(EventKind.DAILY_SUMMARY) == []
++    money_events = [event for event in EventKind if template_for(event).money_fields]
++    assert EventKind.DAILY_SUMMARY in money_events
++    assert all(_amounts_off_leaks(event) == [] for event in money_events)
+     monkeypatch.setattr(subject, "sanitize_fields", leaky)
+-    shown = subject.render(
+-        EventKind.DAILY_SUMMARY,
+-        _full(EventKind.DAILY_SUMMARY, include_amounts=True),
+-        include_amounts=False,
+-    )
+-    raw = _full(EventKind.DAILY_SUMMARY, include_amounts=True)
+-    assert [value for value in _money_values(raw) if value in shown.body] != []
++    for event in money_events:
++        leaks = _amounts_off_leaks(event)
++        assert leaks != [], event
++        assert any(leak.startswith("label:") for leak in leaks), event
+ 
+ 
+ def test_unknown_extra_and_missing_fields_are_refused() -> None:
+-- 
+2.56.0.windows.3
+
+diff --git a/tmpdlo3m9hf b/tmpdlo3m9hf
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmppkin84x8 b/tmppkin84x8
+new file mode 100644
+index 000000000..e69de29bb

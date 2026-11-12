@@ -1,0 +1,234 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/scan_features.py b/src/trader_domain/scan_features.py
+index fa74d365a..b28218fdf 100644
+--- a/src/trader_domain/scan_features.py
++++ b/src/trader_domain/scan_features.py
+@@ -67,6 +67,15 @@ footprint absorption flags (T036: aggressive volume of one side at least k times
+ the price holds for the window; read at a time, the flag is the one of the window that ended last
+ by then, an empty window being NONE).
+ 
++S5 DONCHIAN_BREAK (exact, Decimal only; LR-2 and LR-10 item 2): ``donchian_break`` gives the
++token of one closed bar of one timeframe: UP when its close is strictly above the highest high of
++the ``regime_v1.DONCHIAN_BARS`` (20) closed bars immediately before it, DOWN when strictly below
++their lowest low, INSIDE otherwise. Close-based, never wick-based (the evaluated bar's own high
++and low are not read), and the channel excludes the evaluated bar (6.6). No ParamSpec: 20 is
++fixed by LR-2. UNKNOWN when the evaluated bar or one of its 20 predecessors is absent (warm-up or
++a gap), forming, of another timeframe, symbol or price kind. Bars after the evaluated bar are
++never read.
++
+ Cross-section: ``market_breadth`` (the share of rising ``r_15m`` among the pairs given, CIQ-REG-04,
+ the S10 BREADTH input). Scan rows: ``merge_features`` carries every symbol that did not change with
+ its old snapshot, ``scan_rows`` gives each symbol its age and freshness (an unchanged pair is
+@@ -89,7 +98,7 @@ Filled in: Phase 10 Lane E (task OP7, L0 part), 2026-10-23. Not here (stated in
+     change rings keep 64 minutes with a 2 min reference slack (they missed the 1 h reference on
+     the 1 s mark array); readers clamp a skewed ``now``; the window reference searches instead of
+     walking; the footprint flag is read at a time; the surge tests and the scan shares moved here
+-    (PLN-3).
++    (PLN-3). OP7-C (S5 producer): ``donchian_break``, PLAN LR-2 S5 and LR-10 item 2.
+ 
+ Pure L0: no I/O, no clock, no randomness.
+ """
+@@ -105,8 +114,10 @@ from fractions import Fraction
+ from types import MappingProxyType
+ from typing import Final
+ 
++from trader_domain.candles import Candle, Timeframe
+ from trader_domain.exchange_models import Side, to_decimal
+-from trader_domain.scan_vocab import FeatureState, SurgeKind, ValueLabel
++from trader_domain.regime_v1 import DONCHIAN_BARS
++from trader_domain.scan_vocab import DonchianToken, FeatureState, SurgeKind, ValueLabel
+ 
+ # ---------------------------------------------------------------------------------------------
+ # Constants
+@@ -1570,6 +1581,73 @@ class FootprintAbsorption:
+         return AbsorptionFlag.NONE
+ 
+ 
++# ---------------------------------------------------------------------------------------------
++# S5 DONCHIAN_BREAK (exact)
++# ---------------------------------------------------------------------------------------------
++
++
++def _donchian_window(
++    bars: Sequence[Candle], timeframe: Timeframe, evaluated_open_ms: int
++) -> tuple[Candle, ...] | None:
++    """The channel bars and the evaluated bar, oldest first, or None when one is not usable.
++
++    Only bars that open at or before ``evaluated_open_ms`` are looked at; the last
++    ``DONCHIAN_BARS + 1`` of them must be closed bars of ``timeframe``, of one symbol and one
++    price kind, opening exactly one bar length apart and ending at the evaluated bar.
++    """
++    head = [bar for bar in bars if bar.open_time_ms <= evaluated_open_ms]
++    if len(head) < DONCHIAN_BARS + 1:
++        return None
++    window = tuple(head[-(DONCHIAN_BARS + 1) :])
++    evaluated = window[-1]
++    length = timeframe.milliseconds
++    for offset, bar in enumerate(reversed(window)):
++        if (
++            bar.timeframe is not timeframe
++            or not bar.closed
++            or bar.symbol != evaluated.symbol
++            or bar.kind is not evaluated.kind
++            or bar.open_time_ms != evaluated_open_ms - offset * length
++        ):
++            return None
++    return window
++
++
++def donchian_break(
++    bars: Sequence[Candle], timeframe: Timeframe, evaluated_open_ms: int
++) -> DonchianToken:
++    """The S5 DONCHIAN_BREAK token of the closed ``timeframe`` bar opening at ``evaluated_open_ms``.
++
++    UP when its close is strictly above the highest high of the ``DONCHIAN_BARS`` closed bars
++    immediately before it, DOWN when strictly below their lowest low, INSIDE otherwise; UNKNOWN
++    when that bar or one of those predecessors is missing, forming or of another timeframe, symbol
++    or kind. ``bars`` are in ascending open time; bars opening after the evaluated one are ignored.
++
++    Raises:
++        TypeError: ``timeframe`` is not a ``Timeframe`` or an element of ``bars`` is not a
++            ``Candle``.
++        ValueError: ``evaluated_open_ms`` is not a plain int.
++    """
++    timeframe_value: object = timeframe
++    if not isinstance(timeframe_value, Timeframe):
++        raise TypeError("timeframe must be a Timeframe")
++    moment: object = evaluated_open_ms
++    if type(moment) is not int:
++        raise ValueError("evaluated_open_ms must be an int")
++    rows: Sequence[object] = bars
++    if not all(isinstance(bar, Candle) for bar in rows):
++        raise TypeError("bars must hold Candle values only")
++    window = _donchian_window(bars, timeframe_value, evaluated_open_ms)
++    if window is None:
++        return DonchianToken.UNKNOWN
++    channel, close = window[:-1], window[-1].close
++    if close > max(bar.high for bar in channel):
++        return DonchianToken.UP
++    if close < min(bar.low for bar in channel):
++        return DonchianToken.DOWN
++    return DonchianToken.INSIDE
++
++
+ # ---------------------------------------------------------------------------------------------
+ # Cross-section and scan rows
+ # ---------------------------------------------------------------------------------------------
+diff --git a/src/trader_domain/scan_vocab.py b/src/trader_domain/scan_vocab.py
+index b9d212ff3..c0997c5a6 100644
+--- a/src/trader_domain/scan_vocab.py
++++ b/src/trader_domain/scan_vocab.py
+@@ -17,6 +17,9 @@ closed ``StrEnum`` sets; a member is appended, never renamed or removed.
+ * ``FeatureState``: OK, INSUFFICIENT_DATA (warm-up), STALE (input older than its age bound),
+   MISSING (no input). A value that is not OK never counts as present.
+ * ``ValueLabel``: the honesty labels of plan law L15.
++* ``DonchianToken``: the closed token set of the S5 DONCHIAN_BREAK state (LR-2, LR-10 2(d)): UP,
++  DOWN and INSIDE, plus UNKNOWN when the token cannot be formed. The refs of S5 are UP and DOWN
++  only; INSIDE is a known token, never a ref.
+ * ``MissReason`` and ``MissGroup``: the FULL closed list of task OP14, pinned and append-only from
+   this task on (law PLN-8), so every later task records with it. The OP14 table first, in its
+   order; then NO_ROUTE (P10 AMENDMENT 2, multi-venue routing at FIRE) and GATE_REFUSED and
+@@ -35,6 +38,7 @@ Owner document: .cache/p10-design/PLAN.md (Phases 10-11, 2026-10-15), section 4.
+ Filled in: Phase 10 Lane E (task OP7, L0 part), 2026-10-23. Decision taken here: a COIN-M
+     delivery contract is in the COINM family (its user group is "COIN-M" and its margin asset is
+     the coin), not in QUARTERLY.
++    OP7-C (S5 producer): ``DonchianToken`` appended, LR-2 and LR-10 item 2(d).
+ 
+ Pure L0: no I/O, no clock, no randomness.
+ """
+@@ -206,6 +210,28 @@ class ValueLabel(StrEnum):
+     """A model output before its M§72 calibration (scores, regime memberships)."""
+ 
+ 
++# ---------------------------------------------------------------------------------------------
++# State tokens
++# ---------------------------------------------------------------------------------------------
++
++
++class DonchianToken(StrEnum):
++    """The token of S5 DONCHIAN_BREAK for one closed bar of one timeframe (LR-2, LR-10 2(d)).
++
++    Close-based, never wick-based; the channel is the 20 closed bars before the evaluated bar
++    (``regime_v1.DONCHIAN_BARS``), never the evaluated bar itself.
++    """
++
++    UP = "UP"
++    """The close is strictly above the highest high of the channel."""
++    DOWN = "DOWN"
++    """The close is strictly below the lowest low of the channel."""
++    INSIDE = "INSIDE"
++    """Neither: a known token that reads FALSE for both refs."""
++    UNKNOWN = "UNKNOWN"
++    """The token cannot be formed (warm-up, a missing bar, a forming bar, mixed series)."""
++
++
+ # ---------------------------------------------------------------------------------------------
+ # Missed-opportunity reasons (OP14; pinned and append-only, PLN-8)
+ # ---------------------------------------------------------------------------------------------
+diff --git a/tests/unit/scanner/oracles/scan_reference.py b/tests/unit/scanner/oracles/scan_reference.py
+index cd53ae571..8c78b0e9b 100644
+--- a/tests/unit/scanner/oracles/scan_reference.py
++++ b/tests/unit/scanner/oracles/scan_reference.py
+@@ -244,3 +244,62 @@ def surge_decisions(
+                 records.append((moment, kind))
+             move = (kind, moment)
+     return alarms, records
++
++
++# --- S5 DONCHIAN_BREAK (PLAN LR-2 S5 bullet and LR-10 item 2) -----------------------------------
++#
++# Restated from the plan text, not from the product: "UP when the bar's close is above the highest
++# high of the 20 closed bars before it, DOWN when below their lowest low, INSIDE otherwise
++# (close-based, never wick-based; the baseline excludes the evaluated bar)". Every predecessor is
++# looked up by its own open time (evaluated - k x length, k = 1..20) in a table of the bars that
++# open at or before the evaluated one; a missing, forming or foreign-series bar gives UNKNOWN.
++# Prices are exact fractions of their decimal text; no product code is imported.
++
++DONCHIAN_LOOKBACK: Final = 20
++
++
++@dataclass(frozen=True)
++class RefBar:
++    """One bar: series key (symbol, kind, timeframe text), open time, length, prices, closed."""
++
++    series: tuple[str, str, str]
++    open_ms: int
++    length_ms: int
++    high: Fraction
++    low: Fraction
++    close: Fraction
++    closed: bool
++
++
++def reference_donchian(bars: Sequence[RefBar], timeframe: str, evaluated_open_ms: int) -> str:
++    """The S5 token (UP, DOWN, INSIDE or UNKNOWN) of the bar opening at ``evaluated_open_ms``."""
++    table: dict[int, list[RefBar]] = {}
++    for bar in bars:
++        if bar.open_ms <= evaluated_open_ms:
++            table.setdefault(bar.open_ms, []).append(bar)
++    found = table.get(evaluated_open_ms, [])
++    if len(found) != 1:
++        return "UNKNOWN"
++    evaluated = found[0]
++    if evaluated.series[2] != timeframe or not evaluated.closed:
++        return "UNKNOWN"
++    if any(open_ms < evaluated_open_ms - DONCHIAN_LOOKBACK * evaluated.length_ms for open_ms in []):
++        return "UNKNOWN"
++    highest: Fraction | None = None
++    lowest: Fraction | None = None
++    for k in range(1, DONCHIAN_LOOKBACK + 1):
++        prior = table.get(evaluated_open_ms - k * evaluated.length_ms, [])
++        if len(prior) != 1:
++            return "UNKNOWN"
++        bar = prior[0]
++        if bar.series != evaluated.series or not bar.closed:
++            return "UNKNOWN"
++        highest = bar.high if highest is None else max(highest, bar.high)
++        lowest = bar.low if lowest is None else min(lowest, bar.low)
++    if highest is None or lowest is None:
++        return "UNKNOWN"
++    if evaluated.close > highest:
++        return "UP"
++    if evaluated.close < lowest:
++        return "DOWN"
++    return "INSIDE"

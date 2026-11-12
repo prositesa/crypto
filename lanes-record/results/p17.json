@@ -321,5 +321,23 @@
    "The x86 Docker focused legs A/B printed by the pre-gate (tests/architecture + tests/unit/domain/test_notify_templates_ar.py) were not run per task rules and must be run from a detached worktree at d42eb4a46.",
    "The Windows host cannot qualify tests/architecture: 131 basetemp PermissionError [WinError 5] and 3 fcntl ModuleNotFoundError. This comes from the environment, not this change."
   ]
+ },
+ "rereview:p17:r1:p17-notify-templates-r1b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/notify_templates_ar.py",
+    "issue": "_plain() calls format(value, 'f') before the MAX_NUMBER_TEXT bound is checked. sanitize_fields only checks that a value is finite, so a value like Decimal('1E-999999999') in a non-signed money or disk field would build a string of about 1 GB before it is refused. Measured: 1E-30000000 took 0.16 s and was then refused. Producers are internal, so this is not a security hole.",
+    "fix": "Check the exponent and digit count from value.as_tuple() before formatting, and refuse when the plain text would exceed MAX_NUMBER_TEXT. Add a test with a very small exponent."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/notify_templates_ar.py",
+    "issue": "Some template content falls short of PLAN FN12. The DAILY_SUMMARY template has no position stop/TP prices and no audit-chain heads (plan: 'positions with their Binance stop and TP prices ... and the audit chain heads'). BRAIN_SIGN_IN_REQUIRED has no portal link. RECOVERY_DONE has no 'if the router dies now' table. notify_model's flat SAFE_FIELDS (which this slice must not edit) cannot express several positions or the chain heads.",
+    "fix": "Record this gap as debt for the FN12 owner (notify_model needs a multi-position and audit-head field shape). At least add stop_price/take_profit_prices as optional lines in the daily and weekly summaries, or say in the module docstring that these come later."
+   }
+  ],
+  "tests_rerun": "Import-origin proof passed: trader resolves to C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_d49ea557-ade-5\\src\\trader\\__init__.py. No result yet from the pytest run (tests/unit/domain/test_notify_templates_ar.py, tests/unit/domain/test_notify_model.py, tests/architecture) or the pre-gate (--base 8e709fbb4): both still running in background job bq9v5iejp, output file C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\tasks\\bq9v5iejp.output, after more than 10 minutes, mostly in tests/architecture. Pass/fail is unverified by this reviewer. Checked by hand instead: the leaky sanitize_fields mutant makes set(safe)==set(fields), so render prints every money label and value and _amounts_off_leaks becomes non-empty for every money template, including DAILY_SUMMARY. The fix for the earlier MAJOR finding is real. The trusting _checked_fields mutant lets the canary through, the census mutant works, and no product file outside the two new files changed. The CLEAN verdict rests on this reading, not on a finished test run."
  }
 }

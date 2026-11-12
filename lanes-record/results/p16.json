@@ -478,5 +478,47 @@
    "Value types differ between the slices (measured from source): r1a's policy_from_values requires int for promo.max_concurrent_challengers and bool for promo.require_user_approval. r1b's direction and effective_values accept only Decimal or str and raise TypeError on int or bool. So one policy mapping cannot be fed to both today, and the lane needs one value convention before the two are wired together.",
    "Host tests/architecture result is not a clean result: 131 errors (PermissionError WinError 5 on --basetemp) and 3 failures ('fcntl' missing on Windows), none in promo. The Linux legs need to qualify it."
   ]
+ },
+ "rereview:p16:r1:p16-direction-pin-r1b": {
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/promo_pin.py",
+    "issue": "The value types do not match the sibling gate kernel's contract. r1a's trader_domain.promo_gate (origin/claude/p16-verdict-kernel-r1a, lines 171-201) reads promo.max_concurrent_challengers as exactly int and promo.require_user_approval as exactly bool, and refuses anything else with SYS.POLICY_INCOMPLETE. r1b's PolicyValue is Decimal | str, and _checked raises TypeError on int and bool. I measured this on the head: effective_values({'promo.max_concurrent_challengers': 3}, (), 0) raises TypeError 'a policy value is a Decimal or a str, not int', and direction('promo.require_user_approval', False, True) raises TypeError. So a policy the gate accepts cannot be classified or pinned by r1b. The reverse also fails: effective_values returns Decimal for max_concurrent_challengers, which the gate refuses. LR-44 says re-promotion gates use the pinned/effective values, so the two kernels cannot be composed. The new cross-slice control compares only key names. It exercises require_user_approval with the strings 'ON'/'OFF', a domain the gate never uses, so it passes while the real composition fails.",
+    "fix": "Agree one value domain with r1a and enforce it in both slices. Either r1b accepts int (ordered as its number) and bool on the keys whose gate type is int or bool, keeping an explicit closed per-key type table and still refusing float and NaN, or r1a reads the count as Decimal and the switch as text. Then add a cross-slice control that passes the gate's real typed policy, built from PromoPolicy's own field types, through classify_policy_change and effective_values, and feeds the result back to the gate reader. That control must fail on the current head."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/promo/test_promo_pin.py",
+    "issue": "The pre-gate is RED on this head. Running pregate.py --base 8e709fbb gives ruff INP001 implicit-namespace-package on tests/unit/promo/test_promo_pin.py, because tests/unit/promo/__init__.py exists only on r1a's branch. The author acknowledges this (MAJOR 2 left to r1a), but r1b cannot pass its mandatory pre-gate or merge alone. The pytest collection itself works: 230 passed.",
+    "fix": "Record a hard merge-order dependency: r1b is integrated only on a carrier that already contains r1a's tests/unit/promo/__init__.py. Rerun the pre-gate on that combined head; r1b must not add the file itself. The combined head also activates the POLICY_KEYS equality branch of the cross-slice test, which must be run there."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_pin.py",
+    "issue": "demotion_pin and DemotionPin do not validate the pinned values against the register. A pin whose policy holds NOT_REQUIRED on a non-waivable key (for example promo.ci_level), or an ORDERED value outside its order, is accepted when it is stored. The error appears only later, as a WaiverNotPermittedError or ValueError from effective_values, at every evaluation for the whole horizon (measured: the pin was created, then effective_values raised). The durable demotion_pin row (AR-S-20) would then be stored and unusable.",
+    "fix": "Validate each pinned value when the pin is built, for example by calling direction(key, value, value) for every key as classify_policy_change(None, ...) already does, so that an invalid pin is refused at the DEMOTE step."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_pin.py",
+    "issue": "For an unregistered key held by two or more active pins with different values, the result depends on the sort order of policy_ref: the last pin in (demoted_at_ns, horizon_ns, policy_ref) order wins. Measured: pins A=1 and B=2 with current 3 give 2. LR-44 gives no tighter-of for such a key, but the choice is undocumented and no test covers it.",
+    "fix": "Choose and document a rule, for example the pin of the earliest demotion, or refuse conflicting pinned values on an unregistered key. Add a control for it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_pin.py",
+    "issue": "In LR 8.5 the drawdown trigger has two thresholds, soft_fraction and hard_fraction, and the Action column reads 'one rung; PAPER', which suggests one action per threshold. The register has only one key, promo.demote.drawdown.action, so a separate hard-drawdown action key would be unregistered and treated as a fail-safe LOOSEN on any change.",
+    "fix": "Confirm the key shape with the document owner. Either record the reading, a single action key, in the module docstring as an LR-A9-style reading, or register drawdown.soft.action and drawdown.hard.action with order (PAPER, ONE_RUNG)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture",
+    "issue": "The host leg of tests/architecture on Windows gave 3 failed and 131 errors, all from the environment: ModuleNotFoundError for fcntl in src/trader/store/writer_lock.py and src/trader_safebox/gate/server.py, plus one basetemp PermissionError. None is caused by this diff, which adds only promo_pin.py and its test, but the architecture rules (AR-D-01, scope.py) were not effectively proven for the new L0 module on this host.",
+    "fix": "Run tests/architecture on a Linux leg, the x86 Docker focused leg, for the combined r1a+r1b head before merge."
+   }
+  ],
+  "tests_rerun": "Import origin: trader resolves to the worktree src (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_ce09ce6c-75e-7\\src\\trader\\__init__.py), head 3822e2a94. tests/unit/promo/test_promo_pin.py: 230 passed. Combined run with tests/architecture on the Windows host: 3 failed, 1504 passed, 131 errors. The failures and errors come from the environment (no fcntl on Windows, one basetemp PermissionError), not from this diff. Pre-gate against base 8e709fbb: RED, ruff INP001 implicit-namespace-package on tests/unit/promo/test_promo_pin.py (r1a's __init__.py is missing). Extra probes I ran: an int value for max_concurrent_challengers raises TypeError; a bool value for require_user_approval raises TypeError; a pin storing a waived ci_level is created, then effective_values raises WaiverNotPermittedError.",
+  "verdict": "FINDINGS"
  }
 }

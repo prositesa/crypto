@@ -235,5 +235,47 @@
    }
   ],
   "tests_rerun": "Pre-gate (static) on the clean detached HEAD 068af6d7f, base f82a49486: GREEN, 11 affected paths printed. Host pytest of tests/unit/store/test_paper_primary_effect_completion.py and tests/unit/service/test_native_paper_primary_effect_receiver.py did not reach collection: tests/unit/store/conftest.py -> trader.store.writer_lock `import fcntl` ModuleNotFoundError. No test ran, and the focused Docker leg was not run because it is forbidden in this scope. Financial-safety reading: no path ACKs an effect outside durable state. Discharge is re-derived only from the debt publication's own STEP item, filtered by its own H1 cause (it matches the content_hash in native_paper.py _primary_observed_terminal, and TERMINAL units = cumulative). KEEP_RESERVATION after a committed TERMINAL is refused. DUPLICATE is refused. Every unavailable kind is refused before any write. A tampered completion row raises UNVERIFIED and never skips. Idempotence is by exact identity, with event_id bound to audit_seq, and DUPLICATED raises. An unknown outbox kind is ignored by paper.py _consume, so the new rows do not break restart replay."
+ },
+ "review2:r2": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "issue": "No new or affected test has run anywhere. On this Windows host, trader.store cannot be imported: fcntl is missing, and after stubbing it os.O_NOFOLLOW is missing too. Both new test modules therefore fail at collection, and every real-Writer and pure-DATA claim is UNRUN. As shown in the next finding, the real-Writer test is also expected to go RED on its first Linux run.",
+    "fix": "Fix the hostile cases below first. Then run the pre-gate's 11-path focused leg on both x86 legs, with a source receipt, from a detached frozen worktree (lesson 73), plus the router A/B legs, before making any GREEN or merge claim."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "issue": "Three of the ten _hostile_cases expect a guard code that the real path cannot reach, so test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified is expected to go RED. (a) 'audit-payload' forges an audit payload that differs from the outbox body. read_events (src/trader/store/repos/events.py) already refuses that row with OUTBOX_AUDIT_BINDING_CHANGED inside self._event(writer, row[0]), before check_primary_effect_completion runs. pytest.raises(match='PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED') therefore fails. (b) 'in-place': _mutate_in_place ends with journal._event(writer, new_id), and since the audit row keeps the original payload, read_events raises OUTBOX_AUDIT_BINDING_CHANGED inside the forge itself. The exception escapes _hostile_full as an AuditIntegrityError instead of _AbortFullError. (c) 'owner/risk-record' forges risk_record_hash='0'*64. complete_primary_effect_pending calls self.check_complete(writer) before _primary_effect_completions, and _head(writer) now returns '0'*64, so it raises PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY instead of ..._AUDIT_OWNER_CHANGED. The enumerator call passes; the write call is RED. The docstring's mutant claims for (a) and (b) are also false (lessons 46 and 81): removing the 'audit_payload != row.payload' join would not turn these cases RED, because read_events refuses first. On the DB path that join is an equivalent guard; it is live only for pure DATA replay.",
+    "fix": "Read the real producers' order before writing the oracle (golden rule 5). For audit-payload and in-place, assert the actual first refusal, OUTBOX_AUDIT_BINDING_CHANGED from the original reader, and record that the join is equivalent on the DB path while its pure DATA control stays in the store test. For owner/risk-record, assert PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY from the write path, or prove that the owner guard alone bites through the enumerator. Do not weaken any product guard."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "_COMPLETION_AUDIT_OWNER binds only (action, book, component, database_name, actor, risk_record_hash). A completion row appended with AuditContext('SYSTEM','paper.risk',PAPER, user=..., ai_provider=..., ai_model=...), or with input_ref, decision, risk_result or execution_result set, still verifies. The same subset is used by the existing RISK_RECORD anchor precedent, but the docstring calls this 'the exact audit owner'.",
+    "fix": "Either add the remaining context and metadata columns (all must be NULL) to the anchor query and tuple, with one hostile row each, or narrow the docstring to the columns actually bound."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "Replay durability depends on derive_primary_effect_completion staying byte-stable. Each check re-derives a stored v1 row with the current code, so any later change to the rules, the rule strings or the units text (for example after Root's VERIFY_ORDER and KEEP decisions) makes every committed v1 row UNVERIFIED. primary_effects_pending would then raise permanently on an append-only journal, with no migration path. Separately, check_primary_effect_completion trusts the caller-supplied debt OutboxEvent to be a verified chain member. That is sound only because verify() refuses skipped history, and the function's contract does not say so.",
+    "fix": "Record in the docstring, or pin with a known-answer fixture, that v1 derivation is frozen and that any rule change needs a new format with its own derivation. State explicitly that the replay caller must pass the debt row read from the same verified chain up to head."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/service/paper_primary_effects.py",
+    "issue": "Cost grows quadratically. complete_primary_effects_pending calls complete_primary_effect_pending once per debt, and each call re-runs _primary_effect_completions. That re-reads and fully re-derives every completion row, including the STEP decode. primary_effects_pending already decodes every risk publication from genesis. Inside a FULL with a production deadline (lesson 63) this grows as debts x completions. Production is not affected today, because every real debt is refused and nothing is wired.",
+    "fix": "Before wiring, verify the completion set once per FULL and pass it to the per-debt write, or measure at production-sized history on target hardware."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "A DUPLICATE-disposition debt that carries reservation effects is refused with PAPER_PRIMARY_EFFECT_DUPLICATE_COMMITTED_NO_LIFECYCLE on every attempt, and an APPLIED event whose H1 lifecycle was already terminal (terminal.changed False) fails the same way. Both stay owed forever. This is correctly conservative (no double discharge), but no follow-up records it as a permanent debt class.",
+    "fix": "Record in HANDOFF or the design these permanent, non-dischargeable debt shapes as open items for Root, next to blockers 1-2."
+   }
+  ],
+  "tests_rerun": "Pre-gate (static) on 068af6d7f against base f82a49486: GREEN; it printed 11 affected paths, and its Docker legs were not run (forbidden here). Host pytest of both new modules: collection ERROR on Windows (ModuleNotFoundError fcntl; with a diagnostic stub, AttributeError os.O_NOFOLLOW), so 0 tests executed. Host tests/architecture -x: 31 passed, 1 error (Windows PermissionError in test_ctl_risk_scope, unrelated to this diff, diagnostic only). The full host architecture run was stopped unfinished. Existing importers of paper_risk.py were not run: same fcntl collection error on the host."
  }
 }

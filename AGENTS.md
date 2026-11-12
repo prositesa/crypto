@@ -826,3 +826,5 @@ Current-image DATA rebind (2026-11-10): derive the run R8/bytes and exact record
 - Handoff timestamps use the actual measured UTC time; do not estimate or project the clock while writing progress. A docs-only timestamp correction preserves the frozen source and runtime status.
 
 - A successor image builder carries the original source, platform, fresh-output, input-stability and free-space preconditions explicitly. Retain the original SI9 5 GiB threshold before materialization; output-equivalence checks alone do not replace resource preconditions. A missing inherited guard supersedes the source-only freeze until repaired and requalified.
+
+- Selector preflight counts literal parameter List/Tuple AST elements without evaluating their values. Arithmetic constants such as 5 * 1024**3 are valid test data but not ast.literal_eval inputs. Preserve a failed preparation and keep runtime UNRUN; do not rewrite valid controls merely to satisfy a faulty counter.
